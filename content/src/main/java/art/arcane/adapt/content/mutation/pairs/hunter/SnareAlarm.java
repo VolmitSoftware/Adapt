@@ -4,11 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -18,6 +26,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -25,6 +34,8 @@ import java.util.function.BiConsumer;
 
 /** Hunter leading Discovery, third ability: Omniscience follows whatever your snare caught, however far you are. */
 public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
+  private static final Rgb CAUGHT = new Rgb(120, 180, 90);
+  private static final int EDGE_TICKS = 30;
   private final Map<UUID, Alarm> alarms = playerState();
   private final BiConsumer<PlayerRef, LivingRef> listener = this::caught;
 
@@ -42,6 +53,8 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
 
   private void caught(PlayerRef owner, LivingRef caught) {
     if (getActiveLevel(owner) > 0 && HunterKit.level(owner, Omniscience.ID) > 0) {
+      cue(caught.location(), FxCue.of(HunterPairCues.SNARE_ALARM), FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> {
+      });
       fire(owner, caught, null, false);
     }
   }
@@ -55,7 +68,9 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
     }
     alarms.put(use.player().uuid(), new Alarm(caught.uuid(),
         System.currentTimeMillis() + byLevel(getConfig().shownMillisByLevel, use.level()), reach));
-    HunterKit.readout(this, use.player(), caught);
+    show(use.player(), caught);
+    HunterFidelity.outline(use.player(), "snare-alarm", caught, CAUGHT,
+        (int) (byLevel(getConfig().shownMillisByLevel, use.level()) / 50L));
     return Outcome.INSTANT;
   }
 
@@ -78,7 +93,7 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
       }
       AdaptApi.scheduler().runEntity(player, () -> {
         if (within(player, caught, alarm.reach())) {
-          HunterKit.readout(this, player, caught);
+          show(player, caught);
         }
       });
     }
@@ -94,6 +109,15 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
     HunterSnares.CATCH_LISTENERS.remove(listener);
     alarms.clear();
     super.unregister();
+  }
+
+  /** A screen-edge marker toward the catch where the client draws one, else the text readout. */
+  private void show(PlayerRef player, EntityRef caught) {
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(player) || !marks.pointer(HunterFidelity.MARKS, "snare-alarm", player, caught.location(),
+        MarkPort.Pointer.SCREEN_EDGE, MarkStyle.outline(CAUGHT), EDGE_TICKS)) {
+      HunterKit.readout(this, player, caught);
+    }
   }
 
   private static boolean within(PlayerRef player, EntityRef caught, double reach) {

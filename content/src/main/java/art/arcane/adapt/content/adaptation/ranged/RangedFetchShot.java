@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -146,9 +149,10 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
 
   private void fetchedOne(PlayerRef player, Loc from) {
     Loc eye = player.eyeLocation();
-    fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player)
+    cue(from, new FxCue(RangedFidelity.CUE_FETCH, FxArgs.builder().vector("to", eye.position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
         .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5)
-        .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.8F);
+        .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.8F));
   }
 
   private void fetchedAll(PlayerRef player, int fetched) {

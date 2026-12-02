@@ -25,11 +25,15 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -178,9 +182,11 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     e.setResult(boosted);
     AdaptApi.scheduler().runEntity(beneficiary, () -> addStat(beneficiary, "crafting.provisioner.bonus-portions", granted));
     Loc above = furnace.add(0.5D, 1.0D, 0.5D);
-    fx(above, FxPriority.AMBIENT, FxKind.AESTHETIC, beneficiary)
+    cue(above, new FxCue(CraftingPairCues.PROVISIONER_CRUMBS, FxArgs.builder().number("pitch", 1.4D).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, beneficiary,
+        (FxEmitter emitter) -> emitter
         .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.15D)
-        .sound(Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.4F);
+        .sound(Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.4F));
   }
 
   private PlayerRef nearestEligiblePlayer(Loc furnace) {
@@ -231,9 +237,11 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     }
 
     addStat(p, "crafting.provisioner.bonus-portions", portions);
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    cue(p.location().add(0, 1, 0), new FxCue(CraftingPairCues.PROVISIONER_CRUMBS, FxArgs.builder().number("pitch", 1.5D)
+            .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
         .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.15D)
-        .sound(Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.5F);
+        .sound(Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.5F));
   }
 
   private static ItemOps items() {

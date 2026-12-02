@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,11 +13,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -76,6 +82,9 @@ public final class EmberGuard extends ShieldAbility<EmberGuard.Config> {
 
   @Override
   protected void onBlocked(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
+    if (defender.fireTicks() > 0) {
+      GuardFx.layer(defender, LayerSpec.of(BlockingDeclarations.LAYER_EMBER).forTicks(defender.fireTicks()));
+    }
     if (attacker != null && defender.fireTicks() > 0 && !(hit.damager() instanceof ProjectileRef)) {
       fire(defender, attacker, null, false);
     }
@@ -94,8 +103,8 @@ public final class EmberGuard extends ShieldAbility<EmberGuard.Config> {
     }
     int ticks = byLevel(getConfig().burnTicksByLevel, use.level());
     attacker.setFireTicks(Math.max(attacker.fireTicks(), ticks));
-    fx(attacker.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-        .particle(Particles.FLAME, 8, 0, 0.3D, 0.5D, 0.3D, 0.02D);
+    cue(attacker.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_EMBER_CATCH, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
+        .particle(Particles.FLAME, 8, 0, 0.3D, 0.5D, 0.3D, 0.02D));
     return Outcome.lasting(attacker, ticks);
   }
 

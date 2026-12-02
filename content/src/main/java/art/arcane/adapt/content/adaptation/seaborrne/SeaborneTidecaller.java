@@ -32,12 +32,18 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -45,6 +51,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -55,6 +62,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -75,6 +83,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
 
   private final Cooldowns fizzleThrottle = cooldowns();
   private final Set<UUID> teleportDashes = ConcurrentHashMap.newKeySet();
+  private Subscription accepted = Subscription.NONE;
 
   public SeaborneTidecaller() {
     super(ID);
@@ -100,7 +109,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, SNEAK, ATTACK, ATTACK_SNEAK, ATTACK_WATER, WATER, RAIN, FLAT);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, SNEAK, ATTACK, ATTACK_SNEAK, ATTACK_WATER, WATER, RAIN, FLAT),
+        ATTACK, ATTACK_SNEAK, ATTACK_WATER);
   }
 
   @Override
@@ -119,7 +129,16 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    if (PredictedMotion.available()) {
+      accepted = MotionLedger.port().onAct(SeaborneDeclarations.Kernels.TIDE_DASH, this::accepted);
+    }
+  }
+
+  @Override
   public void unregister() {
+    accepted.cancel();
+    accepted = Subscription.NONE;
     teleportDashes.clear();
     super.unregister();
   }
@@ -127,6 +146,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     teleportDashes.remove(e.player().uuid());
+    PredictedMotion.forget(e.player().uuid());
   }
 
   private List<String> getTriggerCombos() {
@@ -171,10 +191,50 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   }
 
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerMoveEvent e) {
+    if (!PredictedMotion.available()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    int level = isPlayerEnabled(p) ? getActiveLevel(p) : 0;
+    if (level <= 0 || !getConfig().enableSneakTrigger) {
+      PredictedMotion.sync(p, SeaborneDeclarations.Kernels.TIDE_DASH, null);
+      return;
+    }
+    boolean water = getConfig().allowWaterTrigger && preferenceEnabled(p, WATER);
+    boolean rain = getConfig().allowRainTrigger && preferenceEnabled(p, RAIN) && SeaborneWet.isRainingOn(p);
+    PredictedMotion.sync(p, SeaborneDeclarations.Kernels.TIDE_DASH, new MotionTuning(level, Map.of(
+        "distance", getDashDistance(level), "ticks", (double) getConfig().dashTicks,
+        "cooldown", (double) getCooldownTicks(level), "water", water ? 1D : 0D, "rain", rain ? 1D : 0D,
+        "yieldSwim", SeaborneHydroJet.sharesSneak(p) && hydroClaimsSwimSneak(p) ? 1D : 0D)));
+  }
+
+  private boolean hydroClaimsSwimSneak(PlayerRef p) {
+    for (Adaptation<?> candidate : getSkill().getAdaptations()) {
+      if (candidate instanceof SeaborneHydroJet hydro && hydro.claimsSwimSneak(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private void accepted(PlayerRef p, MotionResult result) {
+    if (result.cue() == null) {
+      return;
+    }
+    withPlayerThread(p, () -> {
+      int level = getActiveLevel(p);
+      if (level > 0) {
+        settle(p, level);
+      }
+    });
+  }
+
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if (!e.isSneaking()) {
+    if (PredictedMotion.available() || !e.isSneaking()) {
       return;
     }
 
@@ -192,7 +252,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     }
 
     PlayerRef p = e.player();
-    if (!getConfig().enableAttackTrigger || !preferenceEnabled(p, ATTACK) || p.hasCooldown(HEART_OF_THE_SEA)) {
+    if (PredictedMotion.available() || !getConfig().enableAttackTrigger || !preferenceEnabled(p, ATTACK) || p.hasCooldown(HEART_OF_THE_SEA)) {
       return;
     }
 
@@ -380,6 +440,10 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         .cullRadius(32)
         .frame((f, tick, progress) -> f.ring(Particles.BUBBLE, 0.3D + (arrivalRadius * progress), 12, 0.2D))
         .start();
+    settle(p, level);
+  }
+
+  private void settle(PlayerRef p, int level) {
     int cooldownTicks = getCooldownTicks(level);
     p.setCooldown(HEART_OF_THE_SEA, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
@@ -509,6 +573,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     double cooldownTicksFactor = 80;
     @ConfigDoc(value = "Controls Xp Per Burst for the Seaborne Tidecaller adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerBurst = 11;
+    @ConfigDoc(value = "Ticks a predicted dash takes to cover its distance, where the client predicts movement.", impact = "Lower values make the dash snappier.")
+    int dashTicks = 6;
     @ConfigDoc(value = "Allows the original rain-based trigger for Tidecaller dashes.", impact = "Disable this to make dashes water-only.")
     boolean allowRainTrigger = true;
     @ConfigDoc(value = "Allows Tidecaller dashes while the player is in water.", impact = "Enable this to make sneak/attack water woosh work consistently.")

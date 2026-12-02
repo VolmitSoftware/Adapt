@@ -2,7 +2,15 @@ package art.arcane.adapt.content.adaptation.seaborrne;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.projectile.Thrown;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -10,10 +18,12 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -117,6 +127,9 @@ public final class SeaborneTridents {
     if (distance <= PICKUP_DISTANCE) {
       return;
     }
+    if (ThrownPort.current().available() && returnReal(trident, p, level, tridentLocation, toPlayer)) {
+      return;
+    }
 
     if (stuck) {
       Loc freed = tridentLocation
@@ -131,6 +144,42 @@ public final class SeaborneTridents {
       recall.returning(p, tridentLocation);
     }
     scheduleNextRecall(trident, p, level, ticksLived);
+  }
+
+  /**
+   * Turns the trident back as Adapt's own thrown item: it leaves the block or its flight, flies home on a curve
+   * computed in its own tick and lands in the thrower's inventory. False when no thrown item could be made.
+   */
+  private boolean returnReal(ProjectileRef trident, PlayerRef p, int level, Loc from, Vec3 toPlayer) {
+    ItemRef item = trident.item();
+    if (item == null || item.isEmpty()) {
+      return false;
+    }
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+        .spin(0D)
+        .gravity(0D)
+        .drag(0D)
+        .returns(ThrownSpec.Return.AFTER_TICKS, 0)
+        .lifetimeTicks(MAX_RECALL_TICKS)
+        .onReturn((Thrown thrown) -> AdaptApi.scheduler().runEntity(p, () -> catchReturned(p, item)))
+        .build();
+    Optional<Thrown> thrown = ThrownPort.current().throwItem(p, item.copy(), from,
+        toPlayer.normalize().multiply(recall.speed(level)), spec);
+    if (thrown.isEmpty()) {
+      return false;
+    }
+    trident.remove();
+    Fx.attach(owner, thrown.get().entity(), FxCue.of(SeaborneDeclarations.Cues.RECALL), FxKind.AESTHETIC, p);
+    recall.returning(p, from);
+    return true;
+  }
+
+  private static void catchReturned(PlayerRef p, ItemRef item) {
+    for (ItemRef left : p.inventory().addItem(item)) {
+      if (left != null && !left.isEmpty()) {
+        p.world().dropItemNaturally(p.location().position(), left);
+      }
+    }
   }
 
   private void beginReleaseTeleport(ProjectileRef trident, UUID tridentId, PlayerRef p, int level, int ticksLived,

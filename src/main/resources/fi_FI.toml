@@ -43915,3 +43915,24 @@ lore1 = "Terveyttä sekunnissa"
 name = "Golemin heitto"
 description = "Hiivi ja napsauta oikealla omaa kupari- tai pakkasgolemiasi molemmat kädet tyhjinä heittääksesi sen sinne, minne katsot. Se vahingoittaa ensimmäistä olentoa tai pelaajaa, johon osuu, ja antaa sille Hitauden, eikä se saa putoamisvahinkoa laskeutuessaan."
 lore1 = "Vahinko"
+
+[adapt.client.required]
+missing = "Tämä palvelin vaatii Adapt-modin. Asenna Adapt {version} alustalle {loader} {minecraft}. {url}"
+mismatch = "Adapt-versiot eivät täsmää. Palvelin: {server_version} build {server_build}. Sinä: {client_version} build {client_build}. {url}"
+content = "Adapt-sisältö ei täsmää. Puuttuu tai eroaa sinulla: {namespaces}."
+lost = "Adapt-modi lakkasi vastaamasta: {reason}. Yhdistä uudelleen jatkaaksesi pelaamista."
+
+[adapt.architect.gravity_shift]
+name = "Painovoiman käännös"
+description = "Käännä oma painovoimasi seinään tai kattoon nuolinäppäimillä. Shift ja nuoli kääntää sinut sille seinälle, Ylös kääntää kattoon, Alas palauttaa, Vasen palaa askeleen."
+lore1 = "Sekunnit ilman maailman painovoimaa"
+lore2 = "Anteeksi annetut putoamiskuutiot käännöksen jälkeen"
+lore3 = "Kääntyy seinään enintään 3 kuution päästä"
+lore4 = "Lisää kattokäännöksen, pinnat enintään 8 kuution päästä"
+lore5 = "Pintaa ei tarvita; pinnan valinta enintään 16 kuutioon"
+lore = ["Sekunnit ilman maailman painovoimaa", "Anteeksi annetut putoamiskuutiot käännöksen jälkeen", "Kääntyy seinään enintään 3 kuution päästä", "Lisää kattokäännöksen, pinnat enintään 8 kuution päästä", "Pintaa ei tarvita; pinnan valinta enintään 16 kuutioon"]
+
+[adapt.skill.architect.group]
+building = "Rakentaminen"
+working = "Muotoilu"
+moving = "Liikkuminen"

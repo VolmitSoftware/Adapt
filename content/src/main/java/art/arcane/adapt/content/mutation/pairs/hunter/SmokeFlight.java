@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -72,7 +77,18 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
       return Outcome.MISSED;
     }
     player.inventory().removeItem(GUNPOWDER, 1);
-    Cloud cloud = new Cloud(use.center(), getConfig().cloudRadius, System.currentTimeMillis() + getConfig().cloudMillis);
+    boolean field = FieldPort.current().available() && FieldPort.current().open(use.center(),
+        FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, getConfig().cloudRadius)
+            .shape(FieldSpec.Shape.SPHERE, getConfig().cloudRadius)
+            .lifetimeTicks((int) (getConfig().cloudMillis / 50L))
+            .owner(player)
+            .blocksSight()
+            .args(StealthFx.shellless(FxArgs.EMPTY))
+            .build()).isPresent();
+    if (field) {
+      StealthFx.smokeScreen(this, use.center(), getConfig().cloudRadius, (int) (getConfig().cloudMillis / 50L), FxArgs.EMPTY, player);
+    }
+    Cloud cloud = new Cloud(use.center(), getConfig().cloudRadius, System.currentTimeMillis() + getConfig().cloudMillis, field);
     CLOUDS.add(cloud);
     blind(cloud);
     return Outcome.INSTANT;
@@ -96,8 +112,10 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
   }
 
   private void blind(Cloud cloud) {
-    fx(cloud.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
-        .particle(Particles.CAMPFIRE_COSY_SMOKE, 10, cloud.radius() / 2D, 0.6D, cloud.radius() / 2D, 0.01D, 0D);
+    if (!cloud.field()) {
+      fx(cloud.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
+          .particle(Particles.CAMPFIRE_COSY_SMOKE, 10, cloud.radius() / 2D, 0.6D, cloud.radius() / 2D, 0.01D, 0D);
+    }
     double radius = cloud.radius();
     for (EntityRef entity : cloud.center().world().nearbyEntities(cloud.center().position(), radius, radius, radius)) {
       if (entity instanceof MobRef mob && mob.target() instanceof PlayerRef) {
@@ -120,7 +138,7 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
     super.unregister();
   }
 
-  private record Cloud(Loc center, double radius, long until) {
+  private record Cloud(Loc center, double radius, long until, boolean field) {
   }
 
   @ConfigDescription("Blood Frenzy's burst after a hit leaves a smoke cloud that blinds mobs, for one gunpowder.")

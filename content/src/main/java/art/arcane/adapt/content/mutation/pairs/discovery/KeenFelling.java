@@ -9,10 +9,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -95,7 +95,7 @@ public final class KeenFelling extends PairAbility<KeenFelling.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     hearts.remove(e.player().uuid());
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -137,7 +137,7 @@ public final class KeenFelling extends PairAbility<KeenFelling.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

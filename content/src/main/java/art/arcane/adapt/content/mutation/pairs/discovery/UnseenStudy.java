@@ -14,7 +14,10 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +35,7 @@ import java.util.UUID;
  * while sneaking makes it lose track of you.
  */
 public final class UnseenStudy extends PairAbility<UnseenStudy.Config> {
+  private static final int EYE_CLOSED = 1;
   private final GazeTimer gaze = new GazeTimer();
   private final Map<UUID, Long> studiedUntil = playerState();
   private final Map<UUID, Long> lostUntil = playerState();
@@ -115,8 +119,11 @@ public final class UnseenStudy extends PairAbility<UnseenStudy.Config> {
     if (mob.target() != null && mob.target().uuid().equals(player.uuid())) {
       mob.setTarget(null);
     }
-    fx(target.location().add(0D, target.height() * 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.SMOKE, 8, 0.3D);
+    if (!LayerPort.current().show(target, LayerSpec.of(DiscoveryDeclarations.LAYER_INSIGHT_PLATE).value(EYE_CLOSED)
+        .onlyFor(player).forTicks((int) (getConfig().lostMillis / 50L)))) {
+      fx(target.location().add(0D, target.height() * 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+          .burst(Particles.SMOKE, 8, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 

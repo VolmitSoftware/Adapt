@@ -3,6 +3,7 @@ package art.arcane.adapt.clientui;
 import art.arcane.adapt.clientui.mixin.KeyMappingClicks;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -18,13 +19,20 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Gameplay input at the key-mapping layer. The hidden client never grabs the pointer, so mouse callbacks only grab and
  * return; held actions here set the mappings directly every tick and let continueAttack run without a grabbed pointer.
+ * Held, clicked and sequenced actions also press the mapping's bound key or mouse button as the physical state reports
+ * it, for code that reads keys past the key table.
  */
 public final class Gameplay {
     private static final Map<Action, Long> HELD = new EnumMap<>(Action.class);
+    private static final Map<Action, Long> TAPPED = new EnumMap<>(Action.class);
+    private static final Set<Integer> MOUSE = ConcurrentHashMap.newKeySet();
+    private static final long CLICK_TICKS = 2L;
     private static long tick;
     private static JumpSequence jumps;
     private static JsonArray jumpTrace = new JsonArray();
@@ -68,31 +76,82 @@ public final class Gameplay {
         if (down) {
             HELD.put(action, ticks > 0 ? tick + ticks : Long.MAX_VALUE);
             mapping.setDown(true);
+            physical(mapping, true);
         } else {
             HELD.remove(action);
             mapping.setDown(false);
+            physical(mapping, false);
         }
     }
 
     /** Queues one press of the mapping, as a real click would: attack swings at the crosshair entity or the air. */
     static void click(Minecraft client, String name) {
-        KeyMappingClicks clicks = (KeyMappingClicks) Action.of(name).mapping(client.options);
+        Action action = Action.of(name);
+        KeyMapping mapping = action.mapping(client.options);
+        KeyMappingClicks clicks = (KeyMappingClicks) mapping;
         clicks.adaptUiSetClicks(clicks.adaptUiClicks() + 1);
+        TAPPED.put(action, tick + CLICK_TICKS);
+        physical(mapping, true);
     }
 
     static void releaseAll(Minecraft client) {
         for (Action action : HELD.keySet()) {
             action.mapping(client.options).setDown(false);
+            physical(action.mapping(client.options), false);
+        }
+        for (Action action : TAPPED.keySet()) {
+            physical(action.mapping(client.options), false);
         }
         HELD.clear();
+        TAPPED.clear();
+        MOUSE.clear();
+    }
+
+    /** Whether mouse button {@code button} (0 left, 1 right, 2 middle) is held by a synthetic action. */
+    public static boolean mouseDown(int button) {
+        return MOUSE.contains(button);
+    }
+
+    /** The mouse key value as 0 left, 1 right, 2 middle; the version's own button constants differ (26.3 counts from 1). */
+    private static int button(int value) {
+        if (value == InputConstants.MOUSE_BUTTON_LEFT) {
+            return 0;
+        }
+        if (value == InputConstants.MOUSE_BUTTON_RIGHT) {
+            return 1;
+        }
+        return value == InputConstants.MOUSE_BUTTON_MIDDLE ? 2 : -1;
+    }
+
+    /** Presses or lets go of the key or mouse button the mapping is bound to, as the physical state reports it. */
+    private static void physical(KeyMapping mapping, boolean down) {
+        InputConstants.Key key = InputConstants.getKey(mapping.saveString());
+        if (key.equals(InputConstants.UNKNOWN)) {
+            return;
+        }
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            int button = button(key.getValue());
+            if (down) {
+                MOUSE.add(button);
+            } else {
+                MOUSE.remove(button);
+            }
+        } else {
+            Keys.hold(key.getValue(), down);
+        }
     }
 
     /**
-     * Presses jump for {@code tap} ticks at each offset of {@code presses} (client ticks after the call, the first
-     * normally 0) and records every tick until the player lands after the last press, at most 80 ticks.
+     * Presses {@code action} (jump unless named) for {@code tap} ticks at each offset of {@code presses} (client ticks
+     * after the call, the first normally 0) and records every tick until the player lands after the last press, at most
+     * 80 ticks. Exact tick offsets make double taps that HTTP round trips under load can merge into one tick.
      */
-    static void jumpSequence(long[] presses, long tap) {
-        jumps = new JumpSequence(presses, Math.max(1L, tap));
+    static void jumpSequence(Minecraft client, String action, long[] presses, long tap) {
+        if (jumps != null) {
+            jumps.mapping.setDown(false);
+            physical(jumps.mapping, false);
+        }
+        jumps = new JumpSequence(Action.of(action).mapping(client.options), presses, Math.max(1L, tap));
         jumpTrace = new JsonArray();
     }
 
@@ -118,6 +177,15 @@ public final class Gameplay {
                 effectTrace.add(Effects.sample(client.player, tick));
             }
         }
+        TAPPED.entrySet().removeIf(entry -> {
+            if (tick < entry.getValue()) {
+                return false;
+            }
+            if (!HELD.containsKey(entry.getKey())) {
+                physical(entry.getKey().mapping(client.options), false);
+            }
+            return true;
+        });
         if (HELD.isEmpty()) {
             return;
         }
@@ -125,6 +193,7 @@ public final class Gameplay {
             KeyMapping mapping = entry.getKey().mapping(client.options);
             if (tick >= entry.getValue()) {
                 mapping.setDown(false);
+                physical(mapping, false);
                 return true;
             }
             mapping.setDown(true);
@@ -212,12 +281,14 @@ public final class Gameplay {
     }
 
     private static final class JumpSequence {
+        private final KeyMapping mapping;
         private final long[] presses;
         private final long tap;
         private long index;
         private boolean wasAirborne;
 
-        private JumpSequence(long[] presses, long tap) {
+        private JumpSequence(KeyMapping mapping, long[] presses, long tap) {
+            this.mapping = mapping;
             this.presses = presses;
             this.tap = tap;
         }
@@ -234,7 +305,8 @@ public final class Gameplay {
                 down |= index >= press && index < press + tap;
                 last = Math.max(last, press + tap);
             }
-            client.options.keyJump.setDown(down);
+            mapping.setDown(down);
+            physical(mapping, down);
             JsonObject entry = new JsonObject();
             entry.addProperty("i", index);
             entry.addProperty("jump", down);
@@ -248,7 +320,8 @@ public final class Gameplay {
             wasAirborne |= !player.onGround();
             index++;
             if (index > 80 || index > last && wasAirborne && player.onGround()) {
-                client.options.keyJump.setDown(false);
+                mapping.setDown(false);
+                physical(mapping, false);
                 jumps = null;
             }
         }

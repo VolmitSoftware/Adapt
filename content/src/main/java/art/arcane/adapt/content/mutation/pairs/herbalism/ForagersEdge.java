@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -52,7 +57,12 @@ public final class ForagersEdge extends PairAbility<ForagersEdge.Config> {
       return;
     }
     for (ItemEntityRef item : e.items()) {
-      bank(player, item.item());
+      ItemRef stack = item.item();
+      if (HerbalismHungryHippo.isFood(stack.type()) && HerbalismDeclarations.HOMEGROWN.write(stack, player.uuid())) {
+        item.setItem(stack);
+      } else {
+        bank(player, stack);
+      }
     }
   }
 
@@ -62,7 +72,7 @@ public final class ForagersEdge extends PairAbility<ForagersEdge.Config> {
     if (getActiveLevel(player) <= 0) {
       return;
     }
-    BlockRef crop = HerbalismParts.replantTarget(e);
+    BlockRef crop = Declarations.registered() ? null : HerbalismParts.replantTarget(e);
     if (crop == null) {
       return;
     }
@@ -81,8 +91,12 @@ public final class ForagersEdge extends PairAbility<ForagersEdge.Config> {
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
     Id food = e.item().type();
-    if (getActiveLevel(player) <= 0 || !HerbalismHungryHippo.isFood(food)
-        || tally.of(player, food) <= 0) {
+    if (getActiveLevel(player) <= 0 || !HerbalismHungryHippo.isFood(food)) {
+      return;
+    }
+    if (Declarations.registered()
+        ? !HerbalismDeclarations.HOMEGROWN.read(e.item()).map(player.uuid()::equals).orElse(false)
+        : tally.of(player, food) <= 0) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -95,12 +109,15 @@ public final class ForagersEdge extends PairAbility<ForagersEdge.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    tally.add(player, e.item().type(), -1);
+    if (!Declarations.registered()) {
+      tally.add(player, e.item().type(), -1);
+    }
     int ticks = (int) (byLevel(getConfig().buffMillisByLevel, use.level()) / 50L);
     player.addEffect(EffectInstance.of(STRENGTH, ticks, getConfig().strengthAmplifier));
     player.addEffect(EffectInstance.of(SPEED, ticks, getConfig().speedAmplifier));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.HAPPY_VILLAGER, 8, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("herbalism/forager_rush"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .burst(Particles.HAPPY_VILLAGER, 8, 0.4D));
     return Outcome.lasting(player, ticks);
   }
 

@@ -4,15 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWater;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkKernel;
+import art.arcane.adapt.content.adaptation.rift.RiftPearlBounce;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -32,13 +38,21 @@ import java.util.function.Predicate;
  * players who hold this.
  */
 public final class DeepBlink extends PairAbility<DeepBlink.Config> {
+  private static final Id CUE = Id.adapt("rift/deep_blink");
+
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
   private static final int TICKS_PER_BUBBLE = 30;
   private final Predicate<PlayerRef> underwaterBlink = (PlayerRef player) -> getActiveLevel(player) > 0;
+  private final RiftPearlBounce underwater = new RiftPearlBounce((int level) -> 0D, () -> 1.5D,
+      (PlayerRef player) -> { });
 
   public DeepBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
     PhaseStep.underwaterWhile(underwaterBlink);
+    RiftBlink.contribute(getId(), RiftBlinkKernel.WATER_REACH, (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level > 0 ? byLevel(getConfig().distanceMultiplierByLevel, level) : 0D;
+    });
   }
 
   @Override
@@ -83,6 +97,9 @@ public final class DeepBlink extends PairAbility<DeepBlink.Config> {
       return Outcome.MISSED;
     }
     Vec3 launch = pearl.velocity();
+    if (BoltPort.current().available() && underwater.bolt(this, pearl, use.player(), use.level(), 0, 0D)) {
+      return Outcome.INSTANT;
+    }
     pearl.setGravity(false);
     keepStraight(pearl, launch, Math.max(1, getConfig().straightPearlTicks));
     return Outcome.INSTANT;
@@ -90,16 +107,18 @@ public final class DeepBlink extends PairAbility<DeepBlink.Config> {
 
   private Outcome deepen(BlockUse use, PlayerTeleportEvent e) {
     PlayerRef player = use.player();
-    double travelled = e.from().sameWorld(e.to()) ? e.from().distance(e.to()) : 0D;
+    double travelled = RiftMoves.from(e).sameWorld(e.to()) ? RiftMoves.from(e).distance(e.to()) : 0D;
     double multiplier = Math.max(1D, byLevel(getConfig().distanceMultiplierByLevel, use.level()));
-    Loc further = RiftBlinkShifts.stretched(e, travelled * (multiplier - 1D));
+    boolean predicted = !RiftMoves.from(e).equals(e.from());
+    Loc further = predicted ? null : RiftBlinkShifts.stretched(e, travelled * (multiplier - 1D));
     if (further != null) {
       RiftBlinkShifts.redirect(e, further);
     }
     int air = player.remainingAir() + (byLevel(getConfig().bubblesByLevel, use.level()) * TICKS_PER_BUBBLE);
     player.setRemainingAir(Math.min(player.maximumAir(), air));
-    fx(e.to().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.BUBBLE, 12, 0.5D);
+    cue(e.to().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .burst(Particles.BUBBLE, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

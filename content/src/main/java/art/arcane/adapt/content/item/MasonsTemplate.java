@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.item;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.ToolUse;
@@ -25,12 +26,13 @@ public final class MasonsTemplate extends MutationTool<MasonsTemplate.Data> {
   public static final Id ID = Id.adapt("architect/tool/masons_template");
   /** Template Copy's craft, the one recipe outside the template's own that may take a template. */
   public static final Id COPY_RECIPE = Id.adapt("crafting-template-copy");
+  public static final CustomItem.Definition<Data> ITEM = ToolItems.builder(ID, Id.minecraft("paper"), Data.class, new Data())
+      .consumableBy((Id recipe) -> ToolItems.toolRecipe(recipe) || COPY_RECIPE.equals(recipe)).build();
   private static final int HOTBAR_SLOTS = 9;
   private final Skyhook owner;
 
   public MasonsTemplate(Skyhook owner) {
-    super(ToolItems.builder(ID, Id.minecraft("paper"), Data.class, new Data())
-        .consumableBy((Id recipe) -> ToolItems.toolRecipe(recipe) || COPY_RECIPE.equals(recipe)).build(), owner, 1);
+    super(ITEM, owner, 1);
     this.owner = owner;
   }
 
@@ -79,7 +81,8 @@ public final class MasonsTemplate extends MutationTool<MasonsTemplate.Data> {
     }
     ArchitectPattern pattern = data.pattern;
     lines.add(TextFormat.WHITE + Text.key("adapt.tool.architect.masons_template.pattern").withMarkup("width", String.valueOf(pattern.width())).withMarkup("height", String.valueOf(pattern.height())).withMarkup("depth", String.valueOf(pattern.depth())).withMarkup("count", String.valueOf(pattern.count())).resolve());
-    lines.add(TextFormat.AQUA + (data.replace ? Text.key("adapt.tool.architect.masons_template.mode_replace") : Text.key("adapt.tool.architect.masons_template.mode_stamp")).resolve());
+    ModeLines.add(lines, List.of(Text.key("adapt.tool.architect.masons_template.mode_stamp").resolve(),
+        Text.key("adapt.tool.architect.masons_template.mode_replace").resolve()), data.replace ? 1 : 0);
     for (String usage : List.of("usage_stamp", "usage_turn", "usage_repeat", "usage_undo", "usage_mode", "usage_wipe")) {
       lines.add(TextFormat.DARK_GRAY + Text.key("adapt.tool.architect.masons_template." + usage).resolve());
     }

@@ -3,6 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -17,8 +22,11 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
@@ -34,12 +42,43 @@ import java.util.function.Predicate;
 
 /** Lookups the Golemancy abilities share: a player's awake golems, a golem's owner, and per-golem cooldowns. */
 final class Golems {
+  /** The Overseer's target outline colour, for pairs that mark a golem's target. */
+  static final Rgb TARGET = new Rgb(255, 85, 85);
+  private static final double SHOT_SPEED = 1.6D;
+  /** Ticks a tossed item flies before it arrives. */
+  static final int TOSS_TICKS = 12;
+  private static final double TOSS_GRAVITY = 0.05D;
   private static final double HOME_CHEST_REACH = 96D;
 
   private Golems() {
   }
 
   /** The bound, awake golem behind {@code entity}, if it is one. */
+
+  /** A harmless bolt from the golem's hands to {@code to} where clients draw bolts; false where none flew. */
+  static boolean shot(MobRef golem, Loc to, Id trail) {
+    Loc hand = golem.location().add(0D, golem.height() * 0.7D, 0D);
+    Vec3 path = to.position().subtract(hand.position());
+    double distance = path.length();
+    if (distance < 1.0E-3D) {
+      return false;
+    }
+    int ticks = Math.max(2, (int) Math.ceil(distance / SHOT_SPEED));
+    return BoltPort.current().fire(golem, hand, path.normalize().multiply(SHOT_SPEED),
+        BoltSpec.builder(AdaptIds.EntityStyles.BOLT).gravity(0D).drag(0D).trail(trail).lifetimeTicks(ticks).build()).isPresent();
+  }
+
+  /** {@code item} tossed in an arc from the golem's hands to {@code to} where clients draw thrown items; false where not. */
+  static boolean toss(MobRef golem, Loc to, ItemRef item) {
+    Loc hand = golem.location().add(0D, golem.height() * 0.8D, 0D);
+    Vec3 path = to.position().subtract(hand.position());
+    if (path.length() < 1.0E-3D) {
+      return false;
+    }
+    Vec3 velocity = path.multiply(1D / TOSS_TICKS).add(0D, 0.5D * TOSS_GRAVITY * TOSS_TICKS, 0D);
+    return ThrownPort.current().throwItem(golem, item, hand, velocity, ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+        .gravity(TOSS_GRAVITY).drag(0D).lifetimeTicks(TOSS_TICKS).build()).isPresent();
+  }
   static Optional<GolemHandle> of(@Nullable EntityRef entity) {
     if (!(entity instanceof MobRef)) {
       return Optional.empty();

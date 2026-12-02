@@ -31,6 +31,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 /** Swords leading Excavation, second ability: a sword kill on soft ground can leave a grave a shovel digs for treasure. */
 public final class GravesideKill extends PairAbility<GravesideKill.Config> {
@@ -99,9 +102,11 @@ public final class GravesideKill extends PairAbility<GravesideKill.Config> {
     PlayerRef player = use.player();
     graves.put(new Grave(player.uuid(), ground.world().name(), ground.pos()), now + getConfig().graveMillis);
     Loc top = ground.center().add(0, 0.6D, 0);
-    fx(top, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
-        .particle(Particles.SOUL, 8, 0.3D, 0.1D, 0.3D, 0.02D, 0D)
-        .particle(Particles.ASH, 12, 0.4D, 0.2D, 0.4D, 0.01D, 0D);
+    if (!FidelityKit.box("adapt:swords/grave", ground.pos().toString(), player, ground.location(), new Vec3(1D, 1D, 1D), Rgb.of(0x8A7452), (int) (getConfig().graveMillis / 50L))) {
+      fx(top, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
+          .particle(Particles.SOUL, 8, 0.3D, 0.1D, 0.3D, 0.02D, 0D)
+          .particle(Particles.ASH, 12, 0.4D, 0.2D, 0.4D, 0.01D, 0D);
+    }
     return Outcome.INSTANT;
   }
 

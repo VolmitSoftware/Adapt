@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,9 +14,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -79,13 +84,16 @@ public final class OverflowSnatch extends PairAbility<OverflowSnatch.Config> {
     int sent = 0;
     for (ItemEntityRef drop : StealthKit.drops(player, getConfig().snatchReach, getConfig().maxItems,
         (ItemEntityRef item) -> canSnatchItem(player, item))) {
+      UnarmedFx.flyIn(drop.item(), drop.location(), golem);
       drop.teleport(golem.location().add(0, 0.5D, 0), TeleportCause.PLUGIN);
       sent++;
     }
     if (sent == 0) {
       return Outcome.MISSED;
     }
-    fx(golem.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 8, 0.4D);
+    cue(golem.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("golem_stow"), FxArgs.builder()
+            .integer("count", sent).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.PORTAL, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -187,7 +187,7 @@ public final class AdaptCore {
     if (!ItemDurability.perStack()) {
       registerCoreListener(new ItemDurability());
     }
-    if (!platform.host().supports(EngineFeature.PLAYER_INPUT)) {
+    if (!platform.host().supports(EngineFeature.PLAYER_INPUT) && !ClientUiService.modded()) {
       registerCoreListener(MidairJumps.start());
     }
     registerCoreListener(new BrewingManager());

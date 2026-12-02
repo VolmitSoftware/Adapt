@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.adaptation.rift.RiftEnderTaglock;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -39,6 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Field pins it and unable to land a hit until the hold ends.
  */
 public final class FrozenArrival extends PairAbility<FrozenArrival.Config> {
+  private static final Id CUE = Id.adapt("rift/frozen_arrival");
+
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
   private static final DataKey<String> TAGLOCK = DataKey.adapt(RiftEnderTaglock.TARGET_KEY_NAME, DataCodecs.STRING);
   private static final int PIN_STRENGTH = 6;
@@ -48,6 +54,7 @@ public final class FrozenArrival extends PairAbility<FrozenArrival.Config> {
 
   public FrozenArrival(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blue_ice"));
+    RiftEnderTaglock.onArrival(Id.adapt("rift/frozen_arrival"), this::arrived);
   }
 
   @Override
@@ -55,10 +62,18 @@ public final class FrozenArrival extends PairAbility<FrozenArrival.Config> {
     statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50D, 1), 1);
   }
 
+  /** Where the taglock flies as its own projectile there is no pearl hit, so the arrival itself sets off the hold. */
+  private void arrived(PlayerRef thrower, LivingRef target) {
+    if (RiftFidelity.registered() && !(target instanceof PlayerRef) && thrower.isOnline()
+        && getActiveLevel(thrower) > 0 && target.isValid() && !target.isDead()) {
+      fire(thrower, target, target.location(), false);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
     ProjectileRef pearl = e.projectile();
-    if (e.isCancelled() || !ENDER_PEARL.equals(pearl.type()) || !(pearl.shooter() instanceof PlayerRef thrower)
+    if (e.isCancelled() || RiftFidelity.registered() || !ENDER_PEARL.equals(pearl.type()) || !(pearl.shooter() instanceof PlayerRef thrower)
         || getActiveLevel(thrower) <= 0) {
       return;
     }
@@ -98,11 +113,13 @@ public final class FrozenArrival extends PairAbility<FrozenArrival.Config> {
     Long until = System.currentTimeMillis() + (ticks * 50L);
     heldUntil.put(id, until);
     AdaptApi.scheduler().runEntity(target, () -> heldUntil.remove(id, until), ticks);
-    ChronosStasisField.applyStasis(this, target, PIN_STRENGTH, -PIN_STRENGTH, ticks);
-    target.setVelocity(Vec3.ZERO);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    if (!ChronosTime.freeze(target, ticks)) {
+      ChronosStasisField.applyStasis(this, target, PIN_STRENGTH, -PIN_STRENGTH, ticks);
+      target.setVelocity(Vec3.ZERO);
+    }
+    cue(target, FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
         .ring(Particles.END_ROD, 0.9D, 14, 1D)
-        .sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F);
+        .sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F));
     return Outcome.lasting(target, ticks);
   }
 

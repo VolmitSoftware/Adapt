@@ -1,0 +1,17 @@
+{
+  "en_us": {
+    "key.adapt.rift.blink": "Rift Blink",
+    "key.adapt.rift.descent": "Rift Descent",
+    "key.adapt.rift.void_magnet": "Void Magnet",
+    "key.adapt.rift.pocket_realm": "Pocket Realm",
+    "key.adapt.rift.ender_chest": "Remote Ender Chest",
+    "key.adapt.rift.pocket_store": "Store in Pocket",
+    "key.adapt.rift.void_kip": "Void Kip",
+    "block.adapt.rift_anchor": "Rift Anchor",
+    "block.adapt.void_glass": "Void Glass",
+    "effect.adapt.rift_resistance": "Rift Resistance",
+    "item.adapt.rift.tool.anchor": "Rift Anchor",
+    "item.adapt.rift.tool.eye": "Rift Eye",
+    "item.adapt.conduit_taglock": "Rift Conduit Taglock"
+  }
+}

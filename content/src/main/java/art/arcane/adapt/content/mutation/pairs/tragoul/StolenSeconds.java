@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,7 +17,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosDebt;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -26,6 +29,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.Deque;
@@ -36,6 +40,8 @@ import java.util.List;
  * the damage Borrowed Time still holds against you.
  */
 public final class StolenSeconds extends PairAbility<StolenSeconds.Config> {
+  private static final Id CLOCK = Id.minecraft("clock");
+
   public StolenSeconds(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
   }
@@ -58,7 +64,8 @@ public final class StolenSeconds extends PairAbility<StolenSeconds.Config> {
     if (killer == null || killer.uuid().equals(victim.uuid()) || getActiveLevel(killer) <= 0) {
       return;
     }
-    fire(killer, null, killer.location(), Mutations.farmed(killer, victim));
+    fire(killer, null, killer.location(), Mutations.farmed(killer, victim),
+        victim.location().add(0D, victim.height() * 0.5D, 0D));
   }
 
   @Override
@@ -68,6 +75,14 @@ public final class StolenSeconds extends PairAbility<StolenSeconds.Config> {
     double repaid = repay(player, byLevel(getConfig().repaidByLevel, use.level()));
     if (stretched <= 0 && repaid <= 0D) {
       return Outcome.MISSED;
+    }
+    Loc corpse = context(Loc.class);
+    if (corpse != null && TragoulCues.flyIn(AdaptApi.platform().host().items().create(CLOCK), corpse, player)) {
+      TragoulCues.play(this, corpse, TragOulDeclarations.CUE_STOLEN_SECONDS,
+          TragoulCues.toward(corpse, player.location().add(0D, 1D, 0D)).build(), FxPriority.TRANSITION, player,
+          (FxEmitter ignored) -> {
+          });
+      return Outcome.INSTANT;
     }
     fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.SOUL, 4, 0D, 0.1D, 0D, 0.2D, 0.01D)

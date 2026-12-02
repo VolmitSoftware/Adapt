@@ -43915,3 +43915,24 @@ lore1 = "每秒生命值"
 name = "傀儡投掷"
 description = "双手空着，对你自己的铜傀儡或霜傀儡潜行并右键点击，把它扔向你注视的位置。它会伤害第一个撞上的生物或玩家并使其缓慢，落地时自己不受坠落伤害。"
 lore1 = "伤害"
+
+[adapt.client.required]
+missing = "此服务器需要 Adapt 模组。请为 {loader} {minecraft} 安装 Adapt {version}。{url}"
+mismatch = "Adapt 版本不一致。服务器：{server_version} 构建 {server_build}。你：{client_version} 构建 {client_build}。{url}"
+content = "Adapt 内容不一致。你这边缺失或不同的：{namespaces}。"
+lost = "Adapt 模组停止响应：{reason}。请重新连接以继续游戏。"
+
+[adapt.architect.gravity_shift]
+name = "重力转换"
+description = "用方向键把自己的重力转向墙面或天花板。Shift 加方向键转向那面墙，上翻到天花板，下返回，左退回一步。"
+lore1 = "脱离世界重力的秒数"
+lore2 = "转换后免除的坠落格数"
+lore3 = "转向 3 格内的墙面"
+lore4 = "加入天花板翻转，8 格内的表面"
+lore5 = "无需表面；选面最远 16 格"
+lore = ["脱离世界重力的秒数", "转换后免除的坠落格数", "转向 3 格内的墙面", "加入天花板翻转，8 格内的表面", "无需表面；选面最远 16 格"]
+
+[adapt.skill.architect.group]
+building = "建造"
+working = "塑形"
+moving = "移动"

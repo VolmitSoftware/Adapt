@@ -4,10 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.crafting.CraftingProvisioner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -92,6 +98,10 @@ public final class HomegrownPortions extends PairAbility<HomegrownPortions.Confi
     if (food != null) {
       Refunds.give(player, food, getConfig().portions);
     }
+    cue(Refunds.bench(player), new FxCue(CraftingPairCues.HOMEGROWN, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter unused) -> {
+        });
     return Outcome.INSTANT;
   }
 

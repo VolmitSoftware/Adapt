@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,12 +16,14 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Unarmed leading Taming, third ability: Second Wind from a bare-hand kill also heals your pets nearby. */
 public final class PackSecondWind extends PairAbility<PackSecondWind.Config> {
@@ -54,8 +59,12 @@ public final class PackSecondWind extends PairAbility<PackSecondWind.Config> {
     for (LivingRef pet : UnarmedKit.pets(player, player.location(), getConfig().petRadius, UnarmedKit.MAX_CREATURES)) {
       if (pet.health() < pet.maxHealth()) {
         pet.heal(heal);
-        fx(pet.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-            .particle(Particles.HEART, 3, 0.2D, 0.2D, 0.2D, 0D, 0D);
+        Loc at = pet.location().add(0D, 1D, 0D);
+        Loc from = player.location().add(0D, 1D, 0D);
+        cue(at, new FxCue(UnarmedDeclarations.cue("pack_second_wind"), FxArgs.builder().number("dx", from.x() - at.x())
+                .number("dy", from.y() - at.y()).number("dz", from.z() - at.z()).build()),
+            FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx.particle(Particles.HEART, 3, 0.2D, 0.2D, 0.2D, 0D, 0D));
         healed++;
       }
     }

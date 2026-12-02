@@ -25,6 +25,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -36,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -46,6 +49,8 @@ import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -53,8 +58,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-
 public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCleansing.Config> {
+  private static final Rgb CURSE_VIOLET = Rgb.of(0x8B3FD9);
   public static final Id ID = Id.adapt("enchanting/curse_cleansing");
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.enchanting.preferences.enchantingcursecleansing.confirmation"), CommonPreferences.Toggle.OFF);
 
@@ -141,7 +146,13 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
     addStat(p, "enchanting.curse-cleansing.curses-removed", plan.cursesRemoved());
     xp(p, cleanseReward(getConfig().skillXpPerCurse, plan.cursesRemoved()));
     HudStatus.show(p, TextFormat.GREEN + Text.key("adapt.enchanting.curse_cleansing.message").withMarkup("count", String.valueOf(plan.cursesRemoved())).resolve());
-    cleanseFx(p);
+    EnchantingCues.play(this, EnchantingCues.menuTop(p), EnchantingDeclarations.CUE_GLYPH_BURN,
+        FxArgs.builder().color("tint", CURSE_VIOLET).integer("count", Math.min(plan.cursesRemoved() * 3, 12)).build(),
+        FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            cleanseFx(p);
+          }
+        });
     AdaptApi.scheduler().runEntity(p, p::updateInventory, 1);
   }
 

@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.AdaptModBootstrap;
 import art.arcane.adapt.mod.ModLoader;
 import art.arcane.adapt.mod.feature.loader.LoaderRecipeSync;
 import art.arcane.adapt.mod.platform.ModPermissionHost;
+import art.arcane.optics.gravity.fabric.GravityFabric;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -17,6 +18,7 @@ public final class AdaptFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        FabricContentRegistry.register();
         if (FabricLoader.getInstance().isModLoaded(FabricPermissions.MOD_ID)) {
             FabricPermissions permissions = FabricPermissions.create();
             if (permissions != null) {
@@ -24,7 +26,9 @@ public final class AdaptFabric implements ModInitializer {
             }
         }
         LoaderRecipeSync.install();
+        GravityFabric.initialize();
         FabricUiChannel.register();
+        FabricFidelityChannels.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> bootstrap.registerCommands(dispatcher));
         ServerLifecycleEvents.SERVER_STARTING.register(bootstrap::serverStarting);
         ServerLifecycleEvents.SERVER_STARTED.register(bootstrap::serverStarted);

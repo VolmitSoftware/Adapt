@@ -86,6 +86,14 @@ public final class MutatedText {
     return signatureMessage(words, parents, ability, ".description");
   }
 
+  /** How to use the ability with vanilla controls: its signature's {@code .usage}, or empty when it declares none. */
+  public static String usage(Words words, Parents parents, AbilitySlot ability) {
+    MutationSlot slot = parents.slot(ability);
+    Optional<String> owner = parents.claims().signature(slot).map(PairRegistry.Claim::owner);
+    TextKey key = owner.isPresent() ? declared(pairKey(owner.get(), slot) + ".usage") : null;
+    return key == null ? "" : words.text(key);
+  }
+
   /** The skill's Fuel by name, such as Swords Fuel. */
   public static String fuelName(Words words, Skill<?> skill) {
     return words.text(MutatedMessages.FUEL_NAME).replace("{skill}", skillName(words, skill));

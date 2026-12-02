@@ -1,0 +1,18 @@
+{
+  "lifetime": 40,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:soul_wisp",
+        "points": 2,
+        "z": 1.0,
+        "length": 0.3,
+        "color": "#4D7CFF"
+      },
+      "every": 2,
+      "until": 40
+    }
+  ]
+}

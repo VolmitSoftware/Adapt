@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -13,6 +17,7 @@ import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -69,6 +74,11 @@ public final class VoidDeposit extends PairAbility<VoidDeposit.Config> {
       if (golem.removeCarried(encoded)) {
         moved++;
       }
+    }
+    if (moved > 0) {
+      cue(golem.entity(), FxCue.of(GolemancyDeclarations.CUE_VOID_RIPPLE), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+          (FxEmitter ignored) -> {
+          });
     }
     return moved > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

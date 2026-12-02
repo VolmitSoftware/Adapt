@@ -75,6 +75,14 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
   /** The description shown on the adaptation's tile, in the language of the player being rendered for. */
   String getDescription();
 
+  /**
+   * How to use the adaptation with vanilla controls, in the language of the player being rendered for; empty when it
+   * declares none, as a passive does.
+   */
+  default String getUsage() {
+    return "";
+  }
+
   /** The coloured name. */
   String getDisplayName();
 

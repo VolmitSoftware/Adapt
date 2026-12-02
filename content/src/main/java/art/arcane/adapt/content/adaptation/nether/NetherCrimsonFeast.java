@@ -27,15 +27,24 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.FoodPort;
+import art.arcane.adapt.api.world.FoodSpec;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -47,13 +56,18 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Config> {
   public static final Id ID = Id.adapt("nether/crimson_feast");
@@ -66,6 +80,9 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
       Id.minecraft("weeping_vines"), Id.minecraft("twisting_vines"));
 
   private final Cooldowns eatCooldowns = cooldowns();
+  private static final Map<String, BiConsumer<PlayerRef, Id>> FEASTS = new ConcurrentHashMap<>();
+  private final Map<UUID, Integer> fed = new ConcurrentHashMap<>();
+  private Subscription feastKey = Subscription.NONE;
 
   public NetherCrimsonFeast() {
     super(ID);
@@ -90,7 +107,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, SNEAK, MEAL_BUFF);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, SNEAK, MEAL_BUFF), SNEAK);
   }
 
   @Override
@@ -98,6 +115,73 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     statLore(v, getFloraFood(level), 1);
     statLore(v, TextFormat.YELLOW, "+ ", Format.f(getFloraSaturation(level), 1), 2);
     statLore(v, Format.duration(getResistTicks(level) * 50D, 1), 3);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    feastKey = BindingRoute.on(this, NetherDeclarations.Bindings.CRIMSON_FEAST, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    feastKey.cancel();
+    feastKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    if (!FoodPort.current().available()) {
+      return;
+    }
+    for (PlayerProfile learner : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = learner.player();
+      if (player != null) {
+        withPlayerThread(player, null, () -> feed(player));
+      }
+    }
+  }
+
+  private void feed(PlayerRef p) {
+    int level = getActiveLevel(p);
+    Integer granted = fed.get(p.uuid());
+    if (granted != null && granted == level) {
+      return;
+    }
+    FoodPort port = FoodPort.current();
+    if (level <= 0) {
+      fed.remove(p.uuid());
+      for (Id flora : EDIBLE_FLORA) {
+        port.revoke(p, flora);
+      }
+      return;
+    }
+    fed.put(p.uuid(), level);
+    FoodSpec meal = new FoodSpec(getFloraFood(level), (float) getFloraSaturation(level), getConfig().eatTicks, false,
+        (PlayerRef eater) -> ate(eater));
+    for (Id flora : EDIBLE_FLORA) {
+      port.grant(p, flora, meal);
+    }
+  }
+
+  private void ate(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    grantNetherFireResist(p, level);
+    addStat(p, "nether.crimson-feast.fungi-eaten", 1);
+    xp(p, getConfig().xpPerFungus);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    fed.remove(e.player().uuid());
   }
 
   @ReceiveCancelledEvents
@@ -110,12 +194,15 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
       return;
     }
     ItemRef item = e.item();
-    if (item == null || item.isEmpty() || !isEdibleFlora(item.type())) {
+    if (item == null || item.isEmpty() || !isEdibleFlora(item.type()) || fed.containsKey(e.player().uuid())) {
       return;
     }
 
     PlayerRef p = e.player();
-    if (preferenceEnabled(p, SNEAK) && !p.isSneaking()) {
+    if (!BindingRoute.vanilla(p, NetherDeclarations.Bindings.CRIMSON_FEAST)) {
+      return;
+    }
+    if (BindingRoute.inputOn(this, p, SNEAK) && !p.isSneaking()) {
       return;
     }
     withAdaptedPlayer(p, () -> {
@@ -139,31 +226,59 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
       }
 
       e.setCancelled(true);
+      eat(p, item, level);
+    });
+  }
 
-      if (p.gameMode() != GameMode.CREATIVE
-          && !payItemCost(p, "flora", AdaptApi.platform().host().items().create(item.type()), 1, () -> {
-            item.setAmount(item.amount() - 1);
-            p.inventory().setMainHand(item);
-            return true;
-          })) {
+  /** Runs {@code feast} with the eater and the plant on each meal eaten through the binding, under {@code key}. */
+  public static void onFeast(String key, BiConsumer<PlayerRef, Id> feast) {
+    FEASTS.put(key, feast);
+  }
+
+  private void pressed(PlayerRef p) {
+    withAdaptedPlayer(p, () -> {
+      int level = getActiveLevel(p);
+      ItemRef item = p.inventory().mainHand();
+      if (level <= 0 || item == null || item.isEmpty() || !isEdibleFlora(item.type()) || fed.containsKey(p.uuid())
+          || !eatCooldowns.isReady(p.uuid(), getConfig().eatCooldownMillis)) {
         return;
       }
-
-      eatCooldowns.mark(p.uuid());
-
-      int newFood = Math.min(20, p.foodLevel() + getFloraFood(level));
-      p.setFoodLevel(newFood);
-      float newSat = Math.min((float) newFood, p.saturation() + (float) getFloraSaturation(level));
-      p.setSaturation(newSat);
-      grantNetherFireResist(p, level);
-
-      addStat(p, "nether.crimson-feast.fungi-eaten", 1);
-      xp(p, getConfig().xpPerFungus);
-      fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .particle(Particles.HAPPY_VILLAGER, 5, 0.2D, 0.1D, 0.2D, 0.1D, 0.0D)
-          .particle(Particles.CRIMSON_SPORE, 6, 0.3D, 0.2D, 0.3D, 0.1D, 0.0D)
-          .sound(Sounds.ENTITY_GENERIC_EAT, 0.6F, 1.1F);
+      Id plant = item.type();
+      if (eat(p, item, level)) {
+        for (BiConsumer<PlayerRef, Id> feast : FEASTS.values()) {
+          feast.accept(p, plant);
+        }
+      }
     });
+  }
+
+  private boolean eat(PlayerRef p, ItemRef item, int level) {
+    if (p.gameMode() != GameMode.CREATIVE
+        && !payItemCost(p, "flora", AdaptApi.platform().host().items().create(item.type()), 1, () -> {
+          item.setAmount(item.amount() - 1);
+          p.inventory().setMainHand(item);
+          return true;
+        })) {
+      return false;
+    }
+
+    eatCooldowns.mark(p.uuid());
+
+    int newFood = Math.min(20, p.foodLevel() + getFloraFood(level));
+    p.setFoodLevel(newFood);
+    float newSat = Math.min((float) newFood, p.saturation() + (float) getFloraSaturation(level));
+    p.setSaturation(newSat);
+    grantNetherFireResist(p, level);
+
+    addStat(p, "nether.crimson-feast.fungi-eaten", 1);
+    xp(p, getConfig().xpPerFungus);
+    cue(p.eyeLocation(), new FxCue(NetherDeclarations.Cues.FUNGUS_BITE, FxArgs.builder()
+            .vector("direction", p.eyeLocation().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.HAPPY_VILLAGER, 5, 0.2D, 0.1D, 0.2D, 0.1D, 0.0D)
+            .particle(Particles.CRIMSON_SPORE, 6, 0.3D, 0.2D, 0.3D, 0.1D, 0.0D)
+            .sound(Sounds.ENTITY_GENERIC_EAT, 0.6F, 1.1F));
+    return true;
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -190,9 +305,10 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     }
 
     p.addEffect(EffectInstance.of(FIRE_RESISTANCE, getResistTicks(level), 0).withParticles(false));
-    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.FLAME, 3, 0.2D, 0.1D, 0.2D, 0.05D, 0.0D)
-        .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 1.2F);
+    cue(p.location(), FxCue.of(NetherDeclarations.Cues.FIRE_WARD), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.FLAME, 3, 0.2D, 0.1D, 0.2D, 0.05D, 0.0D)
+            .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 1.2F));
   }
 
   public static boolean isNether(PlayerRef p) {
@@ -246,6 +362,8 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     long eatCooldownMillis = 350;
     @ConfigDoc(value = "Controls Xp Per Fungus for the Nether Crimson Feast adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerFungus = 4;
+    @ConfigDoc(value = "Ticks it takes to eat Nether flora where it is real food.", impact = "Higher values make each bite slower.")
+    int eatTicks = 24;
     @ConfigDoc(value = "Controls Xp Per Nether Meal for the Nether Crimson Feast adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerNetherMeal = 3;
 

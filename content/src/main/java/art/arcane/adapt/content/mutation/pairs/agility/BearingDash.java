@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,7 +39,8 @@ import java.util.UUID;
  * onto its bearing and carries farther.
  */
 public final class BearingDash extends PairAbility<BearingDash.Config> {
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private static final Id CUE = Id.adapt("agility/bearing_dash");
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Bearing> bearings = playerState();
 
   public BearingDash(MutationSlot slot) {
@@ -47,15 +55,20 @@ public final class BearingDash extends PairAbility<BearingDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (dashes.dashed(e) && AgilityMoves.level(PairAbility.owned(Omniscience.ID, Omniscience.class), player) > 0) {
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onDash(PlayerRef player) {
+    if (AgilityMoves.level(PairAbility.owned(Omniscience.ID, Omniscience.class), player) > 0) {
       fire(player, null, player.location(), false);
     }
   }
@@ -68,20 +81,25 @@ public final class BearingDash extends PairAbility<BearingDash.Config> {
     if (target == null || thrown.lengthSquared() <= 1.0E-6D) {
       return Outcome.MISSED;
     }
-    Vec3 bearing = target.subtract(player.location().position()).withY(0D);
-    if (bearing.lengthSquared() <= 1.0E-4D) {
+    Vec3 toward = target.subtract(player.location().position()).withY(0D);
+    if (toward.lengthSquared() <= 1.0E-4D) {
       return Outcome.MISSED;
     }
-    bearing = bearing.normalize();
+    Vec3 bearing = toward.normalize();
     double cos = thrown.normalize().dot(bearing);
     if (cos < Math.cos(Math.toRadians(byLevel(getConfig().degreesByLevel, use.level())))) {
       return Outcome.MISSED;
     }
     double speed = thrown.length() * (1D + byLevel(getConfig().extraByLevel, use.level()));
-    player.setVelocity(new Vec3(bearing.x() * speed, player.velocity().y(), bearing.z() * speed));
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    MotionPush.velocity(player, new Vec3(bearing.x() * speed, player.velocity().y(), bearing.z() * speed));
+    Loc from = player.location().add(0D, 1D, 0D);
+    if (MarkPort.current().renders(player)) {
+      MarkPort.current().line(getId().toString(), "bearing", player, from, from.add(bearing.multiply(6D)),
+          MarkStyle.outline(new Rgb(126, 196, 228)), getConfig().needleTicks);
+    }
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", bearing.x()).number("dz", bearing.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .trail(Particles.END_ROD, bearing.x(), 0.05D, bearing.z(), 1.5D, 8)
-        .sound(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.6F, 1.4F);
+        .sound(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 
@@ -131,5 +149,7 @@ public final class BearingDash extends PairAbility<BearingDash.Config> {
     int scanChunks = 3;
     @ConfigDoc(value = "Ticks a structure search is reused while you stay in the same chunk.", impact = "Higher values search less often.")
     long cacheTicks = 100L;
+    @ConfigDoc(value = "Ticks the compass needle line toward the structure stays drawn.", impact = "Higher values keep the bearing line up longer.")
+    int needleTicks = 20;
   }
 }

@@ -19,41 +19,43 @@
 package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityCharge;
+import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.PlatformNeed;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-
-import art.arcane.adapt.api.ability.AbilityCharge;
-import art.arcane.adapt.api.ability.AbilityRefundReason;
-import art.arcane.adapt.api.config.ConfigDescription;
-import art.arcane.adapt.api.content.PlatformNeed;
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
-import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -69,6 +71,7 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,8 +80,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-
 
 public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   public static final Id ID = Id.adapt("rift/gate");
@@ -185,7 +188,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
       return;
     }
 
-    if (!hand.type().equals(ENDER_EYE) || !isGateEye(hand)) {
+    if (!isEye(hand) || !isGateEye(hand)) {
       return;
     }
 
@@ -237,7 +240,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     if (getConfig().requireCraftedEye) {
       return BoundEyeOfEnder.isBindableItem(stack);
     }
-    return stack.type().equals(ENDER_EYE) && !Mutations.isTool(stack);
+    return isEye(stack) && !Mutations.isTool(stack);
   }
 
   private boolean isProtectedEye(ItemRef stack) {
@@ -249,7 +252,12 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
 
   private boolean isBound(ItemRef stack) {
-    return stack.type().equals(ENDER_EYE) && BoundEyeOfEnder.isBound(stack);
+    return isEye(stack) && BoundEyeOfEnder.isBound(stack);
+  }
+
+  /** A vanilla ender eye, or the registered Ocular Anchor modded servers hand out in its place. */
+  private static boolean isEye(ItemRef stack) {
+    return stack.type().equals(ENDER_EYE) || BoundEyeOfEnder.isBindableItem(stack);
   }
 
   private void unlinkEye(PlayerRef p) {
@@ -275,9 +283,10 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         ? BoundEyeOfEnder.create(new BoundEyeOfEnder.Data(null))
         : items().create(ENDER_EYE, 1);
     deliverTransformedEye(p, eye, defaultConsumed.get());
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(p.eyeLocation(), FxCue.of(RiftCues.GATE_CHANNEL), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 4, 0.2)
-        .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.5f, 1.4f, Sounds.BLOCK_BEACON_DEACTIVATE, 0.4f, 1.2f);
+        .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.5f, 1.4f, Sounds.BLOCK_BEACON_DEACTIVATE, 0.4f, 1.2f));
   }
 
   private void linkEye(PlayerRef p, Loc location) {
@@ -304,7 +313,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     deliverTransformedEye(p, eye, defaultConsumed.get());
 
     Loc center = new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ()).add(0.5, 0.5, 0.5);
-    timeline(center, FxKind.AESTHETIC, p)
+    RiftCues.playOr(this, center, FxCue.of(RiftCues.ANCHOR), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        () -> timeline(center, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
@@ -315,7 +325,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
             fx.chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.5f, 0.6f, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.2f);
           }
         })
-        .start();
+        .start());
   }
 
 
@@ -326,7 +336,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     }
 
     if (!getConfig().consumeOnUse && !gateCooldown.isReady(p, COOLDOWN_MILLIS)) {
-      timeline(p, FxKind.FUNCTIONAL, p)
+      RiftCues.playOr(this, p.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION,
+          FxKind.FUNCTIONAL, p, () -> timeline(p, FxKind.FUNCTIONAL, p)
           .duration(3)
           .priority(FxPriority.TRANSITION)
           .frame((fx, tick, progress) -> {
@@ -337,13 +348,15 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
               fx.sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.5f, 0.5f);
             }
           })
-          .start();
+          .start());
       return;
     }
     GateChannel channel = new GateChannel(
         p.uuid(),
         destination,
-        new AtomicReference<>()
+        new AtomicReference<>(),
+        System.currentTimeMillis(),
+        new AtomicLong(CHANNEL_TICKS * 50L)
     );
     if (pendingChannels.putIfAbsent(p.uuid(), channel) != null) {
       return;
@@ -361,12 +374,17 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
       channel.reservation().set(reservation);
     }
     gateCooldown.mark(p, COOLDOWN_MILLIS);
-    showCountdown(p, channel, CHANNEL_TICKS);
+    showCountdown(p, channel);
+    if (RiftDoorway.available()) {
+      openDoorway(p, channel);
+      return;
+    }
 
     p.addEffect(EffectInstance.of(BLINDNESS, 100, 10).withAmbient(true).withParticles(false).withIcon(false));
     p.addEffect(EffectInstance.of(LEVITATION, 85, 0).withAmbient(true).withParticles(false).withIcon(false));
-    fx(destination, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .chord(Sounds.BLOCK_LODESTONE_PLACE, 1f, 0.8f, Sounds.BLOCK_BELL_RESONATE, 0.7f, 0.9f);
+    cue(destination, FxCue.of(RiftCues.GATE_CHANNEL), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
+        .chord(Sounds.BLOCK_LODESTONE_PLACE, 1f, 0.8f, Sounds.BLOCK_BELL_RESONATE, 0.7f, 0.9f));
 
     channelFx(this, p, 80);
 
@@ -375,24 +393,55 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     }
   }
 
-  private void showCountdown(PlayerRef player, GateChannel channel, int ticksLeft) {
-    if (ticksLeft <= 0 || pendingChannels.get(player.uuid()) != channel || !player.isOnline()) {
+  /**
+   * The gate where doorways can stand: no blindness and no levitation, a doorway that forms at the player and at the
+   * bound spot over the channel and then stands open. The player walks through, and their pets and party may follow
+   * while it is open; a doorway left unused closes and refunds the eye.
+   */
+  private void openDoorway(PlayerRef p, GateChannel channel) {
+    Vec3 facing = p.location().direction().withY(0D);
+    Loc near = facing.lengthSquared() > 1.0E-6D ? p.location().add(facing.normalize().multiply(1.5D)) : p.location();
+    RiftDoorway doorway = RiftDoorway.open(p, near, channel.destination(), CHANNEL_TICKS,
+        Math.max(20, getConfig().doorwayOpenTicks),
+        (EntityRef follower) -> follower instanceof PlayerRef || isProtectedFriendlyOwned(p.uuid(), follower),
+        (PlayerRef caster) -> authorizeAndTeleport(caster, channel, true),
+        () -> AdaptApi.scheduler().runEntity(p,
+            () -> abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_ABORTED, true)));
+    if (doorway == null) {
+      abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_FAILED, true);
+    }
+  }
+
+  private void showCountdown(PlayerRef player, GateChannel channel) {
+    long channelMillis = channel.lengthMillis().get();
+    long leftMillis = channel.startedAtMillis() + channelMillis - System.currentTimeMillis();
+    if (leftMillis <= 0L || pendingChannels.get(player.uuid()) != channel || !player.isOnline()) {
       HudStatus.clearAmbient(player, AMBIENT_STATUS);
       HudStatus.clear(player.uuid(), this, HudGlyph.DURATION);
       return;
     }
     if (preferenceEnabled(player, COUNTDOWN)) {
-      long channelMillis = CHANNEL_TICKS * 50L;
-      long startedAtMillis = System.currentTimeMillis() - (channelMillis - (ticksLeft * 50L));
-      if (!HudStatus.duration(player.uuid(), this, startedAtMillis, channelMillis)) {
+      if (!HudStatus.duration(player.uuid(), this, channel.startedAtMillis(), channelMillis)) {
         HudStatus.ambient(player, AMBIENT_STATUS,
-            Text.key("adapt.riftgate.preferences.preference_countdown_text").withMarkup("seconds", String.valueOf((ticksLeft + 19) / 20)).resolve());
+            Text.key("adapt.riftgate.preferences.preference_countdown_text").withMarkup("seconds", String.valueOf((leftMillis + 999L) / 1000L)).resolve());
       }
     }
-    AdaptApi.scheduler().runEntity(player, () -> showCountdown(player, channel, ticksLeft - 20), 20);
+    AdaptApi.scheduler().runEntity(player, () -> showCountdown(player, channel), (int) Math.max(1L, Math.min(20L, leftMillis / 50L)));
+  }
+
+  /** Redraws the countdown of a channel that was just cut. */
+  public void refreshCountdown(PlayerRef player, GateChannel channel) {
+    if (preferenceEnabled(player, COUNTDOWN)) {
+      HudStatus.duration(player.uuid(), this, channel.startedAtMillis(), channel.lengthMillis().get());
+    }
   }
 
   public void authorizeAndTeleport(PlayerRef p, GateChannel channel) {
+    authorizeAndTeleport(p, channel, false);
+  }
+
+  /** Ends the channel with the jump; {@code throughDoorway} lets a carried vehicle cross with its rider. */
+  private void authorizeAndTeleport(PlayerRef p, GateChannel channel, boolean throughDoorway) {
     if (!isAuthorizedAfterChannel(p, channel)) {
       abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_ABORTED, true);
       return;
@@ -407,7 +456,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
     CompletableFuture<Boolean> teleport;
     try {
-      teleport = p.teleport(channel.destination(), TeleportCause.PLUGIN);
+      teleport = throughDoorway ? RiftDoorway.move(p, channel.destination())
+          : p.teleport(channel.destination(), TeleportCause.PLUGIN);
     } catch (RuntimeException error) {
       AdaptApi.log().error("RiftGate failed", error);
       AdaptApi.log().error("Rift Gate could not start a teleport for " + channel.playerId() + ".", null);
@@ -534,9 +584,10 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
   /** The portal burst where a gate trip left and the ring where it arrived. */
   public static void arrivalFx(Adaptation<?> owner, PlayerRef p, Loc origin, Loc destination) {
-    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    RiftCues.play(owner, origin, RiftCues.GATE_CHANNEL, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 16, 0, 1.0, 0, 0.25, 0.05)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7f, 0.8f);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7f, 0.8f));
     FxTimeline.at(owner, destination, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
@@ -628,9 +679,10 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
   /** The puff and low note of a gate trip that did not happen. */
   public static void failureFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    Fx.cue(owner, p.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 3, 0.2)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.8f);
+        .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.8f));
   }
 
   @Handle
@@ -739,8 +791,14 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   public record GateChannel(
       UUID playerId,
       Loc destination,
-      AtomicReference<GateReservation> reservation
+      AtomicReference<GateReservation> reservation,
+      long startedAtMillis,
+      AtomicLong lengthMillis
   ) {
+    /** Cuts the channel to {@code ticks} from its start, as shown by the countdown. */
+    public void shorten(int ticks) {
+      lengthMillis.accumulateAndGet(Math.max(50L, ticks * 50L), Math::min);
+    }
   }
 
   private record GateReservation(
@@ -758,6 +816,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     boolean consumeOnUse = true;
     @ConfigDoc(value = "Requires crafting the recall gate eye before it can be bound.", impact = "False lets any plain Eye of Ender bind with sneak-left-click and removes the crafting recipe; recipe availability changes apply after a restart.")
     boolean requireCraftedEye = true;
+    @ConfigDoc(value = "Ticks a gate doorway stands open after its channel, where doorways can stand.", impact = "Higher values give the player and followers longer to walk through.")
+    int doorwayOpenTicks = 200;
 
     public Config() {
       baseCost = 8;

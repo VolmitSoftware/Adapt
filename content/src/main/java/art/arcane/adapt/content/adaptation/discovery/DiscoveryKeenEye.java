@@ -32,7 +32,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -82,7 +81,7 @@ public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> 
 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
-    displays().clearViewer(getId().toString(), player.player().uuid());
+    MarkViews.clearViewer(getId().toString(), player.player().uuid());
   }
 
 
@@ -149,18 +148,15 @@ public class DiscoveryKeenEye extends SimpleAdaptation<DiscoveryKeenEye.Config> 
   public void on(PlayerQuitEvent event) {
     UUID playerId = event.player().uuid();
     scanThrottle.clear(playerId);
-    displays().clearViewer(getId().toString(), playerId);
+    MarkViews.clearViewer(getId().toString(), playerId);
   }
 
   @Override
   public void unregister() {
-    displays().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 
-  private static ViewerDisplayPort displays() {
-    return ViewerDisplayPort.current();
-  }
 
   static double range(double levelPercent, double base, double factor) {
     return Math.max(4D, base + (levelPercent * factor));

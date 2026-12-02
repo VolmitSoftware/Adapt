@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AnimalOps;
@@ -158,9 +163,9 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     addStat(p, "taming.wild-empathy.angers-resisted", 1);
     if (angerFxCd.isReady(p.uuid(), 1500L)) {
       angerFxCd.mark(p.uuid());
-      fx(e.entity().location().add(0, 0.6, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.2D)
-          .sound(Sounds.ENTITY_VILLAGER_YES, 0.35F, 1.4F);
+      GuardFx.cue(this, e.entity().location().add(0, 0.6, 0), TamingDeclarations.CUE_CALM, FxArgs.builder().build(),
+          FxPriority.AMBIENT, p, (FxEmitter fx) -> fx.ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.2D)
+              .sound(Sounds.ENTITY_VILLAGER_YES, 0.35F, 1.4F));
     }
   }
 
@@ -177,10 +182,11 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
       animals().setAngry(target, false);
     }
 
-    fx(target, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(target, new FxCue(TamingDeclarations.CUE_EMPATHY, FxArgs.EMPTY),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .ring(Particles.VILLAGER_HAPPY, 0.6D, 10, 0.4D)
         .burst(Particles.HEART, 4, 0.2D)
-        .chord(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.6F);
+        .chord(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.6F));
 
     AdaptApi.scheduler().runEntity(p, () -> completeForcedTame(p, food, ownerId));
   }

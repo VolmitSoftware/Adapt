@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.hunter.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -47,6 +48,7 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
   public static final Id ID = Id.adapt("hunter/tool/trackers_compass");
   private static final Id PLAYER = Id.minecraft("player");
   private static final Id COMPASS = Id.minecraft("compass");
+  public static final CustomItem.Definition<Data> ITEM = ToolItems.builder(ID, COMPASS, Data.class, new Data()).build();
   private static final Id THEME = Id.adapt("hunter");
   private static final String HUD_PURPOSE = "hunter-tracker";
   private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
@@ -56,7 +58,7 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
   private final Map<UUID, Lock> locks = playerState();
 
   public TrackersCompass(ApexPredator apex) {
-    super(ToolItems.builder(ID, COMPASS, Data.class, new Data()).build(), apex, 1);
+    super(ITEM, apex, 1);
     this.apex = apex;
   }
 
@@ -109,7 +111,7 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
     List<ItemRef> contents = player.inventory().contents();
     for (int slot = 0; slot < contents.size(); slot++) {
       ItemRef item = contents.get(slot);
-      Data data = item == null || !COMPASS.equals(item.type()) ? null : read(item).orElse(null);
+      Data data = read(item).orElse(null);
       if (data == null) {
         continue;
       }
@@ -129,7 +131,7 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
   }
 
   private boolean compass(@Nullable ItemRef item) {
-    return item != null && COMPASS.equals(item.type()) && is(item);
+    return is(item);
   }
 
   /** The kind a Tracker's Compass in either hand follows, main hand first, or null. */

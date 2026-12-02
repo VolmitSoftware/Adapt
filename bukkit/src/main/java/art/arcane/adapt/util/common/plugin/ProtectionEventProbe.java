@@ -25,6 +25,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -33,6 +34,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -78,6 +80,15 @@ public final class ProtectionEventProbe {
     PlayerInteractEvent event = ProtectionProbe.blockInteract(player, block, hand);
     dispatch(event);
     return event.useInteractedBlock() != Event.Result.DENY;
+  }
+
+  public static boolean attemptEntityInteract(Player player, Entity entity) {
+    if (!player.isOnline() || !entity.isValid() || player.getWorld() != entity.getWorld()) {
+      return false;
+    }
+    PlayerInteractEntityEvent event = ProtectionProbe.entityInteract(player, entity);
+    dispatch(event);
+    return !event.isCancelled();
   }
 
   public static boolean attemptBlockBreak(Player player, Block block) {

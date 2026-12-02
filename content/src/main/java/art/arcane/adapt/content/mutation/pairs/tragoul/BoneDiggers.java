@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,9 +13,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,6 +46,7 @@ public final class BoneDiggers extends PairAbility<BoneDiggers.Config> {
   private static final BlockFace[] FACES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH,
       BlockFace.EAST, BlockFace.WEST};
   private static final Id AIR = Id.minecraft("air");
+  private static final int STAGE_TICKS = 10;
 
   private final Map<UUID, Long> rested = new ConcurrentHashMap<>();
 
@@ -109,9 +115,20 @@ public final class BoneDiggers extends PairAbility<BoneDiggers.Config> {
     List<ItemRef> drops = block.drops(tool, player);
     servant.lookAt(block.center());
     servant.swingHand(Hand.MAIN_HAND);
+    BreakWavePort waves = BreakWavePort.current();
+    if (waves.available() && waves.start(player, List.of(block), new BreakWaveSpec(1, STAGE_TICKS,
+        (BlockRef staged) -> breakDug(player, staged, ore, drops), null))) {
+      return;
+    }
+    breakDug(player, block, ore, drops);
+  }
+
+  /** Breaks the block; ore flies into the player's inventory, anything else drops where it stood. */
+  private void breakDug(PlayerRef player, BlockRef block, boolean ore, List<ItemRef> drops) {
     block.setType(AIR, true);
     for (ItemRef drop : drops) {
       if (ore) {
+        TragoulCues.flyIn(drop, block.center(), player);
         for (ItemRef left : player.inventory().addItem(drop)) {
           player.world().dropItemNaturally(player.location().position(), left);
         }
@@ -119,9 +136,10 @@ public final class BoneDiggers extends PairAbility<BoneDiggers.Config> {
         block.world().dropItemNaturally(block.center().position(), drop);
       }
     }
-    fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .burst(Particles.WHITE_ASH, 6, 0.3D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 0.9F);
+    TragoulCues.play(this, block.center(), TragOulDeclarations.CUE_BONE_DIG, FxArgs.EMPTY, FxPriority.AMBIENT, player,
+        (FxEmitter fx) -> fx
+            .burst(Particles.WHITE_ASH, 6, 0.3D)
+            .sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 0.9F));
   }
 
   /** A rock block beside {@code struck} the player's pickaxe could mine and drop, not yet claimed. */

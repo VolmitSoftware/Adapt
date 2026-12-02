@@ -7,6 +7,24 @@ import art.arcane.adapt.platform.entity.PlayerRef;
  * Volmit plugins' segments merge with Adapt's; without one, {@link AdaptHud} composes Adapt's own segments.
  */
 public interface HudPort {
+  HudPort NONE = new HudPort() {
+    @Override
+    public void publish(PlayerRef player, HudSegment segment) {
+    }
+
+    @Override
+    public void clear(PlayerRef player, String purpose) {
+    }
+
+    @Override
+    public void clearAll(PlayerRef player) {
+    }
+
+    @Override
+    public void shutdown() {
+    }
+  };
+
   void publish(PlayerRef player, HudSegment segment);
 
   void clear(PlayerRef player, String purpose);

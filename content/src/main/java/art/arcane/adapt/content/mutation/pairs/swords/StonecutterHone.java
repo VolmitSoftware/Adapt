@@ -19,6 +19,11 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
 
 /**
  * Swords leading Architect, third ability: Whetstone Ritual can be done on the stonecutter Stonecutter Savant
@@ -26,6 +31,8 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class StonecutterHone extends PairAbility<StonecutterHone.Config> {
   private static final Id STONECUTTER = Id.minecraft("stonecutter");
+
+  private Subscription honeKey = Subscription.NONE;
 
   public StonecutterHone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stonecutter"));
@@ -37,18 +44,37 @@ public final class StonecutterHone extends PairAbility<StonecutterHone.Config> {
     statLore(v, getConfig().xpLevelCost + getConfig().extraXpLevels, 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    honeKey = BindingRoute.on(this, SwordsDeclarations.BIND_STONECUTTER_HONE, (PlayerRef p) -> activate(p, false, null));
+  }
+
+  @Override
+  public void unregister() {
+    honeKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_AIR
-        || !player.isSneaking() || !SwordsKit.isSword(player.inventory().mainHand()) || !carriesStonecutter(player)
-        || SwordsKit.level(player, ArchitectStonecutterSavant.ID) <= 0) {
+    if (e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_AIR) {
+      return;
+    }
+    if (!BindingRoute.vanilla(e.player(), SwordsDeclarations.BIND_STONECUTTER_HONE)) {
+      return;
+    }
+    activate(e.player(), true, e);
+  }
+
+  private void activate(PlayerRef player, boolean gesture, @Nullable PlayerInteractEvent e) {
+    if (getActiveLevel(player) <= 0 || (gesture && !player.isSneaking()) || !SwordsKit.isSword(player.inventory().mainHand())
+        || !carriesStonecutter(player) || SwordsKit.level(player, ArchitectStonecutterSavant.ID) <= 0) {
       return;
     }
     SwordsWhetstoneRitual ritual = Honing.ritual();
     if (ritual != null && Honing.ritualLevel(player) > 0 && Honing.ready(ritual, player, getConfig().ritualCooldownMillis)
         && player.level() >= getConfig().xpLevelCost + getConfig().extraXpLevels) {
-      fire(player, null, player.location(), false, e);
+      fire(player, null, player.location(), false, e == null ? new Pressed() : e);
     }
   }
 
@@ -58,21 +84,28 @@ public final class StonecutterHone extends PairAbility<StonecutterHone.Config> {
     SwordsWhetstoneRitual ritual = Honing.ritual();
     PlayerRef player = use.player();
     ItemRef sword = player.inventory().mainHand();
-    if (e == null || ritual == null || !ritual.applyDurabilityCost(sword, getConfig().durabilityCost)) {
+    if ((e == null && context(Pressed.class) == null) || ritual == null
+        || !ritual.applyDurabilityCost(sword, getConfig().durabilityCost)) {
       return Outcome.MISSED;
     }
-    e.setCancelled(true);
+    if (e != null) {
+      e.setCancelled(true);
+    }
     player.inventory().setMainHand(sword);
     player.giveExpLevels(-(getConfig().xpLevelCost + getConfig().extraXpLevels));
     int ticks = (int) Math.round(ritual.getBuffDurationTicks(Honing.ritualLevel(player))
         * (1D + byLevel(getConfig().longerByLevel, use.level())));
     Honing.sharpen(ritual, player, Honing.steps(ritual, player), ticks, getConfig().ritualCooldownMillis);
+    FidelityKit.layer(player, SwordsDeclarations.LAYER_STONECUTTER, null, 0, 20);
     return Outcome.lasting(player, ticks);
   }
 
   private static boolean carriesStonecutter(PlayerRef player) {
     PlayerInventoryRef inventory = player.inventory();
     return STONECUTTER.equals(inventory.offHand().type()) || inventory.contains(STONECUTTER, 1);
+  }
+
+  private record Pressed() {
   }
 
   @ConfigDescription("Sneak and use a sword on the air with a stonecutter carried to grind Whetstone Ritual anywhere.")

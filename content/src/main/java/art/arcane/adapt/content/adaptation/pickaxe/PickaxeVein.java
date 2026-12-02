@@ -5,6 +5,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.adaptation.axe.BreakOrder;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -17,6 +20,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
@@ -26,6 +30,7 @@ public final class PickaxeVein {
   private static final String DEEPSLATE_PREFIX = "deepslate_";
   private static final Id FORGE_ORES = Id.parse("forge:ores");
   private static final Id COMMON_ORES = Id.parse("c:ores");
+  private static final int WAVE_TICKS = 10;
 
   private PickaxeVein() {
   }
@@ -117,6 +122,17 @@ public final class PickaxeVein {
    */
   public static int breakSiblings(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id targetFamily,
                                   List<BlockRef> siblings, Predicate<Id> accepts, Crumble crumble) {
+    return breakSiblings(owner, player, origin, targetFamily, siblings, accepts, crumble, (int broken) -> {
+    });
+  }
+
+  /**
+   * As {@link #breakSiblings(Adaptation, PlayerRef, BlockRef, Id, List, Predicate, Crumble)}; {@code done} gets the
+   * blocks broken, the origin included, once the last sibling broke. Where the vein breaks as a staged wave that is
+   * a few ticks later and the returned count is the blocks queued.
+   */
+  public static int breakSiblings(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id targetFamily,
+                                  List<BlockRef> siblings, Predicate<Id> accepts, Crumble crumble, IntConsumer done) {
     if (AdaptApi.players().find(player).isEmpty()
         || owner.getActiveLevel(player) <= 0
         || !player.isOnline()
@@ -125,7 +141,26 @@ public final class PickaxeVein {
         || (AdaptApi.scheduler().isRegionized()
         && (!AdaptApi.scheduler().owns(player) || !AdaptApi.scheduler().owns(origin.location())))
         || veinFamily(origin.type()).equals(targetFamily)) {
+      done.accept(0);
       return 0;
+    }
+
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> ordered = new ArrayList<>(siblings.size());
+      for (BlockRef sibling : BreakOrder.connected(siblings, BlockRef::pos, origin.pos())) {
+        if (veinFamily(sibling.type()).equals(targetFamily) && accepts.test(sibling.type())
+            && owner.canBlockBreak(player, sibling.location())) {
+          ordered.add(sibling);
+        }
+      }
+      int[] count = {1};
+      if (AxeFidelity.wave(player, ordered, WAVE_TICKS, (BlockRef sibling) -> {
+        if (breakSibling(owner, player, sibling, targetFamily, accepts, crumble, count[0])) {
+          count[0]++;
+        }
+      }, () -> done.accept(count[0]))) {
+        return ordered.size() + 1;
+      }
     }
 
     int successful = 1;
@@ -150,7 +185,30 @@ public final class PickaxeVein {
         VEIN_MINED.remove(sibling);
       }
     }
+    done.accept(successful);
     return successful;
+  }
+
+  private static boolean breakSibling(Adaptation<?> owner, PlayerRef player, BlockRef sibling, Id targetFamily,
+                                      Predicate<Id> accepts, Crumble crumble, int broken) {
+    if (!player.isOnline() || !ItemKinds.isPickaxe(player.inventory().mainHand())
+        || !player.world().uid().equals(sibling.world().uid())
+        || !veinFamily(sibling.type()).equals(targetFamily)
+        || !accepts.test(sibling.type())
+        || !owner.canBlockBreak(player, sibling.location())) {
+      return false;
+    }
+    VEIN_MINED.add(sibling);
+    try {
+      BlockStateRef blockData = sibling.state();
+      if (ProtectionProbes.attemptBlockBreak(player, sibling)) {
+        crumble.broke(sibling, blockData, broken);
+        return true;
+      }
+      return false;
+    } finally {
+      VEIN_MINED.remove(sibling);
+    }
   }
 
   /** Sees each sibling the vein broke, with its state before the break and the blocks broken before it. */

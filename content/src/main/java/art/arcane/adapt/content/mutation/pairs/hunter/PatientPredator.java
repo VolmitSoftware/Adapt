@@ -67,6 +67,7 @@ public final class PatientPredator extends PairAbility<PatientPredator.Config> {
       return Outcome.MISSED;
     }
     apex.ramps.set(player.uuid(), target.uuid(), stored.stacks(), now);
+    apex.reticle(player, target, stored.stacks());
     return Outcome.INSTANT;
   }
 

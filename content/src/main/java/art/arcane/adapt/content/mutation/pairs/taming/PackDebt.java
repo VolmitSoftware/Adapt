@@ -9,8 +9,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -125,6 +129,7 @@ public final class PackDebt extends PairAbility<PackDebt.Config> {
       if (moved > 0D) {
         pet.heal(moved);
         debt.owed += moved;
+        GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_DEBT).value((int) Math.round(100D * debt.owed / cap)));
         borrowed++;
       } else if (debt.owed <= 0D) {
         debts.remove(pet.uuid(), debt);

@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftMagnet;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -53,8 +54,8 @@ public final class HushedMagnet extends PairAbility<HushedMagnet.Config> {
     int level = use.level();
     RiftVoidMagnet.Destination destination = level >= getConfig().enderOverflowLevel
         ? RiftVoidMagnet.Destination.INVENTORY_FIRST : RiftVoidMagnet.Destination.INVENTORY_ONLY;
-    RiftMagnetPulls.pullDrops(this, use.player(), magnet.radius() + bonus(level), getConfig().maxDropsPerPulse, destination,
-        (ItemEntityRef drop) -> true);
+    RiftMagnetPulls.pullDrops(this, use.player(), magnet.radius() + bonus(level), getConfig().maxDropsPerPulse,
+        destination, (ItemEntityRef drop) -> true, RiftMagnet.quietPull(use.player()));
     return Outcome.MISSED;
   }
 

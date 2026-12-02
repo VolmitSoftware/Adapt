@@ -4,11 +4,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,6 +62,9 @@ public final class UnwrittenArmor extends PairAbility<UnwrittenArmor.Config> {
     if (ignored <= 0) {
       return Outcome.MISSED;
     }
+    AxeFidelity.layer(target, AxesDeclarations.LAYER_UNWRITTEN, ignored, 60);
+    AxesKit.cue(this, target, AxesDeclarations.CUE_GLINT_WIPE, FxArgs.EMPTY, FxPriority.COMBAT, use.player(), () -> {
+    });
     double kept = 1D - (0.04D * protection);
     double weakened = 1D - (0.04D * (protection - ignored));
     e.setDamage(e.damage() * (weakened / kept));

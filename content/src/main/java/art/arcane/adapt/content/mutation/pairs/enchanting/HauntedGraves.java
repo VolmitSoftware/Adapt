@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -13,10 +14,12 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.CombatXp;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.excavation.Graves;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -31,6 +34,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Map;
@@ -122,8 +126,10 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
     mob.setEquipment(piece.slot(), gear);
     mob.setEquipmentDropChance(piece.slot(), 0F);
     mob.data().set(HAUNT, piece.enchantment() + "=" + level);
-    fx(mob.location().add(0, 1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 12, 0, 0.5D, 0, 0.4D, 0.05D);
+    EnchantingCues.play(this, mob.location().add(0, 1D, 0), EnchantingDeclarations.CUE_GEAR_GLYPHS,
+        FxArgs.builder().color("tint", EnchantingPairKit.runeColor(piece.enchantment())).integer("count", 6).build(),
+        FxPriority.TRANSITION, use.player(), (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 12, 0, 0.5D, 0, 0.4D, 0.05D));
     return Outcome.INSTANT;
   }
 
@@ -142,8 +148,12 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
         death.drops().add(book);
       }
     }
-    fx(death.entity().location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0);
+    Loc corpse = death.entity().location().add(0, 1D, 0);
+    Loc to = use.player().location().add(0, 1.2D, 0);
+    EnchantingCues.play(this, corpse, EnchantingDeclarations.CUE_SIPHON, FxArgs.builder().integer("glyphs", 6)
+            .integer("book", death.drops().isEmpty() ? 0 : 8).number("x", to.x() - corpse.x()).number("y", to.y() - corpse.y())
+            .number("z", to.z() - corpse.z()).build(), FxPriority.COMBAT, use.player(),
+        (FxEmitter fx) -> fx.helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0));
     return Outcome.INSTANT;
   }
 

@@ -1,8 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +16,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -31,7 +39,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * you then go back to their shooters.
  */
 public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
+  private static final Id CUE = Id.adapt("rift/blink_bulwark");
+  private static final Id FLASH_LAYER = LayerLook.declare(Id.adapt("rift/shell_flash"), LayerLook.aura(0xC9A8FF));
+  private static final Id TRAIL = Id.adapt("rift/blink_bulwark_trail");
+  private static final int TRAIL_TICKS = 60;
+
   private final Map<UUID, Long> guardedUntil = new ConcurrentHashMap<>();
+  private final Map<UUID, Double> reversed = new ConcurrentHashMap<>();
   private final BlockingMirror mirror = new BlockingMirror(this, "rift-blink-bulwark-damage",
       (PlayerRef defender, BlockingMirror.Reflection reflection) -> { });
 
@@ -48,6 +62,7 @@ public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
   public void unregister() {
     mirror.close();
     guardedUntil.clear();
+    reversed.clear();
     super.unregister();
   }
 
@@ -64,13 +79,19 @@ public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
     if (level <= 0 || !RiftBlinkShifts.blinked(e)) {
       return;
     }
-    guardedUntil.put(player.uuid(), System.currentTimeMillis() + byLevel(getConfig().guardMillisByLevel, level));
+    long guardMillis = byLevel(getConfig().guardMillisByLevel, level);
+    guardedUntil.put(player.uuid(), System.currentTimeMillis() + guardMillis);
+    RiftFidelity.layer(player, RiftFidelity.SHELL_LAYER, 1, RiftFidelity.RIFT, (int) Math.max(1L, guardMillis / 50L));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof ProjectileRef projectile) {
       mirror.applyReflectedDamage(e, projectile);
+      Double share = reversed.get(projectile.uuid());
+      if (share != null && projectile.shooter() instanceof PlayerRef shooter && canDamageTarget(shooter, e.entity())) {
+        e.setDamage(e.damage() * share);
+      }
     }
     if (guardedUntil.isEmpty() || !(e.entity() instanceof PlayerRef player)) {
       return;
@@ -83,7 +104,8 @@ public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
       guardedUntil.remove(player.uuid(), until);
       return;
     }
-    if (e.damager() instanceof ProjectileRef projectile && BlockingMirror.reflected(projectile)) {
+    if (e.damager() instanceof ProjectileRef projectile
+        && (BlockingMirror.reflected(projectile) || reversed.containsKey(projectile.uuid()))) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -102,15 +124,39 @@ public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
     }
     PlayerRef player = use.player();
     if (e.damager() instanceof ProjectileRef projectile) {
-      mirror.reflect(player, projectile, new BlockingMirror.Shot(getConfig().returnSpeedFactor,
-          byLevel(getConfig().sentBackByLevel, use.level()), 0L, 0.08D, 1.2D));
+      double share = byLevel(getConfig().sentBackByLevel, use.level());
+      if (!reverse(player, projectile, share)) {
+        mirror.reflect(player, projectile, new BlockingMirror.Shot(getConfig().returnSpeedFactor, share, 0L, 0.08D,
+            1.2D));
+      }
     }
     e.setCancelled(true);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    RiftFidelity.layer(player, FLASH_LAYER, 0, RiftFidelity.TEAR, 4);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, 0.7D, 10, 0D)
         .burst(Particles.CRIT, 6, 0.35D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 1.3F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 1.3F));
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Where bolts exist the projectile itself turns back toward its shooter, owned by the player, with a void mote trail
+   * behind it; false where it cannot, and the mirror sends it back instead.
+   */
+  private boolean reverse(PlayerRef player, ProjectileRef projectile, double share) {
+    if (!BoltPort.current().available()
+        || !BoltPort.current().reverse(projectile, player, getConfig().returnSpeedFactor)) {
+      return false;
+    }
+    UUID id = projectile.uuid();
+    reversed.put(id, share);
+    FxAttach trail = Fx.attach(this, projectile, FxCue.of(TRAIL), FxKind.AESTHETIC, player);
+    AdaptApi.scheduler().runAt(player.location(), () -> {
+      trail.end();
+      reversed.remove(id);
+    }, TRAIL_TICKS);
+    return true;
   }
 
   @ConfigDescription("For a moment after a blink you block from every side and send projectiles back.")

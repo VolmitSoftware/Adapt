@@ -56,6 +56,11 @@ import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.api.declare.Declarations;
 
 public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitual.Config> {
   public static final Id ID = Id.adapt("sword/whetstone_ritual");
@@ -168,6 +173,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), duration * 50L);
 
     ritualFx(p, level);
+    glint(p, (int) duration, 0);
     xp(p, getConfig().skillXpOnRitual);
     addStat(p, "swords.whetstone-ritual.rituals", 1);
   }
@@ -177,8 +183,26 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     return sharpUntil.getOrDefault(p.uuid(), 0L) > System.currentTimeMillis();
   }
 
+  /**
+   * The moving edge glint a sharpened blade wears for {@code ticks}. {@code part} 0 is the sword, 1 the knuckles, 2
+   * a pickaxe head.
+   */
+  public static boolean glint(PlayerRef p, int ticks, int part) {
+    return FidelityKit.layer(p, SwordsDeclarations.LAYER_EDGE_GLINT, SPARK, part, ticks);
+  }
+
   public void ritualFx(PlayerRef p, int level) {
     int sparks = 4 + (int) Math.round(getLevelPercent(level) * 6D);
+    if (!Declarations.registered()) {
+      ritualTimeline(p, sparks);
+      return;
+    }
+    cue(p, new FxCue(SwordsDeclarations.CUE_WHET, FxArgs.builder().integer("sparks", sparks).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
+        });
+  }
+
+  private void ritualTimeline(PlayerRef p, int sparks) {
     timeline(p, FxKind.AESTHETIC, p)
         .duration(9)
         .priority(FxPriority.TRANSITION)
@@ -211,12 +235,12 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     return true;
   }
 
-  static int buffAmplifier(double strengthBase, double strengthFactor, double levelPercent) {
-    return Math.max(0, (int) Math.round(strengthBase + (levelPercent * strengthFactor)));
+  static int buffAmplifier(double strengthBase, double strengthPerLevel, int level) {
+    return Math.max(0, (int) Math.round(strengthBase + (Math.max(0, level - 1) * strengthPerLevel)));
   }
 
-  static int buffDurationTicks(double durationTicksBase, double durationTicksFactor, double levelPercent) {
-    return Math.max(40, (int) Math.round(durationTicksBase + (levelPercent * durationTicksFactor)));
+  static int buffDurationTicks(double durationTicksBase, double durationTicksPerLevel, int level) {
+    return Math.max(40, (int) Math.round(durationTicksBase + (Math.max(0, level - 1) * durationTicksPerLevel)));
   }
 
   public static double sharpnessDamage(int amplifier) {
@@ -224,23 +248,23 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
   }
 
   public int getBuffStrength(int level) {
-    return buffAmplifier(getConfig().strengthBase, getConfig().strengthFactor, getLevelPercent(level));
+    return buffAmplifier(getConfig().strengthBase, getConfig().strengthPerLevel, level);
   }
 
   public int getBuffDurationTicks(int level) {
-    return buffDurationTicks(getConfig().durationTicksBase, getConfig().durationTicksFactor, getLevelPercent(level));
+    return buffDurationTicks(getConfig().durationTicksBase, getConfig().durationTicksPerLevel, level);
   }
 
   @ConfigDescription("Sneak-right-click a grindstone with a sword to grind a temporary sharpness buff for durability and XP.")
   protected static class Config extends AdaptationConfig {
-    @ConfigDoc(value = "Controls Strength Base for the Swords Whetstone Ritual adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
+    @ConfigDoc(value = "Sharpness tier at level 1, where 0 is Sharpness I.", impact = "Higher values start the buff at a higher Sharpness level.")
     double strengthBase = 0;
-    @ConfigDoc(value = "Controls Strength Factor for the Swords Whetstone Ritual adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-    double strengthFactor = 2;
-    @ConfigDoc(value = "Controls Duration Ticks Base for the Swords Whetstone Ritual adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-    double durationTicksBase = 200;
-    @ConfigDoc(value = "Controls Duration Ticks Factor for the Swords Whetstone Ritual adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-    double durationTicksFactor = 400;
+    @ConfigDoc(value = "Sharpness tiers added per level after the first.", impact = "Higher values add more Sharpness per level.")
+    double strengthPerLevel = 1;
+    @ConfigDoc(value = "Buff duration at level 1, in ticks.", impact = "Higher values keep the buff longer at level 1.")
+    double durationTicksBase = 600;
+    @ConfigDoc(value = "Buff duration added per level after the first, in ticks.", impact = "Higher values add more duration per level.")
+    double durationTicksPerLevel = 600;
     @ConfigDoc(value = "Durability consumed from the sword per ritual.", impact = "Higher values wear the blade faster for each sharpening.")
     int durabilityCost = 15;
     @ConfigDoc(value = "Experience levels consumed per ritual.", impact = "Higher values make each sharpening cost more experience levels.")
@@ -253,7 +277,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     public Config() {
       baseCost = 2;
       costFactor = 0.5;
-      maxLevel = 5;
+      maxLevel = 3;
       initialCost = 1;
     }
   }

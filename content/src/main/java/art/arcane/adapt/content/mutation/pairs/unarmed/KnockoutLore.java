@@ -1,15 +1,24 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
@@ -26,6 +36,8 @@ import java.util.List;
  * experience for that gear again.
  */
 public final class KnockoutLore extends PairAbility<KnockoutLore.Config> {
+  private static final int FLY_TICKS = 14;
+
   private static final List<EquipmentSlot> GEAR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET, EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND);
 
@@ -62,7 +74,18 @@ public final class KnockoutLore extends PairAbility<KnockoutLore.Config> {
     int experience = (int) Math.round(enchantments * getConfig().xpPerEnchant
         * byLevel(getConfig().siphonTimesByLevel, use.level()));
     PlayerRef player = use.player();
-    player.world().spawnExperience(player.location().position(), experience);
+    Loc gear = victim.location().add(0D, victim.height() * 0.6D, 0D);
+    if (FlyInPort.current().flyExperience(experience, gear, player, new FlyInSpec(Math.min(6, enchantments), FLY_TICKS,
+        0.9D, null))) {
+      AdaptApi.scheduler().runEntity(player, () -> player.world().spawnExperience(player.location().position(), experience),
+          FLY_TICKS);
+    } else {
+      player.world().spawnExperience(player.location().position(), experience);
+    }
+    cue(victim.location(), new FxCue(UnarmedDeclarations.cue("lore_glyphs"), FxArgs.builder()
+            .number("count", Math.min(16, enchantments * 2)).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+        });
     return Outcome.INSTANT;
   }
 

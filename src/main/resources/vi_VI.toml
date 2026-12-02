@@ -43915,3 +43915,24 @@ lore1 = "Máu mỗi giây"
 name = "Quăng Golem"
 description = "Cúi người và nhấp chuột phải vào golem đồng hoặc golem băng của bạn khi hai tay trống để quăng nó tới nơi bạn nhìn. Nó gây sát thương cho quái hoặc người chơi đầu tiên nó trúng và cho nó Chậm, và không nhận sát thương rơi khi tiếp đất."
 lore1 = "Sát thương"
+
+[adapt.client.required]
+missing = "Máy chủ này yêu cầu mod Adapt. Hãy cài Adapt {version} cho {loader} {minecraft}. {url}"
+mismatch = "Phiên bản Adapt không khớp. Máy chủ: {server_version} bản dựng {server_build}. Bạn: {client_version} bản dựng {client_build}. {url}"
+content = "Nội dung Adapt không khớp. Thiếu hoặc khác ở phía bạn: {namespaces}."
+lost = "Mod Adapt đã ngừng phản hồi: {reason}. Hãy kết nối lại để tiếp tục chơi."
+
+[adapt.architect.gravity_shift]
+name = "Đổi trọng lực"
+description = "Dùng phím mũi tên để hướng trọng lực của bạn về một bức tường hoặc trần nhà. Shift và một mũi tên xoay bạn về bức tường đó, Lên lật lên trần, Xuống quay lại, Trái lùi một bước."
+lore1 = "Số giây thoát khỏi trọng lực thế giới"
+lore2 = "Số khối rơi được bỏ qua sau khi đổi"
+lore3 = "Xoay về bức tường trong phạm vi 3 khối"
+lore4 = "Thêm lật lên trần, bề mặt trong phạm vi 8 khối"
+lore5 = "Không cần bề mặt; chọn bề mặt tới 16 khối"
+lore = ["Số giây thoát khỏi trọng lực thế giới", "Số khối rơi được bỏ qua sau khi đổi", "Xoay về bức tường trong phạm vi 3 khối", "Thêm lật lên trần, bề mặt trong phạm vi 8 khối", "Không cần bề mặt; chọn bề mặt tới 16 khối"]
+
+[adapt.skill.architect.group]
+building = "Xây dựng"
+working = "Tạo hình"
+moving = "Di chuyển"

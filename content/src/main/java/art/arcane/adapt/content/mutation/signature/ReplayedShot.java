@@ -1,21 +1,26 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -109,6 +114,9 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
       if (!player.isOnline() || !from.world().isLoaded()) {
         return;
       }
+      if (echo(player, shot, damage)) {
+        return;
+      }
       from.world().spawn(shot.type(), from, (EntityRef spawned) -> {
         if (spawned instanceof ProjectileRef replay) {
           REPLAYS.set(replay, player.uuid());
@@ -121,6 +129,21 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
       fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.END_ROD, 10, 0.15D, 0.15D, 0.15D, 0.02D, 0D);
     }, delay);
     return Outcome.INSTANT;
+  }
+
+  /** Replays the shot as a translucent echo bolt from the recorded launch, flown the same way on both sides. */
+  private boolean echo(PlayerRef player, Shot shot, double damage) {
+    BoltPort bolts = BoltPort.current();
+    if (!bolts.available() || bolts.fire(player, shot.from(), shot.velocity(), BoltSpec.builder(RangedFidelity.STYLE_ECHO_BOLT)
+        .damage(damage)
+        .trail(Id.adapt("afterimage"))
+        .build()).isEmpty()) {
+      return false;
+    }
+    cue(shot.from(), new FxCue(RangedFidelity.CUE_REPLAYED_SHOT, FxArgs.builder().vector("velocity", shot.velocity()).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
+        });
+    return true;
   }
 
   double share(int level) {

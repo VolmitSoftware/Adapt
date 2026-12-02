@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -19,9 +20,14 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Architect leading Discovery, first ability: blocks you placed nearby harden you like World Armor's ground does, by
@@ -31,7 +37,11 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
   private static final Id ARMOR = Id.minecraft("armor");
   private static final Id KEY = Id.adapt("built-bulwark");
   private static final BlockFace[] WALLS = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+  private static final String CHANNEL = "architect/built_bulwark";
+  private static final Rgb TRACE = Rgb.of(0xC9D6E3);
+  private static final int TRACE_TICKS = 30;
   private final PlacedBlocks placed = new PlacedBlocks(512);
+  private final Set<UUID> roomed = ConcurrentHashMap.newKeySet();
 
   public BuiltBulwark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_chestplate"));
@@ -59,6 +69,7 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
   @Handle
   public void on(PlayerQuitEvent e) {
     placed.forget(e.player().uuid());
+    roomed.remove(e.player().uuid());
     e.player().removeModifier(ARMOR, KEY);
   }
 
@@ -75,7 +86,15 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    double armor = armor(player, use.level());
+    List<BlockRef> room = use.level() >= 3 ? room(player) : null;
+    if (room == null) {
+      roomed.remove(player.uuid());
+    } else if (roomed.add(player.uuid())) {
+      for (BlockRef wall : room) {
+        ArchitectMarks.block(player, CHANNEL, wall, TRACE, TRACE_TICKS);
+      }
+    }
+    double armor = room != null ? getConfig().maxArmor : armor(player, use.level());
     if (armor <= 0D) {
       player.removeModifier(ARMOR, KEY);
       return Outcome.MISSED;
@@ -91,7 +110,7 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
   /** Armor from your placements within reach: their hardness, times the level's factor, up to the cap. */
   double armor(PlayerRef player, int level) {
     double radius = byLevel(getConfig().radiusByLevel, level);
-    if (level >= 3 && inRoom(player)) {
+    if (level >= 3 && room(player) != null) {
       return getConfig().maxArmor;
     }
     double total = 0D;
@@ -104,37 +123,33 @@ public final class BuiltBulwark extends PairAbility<BuiltBulwark.Config> {
     return Math.min(getConfig().maxArmor, total * byLevel(getConfig().hardnessByLevel, level));
   }
 
-  private boolean inRoom(PlayerRef player) {
-    BlockRef head = player.world().blockAt(player.location()).relative(BlockFace.UP);
-    if (!roofed(head, player)) {
-      return false;
+  /** The roof and four wall blocks of a room you built around you, or null when you are not in one. */
+  private List<BlockRef> room(PlayerRef player) {
+    BlockRef feet = player.world().blockAt(player.location());
+    List<BlockRef> found = new ArrayList<>(WALLS.length + 1);
+    BlockRef roof = bound(feet.relative(BlockFace.UP), BlockFace.UP, player);
+    if (roof == null) {
+      return null;
     }
+    found.add(roof);
     for (BlockFace side : WALLS) {
-      if (!walled(player.world().blockAt(player.location()), side, player)) {
-        return false;
+      BlockRef wall = bound(feet, side, player);
+      if (wall == null) {
+        return null;
       }
+      found.add(wall);
     }
-    return true;
+    return found;
   }
 
-  private boolean roofed(BlockRef head, PlayerRef player) {
-    for (int up = 1; up <= getConfig().roomReach; up++) {
-      BlockRef above = head.relative(BlockFace.UP, up);
-      if (!above.isAir()) {
-        return placed.placedBy(above, player.uuid());
-      }
-    }
-    return false;
-  }
-
-  private boolean walled(BlockRef feet, BlockFace side, PlayerRef player) {
+  private BlockRef bound(BlockRef from, BlockFace side, PlayerRef player) {
     for (int out = 1; out <= getConfig().roomReach; out++) {
-      BlockRef wall = feet.relative(side, out);
-      if (!wall.isAir()) {
-        return placed.placedBy(wall, player.uuid());
+      BlockRef next = from.relative(side, out);
+      if (!next.isAir()) {
+        return placed.placedBy(next, player.uuid()) ? next : null;
       }
     }
-    return false;
+    return null;
   }
 
   @ConfigDescription("Your placed blocks nearby give armor by their hardness, and a room you built gives the most.")

@@ -748,7 +748,22 @@ class PackScreensTest {
     assertThat(lore.get(0)).contains("Level I of III");
     assertThat(lore.get(1)).contains("Learn II for 3 knowledge");
     assertThat(LegacyText.plain(lore.get(2))).isEqualTo("Jump higher.");
-    assertThat(lore.get(3)).contains("+2 blocks");
+    assertThat(LegacyText.plain(lore.get(3))).isEqualTo("\u2022 " + ScreenFixtures.SUPER_JUMP_USAGE);
+    assertThat(lore.get(4)).contains("+2 blocks");
+  }
+
+  @Test
+  void anAdaptationWithoutUsageShowsNoBullet() {
+    assertThat(PackLabels.usage("")).isEmpty();
+  }
+
+  @Test
+  void theAdaptationIconTooltipEndsWithTheUsageBullet() {
+    screens.openAdaptation(player, ScreenFixtures.superJump().id());
+
+    List<String> lore = window().button(layout("adaptation.levels").slot("icon")).icon().lore();
+
+    assertThat(LegacyText.plain(lore.get(lore.size() - 1))).isEqualTo("\u2022 " + ScreenFixtures.SUPER_JUMP_USAGE);
   }
 
   @Test
@@ -772,7 +787,9 @@ class PackScreensTest {
     for (String line : window().button(layout("adaptation.levels").slot("icon")).icon().lore()) {
       String plain = LegacyText.plain(line);
       assertThat(PackFontMetrics.vanilla().width(plain)).isLessThanOrEqualTo(PackLabels.TOOLTIP_WIDTH);
-      rest.add(plain);
+      if (!plain.startsWith("\u2022")) {
+        rest.add(plain);
+      }
     }
     assertThat(rest.size()).isGreaterThan(1);
     String joined = String.join(" ", rest);

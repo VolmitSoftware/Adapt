@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherFireResist;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -136,7 +140,9 @@ public final class LavaFetch extends PairAbility<LavaFetch.Config> {
         WolfErrands.item(item, WolfErrands.toOwner()), true)) {
       return false;
     }
-    fx(item.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.LAVA, 4, 0.3D);
+    cue(item.location(), new FxCue(TamingDeclarations.CUE_LAVA_FETCH, FxArgs.EMPTY),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.LAVA, 4, 0.3D));
     return true;
   }
 

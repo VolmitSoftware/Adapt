@@ -3,11 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -50,8 +53,8 @@ public final class QuarryRest extends MeditationAbility<QuarryRest.Config> {
       }
     }
     if (repaired) {
-      fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .particle(Particles.WAX_ON, 2, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+      cue(player.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("quarry_dust")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.particle(Particles.WAX_ON, 2, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
     }
     return repaired;
   }

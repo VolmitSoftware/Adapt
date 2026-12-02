@@ -27,6 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +38,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeMod;
@@ -50,7 +54,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
-
 
 public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
   public static final Id ID = Id.adapt("discovery/world_armor");
@@ -180,12 +183,13 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
     }
 
     if (Math.round(lerpedArmor) != Math.round(oldArmor) && Math.round(lerpedArmor) > 0) {
-      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+      cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_WORLD_ARMOR, FxArgs.builder().number("armor", lerpedArmor).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
           .dustRing(new Rgb(150, 170, 190), 0.8D, 16, 1.1F)
-          .chord(Sounds.BLOCK_STONE_PLACE, 0.5F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_STEP, 0.3F, 1.2F);
+          .chord(Sounds.BLOCK_STONE_PLACE, 0.5F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_STEP, 0.3F, 1.2F));
     } else if (lerpedArmor > 6D && ThreadLocalRandom.current().nextInt(20) == 0) {
-      fx(player.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 2, 0, 0, 0, 0.05D, 0.01D);
+      cue(player, new FxCue(DiscoveryDeclarations.CUE_ARMOR_GLEAM, FxArgs.builder().number("armor", lerpedArmor).build()),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+              .particle(Particles.CRIT, 2, 0, 0, 0, 0.05D, 0.01D));
     }
   }
 

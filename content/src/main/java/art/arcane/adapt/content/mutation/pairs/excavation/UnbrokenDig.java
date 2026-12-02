@@ -6,12 +6,19 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -80,14 +87,33 @@ public final class UnbrokenDig extends PairAbility<UnbrokenDig.Config> {
     }
     player.setTransientModifier(Attributes.BLOCK_BREAK_SPEED,
         new AttributeMod(MODIFIER, bonus, AttributeOperation.ADD_VALUE));
+    boolean meter = ExcavationFidelity.screens(player);
+    if (meter) {
+      showChain(player, now, bonus, cap);
+    }
     AdaptApi.scheduler().runEntity(player, () -> {
       Streak last = streaks.get(player.uuid());
       if (last == null || last.dig() == dig) {
         streaks.remove(player.uuid());
         player.removeModifier(Attributes.BLOCK_BREAK_SPEED, MODIFIER);
+        if (meter) {
+          HudStatus.clear(player.uuid(), this, HudGlyph.DURATION);
+        }
       }
     }, (getConfig().pauseMillis / 50L) + 1L);
     return bonus > before ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** The chain meter: one notch per step of speed, draining over the pause window, with a chime that climbs. */
+  private void showChain(PlayerRef player, long now, double bonus, double cap) {
+    double step = Math.max(0.0001D, getConfig().speedPerBlock);
+    int notches = (int) Math.max(1L, Math.round(cap / step));
+    int lit = (int) Math.min(notches, Math.round(bonus / step));
+    HudStatus.duration(player.uuid(), this, now, getConfig().pauseMillis, lit, notches);
+    double pitch = 0.8D + 1.0D * Math.min(1D, bonus / Math.max(step, cap));
+    ExcavationFidelity.cue(this, player, "unbroken_chime", FxArgs.builder().number("pitch", pitch).build(),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+        });
   }
 
   @ConfigDescription("Digging without a pause keeps adding break speed up to a cap.")

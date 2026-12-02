@@ -4,12 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrapple;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHolds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,12 +30,29 @@ import java.util.UUID;
 
 /** Kinetics leading Unarmed, first ability: in Titan form, Grapple's hurl flies farther. */
 public final class TitanGrip extends PairAbility<TitanGrip.Config> {
+  private static final Id CUE_HURL = Id.adapt("kinetics/titan_hurl");
   private static final double HURLED_SPEED = 0.5D;
   private static final long HOLD_MILLIS = 6000L;
   private final Map<UUID, Held> held = playerState();
+  private final UnarmedHolds.Throwing watcher = this::thrown;
 
   public TitanGrip(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
+    UnarmedHolds.watch(watcher);
+  }
+
+  @Override
+  public void unregister() {
+    UnarmedHolds.unwatch(watcher);
+    super.unregister();
+  }
+
+  /** A real hold's throw: the hurl leaves the hand and is scaled the tick after, so it flies as one motion. */
+  private void thrown(PlayerRef p, LivingRef target) {
+    if (!HoldPort.current().available() || getActiveLevel(p) <= 0 || !KineticsKit.titan(p)) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(target, () -> fire(p, target, target.location(), false), 1L);
   }
 
   @Override
@@ -40,7 +62,7 @@ public final class TitanGrip extends PairAbility<TitanGrip.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)
+    if (e.isCancelled() || HoldPort.current().available() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)
         || ItemKinds.isTool(p.inventory().mainHand()) || getActiveLevel(p) <= 0 || !KineticsKit.titan(p)
         || KineticsKit.learned(UnarmedGrapple.ID, p) <= 0) {
       return;
@@ -56,7 +78,7 @@ public final class TitanGrip extends PairAbility<TitanGrip.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    Held grab = e.isSneaking() ? null : held.remove(e.player().uuid());
+    Held grab = e.isSneaking() || HoldPort.current().available() ? null : held.remove(e.player().uuid());
     if (grab != null && System.currentTimeMillis() - grab.at() <= HOLD_MILLIS) {
       release(e.player(), grab.target());
     }
@@ -79,6 +101,7 @@ public final class TitanGrip extends PairAbility<TitanGrip.Config> {
     }
     double scale = byLevel(getConfig().hurlByLevel, use.level());
     target.setVelocity(new Vec3(velocity.x() * scale, velocity.y(), velocity.z() * scale));
+    cue(target, KineticsKit.cue(CUE_HURL, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

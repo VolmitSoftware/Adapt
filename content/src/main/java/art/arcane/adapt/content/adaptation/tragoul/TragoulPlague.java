@@ -391,7 +391,8 @@ public final class TragoulPlague {
       if (spread <= 0 || !plan.owner().isOnline()) {
         return;
       }
-      TragoulPlagueBearer.spreadFx(adaptation, plan.corpse(), new ArrayList<>(batch.hosts()), plan.radius(), plan.withered(), plan.owner());
+      TragoulPlagueBearer.spreadFx(adaptation, plan.corpse(), new ArrayList<>(batch.hosts()), plan.radius(), plan.withered(),
+          plan.generation(), plan.owner());
       onInfected.accept(plan.owner(), spread);
     } finally {
       plan.lease().release();

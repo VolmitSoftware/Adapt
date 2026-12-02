@@ -4,14 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,6 +28,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -36,6 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * grave mob that never targets you, since Skeletal Servant's own servants come from its summon.
  */
 public final class RisenGraves extends PairAbility<RisenGraves.Config> {
+  private static final Rgb OWNER_EYES = new Rgb(90, 220, 140);
   private final Map<UUID, Set<UUID>> risen = new ConcurrentHashMap<>();
   private final Map<UUID, Long> graveReady = new ConcurrentHashMap<>();
 
@@ -57,6 +64,7 @@ public final class RisenGraves extends PairAbility<RisenGraves.Config> {
     long now = System.currentTimeMillis();
     if (graveReady.getOrDefault(player.uuid(), 0L) <= now && alive(player.uuid()) < getConfig().maxRisen) {
       graveReady.put(player.uuid(), now + getConfig().graveCooldownMillis);
+      HudStatus.cooldown(player, this, getConfig().graveCooldownMillis);
       fire(player, null, e.block().location(), false, e.block());
     }
   }
@@ -82,11 +90,13 @@ public final class RisenGraves extends PairAbility<RisenGraves.Config> {
     if (dug == null) {
       return Outcome.MISSED;
     }
-    EntityRef servant = Graves.raise(player, dug.location(), false);
+    EntityRef servant = Graves.raise(this, player, dug.location(), false);
     if (servant == null) {
       return Outcome.MISSED;
     }
     risen.computeIfAbsent(player.uuid(), (UUID id) -> ConcurrentHashMap.newKeySet()).add(servant.uuid());
+    ExcavationGraveDigger.rise(servant, null);
+    ExcavationFidelity.layer(servant, "soil_crust", 0, OWNER_EYES, byLevel(getConfig().lastsTicksByLevel, use.level()));
     LivingRef prey = nearestHostile(servant);
     if (prey != null && servant instanceof MobRef mob) {
       mob.setTarget(prey);
@@ -94,8 +104,9 @@ public final class RisenGraves extends PairAbility<RisenGraves.Config> {
     AdaptApi.scheduler().runEntity(servant, () -> {
       risen.getOrDefault(player.uuid(), Set.of()).remove(servant.uuid());
       if (servant.isValid()) {
-        fx(servant.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-            .particle(Particles.ASH, 12, 0, 0.5D, 0, 0.3D, 0.02D);
+        ExcavationFidelity.cue(this, servant.location(), "grave_return", FxArgs.builder()
+                .number("height", servant.height()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx.particle(Particles.ASH, 12, 0, 0.5D, 0, 0.3D, 0.02D));
         servant.remove();
       }
     }, byLevel(getConfig().lastsTicksByLevel, use.level()));

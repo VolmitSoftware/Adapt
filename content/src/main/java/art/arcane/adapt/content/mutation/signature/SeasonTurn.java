@@ -1,11 +1,16 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
@@ -39,6 +44,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * around you one stage, a few per tick. The growth counts as forced, like bone meal.
  */
 public final class SeasonTurn extends Signature<SeasonTurn.Config> {
+  private Subscription triggerHook = Subscription.NONE;
   private static final long DAY_TICKS = 24_000L;
   private final Map<UUID, Day> lastDay = new ConcurrentHashMap<>();
   private final Map<UUID, Long> searchedAt = new ConcurrentHashMap<>();
@@ -65,12 +71,28 @@ public final class SeasonTurn extends Signature<SeasonTurn.Config> {
     statLore(v, Format.f(radius(level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    triggerHook = ChronosRewind.PRESSES.takeover(this, this::triggered);
+  }
+
+  @Override
+  public void unregister() {
+    triggerHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
-    if (SignatureKit.clockSwap(e) && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
+    if (SignatureKit.clockSwap(e) && getActiveLevel(player) > 0
+        && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
     }
+  }
+
+  private boolean triggered(PlayerRef player) {
+    return getActiveLevel(player) > 0 && fire(player, null, player.location(), false);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -97,8 +119,20 @@ public final class SeasonTurn extends Signature<SeasonTurn.Config> {
     int perTick = Math.max(1, getConfig().cropsPerTick);
     AtomicReference<TaskHandle> task = new AtomicReference<>();
     task.set(AdaptApi.scheduler().repeatEntity(player, () -> {
-      for (int grown = 0; grown < perTick && !crops.isEmpty(); grown++) {
-        grow(player, crops.pollFirst());
+      double x = 0D;
+      double y = 0D;
+      double z = 0D;
+      int batch = 0;
+      for (; batch < perTick && !crops.isEmpty(); batch++) {
+        BlockRef crop = crops.pollFirst();
+        x += crop.x();
+        y += crop.y();
+        z += crop.z();
+        grow(player, crop);
+      }
+      if (batch > 0) {
+        ChronosFidelity.accent(this, new Loc(center.world(), x / batch + 0.5D, y / batch, z / batch + 0.5D),
+            ChronosCues.SEASON_TURN, FxArgs.EMPTY, player);
       }
       TaskHandle handle = task.get();
       if (crops.isEmpty() && handle != null) {

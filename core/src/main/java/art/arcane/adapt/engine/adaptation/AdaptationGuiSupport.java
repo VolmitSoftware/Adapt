@@ -364,7 +364,8 @@ final class AdaptationGuiSupport {
     }
     element.addLore(C.AQUA + AdaptLanguage.text(GuiMessages.PACK_KNOWLEDGE, trusted("knowledge", line.getKnowledge())))
         .addLore(" ")
-        .addLore(C.GRAY + adaptation.getDescription());
+        .addLore(C.GRAY + adaptation.getDescription())
+        .addLore(AdaptationUsage.lore(adaptation));
     List<String> requirements = requirementLore(adaptation, adaptPlayer.getData());
     if (!requirements.isEmpty()) {
       element.addLore(" ").addLore(requirements);

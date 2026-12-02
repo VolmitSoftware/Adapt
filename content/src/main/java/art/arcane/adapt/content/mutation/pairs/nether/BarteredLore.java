@@ -29,6 +29,11 @@ public final class BarteredLore extends BarterAbility<BarteredLore.Config> {
   }
 
   @Override
+  protected int toss() {
+    return 0;
+  }
+
+  @Override
   protected double chance(PlayerRef broker, int level) {
     return byLevel(getConfig().chanceByLevel, level);
   }

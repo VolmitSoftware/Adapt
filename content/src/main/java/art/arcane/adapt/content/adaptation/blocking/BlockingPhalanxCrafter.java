@@ -25,13 +25,17 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.item.MaxDurability;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -95,7 +99,7 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
   }
 
   static ItemRef buildNetheriteShield(ItemRef source) {
-    ItemRef shield = source != null && SHIELD.equals(source.type())
+    ItemRef shield = source != null && BlockingShields.isShield(source)
         ? source.copy()
         : AdaptApi.platform().host().items().create(SHIELD, 1);
     shield.setAmount(1);
@@ -129,7 +133,7 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
       return null;
     }
     for (ItemRef item : matrix) {
-      if (item != null && SHIELD.equals(item.type())) {
+      if (item != null && BlockingShields.isShield(item)) {
         return item;
       }
     }
@@ -169,7 +173,15 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
 
   @Handle
   public void on(PrepareItemCraftEvent e) {
-    if (e.recipeKey() == null || !netheriteRecipe.key().equals(e.recipeKey())) {
+    if (e.recipeKey() == null || !isAdaptationRecipe(e.recipeKey())) {
+      return;
+    }
+    boolean netherite = netheriteRecipe.key().equals(e.recipeKey());
+    if (GuardFx.registered()) {
+      e.setResult(registeredShield(netherite, findShield(e.matrix())));
+      return;
+    }
+    if (!netherite) {
       return;
     }
 
@@ -179,18 +191,31 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
     }
   }
 
+  /**
+   * Where declared items are registered the recipes make {@code adapt:field_shield} and {@code adapt:netherite_shield},
+   * which carry their own model and durability; the netherite one keeps the banner face of the shield it was made from.
+   */
+  private static ItemRef registeredShield(boolean netherite, ItemRef source) {
+    ItemRef shield = (netherite ? BlockingDeclarations.NETHERITE_SHIELD : BlockingDeclarations.FIELD_SHIELD).create(1);
+    ShieldDesign design = source == null ? null : source.shieldDesign();
+    if (design != null && hasVisibleShieldDesign(design.baseColor(), design.patterns().size())) {
+      shield.setShieldDesign(design);
+    }
+    return shield;
+  }
+
   private void craftCue(PlayerRef p, boolean netherite) {
     if (netherite) {
-      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+      cue(p, new FxCue(BlockingDeclarations.CUE_SHIELD_CRAFT, FxArgs.builder().flag("netherite", true).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .column(Particles.WAX_ON, 8, 1.6D)
           .burst(Particles.END_ROD, 6, 0.3D)
-          .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.7F, 0.8F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.3F);
+          .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.7F, 0.8F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.3F));
       return;
     }
-    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(p, new FxCue(BlockingDeclarations.CUE_SHIELD_CRAFT, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .column(Particles.WAX_ON, 5, 1.4D)
         .burst(Particles.CRIT, 3, 0.25D)
-        .chord(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.2F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.0F);
+        .chord(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.2F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.0F));
   }
 
   private void denyCue(PlayerRef p) {

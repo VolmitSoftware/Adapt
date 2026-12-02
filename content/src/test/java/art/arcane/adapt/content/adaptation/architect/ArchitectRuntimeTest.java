@@ -71,7 +71,7 @@ class ArchitectRuntimeTest {
 
   @Test
   void skillRegistersEveryAdaptation() {
-    assertThat(AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("architect").getAdaptations()).hasSize(13);
+    assertThat(AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill("architect").getAdaptations()).hasSize(14);
   }
 
   @Test

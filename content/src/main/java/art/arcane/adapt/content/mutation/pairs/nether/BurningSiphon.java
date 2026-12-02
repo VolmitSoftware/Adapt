@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -86,7 +90,9 @@ public final class BurningSiphon extends PairAbility<BurningSiphon.Config> {
     }
     budget.healed += heal;
     player.setHealth(player.health() + heal);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.FLAME, 4, 0.3D);
+    cue(e.entity().location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.FIRE_THREAD, FxArgs.builder()
+            .entity("target", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

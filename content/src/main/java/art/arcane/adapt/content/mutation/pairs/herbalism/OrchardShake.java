@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -92,6 +96,7 @@ public final class OrchardShake extends PairAbility<OrchardShake.Config> impleme
             }
             leaves++;
             for (ItemRef drop : leaf.drops(bareHand, player)) {
+              ExcavationFidelity.flyIn(drop, leaf.center(), player, null);
               for (ItemRef rest : player.inventory().addItem(drop)) {
                 player.world().dropItem(player.location().position(), rest);
               }
@@ -99,9 +104,10 @@ public final class OrchardShake extends PairAbility<OrchardShake.Config> impleme
           }
         }
       }
-      fx(crown.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .particle(Particles.COMPOSTER, 8, 1D, 0.5D, 1D, 0D, 0.02D)
-          .sound(Sounds.BLOCK_AZALEA_LEAVES_BREAK, 0.5F, 0.9F);
+      HerbalismFidelity.cue(this, crown.center(), "canopy_shake", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
+              .particle(Particles.COMPOSTER, 8, 1D, 0.5D, 1D, 0D, 0.02D)
+              .sound(Sounds.BLOCK_AZALEA_LEAVES_BREAK, 0.5F, 0.9F));
     }
     return trees > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

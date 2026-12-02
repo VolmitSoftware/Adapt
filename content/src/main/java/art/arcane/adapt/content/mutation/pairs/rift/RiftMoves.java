@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.adaptation.rift.upgraded.Voidborn;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 
@@ -25,6 +26,17 @@ public final class RiftMoves {
   /** A Phase Step blink. */
   public static boolean isPhase(PlayerTeleportEvent e) {
     return RiftTeleports.kind(e) == RiftTeleports.Kind.PHASE;
+  }
+
+  /** Where the rift teleport of {@code e} started, right for a predicted blink confirmed in place. */
+  public static Loc from(PlayerTeleportEvent e) {
+    return RiftTeleports.departure(e);
+  }
+
+  /** Whether the blink of {@code e} was already made by the client, so the teleport only confirms it in place. */
+  public static boolean predicted(PlayerTeleportEvent e) {
+    Loc from = from(e);
+    return !from.sameWorld(e.from()) || from.distanceSquared(e.from()) > 0.01D;
   }
 
   /** A thrown ender pearl landing. */

@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -12,7 +17,9 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -90,6 +97,7 @@ public final class ClockworkEdge extends PairAbility<ClockworkEdge.Config> {
         List<String> lore = new ArrayList<>(wound.lore());
         lore.add(TextFormat.AQUA + Text.key(getLocalizationKey() + ".name").resolve());
         wound.setLore(lore);
+        ItemVariants.apply(wound, ItemVariants.CLOCKWORK_EDGE);
         return wound;
       }
     }
@@ -132,6 +140,10 @@ public final class ClockworkEdge extends PairAbility<ClockworkEdge.Config> {
     EffectInstance slow = target.effect(SLOWNESS);
     int amplifier = Math.min(cap, slow == null ? 0 : slow.amplifier() + 1);
     target.addEffect(EffectInstance.of(SLOWNESS, getConfig().slownessTicks, amplifier));
+    cue(target.location().add(0, target.height() + 0.4D, 0), new FxCue(CraftingDeclarations.CUE_CLOCK_RING,
+            FxArgs.builder().integer("stacks", count[1]).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter unused) -> {
+        });
     return Outcome.INSTANT;
   }
 

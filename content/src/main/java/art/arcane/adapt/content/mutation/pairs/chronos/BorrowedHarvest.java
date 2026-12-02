@@ -4,11 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -54,9 +58,15 @@ public final class BorrowedHarvest extends PairAbility<BorrowedHarvest.Config> {
     if (fromFood <= 0D) {
       return Outcome.MISSED;
     }
+    int foodBefore = player.foodLevel();
     profile.chargeFood(fromFood);
+    ChronosFidelity.hud(player, HudWidgets.FOOD_POUR, "borrowed_harvest", 20, FxArgs.builder()
+        .number(HudWidgets.FROM, foodBefore / 20D)
+        .number(HudWidgets.VALUE, player.foodLevel() / 20D)
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
     e.setDamage(Math.max(0D, e.damage() - fromFood));
     HerbalismHungryShield.absorbFx(this, player, 0.8D, 3);
+    ChronosFidelity.accent(this, player, ChronosCues.SAND_POUR, FxArgs.EMPTY, player);
     return Outcome.INSTANT;
   }
 

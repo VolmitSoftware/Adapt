@@ -2,273 +2,280 @@
 
 [mutated.signature.chronos.blocking.first]
 name = "Guarded Debt"
-description = "Passive: while you still owe delayed damage from Second Chance or Borrowed Time (part of each hit you took, dealt to you over the next seconds), each hit you block with a shield clears some of what you owe."
+description = "While Borrowed Time holds damage over you, each hit you block with a shield erases some of that debt. A long guarded fight can leave you owing nothing."
 lore1 = "Delayed damage cleared per block"
 
 [mutated.signature.chronos.architect.second]
 name = "Hourglass Shelter"
-description = "Passive: when Second Chance saves you from a killing blow, the blocks you placed most recently nearby are pulled into a ring around you as a shelter. A few seconds later, each block still in the ring goes back to where it was."
+description = "When Second Chance saves you, the last blocks you placed are pulled back through time into a ring around you. The ring holds for a few seconds, then the blocks return to where they were."
 lore1 = "Most blocks pulled"
 lore2 = "Ring duration"
 
 [mutated.signature.chronos.crafting.third]
 name = "Mended Moment"
-description = "Passive: when Second Chance saves you from a killing blow, the armor you wear gets back the durability it lost in the seconds before the blow."
+description = "When Second Chance saves you from a killing blow, it also rewinds the wear your armor took in the moments before."
 lore1 = "How far back armor wear is rewound"
 
 [mutated.signature.chronos.agility.third]
 name = "Escape Hour"
-description = "Passive: when Second Chance saves you from a killing blow, you gain a burst of movement speed and bonus armor for a few seconds to get away."
+description = "When Second Chance saves you, Wind Up jumps toward its top speed and Armor-Up gives you sprint armor at once. The slowed enemies around you get a clear look at your back."
 lore1 = "Movement speed bonus"
 lore2 = "Bonus armor points"
 
 [mutated.signature.chronos.discovery.third]
 name = "Second Look"
-description = "Passive: when Second Chance saves you from a killing blow, every mob nearby glows through walls for a few seconds. While they glow, your hits on the mob that dealt the blow add Explorer's Luck's bonus damage against its kind a second time."
+description = "A Second Chance save makes every mob nearby glow through walls, and the one that hit you takes your Field Notes bonus twice while it glows."
 lore1 = "Glow radius in blocks"
 lore2 = "Glow lasts"
 
 [mutated.signature.chronos.axes.third]
 name = "Petrified Bark"
-description = "Passive: when Second Chance saves you from a killing blow, you gain extra absorption hearts for several seconds. Every mob and player around you that you can hurt, except your pets, takes a shred stack that lowers its armor for a few seconds."
+description = "When Second Chance saves you, your Bark Hide hardens at once and the enemies around you each take one Sunder stack."
 lore1 = "Absorption layers, two hearts each"
 
 [mutated.signature.chronos.swords.third]
 name = "Last Second Parry"
-description = "Passive: when Second Chance saves you from a killing blow, your next melee hit with a sword within a moment or two deals bonus damage."
+description = "When Second Chance saves you, a riposte arms at once, and your next sword hit carries both Riposte Window's and Executioner's Edge's bonus."
 lore1 = "Riposte stays armed"
 lore2 = "Riposte bonus damage"
 
 [mutated.signature.chronos.golemancy.third]
 name = "Golem Hourglass"
-description = "Passive: when damage would destroy one of your golems near you, it is left at low health and cannot be hurt for a moment, and a mob that dealt the hit is slowed. Each golem can be saved once per cooldown."
+description = "A hit that would shatter one of your golems near you leaves it at low health instead and slows its attacker, as Hourglass Guard does for you. Each golem can be saved once per cooldown."
 lore1 = "Per golem cooldown"
 
 [mutated.signature.chronos.herbalism.third]
 name = "Borrowed Harvest"
-description = "Passive: when delayed damage from Second Chance or Borrowed Time (part of each hit you took, dealt to you over the next seconds) comes due, part of each payment comes out of your food bar instead of your health, until your food runs low."
+description = "Borrowed Time's debt is paid from your food bar before your health, as Hungry Shield would. A full stomach soaks the slow pulses."
 lore1 = "Share of each payment taken from food"
 
 [mutated.signature.chronos.unarmed.third]
 name = "Punch Interest"
-description = "Passive: while you owe delayed damage from Second Chance or Borrowed Time (part of each hit you took, dealt to you over the next seconds), each punch you land with an empty main hand clears some of it."
+description = "Each bare hand punch you land while you owe Borrowed Time debt pays some of it off. Keep swinging and the bill shrinks."
 lore1 = "Delayed damage cleared per punch"
 
 [mutated.signature.chronos.seaborne.third]
 name = "Borrowed Breath"
-description = "Passive: part of each drowning hit is delayed by Borrowed Time and dealt to you later in small payments. Whatever of it you still owe when your air bar is full again is forgiven, so long dives cost less health."
+description = "Borrowed Time also defers part of your drowning damage. Whatever of it you still owe when you reach air is forgiven, so a long dive costs less."
 lore1 = "Drowning damage delayed"
 
 [mutated.signature.chronos.stealth.second]
 name = "Hidden Debt"
-description = "Passive: while Umbral Form keeps you hidden (sneaking unseen makes you invisible), delayed damage from Second Chance or Borrowed Time stops landing. That damage is part of each hit you took, dealt to you over the next seconds. A share of what you owe fades every second you stay hidden."
+description = "While Shadowmeld or Umbral Form hides you, Borrowed Time stops collecting and your debt shrinks every second you stay hidden."
 lore1 = "Delayed damage fading each second"
 
 [mutated.signature.chronos.ranged.second]
 name = "Hanging Draw"
-description = "Passive: while Pocket Watch slows your fall (sneak while falling with a clock in your inventory), a bow you release before full draw fires as if drawn longer, up to a full draw."
+description = "While Pocket Watch slows your fall, your bow draws faster, so you can loose a full shot on the way down."
 lore1 = "Faster draw"
 
 [mutated.signature.chronos.rift.third]
 name = "Void Watch"
-description = "Passive: if you fall out of the bottom of the world while sneaking, you blink back to the last solid block you stood on, with no fall damage."
+description = "Fall below the world while sneaking and Pocket Watch blinks you back to the last solid block you stood on."
 lore1 = "Time between blinks"
 
 [mutated.signature.chronos.agility.first]
 name = "Borrowed Airtime"
-description = "Passive: while Pocket Watch slows your fall (sneak while falling with a clock in your inventory), your spent Skyrunner mid-air charges come back, up to a few per jump. A dash you take while the slow fall holds carries you farther."
+description = "A Pocket Watch pulse that slows your fall rearms a spent Air Dash charge. A dash taken while the slow holds travels farther."
 lore1 = "Charges refilled per jump"
 lore2 = "Farther dashes"
 
 [mutated.signature.chronos.kinetics.first]
 name = "Suspended Smash"
-description = "Passive: when Pocket Watch slows your fall (sneak while falling with a clock in your inventory) while you hold a mace, you keep part of the fall height you had, and each moment you hover adds more, up to a cap. Your next mace hit before landing smashes as if from that height."
+description = "Pocket Watch slowing no longer costs a mace its fall: you keep the height you had, and hovering adds to the smash."
 lore1 = "Fall height kept"
 lore2 = "Hover time per extra block"
 lore3 = "Most extra blocks from hovering"
 
 [mutated.signature.chronos.nether.second]
 name = "Lava Hover"
-description = "Passive: when Pocket Watch slows your fall (sneak while falling with a clock in your inventory) above lava, you stop sinking and hang in place for a moment, once per fall, so you can place a block or steer away."
+description = "Pocket Watch over lava lets you hang in place instead of only slowing your fall, long enough to throw a block or turn back."
 lore1 = "Hover time"
 
 [mutated.signature.chronos.ranged.third]
 name = "Seen This Shot"
-description = "Passive: once a mob or player has hit you with projectiles more than once, its next shots slow down as they come close to you, more with each repeat hit, so you can step aside. Shooters are forgotten a while after their last hit."
+description = "Deja Vu learns arrows. Each repeat hit from the same shooter makes its next shots crawl as they near you, so you can step out of them."
 lore1 = "Slower per repeat"
 lore2 = "Most repeats"
 
 [mutated.signature.chronos.tragoul.third]
 name = "Remembered Death"
-description = "Passive: when Deathless saves you from a killing blow, damage of the same kind as that blow (fire, falling, a mob's attack and so on) hurts you much less for a while."
+description = "After Last Rites saves you, Deja Vu holds on to the hit that nearly killed you. That kind of damage hurts you far less for a while."
 lore1 = "Less of that damage"
 lore2 = "Remembered for"
 
 [mutated.signature.chronos.brewing.third]
 name = "Learned Antidote"
-description = "Passive: a harmful effect such as Poison, Wither, Slowness or Weakness that hits you again soon after the last time is shortened."
+description = "A harmful effect that already hit you in the last minute is shorter the next time, as Deja Vu dulls a repeated hurt. A second witch potion bothers you less than the first."
 lore1 = "Shorter repeated effects"
 
 [mutated.signature.chronos.discovery.first]
 name = "Remembered Foe"
-description = "Passive: the first hit you take from a kind of mob you have killed enough of, as counted by Explorer's Luck, is reduced the way Deja Vu reduces a repeated hit, only more. A hit counts as first when that kind has not hit you for a few seconds."
+description = "Deja Vu remembers the species in your Field Notes: their first hit on you is already dulled as if you had felt it before, and dulled harder."
 lore1 = "Kills of that kind needed"
 lore2 = "Stronger than Deja Vu"
 
 [mutated.signature.chronos.hunter.third]
 name = "Overtime Instinct"
-description = "Passive: buffs you get the moment a hit lands on you, such as Blood Frenzy's Regeneration, last even longer: on top of Time Lord's longer potion effects, they gain an extra share of that extension."
+description = "Overtime stretches the buffs your hunter's instincts give you when hit, so the Regeneration and Strength from a hit stay with you through the rest of the fight."
 lore1 = "Extra share of Time Lord's extension"
 
 [mutated.signature.chronos.nether.third]
 name = "Long Ember"
-description = "Passive: in the Nether, every Fire Resistance you get, from potions, Hellwalker's lava walking or anything else, lasts longer than Time Lord alone makes it (Time Lord stretches beneficial effects on you)."
+description = "In the Nether, Overtime gives Fire Resistance twice its usual extra time, and Fire Resistance from food or drink, such as Crimson Feast's, lasts longer still."
 lore1 = "Longer Fire Resistance"
 
 [mutated.signature.chronos.pickaxe.third]
 name = "Ore Furnace"
-description = "Passive: furnaces and blast furnaces inside your time aura (Time Lord's area around you that grows crops and speeds up furnaces) cook much faster while smelting raw ore, ore blocks or ancient debris."
+description = "Your time aura works harder on furnaces and blast furnaces that are smelting ore."
 lore1 = "Ore smelting boost multiplier"
 
 [mutated.signature.chronos.architect.third]
 name = "Patina Clock"
-description = "Passive: unwaxed full copper blocks inside your time aura (Time Lord's area around you that grows crops and speeds up furnaces) slowly age one oxidation stage at a time. Right-click a copper block with a chrono bottle to spend some stored time and age it one stage at once."
+description = "Your time aura ages copper blocks around you one oxidation stage at a time, and a chrono bottle used on copper ages it a stage at once. Weathered roofs no longer take weeks."
 lore1 = "Chance per pulse per block"
 lore2 = "Stored seconds per bottle use"
 
 [mutated.signature.chronos.crafting.second]
 name = "Pocket Hours"
-description = "Passive: furnaces, smokers and blast furnaces you opened in the last few minutes keep cooking faster while you stay within a fair distance of them, even outside your time aura (Time Lord's area around you that speeds up furnaces)."
+description = "Furnaces and smokers you opened lately keep cooking faster while you stay near them, carried along by your time aura."
 lore1 = "Cooking boost multiplier"
 
 [mutated.signature.chronos.seaborne.second]
 name = "Tide Accelerate"
-description = "Passive: kelp, seagrass and sea pickles inside your time aura (Time Lord's area around you that grows crops) may grow as if bone-mealed. At higher levels, turtle eggs in it crack toward hatching too."
+description = "Your time aura also works on the sea: kelp, seagrass and sea pickles grow near you, and from level 2 turtle eggs hatch sooner."
 lore1 = "Growth chance per pulse"
 
 [mutated.signature.chronos.discovery.second]
 name = "Patient Brush"
-description = "Passive: while you have Time Lord's time aura, a suspicious sand or gravel block you finish brushing may drop a second copy of its find."
+description = "A suspicious block you finish brushing inside your time aura may give up a second find. At level 3 it always does."
 lore1 = "Second find chance"
 
 [mutated.signature.chronos.taming.third]
 name = "Bottled Recovery"
-description = "Right-click a hurt pet with a chrono bottle (the bottle that stores time as you carry it) in your main hand to spend stored time healing it, as much as the bottle can pay for."
+description = "Spend stored time to heal your pet."
+usage = "Right-click your pet with a chrono bottle."
 lore1 = "Stored seconds per half heart healed"
 
 [mutated.signature.chronos.herbalism.second]
 name = "Bottled Season"
-description = "Right-click with a chrono bottle (the bottle that stores time as you carry it) to spend stored time: a composter fills up at once. Higher levels add beehives and bee nests, which fill with honey, and then saplings, which grow into trees."
+description = "A chrono bottle spends stored time on composters, which fill, from level 2 on beehives, which come up full of honey, and from level 3 on saplings, which grow into trees."
 lore1 = "Stored seconds per use"
 
 [mutated.signature.chronos.crafting.first]
 name = "Unworn Edge"
-description = "Hold a chrono bottle (the bottle that stores time as you carry it) in your main hand and a damaged tool, weapon or armor piece in your off hand, then right-click to spend stored time repairing the off-hand item."
+description = "Rewind a worn tool or armor piece's wear with stored time."
+usage = "Use a chrono bottle with the item in your off hand."
 lore1 = "Durability per stored second"
 lore2 = "Most durability per use"
 
 [mutated.signature.chronos.enchanting.second]
 name = "Unworked Iron"
-description = "Right-click an anvil with a chrono bottle (the bottle that stores time as you carry it) to spend stored time. For a short while after, every anvil job you do costs only a few experience levels at most, as if the item had never been worked."
+description = "Spend bottled time on an anvil, and for a minute anvil work costs as if the item had never been worked."
+usage = "Use a chrono bottle at an anvil."
 lore1 = "Stored seconds it costs"
 
 [mutated.signature.chronos.excavation.first]
 name = "Echo Clod"
-description = "Passive: when a block flung by Clod Hurler (digging soft ground with a shovel near a hostile mob throws it at the mob) hits a mob, an echo hits the same mob again a moment later for a share of the damage."
+description = "Temporal Echo replays Clod Hurler: a clod that hits a mob hits it again a second later, if the mob still stands."
 lore1 = "Echo damage"
 
 [mutated.signature.chronos.axes.second]
 name = "Echo Throw"
-description = "Passive: when an axe you throw with Worldsplitter (left-click the air with an axe) hits a target, an after-image strikes the same target again a moment later for a share of the damage."
+description = "Temporal Echo replays your axe throws: an after image strikes the same mob a second later for part of the damage."
 lore1 = "Echo damage"
 
 [mutated.signature.chronos.excavation.second]
 name = "Rewound Earth"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, the dirt, sand, gravel and other soft ground you dug in those seconds is put back. Each block put back uses one of that block from your inventory."
+description = "A Second Chance rewind also puts back the soft ground you dug just before, and each block leaves your inventory as it returns."
 lore1 = "Most blocks put back"
 
 [mutated.signature.chronos.enchanting.third]
 name = "Second Thoughts"
-description = "Passive: if Second Chance rewinds you shortly after you enchant an item at an enchanting table, the new enchantments come off and you get back the experience levels and lapis lazuli the enchant cost."
+description = "A Second Chance rewind soon after you enchant undoes the enchant: the item comes back plain and your levels and lapis return."
 lore1 = "Window after enchanting"
 
 [mutated.signature.chronos.hunter.second]
 name = "Rooted Prey"
-description = "Passive: with Frozen Moment, your melee hits on a badly wounded mob add a stack, and once enough stacks build up it is rooted (stopped in place) for a moment. Stacks fade if you stop hitting it for a few seconds."
+description = "Aberrant Touch roots a wounded mob on your Blood Trail with fewer stacks."
 lore1 = "Stacks to root"
 
 [mutated.signature.chronos.kinetics.second]
 name = "Long Touch"
-description = "Passive: with Frozen Moment, each hit you land with a spear adds more than one stack to the mob, and at a few stacks it is rooted (stopped in place) for a moment. Stacks fade a few seconds after your last hit."
+description = "Spear hits add extra Aberrant Touch stacks, so a spear can root a target before it reaches you."
 lore1 = "Extra stacks per spear hit"
 [mutated.signature.chronos.blocking.second]
 name = "Unworn Shield"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, the shield in your hand gets back the durability it lost in those seconds, and a shield an axe disabled is ready again at once."
+description = "A Second Chance rewind also undoes the wear your shield took in the rewound window and clears a shield cooldown an axe put on it."
 lore1 = "Shield wear undone"
 
 [mutated.signature.chronos.golemancy.second]
 name = "Recall Roster"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, your golems near you go back to where they stood then, and get back part of the health they lost since."
+description = "A Second Chance rewind takes your nearby golems back with you in time: they return to where they stood and get back health they lost."
 lore1 = "Golem reach in blocks"
 lore2 = "Lost golem health back"
 
 [mutated.signature.chronos.tragoul.first]
 name = "Echoed Deaths"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, each mob you killed in the seconds before bursts again where it fell, damaging hostile mobs around it."
+description = "A Second Chance rewind replays the kills you made just before it: each corpse's Corpse Explosion goes off again where it fell, the moment you return."
 lore1 = "Kill window"
 lore2 = "Burst damage share"
 lore3 = "Most bursts"
 
 [mutated.signature.chronos.unarmed.second]
 name = "Recall Grip"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago while you hold a mob or player in Seismic Throw's grab (sneak and punch with empty hands), it comes with you and lands in front of you. Targets much bigger than you stay behind."
+description = "A Second Chance rewind while you hold a mob in Seismic Throw's grab takes the mob back with you. Drag a creeper to where you were a few seconds ago, then throw it."
 lore1 = "Largest mob, times your size"
 
 [mutated.signature.chronos.hunter.first]
 name = "Back to the Wound"
-description = "Hold a clock in either hand and click while Stalker's Trail shows a blood trail (left by a mob your hit badly wounded) to teleport that mob back to where you first hit it. Each wounded mob can be pulled back only once."
+description = "Pull a mob on a live Stalker's Trail back to where you first struck it, once per trail. Its health stays as it is."
+usage = "Click a clock while a blood trail is live."
 lore1 = "Reach in blocks"
 
 [mutated.signature.chronos.agility.second]
 name = "Rewound Stride"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, the Slipstream speed you had built up then comes back as soon as you sprint. In midair, your Skyrunner charges also refill."
+description = "A Second Chance rewind puts back the Slipstream speed you had built at your mark, so you sprint off at speed, and refills your Skyrunner charges."
 lore1 = "Slipstream speed restored"
 
 [mutated.signature.chronos.stealth.first]
 name = "Recall Decoy"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, a decoy (a copy of you that nearby mobs attack instead) stays at the spot you left, and you are invisible while it lasts."
+description = "A Second Chance rewind leaves a Shadow Decoy where you stood. You stay invisible while it lasts and the hunters go for the decoy."
 lore1 = "Decoy and invisibility last"
 
 [mutated.signature.chronos.enchanting.first]
 name = "Unworn Gear"
-description = "Passive: when Second Chance rewinds you to where you stood a few seconds ago, the enchanted gear in your hands and armor slots gets back durability it lost in those seconds. At the top level, an enchanted item that broke in that time comes back too."
+description = "A Second Chance rewind turns back your enchanted gear: durability lost since the mark comes back, and at the top level an enchanted item that broke in that time returns."
 lore1 = "Enchanted wear undone"
 lore2 = "Broken enchanted items returned"
 
 [mutated.signature.chronos.unarmed.first]
 name = "Held Combo"
-description = "Sneak and click with a clock in either hand while you have Unbroken Combo stacks (each hit without a weapon adds one) to hold the combo: its stacks do not time out for a few seconds while you walk to the next target."
+description = "Stop your Unbroken Combo's clock: the stacks hold with no grace timer."
+usage = "Sneak + click a clock."
 lore1 = "Combo held for"
 
 [mutated.signature.chronos.axes.first]
 name = "Rewound Throw"
-description = "Sneak and click with a clock in either hand to rewind your last Worldsplitter throw (left-click the air with an axe): its throw cooldown clears, and if the axe lies on the ground where it landed, it returns to your hand. You must be within reach of that spot."
+description = "Rewind your last thrown axe: its cooldown clears and an axe lying where it fell returns to your hand."
+usage = "Sneak + click a clock."
 lore1 = "Reach to where the axe landed"
 
 [mutated.signature.chronos.ranged.first]
 name = "Arrow Stop"
-description = "Sneak and right-click the air with a clock in either hand to freeze arrows, tridents and fireballs that others shot near you. When the freeze ends they fly back at their shooters as your shots, with Stormshot's piercing and Hunter's Web's caging if you have those upgrades."
+description = "Freeze enemy arrows, tridents and fireballs near you. When they resume they fly back at their shooters as your own shots, with your Stormshot pierce and Hunter's Web snare."
+usage = "Sneak + right-click air with a clock."
 lore1 = "Freeze radius in blocks"
 lore2 = "Frozen for"
 [mutated.signature.chronos.excavation.third]
 name = "Stalled Graves"
-description = "Passive: digging dirt, grass, podzol or similar soil with a shovel has a small chance to raise a zombie or skeleton from a grave. It rises frozen in place for a few seconds, so you get free hits, then attacks you."
+description = "Shovel digs in grave soil can disturb a grave, and whatever rises comes up held in time, so your first hits land before it can fight back."
 lore1 = "Grave chance per dig"
 lore2 = "Risen mobs held for"
 
 [mutated.signature.chronos.pickaxe.first]
 name = "Fast Hours"
-description = "Passive: while you stand in your Frozen Moment stasis field (thrown with an amethyst shard) holding a pickaxe, you mine with Haste. Each block you break inside adds a little time, and when the field ends that time reopens it on the same spot for one more amethyst shard, up to a cap."
+description = "Inside your own Stasis Field you mine with Haste. Each block you break inside keeps the field up a little longer, for one amethyst shard."
 lore1 = "Haste level"
 lore2 = "Field time per block"
 lore3 = "Longest field time, as a multiple"
@@ -277,58 +284,60 @@ no_shard = "No amethyst shard, so the field did not keep going"
 
 [mutated.signature.chronos.pickaxe.second]
 name = "Stilled Flow"
-description = "Passive: while your Frozen Moment stasis field (thrown with an amethyst shard) lasts, lava and water near its middle stop flowing, so you can mine through a lava pocket and wall it off."
+description = "Lava and water near the middle of your Stasis Field stop flowing until it ends, so you can cut through a lava pocket and wall it off."
 lore1 = "Still-fluid radius in blocks"
 
 [mutated.signature.chronos.taming.second]
 name = "Pack in Stasis"
-description = "Passive: your pets deal extra damage to mobs held in your Frozen Moment stasis field (thrown with an amethyst shard, it slows mobs to a crawl). The field never slows your pets, so they can fight inside it."
+description = "Your pets move freely inside your Stasis Field and bite the mobs it pins harder."
 lore1 = "Extra pet damage on held mobs"
 
 [mutated.signature.chronos.blocking.third]
 name = "Shield Bubble"
-description = "Passive: when your Frozen Moment stasis field opens while you hold a shield in your off hand, a small bubble also forms in front of you and moves with you for a few seconds. Projectiles that enter it stop and are carried along until it ends, and mobs in it slow to a crawl."
+description = "A Stasis Field also raises a small bubble on your shield that walks with you, carrying the shots it stopped."
+usage = "Cast Stasis Field with a shield in your off hand."
 lore1 = "Follows you for"
 lore2 = "Shield bubble radius"
 
 [mutated.signature.chronos.tragoul.second]
 name = "Frozen Tithe"
-description = "Passive: every second while your Frozen Moment stasis field (thrown with an amethyst shard) lasts, a few mobs held inside it lose health and you gain the same amount."
+description = "Mobs pinned in your Stasis Field are drained into your health every second, from anywhere inside the bubble."
 lore1 = "Health drained per second"
 lore2 = "Mobs drained at once"
 
 [mutated.signature.chronos.brewing.second]
 name = "Steeped Bomb"
-description = "Passive: when your Frozen Moment stasis field opens while you hold a potion in your off hand, one potion is used and steeped into the field until it ends. Its harmful effects keep hitting mobs held inside, and its helpful effects stay on you while you stand inside."
+description = "Steep your Stasis Field in a potion: harmful effects hold on the mobs it pins, helpful ones on you inside."
+usage = "Cast Stasis Field with a brewed potion in your off hand."
 lore1 = "Potion strength"
 
 [mutated.signature.chronos.rift.second]
 name = "Pearl Stasis"
-description = "Passive: an ender pearl you throw while your Frozen Moment stasis field is open stops when it enters the field and hangs there until the field ends or a time limit runs out, then flies on, so you arrive later."
+description = "Press the Pearl Stasis key to stop every ender pearl you have in flight. They hang in the air, then fly on as they were. Press it again to let them go early."
 lore1 = "Longest pearl hold"
 
 [mutated.signature.chronos.seaborne.first]
 name = "Stopped Tide"
-description = "Passive: when your Frozen Moment stasis field opens in water, the water inside stops for part of the field's time: it stops flowing, mobs in it cannot swim or drift, and tridents that enter hang still until it ends."
+description = "A Stasis Field in water stops the water: it stops flowing, mobs inside cannot swim or ride its currents, and tridents hang in place while it holds."
 lore1 = "Share of the field's time held"
 
 [mutated.signature.chronos.kinetics.third]
 name = "Shattered Stillness"
-description = "Passive: a mace smash attack (a hit while falling) on a target inside your own Frozen Moment stasis field deals a share of its damage to every other mob held in the field, then ends your fields."
+description = "A mace smash inside your own Stasis Field ends the field at once, and every other mob pinned in it takes part of the smash."
 lore1 = "Share of the smash damage"
 
 [mutated.signature.chronos.stealth.third]
 name = "Frozen Prey"
-description = "Passive: your melee hits on mobs held in your Frozen Moment stasis field (thrown with an amethyst shard) deal extra damage, as if you struck unseen. With Death Mark, such a hit also counts as one the mob did not see."
+description = "Mobs pinned in your Stasis Field have not seen you, so your hits on them carry part of Assassinate's multiplier and count as unseen for Death Mark."
 lore1 = "Share of the unseen-hit bonus"
 
 [mutated.signature.chronos.nether.first]
 name = "Held Fireballs"
-description = "Passive: your Frozen Moment stasis field catches up to a few ghast fireballs, blaze fireballs and wither skulls that others shot into it and holds them still. When the field ends, they fly back at whoever fired them."
+description = "Your Stasis Field catches ghast fireballs, blaze fireballs and wither skulls. When it ends, they fly back at whoever fired them."
 lore1 = "Most shots held and returned"
 lore2 = "Return speed"
 
 [mutated.signature.chronos.swords.second]
 name = "Held Bleed"
-description = "Passive: Witherblade bleed (magic damage your sword hits keep dealing for a few seconds) on a mob held in your Frozen Moment stasis field is held back. When the field ends, all of it lands at once, multiplied."
+description = "Bleed on a mob pinned in your Stasis Field is held back. Every held tick lands at once when the field lets it go."
 lore1 = "Held bleed damage multiplier"

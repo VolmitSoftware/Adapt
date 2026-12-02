@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -62,10 +66,10 @@ public class KineticsMountedShock extends SimpleAdaptation<KineticsMountedShock.
     chargeCooldown.mark(p.uuid(), getConfig().cooldownMs);
     e.setDamage(e.damage() * (1D + bonus));
     addStat(p, "kinetics.mounted.charges", 1);
-    fx(combat.target().location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(combat.target().location().add(0, 0.8D, 0), FxCue.of(KineticsMotionIds.CUE_HOOF_IMPACT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .particle(Particles.CRIT, 6, 0.2D, 0.1D, 0.2D, 0.2D, 0.05D)
-        .chord(Sounds.ENTITY_HORSE_GALLOP, 0.4F, 1.2F, Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.5F, 1.1F);
+        .chord(Sounds.ENTITY_HORSE_GALLOP, 0.4F, 1.2F, Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.5F, 1.1F));
   }
 
   static double mountedBonus(double mountSpeed, double speedFactor, double cap) {

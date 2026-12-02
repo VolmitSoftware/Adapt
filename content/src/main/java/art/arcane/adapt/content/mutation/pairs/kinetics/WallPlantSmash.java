@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,6 +29,8 @@ import java.util.UUID;
 
 /** Kinetics leading Agility, second ability: a smash after a Wall Jump release adds the latch height to the fall. */
 public final class WallPlantSmash extends PairAbility<WallPlantSmash.Config> {
+  private static final Id CUE_SCUFF = Id.adapt("kinetics/wall_scuff");
+  private static final Id CUE_PLANT = Id.adapt("kinetics/wall_plant_smash");
   private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
   /** Vanilla's least fall distance for a mace smash. */
   private static final double SMASH_FALL = 1.5D;
@@ -50,6 +53,7 @@ public final class WallPlantSmash extends PairAbility<WallPlantSmash.Config> {
       return;
     }
     latches.put(p.uuid(), new Latch(heightAboveGround(p), System.currentTimeMillis()));
+    cue(p.location().add(0D, 0.6D, 0D), KineticsKit.cue(CUE_SCUFF, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
   }
 
   /** Before the hit: Paper reads the fall for the smash damage first and posts the smash attempt only after the hit. */
@@ -76,7 +80,7 @@ public final class WallPlantSmash extends PairAbility<WallPlantSmash.Config> {
     }
     double bonus = Math.min(byLevel(getConfig().bonusBlocksByLevel, use.level()), latch.height());
     p.setFallDistance((float) (p.fallDistance() + bonus));
-    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.2D, 0.03D);
+    cue(p.location(), KineticsKit.cue(CUE_PLANT, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.2D, 0.03D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,6 +35,7 @@ import java.util.UUID;
  * absorption for every few logs, so a high timber build keeps a cushion on you.
  */
 public final class TimberBrace extends PairAbility<TimberBrace.Config> {
+  public static final Id BARK_LAYER = LayerLook.declare(Id.adapt("architect/timber_brace"), LayerLook.tint(Id.minecraft("oak_log"), 0xCC8A6A44));
   private final Map<UUID, Integer> laid = playerState();
 
   public TimberBrace(MutationSlot slot) {
@@ -42,7 +50,7 @@ public final class TimberBrace extends PairAbility<TimberBrace.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
-    if (player.isSneaking() && ItemKinds.isLog(e.block().type()) && e.block().relative(BlockFace.DOWN).isAir()
+    if ((!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SNEAK_PLACE) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SNEAK_PLACE) : player.isSneaking()) && ItemKinds.isLog(e.block().type()) && e.block().relative(BlockFace.DOWN).isAir()
         && getActiveLevel(player) > 0) {
       AxeBarkHide bark = owned(AxeBarkHide.ID, AxeBarkHide.class);
       if (bark != null && Parents.level(bark, player) > 0) {
@@ -65,7 +73,13 @@ public final class TimberBrace extends PairAbility<TimberBrace.Config> {
       return Outcome.MISSED;
     }
     PairAbsorption.set(this, player, Math.min(cap, player.absorption() + getConfig().absorptionPerStack));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WAX_ON, 6, 0.4D);
+    LayerPort layers = LayerPort.current();
+    if (layers.available()) {
+      int stacks = (int) Math.ceil(Math.min(cap, player.absorption() + getConfig().absorptionPerStack)
+          / Math.max(0.01D, getConfig().absorptionPerStack));
+      layers.show(player, LayerSpec.of(BARK_LAYER).value(stacks));
+    }
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.BARK_THICKEN), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.WAX_ON, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

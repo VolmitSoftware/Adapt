@@ -75,7 +75,7 @@ class SoulboundRiftTest {
 
   private static ItemRef linked(String type) {
     ItemRef item = FakeItem.tool(type, 1561).enchant("unbreaking", 1);
-    item.data().set(EnchantingSoulVault.TOKEN_KEY, "token-" + type);
+    EnchantingSoulVault.link(item, "token-" + type);
     return item;
   }
 

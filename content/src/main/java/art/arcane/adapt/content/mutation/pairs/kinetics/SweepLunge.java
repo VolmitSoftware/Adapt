@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,6 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Kinetics leading Crafting, second ability: a spear lunge sweeps up drops along its path, and from level 2 packs them. */
 public final class SweepLunge extends PairAbility<SweepLunge.Config> {
+  private static final Id CUE_SWEEP = Id.adapt("kinetics/sweep_lunge");
   private static final int MAX_ITEMS = 32;
   private final Compaction compaction = new Compaction(this);
 
@@ -50,6 +57,8 @@ public final class SweepLunge extends PairAbility<SweepLunge.Config> {
     PlayerRef p = use.player();
     double reach = byLevel(getConfig().reachByLevel, use.level());
     boolean pack = use.level() >= 2;
+    cue(p.location(), new FxCue(CUE_SWEEP, KineticsKit.args(this).number("radius", reach).build()), FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     AtomicInteger swept = new AtomicInteger(sweep(p, reach));
     for (int tick = 1; tick <= getConfig().sweepTicks; tick++) {
       boolean last = tick == getConfig().sweepTicks;
@@ -76,6 +85,9 @@ public final class SweepLunge extends PairAbility<SweepLunge.Config> {
       }
       ItemEntityRef drop = (ItemEntityRef) entity;
       ItemRef item = drop.item();
+      if (FlyInPort.current().available()) {
+        FlyInPort.current().fly(item, drop.location(), p, FlyInSpec.SINGLE);
+      }
       List<ItemRef> left = p.inventory().addItem(item.copy());
       if (left.isEmpty()) {
         drop.remove();

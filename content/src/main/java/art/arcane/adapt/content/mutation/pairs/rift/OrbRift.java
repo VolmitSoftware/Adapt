@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +27,8 @@ import java.util.List;
 
 /** Rift leading Enchanting, second ability: experience orbs where you left come through the rift with you. */
 public final class OrbRift extends PairAbility<OrbRift.Config> {
+  private static final Id CUE = Id.adapt("rift/orb_rift");
+
   public OrbRift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
   }
@@ -48,13 +53,16 @@ public final class OrbRift extends PairAbility<OrbRift.Config> {
     if (e == null) {
       return Outcome.MISSED;
     }
-    List<ExperienceOrbRef> orbs = RiftArrivals.nearest(e.from(), byLevel(getConfig().reachByLevel, use.level()),
+    List<ExperienceOrbRef> orbs = RiftArrivals.nearest(RiftMoves.from(e), byLevel(getConfig().reachByLevel, use.level()),
         Math.max(1, getConfig().maxOrbs), ExperienceOrbRef.class, (ExperienceOrbRef orb) -> true);
     if (orbs.isEmpty()) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    fx(e.from(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 12, 0.6D);
+    RiftFidelity.tear(this, RiftMoves.from(e).add(0D, 0.8D, 0D), player);
+    RiftFidelity.tear(this, e.to().add(0D, 0.8D, 0D), player);
+    cue(RiftMoves.from(e), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx.burst(Particles.ENCHANT, 12, 0.6D));
     AdaptApi.scheduler().runEntity(player, () -> {
       if (!player.isOnline()) {
         return;

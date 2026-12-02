@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,10 +14,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.hunter.HunterTrophies;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,6 +38,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * trail on it, and a pet's kill can roll your Stalker's Trail trophies as a precise kill.
  */
 public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
+  private static final Rgb TRAIL = Rgb.of(0xB3202A);
+  private static final int TRAIL_TICKS = 200;
   private static final int MAX_TRACKED = 64;
 
   public HoundsQuarry(MutationSlot slot) {
@@ -62,6 +70,7 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
     }
     double share = byLevel(getConfig().woundShareByLevel, getActiveLevel(owner));
     if (HunterWounds.isWounded(victim.health() - e.finalDamage(), victim.maxHealth(), share)) {
+      GuardFx.outline("taming-hounds-quarry", owner, victim, TRAIL, TRAIL_TICKS);
       fire(owner, victim, victim.location(), false, e);
     }
   }
@@ -111,8 +120,9 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
     if (!dropped) {
       return Outcome.MISSED;
     }
-    fx(victim.location().add(0, victim.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.VILLAGER_HAPPY, 8, 0, 0.2D, 0, 0.3D, 0);
+    cue(victim.location().add(0, victim.height() * 0.5D, 0), new FxCue(TamingDeclarations.CUE_QUARRY_TROPHY, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.VILLAGER_HAPPY, 8, 0, 0.2D, 0, 0.3D, 0));
     return Outcome.INSTANT;
   }
 

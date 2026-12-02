@@ -1,6 +1,7 @@
 package art.arcane.adapt.engine.protection;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -45,6 +46,11 @@ public interface ProtectionProbePort {
   /** True when nothing vetoes {@code player} using (right-clicking) {@code block}. Nothing is used. */
   default boolean probeUse(PlayerRef player, BlockRef block) {
     return AdaptCore.platform().protection().allows(player, ProtectionCheck.INTERACT, block.location(), null);
+  }
+
+  /** True when nothing vetoes {@code player} right-clicking {@code entity}. Nothing is used. */
+  default boolean probeInteractEntity(PlayerRef player, EntityRef entity) {
+    return AdaptCore.platform().protection().allows(player, ProtectionCheck.INTERACT, entity.location(), null);
   }
 
   /** True when nothing vetoes {@code player} placing at {@code block} with the main hand item. Nothing is placed. */

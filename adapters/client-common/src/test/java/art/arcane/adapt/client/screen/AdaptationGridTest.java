@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
@@ -614,7 +616,7 @@ class AdaptationGridTest {
                 List.of(new SkillLineView(MUTATED, 9000.0D, 26, 0.3D, 9300.0D, 54L)), levels, List.of(),
                 new PlayerAccess(debug, true, true, List.of(MUTATED), Map.of(MUTATED, rows)));
         ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(1L, "en_us", skills, List.of()), player, true);
-        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo("test", "26.3", ClientProtocol.ALL));
+        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), ClientProtocol.ALL));
         fixture.state.acceptXpGuides("Earning XP", List.of(new XpGuideView(MUTATED, List.of(LEAD, PARTNER), List.of(
                 new XpGuideView.Section(LEAD, "Chronos", List.of("Chronos source")),
                 new XpGuideView.Section(PARTNER, "Seaborne", List.of("Seaborne source")),

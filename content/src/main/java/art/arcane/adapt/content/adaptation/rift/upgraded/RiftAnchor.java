@@ -16,10 +16,12 @@ import java.util.Map;
 
 /** A Rift Anchor waiting to be placed: right-click a block to set it beside that block. */
 public class RiftAnchor extends MutationTool<CustomItem.Plain> {
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM =
+      ToolItems.plain(Id.adapt("rift/tool/anchor"), Id.minecraft("lodestone")).build();
   private final PocketRealm realm;
 
   public RiftAnchor(PocketRealm realm) {
-    super(ToolItems.plain(Id.adapt("rift/tool/anchor"), Id.minecraft("lodestone")).build(), realm, 1);
+    super(ITEM, realm, 1);
     this.realm = realm;
   }
 

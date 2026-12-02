@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -75,9 +78,10 @@ public final class WeightedBooks extends PairAbility<WeightedBooks.Config> {
     e.setCancelled(true);
     e.setCurrentItem(mace);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    fx(use.player().eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.GUST, 1, 0, 0, 0, 0, 0)
-        .sound(Sounds.BLOCK_ANVIL_USE, 0.6F, 1.4F);
+    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_MACE_WEIGHT, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx
+            .particle(Particles.GUST, 1, 0, 0, 0, 0, 0)
+            .sound(Sounds.BLOCK_ANVIL_USE, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 

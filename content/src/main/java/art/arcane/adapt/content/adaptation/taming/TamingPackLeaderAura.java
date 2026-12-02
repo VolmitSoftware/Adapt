@@ -27,12 +27,14 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -65,6 +67,7 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
   private final TameableOwnershipIndex.Generation generation = ownershipIndex.claimGeneration(LIFECYCLE_SCOPE);
   private final Cooldowns ringCd = cooldowns();
   private final Map<UUID, OwnerAuraSnapshot> ownerSnapshots = new ConcurrentHashMap<>();
+  private final Map<UUID, Field> rings = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextOwnerRefreshAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextPetRefreshAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> lastPetBuffAt = new ConcurrentHashMap<>();
@@ -140,6 +143,7 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
       pendingBuffedTicks.clear();
       pendingOwnerRefreshes.clear();
       pendingPetRefreshes.clear();
+      PetFx.closeRings(rings);
     }
     super.unregister();
   }
@@ -224,6 +228,9 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
           Math.max(1, getConfig().effectTicks),
           System.currentTimeMillis(), preferenceEnabled(owner, TamingPreferences.SPEED), preferenceEnabled(owner, TamingPreferences.REGEN)));
 
+      if (PetFx.ring(rings, owner, radius, TamingDeclarations.CUE_AURA)) {
+        return;
+      }
       if (accruedTicks != null && accruedTicks > 0D && ringCd.isReady(ownerId, 1000L)) {
         ringCd.mark(ownerId);
         fx(ownerLocation, FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner)
@@ -291,6 +298,7 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
   }
 
   private void removeOwner(UUID ownerId) {
+    PetFx.closeRing(rings, ownerId);
     ownerSnapshots.remove(ownerId);
     nextOwnerRefreshAt.remove(ownerId);
   }

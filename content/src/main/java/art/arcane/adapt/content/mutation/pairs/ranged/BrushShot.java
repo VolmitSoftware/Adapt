@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -70,10 +73,12 @@ public final class BrushShot extends PairAbility<BrushShot.Config> {
     }
     block.setType(plain, true);
     ItemRef find = DiscoveryArchaeologist.rollReward(ThreadLocalRandom.current().nextDouble() < getConfig().rareChance);
+    ArrowShots.flyHome(find, block.center(), player);
     for (ItemRef leftover : player.inventory().addItem(find)) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 10, 0.4D);
+    cue(block.center(), FxCue.of(RangedPairCues.BRUSH_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

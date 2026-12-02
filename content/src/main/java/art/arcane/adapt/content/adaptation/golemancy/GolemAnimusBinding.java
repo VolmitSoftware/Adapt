@@ -18,10 +18,6 @@
 
 package art.arcane.adapt.content.adaptation.golemancy;
 
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.item.ShapedRecipeParser;
-import art.arcane.adapt.content.golem.GolemFit;
-import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -30,33 +26,48 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
-import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
-import art.arcane.adapt.content.skill.golemancy.GolemBuildAttribution;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemRitualMarker;
+import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemScale;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.ServantFrame;
+import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.OwnerBoundDrop;
 import art.arcane.adapt.content.golem.reveal.GolemLabelPolicy;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.content.skill.golemancy.GolemBuildAttribution;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
@@ -86,6 +97,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Config> implements GolemLabelPolicy {
+  private Subscription bindKey = Subscription.NONE;
+
   public static final Id ID = Id.adapt("golem/animus_binding");
   static final String CROOK_RECIPE = "golemancy-crook";
   static final String BLANK_CORE_RECIPE = "golemancy-blank-core";
@@ -145,6 +158,11 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     return preference(owner, GolemancyPreferences.STATUS_LABELS) == GolemancyPreferences.Labels.HIDDEN;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bindKey = BindingRoute.on(this, GolemancyDeclarations.ANIMUS_BINDING, this::pressed);
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
@@ -154,20 +172,36 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       }
       return;
     }
-    if (!player.isSneaking() || !(e.clicked() instanceof MobRef golem) || !AdaptApi.scheduler().owns(golem)) {
+    if (!player.isSneaking() || !(e.clicked() instanceof MobRef golem)
+        || !BindingRoute.vanilla(player, GolemancyDeclarations.ANIMUS_BINDING)) {
       return;
+    }
+    if (bind(player, golem)) {
+      e.setCancelled(true);
+    }
+  }
+
+  private void pressed(PlayerRef player) {
+    if (Aim.entity(player) instanceof MobRef golem) {
+      bind(player, golem);
+    }
+  }
+
+  private boolean bind(PlayerRef player, MobRef golem) {
+    if (!AdaptApi.scheduler().owns(golem)) {
+      return false;
     }
     Optional<GolemCoreType> core = GolemItems.coreOf(player.inventory().mainHand());
     Optional<GolemBody> body = GolemBody.of(golem);
     if (core.isEmpty() || body.isEmpty() || !bindable(golem, body.get())) {
-      return;
+      return false;
     }
     int level = getActiveLevel(player);
     if (level <= 0) {
-      return;
+      return false;
     }
-    e.setCancelled(true);
     begin(new BindingTarget(player, golem, body.get(), core.get()), level);
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -188,6 +222,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
 
   @Override
   public void unregister() {
+    bindKey.cancel();
     for (BindingRitual ritual : List.copyOf(ritualsByGolem.values())) {
       if (settle(ritual)) {
         onGolemThread(ritual, () -> fail(ritual));
@@ -269,9 +304,17 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     HudStatus.duration(owner.uuid(), this, now, ticks * 50L);
     GolemRitualMarker.start(golem, ritual.wasAware());
     golem.setAware(false);
-    FxTimeline timeline = ritualTimeline(target, ticks);
-    ritual.attach(timeline);
-    timeline.start();
+    FxAttach ribbon = Fx.attach(this, golem, new FxCue(GolemancyDeclarations.CUE_BIND, FxArgs.builder().integer("ticks", ticks)
+        .entity("from", owner.uuid()).build()), FxKind.AESTHETIC, owner);
+    if (ribbon != null && ribbon.active()) {
+      AdaptApi.scheduler().runEntity(golem, ribbon::end, ticks, ribbon::end);
+      FlyInPort.current().fly(owner.inventory().mainHand().copyWithAmount(1), owner.eyeLocation(), golem,
+          new FlyInSpec(1, Math.max(4, ticks / 2), 0.4D, null));
+    } else {
+      FxTimeline timeline = ritualTimeline(target, ticks);
+      ritual.attach(timeline);
+      timeline.start();
+    }
     schedulePulse(ritual);
   }
 
@@ -581,17 +624,20 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   }
 
   void boundFx(PlayerRef owner, MobRef golem, GolemBody body) {
-    fx(golem, FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-        .burst(Particles.END_ROD, 24, 0.5D)
-        .burst(bodyParticle(body), 12, 0.4D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8F, 1.2F)
-        .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5F, 1.6F);
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_BOUND, FxArgs.builder().text("body", body.name())
+            .number("height", golem.height()).entity("from", owner.uuid()).build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .burst(Particles.END_ROD, 24, 0.5D)
+            .burst(bodyParticle(body), 12, 0.4D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8F, 1.2F)
+            .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5F, 1.6F));
   }
 
   void fizzle(PlayerRef owner, MobRef golem) {
-    fx(golem, FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner)
-        .burst(Particles.SMOKE, 10, 0.4D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F);
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_BIND_FIZZLE, FxArgs.builder().number("height", golem.height()).build()),
+        FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner, (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 10, 0.4D)
+            .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F));
   }
 
   private static ParticleSpec bodyParticle(GolemBody body) {

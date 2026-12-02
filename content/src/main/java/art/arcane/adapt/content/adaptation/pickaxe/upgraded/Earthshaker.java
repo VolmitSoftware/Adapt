@@ -6,6 +6,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +22,7 @@ import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeDeepCore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeMiningBoost;
@@ -24,6 +30,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeObsidianRush;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -33,7 +40,9 @@ import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +54,8 @@ import java.util.List;
  * Prospector's Charges, which open a rough sphere of stone around the wall they are pressed into.
  */
 public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
+  private static final double BLAST_RIPPLE = 4D;
+  private static final int FUSE_BEAT_TICKS = 10;
   public static final Id ID = Id.adapt("pickaxe/upgrade/earthshaker");
 
   private static final double STONE_HARDNESS = 1.5D;
@@ -103,9 +114,11 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     double bonus = context == null ? 0D : stoneSpeedBonus(block.hardness()) * getSpeedShare(context.level());
     if (bonus > 0D && boost.surge(player, bonus, getConfig().boostDurationTicks)) {
       cue(player, MutationCue.BOON);
-      fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+      cue(player.eyeLocation(), new FxCue(PickaxesDeclarations.CUE_QUARRY_SURGE, FxArgs.builder()
+              .vector("direction", player.location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback
           .particle(Particles.CRIT, 4, 0, 0.3, 0, 0.2, 0.05)
-          .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03);
+          .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03));
     }
   }
 
@@ -135,7 +148,18 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     HudStatus.show(player, message);
   }
 
-  void fuseFx(PlayerRef player, BlockRef wall, int fuseTicks) {
+  void fuseFx(PlayerRef player, BlockRef wall, @Nullable BlockRef charge, int fuseTicks) {
+    if (charge != null) {
+      burnFuse(player, charge, fuseTicks, 0);
+      return;
+    }
+    FxAttach smoke = Fx.attach(this, player, new FxCue(PickaxesDeclarations.CUE_FUSE_SMOKE, FxArgs.builder()
+        .vector("at", wall.center().position()).vector("direction", player.location().direction())
+        .integer("ticks", fuseTicks).build()), FxKind.FUNCTIONAL, player);
+    if (smoke.active()) {
+      AdaptApi.scheduler().runEntity(player, smoke::end, Math.max(1L, fuseTicks));
+      return;
+    }
     timeline(wall.center(), FxKind.FUNCTIONAL, player)
         .duration(fuseTicks)
         .priority(FxPriority.GAMEPLAY)
@@ -149,11 +173,29 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
         .start();
   }
 
+  /** The pressed charge's fuse burning down: its state steps toward the end and the spark-and-click beat quickens. */
+  private void burnFuse(PlayerRef player, BlockRef charge, int fuseTicks, int elapsed) {
+    if (elapsed >= fuseTicks || !PickaxesDeclarations.CHARGE.is(charge)) {
+      return;
+    }
+    double progress = (double) elapsed / fuseTicks;
+    PickaxesDeclarations.CHARGE.setState(charge, "fuse", Math.min(3, (int) (progress * 4.0D)));
+    cue(charge.center(), new FxCue(PickaxesDeclarations.CUE_CHARGE_FUSE, FxArgs.builder()
+            .number("pitch", 0.9D + progress).number("rise", 0.3D + (progress * 0.3D)).build()),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.SMOKE, 2, 0, 0.3D, 0, 0.1D, 0.01D));
+    int step = Math.max(2, (int) Math.round(FUSE_BEAT_TICKS * (1.0D - (progress * 0.7D))));
+    AdaptApi.scheduler().runAt(charge.location(), () -> burnFuse(player, charge, fuseTicks, elapsed + step), step);
+  }
+
   void blastFx(PlayerRef player, BlockRef center) {
-    fx(center.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0, 0)
-        .particle(Particles.blockCrack(center.state()), 24, 0, 0, 0, 1.2D, 0.1D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.7F, 1.4F);
+    AxeFidelity.shock(center.center(), BLAST_RIPPLE, 1D, player);
+    cue(center.center(), new FxCue(PickaxesDeclarations.CUE_BLAST, FxArgs.builder().id("block", center.type())
+            .number("radius", BLAST_RIPPLE).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0, 0)
+            .particle(Particles.blockCrack(center.state()), 24, 0, 0, 0, 1.2D, 0.1D)
+            .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.7F, 1.4F));
   }
 
   /** Whether a charge at {@code level} opens a block of {@code type}, with {@code pickaxe} doing the breaking. */
@@ -171,18 +213,24 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     }
 
     ItemRef tool = player.inventory().mainHand();
-    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 1.4D, 16, 0.1D);
+    Vec3 facing = player.location().direction();
+    cue(origin.center(), new FxCue(PickaxesDeclarations.CUE_BORE_START, FxArgs.builder().vector("direction", facing)
+            .number("radius", 1.4D).flag("quiet", true).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.ring(Particles.CLOUD, 1.4D, 16, 0.1D));
     List<BlockRef> bored = new ArrayList<>(targets.size());
-    int broken = PickaxeBore.breakTargets(this, player, targets, (Id type) -> boreable(type, tool),
+    PickaxeBore.breakTargets(this, player, targets, (Id type) -> boreable(type, tool),
         getConfig().durabilityPerBonusBlock, (BlockRef target, int index) -> {
           bored.add(target);
-          fx(target.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.blockCrack(target.state()), 2, 0, 0, 0, 0.2, 0.0);
+          cue(target.center(), new FxCue(PickaxesDeclarations.CUE_BORE_CRUMB, FxArgs.builder().id("block", target.type())
+                  .vector("direction", facing).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+              (FxEmitter fallback) -> fallback.particle(Particles.blockCrack(target.state()), 2, 0, 0, 0, 0.2, 0.0));
+        }, (int broken) -> {
+          if (broken > 0 && player.isOnline()) {
+            xpOnBlocks(player, bored, getConfig().xpPerBlock);
+            addStat(player, "pickaxe.earthshaker.blocks-bored", broken);
+            cue(player, MutationCue.WORK);
+          }
         });
-    if (broken > 0) {
-      xpOnBlocks(player, bored, getConfig().xpPerBlock);
-      addStat(player, "pickaxe.earthshaker.blocks-bored", broken);
-      cue(player, MutationCue.WORK);
-    }
   }
 
   /** Whether {@code player} breaking {@code origin} sets a bore off: the held pickaxe, the block and the break rules. */

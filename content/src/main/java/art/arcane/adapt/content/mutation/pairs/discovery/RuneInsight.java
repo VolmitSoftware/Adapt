@@ -11,6 +11,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +38,8 @@ public final class RuneInsight extends PairAbility<RuneInsight.Config> {
       EquipmentSlot.BODY};
   private static final EquipmentSlot[] HELD = {EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND};
 
+  private static final String CHANNEL = "discovery-rune-insight";
+  private static final Rgb GLYPH = new Rgb(190, 120, 255);
   private final GazeTimer gaze = new GazeTimer();
   private final Map<UUID, UUID> shown = playerState();
 
@@ -92,7 +97,11 @@ public final class RuneInsight extends PairAbility<RuneInsight.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    HudStatus.ambient(player, this, runes);
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(player) || !marks.entityText(CHANNEL, "gear", player, target, rows(target, use.level()),
+        MarkStyle.outline(GLYPH), getConfig().rowTicks)) {
+      HudStatus.ambient(player, this, runes);
+    }
     UUID previous = shown.put(player.uuid(), target.uuid());
     return target.uuid().equals(previous) ? Outcome.MISSED : Outcome.INSTANT;
   }
@@ -105,6 +114,22 @@ public final class RuneInsight extends PairAbility<RuneInsight.Config> {
       read(target, HELD, level, parts);
     }
     return String.join(TextFormat.DARK_GRAY + ", ", parts);
+  }
+
+  /** One row per enchanted piece of gear the target wears or holds, its glyphs and levels side by side. */
+  static List<String> rows(LivingRef target, int level) {
+    List<String> rows = new ArrayList<>();
+    List<EquipmentSlot[]> groups = level >= 2 ? List.of(ARMOR, HELD) : List.<EquipmentSlot[]>of(ARMOR);
+    for (EquipmentSlot[] slots : groups) {
+      for (EquipmentSlot slot : slots) {
+        List<String> parts = new ArrayList<>();
+        read(target, new EquipmentSlot[]{slot}, level, parts);
+        if (!parts.isEmpty()) {
+          rows.add(String.join(TextFormat.DARK_GRAY + " ", parts));
+        }
+      }
+    }
+    return rows;
   }
 
   private static void read(LivingRef target, EquipmentSlot[] slots, int level, List<String> parts) {
@@ -130,5 +155,7 @@ public final class RuneInsight extends PairAbility<RuneInsight.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest a creature's gear can be read from, in blocks.", impact = "Higher values read gear from farther away.")
     double gazeRange = 24D;
+    @ConfigDoc(value = "Ticks the gear rows stay over the creature, where clients draw marks.", impact = "Higher values keep the rows up longer.")
+    int rowTicks = 60;
   }
 }

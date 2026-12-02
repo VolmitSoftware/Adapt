@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -24,6 +32,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -37,6 +46,8 @@ import java.util.UUID;
  * potion's cloud hanging over the bloomed ground for a while. The bottle is used up.
  */
 public final class SporeCloud extends PairAbility<SporeCloud.Config> {
+  private static final double CLOUD_HEIGHT = 1.5D;
+  private static final Rgb SPORE_GREEN = new Rgb(120, 170, 90);
   private static final Id LINGERING = Id.minecraft("lingering_potion");
   private static final int PULSE_TICKS = 20;
 
@@ -74,6 +85,18 @@ public final class SporeCloud extends PairAbility<SporeCloud.Config> {
     rest.setAmount(off.amount() - 1);
     player.inventory().setOffHand(rest.amount() > 0 ? rest : AdaptApi.platform().host().items().empty());
     int pulses = (int) Math.max(1L, byLevel(getConfig().cloudMillisByLevel, use.level()) / (PULSE_TICKS * 50L));
+    Rgb tint = off.potionContents().map(PotionContents::color).orElse(null);
+    if (tint == null) {
+      tint = SPORE_GREEN;
+    }
+    int ticks = pulses * PULSE_TICKS;
+    if (StealthFx.openSmoke(this, floor.center(), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, getConfig().radius)
+        .shape(FieldSpec.Shape.CYLINDER, CLOUD_HEIGHT).lifetimeTicks(ticks).owner(player), getConfig().radius, ticks,
+        FxArgs.builder().color("tint", tint).number("height", CLOUD_HEIGHT).build(), player).isPresent()) {
+      Fx.cue(this, floor.center().add(0D, 0.6D, 0D), new FxCue(HerbalismFidelity.cueId("spore_cloud"), FxArgs.EMPTY),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          });
+    }
     pulse(player, floor.center().add(0D, 0.5D, 0D), effects, pulses, new HashSet<>());
     return Outcome.lasting(player, pulses * PULSE_TICKS);
   }
@@ -100,8 +123,10 @@ public final class SporeCloud extends PairAbility<SporeCloud.Config> {
       }
       struck.add(living.uuid());
     }
-    fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, player).ring(Particles.SPORE_BLOSSOM_AIR, radius, 16, 0.2D)
-        .particle(Particles.WITCH, 6, radius * 0.5D, 0.2D, radius * 0.5D, 0D, 0.01D);
+    HerbalismFidelity.cue(this, center, "cloud_pulse", FxArgs.builder().number("radius", radius).build(),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .ring(Particles.SPORE_BLOSSOM_AIR, radius, 16, 0.2D)
+            .particle(Particles.WITCH, 6, radius * 0.5D, 0.2D, radius * 0.5D, 0D, 0.01D));
     AdaptApi.scheduler().runAt(center, () -> pulse(player, center, effects, left - 1, struck), PULSE_TICKS);
   }
 

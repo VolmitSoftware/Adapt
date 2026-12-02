@@ -1,0 +1,46 @@
+{
+  "ramp": [
+    "#711c2a",
+    "#bb2f46",
+    "#e08292",
+    "#e5c7cc"
+  ],
+  "accent": "#bb2f46",
+  "emissive": false,
+  "sprites": [
+    "shard",
+    "mote",
+    "wisp",
+    "droplet"
+  ],
+  "particles": {},
+  "sounds": {
+    "drain": {
+      "variants": [
+        {
+          "event": "minecraft:block.sculk.charge",
+          "pitch": 0.8,
+          "volume": 0.8
+        }
+      ]
+    },
+    "heartbeat": {
+      "variants": [
+        {
+          "event": "minecraft:entity.warden.heartbeat",
+          "pitch": 1.0,
+          "volume": 1.0
+        }
+      ]
+    },
+    "thorns": {
+      "variants": [
+        {
+          "event": "minecraft:enchant.thorns.hit",
+          "pitch": 1.0,
+          "volume": 0.8
+        }
+      ]
+    }
+  }
+}

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -31,12 +35,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Brewing, first ability: with a harmful potion in the off hand, each sword hit lands part of its
  * effects on the target; the potion is used up after a few hits.
  */
 public final class CoatedEdge extends PairAbility<CoatedEdge.Config> {
+  private static final Rgb COAT = Rgb.of(0x7B3FA0);
   private static final Set<Id> POTIONS = Set.of(Id.minecraft("potion"), Id.minecraft("splash_potion"),
       Id.minecraft("lingering_potion"));
   private static final DataKey<Integer> HITS = DataKey.adapt("coated_edge_hits", DataCodecs.INT);
@@ -81,8 +89,10 @@ public final class CoatedEdge extends PairAbility<CoatedEdge.Config> {
       longest = Math.max(longest, ticks);
     }
     spendCharge(player, potion);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 6, 0.2D, 0.3D, 0.2D, 0.05D, 0D);
+    FidelityKit.layer(player, SwordsDeclarations.LAYER_BLADE_COAT, COAT,
+        Math.max(0, getConfig().hitsPerPotion - potion.data().getOrDefault(HITS, 0)), longest);
+    cue(target.location().add(0, 1, 0), new FxCue(SwordsPairCues.COATED_EDGE, FxArgs.builder().vector("direction", player.location().direction()).color("color", COAT).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.WITCH, 6, 0.2D, 0.3D, 0.2D, 0.05D, 0D));
     return Outcome.lasting(target, longest);
   }
 

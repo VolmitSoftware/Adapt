@@ -1,0 +1,36 @@
+{
+  "lifetime": 40,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade",
+        "x": "$dx|0",
+        "y": "$dy|1",
+        "z": "$dz|0",
+        "length": 1.5,
+        "points": 6
+      },
+      "sound": {
+        "id": "minecraft:block.wool.step",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    },
+    {
+      "at": 4,
+      "every": 4,
+      "until": 40,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade",
+        "x": "$dx|0",
+        "y": "$dy|1",
+        "z": "$dz|0",
+        "length": 1.5,
+        "points": 6
+      }
+    }
+  ]
+}

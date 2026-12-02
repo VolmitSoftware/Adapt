@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -62,6 +67,7 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
   private static final Id REGENERATION = Id.minecraft("regeneration");
   private static final Id STRENGTH = Id.minecraft("strength");
   private static final Id GLOWING = Id.minecraft("glowing");
+  private static final Rgb BOND_OUTLINE = Rgb.of(0xFFD27A);
   private final Cooldowns fxCd = cooldowns();
   private final AtomicBoolean lifecycleCleanupStarted = new AtomicBoolean();
 
@@ -167,9 +173,10 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
 
     if (preferenceEnabled(owner, TamingPreferences.VISUALS) && fxCd.isReady(ownerId, 800L)) {
       fxCd.mark(ownerId);
-      fx(owner.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
+      cue(owner.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_BATTLE_BOND, FxArgs.EMPTY),
+          FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
           .dustRing(Rgb.of(0xFF5B4A), 1.6D, 10, 1.0F)
-          .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.8F, 1.25F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.5F);
+          .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.8F, 1.25F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.5F));
     }
 
     addStat(owner, "taming.battle-bond.kills", 1);
@@ -215,11 +222,15 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     }
     applyBuffs(pet, batch.amplifier(), batch.duration(), batch.speed(), batch.visuals());
     if (!batch.visuals()) { return; }
-    applyGlow(pet, batch.glowTicks());
-    fx(pet, FxPriority.COMBAT, FxKind.AESTHETIC, AdaptApi.platform().host().player(batch.ownerId()))
-        .burst(Particles.ELECTRIC_SPARK, 5, 0.25D)
-        .line(Particles.END_ROD, batch.ownerChest().x(), batch.ownerChest().y(), batch.ownerChest().z(), 10)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.45F, 1.6F);
+    PlayerRef ownerPlayer = AdaptApi.platform().host().player(batch.ownerId());
+    if (ownerPlayer == null || !GuardFx.outline("taming-battle-bond", ownerPlayer, pet, BOND_OUTLINE, batch.glowTicks())) {
+      applyGlow(pet, batch.glowTicks());
+    }
+    GuardFx.cue(this, pet, TamingDeclarations.CUE_FLARE, FxArgs.builder().vector("to", batch.ownerChest().position()).build(),
+        FxPriority.COMBAT, ownerPlayer, (FxEmitter emitter) -> emitter
+            .burst(Particles.ELECTRIC_SPARK, 5, 0.25D)
+            .line(Particles.END_ROD, batch.ownerChest().x(), batch.ownerChest().y(), batch.ownerChest().z(), 10)
+            .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.45F, 1.6F));
   }
 
   private void applyGlow(LivingRef pet, int glowTicks) {

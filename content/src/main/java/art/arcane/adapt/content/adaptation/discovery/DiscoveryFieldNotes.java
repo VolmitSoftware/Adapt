@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -140,7 +142,7 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
 
     data.addStat("discovery.field-notes.species", 1);
     xp(killer, firstKillXp(getLevelPercent(level), getConfig().firstKillXpBase, getConfig().firstKillXpFactor));
-    timeline(where, FxKind.AESTHETIC, killer)
+    CueTimelines.follow(this, killer, DiscoveryDeclarations.CUE_FIELD_NOTES, FxArgs.builder().entity("viewer", killer.uuid()).id("species", species).number("bonus", getConfig().bonusPerKill).build(), FxKind.AESTHETIC, killer, 14, () -> timeline(where, FxKind.AESTHETIC, killer)
         .duration(14)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(28)
@@ -151,7 +153,7 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
           }
         })
         .onComplete(() -> fx(where, FxPriority.GAMEPLAY, FxKind.AESTHETIC, killer).particle(Particles.TOTEM, 10, 0, 0, 0, 0.2, 0.08))
-        .start();
+        .start());
   }
 
   public static double perSpeciesCap(double levelPercent, double base, double factor) {

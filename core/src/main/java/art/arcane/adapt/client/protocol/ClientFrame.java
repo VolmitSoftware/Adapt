@@ -8,8 +8,14 @@ import java.util.Objects;
 
 /** Frames the client sends on {@link ClientProtocol#CHANNEL}. The server validates every one; the client decides nothing. */
 public sealed interface ClientFrame {
-  /** Opens or renews negotiation. Version 0 withdraws and returns the player to the chest and action bar UI. */
-  record Hello(int version, int capabilityMask) implements ClientFrame {
+  /**
+   * Opens or renews negotiation and names the client's build. Version 0 withdraws and returns the player to the chest
+   * and action bar UI; a modded server disconnects instead.
+   */
+  record Hello(int version, int capabilityMask, BuildStamp build) implements ClientFrame {
+    public Hello {
+      Objects.requireNonNull(build, "build");
+    }
   }
 
   /** Learn {@code adaptationId} up to {@code level}, as shown in catalog {@code catalogRevision}. */

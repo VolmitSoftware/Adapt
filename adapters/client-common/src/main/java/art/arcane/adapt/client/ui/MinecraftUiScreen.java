@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -97,6 +98,7 @@ public final class MinecraftUiScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        MinecraftUiKeys.pressed(InputConstants.getKey(event));
         return content.keyPressed(key(event)) || super.keyPressed(event);
     }
 

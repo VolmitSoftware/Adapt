@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,8 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -94,9 +97,10 @@ public final class CurseSink extends PairAbility<CurseSink.Config> {
     e.setCancelled(true);
     player.inventory().setMainHand(cleaned);
     golem.data().set(CURSES, carried + moved);
-    fx(golem.location().add(0, 1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.SOUL, 12, 0, 0.6D, 0, 0.5D, 0.03D)
-        .sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.4F, 1.4F);
+    EnchantingCues.play(this, golem.location().add(0, 1D, 0), EnchantingDeclarations.CUE_CURSE_SINK, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.SOUL, 12, 0, 0.6D, 0, 0.5D, 0.03D)
+            .sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

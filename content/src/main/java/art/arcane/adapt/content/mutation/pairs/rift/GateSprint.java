@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +31,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Rift leading Agility, second ability: a Rift Gate started at full Wind Up channels shorter. */
 public final class GateSprint extends PairAbility<GateSprint.Config> {
+  private static final Id CUE = Id.adapt("rift/gate_sprint");
+
+  private static final Id STREAK_LAYER = LayerLook.declare(Id.adapt("rift/tear_streaks"), LayerLook.aura(0x9A5FE0));
+  private static final int STREAK_TICKS = 60;
+
   private final RiftGateTimings.Watch watch = new RiftGateTimings.Watch();
   private final Map<UUID, Long> sprintingSince = new ConcurrentHashMap<>();
 
@@ -79,8 +88,9 @@ public final class GateSprint extends PairAbility<GateSprint.Config> {
       return Outcome.MISSED;
     }
     sprintingSince.remove(player.uuid());
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 8, 0D, 0.2D, 0D, 0.3D, 0.03D);
+    RiftFidelity.layer(player, STREAK_LAYER, 0, RiftFidelity.TEAR, STREAK_TICKS);
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.CLOUD, 8, 0D, 0.2D, 0D, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

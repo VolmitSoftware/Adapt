@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -18,6 +19,11 @@ public final class EchoClod extends EchoHit<EchoClod.Config> {
   @Override
   protected boolean echoes(ProjectileRef projectile) {
     return projectile.data().has(AxeThrow.FLUNG_KEY);
+  }
+
+  @Override
+  protected Id ghostStyle() {
+    return AdaptIds.EntityStyles.THROWN_ITEM;
   }
 
   @ConfigDescription("Temporal Echo replays your Clod Hurler clods a second later.")

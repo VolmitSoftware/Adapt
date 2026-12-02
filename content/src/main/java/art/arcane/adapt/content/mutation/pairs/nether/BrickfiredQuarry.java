@@ -42,6 +42,11 @@ public final class BrickfiredQuarry extends DropSwapAbility<BrickfiredQuarry.Con
   }
 
   @Override
+  protected int look() {
+    return 0;
+  }
+
+  @Override
   protected double chance(int level) {
     return byLevel(getConfig().chanceByLevel, level);
   }

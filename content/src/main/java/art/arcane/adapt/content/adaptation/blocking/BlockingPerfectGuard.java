@@ -26,16 +26,19 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -87,6 +90,11 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getWindowMillis(level), 2), 1);
     statLore(v, Format.duration(getStaggerTicks(level) * 50D, 1), 2);
     statLore(v, Format.f(getStaggerAmplifier(level) + 1, 0), 3);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    parry.listen();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -146,9 +154,9 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
 
     stagger(attacker, origin, staggerTicks, staggerAmplifier, knockback);
 
-    fx(attacker.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+    cue(attacker.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_STAGGER, FxArgs.builder().vector("direction", attacker.location().position().subtract(defender.location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 6, 0.3D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.5F);
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.5F));
   }
 
   /** Slows and weakens the target for {@code ticks} and pushes it away from {@code origin}. */
@@ -174,10 +182,11 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
   public static void parryFlash(Adaptation<?> owner, PlayerRef defender) {
     Vec3 look = defender.eyeLocation().direction();
     Loc shield = defender.eyeLocation().add(look.x() * 0.6D, look.y() * 0.6D, look.z() * 0.6D);
-    Fx.now(owner, shield, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+    FxArgs args = FxArgs.builder().integer("hitstop", 3).entity("defender", defender.uuid()).vector("dir", look).build();
+    GuardFx.cue(owner, shield, BlockingDeclarations.CUE_PARRY, args, FxPriority.COMBAT, defender, (FxEmitter emitter) -> emitter
         .burst(Particles.END_ROD, 8, 0.25D)
         .ring(Particles.CRIT, 0.6D, 8, 0)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.8F);
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.8F));
   }
 
   public long getWindowMillis(int level) {

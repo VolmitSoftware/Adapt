@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -48,8 +53,13 @@ public final class ChaseDown extends PairAbility<ChaseDown.Config> {
     int ticks = (int) (byLevel(getConfig().holdMillisByLevel, use.level()) / 50L);
     player.addEffect(EffectInstance.of(SPEED, ticks, getConfig().speedAmplifier));
     player.setSprinting(true);
-    fx(player.location().add(0D, 0.2D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.CLOUD, 0.6D, 10, 0D);
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      screen.play(player, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 6));
+    }
+    AxesKit.cue(this, player, AxesDeclarations.CUE_DUST_TRAIL, FxArgs.builder().number("ticks", ticks).build(),
+        FxPriority.GAMEPLAY, player, () -> fx(player.location().add(0D, 0.2D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+            .ring(Particles.CLOUD, 0.6D, 10, 0D));
     return Outcome.lasting(player, ticks);
   }
 

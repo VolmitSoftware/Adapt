@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.adaptation.kinetics.upgraded;
 
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -66,6 +73,8 @@ public class Comet extends SkillUpgrade<Comet.Config> {
   private final Cooldowns formCooldowns = cooldowns();
   private final KineticsFormShape shape = new KineticsFormShape(this);
   private final KineticsCushion landing = new KineticsCushion(this, "comet-pocket-landing");
+  private Subscription shiftKey = Subscription.NONE;
+  private Subscription diveKey = Subscription.NONE;
 
   public Comet() {
     super(ID);
@@ -103,33 +112,58 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     formCooldowns.clearExpired((long) getConfig().formSwitchCooldownMillis);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    shiftKey.cancel();
+    diveKey.cancel();
+    shiftKey = BindingRoute.on(this, KineticsDeclarations.MASS_SHIFT, (PlayerRef p) -> shiftForm(p));
+    diveKey = BindingRoute.hold(this, KineticsDeclarations.METEOR_DIVE, (PlayerRef p) -> diveKey(p, true),
+        (PlayerRef p) -> diveKey(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    shiftKey.cancel();
+    diveKey.cancel();
+    shiftKey = Subscription.NONE;
+    diveKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || !p.isOnGround()) {
-      return;
+    if (p.isSneaking() && BindingRoute.vanilla(p, KineticsDeclarations.MASS_SHIFT) && shiftForm(p)) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** Shifts the player's form by where they look; false when Comet does not take the input. */
+  private boolean shiftForm(PlayerRef p) {
+    if (!p.isOnGround()) {
+      return false;
     }
 
     int level = getActiveLevel(p);
     if (level <= 0) {
-      return;
+      return false;
     }
 
-    e.setCancelled(true);
     int next = KineticsMassShift.formForPitch(p.location().pitch(), KineticsMassShift.LOOK_PITCH_THRESHOLD);
     if (next == form(p)) {
-      return;
+      return true;
     }
 
     long cooldownMillis = (long) getConfig().formSwitchCooldownMillis;
     if (!formCooldowns.isReady(p.uuid(), cooldownMillis)) {
       fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
-      return;
+      return true;
     }
 
     int hunger = getConfig().formSwitchHunger;
     if (!payHungerCost(p, "hunger", hunger, () -> getPlayer(p).consumeFood(hunger, 0))) {
-      return;
+      return true;
     }
 
     formCooldowns.mark(p.uuid(), cooldownMillis);
@@ -137,6 +171,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     shapeForm(p, next, level);
     addStat(p, "kinetics.comet.form-shifts", 1);
     playFormFeedback(p, next);
+    return true;
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -155,8 +190,13 @@ public class Comet extends SkillUpgrade<Comet.Config> {
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
-    if (!e.isSneaking() && preference(p, KineticsMeteorCadence.CONTROL) == KineticsMeteorCadence.Control.SNEAK) {
+    if (BindingRoute.vanilla(e.player(), KineticsDeclarations.METEOR_DIVE)) {
+      diveKey(e.player(), e.isSneaking());
+    }
+  }
+
+  private void diveKey(PlayerRef p, boolean down) {
+    if (!down && preference(p, KineticsMeteorCadence.CONTROL) == KineticsMeteorCadence.Control.SNEAK) {
       dive.removeModifiers(p);
       return;
     }
@@ -200,7 +240,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
   }
 
   private void refreshDive(PlayerRef p, double deltaY) {
-    boolean wantsDive = p.isSneaking()
+    boolean wantsDive = KineticsMeteorCadence.holdsDive(p)
         || preference(p, KineticsMeteorCadence.CONTROL) == KineticsMeteorCadence.Control.AUTOMATIC;
     if (!KineticsMeteorCadence.isDiving(p.isOnGround(), deltaY, wantsDive, ItemKinds.isMace(p.inventory().mainHand()))) {
       return;
@@ -268,6 +308,9 @@ public class Comet extends SkillUpgrade<Comet.Config> {
           shred.apply(target, cut);
           AdaptApi.scheduler().runEntity(p, () -> xpSilentOn(p, target, getConfig().xpPerTargetHit));
         }));
+    cue(origin, new FxCue(KineticsMotionIds.CUE_COMET, FxArgs.builder().number("radius", radius)
+        .integer("form", form(p)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+        });
     addStat(p, "kinetics.comet.waves", 1);
     return true;
   }
@@ -314,13 +357,16 @@ public class Comet extends SkillUpgrade<Comet.Config> {
   }
 
   private void playFormFeedback(PlayerRef p, int form) {
-    if (form == KineticsMassShift.FORM_TITAN) {
-      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).ring(Particles.CLOUD, 1.1D, 14, 0.03D).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.5F);
-    } else if (form == KineticsMassShift.FORM_POCKET) {
-      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).ring(Particles.CLOUD, 0.45D, 8, 0.03D).sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.7F);
-    } else {
-      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).ring(Particles.CLOUD, 0.6D, 8, 0.02D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
-    }
+    cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY,
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
+          if (form == KineticsMassShift.FORM_TITAN) {
+            fx.ring(Particles.CLOUD, 1.1D, 14, 0.03D).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.5F);
+          } else if (form == KineticsMassShift.FORM_POCKET) {
+            fx.ring(Particles.CLOUD, 0.45D, 8, 0.03D).sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.7F);
+          } else {
+            fx.ring(Particles.CLOUD, 0.6D, 8, 0.02D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+          }
+        });
   }
 
   double getFormSize(int level) {

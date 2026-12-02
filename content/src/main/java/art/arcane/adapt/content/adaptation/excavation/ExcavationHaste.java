@@ -28,7 +28,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -46,6 +47,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
@@ -104,6 +107,7 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
 
     int level = Math.max(1, (int) Math.floor(context.level() * preference(p, TIER).multiplier()));
     haste.apply(p, e.block(), level, getHasteDurationTicks());
+    chips(this, p, e.block());
     addStat(p, "excavation.haste.blocks-while-hasted", 1);
   }
 
@@ -112,15 +116,30 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
   }
 
   static void onsetFx(Adaptation<?> owner, Loc eye, PlayerRef cause) {
-    Fx.now(owner, eye, FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
-        .helix(Particles.ENCHANT, 0.5D, 1.4D, 6, 0)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
+    ExcavationFidelity.cue(owner, eye, "haste_onset", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, cause,
+        (FxEmitter fx) -> fx
+            .helix(Particles.ENCHANT, 0.5D, 1.4D, 6, 0)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f));
   }
 
   static void tierUpFx(Adaptation<?> owner, Loc center, PlayerRef cause) {
-    Fx.now(owner, center, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .ring(Particles.WAX_ON, 0.6D, 8, 0.2D)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.5f);
+    ExcavationFidelity.cue(owner, center, "haste_tier", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter emitter) -> emitter
+            .ring(Particles.WAX_ON, 0.6D, 8, 0.2D)
+            .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.5f));
+  }
+
+  /** Soil chips in the dug block's colour spray off the face the shovel works, where clients play the cue. */
+  static void chips(Adaptation<?> owner, PlayerRef p, BlockRef block) {
+    Loc center = block.center();
+    Loc eye = p.eyeLocation();
+    Vec3 toward = eye.position().subtract(center.position());
+    Vec3 face = toward.lengthSquared() < 1.0E-6 ? new Vec3(0D, 0.5D, 0D) : toward.normalize().multiply(0.55D);
+    ExcavationFidelity.cue(owner, center.add(face), "haste_chips",
+        FxArgs.builder().color("tint", ExcavationFidelity.soilTint(block.type())).vector("direction", face.normalize()).build(),
+        FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
+        });
   }
 
   @ConfigDescription("Gain Haste while excavating blocks.")

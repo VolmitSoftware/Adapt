@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -74,9 +77,10 @@ public final class QuenchStrike extends PairAbility<QuenchStrike.Config> {
       }
       next.setType("0".equals(next.state().property("level")) ? OBSIDIAN : COBBLESTONE, true);
       quenched++;
-      fx(next.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .particle(Particles.CLOUD, 6, 0, 0.3D, 0, 0.3D, 0.02D)
-          .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 1.2F);
+      cue(next.center(), FxCue.of(PickaxesDeclarations.CUE_QUENCH_STRIKE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
+              .particle(Particles.CLOUD, 6, 0, 0.3D, 0, 0.3D, 0.02D)
+              .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 1.2F));
     }
     return quenched > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

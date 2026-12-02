@@ -1,7 +1,11 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -14,6 +18,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -96,11 +101,31 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
     }
     Ring ring = new Ring(use.player(), center, effects, radius(use.level()), durationShare(use.level()));
     rings.put(use.player().uuid(), ring);
+    if (FieldPort.current().available() && soulWall(ring)) {
+      return Outcome.INSTANT;
+    }
     int pulses = Math.max(1, getConfig().ringTicks / Math.max(1, getConfig().pulseTicks));
     for (int pulse = 0; pulse < pulses; pulse++) {
       AdaptApi.scheduler().runAt(center, () -> pulse(ring), 1 + (pulse * Math.max(1, getConfig().pulseTicks)));
     }
     return Outcome.INSTANT;
+  }
+
+  /** The ring as a standing soul-fire wall in the potion's colours that doses whatever crosses it. */
+  private boolean soulWall(Ring ring) {
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.FIELD, ring.radius())
+        .shape(FieldSpec.Shape.CYLINDER, 1.5D)
+        .lifetimeTicks(Math.max(1, getConfig().ringTicks))
+        .owner(ring.thrower())
+        .args(FxArgs.builder().id("look", NetherDeclarations.Cues.BRIMSTONE_FLASK).integer("effects", ring.effects().size())
+            .build())
+        .onEnter((Field field, EntityRef entered) -> {
+          if (entered instanceof LivingRef living && !living.isDead() && ring.touched().add(living.uuid())) {
+            apply(ring, living);
+          }
+        })
+        .build();
+    return FieldPort.current().open(ring.center(), spec).isPresent();
   }
 
   private void pulse(Ring ring) {

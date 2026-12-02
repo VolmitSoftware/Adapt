@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -99,14 +103,18 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     LivingRef target = use.target();
     Bank bank = banks.remove(use.player().uuid());
+    NetherKit.hideLayer(use.player(), NetherDeclarations.Layers.BANKED_EMBERS);
     if (e == null || target == null || bank == null || bank.charges <= 0) {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (bank.charges * byLevel(getConfig().damagePerChargeByLevel, use.level())));
     NetherMagmaRetort.burn(target, NetherKit.magmaFireTicks(use.player()));
-    fx(target.location().add(0D, 0.9D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.FLAME, 4 + (bank.charges * 2), 0.35D)
-        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.5F, 0.9F);
+    int charges = bank.charges;
+    cue(target.location().add(0D, 0.9D, 0D), new FxCue(NetherDeclarations.Cues.EMBER_RELEASE, FxArgs.builder()
+            .vector("from", use.player().location().add(0D, 1.1D, 0D).position()).integer("charges", charges).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+            .burst(Particles.FLAME, 4 + (charges * 2), 0.35D)
+            .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.5F, 0.9F));
     return Outcome.INSTANT;
   }
 
@@ -123,8 +131,11 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
     }
     bank.lastChargeMillis = now;
     bank.charges++;
-    fx(player.location().add(0D, 0.2D, 0D), FxPriority.TRAIL, FxKind.FUNCTIONAL, player)
-        .ring(Particles.FLAME, 0.5D, 4 + bank.charges, 0D);
+    NetherKit.layer(player, NetherDeclarations.Layers.BANKED_EMBERS, bank.charges, 0);
+    int charges = bank.charges;
+    cue(player.location().add(0D, 0.2D, 0D), new FxCue(NetherDeclarations.Cues.EMBER_BANK, FxArgs.builder()
+            .integer("charges", charges).build()), FxPriority.TRAIL, FxKind.FUNCTIONAL, player,
+        (FxEmitter fallback) -> fallback.ring(Particles.FLAME, 0.5D, 4 + charges, 0D));
   }
 
   private static final class Bank {

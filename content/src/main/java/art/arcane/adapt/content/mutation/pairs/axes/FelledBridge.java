@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -12,16 +16,25 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Axes leading Architect, third ability: a tree Timberfall fells beside a drop or over water lays its logs across the
@@ -71,6 +84,54 @@ public final class FelledBridge extends PairAbility<FelledBridge.Config> {
     if (!player.isOnline()) {
       return;
     }
+    ThrownPort thrown = ThrownPort.current();
+    if (thrown.available()) {
+      int span = 0;
+      for (int i = 1; i <= length; i++) {
+        BlockRef spot = felled.stump().relative(felled.dx() * i, -1, felled.dz() * i);
+        if (!gap(spot) || !canBlockPlace(player, spot.location())) {
+          break;
+        }
+        span++;
+      }
+      if (span > 0) {
+        BlockStateRef state = AdaptApi.platform().host().items().blockState(felled.log());
+        List<BlockStateRef> states = new ArrayList<>(span);
+        List<Vec3> offsets = new ArrayList<>(span);
+        for (int i = 0; i < span; i++) {
+          states.add(state);
+          offsets.add(new Vec3(felled.dx() * i, 0D, felled.dz() * i));
+        }
+        AtomicBoolean done = new AtomicBoolean();
+        Runnable settle = () -> {
+          if (done.compareAndSet(false, true)) {
+            layNow(player, felled, length);
+          }
+        };
+        ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.FELLED_TREE)
+            .spin(5D)
+            .gravity(0.06D)
+            .lifetimeTicks(40)
+            .onHit((ThrownHit hit) -> {
+              hit.thrown().remove();
+              AdaptApi.scheduler().runEntity(player, settle);
+            })
+            .build();
+        Loc from = felled.stump().center().add(felled.dx(), 1.5D, felled.dz());
+        if (thrown.throwBlocks(player, states, offsets, from, new Vec3(felled.dx() * 0.1D, 0.05D, felled.dz() * 0.1D), spec)
+            .isPresent()) {
+          AdaptApi.scheduler().runEntity(player, settle, 30);
+          return;
+        }
+      }
+    }
+    layNow(player, felled, length);
+  }
+
+  private void layNow(PlayerRef player, Felled felled, int length) {
+    if (!player.isOnline()) {
+      return;
+    }
     int laid = 0;
     for (int i = 1; i <= length; i++) {
       BlockRef spot = felled.stump().relative(felled.dx() * i, -1, felled.dz() * i);
@@ -82,9 +143,11 @@ public final class FelledBridge extends PairAbility<FelledBridge.Config> {
       laid++;
     }
     if (laid > 0) {
-      fx(felled.stump().center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .burst(Particles.CLOUD, 8, 0.6D)
-          .sound(Sounds.BLOCK_WOOD_PLACE, 0.9F, 0.8F);
+      cue(felled.stump().center(), new FxCue(AxesDeclarations.CUE_BRIDGE_SETTLE, FxArgs.builder()
+          .vector("direction", new Vec3(felled.dx(), 0D, felled.dz())).integer("length", laid).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback
+              .burst(Particles.CLOUD, 8, 0.6D)
+              .sound(Sounds.BLOCK_WOOD_PLACE, 0.9F, 0.8F));
     }
   }
 

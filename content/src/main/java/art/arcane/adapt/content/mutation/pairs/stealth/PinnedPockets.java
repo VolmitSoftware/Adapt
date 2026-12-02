@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,8 +16,11 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthPockets;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -35,7 +41,9 @@ public final class PinnedPockets extends PairAbility<PinnedPockets.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
 
   private final StealthPockets pockets = new StealthPockets((PlayerRef thief, Loc from) ->
-      fx(from.add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, thief).burst(Particles.WAX_OFF, 8, 0.3D));
+      cue(from.add(0, 1, 0), new FxCue(StealthDeclarations.cue("pin_pick"), StealthFx.toward(from.add(0, 1, 0),
+              thief.eyeLocation()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, thief,
+          (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 8, 0.3D)));
 
   public PinnedPockets(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("trident"));
@@ -74,6 +82,9 @@ public final class PinnedPockets extends PairAbility<PinnedPockets.Config> {
 
   /** Impale Pin's hold: the ambient Slowness it pins a mob with. */
   static boolean pinned(LivingRef mob) {
+    if (mob.hasEffect(AdaptIds.Effects.PINNED)) {
+      return true;
+    }
     EffectInstance slow = mob.effect(SLOWNESS);
     return slow != null && slow.ambient();
   }

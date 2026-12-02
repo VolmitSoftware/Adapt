@@ -1,5 +1,9 @@
 package art.arcane.adapt.client.server.hud;
 
+import art.arcane.adapt.testkit.TestBuilds;
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.link.ClientFrameHandler;
 import art.arcane.adapt.client.link.ClientLink;
 import art.arcane.adapt.client.link.ClientSessions;
@@ -48,21 +52,20 @@ class HudLinkTest {
       public void handle(UUID playerId, ClientFrame frame) {
       }
     };
-    ClientSessions sessions = new ClientSessions(new ServerInfo("fabric", "26.3", ClientProtocol.ALL), handler,
+    ClientSessions sessions = new ClientSessions(new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "fabric", "26.3", Map.of()), ClientProtocol.ALL), handler,
         () -> transport, () -> 0L);
     HudLink link = HudLink.of(sessions);
 
     assertThat(link.capable(PLAYER_ID, ClientProtocol.HUD)).isFalse();
     assertThat(link.send(PLAYER_ID, new ServerFrame.HudClear("adapt:xp"))).isFalse();
 
-    sessions.receive(PLAYER_ID, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION,
-        ClientProtocol.HUD)));
+    sessions.receive(PLAYER_ID, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.HUD, TestBuilds.CLIENT)));
     assertThat(link.capable(PLAYER_ID, ClientProtocol.HUD)).isTrue();
     assertThat(link.capable(PLAYER_ID, ClientProtocol.TOASTS)).isFalse();
     assertThat(link.send(PLAYER_ID, new ServerFrame.HudClear("adapt:xp"))).isTrue();
     assertThat(FrameCodec.decodeServer(sent.get(sent.size() - 1))).isEqualTo(new ServerFrame.HudClear("adapt:xp"));
 
-    sessions.receive(PLAYER_ID, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0)));
+    sessions.receive(PLAYER_ID, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0, TestBuilds.CLIENT)));
     assertThat(link.capable(PLAYER_ID, ClientProtocol.HUD)).isFalse();
   }
 }

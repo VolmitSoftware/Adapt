@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +18,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Unarmed, second ability: each clod that lands on a mob builds a combo stack on it, and your first
@@ -27,6 +29,7 @@ public final class ClodCombo extends PairAbility<ClodCombo.Config> {
 
   public ClodCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -37,7 +40,10 @@ public final class ClodCombo extends PairAbility<ClodCombo.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       fire(hit.owner(), hit.target(), hit.impact(), false, hit);
     }
@@ -69,6 +75,7 @@ public final class ClodCombo extends PairAbility<ClodCombo.Config> {
       double before = stacks.peek(player, hit.target());
       int built = Math.min(max, (Double.isNaN(before) ? 0 : (int) before) + 1);
       stacks.mark(player, hit.target(), built, getConfig().holdMillis);
+      ExcavationFidelity.layer(hit.target(), "dirt_pips", built, null, (int) (getConfig().holdMillis / 50L));
       UnarmedComboChain.feedback(this, player, hit.target().location(), built, max);
       return Outcome.INSTANT;
     }

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -26,8 +30,10 @@ import art.arcane.adapt.platform.value.Id;
  * as Hamstring does, even ones standing still.
  */
 public final class LowSlash extends PairAbility<LowSlash.Config> {
+  private static final Id CUE_SLASH = Id.adapt("agility/low_slash");
   private static final Id SLOWNESS = Id.minecraft("slowness");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
 
   public LowSlash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_sword"));
@@ -41,16 +47,20 @@ public final class LowSlash extends PairAbility<LowSlash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0 && ItemKinds.isSword(e.player().inventory().mainHand())) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0 && ItemKinds.isSword(player.inventory().mainHand());
+  }
+
+  private void onSlide(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -67,9 +77,12 @@ public final class LowSlash extends PairAbility<LowSlash.Config> {
       return false;
     }
     target.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().slowAmplifier));
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(AgilityMotionIds.LAYER_LIMP).forTicks(ticks));
+    }
+    cue(target.location(), AgilityMoves.cue(CUE_SLASH, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0D, 0.3D, 0D, 0D, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.6F, 1.6F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.6F, 1.6F));
     return true;
   }
 

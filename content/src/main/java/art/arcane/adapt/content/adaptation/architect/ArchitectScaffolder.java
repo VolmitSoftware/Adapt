@@ -27,16 +27,21 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.MaterialNames;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.item.MaterialNames;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -166,10 +171,10 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     ArchitectDemolition.BlockKey key = ArchitectDemolition.BlockKey.of(block);
     mine.add(key);
     scaffolds.put(key, new ScaffoldMark(id, type, placedItem));
-    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.SCAFFOLD_SET), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .burst(Particles.CLOUD, 8, 0.25D)
         .burst(Particles.CRIT, 2, 0.15D)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6f, 1.6f);
+        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6f, 1.6f));
 
     addStat(p, "architect.scaffolder.blocks-scaffolded", 1);
     Mutations.landed(this, p);
@@ -181,16 +186,17 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
   }
 
   private boolean buildingArmed(PlayerRef player) {
-    return player.isSneaking() || preference(player, CONTROL) == Control.ARMED;
+    return (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SCAFFOLD) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SCAFFOLD) : player.isSneaking()) || preference(player, CONTROL) == Control.ARMED;
   }
 
   private void warnScaffold(BlockRef block) {
     if (!scaffolds.containsKey(ArchitectDemolition.BlockKey.of(block))) {
       return;
     }
-    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)
-        .burst(Particles.ASH, 3, 0.2D)
-        .sound(Sounds.BLOCK_SAND_STEP, 0.3f, 1.4f);
+    cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.SCAFFOLD_WARN), FxPriority.AMBIENT,
+        FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> fallback
+            .burst(Particles.ASH, 3, 0.2D)
+            .sound(Sounds.BLOCK_SAND_STEP, 0.3f, 1.4f));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -230,15 +236,16 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     List<ItemRef> refunds = collectRestitution(block, mark.placed());
     block.setType(AIR, true);
     PlayerRef owner = AdaptApi.platform().host().player(mark.owner());
-    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-        .burst(Particles.REVERSE_PORTAL, 6, 0.2D)
-        .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.4f);
+    cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.SCAFFOLD_DISSOLVE),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
+            .burst(Particles.REVERSE_PORTAL, 6, 0.2D)
+            .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.4f));
 
     if (owner != null && owner.isOnline()) {
       restitute(owner, block.location(), refunds, () -> {
-        fx(owner.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
+        cue(owner.location().add(0, 1, 0), FxCue.of(ArchitectDeclarations.Cues.REFUND_GLINT), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
             .column(Particles.END_ROD, 4, 1.0D)
-            .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3f, 1.6f);
+            .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3f, 1.6f));
       });
     } else {
       for (ItemRef refund : refunds) {
@@ -267,6 +274,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
         return;
       }
       for (ItemRef refund : refunds) {
+        ArchitectFlyIns.toPlayer(refund, source, owner);
         for (ItemRef overflow : owner.inventory().addItem(refund)) {
           owner.world().dropItemNaturally(owner.location().position(), overflow);
         }
@@ -330,9 +338,11 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     }
 
     denyCd.mark(id);
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .burst(Particles.SMOKE, 3, 0.15D)
-        .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 0.8f);
+    cue(p.location().add(0, 1, 0), new FxCue(ArchitectDeclarations.Cues.SCAFFOLD_DENIED,
+            FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.SMOKE, 3, 0.15D)
+            .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 0.8f));
   }
 
   static Set<Id> parseFilterMaterials(Collection<String> names) {

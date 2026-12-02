@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -58,10 +62,12 @@ public final class SoftLandingRecovery extends PairAbility<SoftLandingRecovery.C
     }
     ProjectileRef arrow = e.projectile();
     arrow.setPickupRule(ArrowPickup.DISALLOWED);
+    ArrowShots.flyHome(arrow.item(), arrow.location(), player);
     for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(ArrowShots.ARROW, 1))) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
-    fx(arrow.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.POOF, 3, 0.2D);
+    cue(arrow.location(), new FxCue(RangedPairCues.SOFT_LANDING_RECOVERY, FxArgs.builder().id("block", e.hitBlock().type()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.POOF, 3, 0.2D));
     arrow.remove();
     return Outcome.INSTANT;
   }

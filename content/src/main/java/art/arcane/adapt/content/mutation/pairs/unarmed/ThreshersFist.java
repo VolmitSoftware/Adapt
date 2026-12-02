@@ -9,8 +9,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismReplant;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -59,6 +61,18 @@ public final class ThreshersFist extends PairAbility<ThreshersFist.Config> {
     PlayerRef player = use.player();
     int most = byLevel(getConfig().cropsByLevel, use.level());
     int harvested = 0;
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> ripe = new ArrayList<>();
+      for (BlockRef crop : field(punched)) {
+        if (ripe.size() < most && (crop == punched || !Mutations.farmedHarvest(crop))) {
+          ripe.add(crop);
+        }
+      }
+      if (UnarmedFx.breakWave(player, ripe, (BlockRef crop) -> harvest(player, crop))) {
+        UnarmedKit.holdCombo(player);
+        return Outcome.INSTANT;
+      }
+    }
     for (BlockRef crop : field(punched)) {
       if (harvested >= most) {
         break;

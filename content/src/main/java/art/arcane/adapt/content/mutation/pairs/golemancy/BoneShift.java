@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -11,6 +15,7 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,6 +84,10 @@ public final class BoneShift extends PairAbility<BoneShift.Config> {
     }
     int ticks = (int) byLevel(getConfig().shiftTicksByLevel, use.level());
     MobRef servant = servants.raise(owner, use.at(), Math.max(1, Golems.level(TragoulSkeletalServant.ID, owner)), ticks);
+    if (servant != null) {
+      cue(use.at(), FxCue.of(GolemancyDeclarations.CUE_ANIMUS_CRACK), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter ignored) -> {
+      });
+    }
     return servant == null ? Outcome.MISSED : Outcome.lasting(servant, ticks);
   }
 

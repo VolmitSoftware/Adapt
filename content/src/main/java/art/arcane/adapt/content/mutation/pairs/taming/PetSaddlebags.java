@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -12,7 +15,8 @@ import java.util.List;
 
 /**
  * A small store of stacks kept on a pet in its entity data, for the abilities that let a pet carry things: the
- * platform exposes no pet chest, so the bag lives in the pet's own data and travels with it.
+ * platform exposes no pet chest, so the bag lives in the pet's own data and travels with it. Where layers are drawn the
+ * bag is strapped on the pet and bulges with its fill.
  */
 final class PetSaddlebags {
   private static final DataKey<byte[]> BAG = DataKey.adapt("taming_saddlebag", DataCodecs.BYTE_ARRAY);
@@ -30,6 +34,13 @@ final class PetSaddlebags {
   /** Straps a bag of {@code slots} to the pet, keeping what it already holds. */
   static void strap(EntityRef pet, int slots) {
     pet.data().set(SLOTS, slots);
+    show(pet, contents(pet).size(), slots);
+  }
+
+  /** The bag layer, its value the fill in percent. */
+  static void show(EntityRef pet, int used, int slots) {
+    int fill = slots <= 0 ? 0 : Math.min(100, (used * 100) / slots);
+    GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_SADDLEBAG).value(fill));
   }
 
   /** What the pet carries. */
@@ -67,6 +78,7 @@ final class PetSaddlebags {
       left -= moved;
     }
     write(pet, stacks);
+    show(pet, stacks.size(), slots);
     return left <= 0 ? null : stack.copyWithAmount(left);
   }
 
@@ -74,6 +86,7 @@ final class PetSaddlebags {
   static List<ItemRef> empty(EntityRef pet) {
     List<ItemRef> stacks = contents(pet);
     pet.data().remove(BAG);
+    show(pet, 0, slots(pet));
     return stacks;
   }
 

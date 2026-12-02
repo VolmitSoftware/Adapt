@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -79,7 +80,9 @@ public final class CorpseShove extends PairAbility<CorpseShove.Config> {
         victim.setVelocity(push);
       }
     }, 1);
-    fx(at.add(0, 0.3D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 4, 0.2D);
+    if (!TragoulCues.shock(corpse, Math.sqrt(corpse.distanceSquared(at)) + 0.5D, speed, use.player())) {
+      fx(at.add(0, 0.3D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 4, 0.2D);
+    }
     return Outcome.INSTANT;
   }
 

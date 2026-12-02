@@ -4,13 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -19,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -88,7 +92,7 @@ public final class VoidFetch extends PairAbility<VoidFetch.Config> {
       }
       MobRef wolf = errands.idleWolf(player, getConfig().wolfRadius, item.location(), (MobRef candidate) -> true);
       if (wolf != null && errands.send(player, wolf, item.location(), item.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
-          WolfErrands.item(item, VoidFetch::intoEnderChest))) {
+          WolfErrands.item(item, this::intoEnderChest))) {
         window.items += item.item().amount();
         sent++;
       }
@@ -96,7 +100,8 @@ public final class VoidFetch extends PairAbility<VoidFetch.Config> {
     return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private static void intoEnderChest(PlayerRef owner, MobRef wolf, ItemRef carried) {
+  private void intoEnderChest(PlayerRef owner, MobRef wolf, ItemRef carried) {
+    GuardFx.accent(this, wolf, TamingDeclarations.CUE_RIFT_TEAR, FxArgs.builder().flag("swallow", true).build(), owner);
     for (ItemRef left : owner.enderChest().addItem(carried)) {
       WolfErrands.drop(wolf.location(), owner.uuid(), left);
     }

@@ -24,6 +24,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -104,12 +107,18 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
           return;
         }
         if (materialName.contains("glass") && !materialName.contains("tinted_glass")) {
-          block.world().dropItemNaturally(block.location().position(),
-              AdaptApi.platform().host().items().create(block.type(), 1));
-          fx(block.location().add(0.5, 0.5, 0.5), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+          ItemRef pane = AdaptApi.platform().host().items().create(block.type(), 1);
+          if (ArchitectFlyIns.toPlayer(pane, block.center(), p)) {
+            for (ItemRef overflow : p.inventory().addItem(pane)) {
+              block.world().dropItemNaturally(block.location().position(), overflow);
+            }
+          } else {
+            block.world().dropItemNaturally(block.location().position(), pane);
+          }
+          cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.GLASS_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
               .dustRing(new Rgb(180, 230, 255), 0.4D, 12, 0.8F)
               .burst(Particles.REVERSE_PORTAL, 6, 0.2D)
-              .chord(Sounds.BLOCK_LARGE_AMETHYST_BUD_BREAK, 0.7f, 1.0f, Sounds.BLOCK_GLASS_BREAK, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 2.0f);
+              .chord(Sounds.BLOCK_LARGE_AMETHYST_BUD_BREAK, 0.7f, 1.0f, Sounds.BLOCK_GLASS_BREAK, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 2.0f));
           block.breakNaturally(null);
           addStat(p, "architect.glass.blocks-recovered", 1);
           Mutations.landed(this, p);

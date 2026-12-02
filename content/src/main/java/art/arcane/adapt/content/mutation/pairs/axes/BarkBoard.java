@@ -1,14 +1,17 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -17,7 +20,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -74,6 +76,9 @@ public final class BarkBoard extends PairAbility<BarkBoard.Config> {
       if (AxesKit.spendBark(player, 1) <= 0) {
         return Outcome.MISSED;
       }
+      AxesKit.cue(this, player, AxesDeclarations.CUE_PLATE_TO_SHIELD, FxArgs.builder()
+          .number("offhand", hand == Hand.OFF_HAND ? 1 : 0).build(), FxPriority.COMBAT, player, () -> {
+      });
     }
     int mend = spends ? byLevel(getConfig().mendByLevel, use.level()) : 0;
     int was = player.inventory().hand(hand).damage();
@@ -83,7 +88,7 @@ public final class BarkBoard extends PairAbility<BarkBoard.Config> {
 
   private static void restore(PlayerRef player, Hand hand, int damage) {
     ItemRef shield = player.inventory().hand(hand);
-    if (!ItemKinds.isShield(shield) || shield.isUnbreakable()) {
+    if (!BlockingShields.isShield(shield) || shield.isUnbreakable()) {
       return;
     }
     shield.setDamage(Math.min(shield.damage(), damage));
@@ -91,10 +96,10 @@ public final class BarkBoard extends PairAbility<BarkBoard.Config> {
   }
 
   private static Hand shieldHand(PlayerRef player) {
-    if (ItemKinds.isShield(player.inventory().offHand())) {
+    if (BlockingShields.isShield(player.inventory().offHand())) {
       return Hand.OFF_HAND;
     }
-    return ItemKinds.isShield(player.inventory().mainHand()) ? Hand.MAIN_HAND : null;
+    return BlockingShields.isShield(player.inventory().mainHand()) ? Hand.MAIN_HAND : null;
   }
 
   @ConfigDescription("Blocked hits eat Bark Hide stacks instead of shield durability, and spent bark mends the shield.")

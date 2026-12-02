@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,10 +13,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.golemancy.GolemTaskDoneEvent;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -72,8 +78,11 @@ public final class TemperedFrames extends PairAbility<TemperedFrames.Config> {
     MobRef body = golem.entity();
     int amplifier = Math.min(getConfig().maxAmplifier, (stacks - 1) / Math.max(1, getConfig().stacksPerAmplifier));
     body.addEffect(EffectInstance.of(RESISTANCE, (int) (getConfig().decayMillis / 50L), amplifier));
+    LayerPort.current().show(body, LayerSpec.of(GolemancyDeclarations.LAYER_STONE_PLATES).value(stacks)
+        .forTicks((int) (getConfig().decayMillis / 50L)));
     if (before == null || before.stacks() != stacks) {
-      fx(body.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 4, 0.4D);
+      cue(body.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_TEMPER, FxArgs.builder().integer("stacks", stacks)
+              .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.CRIT, 4, 0.4D));
       return Outcome.INSTANT;
     }
     return Outcome.MISSED;

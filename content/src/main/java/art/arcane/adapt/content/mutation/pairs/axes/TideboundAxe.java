@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,9 +17,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
   public TideboundAxe(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    AxesKit.onImpact(Id.adapt("axes/pair/tidebound_axe"), this::impact);
   }
 
   @Override
@@ -40,21 +42,27 @@ public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || getActiveLevel(player) <= 0 || !player.world().uid().equals(ball.world().uid())) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (getActiveLevel(player) <= 0 || !player.world().uid().equals(impact.at().world().uid())) {
       return;
     }
-    LivingRef struck = e.hitEntity() instanceof LivingRef living && canDamageTarget(player, living) ? living : null;
-    fire(player, struck, ball.location(), false, e);
+    LivingRef struck = impact.hitEntity() instanceof LivingRef living && canDamageTarget(player, living) ? living : null;
+    fire(player, struck, impact.at(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    AxesKit.Impact e = context(AxesKit.Impact.class);
     Loc impact = use.at();
     PlayerRef player = use.player();
-    Id held = e == null || impact == null ? null : AxesKit.hold(player, e.projectile().uuid());
+    Id held = e == null || impact == null ? null : AxesKit.hold(player, e.axe());
     if (held == null) {
       return Outcome.MISSED;
     }
@@ -64,9 +72,15 @@ public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
     if (!AdaptApi.scheduler().runEntity(player, () -> AxesKit.deliver(player, held), ticks)) {
       AxesKit.deliver(player, held);
     }
-    fx(impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .line(Particles.BUBBLE, player.location().x(), player.location().y() + 1D, player.location().z(), 8)
-        .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.2F);
+    if (e.flying() != null) {
+      AxesKit.cue(this, e.flying().entity(), AxesDeclarations.CUE_TIDEBOUND_RETURN,
+          FxArgs.builder().number("ticks", ticks).build(), FxPriority.TRAIL, player, () -> {
+          });
+    } else {
+      fx(impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
+          .line(Particles.BUBBLE, player.location().x(), player.location().y() + 1D, player.location().z(), 8)
+          .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.2F);
+    }
     if (use.level() >= getConfig().lightningLevel) {
       storm(player, impact, use.target());
     }

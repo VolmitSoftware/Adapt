@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.UseTimePort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -15,7 +16,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -27,6 +30,7 @@ import art.arcane.adapt.platform.world.BlockRef;
  */
 public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   private static final double FULL_DRAW_SPEED = 3D;
+  private static final Id BOW = Id.minecraft("bow");
   private final ShaftLog shafts = new ShaftLog();
 
   public FoxholeDraw(MutationSlot slot) {
@@ -47,6 +51,21 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
     BlockRef start = Burrows.sunk(e);
     if (start != null) {
       Burrows.afterDig(player, start, (Burrows.Shaft shaft) -> shafts.put(player, shaft, getConfig().shaftMillis));
+    }
+  }
+
+  /** Drawing a bow inside the foxhole draws faster on the client and server together, where use speed is shared. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    ItemRef item = e.item();
+    if (!e.action().isRightClick() || item == null || !BOW.equals(item.type()) || shafts.inside(player) == null) {
+      return;
+    }
+    int level = getActiveLevel(player);
+    if (level > 0) {
+      double share = Math.min(0.9D, byLevel(getConfig().drawByLevel, level));
+      UseTimePort.current().scale(player, BOW, 1D / (1D - share), getConfig().drawWindowTicks);
     }
   }
 
@@ -77,6 +96,9 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
     if (e == null || e.projectile() == null) {
       return Outcome.MISSED;
     }
+    if (e.shooter() instanceof PlayerRef shooter && UseTimePort.current().factor(shooter, BOW) > 1D) {
+      return Outcome.INSTANT;
+    }
     Vec3 velocity = e.projectile().velocity();
     double speed = velocity.length();
     if (speed <= 0.01D || speed >= FULL_DRAW_SPEED) {
@@ -91,6 +113,8 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the missing draw a shot from the shaft makes up at levels 1, 2 and 3.", impact = "Higher values make quick shots fly like full draws.")
     double[] drawByLevel = {0.15D, 0.25D, 0.35D};
+    @ConfigDoc(value = "Ticks a bow drawn in the shaft keeps the faster draw.", impact = "Higher values cover slower, held draws.")
+    int drawWindowTicks = 60;
     @ConfigDoc(value = "Milliseconds a dug shaft counts as your foxhole.", impact = "Higher values let you come back to older shafts.")
     long shaftMillis = 300_000L;
   }

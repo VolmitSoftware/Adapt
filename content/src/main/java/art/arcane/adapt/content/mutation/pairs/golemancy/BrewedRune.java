@@ -4,16 +4,26 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRuneGlyphs;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -27,6 +37,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +48,9 @@ import java.util.Map;
  * golem keeps that effect while it is near you.
  */
 public final class BrewedRune extends PairAbility<BrewedRune.Config> {
+  private Subscription brewKey = Subscription.NONE;
+
+  private static final Rgb BREW_TINT = new Rgb(170, 90, 220);
   private static final DataKey<String> BREWS = DataKey.adapt("brewed-rune", DataCodecs.STRING);
   private static final Id POTION = Id.minecraft("potion");
   private static final Id GLASS_BOTTLE = Id.minecraft("glass_bottle");
@@ -91,19 +105,43 @@ public final class BrewedRune extends PairAbility<BrewedRune.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    brewKey = BindingRoute.on(this, GolemancyDeclarations.BREWED_RUNE, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    brewKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
-    ItemRef held = player.inventory().hand(e.hand());
-    if (e.isCancelled() || e.hand() != Hand.MAIN_HAND || !player.isSneaking() || held == null || !POTION.equals(held.type())
-        || !(e.clicked() instanceof MobRef body) || getActiveLevel(player) <= 0 || effect(held) == null) {
-      return;
+    if (!e.isCancelled() && e.hand() == Hand.MAIN_HAND && player.isSneaking() && e.clicked() instanceof MobRef body
+        && BindingRoute.vanilla(player, GolemancyDeclarations.BREWED_RUNE) && brew(player, body)) {
+      e.setCancelled(true);
+    }
+  }
+
+  private void pressed(PlayerRef player) {
+    if (Aim.entity(player) instanceof MobRef body) {
+      brew(player, body);
+    }
+  }
+
+  private boolean brew(PlayerRef player, MobRef body) {
+    ItemRef held = player.inventory().mainHand();
+    if (held == null || !POTION.equals(held.type()) || getActiveLevel(player) <= 0 || effect(held) == null) {
+      return false;
     }
     GolemHandle golem = Golems.of(body).orElse(null);
-    if (golem != null && player.uuid().equals(golem.owner())) {
-      e.setCancelled(true);
-      fire(player, body, body.location(), false);
+    if (golem == null || !player.uuid().equals(golem.owner())) {
+      return false;
     }
+    fire(player, body, body.location(), false);
+    return true;
   }
 
   @Override
@@ -124,7 +162,11 @@ public final class BrewedRune extends PairAbility<BrewedRune.Config> {
       player.inventory().setMainHand(AdaptApi.platform().host().items().create(GLASS_BOTTLE));
     }
     body.addEffect(EffectInstance.of(effect, getConfig().effectTicks, byLevel(getConfig().amplifierByLevel, use.level())));
-    fx(body.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WITCH, 12, 0.5D);
+    Golems.of(body).ifPresent((GolemHandle golem) -> LayerPort.current().show(body, LayerSpec.of(GolemancyDeclarations.LAYER_RUNES)
+        .value(GolemRuneGlyphs.pack(golem.state().runes())).tint(BREW_TINT).forTicks(getConfig().effectTicks)));
+    cue(body.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_BREW_RUNE, FxArgs.builder().color("tint", BREW_TINT)
+            .number("height", body.height()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.WITCH, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

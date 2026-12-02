@@ -1,10 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,14 +17,18 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -28,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * target bleeds the same again.
  */
 public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
+  private static final Id DRIP = LayerLook.declare(Id.adapt("unarmed/bleed_drip"), LayerLook.crack(LayerLook.Anchor.CHEST));
   public RedHaymaker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
   }
@@ -72,6 +81,8 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
     AbilityDamage.deal(victim, bonus, player);
     int ticks = Math.max(1, getConfig().bleedTicks);
     double perTick = bonus / ticks;
+    UnarmedFx.layer(victim, DRIP, 1, null, ticks * 20, null);
+    UnarmedFx.effect(victim, AdaptIds.Effects.BLEED, ticks * 20, 0);
     for (int tick = 1; tick <= ticks; tick++) {
       AdaptApi.scheduler().runEntity(victim, () -> {
         if (victim.isValid() && !victim.isDead()) {
@@ -79,8 +90,12 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
         }
       }, tick * 20L);
     }
-    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 8, 0.2D, 0.3D, 0.2D, 0.1D, 0D);
+    Loc fist = player.location().add(0D, 1.2D, 0D);
+    Loc hit = victim.location().add(0D, 1D, 0D);
+    cue(hit, new FxCue(UnarmedDeclarations.cue("haymaker"), FxArgs.builder().number("dx", fist.x() - hit.x())
+            .number("dy", fist.y() - hit.y()).number("dz", fist.z() - hit.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+        .particle(Particles.DAMAGE_INDICATOR, 8, 0.2D, 0.3D, 0.2D, 0.1D, 0D));
     return Outcome.lasting(victim, ticks * 20);
   }
 

@@ -24,6 +24,10 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,7 +52,6 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
 import java.util.Map;
-
 
 public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnchant.Config> {
   public static final Id ID = Id.adapt("enchanting/quick_enchant");
@@ -133,10 +137,11 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
 
       if (merge.power() > getTotalLevelCount(level)) {
         HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.quick_enchant.limit").withMarkup("power", String.valueOf(getTotalLevelCount(level))).resolve());
-        fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-            .burst(Particles.SMOKE, 6, 0.2D)
-            .particle(Particles.CRIT, 2, 0, 0.2D, 0, 0.15D, 0.02D)
-            .chord(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.7F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
+        Fx.cue(this, p.eyeLocation(), new FxCue(EnchantingDeclarations.CUE_QUICK_ENCHANT, slotArgs(e, true)),
+            FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+                .burst(Particles.SMOKE, 6, 0.2D)
+                .particle(Particles.CRIT, 2, 0, 0.2D, 0, 0.15D, 0.02D)
+                .chord(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.7F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F));
         return;
       }
 
@@ -147,30 +152,46 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
         e.setCurrentItem(item);
         addStat(p, "enchanting.quick-enchant.books-applied", 1);
         EnchantingBooks.showAdded(p, addEnchants);
-        timeline(p, FxKind.AESTHETIC, p)
-            .duration(8)
-            .priority(FxPriority.TRANSITION)
-            .cullRadius(16.0D)
-            .frame((f, tick, progress) -> {
-              f.helix(Particles.ENCHANT, (0.8D * (1.0D - progress)) + 0.1D, 1.4D, 3, progress * Math.PI * 2.0D);
-              if (tick == 0) {
-                f.sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 1.0F, 1.7F);
+        EnchantingCues.play(this, p, EnchantingDeclarations.CUE_QUICK_ENCHANT, slotArgs(e, false), FxPriority.TRANSITION,
+            p, (FxEmitter ignored) -> {
+              if (!EnchantingCues.registered()) {
+                applyParticles(p);
               }
-              if ((tick & 1) == 0) {
-                f.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, (float) (1.2D + (0.4D * progress)));
-              }
-            })
-            .start();
+            });
         xp(p, 320 * addEnchants.values().stream().mapToInt((i) -> i).sum(), "quick-apply");
 
         if (EnchantingBooks.settleCursor(e, book, merge.leftover())) {
-          fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-              .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.05D)
-              .particle(Particles.END_ROD, 2, 0, 0.3D, 0, 0.1D, 0.02D)
-              .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.4F);
+          EnchantingCues.play(this, p.eyeLocation(), EnchantingDeclarations.CUE_PAGE_SETTLE, EnchantingCues.facing(p), FxPriority.TRANSITION, p,
+              (FxEmitter fx) -> fx
+                  .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.05D)
+                  .particle(Particles.END_ROD, 2, 0, 0.3D, 0, 0.1D, 0.02D)
+                  .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.4F));
         }
       }
     }
+  }
+
+  /** The inventory screen cue: glyphs peel off the book under the cursor into the slot, or the slot shakes. */
+  public static FxArgs slotArgs(InventoryClickEvent e, boolean rejected) {
+    return FxArgs.builder().flag("gui", true).integer("slot", e.rawSlot()).flag("rejected", rejected)
+        .vector("direction", e.player().location().direction()).build();
+  }
+
+  private void applyParticles(PlayerRef p) {
+    timeline(p, FxKind.AESTHETIC, p)
+        .duration(8)
+        .priority(FxPriority.TRANSITION)
+        .cullRadius(16.0D)
+        .frame((f, tick, progress) -> {
+          f.helix(Particles.ENCHANT, (0.8D * (1.0D - progress)) + 0.1D, 1.4D, 3, progress * Math.PI * 2.0D);
+          if (tick == 0) {
+            f.sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 1.0F, 1.7F);
+          }
+          if ((tick & 1) == 0) {
+            f.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, (float) (1.2D + (0.4D * progress)));
+          }
+        })
+        .start();
   }
 
   @ConfigDescription("Enchant items by clicking enchant books directly on them.")

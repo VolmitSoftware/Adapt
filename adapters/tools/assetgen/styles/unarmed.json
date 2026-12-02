@@ -1,0 +1,62 @@
+{
+  "ramp": [
+    "#5b3022",
+    "#98513a",
+    "#cc8f7a",
+    "#ddcbc4"
+  ],
+  "accent": "#ad8a66",
+  "emissive": false,
+  "sprites": [
+    "spark",
+    "wisp"
+  ],
+  "particles": {},
+  "sounds": {
+    "knockout": {
+      "variants": [
+        {
+          "event": "minecraft:entity.player.attack.strong",
+          "pitch": 0.7,
+          "volume": 1.0
+        }
+      ]
+    },
+    "catch_snap": {
+      "variants": [
+        {
+          "event": "minecraft:entity.player.attack.knockback",
+          "pitch": 1.6,
+          "volume": 0.8
+        }
+      ]
+    },
+    "pack_call": {
+      "variants": [
+        {
+          "event": "minecraft:entity.ravager.roar",
+          "pitch": 1.6,
+          "volume": 0.4
+        }
+      ]
+    },
+    "pack_pounce": {
+      "variants": [
+        {
+          "event": "minecraft:entity.fox.bite",
+          "pitch": 0.8,
+          "volume": 1.0
+        }
+      ]
+    },
+    "pierce": {
+      "variants": [
+        {
+          "event": "minecraft:entity.player.attack.crit",
+          "pitch": 1.4,
+          "volume": 0.9
+        }
+      ]
+    }
+  }
+}

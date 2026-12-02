@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -26,6 +28,7 @@ public final class ChronosHourglass {
   private static final int HARD_MAX_AFFECTED_PER_SAVE = 16;
   private static final int HARD_MAX_TARGET_CHAINS_PER_WINDOW = 128;
 
+  private static final Map<UUID, Shown> SHOWN = new ConcurrentHashMap<>();
   private final Adaptation<?> owner;
   private final Map<UUID, Long> invulnerableUntil;
   private final ChronosHourglassGuard.HourglassWorkBudget slowBudget = new ChronosHourglassGuard.HourglassWorkBudget(
@@ -51,6 +54,27 @@ public final class ChronosHourglass {
 
   public void forget(UUID id) {
     invulnerableUntil.remove(id);
+    SHOWN.remove(id);
+  }
+
+  /** Shows the shared death-save cooldown on {@code owner}'s glyph, remembered so {@link #retime} can move its end. */
+  public static void showCooldown(UUID id, Adaptation<?> owner, long startedAtMillis, long durationMillis) {
+    SHOWN.put(id, new Shown(owner, startedAtMillis));
+    HudStatus.cooldown(id, owner, startedAtMillis, durationMillis);
+  }
+
+  /** Moves the end of the shown death-save cooldown to {@code untilMillis}, after the deadline itself moved. */
+  public static void retime(UUID id, long untilMillis) {
+    Shown shown = SHOWN.get(id);
+    if (shown == null) {
+      return;
+    }
+    if (untilMillis <= System.currentTimeMillis()) {
+      SHOWN.remove(id, shown);
+      HudStatus.clear(id, shown.owner(), HudGlyph.COOLDOWN);
+      return;
+    }
+    HudStatus.cooldown(id, shown.owner(), shown.startedAt(), untilMillis - shown.startedAt());
   }
 
   public void prune(long now) {
@@ -63,7 +87,7 @@ public final class ChronosHourglass {
     e.setCancelled(true);
     p.setHealth(Math.max(0.5D, save.survivalHealth()));
     invulnerableUntil.put(id, now + save.invulnerabilityMillis());
-    HudStatus.cooldown(id, owner, now, save.cooldownMillis());
+    showCooldown(id, owner, now, save.cooldownMillis());
     HudStatus.duration(id, owner, now, save.invulnerabilityMillis());
     p.setNoDamageTicks(Math.max(p.noDamageTicks(), (int) (save.invulnerabilityMillis() / 50L)));
 
@@ -140,7 +164,9 @@ public final class ChronosHourglass {
     if (captureSlowTarget(batch, target) == null || !batch.claimAffected()) {
       return;
     }
-    target.addEffect(EffectInstance.of(ChronosHourglassGuard.SLOWNESS, batch.slowTicks, batch.slowAmplifier).withAmbient(true).withParticles(false).withIcon(false));
+    if (!ChronosTime.slow(target, batch.slowTicks, batch.slowAmplifier)) {
+      target.addEffect(EffectInstance.of(ChronosHourglassGuard.SLOWNESS, batch.slowTicks, batch.slowAmplifier).withAmbient(true).withParticles(false).withIcon(false));
+    }
     if (batch.claimFx()) {
       ChronosHourglassGuard.slowFx(owner, target, batch.player);
     }
@@ -195,5 +221,8 @@ public final class ChronosHourglass {
       }
       return false;
     }
+  }
+
+  private record Shown(Adaptation<?> owner, long startedAt) {
   }
 }

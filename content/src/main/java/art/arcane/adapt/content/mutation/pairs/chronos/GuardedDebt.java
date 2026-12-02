@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -22,6 +24,8 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Chronos leading Blocking, first ability: each hit you block with a shield erases some of your Borrowed Time debt. */
 public final class GuardedDebt extends PairAbility<GuardedDebt.Config> {
+  private static final Id CUE = Id.adapt("chronos/guarded_debt");
+
   public GuardedDebt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lodestone"));
   }
@@ -52,8 +56,9 @@ public final class GuardedDebt extends PairAbility<GuardedDebt.Config> {
     if (GuardKit.forgive(player, byLevel(getConfig().erasedByLevel, use.level())) <= 0D) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SOUL, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.SOUL, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

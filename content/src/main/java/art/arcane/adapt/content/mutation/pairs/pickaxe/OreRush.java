@@ -1,18 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -34,6 +44,7 @@ public final class OreRush extends PairAbility<OreRush.Config> {
   private static final Id WIND_UP = Id.adapt("agility/wind_up");
   private static final String SLOT = "ore-rush";
   private final Map<UUID, Banked> banked = new ConcurrentHashMap<>();
+  private volatile Subscription rushes;
 
   public OreRush(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
@@ -59,14 +70,38 @@ public final class OreRush extends PairAbility<OreRush.Config> {
     long now = System.currentTimeMillis();
     int cap = byLevel(getConfig().maxStepsByLevel, level);
     int add = byLevel(getConfig().stepsPerOreByLevel, level);
-    banked.compute(player.uuid(), (UUID id, Banked old) -> new Banked(
+    Banked bank = banked.compute(player.uuid(), (UUID id, Banked old) -> new Banked(
         Math.min(cap, (old == null || old.expiresAt() < now ? 0 : old.steps()) + add), now + getConfig().holdMillis));
+    predict(player, level, bank);
+  }
+
+  private void predict(PlayerRef player, int level, Banked bank) {
+    MotionPort motion = MotionLedger.port();
+    if (!motion.available()) {
+      return;
+    }
+    if (rushes == null) {
+      rushes = motion.onAct(PickaxesDeclarations.KERNEL_ORE_RUSH, (PlayerRef rusher, MotionResult result) ->
+          AdaptApi.scheduler().runEntity(rusher, () -> {
+            motion.revoke(rusher, PickaxesDeclarations.KERNEL_ORE_RUSH);
+            fire(rusher, null, rusher.location(), false);
+          }));
+    }
+    motion.grant(player, PickaxesDeclarations.KERNEL_ORE_RUSH, new MotionTuning(level, Map.of(
+        "speed", getConfig().burstBase + bank.steps() * getConfig().burstPerStep, "lift", 0.05D, "cooldown", 20D)));
+    long expires = bank.expiresAt();
+    AdaptApi.scheduler().runEntity(player, () -> {
+      Banked now = banked.get(player.uuid());
+      if (now == null || now.expiresAt() == expires) {
+        motion.revoke(player, PickaxesDeclarations.KERNEL_ORE_RUSH);
+      }
+    }, Math.max(1L, getConfig().holdMillis / 50L) + 1L);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSprintEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSprinting() || !banked.containsKey(player.uuid())) {
+    if (!e.isSprinting() || !banked.containsKey(player.uuid()) || MotionLedger.port().available()) {
       return;
     }
     fire(player, null, player.location(), false);
@@ -88,8 +123,10 @@ public final class OreRush extends PairAbility<OreRush.Config> {
     int ticks = steps.steps() * Math.max(1, getConfig().ticksPerStep);
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED,
         steps.steps() * getConfig().speedPerStep, AttributeOperation.ADD_MULTIPLIED_BASE, ticks);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.05D);
+    cue(player.location(), new FxCue(PickaxesDeclarations.CUE_RUSH_KICK, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.05D));
     return Outcome.lasting(player, ticks);
   }
 
@@ -108,5 +145,9 @@ public final class OreRush extends PairAbility<OreRush.Config> {
     double speedPerStep = 0.025D;
     @ConfigDoc(value = "Ticks of speed each step lasts.", impact = "Higher values keep the rush going longer.")
     int ticksPerStep = 10;
+    @ConfigDoc(value = "Burst speed of the sprint start where it is predicted.", impact = "Higher values launch the rush harder.")
+    double burstBase = 0.4D;
+    @ConfigDoc(value = "Burst speed each banked step adds where the sprint start is predicted.", impact = "Higher values reward longer veins.")
+    double burstPerStep = 0.04D;
   }
 }

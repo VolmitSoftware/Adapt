@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -145,10 +151,11 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     long now = System.currentTimeMillis();
     riposteUntil.put(defender.uuid(), now + (getConfig().riposteWindowTicks * 50L));
     HudStatus.duration(defender.uuid(), this, now, getConfig().riposteWindowTicks * 50L);
-    fx(defender.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+    ShockPort.current().shock(defender.location(), new ShockSpec(1.5D, 0.6D, 4, defender));
+    cue(defender.location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_DEAD_ZONE, FxArgs.builder().vector("direction", shove).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .dustBurst(ZONE, 5, 0.4D, 1.0F)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.5F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.8F);
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.5F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.8F));
   }
 
   private void handleRiposte(EntityDamageByEntityEvent e) {
@@ -170,10 +177,10 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     riposteUntil.remove(combat.attacker().uuid());
     HudStatus.clear(combat.attacker().uuid(), this, HudGlyph.DURATION);
     e.setDamage(e.damage() * (1D + getRiposteBonus(combat.level())));
-    fx(combat.target().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
+    cue(combat.target().location().add(0, 1, 0), FxCue.of(KineticsMotionIds.CUE_GLINT), FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.25D, 0.05D)
         .dustBurst(ZONE, 3, 0.3D, 1.0F)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.3F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.3F));
   }
 
   public double getDeadZoneRange(int level) {

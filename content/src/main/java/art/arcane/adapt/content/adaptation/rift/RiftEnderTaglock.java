@@ -27,20 +27,30 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemArt;
+import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.Thrown;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.item.BoundEnderPearl;
-import art.arcane.adapt.api.item.ItemCooldowns;
-import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.world.Chunks;
+import art.arcane.adapt.content.item.BoundEnderPearl;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -74,10 +84,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
+import java.util.function.BiConsumer;
 
 public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> {
   public static final Id ID = Id.adapt("rift/ender_taglock");
@@ -104,10 +116,13 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
    */
   public static final Id COOLDOWN_GROUP = Id.adapt("item_rift_ender_taglock");
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
+  public static final Id TAGLOCK_STYLE = Id.adapt("ender_taglock");
+  private static final Map<Id, BiConsumer<PlayerRef, LivingRef>> ARRIVALS = new ConcurrentHashMap<>();
   private static final Id VILLAGER = Id.minecraft("villager");
   private final ItemCooldowns throwCooldown = ItemCooldowns.forGroup(COOLDOWN_GROUP).ownedBy(this);
   private final DataKey<String> targetKey;
   private final Map<UUID, Long> suppressPearlTeleportUntil = playerState();
+  private final Map<UUID, FxAttach> tethers = new ConcurrentHashMap<>();
   private final TeleportAdmission pendingTeleports = new TeleportAdmission(MAX_PENDING_TELEPORTS);
   private volatile boolean acceptingTeleports = true;
 
@@ -178,7 +193,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     ItemRef hand = p.inventory().mainHand();
-    if (!ItemKinds.isItem(hand) || !hand.type().equals(ENDER_PEARL) || BoundEnderPearl.isBindableItem(hand)) {
+    if (!ItemKinds.isItem(hand) || !taglockKind(hand) || BoundEnderPearl.isBindableItem(hand)) {
       return;
     }
 
@@ -199,21 +214,23 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     e.setCancelled(true);
-    fx(p, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
-    timeline(target, FxKind.FUNCTIONAL, p)
-        .duration(8)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.PORTAL, 1.2 - (1.1 * progress), 8, 1.0);
-          if (tick == 7) {
-            fx.particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.2, 0.03);
-          }
-          if (tick % 3 == 0) {
-            fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, (float) (1.0 + (progress * 0.6)));
-          }
-        })
-        .start();
+    RiftCues.playOr(this, target, FxCue.of(RiftCues.TAGLOCK_BIND), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, () -> {
+      fx(p, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+      timeline(target, FxKind.FUNCTIONAL, p)
+          .duration(8)
+          .priority(FxPriority.COMBAT)
+          .cullRadius(24)
+          .frame((fx, tick, progress) -> {
+            fx.ring(Particles.PORTAL, 1.2 - (1.1 * progress), 8, 1.0);
+            if (tick == 7) {
+              fx.particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.2, 0.03);
+            }
+            if (tick % 3 == 0) {
+              fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, (float) (1.0 + (progress * 0.6)));
+            }
+          })
+          .start();
+    });
     addStat(p, "rift.ender-taglock.entities-tagged", 1);
     xp(p, getConfig().xpOnTag);
   }
@@ -260,9 +277,10 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     upgradeLegacyTaglock(p, slot, hand);
     long throwCooldownMillis = getThrowCooldownTicks(level) * 50L;
     if (!throwCooldown.isReady(p, throwCooldownMillis)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+          (FxEmitter cueFx) -> cueFx
           .burst(Particles.SMOKE, 2, 0.15)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.55f, 0.6f);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.55f, 0.6f));
       AdaptApi.log().verbose("Ender Taglock throw declined for " + p.uuid() + ": "
           + throwCooldown.remaining(p, throwCooldownMillis) + "ms cooldown left.");
       return;
@@ -273,15 +291,101 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     String targetId = target.toString();
+    if (ThrownPort.current().available() && throwRegistered(p, hand, target)) {
+      throwCooldown.mark(p, throwCooldownMillis);
+      xp(p, getConfig().xpOnThrow);
+      return;
+    }
     // The target key must land before the projectile spawns; ProjectileLaunchEvent fires during the
     // spawn and other pearl adaptations claim anything that still looks like a plain pearl there.
-    p.launchProjectile(ENDER_PEARL, (ProjectileRef pearl) -> pearl.data().set(targetKey, targetId));
+    ProjectileRef thrown = p.launchProjectile(ENDER_PEARL, (ProjectileRef pearl) -> pearl.data().set(targetKey, targetId));
+    if (thrown != null && thrown.uuid() != null) {
+      FxAttach tether = Fx.attach(this, thrown, tether(thrown.location(), target), FxKind.AESTHETIC, p);
+      if (tether.active()) {
+        tethers.put(thrown.uuid(), tether);
+      }
+    }
     throwCooldown.mark(p, throwCooldownMillis);
     Vec3 dir = p.location().direction();
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    Loc eye = p.eyeLocation();
+    cue(eye, new FxCue(RiftCues.TETHER, RiftCues.path(eye, eye.add(dir.multiply(1.5D)))), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .trail(Particles.REVERSE_PORTAL, dir.x(), dir.y(), dir.z(), 1.5, 8)
-        .chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f);
+        .chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f));
     xp(p, getConfig().xpOnThrow);
+  }
+
+  /**
+   * The tether cue a flying taglock carries: the target to follow, and the line from where it leaves to where the
+   * target stands now, since a cue cannot look an entity up.
+   */
+  private static FxCue tether(Loc from, UUID targetId) {
+    FxArgs.Builder args = FxArgs.builder().entity("target", targetId);
+    EntityRef target = AdaptApi.platform().host().entity(targetId);
+    Loc at = target == null ? null : target.location();
+    if (at != null && at.sameWorld(from)) {
+      RiftCues.path(args, from, at.add(0D, target.height() * 0.5D, 0D));
+    }
+    return new FxCue(RiftCues.TETHER, args.build());
+  }
+
+  /**
+   * The taglock where thrown things are real: the registered taglock flies as its own projectile with the tether to
+   * the tagged target, and where it lands the target is sent there; no vanilla pearl teleport to suppress.
+   */
+  private boolean throwRegistered(PlayerRef p, ItemRef hand, UUID targetId) {
+    Loc from = p.eyeLocation();
+    UUID throwerId = p.uuid();
+    ItemRef shown = hand.copyWithAmount(1);
+    Optional<Thrown> thrown = ThrownPort.current().throwItem(p, shown, from, from.direction().multiply(1.5D),
+        ThrownSpec.builder(TAGLOCK_STYLE)
+            .spin(14D)
+            .gravity(0.03D)
+            .drag(0.01D)
+            .onHit((ThrownHit hit) -> landedRegistered(throwerId, targetId, hit))
+            .build());
+    if (thrown.isEmpty()) {
+      return false;
+    }
+    FxAttach tether = Fx.attach(this, thrown.get().entity(), tether(from, targetId), FxKind.AESTHETIC, p);
+    if (tether.active()) {
+      tethers.put(thrown.get().entity().uuid(), tether);
+    }
+    Vec3 dir = from.direction();
+    cue(from, new FxCue(RiftCues.TETHER, RiftCues.path(from, from.add(dir.multiply(1.5D)))), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
+        .trail(Particles.REVERSE_PORTAL, dir.x(), dir.y(), dir.z(), 1.5, 8)
+        .chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f));
+    return true;
+  }
+
+  private void landedRegistered(UUID throwerId, UUID targetId, ThrownHit hit) {
+    FxAttach tether = tethers.remove(hit.thrown().entity().uuid());
+    if (tether != null) {
+      tether.end();
+    }
+    PlayerRef thrower = AdaptApi.platform().host().player(throwerId);
+    if (thrower == null || !thrower.isOnline()) {
+      return;
+    }
+    Loc destination = hit.at().add(0D, 0.05D, 0D);
+    if (hit.block() != null && hit.velocity().lengthSquared() > 1.0E-6D) {
+      destination = destination.add(hit.velocity().normalize().multiply(-0.6D));
+    }
+    hit.thrown().remove();
+    Loc landing = destination;
+    AdaptApi.scheduler().runEntity(thrower, () -> prepareThrowerOwned(thrower, targetId, landing));
+  }
+
+  /** A fresh taglock stack: the registered taglock where registered content is live, a plain pearl elsewhere. */
+  public static ItemRef taglockBase() {
+    return RiftFidelity.registered() ? RiftDeclarations.ENDER_TAGLOCK.create(1)
+        : AdaptApi.platform().host().items().create(ENDER_PEARL, 1);
+  }
+
+  /** Whether {@code item} is a taglock stack: a pearl or the registered taglock. */
+  public static boolean taglockKind(ItemRef item) {
+    return item != null && (item.type().equals(ENDER_PEARL) || RiftDeclarations.ENDER_TAGLOCK.is(item));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -304,6 +408,11 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     ProjectileRef pearl = e.projectile();
+    UUID pearlId = pearl.uuid();
+    FxAttach tether = pearlId == null ? null : tethers.remove(pearlId);
+    if (tether != null) {
+      tether.end();
+    }
     if (!pearl.type().equals(ENDER_PEARL) || !(pearl.shooter() instanceof PlayerRef thrower)) {
       return;
     }
@@ -506,8 +615,19 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     AdaptApi.scheduler().runEntity(operation.thrower(), () -> rewardThrowerOwned(operation));
   }
 
+  /**
+   * Hears every taglock arrival on the target's thread, whichever way the taglock flew; a later call with the same
+   * source replaces the earlier listener.
+   */
+  public static void onArrival(Id source, BiConsumer<PlayerRef, LivingRef> listener) {
+    ARRIVALS.put(source, listener);
+  }
+
   private void finishTargetOwned(TaglockOperation operation, Loc origin) {
     LivingRef target = operation.target();
+    for (BiConsumer<PlayerRef, LivingRef> listener : ARRIVALS.values()) {
+      listener.accept(operation.thrower(), target);
+    }
     if (!operation.damageSender() && target.isValid() && !target.isDead()) {
       if (target instanceof PlayerRef player) {
         applyPlayerDamage(player, PEARL_TELEPORT_DAMAGE);
@@ -517,21 +637,25 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     double shockRadius = getShockRadius(operation.level());
-    fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower())
-        .particle(Particles.REVERSE_PORTAL, 10, 0, 1.0, 0, 0.3, 0.05);
-    timeline(operation.destination(), FxKind.FUNCTIONAL, operation.thrower())
-        .duration(5)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(28)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.END_ROD, 0.3 + ((shockRadius - 0.3) * progress), 16, 0.1);
-          if (tick == 0) {
-            fx.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.75f, 1.35f, Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.5f, 1.9f);
-          }
-        })
-        .start();
+    cue(origin, FxCue.of(RiftCues.VOID_ESCAPE), FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower(),
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.REVERSE_PORTAL, 10, 0, 1.0, 0, 0.3, 0.05));
+    RiftCues.playOr(this, operation.destination(), new FxCue(RiftCues.TAGLOCK_SHOCK, RiftCues.radius(shockRadius)),
+        FxPriority.COMBAT, FxKind.FUNCTIONAL, operation.thrower(), () -> timeline(operation.destination(),
+            FxKind.FUNCTIONAL, operation.thrower())
+            .duration(5)
+            .priority(FxPriority.COMBAT)
+            .cullRadius(28)
+            .frame((fx, tick, progress) -> {
+              fx.ring(Particles.END_ROD, 0.3 + ((shockRadius - 0.3) * progress), 16, 0.1);
+              if (tick == 0) {
+                fx.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.75f, 1.35f, Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.5f, 1.9f);
+              }
+            })
+            .start());
     if (target instanceof PlayerRef victim && victim.isOnline()) {
-      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower()).sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.75f, 1.9f);
+      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower())
+          .sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.75f, 1.9f);
     }
   }
 
@@ -633,7 +757,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
   }
 
   ItemRef makeTaggedPearl(LivingRef target) {
-    ItemRef item = AdaptApi.platform().host().items().create(ENDER_PEARL, 1);
+    ItemRef item = taglockBase();
     item.data().set(targetKey, target.uuid().toString());
     item.setDisplayName(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.ender_taglock.item_name").resolve());
     List<String> lore = new ArrayList<>();
@@ -659,7 +783,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
   }
 
   private UUID getTaggedTarget(ItemRef item) {
-    if (!ItemKinds.isItem(item) || !item.type().equals(ENDER_PEARL)) {
+    if (!ItemKinds.isItem(item) || !taglockKind(item)) {
       return null;
     }
 

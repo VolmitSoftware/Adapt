@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -10,7 +11,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +33,8 @@ import java.util.List;
  * stages grown instead of from seed.
  */
 public final class HeadStart extends PairAbility<HeadStart.Config> {
+  private Subscription cascadeHook = Subscription.NONE;
+
   private static final Id COMPOSTER = Id.minecraft("composter");
 
   public HeadStart(MutationSlot slot) {
@@ -46,6 +51,22 @@ public final class HeadStart extends PairAbility<HeadStart.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
+      BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
+      if (composter != null) {
+        watchCascade(player, composter);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    cascadeHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
@@ -58,10 +79,16 @@ public final class HeadStart extends PairAbility<HeadStart.Config> {
       return;
     }
     BlockRef composter = e.clickedBlock();
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && e.hand() == Hand.MAIN_HAND && e.useBlock() != UseResult.DENY
+        && composter != null && player.isSneaking() && BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
+      watchCascade(player, composter);
+    }
+  }
+
+  private void watchCascade(PlayerRef player, BlockRef composter) {
     HerbalismCompostCascade cascade = PairAbility.owned(HerbalismCompostCascade.ID, HerbalismCompostCascade.class);
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.useBlock() == UseResult.DENY
-        || composter == null || !COMPOSTER.equals(composter.type()) || !player.isSneaking() || cascade == null
-        || !cascade.isEnabled() || cascade.getActiveLevel(player) <= 0 || player.hasCooldown(COMPOSTER)) {
+    if (getActiveLevel(player) <= 0 || !COMPOSTER.equals(composter.type()) || cascade == null || !cascade.isEnabled()
+        || cascade.getActiveLevel(player) <= 0 || player.hasCooldown(COMPOSTER)) {
       return;
     }
     List<HerbalismG2Parts.Watched> crops = new ArrayList<>();
@@ -99,7 +126,7 @@ public final class HeadStart extends PairAbility<HeadStart.Config> {
     for (BlockRef crop : replanted.crops()) {
       BlockStateRef state = crop.state();
       if (state.age() == 0 && state.maxAge() > 1) {
-        grown += HerbalismParts.grow(this, use.player(), crop, Math.min(stages, state.maxAge() - 1));
+        grown += HerbalismParts.stepUp(this, use.player(), crop, Math.min(stages, state.maxAge() - 1), 0L, 2L, null);
       }
     }
     return grown > 0 ? Outcome.INSTANT : Outcome.MISSED;

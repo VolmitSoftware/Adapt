@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -77,7 +81,9 @@ public final class MossyFrame extends PairAbility<MossyFrame.Config> {
         healed++;
         AdaptApi.scheduler().runEntity(body, () -> {
           body.heal(heal);
-          fx(body.location().add(0, 0.2D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.HAPPY_VILLAGER, 3, 0.4D);
+          cue(body.location().add(0, 0.2D, 0), new FxCue(GolemancyDeclarations.CUE_MOSS_MEND, FxArgs.builder()
+                  .number("height", body.height()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+              (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 3, 0.4D));
         });
       }
     }

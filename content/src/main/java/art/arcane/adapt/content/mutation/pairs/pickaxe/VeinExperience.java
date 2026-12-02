@@ -49,7 +49,12 @@ public final class VeinExperience extends PairAbility<VeinExperience.Config> {
     if (e == null) {
       return Outcome.MISSED;
     }
-    e.setExperience((int) Math.ceil(e.experience() * (1D + byLevel(getConfig().bonusByLevel, use.level()))));
+    int experience = (int) Math.ceil(e.experience() * (1D + byLevel(getConfig().bonusByLevel, use.level())));
+    if (PickaxeSignals.flyExperience(use.player(), e.block().center(), experience)) {
+      e.setExperience(0);
+      return Outcome.INSTANT;
+    }
+    e.setExperience(experience);
     return Outcome.INSTANT;
   }
 

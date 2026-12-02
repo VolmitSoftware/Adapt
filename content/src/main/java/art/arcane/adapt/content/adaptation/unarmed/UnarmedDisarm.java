@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.unarmed;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,6 +27,10 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -36,7 +41,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -154,13 +159,17 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     if (knocked != null) {
       ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), knocked);
       dropped.setPickupDelay(getConfig().pickupDelayTicks);
-      spinTrail(dropped, p);
+      if (!UnarmedFx.flyTo(knocked, victim.eyeLocation(), dropped.location())) {
+        spinTrail(dropped, p);
+      }
     }
 
     if (armor != null) {
       ItemEntityRef droppedArmor = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), armor);
       droppedArmor.setPickupDelay(getConfig().pickupDelayTicks);
-      spinTrail(droppedArmor, p);
+      if (!UnarmedFx.flyTo(armor, victim.location().add(0, 1.0D, 0), droppedArmor.location())) {
+        spinTrail(droppedArmor, p);
+      }
     }
 
     targetLockUntil.put(victim.uuid(), now + getConfig().targetCooldownMillis);
@@ -181,6 +190,11 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
   }
 
   private void spinTrail(ItemEntityRef item, PlayerRef cause) {
+    FxAttach spin = Fx.attach(this, item, FxCue.of(UnarmedDeclarations.cue("disarm_spin")), FxKind.AESTHETIC, cause);
+    if (spin.active()) {
+      AdaptApi.scheduler().runEntity(item, spin::end, 6L);
+      return;
+    }
     timeline(item, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRAIL)
@@ -190,19 +204,24 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
 
   private void playDisarm(PlayerRef cause, LivingRef victim, ItemRef knocked, ItemRef armor) {
     Loc head = victim.location().add(0, 1.1D, 0);
-    FxEmitter fx = fx(head, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.CRIT, 6, 0, 0, 0, 0.3D, 0.08D)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.8F, 1.35F, Sounds.ITEM_LEAD_BREAK, 0.9F, 0.8F);
-    ItemRef sprayItem = knocked != null ? knocked : armor;
-    if (sprayItem != null) {
-      fx.particle(Particles.itemCrack(sprayItem), 8, 0, 0, 0, 0.15D, 0.05D);
-    }
-    if (knocked != null && knocked.type().equals(SHIELD)) {
-      fx.sound(Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F);
-    }
-    if (armor != null) {
-      fx.sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.6F, 0.7F);
-    }
+    boolean shield = knocked != null && knocked.type().equals(SHIELD);
+    FxArgs args = FxArgs.builder().vector("direction", victim.location().position().subtract(cause.location().position()))
+        .flag("shield", shield).flag("armor", armor != null).build();
+    cue(head, new FxCue(UnarmedDeclarations.cue("disarm"), args), FxPriority.COMBAT, FxKind.AESTHETIC, cause,
+        (FxEmitter fx) -> {
+          fx.particle(Particles.CRIT, 6, 0, 0, 0, 0.3D, 0.08D)
+              .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.8F, 1.35F, Sounds.ITEM_LEAD_BREAK, 0.9F, 0.8F);
+          ItemRef sprayItem = knocked != null ? knocked : armor;
+          if (sprayItem != null) {
+            fx.particle(Particles.itemCrack(sprayItem), 8, 0, 0, 0, 0.15D, 0.05D);
+          }
+          if (shield) {
+            fx.sound(Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F);
+          }
+          if (armor != null) {
+            fx.sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.6F, 0.7F);
+          }
+        });
   }
 
   private double getChance(int level) {

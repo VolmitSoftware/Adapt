@@ -11,6 +11,8 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.Toast;
 import art.arcane.adapt.api.internal.HudRuntime;
+import art.arcane.adapt.api.internal.DeclarationLog;
+import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.api.internal.ItemRuntime;
 import art.arcane.adapt.api.internal.MutationRuntime;
 import art.arcane.adapt.api.internal.TextRuntime;
@@ -244,6 +246,7 @@ final class BridgeServices {
 
   private final class Items implements ItemRuntime {
     private final Map<Id, ConvertedRecipes> materialRecipes = new ConcurrentHashMap<>();
+    private volatile @Nullable Set<Id> registeredItems;
 
     @Override
     public Cooldowns cooldowns(@Nullable Adaptation<?> owner) {
@@ -345,9 +348,23 @@ final class BridgeServices {
 
     @Override
     public <D> ItemRef create(CustomItem.Definition<D> definition, D data, int amount) {
-      ItemRef item = core.getPlatform().host().items().create(definition.baseItem(), Math.max(1, amount));
+      Id type = registered(definition) ? definition.id() : definition.baseItem();
+      ItemRef item = core.getPlatform().host().items().create(type, Math.max(1, amount));
       setUp(definition, item, data);
       return item;
+    }
+
+    /** True where the definition is a registered item, which is created by its own id and carries its own model. */
+    private boolean registered(CustomItem.Definition<?> definition) {
+      if (!DeclaredContent.current().registered()) {
+        return false;
+      }
+      Set<Id> declared = registeredItems;
+      if (declared == null) {
+        declared = Set.copyOf(DeclarationLog.snapshot().items().keySet());
+        registeredItems = declared;
+      }
+      return declared.contains(definition.id());
     }
 
     @Override
@@ -357,28 +374,40 @@ final class BridgeServices {
     }
 
     private <D> void setUp(CustomItem.Definition<D> definition, ItemRef item, D data) {
-      if (definition.maxStackSize() > 0) {
+      boolean registered = registered(definition);
+      if (definition.maxStackSize() > 0 && !registered) {
         item.setMaxStackSize(definition.maxStackSize());
       }
-      if (Id.ADAPT.equals(definition.id().namespace())) {
-        ItemLooks.apply(item, LegacyContentNames.of(definition.id()));
-      } else {
-        ItemLooks.apply(item, definition.id());
+      if (!registered) {
+        if (Id.ADAPT.equals(definition.id().namespace())) {
+          ItemLooks.apply(item, LegacyContentNames.of(definition.id()));
+        } else {
+          ItemLooks.apply(item, definition.id());
+        }
       }
       item.data().set(key(definition), data);
-      definition.itemModel().ifPresent(item::setItemModel);
+      if (!registered) {
+        definition.itemModel().ifPresent(item::setItemModel);
+      }
       definition.cooldownGroup().ifPresent((Id group) -> ItemCooldowns.stampGroup(item, group));
       label(definition, item);
     }
 
     @Override
     public boolean is(CustomItem.Definition<?> definition, ItemRef item) {
-      return item != null && !item.isEmpty() && item.data().hasAny(definition.dataKey());
+      if (item == null || item.isEmpty()) {
+        return false;
+      }
+      return registered(definition) ? definition.id().equals(item.type()) : item.data().hasAny(definition.dataKey());
     }
 
     @Override
     public <D> @Nullable D read(CustomItem.Definition<D> definition, ItemRef item) {
-      return is(definition, item) ? item.data().get(key(definition)) : null;
+      if (!is(definition, item)) {
+        return null;
+      }
+      D data = item.data().get(key(definition));
+      return data == null && registered(definition) ? definition.defaultData() : data;
     }
 
     @Override

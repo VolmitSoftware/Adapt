@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -18,6 +21,23 @@ final class TableScans {
   private final Map<String, Count> counts = new ConcurrentHashMap<>();
 
   private record Count(int found, long until) {
+  }
+
+  /** The centres of up to {@code max} matching blocks around the table, nearest layer first; not cached. */
+  List<Vec3> sources(BlockRef table, int radius, Predicate<BlockRef> match, int max) {
+    WorldRef world = table.world();
+    List<Vec3> found = new ArrayList<>();
+    for (int dy = 0; dy <= 2 && found.size() < max; dy++) {
+      for (int dx = -radius; dx <= radius && found.size() < max; dx++) {
+        for (int dz = -radius; dz <= radius && found.size() < max; dz++) {
+          BlockRef block = world.blockAt(table.x() + dx, table.y() + dy, table.z() + dz);
+          if ((dx != 0 || dz != 0 || dy != 0) && match.test(block)) {
+            found.add(block.center().position());
+          }
+        }
+      }
+    }
+    return found;
   }
 
   /** How many blocks within {@code radius} across and from one below to two above the table match. */

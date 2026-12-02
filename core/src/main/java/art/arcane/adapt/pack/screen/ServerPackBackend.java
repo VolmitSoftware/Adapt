@@ -5,6 +5,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.adaptation.AdaptationLevelActions;
+import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationOffers;
 import art.arcane.adapt.api.mutation.SkillPair;
@@ -38,6 +39,7 @@ import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.volmlib.util.localization.LanguageAudience;
 import art.arcane.volmlib.util.localization.LocalizationSnapshot;
 
 import java.util.ArrayList;
@@ -155,6 +157,13 @@ public final class ServerPackBackend implements PackViews, PackActions {
     SkillRegistry registry = registry();
     AdaptPlayer player = adaptPlayer(viewer);
     return registry == null || player == null ? List.of() : ScreenActions.kept(registry, viewer, player);
+  }
+
+  @Override
+  public String usage(PlayerRef viewer, String adaptationId) {
+    SkillRegistry registry = registry();
+    Adaptation<?> adaptation = registry == null ? null : registry.getAdaptation(Id.parse(adaptationId));
+    return adaptation == null ? "" : LanguageAudience.call(viewer.uuid(), () -> AdaptationUsage.shown(adaptation));
   }
 
   @Override

@@ -1,0 +1,40 @@
+{
+  "lifetime": 10,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:leaf_fall",
+        "count": 6,
+        "spread": 0.3
+      }
+    },
+    {
+      "at": 6,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:leaf_fall",
+        "radius": 0.45,
+        "points": 8,
+        "y": 0.2
+      }
+    },
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:block.sweet_berry_bush.place",
+        "volume": 0.7,
+        "pitch": 0.9
+      }
+    },
+    {
+      "at": 4,
+      "sound": {
+        "id": "minecraft:block.grass.place",
+        "volume": 0.5,
+        "pitch": 1.2
+      }
+    }
+  ]
+}

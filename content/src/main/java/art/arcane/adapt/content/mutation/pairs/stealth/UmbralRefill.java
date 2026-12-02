@@ -4,8 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -23,17 +22,30 @@ import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * Stealth leading Brewing, third ability: a crouched kill tops up the good potion effects you drank or were splashed
  * with, never past the time each potion started with.
  */
 public final class UmbralRefill extends PairAbility<UmbralRefill.Config> {
+  private static final Rgb BREWING = new Rgb(176, 96, 210);
+  private static final Map<Id, Rgb> TINTS = Map.ofEntries(
+      Map.entry(Id.minecraft("speed"), new Rgb(51, 235, 255)), Map.entry(Id.minecraft("strength"), new Rgb(255, 199, 0)),
+      Map.entry(Id.minecraft("regeneration"), new Rgb(205, 92, 171)),
+      Map.entry(Id.minecraft("fire_resistance"), new Rgb(255, 153, 0)),
+      Map.entry(Id.minecraft("water_breathing"), new Rgb(152, 218, 192)),
+      Map.entry(Id.minecraft("night_vision"), new Rgb(194, 255, 102)),
+      Map.entry(Id.minecraft("invisibility"), new Rgb(246, 246, 246)),
+      Map.entry(Id.minecraft("jump_boost"), new Rgb(253, 255, 132)),
+      Map.entry(Id.minecraft("resistance"), new Rgb(145, 70, 240)), Map.entry(Id.minecraft("absorption"), new Rgb(37, 82, 165)),
+      Map.entry(Id.minecraft("slow_falling"), new Rgb(243, 207, 185)), Map.entry(Id.minecraft("haste"), new Rgb(217, 192, 67)));
   private final Map<UUID, Map<Id, Integer>> started = new ConcurrentHashMap<>();
 
   public UmbralRefill(MutationSlot slot) {
@@ -71,7 +83,7 @@ public final class UmbralRefill extends PairAbility<UmbralRefill.Config> {
     if (killer == null || getActiveLevel(killer) <= 0 || !started.containsKey(killer.uuid())) {
       return;
     }
-    fire(killer, null, killer.location(), Mutations.farmed(killer, e.entity()));
+    fire(killer, null, e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -106,7 +118,13 @@ public final class UmbralRefill extends PairAbility<UmbralRefill.Config> {
     for (EffectInstance effect : topped) {
       player.addEffect(effect);
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.WITCH, 6, 0.3D);
+    boolean first = true;
+    for (EffectInstance effect : topped) {
+      Consumer<FxEmitter> fallback = first ? (FxEmitter fx) -> fx.burst(Particles.WITCH, 6, 0.3D) : (FxEmitter fx) -> {
+      };
+      StealthKit.drawIn(use, "umbral_refill", tint(effect.type()), fallback);
+      first = false;
+    }
     return Outcome.INSTANT;
   }
 
@@ -114,6 +132,10 @@ public final class UmbralRefill extends PairAbility<UmbralRefill.Config> {
   public void unregister() {
     started.clear();
     super.unregister();
+  }
+
+  private static Rgb tint(Id effect) {
+    return TINTS.getOrDefault(effect, BREWING);
   }
 
   private static boolean beneficial(Id effect) {

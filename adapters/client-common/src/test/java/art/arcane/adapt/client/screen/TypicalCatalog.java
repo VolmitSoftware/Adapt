@@ -35,6 +35,7 @@ final class TypicalCatalog {
     static final String PLAIN_ADAPTATION = "agility-vault";
     static final String SWITCH_ADAPTATION = "agility-marathoner";
     static final String CHECKLIST_ADAPTATION = "agility-armor-up";
+    static final String STATLESS_ADAPTATION = "agility-kip-up";
     private static final String[] EFFECTS = {"Shorten harmful effects", "Speed", "Jump Boost", "Regeneration", "Resistance",
             "Fire Resistance", "Water Breathing", "Invisibility", "Night Vision", "Health Boost", "Absorption", "Saturation", "Luck",
             "Slow Falling", "Dolphins Grace", "Hero Of The Village", "Haste", "Strength"};
@@ -118,9 +119,10 @@ final class TypicalCatalog {
         for (int level = 1; level <= 5; level++) {
             costs.add(3 + level * 2);
             powers.add(1);
-            stats.add(List.of("§a+ " + (level + 1) + " §7Max Jumps", "§a+ " + (30 + level * 23) + "% §7Jump Height"));
+            stats.add(id.equals(STATLESS_ADAPTATION) ? List.of()
+                    : List.of("§a+ " + (level + 1) + " §7Max Jumps", "§a+ " + (30 + level * 23) + "% §7Jump Height"));
         }
-        List<PreferenceView> preferences = id.equals(SWITCH_ADAPTATION) ? List.of(toggle("enabled", "Adaptation enabled"))
+        List<PreferenceView> preferences = id.equals(SWITCH_ADAPTATION) || id.equals(STATLESS_ADAPTATION) ? List.of(toggle("enabled", "Adaptation enabled"))
                 : id.equals(CHECKLIST_ADAPTATION) ? checklist() : !id.equals(ADAPTATION) ? List.of() : List.of(
                 toggle("enabled", "Adaptation enabled"),
                 new PreferenceView("control", "Wall jump control", "SNEAK", List.of(

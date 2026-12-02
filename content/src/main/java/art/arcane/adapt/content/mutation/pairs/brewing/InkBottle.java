@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -29,6 +30,7 @@ import java.util.Set;
  * like Ink Veil's cloud, wider than the splash, blinding every monster in it.
  */
 public final class InkBottle extends PairAbility<InkBottle.Config> {
+  private final CloudFields clouds = new CloudFields();
   private static final Set<Id> DARK = Set.of(Id.minecraft("blindness"), Id.minecraft("darkness"));
   private static final Id BLINDNESS = Id.minecraft("blindness");
   private static final Id WATER = Id.minecraft("water");
@@ -69,8 +71,10 @@ public final class InkBottle extends PairAbility<InkBottle.Config> {
         blinded++;
       }
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SQUID_INK, 40, radius / 2D, 1D, radius / 2D, 0.02D, 0D);
+    if (clouds.open(at, radius, ticks, Rgb.of(0x16161D), true).isEmpty()) {
+      fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+          .particle(Particles.SQUID_INK, 40, radius / 2D, 1D, radius / 2D, 0.02D, 0D);
+    }
     return blinded > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 

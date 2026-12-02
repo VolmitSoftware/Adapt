@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.MutationPrice;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -36,6 +38,17 @@ class VoidWatchTest {
   }
 
   @Test
+  void itIsOneCheapLevelWithAShortCooldown() {
+    MutationAdaptation ability = bench.ability("chronos", "rift", AbilitySlot.THIRD, 1);
+
+    assertThat(ability.getSignature().price()).isEqualTo(VoidWatch.PRICE);
+    assertThat(ability.getMaxLevel()).isEqualTo(1);
+    assertThat(ability.getSignature().getMaxLevel()).isEqualTo(1);
+    assertThat(ability.getCostFor(1)).isEqualTo(4).isLessThan(MutationPrice.ABILITY.costFor(1));
+    assertThat(ability.getCooldownMillis(1)).isEqualTo(15_000L);
+  }
+
+  @Test
   void fallingIntoTheVoidWhileSneakingBlinksYouBack() {
     bench.ability("chronos", "rift", AbilitySlot.THIRD, 1);
     WatchBench.learnPocketWatch(bench);
@@ -50,7 +63,7 @@ class VoidWatchTest {
 
   @Test
   void withoutSneakingYouKeepFalling() {
-    bench.ability("chronos", "rift", AbilitySlot.THIRD, 3);
+    bench.ability("chronos", "rift", AbilitySlot.THIRD, 1);
     WatchBench.learnPocketWatch(bench);
     standOnStone();
 

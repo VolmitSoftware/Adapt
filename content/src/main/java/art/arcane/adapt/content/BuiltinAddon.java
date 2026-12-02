@@ -2,8 +2,11 @@ package art.arcane.adapt.content;
 
 import art.arcane.adapt.api.addon.AdaptAddon;
 import art.arcane.adapt.api.addon.ContentRegistrar;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.text.MessageBundle;
+import art.arcane.adapt.content.declare.GravityDeclarations;
+import art.arcane.adapt.content.declare.SharedDeclarations;
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemancyLifecycle;
 import art.arcane.adapt.content.golem.command.GolemCommand;
@@ -12,6 +15,30 @@ import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.node.NodeCodec;
 import art.arcane.adapt.content.golem.plinth.PlinthSlotCodec;
 import art.arcane.adapt.content.mutation.signature.BuiltinPairs;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
+import art.arcane.adapt.content.skill.HunterDeclarations;
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
+import art.arcane.adapt.content.skill.RangedDeclarations;
+import art.arcane.adapt.content.skill.RiftDeclarations;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.content.skill.StealthDeclarations;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.content.skill.TamingDeclarations;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillAxes;
@@ -98,6 +125,36 @@ public final class BuiltinAddon implements AdaptAddon {
   @Override
   public String namespace() {
     return Id.ADAPT;
+  }
+
+  @Override
+  public void declare(Declarations declarations) {
+    SharedDeclarations.declare(declarations);
+    GravityDeclarations.declare(declarations);
+    AgilityDeclarations.declare(declarations);
+    ArchitectDeclarations.declare(declarations);
+    AxesDeclarations.declare(declarations);
+    BlockingDeclarations.declare(declarations);
+    BrewingDeclarations.declare(declarations);
+    ChronosDeclarations.declare(declarations);
+    CraftingDeclarations.declare(declarations);
+    DiscoveryDeclarations.declare(declarations);
+    EnchantingDeclarations.declare(declarations);
+    ExcavationDeclarations.declare(declarations);
+    GolemancyDeclarations.declare(declarations);
+    HerbalismDeclarations.declare(declarations);
+    HunterDeclarations.declare(declarations);
+    KineticsDeclarations.declare(declarations);
+    NetherDeclarations.declare(declarations);
+    PickaxesDeclarations.declare(declarations);
+    RangedDeclarations.declare(declarations);
+    RiftDeclarations.declare(declarations);
+    SeaborneDeclarations.declare(declarations);
+    StealthDeclarations.declare(declarations);
+    SwordsDeclarations.declare(declarations);
+    TamingDeclarations.declare(declarations);
+    TragOulDeclarations.declare(declarations);
+    UnarmedDeclarations.declare(declarations);
   }
 
   @Override

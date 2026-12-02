@@ -1,5 +1,8 @@
 package art.arcane.adapt.client.screen;
 
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.FeedbackKind;
@@ -53,7 +56,7 @@ final class ScreenFixture {
     ScreenFixture(int width, int height, double scale, CatalogView catalog, PlayerView player, boolean vanilla) {
         host = new FakeHost(width, height);
         draw = vanilla ? KitDraw.vanilla(width, height, scale) : new KitDraw(width, height, scale);
-        state.negotiated(ClientProtocol.VERSION, new ServerInfo("test", "26.3", ClientProtocol.SCREENS | ClientProtocol.PANEL));
+        state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL));
         state.acceptCatalog(catalog);
         state.acceptPlayer(player);
         router = new ScreenRouter(host, state, actions, clock.motion(), PageThemes.defaults(),
@@ -95,6 +98,21 @@ final class ScreenFixture {
         screen.mouseClicked(event);
         screen.mouseReleased(event);
         render();
+    }
+
+    /** Clicks the centre of {@code node} with {@code button}, as it shows now. */
+    void click(UiNode node, UiMouseButton button) {
+        AdaptScreen screen = router.current();
+        UiMouseEvent event = new UiMouseEvent(node.bounds().centerX(), node.bounds().centerY(), button, UiModifiers.NONE);
+        screen.mouseClicked(event);
+        screen.mouseReleased(event);
+        render();
+    }
+
+    boolean release(UiKey key) {
+        boolean used = router.current().keyReleased(new UiKeyEvent(key, UiModifiers.NONE));
+        render();
+        return used;
     }
 
     boolean key(UiKey key) {

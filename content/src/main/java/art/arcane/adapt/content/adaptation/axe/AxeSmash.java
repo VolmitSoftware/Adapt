@@ -1,9 +1,10 @@
 package art.arcane.adapt.content.adaptation.axe;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
-import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -11,7 +12,6 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+import java.util.function.UnaryOperator;
 
 /**
  * The ground smash shared by Axe Ground Smash and Worldsplitter: a shockwave at a point that damages and pushes every
@@ -38,12 +39,23 @@ public final class AxeSmash {
     this.onFinished = onFinished;
   }
 
-  /** One smash centered on {@code center}; damage and force fall off from the maximum at the center. */
-  public void smash(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
-                    double maximumForce, boolean ignorePassive) {
+  /**
+   * One smash centered on {@code center}; damage and force fall off from the maximum at the center. True when a
+   * capable client draws the ripple, so the caller leaves out its particle ring.
+   */
+  public boolean smash(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
+                       double maximumForce, boolean ignorePassive) {
+    return smash(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive, UnaryOperator.identity());
+  }
+
+  /** As {@link #smash(PlayerRef, Loc, double, double, double, double, boolean)}, with the ripple reshaped by {@code shape}. */
+  public boolean smash(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
+                       double maximumForce, boolean ignorePassive, UnaryOperator<ShockSpec> shape) {
+    boolean rippled = AxeFidelity.shock(center, shape.apply(new ShockSpec(radius,
+        Math.max(0.2D, Math.min(2D, maximumForce)), AxeFidelity.shockTicks(radius), p)));
     List<LivingRef> candidates = collectCandidates(owner, p, center, radius, ignorePassive);
     if (candidates.isEmpty()) {
-      return;
+      return rippled;
     }
 
     Batch batch = new Batch(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive,
@@ -54,6 +66,7 @@ public final class AxeSmash {
       }
     }
     AdaptApi.scheduler().runEntity(p, batch::finishTimedOut, BATCH_TIMEOUT_TICKS);
+    return rippled;
   }
 
   /** Eligible living entities in the box around {@code center}, skipping protected mobs before the candidate cap. */

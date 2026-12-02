@@ -5,12 +5,18 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -72,6 +78,9 @@ public final class SoulRoad extends PairAbility<SoulRoad.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED, bonus,
         AttributeOperation.ADD_MULTIPLIED_BASE, ROAD_TICKS);
     onRoad.put(player.uuid(), System.currentTimeMillis() + (ROAD_TICKS * 50L) - 100L);
+    cue(player, new FxCue(NetherDeclarations.Cues.SOUL_ROAD, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+        });
     return Outcome.lasting(player, ROAD_TICKS);
   }
 

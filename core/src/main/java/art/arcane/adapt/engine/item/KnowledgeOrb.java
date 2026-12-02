@@ -19,6 +19,7 @@
 package art.arcane.adapt.engine.item;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -89,6 +90,9 @@ public class KnowledgeOrb implements DataBoundItem<KnowledgeOrb.Data> {
 
   @Override
   public ItemRef blank() {
+    if (Declarations.registered()) {
+      return ITEM.create(1);
+    }
     CustomModel model = model();
     ItemRef item = model.toItemStack();
     ItemLooks.applyUnlessCustom(item, "knowledge-orb", model);

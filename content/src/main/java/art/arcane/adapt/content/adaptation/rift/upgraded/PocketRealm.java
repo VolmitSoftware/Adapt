@@ -5,8 +5,14 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Anchor;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -20,9 +26,16 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.api.world.Chunks;
 import art.arcane.adapt.content.adaptation.rift.RiftAnchors;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftDoorway;
 import art.arcane.adapt.content.adaptation.rift.RiftEnderchest;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.adaptation.rift.RiftMagnet;
@@ -31,10 +44,9 @@ import art.arcane.adapt.content.adaptation.rift.RiftPocket;
 import art.arcane.adapt.content.adaptation.rift.RiftRemoteContainers;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
-import art.arcane.adapt.api.world.Chunks;
-import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildBatches;
-import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.RiftDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -61,6 +73,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -84,6 +97,9 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   public static final Id ID = Id.adapt("rift/upgrade/pocket_realm");
 
   private static final Id LODESTONE = Id.minecraft("lodestone");
+  private Subscription magnetKey = Subscription.NONE;
+  private Subscription openKey = Subscription.NONE;
+  private static final Id WAYSTONE_CHANNEL = Id.adapt("rift/waystones");
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
   private static final double ANCHOR_REACH = 8D;
   private static final int WAYSTONE_SEARCH = 16;
@@ -186,22 +202,43 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
 
   @Override
   public void unregister() {
+    magnetKey.cancel();
+    openKey.cancel();
     magnet.clear();
     trips.clear();
     remote.shutdown();
     super.unregister();
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    magnetKey = BindingRoute.hold(this, RiftDeclarations.MAGNET, this::engage, this::release);
+    openKey = BindingRoute.on(this, RiftDeclarations.POCKET_REALM, this::openPocket);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if (!e.isSneaking() && control(p) == RiftVoidMagnet.Control.SNEAK) {
-      magnet.stop(p.uuid());
+    if (!BindingRoute.vanilla(p, RiftDeclarations.MAGNET)) {
       return;
     }
+    if (e.isSneaking()) {
+      engage(p);
+    } else {
+      release(p);
+    }
+  }
+
+  private void engage(PlayerRef p) {
     int level = getActiveLevel(p);
     if (level > 0) {
       magnet.start(p, level);
+    }
+  }
+
+  private void release(PlayerRef p) {
+    if (control(p) == RiftVoidMagnet.Control.SNEAK) {
+      magnet.stop(p.uuid());
     }
   }
 
@@ -256,12 +293,16 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       openFromBlock(e, p);
       return;
     }
-    if (e.action() != InteractAction.LEFT_CLICK_AIR || !p.isSneaking()
-        || !p.inventory().mainHand().type().isAir() || !hasActiveAdaptation(p)
-        || !openCooldowns.isReady(p.uuid(), getConfig().openCooldownMillis)) {
+    if (e.action() == InteractAction.LEFT_CLICK_AIR && p.isSneaking() && p.inventory().mainHand().type().isAir()
+        && BindingRoute.vanilla(p, RiftDeclarations.POCKET_REALM)) {
+      openPocket(p);
+    }
+  }
+
+  private void openPocket(PlayerRef p) {
+    if (!hasActiveAdaptation(p) || !openCooldowns.isReady(p.uuid(), getConfig().openCooldownMillis)) {
       return;
     }
-
     openCooldowns.mark(p.uuid(), getConfig().openCooldownMillis);
     RiftEnderchest.open(this, p);
     addStat(p, "rift.pocket-realm.opens", 1);
@@ -388,6 +429,9 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       fizzle(p);
       return;
     }
+    if (RiftFidelity.registered()) {
+      RiftDeclarations.RIFT_ANCHOR.place(target, 0);
+    }
     if (store().add(p.uuid(), target, max) == null) {
       target.setType(Id.minecraft("air"), false);
       for (ItemRef leftover : p.inventory().addItem(anchorTool.create(CustomItem.Plain.INSTANCE))) {
@@ -410,7 +454,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
 
   private void openFromBlock(PlayerInteractEvent e, PlayerRef p) {
     BlockRef block = e.clickedBlock();
-    if (block == null || !block.type().equals(LODESTONE) || p.isSneaking()
+    if (block == null || !RiftAnchors.isAnchorBlock(block) || p.isSneaking()
         || Mutations.isTool(p.inventory().mainHand())) {
       return;
     }
@@ -424,7 +468,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   }
 
   private @Nullable RiftAnchors.Anchor anchorAt(BlockRef block) {
-    return LODESTONE.equals(block.type()) ? store().at(block) : null;
+    return RiftAnchors.isAnchorBlock(block) ? store().at(block) : null;
   }
 
   /** The player's own anchor at {@code block}, or null. */
@@ -457,6 +501,11 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       fizzle(p);
       return null;
     }
+    if (AnchorPort.current().available()) {
+      AnchorPort.current().place(feet.add(0.5D, 1.6D, 0.5D), new AnchorSpec(WAYSTONE_CHANNEL,
+          waystoneKey(p.uuid(), waystone), new FxCue(RiftCues.WAYSTONE, FxArgs.builder().entity("owner", p.uuid())
+          .build()), 0, true));
+    }
     HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.tool.rift.anchor.waystone_set").withMarkup("count", String.valueOf(store().of(p.uuid()).size())).withMarkup("max", String.valueOf(max)).resolve());
     cue(p, MutationCue.WORK);
     return added;
@@ -469,7 +518,16 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
 
   /** Removes one of the player's waystones; anchor blocks are removed by breaking them. */
   public boolean removeWaystone(PlayerRef p, RiftAnchors.Anchor waystone) {
-    return waystone.blockless() && waystone.owner().equals(p.uuid()) && store().remove(waystone);
+    boolean removed = waystone.blockless() && waystone.owner().equals(p.uuid()) && store().remove(waystone);
+    if (removed && waystone.waystone() != null) {
+      AnchorPort.current().find(WAYSTONE_CHANNEL, waystoneKey(p.uuid(), waystone.waystone())).ifPresent(Anchor::remove);
+    }
+    return removed;
+  }
+
+  /** The key of the persistent anchor that shows one owner's waystone. */
+  private static String waystoneKey(UUID owner, String waystone) {
+    return owner + ":" + waystone;
   }
 
   /**
@@ -496,6 +554,14 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     }
     int paid = Math.max(0, before - RiftPearls.plainPearls(p));
     Loc spill = targetLoc.add(0.5D, 1D, 0.5D);
+    if (RiftFidelity.flies()) {
+      for (ItemRef item : items) {
+        RiftFidelity.intoTear(this, item, RiftFidelity.hand(p), p.eyeLocation().add(p.eyeLocation().direction()), p);
+      }
+      if (p.world().equals(targetLoc.world())) {
+        RiftFidelity.tear(this, spill, p);
+      }
+    }
     Chunks.load(targetLoc, () -> {
       if (!AdaptApi.scheduler().runAt(targetLoc, () -> {
         List<ItemRef> left = items;
@@ -551,12 +617,68 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       return;
     }
     int ticks = getChannelTicks(level);
+    if (RiftDoorway.available()) {
+      travelThroughDoorway(p, target, ticks);
+      return;
+    }
     FxTimeline fx = RiftGate.channelFx(this, p, ticks);
     Trip trip = new Trip(target, fx);
     trips.put(p.uuid(), trip);
     if (!AdaptApi.scheduler().runEntity(p, () -> arriveChecked(p, trip), ticks)) {
       trips.remove(p.uuid(), trip);
       fx.cancel();
+    }
+  }
+
+  /**
+   * A trip where doorways can stand: the landing is found first, then a doorway forms at the player and at the anchor
+   * or waystone over the channel, and the player walks through; pets and other players may follow while it is open.
+   */
+  private void travelThroughDoorway(PlayerRef p, RiftAnchors.Anchor target, int ticks) {
+    Loc anchorLoc = store().of(p.uuid()).contains(target) ? target.location() : null;
+    if (anchorLoc == null) {
+      blocked(p);
+      return;
+    }
+    Chunks.load(anchorLoc, () -> {
+      if (!AdaptApi.scheduler().runAt(anchorLoc, () -> {
+        charge(anchorLoc, ticks);
+        Loc landing = target.blockless() ? waystoneLanding(p, anchorLoc) : anchorLanding(anchorLoc);
+        AdaptApi.scheduler().runEntity(p, () -> openDoorway(p, landing, ticks));
+      })) {
+        AdaptApi.scheduler().runEntity(p, () -> blocked(p));
+      }
+    });
+  }
+
+  /** The registered anchor's shard spins up over the channel and settles once the doorway has had its time. */
+  private void charge(Loc anchorLoc, int ticks) {
+    BlockRef block = anchorLoc.world().blockAt(anchorLoc.blockPos());
+    if (!RiftDeclarations.RIFT_ANCHOR.is(block)) {
+      return;
+    }
+    int steps = 4;
+    for (int step = 1; step <= steps; step++) {
+      int value = step;
+      AdaptApi.scheduler().runAt(anchorLoc, () -> RiftDeclarations.RIFT_ANCHOR.setState(block, "charge", value),
+          Math.max(1, (ticks * (step - 1)) / steps));
+    }
+    AdaptApi.scheduler().runAt(anchorLoc, () -> RiftDeclarations.RIFT_ANCHOR.setState(block, "charge", 0),
+        Math.max(1, ticks + Math.max(20, getConfig().doorwayOpenTicks)));
+  }
+
+  private void openDoorway(PlayerRef p, @Nullable Loc landing, int ticks) {
+    if (landing == null || !p.isOnline()) {
+      blocked(p);
+      return;
+    }
+    Vec3 facing = p.location().direction().withY(0D);
+    Loc near = facing.lengthSquared() > 1.0E-6D ? p.location().add(facing.normalize().multiply(1.5D)) : p.location();
+    RiftDoorway doorway = RiftDoorway.open(p, near, landing, ticks, Math.max(20, getConfig().doorwayOpenTicks),
+        (EntityRef follower) -> follower instanceof PlayerRef || isProtectedFriendlyOwned(p.uuid(), follower),
+        (PlayerRef caster) -> depart(caster, landing), () -> { });
+    if (doorway == null) {
+      blocked(p);
     }
   }
 
@@ -864,7 +986,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   }
 
   private boolean armed(PlayerRef player) {
-    return player.isSneaking() || preference(player, RiftVoidMagnet.CONTROL) == RiftVoidMagnet.Control.ARMED;
+    return RiftVoidMagnet.held(player) || preference(player, RiftVoidMagnet.CONTROL) == RiftVoidMagnet.Control.ARMED;
   }
 
   public double getPullRadius(int level) {
@@ -889,6 +1011,8 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
 
   @ConfigDescription("Open your ender chest anywhere, pull nearby drops into it, refill placed blocks from it, and travel and send items between Rift Anchors.")
   public static class Config extends SkillUpgrade.ToolConfig {
+    @ConfigDoc(value = "Ticks a trip's doorway stands open after its channel, where doorways can stand.", impact = "Higher values give the player and followers longer to walk through.")
+    int doorwayOpenTicks = 200;
     @ConfigDoc(value = "Time between two ender chest openings, in milliseconds.", impact = "Lower values allow reopening sooner.")
     long openCooldownMillis = 1000;
     @ConfigDoc(value = "Drop pull radius before level scaling, in blocks.", impact = "Higher values pull drops from farther; capped at 16.")

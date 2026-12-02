@@ -5,15 +5,19 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -95,9 +99,11 @@ public final class DrownedRites extends ServantRaiseAbility<DrownedRites.Config>
       });
     }
     drowned.put(servant.uuid(), level);
-    fx(servant.location().add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .burst(Particles.SPLASH, 16, 0.4D)
-        .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.7F, 0.8F);
+    TragoulCues.layer(servant, LayerSpec.of(TragOulDeclarations.LAYER_SEA_SERVANT).value(level));
+    TragoulCues.play(this, servant.location().add(0, 1D, 0), TragOulDeclarations.CUE_SEA_RISE, FxArgs.EMPTY,
+        FxPriority.GAMEPLAY, use.player(), (FxEmitter fx) -> fx
+            .burst(Particles.SPLASH, 16, 0.4D)
+            .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.7F, 0.8F));
     return Outcome.INSTANT;
   }
 

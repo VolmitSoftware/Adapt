@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
@@ -15,25 +18,51 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Blocks an ability raises for a short while and takes down again. While they stand they cannot be broken, pushed
- * or blown up, so they never drop. The owner forwards its block events here.
+ * or blown up, so they never drop. The owner forwards its block events here. Where declared blocks are registered the
+ * wall is {@code adapt:rampart_earth} wearing the look of {@code type}, which is unbreakable, immovable and blast-proof
+ * by itself and removes itself on its own scheduled tick when given a lifetime.
  */
 final class TempWall {
+  private static final int FORMING_TICKS = 5;
   private final Set<Spot> standing = ConcurrentHashMap.newKeySet();
+  private final Set<Spot> registered = ConcurrentHashMap.newKeySet();
 
   /** Raises {@code type} at the block where the player may build; false when the spot is taken or protected. */
   boolean raise(PairAbility<?> owner, PlayerRef player, BlockRef block, Id type) {
+    return raise(owner, player, block, type, 0);
+  }
+
+  /** As {@link #raise(PairAbility, PlayerRef, BlockRef, Id)}; a registered wall removes itself after {@code lifetimeTicks}. */
+  boolean raise(PairAbility<?> owner, PlayerRef player, BlockRef block, Id type, int lifetimeTicks) {
     if (!block.type().isAir() || !owner.canBlockPlace(player, block.location())) {
       return false;
     }
+    Spot spot = Spot.of(block);
+    if (GuardFx.registered() && BlockingDeclarations.RAMPART_EARTH.place(block, lifetimeTicks)) {
+      BlockingDeclarations.RAMPART_EARTH.write(block, type.toString());
+      registered.add(spot);
+      standing.add(spot);
+      AdaptApi.scheduler().runAt(block.location(), () -> {
+        if (BlockingDeclarations.RAMPART_EARTH.is(block)) {
+          BlockingDeclarations.RAMPART_EARTH.setState(block, "phase", 1);
+        }
+      }, FORMING_TICKS);
+      return true;
+    }
     block.setType(type, false);
-    standing.add(Spot.of(block));
+    standing.add(spot);
     return true;
   }
 
-  /** Takes the block down; true when it still stood as {@code type}. */
+  /** Takes the block down; true when it still stood as {@code type}, or as a registered wall that may have gone itself. */
   boolean lower(BlockRef block, Id type) {
-    if (!standing.remove(Spot.of(block))) {
+    Spot spot = Spot.of(block);
+    if (!standing.remove(spot)) {
       return false;
+    }
+    if (registered.remove(spot)) {
+      BlockingDeclarations.RAMPART_EARTH.remove(block);
+      return true;
     }
     if (!type.equals(block.type())) {
       return false;
@@ -67,6 +96,7 @@ final class TempWall {
 
   void clear() {
     standing.clear();
+    registered.clear();
   }
 
   private record Spot(WorldRef world, BlockPos pos) {

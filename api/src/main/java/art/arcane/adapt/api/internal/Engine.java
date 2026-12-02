@@ -88,6 +88,15 @@ public final class Engine {
     return current;
   }
 
+  /**
+   * The implementation of an optional port on the running core, or {@code fallback} when the platform installed none
+   * or no core runs.
+   */
+  public static <T> T port(Class<T> type, T fallback) {
+    EngineBridge current = bridge;
+    return current == null ? fallback : current.port(type, fallback);
+  }
+
   /** The running core, or null. */
   static EngineBridge current() {
     return bridge;

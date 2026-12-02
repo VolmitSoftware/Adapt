@@ -4,14 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -107,9 +111,9 @@ public final class Lorekeeper extends Signature<Lorekeeper.Config> {
       ItemRef book = slot.getValue();
       if (raise(book, raises(use.level())) > 0) {
         loot.setItem(slot.getKey(), book);
-        fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+        cue(at, new FxCue(DiscoveryDeclarations.CUE_LOREKEEPER, FxArgs.builder().integer("slot", slot.getKey()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter
             .burst(Particles.ENCHANT, 16, 0.5D)
-            .burst(Particles.CRIT, 6, 0.3D);
+            .burst(Particles.CRIT, 6, 0.3D));
         return Outcome.INSTANT;
       }
     }

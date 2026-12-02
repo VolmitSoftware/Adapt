@@ -36,6 +36,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
@@ -129,6 +132,47 @@ class WorldEmitterTest {
       scheduler.verify(() -> Tasks.runEntity(same(excluded), any(Runnable.class)), never());
       if (ownerTask.get() != null) ownerTask.get().run();
       verify(fx, times(expected)).particle(recipient, Particles.FLAME, 0D, 64D, 0D, 1, 0D, 0D, 0D, 0D, false);
+    }
+  }
+
+  @Test
+  void emittersOpenedInsideACueFallbackSkipTheCueViewers() {
+    AdaptServer server = mock(AdaptServer.class);
+    WorldRef world = world();
+    PlayerRef modded = player();
+    PlayerRef plain = player();
+    AdaptPlayer moddedRuntime = mock(AdaptPlayer.class);
+    AdaptPlayer plainRuntime = mock(AdaptPlayer.class);
+    when(moddedRuntime.getData()).thenReturn(new PlayerData());
+    when(plainRuntime.getData()).thenReturn(new PlayerData());
+    when(moddedRuntime.getPlayer()).thenReturn(modded);
+    when(plainRuntime.getPlayer()).thenReturn(plain);
+    when(moddedRuntime.getFxPosition()).thenReturn(new AdaptPlayer.FxPosition(world, 0, 64, 0));
+    when(plainRuntime.getFxPosition()).thenReturn(new AdaptPlayer.FxPosition(world, 1, 64, 0));
+    TestCores.setField(core, "adaptServer", server);
+    when(server.getOnlineAdaptPlayerSnapshot()).thenReturn(List.of(moddedRuntime, plainRuntime));
+    FxViewers.reset();
+    FxViewers.bumpTick();
+    FxBudget.resetTick();
+    try (MockedStatic<Tasks> scheduler = SchedulerForwarding.mockTasks()) {
+      scheduler.when(() -> Tasks.runEntity(any(PlayerRef.class), any(Runnable.class))).thenAnswer(call -> {
+        call.<Runnable>getArgument(1).run();
+        return true;
+      });
+      WorldEmitter.fallback((PlayerRef viewer) -> viewer == modded, () -> {
+        WorldEmitter.create(world, 0, 64, 0, FxPriority.GAMEPLAY, 24, true, false, new Rgb(255, 255, 255))
+            .particle(Particles.FLAME, 1, 0, 0, 0, 0, 0);
+        WorldEmitter.unscoped(() -> WorldEmitter.create(world, 0, 64, 0, FxPriority.GAMEPLAY, 24, true, false,
+            new Rgb(255, 255, 255))).particle(Particles.END_ROD, 1, 0, 0, 0, 0, 0);
+      });
+      WorldEmitter.create(world, 0, 64, 0, FxPriority.GAMEPLAY, 24, true, false, new Rgb(255, 255, 255))
+          .particle(Particles.SMOKE, 1, 0, 0, 0, 0, 0);
+
+      verify(fx).particle(plain, Particles.FLAME, 0D, 64D, 0D, 1, 0D, 0D, 0D, 0D, false);
+      verify(fx, never()).particle(same(modded), eq(Particles.FLAME), anyDouble(), anyDouble(), anyDouble(), anyInt(), anyDouble(),
+          anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+      verify(fx).particle(modded, Particles.SMOKE, 0D, 64D, 0D, 1, 0D, 0D, 0D, 0D, false);
+      verify(fx).particle(modded, Particles.END_ROD, 0D, 64D, 0D, 1, 0D, 0D, 0D, 0D, false);
     }
   }
 

@@ -24,6 +24,8 @@ import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
@@ -84,6 +86,14 @@ class MutationToolTest {
     assertThat(lantern.read(item).orElseThrow().charges).isEqualTo(4);
     assertThat(lantern.read(FakeItem.of("lantern"))).isEmpty();
     assertThat(MutationTools.of(item)).isSameAs(lantern);
+  }
+
+  @Test
+  void aStackOfTheRegisteredItemIsFoundByItsOwnId() {
+    ItemRef registered = new FakeItem(ID, 1);
+    registered.data().set(DataKey.of(ID, DataCodecs.STRING), "{}");
+
+    assertThat(MutationTools.of(registered)).isSameAs(lantern);
   }
 
   @Test

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -105,18 +110,31 @@ public final class ClingingShadow extends PairAbility<ClingingShadow.Config> {
   public Outcome run(BlockUse use) {
     StealthShadowDecoy decoys = StealthKit.decoys();
     PlayerRef player = use.player();
-    if (decoys == null || latch.findWall(player) == null) {
+    BlockRef wall = latch.findWall(player);
+    if (decoys == null || wall == null) {
       return Outcome.MISSED;
     }
+    Vec3 normal = wallNormal(player, wall);
     EntityRef decoy = decoys.spawnDecoy(this, player, getConfig().decoyTicks, getConfig().decoyAggroRadius,
         (PlayerRef owner) -> {
-        });
+        }, (DecoySpec.Builder spec) -> spec.clinging(normal));
     if (decoy == null) {
       return Outcome.MISSED;
     }
     decoy.setGravity(false);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SQUID_INK, 8, 0.3D);
+    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("veil_enter")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.SQUID_INK, 8, 0.3D));
     return Outcome.lasting(decoy, getConfig().decoyTicks);
+  }
+
+  /** The level unit vector from the face of {@code wall} out toward {@code player}, along its strongest axis. */
+  static Vec3 wallNormal(PlayerRef player, BlockRef wall) {
+    double dx = player.location().x() - (wall.x() + 0.5D);
+    double dz = player.location().z() - (wall.z() + 0.5D);
+    if (Math.abs(dx) >= Math.abs(dz)) {
+      return new Vec3(Math.signum(dx) == 0.0D ? 1.0D : Math.signum(dx), 0.0D, 0.0D);
+    }
+    return new Vec3(0.0D, 0.0D, Math.signum(dz));
   }
 
   @Override

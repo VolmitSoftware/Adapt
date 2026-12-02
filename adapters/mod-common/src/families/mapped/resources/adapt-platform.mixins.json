@@ -27,7 +27,6 @@
     "MobSunBurnMixin",
     "MushroomCowAccess",
     "PlayerAccess",
-    "PlayerFlightRequestMixin",
     "ProjectileAccess",
     "ServerPlayerDataMixin",
     "SpectralArrowAccess",

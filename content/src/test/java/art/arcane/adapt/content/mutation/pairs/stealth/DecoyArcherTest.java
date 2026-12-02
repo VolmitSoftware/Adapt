@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -60,5 +61,24 @@ class DecoyArcherTest {
     bench.advance(41);
 
     assertThat(bench.world.items()).isEmpty();
+  }
+
+  @Test
+  void aMobTheRegisteredDecoyLuresCountsAsDrawn() {
+    UUID decoy = UUID.randomUUID();
+    UUID owner = UUID.randomUUID();
+    assertThat(DecoyArcher.draws(decoy, decoy, owner, false)).isTrue();
+    assertThat(DecoyArcher.draws(null, decoy, owner, true)).isTrue();
+    assertThat(DecoyArcher.draws(owner, decoy, owner, true)).isTrue();
+    assertThat(DecoyArcher.draws(null, decoy, owner, false)).isFalse();
+    assertThat(DecoyArcher.draws(UUID.randomUUID(), decoy, owner, true)).isFalse();
+  }
+
+  @Test
+  void theLureBoxMatchesTheDecoyRadius() {
+    assertThat(DecoyArcher.withinLure(5D, 0D, -5D, 6D)).isTrue();
+    assertThat(DecoyArcher.withinLure(0D, 3D, 0D, 4D)).isTrue();
+    assertThat(DecoyArcher.withinLure(7D, 0D, 0D, 6D)).isFalse();
+    assertThat(DecoyArcher.withinLure(0D, 0D, 0D, 0D)).isFalse();
   }
 }

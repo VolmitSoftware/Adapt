@@ -6,9 +6,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -20,6 +24,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryTrailblazer;
 import art.arcane.adapt.content.adaptation.discovery.FirstVisits;
 import art.arcane.adapt.content.adaptation.discovery.RelicAppraisal;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +37,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -47,6 +53,7 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
   private static final long APPRAISE_COOLDOWN_MILLIS = 400L;
   private final Cooldowns scanThrottle = cooldowns();
   private final Cooldowns appraiseCooldowns = cooldowns();
+  private Subscription appraiseHook = Subscription.NONE;
 
   public ExplorersLuck() {
     super(ID);
@@ -143,12 +150,25 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    appraiseHook = DiscoveryRelicAppraiser.PRESSES.before(this, (PlayerRef player) -> appraise(player, null));
+  }
+
+  @Override
+  public void unregister() {
+    appraiseHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!RelicAppraisal.isAppraisalClick(e)) {
-      return;
+    if (RelicAppraisal.isAppraisalClick(e)) {
+      appraise(e.player(), e);
     }
-    PlayerRef player = e.player();
+  }
+
+  private void appraise(PlayerRef player, @Nullable PlayerInteractEvent e) {
     int level = getActiveLevel(player);
     if (level <= 0) {
       return;
@@ -160,7 +180,7 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
       return;
     }
     appraiseCooldowns.mark(id);
-    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK) {
+    if (e != null && e.action() == InteractAction.RIGHT_CLICK_BLOCK) {
       e.setCancelled(true);
     }
 
@@ -191,7 +211,9 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     }
     addStat(player, "discovery.explorers-luck.discoveries", 1);
     cue(player, banked >= getConfig().maxBank && bank < getConfig().maxBank ? MutationCue.BOON : MutationCue.WORK);
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.WAX_ON, 6, 0, 0.3, 0, 0.3, 0.02);
+    cue(player, new FxCue(DiscoveryDeclarations.CUE_LUCK_TALLY, FxArgs.builder()
+            .number("bank", getConfig().maxBank <= 0D ? 0D : banked / getConfig().maxBank).build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.particle(Particles.WAX_ON, 6, 0, 0.3, 0, 0.3, 0.02));
   }
 
   double getPayout(int level) {

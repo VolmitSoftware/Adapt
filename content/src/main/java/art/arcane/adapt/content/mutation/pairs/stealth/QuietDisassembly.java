@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +16,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -23,6 +29,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -70,11 +77,14 @@ public final class QuietDisassembly extends PairAbility<QuietDisassembly.Config>
     }
     mob.setEquipment(EquipmentSlot.MAIN_HAND, AdaptApi.platform().host().items().empty());
     for (ItemRef part : WeaponParts.share(weapon.type(), byLevel(getConfig().yieldByLevel, use.level()))) {
+      UnarmedFx.flyIn(part, mob.eyeLocation(), player);
       for (ItemRef left : player.inventory().addItem(part)) {
         player.world().dropItem(player.location().position(), left);
       }
     }
-    fx(mob.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
+    Loc grip = mob.location().add(0, 1, 0);
+    cue(grip, new FxCue(StealthDeclarations.cue("disassemble"), StealthFx.toward(grip, player.eyeLocation()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -31,6 +39,10 @@ import java.util.List;
  * each, and a golem that lands on one deals part of the smash.
  */
 public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
+  private static final double TUMBLE_DEGREES = 18D;
+  private static final double BODY_GRAVITY = 0.08D;
+  private static final Id CUE_LAUNCH = Id.adapt("kinetics/golem_launch");
+  private static final Id CUE_LAND = Id.adapt("kinetics/golem_land");
   public GolemCatapult(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("jack_o_lantern"));
   }
@@ -71,8 +83,18 @@ public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
       Vec3 toward = foe.location().position().subtract(golem.location().position()).withY(0D);
       double distance = toward.length();
       Vec3 flat = distance < 1.0E-6D ? new Vec3(0D, 0D, 0D) : toward.normalize();
-      golem.setVelocity(flat.multiply(Math.min(getConfig().maxLaunch, 0.25D + (distance * 0.12D))).withY(getConfig().lift));
-      AdaptApi.scheduler().runEntity(golem, () -> land(p, golem, foe, damage), getConfig().landingTicks);
+      Vec3 launch = flat.multiply(Math.min(getConfig().maxLaunch, 0.25D + (distance * 0.12D))).withY(getConfig().lift);
+      AccentPort.current().play(golem, AccentPort.Accent.ARMS_RAISED);
+      cue(golem, KineticsKit.cue(CUE_LAUNCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+      boolean flying = ThrownPort.current().available() && ThrownPort.current().throwEntity(p, golem, launch,
+          ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM).spin(TUMBLE_DEGREES).gravity(BODY_GRAVITY)
+              .lifetimeTicks(getConfig().landingTicks * 3)
+              .onHit((ThrownHit hit) -> AdaptApi.scheduler().runEntity(golem, () -> land(p, golem, foe, damage)))
+              .build()).isPresent();
+      if (!flying) {
+        golem.setVelocity(launch);
+        AdaptApi.scheduler().runEntity(golem, () -> land(p, golem, foe, damage), getConfig().landingTicks);
+      }
       thrown++;
     }
     return thrown > 0 ? Outcome.INSTANT : Outcome.MISSED;
@@ -84,7 +106,8 @@ public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
       return;
     }
     foe.damage(damage, p);
-    fx(foe.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.EXPLOSION, 1, 0, 0, 0, 0, 0);
+    ShockPort.current().shock(foe.location(), new ShockSpec(getConfig().landingReach + 1D, 0.5D, 4, p));
+    cue(foe.location(), KineticsKit.cue(CUE_LAND, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.EXPLOSION, 1, 0, 0, 0, 0, 0));
   }
 
   /** A vanilla mace smash's damage after {@code fall} blocks: 6, plus 4 a block for 3, 2 a block for 5, then 1. */

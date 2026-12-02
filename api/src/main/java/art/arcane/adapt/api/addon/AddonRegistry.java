@@ -17,6 +17,13 @@ public interface AddonRegistry {
    */
   AddonHandle install(AdaptAddon addon);
 
+  /**
+   * Runs the addon's {@link AdaptAddon#declare} now, once. A mod calls it from its initializer, before registries
+   * freeze; on a platform without registries Adapt declares installed addons by itself when something first asks.
+   */
+  @ApiStatus.Experimental
+  void declare(AdaptAddon addon);
+
   /** The installed addon with exactly this namespace; empty when none is installed. */
   Optional<AddonInfo> find(String namespace);
 

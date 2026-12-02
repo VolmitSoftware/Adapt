@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -82,7 +85,8 @@ public final class PocketWand extends PairAbility<PocketWand.Config> {
       held.setAmount(held.amount() + pulled);
       player.inventory().setMainHand(held);
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F);
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

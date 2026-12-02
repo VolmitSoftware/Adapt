@@ -7,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -18,6 +19,8 @@ import art.arcane.adapt.content.adaptation.rift.RiftEndermanCalm;
 import art.arcane.adapt.content.adaptation.rift.RiftLevitation;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidEscape;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,6 +38,7 @@ import java.util.List;
  * never turn on you, and sneaking drops you out of levitation.
  */
 public class Voidborn extends SkillUpgrade<Voidborn.Config> implements DeathSave {
+  private Subscription bound = Subscription.NONE;
   public static final Id ID = Id.adapt("rift/upgrade/voidborn");
 
   public final RiftVoidEscape escape = new RiftVoidEscape(this, (PlayerRef p) -> {
@@ -79,11 +83,13 @@ public class Voidborn extends SkillUpgrade<Voidborn.Config> implements DeathSave
 
   @Override
   protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, RiftDeclarations.DESCENT, this::descend);
     escape.activate();
   }
 
   @Override
   public void unregister() {
+    bound.cancel();
     escape.deactivate();
     super.unregister();
   }
@@ -126,9 +132,13 @@ public class Voidborn extends SkillUpgrade<Voidborn.Config> implements DeathSave
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking()) {
-      levitation.cancel(e.player(), getConfig().levitationCooldownSeconds);
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), RiftDeclarations.DESCENT)) {
+      descend(e.player());
     }
+  }
+
+  private void descend(PlayerRef player) {
+    levitation.cancel(player, getConfig().levitationCooldownSeconds);
   }
 
   @Handle

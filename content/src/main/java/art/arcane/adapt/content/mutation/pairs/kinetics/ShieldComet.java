@@ -1,9 +1,17 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -21,6 +29,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,6 +39,9 @@ import java.util.UUID;
  * Bulwark Bash to the smash, slowing what it throws and softening your landing.
  */
 public final class ShieldComet extends PairAbility<ShieldComet.Config> {
+  private static final Id CUE_FACE = Id.adapt("kinetics/shield_comet");
+  private static final Id LAYER_HEAT = LayerLook.declare(Id.adapt("kinetics/shield_heat"), LayerLook.item(LayerLook.Anchor.OFF_HAND));
+  private static final Rgb HEAT = new Rgb(255, 120, 40);
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final long WINDOW_MILLIS = 1500L;
   private final Map<UUID, Landing> landings = playerState();
@@ -47,7 +60,7 @@ public final class ShieldComet extends PairAbility<ShieldComet.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
-    if (p != null && getActiveLevel(p) > 0 && ItemKinds.isShield(p.inventory().offHand())
+    if (p != null && getActiveLevel(p) > 0 && BlockingShields.isShield(p.inventory().offHand())
         && KineticsKit.learned(KineticsMeteorCadence.ID, p) > 0) {
       fire(p, e.target(), p.location(), false);
     }
@@ -97,6 +110,13 @@ public final class ShieldComet extends PairAbility<ShieldComet.Config> {
     landings.put(p.uuid(), new Landing(target.uuid(), getConfig().bashBonus * byLevel(getConfig().bashShareByLevel, level),
         byLevel(getConfig().fallCutByLevel, level), System.currentTimeMillis(), false, false));
     int slow = byLevel(getConfig().slowTicksByLevel, level);
+    Vec3 facing = p.location().direction().withY(0D);
+    ShockSpec shock = new ShockSpec(getConfig().radius, 0.8D, 5, p);
+    ShockPort.current().shock(p.location(), facing.lengthSquared() > 1.0E-6D ? shock.cone(facing.normalize(), 160D) : shock);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(p, LayerSpec.of(LAYER_HEAT).item(p.inventory().offHand()).tint(HEAT).forTicks(20));
+    }
+    cue(p.location(), KineticsKit.cue(CUE_FACE, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     for (LivingRef foe : KineticsKit.foes(this, p, p.location(), getConfig().radius, KineticsKit.MAX_CREATURES)) {
       foe.addEffect(EffectInstance.of(SLOWNESS, slow, getConfig().slowAmplifier));
     }

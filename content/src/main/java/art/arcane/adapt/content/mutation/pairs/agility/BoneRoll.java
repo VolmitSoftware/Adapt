@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -24,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
  * inventory, one bone taking part of the fall off, as Marrow Armor spends them.
  */
 public final class BoneRoll extends PairAbility<BoneRoll.Config> {
+  private static final Id CUE = Id.adapt("agility/bone_roll");
   private static final Id BONE = Id.minecraft("bone");
 
   public BoneRoll(MutationSlot slot) {
@@ -39,7 +43,7 @@ public final class BoneRoll extends PairAbility<BoneRoll.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (e.cause() == DamageCause.FALL && e.entity() instanceof PlayerRef player && e.damage() > 0D
-        && player.isSneaking() && getActiveLevel(player) > 0
+        && AgilityMoves.rollHeld(player) && getActiveLevel(player) > 0
         && AgilityMoves.level(AgilityMoves.untouchable(), player) > 0 && player.inventory().contains(BONE, 1)) {
       fire(player, null, player.location(), false, e);
     }
@@ -53,9 +57,9 @@ public final class BoneRoll extends PairAbility<BoneRoll.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D - byLevel(getConfig().absorbedByLevel, use.level())));
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.WHITE_ASH, 10, 0.4D)
-        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 1F);
+        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 1F));
     return Outcome.INSTANT;
   }
 

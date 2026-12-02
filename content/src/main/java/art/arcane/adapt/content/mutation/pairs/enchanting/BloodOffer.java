@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -58,9 +61,11 @@ public final class BloodOffer extends PairAbility<BloodOffer.Config> {
     }
     int levelBefore = player.level();
     AdaptApi.scheduler().runEntity(player, () -> settle(player, levelBefore, levels, perLevel), 1L);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0.3D, 0, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_PLAYER_HURT, 0.6F, 0.7F);
+    EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_BLOOD_OFFER,
+        FxArgs.builder().entity("from", player.uuid()).integer("levels", levels).build(), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0.3D, 0, 0.3D, 0.05D)
+            .sound(Sounds.ENTITY_PLAYER_HURT, 0.6F, 0.7F));
     return Outcome.INSTANT;
   }
 

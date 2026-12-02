@@ -1,18 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosServerSnap;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -20,6 +30,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -30,6 +41,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Rift leading Unarmed, second ability: with empty hands a melee hit can miss as you phase a step aside. */
 public final class PhaseDodge extends PairAbility<PhaseDodge.Config> {
+  private static final Id CUE = Id.adapt("rift/phase_dodge");
+
+  private final ChronosServerSnap snap = new ChronosServerSnap(RiftDeclarations.KERNEL_SNAP, this::moved);
+
   public PhaseDodge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
   }
@@ -62,12 +77,34 @@ public final class PhaseDodge extends PairAbility<PhaseDodge.Config> {
       return Outcome.MISSED;
     }
     e.setCancelled(true);
-    fx(origin.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(origin.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .burst(Particles.REVERSE_PORTAL, 10, 0.4D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.8F);
-    player.teleport(aside, TeleportCause.PLUGIN);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.8F));
+    if (DecoyPort.current().available()) {
+      DecoyPort.current().spawn(player, origin, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
+          .lifetimeTicks(10).mimicEquipment().hitsToBreak(1).build());
+    }
+    if (!snap.snap(player, aside)) {
+      player.teleport(aside, TeleportCause.PLUGIN);
+    }
     return Outcome.INSTANT;
   }
+
+  /** The predicted move reached its spot: confirm it in place. */
+  private void moved(PlayerRef player, MotionResult result) {
+    AdaptApi.scheduler().runEntity(player, () -> {
+      if (player.isOnline() && !player.isDead()) {
+        player.setFallDistance(0F);
+        player.teleport(player.location(), TeleportCause.PLUGIN);
+      }
+    });
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    snap.forget(e.player().uuid());
+  }
+
 
   /** A safe spot one step to either side of the line from the attacker, the closer side tried first at random. */
   private @Nullable Loc aside(PlayerRef player, Loc origin, @Nullable EntityRef attacker) {

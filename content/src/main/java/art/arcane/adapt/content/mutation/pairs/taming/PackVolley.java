@@ -3,13 +3,19 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -59,8 +65,10 @@ public final class PackVolley extends PairAbility<PackVolley.Config> {
     }
     if (left == 1) {
       charges.remove(player.uuid());
+      GuardFx.hide(player, TamingDeclarations.LAYER_BARBS);
     } else {
       charges.put(player.uuid(), left - 1);
+      GuardFx.layer(player, LayerSpec.of(TamingDeclarations.LAYER_BARBS).value(left - 1));
     }
     arrow.setPierceLevel(arrow.pierceLevel() + 1);
   }
@@ -73,8 +81,11 @@ public final class PackVolley extends PairAbility<PackVolley.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    charges.merge(player.uuid(), byLevel(getConfig().arrowsByLevel, use.level()), Math::max);
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
+    int now = charges.merge(player.uuid(), byLevel(getConfig().arrowsByLevel, use.level()), Math::max);
+    GuardFx.layer(player, LayerSpec.of(TamingDeclarations.LAYER_BARBS).value(now));
+    cue(player.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_VOLLEY_READY,
+            FxArgs.builder().integer("arrows", now).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -56,7 +56,7 @@ class BoardCatchTest {
   @Test
   void aCatchCutsWhatIsLeftOfWorldsplittersThrowCooldown() {
     axes.bench.ability("axes", "blocking", AbilitySlot.THIRD, 3);
-    Worldsplitter splitter = axes.bench.upgrade("axes", Worldsplitter.class, 1);
+    axes.bench.upgrade("axes", Worldsplitter.class, 1);
     axes.bench.player.holding(FakeItem.tool(AXE, 250));
     FakeLiving zombie = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 3.5D);
     ProjectileRef ball = axes.worldsplitterThrow();
@@ -67,7 +67,7 @@ class BoardCatchTest {
     axes.bench.advance(4);
 
     assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(AXE);
-    assertThat(splitter.throwing.cooldowns.remaining(axes.bench.player.uuid(), 2_000L)).isLessThanOrEqualTo(1_000L);
+    assertThat(axes.bench.player.cooldownTicks(AXE)).isPositive().isLessThanOrEqualTo(20);
   }
 
   @Test

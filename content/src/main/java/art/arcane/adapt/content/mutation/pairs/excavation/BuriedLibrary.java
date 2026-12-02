@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -69,10 +73,11 @@ public final class BuriedLibrary extends PairAbility<BuriedLibrary.Config> {
     int level = 1 + random.nextInt(Math.max(1, byLevel(getConfig().maxBookLevelByLevel, use.level())));
     ItemRef book = AdaptApi.platform().host().items().create(ENCHANTED_BOOK, 1);
     book.setStoredEnchantment(enchantment, level);
-    at.world().dropItemNaturally(at.position(), book);
-    fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 14, 0, 0.2D, 0, 0.3D, 0.3D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.6F, 1.8F);
+    ExcavationFinds.surface(use.player(), at, book, null);
+    cue(at, new FxCue(Id.adapt("excavation/rune_surface"), FxArgs.builder().flag("book", true).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.ENCHANT, 14, 0, 0.2D, 0, 0.3D, 0.3D)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.6F, 1.8F));
     return Outcome.INSTANT;
   }
 

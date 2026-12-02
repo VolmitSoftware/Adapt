@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +35,9 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -40,11 +46,13 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
 
 public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
+  private static final Rgb RESERVE_TINT = new Rgb(90, 220, 200);
   public static final Id ID = Id.adapt("seaborne/oxygen");
   private static final double MAX_CREDIT_TICKS_PER_SAMPLE = 160D;
 
@@ -125,6 +133,7 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
         UUID id = player.uuid();
         int level = getActiveLevel(player);
         if (level <= 0) {
+          ScreenPort.current().clearHud(player, HudWidgets.AIR_ROW);
           sight.clear(player);
           submerged.remove(id);
           lastUnderwaterSample.remove(id);
@@ -137,17 +146,19 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
         boolean inWater = player.isInWater() || player.isSwimming();
         boolean was = submerged.getOrDefault(id, false);
         if (!inWater) {
+          ScreenPort.current().clearHud(player, HudWidgets.AIR_ROW);
           sight.clear(player);
           lastUnderwaterSample.remove(id);
           if (was) {
             submerged.put(id, false);
-            fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+            cue(player.eyeLocation(), new FxCue(SeaborneDeclarations.Cues.SURFACE_GASP, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
                 .particle(Particles.SPLASH, 6, 0D, 0D, 0D, 0.2D, 0.05D)
-                .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.0F);
+                .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.0F));
           }
           return;
         }
 
+        showReserve(player, savedFraction);
         int savedAirTicks = SeaborneBreath.expectedSavedAirTicks(savedFraction, SeaborneBreath.TICKS_PER_PULSE);
         if (savedAirTicks > 0) {
           addStat(player, "seaborne.oxygen.bonus-air-ticks", savedAirTicks);
@@ -166,17 +177,32 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
 
         if (!was) {
           submerged.put(id, true);
-          fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+          cue(player.eyeLocation(), new FxCue(SeaborneDeclarations.Cues.DIVE_SEAL, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
               .ring(Particles.BUBBLE, 0.45D, 10, 0.0D)
               .dustBurst(4, 0.3D, 0.9F)
-              .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.35F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.4F);
+              .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.35F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.4F));
           return;
         }
 
-        fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-            .column(Particles.BUBBLE, 2, 0.6D);
+        cue(player.eyeLocation(), new FxCue(SeaborneDeclarations.Cues.BREATH_COLUMN, FxArgs.builder().vector("direction", player.eyeLocation().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .column(Particles.BUBBLE, 2, 0.6D));
       });
     }
+  }
+
+  /**
+   * The extra air as a second, tinted bubble row: the share of the vanilla row the saved breaths stretch it by,
+   * shrinking as the vanilla row empties.
+   */
+  private static void showReserve(PlayerRef player, double savedFraction) {
+    ScreenPort screen = ScreenPort.current();
+    if (!screen.renders(player) || player.maximumAir() <= 0) {
+      return;
+    }
+    double stretch = savedFraction >= 1D ? 1D : Math.min(1D, savedFraction / (1D - savedFraction));
+    double left = Math.max(0D, (double) player.remainingAir() / player.maximumAir());
+    screen.hud(player, HudWidgets.AIR_ROW, FxArgs.builder().number(HudWidgets.VALUE, stretch * left)
+        .color(HudWidgets.COLOR, RESERVE_TINT).integer(HudWidgets.TICKS, 0).build());
   }
 
   @Override

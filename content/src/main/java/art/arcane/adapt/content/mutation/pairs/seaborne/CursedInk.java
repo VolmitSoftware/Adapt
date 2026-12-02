@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +15,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -50,16 +56,18 @@ public final class CursedInk extends PairAbility<CursedInk.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().ticksByLevel, use.level());
+    boolean registered = Declarations.registered();
     for (Object entry : blinded) {
       if (entry instanceof LivingRef monster) {
+        SeaborneKit.layer(monster, SeaborneDeclarations.Layers.SOUL_INK, 0, ticks);
         AdaptApi.scheduler().runEntity(monster, () -> {
-          monster.addEffect(EffectInstance.of(WEAKNESS, ticks, 0).withAmbient(true));
+          monster.addEffect(EffectInstance.of(registered ? AdaptIds.Effects.FRAILTY : WEAKNESS, ticks, 0).withAmbient(true));
           monster.addEffect(EffectInstance.of(SLOWNESS, ticks, 0).withAmbient(true));
         });
       }
     }
-    fx(use.player().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SOUL, 8, 0D, 0D, 0D, 0.6D, 0.02D);
+    cue(use.player().location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.FRAILTY_CURSE, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.SOUL, 8, 0D, 0D, 0D, 0.6D, 0.02D));
     return Outcome.INSTANT;
   }
 

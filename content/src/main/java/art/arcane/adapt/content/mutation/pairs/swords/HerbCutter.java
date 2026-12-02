@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -83,10 +87,10 @@ public final class HerbCutter extends PairAbility<HerbCutter.Config> {
         found.add(Cuttings.item(ingredient, 1));
       }
     }
-    Cuttings.give(player, found);
+    Cuttings.give(player, found, swing.center());
     if (!found.isEmpty()) {
-      fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .particle(Particles.WITCH, 4, 0, 0, 0, 0.2D, 0D);
+      cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.HERB_CUTTER, FxArgs.builder().vector("from", swing.center().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+          .particle(Particles.WITCH, 4, 0, 0, 0, 0.2D, 0D));
     }
     return Outcome.INSTANT;
   }

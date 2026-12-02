@@ -36,6 +36,14 @@ public final class SeaborneCharges {
     return true;
   }
 
+  /** Whole charges ready now out of {@code max}. */
+  public int available(PlayerRef player, int max) {
+    long now = System.currentTimeMillis();
+    Charge state = charges.computeIfAbsent(player.uuid(), (UUID key) -> new Charge(max, now));
+    state.refill(max, regenMillis.getAsLong(), now);
+    return (int) Math.floor(state.value);
+  }
+
   public void forget(UUID playerId) {
     charges.remove(playerId);
   }

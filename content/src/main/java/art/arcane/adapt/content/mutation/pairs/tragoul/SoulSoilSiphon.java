@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -77,9 +80,10 @@ public final class SoulSoilSiphon extends PairAbility<SoulSoilSiphon.Config> {
       return Outcome.MISSED;
     }
     window.start(player.uuid(), getConfig().quietTicks);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .ring(Particles.SOUL, 0.6D, 8, 0.1D)
-        .sound(Sounds.BLOCK_SOUL_SAND_STEP, 0.6F, 0.8F);
+    TragoulCues.play(this, player.location(), TragOulDeclarations.CUE_SOUL_SOIL, FxArgs.EMPTY, FxPriority.TRANSITION,
+        player, (FxEmitter fx) -> fx
+            .ring(Particles.SOUL, 0.6D, 8, 0.1D)
+            .sound(Sounds.BLOCK_SOUL_SAND_STEP, 0.6F, 0.8F));
     return Outcome.lasting(player, getConfig().quietTicks);
   }
 

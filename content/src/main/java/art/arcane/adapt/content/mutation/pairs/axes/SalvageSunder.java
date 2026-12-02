@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -14,8 +19,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,7 +35,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -79,12 +87,22 @@ public final class SalvageSunder extends PairAbility<SalvageSunder.Config> {
     ItemRef piece = target.equipment(slot).copy();
     target.setEquipment(slot, AdaptApi.platform().host().items().empty());
     Vec3 at = target.location().position().add(0D, target.height() * 0.5D, 0D);
+    ThrownPort thrown = ThrownPort.current();
+    if (thrown.available()) {
+      double angle = ThreadLocalRandom.current().nextDouble(Math.PI * 2D);
+      thrown.throwItem(target, piece, target.location().add(0D, target.height() * 0.6D, 0D),
+          new Vec3(Math.cos(angle) * 0.25D, 0.35D, Math.sin(angle) * 0.25D),
+          ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM).spin(30D).gravity(0.06D).lifetimeTicks(30)
+              .onHit((ThrownHit hit) -> hit.thrown().remove()).build());
+    }
     for (ItemRef part : salvage(piece)) {
       target.world().dropItemNaturally(at, part);
     }
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .burst(Particles.CRIT, 10, 0.4D)
-        .sound(Sounds.ITEM_SHIELD_BREAK, 0.7F, 0.8F);
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_SALVAGE_POP, FxArgs.builder()
+        .vector("direction", AxeThrow.hitDirection(use.player(), target)).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.CRIT, 10, 0.4D)
+            .sound(Sounds.ITEM_SHIELD_BREAK, 0.7F, 0.8F));
     return Outcome.INSTANT;
   }
 

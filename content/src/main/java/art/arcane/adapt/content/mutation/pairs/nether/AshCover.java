@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Nether leading Stealth, third ability: surviving a ghast fireball throws up ash, and ghasts and blazes lose sight of you. */
 public final class AshCover extends PairAbility<AshCover.Config> {
+  private static final Rgb ASH = new Rgb(90, 85, 80);
   private static final Set<Id> SHOOTERS = Set.of(Id.minecraft("ghast"), Id.minecraft("blaze"));
   private final Map<UUID, Long> covered = new ConcurrentHashMap<>();
 
@@ -77,6 +80,10 @@ public final class AshCover extends PairAbility<AshCover.Config> {
         mob.setTarget(null);
       }
     }
+    if (NetherKit.smoke(this, player.location().add(0D, 1D, 0D), NetherDeclarations.Cues.ASH_CLOUD, ASH,
+        getConfig().cloudRadius, (int) (millis / 50L), player).isPresent()) {
+      return Outcome.lasting(player, (int) (millis / 50L));
+    }
     fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
         .dome(Particles.ASH, 2D, 30)
         .burst(Particles.SMOKE, 10, 1D)
@@ -90,6 +97,8 @@ public final class AshCover extends PairAbility<AshCover.Config> {
     long[] coverMillisByLevel = {2000L, 3000L, 4000L};
     @ConfigDoc(value = "How far away ghasts and blazes already after you drop you, in blocks.", impact = "Higher values shake off shooters further away.")
     double loseSightRange = 48D;
+    @ConfigDoc(value = "Radius of the ash cloud in blocks, where the cloud is a real volume that blocks sight.", impact = "Higher values hide you in a wider cloud.")
+    double cloudRadius = 3D;
 
     public Config() {
       cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};

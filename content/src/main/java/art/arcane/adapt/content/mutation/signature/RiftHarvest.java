@@ -1,24 +1,29 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.adaptation.rift.RiftAnchors;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -28,6 +33,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -133,6 +139,7 @@ public final class RiftHarvest extends Signature<RiftHarvest.Config> implements 
       return Outcome.MISSED;
     }
     int moved = RiftItemMoves.total(taken);
+    riftFx(player, use, taken);
     PocketRealm realm = realm();
     RiftAnchors.Anchor anchor = realm == null ? null : anchor(realm, player, use.adaptation().getStorageString(player, ANCHOR_KEY, null));
     if (anchor != null) {
@@ -142,6 +149,17 @@ public final class RiftHarvest extends Signature<RiftHarvest.Config> implements 
     }
     RiftVoidMagnet.pullFx(this, player, moved);
     return Outcome.INSTANT;
+  }
+
+  /** Named cue {@code herbalism/rift_harvest}: a small void rift opens over the sweep and the produce flies into it. */
+  private void riftFx(PlayerRef player, BlockUse use, List<ItemRef> taken) {
+    Loc rift = (use.at() == null ? player.location() : use.at()).add(0D, 1.6D, 0D);
+    HerbalismFidelity.cue(this, rift, "rift_harvest", FxArgs.builder().integer("stacks", taken.size()).build(),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+        });
+    for (ItemRef item : taken) {
+      ExcavationFidelity.flyTo(item, player.location().add(0D, 1D, 0D), rift, null);
+    }
   }
 
   /** Stacks up the sweep's produce, at most {@code stacks} stacks of it, out of what it leaves; seeds are left. */

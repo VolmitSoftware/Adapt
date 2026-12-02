@@ -2,6 +2,7 @@ package art.arcane.adapt.api.protection;
 
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.WorldRuntime;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,11 @@ public final class ProtectionProbes {
 
   private static WorldRuntime world() {
     return Engine.bridge().world();
+  }
+
+  /** True when nothing vetoes the player right-clicking the entity. Nothing is used. */
+  public static boolean attemptEntityInteract(PlayerRef player, EntityRef entity) {
+    return world().attemptEntityInteract(player, entity);
   }
 
   /** Breaks the block as the player, through the platform break event. True when it broke. */

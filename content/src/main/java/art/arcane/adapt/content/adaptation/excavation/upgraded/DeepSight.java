@@ -5,12 +5,19 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockScan;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationOreMarkers;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationOreScan;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSpelunker;
@@ -21,7 +28,6 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.api.world.BlockScan;
 
 import java.util.Map;
 import java.util.UUID;
@@ -88,6 +94,10 @@ public class DeepSight extends SkillUpgrade<DeepSight.Config> {
         (Id type) -> true,
         (BlockScan.Result result) -> completeScan(p, result));
     cooldowns.mark(p.uuid(), cooldownMillis);
+    ExcavationFidelity.cue(this, e.block().center(), "sonar", FxArgs.builder().number("radius", getScanRadius(level))
+            .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        p, (FxEmitter ignored) -> {
+        });
     activeScans.put(p.uuid(), request.submit(this, p.uuid()));
   }
 
@@ -107,7 +117,8 @@ public class DeepSight extends SkillUpgrade<DeepSight.Config> {
       for (BlockScan.Match match : result.matches()) {
         addStat(p, "excavation.deep-sight.ores-revealed", 1);
         markers.show(p, result.world(), match, new ExcavationOreMarkers.Style(
-            ExcavationSpelunker.markerColor(match.block()), viewRange, durationTicks, !match.supplied()));
+            ExcavationSpelunker.markerColor(match.block()), viewRange, durationTicks, !match.supplied()),
+            ExcavationMotion.shellDelay(Math.sqrt(match.distanceSquared()), ExcavationFidelity.SONAR_BLOCKS_PER_TICK));
       }
       cue(p, MutationCue.WORK);
       LingeringSound lingering = linger(p);

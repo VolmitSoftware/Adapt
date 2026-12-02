@@ -1,11 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -72,7 +74,8 @@ public final class BarrowBlade extends PairAbility<BarrowBlade.Config> {
     long now = System.currentTimeMillis();
     if (graveReady.getOrDefault(player.uuid(), 0L) <= now) {
       graveReady.put(player.uuid(), now + getConfig().graveCooldownMillis);
-      Graves.raise(player, e.block().location(), true);
+      HudStatus.cooldown(player, this, getConfig().graveCooldownMillis);
+      Graves.raise(this, player, e.block().location(), true);
     }
   }
 
@@ -96,6 +99,8 @@ public final class BarrowBlade extends PairAbility<BarrowBlade.Config> {
     Edge edge = edges.get(owner.uuid());
     if (edge != null && edge.until() >= System.currentTimeMillis()) {
       e.setDamage(e.damage() + edge.bonus());
+    } else {
+      SwordCoats.dull(owner);
     }
   }
 
@@ -112,8 +117,12 @@ public final class BarrowBlade extends PairAbility<BarrowBlade.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
+    long lasts = byLevel(getConfig().sharpMillisByLevel, use.level());
     edges.put(player.uuid(), new Edge(byLevel(getConfig().sharpByLevel, use.level()),
-        System.currentTimeMillis() + byLevel(getConfig().sharpMillisByLevel, use.level())));
+        System.currentTimeMillis() + lasts));
+    if (SwordCoats.whet(player, System.currentTimeMillis() + lasts)) {
+      AdaptApi.scheduler().runEntity(player, () -> SwordCoats.dull(player), lasts / 50L + 1L);
+    }
     ThreadLocalRandom random = ThreadLocalRandom.current();
     if (random.nextDouble() < byLevel(getConfig().rollChanceByLevel, use.level())) {
       ExcavationLoot.Roll roll = loot.roll(getConfig().lootTable, random);

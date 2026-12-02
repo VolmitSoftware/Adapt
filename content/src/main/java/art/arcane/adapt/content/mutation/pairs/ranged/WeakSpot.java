@@ -5,6 +5,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.Map;
@@ -62,6 +67,7 @@ public final class WeakSpot extends PairAbility<WeakSpot.Config> {
         inspected.values().removeIf((Long until) -> until < now);
       }
       inspected.put(new Look(player.uuid(), seen.uuid()), now + getConfig().markTicks);
+      RangedFidelity.outline(player, "weak-" + seen.uuid(), seen, new Rgb(255, 240, 150), getConfig().markTicks);
     }
   }
 
@@ -96,7 +102,8 @@ public final class WeakSpot extends PairAbility<WeakSpot.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(damage * (thinned / kept));
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+    cue(target, FxCue.of(RangedPairCues.WEAK_SPOT), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

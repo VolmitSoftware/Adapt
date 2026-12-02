@@ -10,7 +10,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -87,7 +87,7 @@ public final class LavaReading extends PairAbility<LavaReading.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     gazes.remove(e.player().uuid());
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -103,7 +103,7 @@ public final class LavaReading extends PairAbility<LavaReading.Config> {
     PlayerRef player = use.player();
     Loc start = crossing.from().location().add(0.5D, 1.05D, 0.5D);
     Loc end = crossing.to().location().add(0.5D, 1.05D, 0.5D);
-    ViewerDisplayPort.current().showLine(getId().toString(), "crossing", player, start, end,
+    MarkViews.line(getId().toString(), "crossing", player, start, end,
         AdaptApi.platform().host().items().blockState(LINE_BLOCK), LINE_COLOR, 0.12D, getConfig().lineTicks);
     int food = (int) Math.ceil(crossing.blocks() * getConfig().foodPerBlock);
     HudStatus.ambient(player, this, TextFormat.GOLD + text("crossing").withMarkup("blocks", TextFormat.WHITE
@@ -153,7 +153,7 @@ public final class LavaReading extends PairAbility<LavaReading.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

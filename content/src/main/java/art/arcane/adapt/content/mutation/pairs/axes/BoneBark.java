@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -51,9 +53,10 @@ public final class BoneBark extends PairAbility<BoneBark.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D - byLevel(getConfig().absorbByLevel, use.level())));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 8, 0.4D)
-        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.9F);
+    AxesKit.cue(this, player.location().add(0D, 1D, 0D), AxesDeclarations.CUE_BONE_BARK, FxArgs.EMPTY, FxPriority.COMBAT,
+        player, () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+            .burst(Particles.CRIT, 8, 0.4D)
+            .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.9F));
     return Outcome.INSTANT;
   }
 

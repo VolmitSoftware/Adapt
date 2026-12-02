@@ -5,6 +5,8 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Loc;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,17 +30,37 @@ public final class RiftTeleports {
 
   /** {@code player} is about to blink to {@code destination}. */
   public static void blinking(PlayerRef player, Loc destination) {
-    remember(player, destination, Kind.BLINK);
+    remember(player, null, destination, Kind.BLINK);
+  }
+
+  /**
+   * {@code player} already stands at {@code destination} after a blink the client made from {@code origin}; the
+   * confirming teleport is in place, so {@link #departure} gives the real start.
+   */
+  public static void blinked(PlayerRef player, Loc origin, Loc destination) {
+    remember(player, origin, destination, Kind.BLINK);
+  }
+
+  /** Where the rift teleport of {@code e} really started: the remembered origin of a predicted blink, else its from. */
+  public static Loc departure(PlayerTeleportEvent e) {
+    Kind kind = kind(e);
+    Blink blink = kind == null ? null : BLINKS.get(e.player().uuid());
+    return blink != null && blink.origin() != null ? blink.origin() : e.from();
   }
 
   /** {@code player} is about to Phase Step to {@code destination}. */
   public static void phasing(PlayerRef player, Loc destination) {
-    remember(player, destination, Kind.PHASE);
+    remember(player, null, destination, Kind.PHASE);
+  }
+
+  /** As {@link #blinked} for a Phase Step blink the client already made. */
+  public static void phased(PlayerRef player, Loc origin, Loc destination) {
+    remember(player, origin, destination, Kind.PHASE);
   }
 
   /** {@code player} is about to travel to an anchor at {@code destination}; not a rift teleport for the blocks. */
   public static void travelling(PlayerRef player, Loc destination) {
-    remember(player, destination, Kind.TRAVEL);
+    remember(player, null, destination, Kind.TRAVEL);
   }
 
   public static boolean byRift(PlayerTeleportEvent e) {
@@ -69,10 +91,10 @@ public final class RiftTeleports {
     return PHASE_TRIGGERS.putIfAbsent(id, now) == null;
   }
 
-  private static void remember(PlayerRef player, Loc destination, Kind kind) {
+  private static void remember(PlayerRef player, @Nullable Loc origin, Loc destination, Kind kind) {
     long now = System.currentTimeMillis();
     BLINKS.values().removeIf((Blink blink) -> now - blink.at() > BLINK_MEMORY_MILLIS);
-    BLINKS.put(player.uuid(), new Blink(destination, now, kind));
+    BLINKS.put(player.uuid(), new Blink(origin, destination, now, kind));
   }
 
   public static Kind kind(PlayerTeleportEvent e) {
@@ -85,6 +107,6 @@ public final class RiftTeleports {
     return matches ? blink.kind() : null;
   }
 
-  private record Blink(Loc destination, long at, Kind kind) {
+  private record Blink(@Nullable Loc origin, Loc destination, long at, Kind kind) {
   }
 }

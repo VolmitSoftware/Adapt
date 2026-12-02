@@ -27,7 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -51,6 +53,11 @@ import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.entity.EffectInstance;
 
 public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config> {
   public static final Id ID = Id.adapt("sword/bloody_blade");
@@ -128,10 +135,12 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
     long now = System.currentTimeMillis();
     pruneExpired(now);
     bleedSource.put(target.uuid(), new BleedMark(playerId, now + durationMillis + KILL_CREDIT_GRACE_MS));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .dustBurst(BLOOD, 8, 0.3D, 1.1F)
-        .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.1D, 0.05D)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.6F, 0.8F, Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.3F, 0.6F);
+    applyBleed(target, (int) (durationMillis / 50L), 0);
+    cue(target.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_BLEED, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx
+            .dustBurst(BLOOD, 8, 0.3D, 1.1F)
+            .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.1D, 0.05D)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.6F, 0.8F, Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.3F, 0.6F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -149,17 +158,33 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
         }
       });
     }
-    fx(e.entity().location().add(0, 0.8D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, source)
+    cue(e.entity().location().add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_BLEED_OUT), FxPriority.TRANSITION, FxKind.AESTHETIC, source, (FxEmitter emitter) -> emitter
         .dustBurst(BLOOD, 10, 0.4D, 1.1F)
         .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.01D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F));
   }
 
   static void pulseFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
-    Fx.now(owner, target.location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .dustBurst(BLOOD, 4, 0.25D, 0.9F)
-        .particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.08D, 0.03D)
-        .sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.2F, 0.7F);
+    if (Declarations.registered() && target.hasEffect(AdaptIds.Effects.BLEED)) {
+      return;
+    }
+    Fx.cue(owner, target.location().add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_BLEED_PULSE), FxPriority.COMBAT,
+        FxKind.AESTHETIC, cause, (FxEmitter emitter) -> emitter
+            .dustBurst(BLOOD, 4, 0.25D, 0.9F)
+            .particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.08D, 0.03D)
+            .sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.2F, 0.7F));
+  }
+
+  /**
+   * Gives {@code target} the registered bleed effect, whose icon, timer and drips the client draws; false where
+   * declared content is not registered, which leaves the pulses as the only sign.
+   */
+  public static boolean applyBleed(LivingRef target, int ticks, int amplifier) {
+    if (!Declarations.registered() || ticks <= 0) {
+      return false;
+    }
+    target.addEffect(EffectInstance.of(AdaptIds.Effects.BLEED, ticks, amplifier));
+    return true;
   }
 
   private void pruneExpired(long now) {

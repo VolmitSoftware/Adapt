@@ -12,6 +12,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -31,6 +35,9 @@ import java.util.UUID;
  * stay readable after the mob turns a corner and fade a while after the trail ends.
  */
 public final class ChalkedTrail extends PairAbility<ChalkedTrail.Config> {
+  private static final Rgb CHALK = new Rgb(235, 235, 225);
+  private static final int CHALK_SEGMENTS = 32;
+  private int chalked;
   private final Map<UUID, Deque<Mark>> marks = playerState();
 
   public ChalkedTrail(MutationSlot slot) {
@@ -74,6 +81,9 @@ public final class ChalkedTrail extends PairAbility<ChalkedTrail.Config> {
     }
     long now = System.currentTimeMillis();
     trail.removeIf((Mark mark) -> mark.until() < now || !mark.at().sameWorld(player.location()));
+    if (MarkPort.current().renders(player)) {
+      return;
+    }
     for (Mark mark : trail) {
       fx(mark.at(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, player).particle(Particles.WHITE_ASH, 3, 0.2D, 0.02D, 0.2D, 0D, 0D);
     }
@@ -90,7 +100,13 @@ public final class ChalkedTrail extends PairAbility<ChalkedTrail.Config> {
     if (last != null && last.at().sameWorld(at) && last.at().distanceSquared(at) < getConfig().spacing * getConfig().spacing) {
       return Outcome.MISSED;
     }
-    trail.addLast(new Mark(at.add(0D, 0.1D, 0D), System.currentTimeMillis() + byLevel(getConfig().lastsMillisByLevel, use.level())));
+    long lasts = byLevel(getConfig().lastsMillisByLevel, use.level());
+    Mark next = new Mark(at.add(0D, 0.1D, 0D), System.currentTimeMillis() + lasts);
+    if (last != null && last.at().sameWorld(at) && MarkPort.current().renders(use.player())) {
+      MarkPort.current().line(HunterFidelity.MARKS, "chalk-" + (chalked++ % CHALK_SEGMENTS), use.player(), last.at(),
+          next.at(), new MarkStyle(CHALK, 0.9F, 4.0F, true, false), (int) (lasts / 50L));
+    }
+    trail.addLast(next);
     while (trail.size() > getConfig().maxMarks) {
       trail.removeFirst();
     }

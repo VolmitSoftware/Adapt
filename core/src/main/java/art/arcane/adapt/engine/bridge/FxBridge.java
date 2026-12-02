@@ -2,27 +2,54 @@ package art.arcane.adapt.engine.bridge;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.declare.CueSource;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.api.internal.FxRuntime;
+import art.arcane.adapt.client.link.FidelityChannels;
+import art.arcane.adapt.client.protocol.ServerTier;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
+import art.arcane.adapt.client.protocol.fidelity.FxFrame;
+import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.fx.Fx;
 import art.arcane.adapt.engine.fx.FxTimeline;
+import art.arcane.adapt.engine.fx.WorldEmitter;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.WorldRef;
 
-/** {@link FxRuntime} over the engine's {@link Fx} and {@link FxTimeline}. */
-final class FxBridge implements FxRuntime {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/**
+ * {@link FxRuntime} over the engine's {@link Fx} and {@link FxTimeline}. Emitters carry their owner's skills so a
+ * capable client draws shapes in the skill's palette; cues go whole to every viewer whose client plays them.
+ */
+public final class FxBridge implements FxRuntime {
+  private static final String MUTATED = "mutated/";
+  private static final AtomicInteger HANDLES = new AtomicInteger();
+
   @Override
   public FxEmitter now(ContentComponent owner, Loc location, FxPriority priority, FxKind kind, PlayerRef cause) {
-    return Fx.now(owner, location, priority, kind, cause);
+    return WorldEmitter.owned(Fx.now(owner, location, priority, kind, cause), skill(owner), partner(owner));
   }
 
   @Override
   public FxEmitter now(ContentComponent owner, EntityRef entity, FxPriority priority, FxKind kind, PlayerRef cause) {
-    return Fx.now(owner, entity, priority, kind, cause);
+    return WorldEmitter.owned(Fx.now(owner, entity, priority, kind, cause), skill(owner), partner(owner));
   }
 
   @Override
@@ -33,6 +60,60 @@ final class FxBridge implements FxRuntime {
   @Override
   public art.arcane.adapt.api.fx.FxTimeline follow(ContentComponent owner, EntityRef entity, FxKind kind, PlayerRef cause) {
     return FxTimeline.follow(owner, entity, kind, cause);
+  }
+
+  @Override
+  public void cue(ContentComponent owner, Loc location, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause,
+                  Consumer<FxEmitter> fallback) {
+    FxEmitter emitter = WorldEmitter.unscoped(() -> now(owner, location, priority, kind, cause));
+    if (location == null) {
+      fallback.accept(emitter);
+      return;
+    }
+    FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
+        FxFrame.NO_ENTITY, cue.args());
+    play(emitter, frame, priority, fallback);
+  }
+
+  @Override
+  public void cue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
+                  PlayerRef cause, Consumer<FxEmitter> fallback) {
+    FxEmitter emitter = WorldEmitter.unscoped(() -> now(owner, entity, priority, kind, cause));
+    Loc location = entity == null ? null : entity.location();
+    if (location == null) {
+      fallback.accept(emitter);
+      return;
+    }
+    FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
+        entity.entityId(), cue.args());
+    play(emitter, frame, priority, fallback);
+  }
+
+  /**
+   * Live on a modded server only, where every client plays cues; elsewhere some viewer could not, so the caller keeps
+   * its own timeline.
+   */
+  @Override
+  public FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
+    if (owner == null || entity == null || cue == null || ClientUiService.tier() != ServerTier.MODDED
+        || !(particlesAllowed(owner, kind, cause) || soundsAllowed(owner, kind, cause))) {
+      return FxAttach.NONE;
+    }
+    WorldRef world = entity.world();
+    if (world == null) {
+      return FxAttach.NONE;
+    }
+    int handle = HANDLES.incrementAndGet();
+    FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), cue.args());
+    List<UUID> viewers = new ArrayList<>();
+    for (PlayerRef player : world.players()) {
+      UUID viewer = player.uuid();
+      if (FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
+        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+        viewers.add(viewer);
+      }
+    }
+    return new Attached(handle, entity, List.copyOf(viewers));
   }
 
   @Override
@@ -49,5 +130,93 @@ final class FxBridge implements FxRuntime {
   public void sound(Adaptation<?> owner, PlayerRef viewer, Loc location, Id sound,
                     float volume, float pitch, FxKind kind) {
     Fx.sound(owner, viewer, location, sound, volume, pitch, kind);
+  }
+
+  /**
+   * Sends the cue to every viewer of {@code emitter} that can play it and runs {@code fallback} for the rest: on the
+   * emitter it is handed and on any emitter or timeline it opens itself.
+   */
+  private static void play(FxEmitter emitter, FxFrame.Cue frame, FxPriority priority, Consumer<FxEmitter> fallback) {
+    boolean sendable = sendable(frame.cue());
+    Predicate<PlayerRef> plays = (PlayerRef viewer) -> sendable && FidelityChannels.has(viewer.uuid(), FidelityProtocol.FX_CUES);
+    FxEmitter rest = WorldEmitter.split(emitter, plays, (PlayerRef viewer) -> FidelityChannels.send(viewer.uuid(), frame, priority));
+    WorldEmitter.fallback(plays, () -> fallback.accept(rest));
+  }
+
+  /** False for a cue that needs registered content on a server without it; its fallback plays instead. */
+  static boolean sendable(Id cue) {
+    CueSource source = DeclarationLog.cue(cue);
+    return source == null || !source.needsRegisteredContent() || ClientUiService.tier() == ServerTier.MODDED;
+  }
+
+  /** The skill whose palette colours {@code owner}'s effects: its own, its adaptation's, or a pair's lead. */
+  public static Id skill(ContentComponent owner) {
+    Id id = owner == null ? null : owner.getId();
+    if (mutated(id)) {
+      String[] segments = id.path().split("/");
+      return segments.length > 1 ? Id.tryParse(id.namespace() + ":" + segments[1]) : null;
+    }
+    if (owner instanceof Skill<?>) {
+      return id;
+    }
+    if (owner instanceof Adaptation<?> adaptation) {
+      return adaptation.getSkillId();
+    }
+    return null;
+  }
+
+  /** The partner skill of a pair ability, or null. */
+  public static Id partner(ContentComponent owner) {
+    Id id = owner == null ? null : owner.getId();
+    if (!mutated(id)) {
+      return null;
+    }
+    String[] segments = id.path().split("/");
+    return segments.length > 3 ? Id.tryParse(segments[2] + ":" + segments[3]) : null;
+  }
+
+  private static boolean mutated(Id id) {
+    return id != null && id.path() != null && id.path().startsWith(MUTATED);
+  }
+
+  private static final class Attached implements FxAttach {
+    private final int handle;
+    private final EntityRef entity;
+    private final List<UUID> viewers;
+    private volatile boolean ended;
+
+    private Attached(int handle, EntityRef entity, List<UUID> viewers) {
+      this.handle = handle;
+      this.entity = entity;
+      this.viewers = viewers;
+    }
+
+    @Override
+    public void update(FxArgs args) {
+      if (!active() || args == null) {
+        return;
+      }
+      FxFrame.CueUpdate frame = new FxFrame.CueUpdate(handle, args);
+      for (UUID viewer : viewers) {
+        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+      }
+    }
+
+    @Override
+    public void end() {
+      if (ended) {
+        return;
+      }
+      ended = true;
+      FxFrame.CueEnd frame = new FxFrame.CueEnd(handle);
+      for (UUID viewer : viewers) {
+        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+      }
+    }
+
+    @Override
+    public boolean active() {
+      return !ended && entity.isValid();
+    }
   }
 }

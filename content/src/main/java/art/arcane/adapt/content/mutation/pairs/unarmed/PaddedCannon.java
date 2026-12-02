@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -11,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedStrike;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -67,6 +72,9 @@ public final class PaddedCannon extends PairAbility<PaddedCannon.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + bonus);
+    cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("padded_crack")), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+        });
     windows.put(player.uuid(), System.currentTimeMillis() + (getConfig().windowTicks * 50L));
     return Outcome.lasting(player, getConfig().windowTicks);
   }

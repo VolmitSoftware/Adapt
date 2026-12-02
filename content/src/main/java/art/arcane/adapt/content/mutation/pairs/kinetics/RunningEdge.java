@@ -1,16 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -24,6 +31,8 @@ import java.util.UUID;
 
 /** Kinetics leading Enchanting, third ability: at top speed, Charge Lance raises your spear's Sharpness and Impaling. */
 public final class RunningEdge extends PairAbility<RunningEdge.Config> {
+  private static final Id CUE_RUNES = Id.adapt("kinetics/running_edge");
+  private static final Id LAYER_GLINT = LayerLook.declare(Id.adapt("kinetics/edge_glint"), LayerLook.item(LayerLook.Anchor.HAND));
   private static final Id SHARPNESS = Id.minecraft("sharpness");
   private static final Id IMPALING = Id.minecraft("impaling");
   private final Map<UUID, KineticsKit.Run> runs = playerState();
@@ -39,8 +48,13 @@ public final class RunningEdge extends PairAbility<RunningEdge.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
+    PlayerRef p = e.player();
+    if (getActiveLevel(p) > 0) {
       KineticsKit.track(runs, e);
+      if (p.ticksLived() % 10 == 0 && LayerPort.current().available() && ItemKinds.isSpear(p.inventory().mainHand())
+          && KineticsKit.speed(runs, p) >= getConfig().topSpeed) {
+        LayerPort.current().show(p, LayerSpec.of(LAYER_GLINT).item(p.inventory().mainHand()).forTicks(12));
+      }
     }
   }
 
@@ -69,6 +83,8 @@ public final class RunningEdge extends PairAbility<RunningEdge.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (base * (byLevel(getConfig().scaleByLevel, use.level()) - 1D)));
+    cue(e.entity().location().add(0D, e.entity().height() * 0.5D, 0D), KineticsKit.cue(CUE_RUNES, this), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

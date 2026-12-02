@@ -24,10 +24,22 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemStat;
@@ -35,6 +47,7 @@ import art.arcane.adapt.content.golem.GolemStatDelta;
 import art.arcane.adapt.content.golem.GolemStatSource;
 import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -67,6 +80,8 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final int EXTRA_SHOT_DELAY_TICKS = 5;
+  private static final double SHARD_GRAVITY = 0.03D;
+  private static final int SHARD_LIFETIME_TICKS = 60;
   private static final double TICKS_PER_SECOND = 20D;
   private static final long SWEEP_INTERVAL_MILLIS = 5_000L;
 
@@ -138,7 +153,11 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     }
     LivingRef target = golem.target();
     boolean extra = throwingExtra.contains(golem.uuid());
-    GolemSnowball.tag(snowball, level, target == null ? null : target.uuid(), extra);
+    UUID aimed = target == null ? null : target.uuid();
+    if (!shard(golem, snowball, level, aimed, extra)) {
+      GolemSnowball.tag(snowball, level, aimed, extra);
+      Fx.attach(this, snowball, FxCue.of(GolemancyDeclarations.CUE_FROST_SHARD), FxKind.AESTHETIC, null);
+    }
     Config config = getConfig();
     if (target != null && !extra
         && FrostFrameRules.extraShot(level, config.fireRateBonusLevel, config.extraSnowballChance, ThreadLocalRandom.current().nextDouble())) {
@@ -224,11 +243,43 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
         .map(tag -> new SnowballHit(victim, tag.level()));
   }
 
+  /** Turns the snowball into a frost-shard bolt with an ice trail that shatters on contact, where bolts run. */
+  private boolean shard(MobRef golem, ProjectileRef snowball, int level, UUID aimed, boolean extra) {
+    BoltPort bolts = BoltPort.current();
+    if (!bolts.available()) {
+      return false;
+    }
+    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .gravity(SHARD_GRAVITY)
+        .trail(Particles.SNOWFLAKE.type())
+        .lifetimeTicks(SHARD_LIFETIME_TICKS)
+        .onHit((BoltHit hit) -> shardHit(golem, hit, level, aimed, extra))
+        .build();
+    return bolts.adopt(snowball, spec).isPresent();
+  }
+
+  private void shardHit(MobRef golem, BoltHit hit, int level, UUID aimed, boolean extra) {
+    Fx.cue(this, hit.at(), FxCue.of(GolemancyDeclarations.CUE_FROST_SHATTER), FxPriority.AMBIENT, FxKind.AESTHETIC, null,
+        (FxEmitter emitter) -> emitter.burst(Particles.SNOWFLAKE, 8, 0.2D));
+    if (!(hit.entity() instanceof LivingRef victim) || !FrostFrameRules.affects(aimed, victim.uuid(), victim.has(EntityTrait.ENEMY))) {
+      return;
+    }
+    if (FrostFrameRules.resetsImmunity(extra, aimed, victim.uuid(), victim.has(EntityTrait.ENEMY))) {
+      victim.setNoDamageTicks(0);
+    }
+    double damage = FrostFrameRules.hitDamage(0D, getConfig().snowballDamageByLevel, level);
+    if (damage > 0D) {
+      victim.damage(damage, golem);
+    }
+    applyFrost(new SnowballHit(victim, level));
+  }
+
   private void applyFrost(SnowballHit hit) {
     Config config = getConfig();
     LivingRef victim = hit.victim();
     if (GolemancyRules.unlocked(hit.level(), config.chillLevel)) {
       victim.addEffect(EffectInstance.of(SLOWNESS, Math.max(1, config.chillTicks), 0));
+      LayerPort.current().show(victim, LayerSpec.of(GolemancyDeclarations.LAYER_FROST).forTicks(Math.max(1, config.chillTicks)));
     }
     if (!GolemancyRules.unlocked(hit.level(), config.frostbiteLevel)) {
       return;

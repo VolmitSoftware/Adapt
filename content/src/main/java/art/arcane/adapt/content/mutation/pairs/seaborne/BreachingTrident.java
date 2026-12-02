@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -59,6 +63,8 @@ public final class BreachingTrident extends PairAbility<BreachingTrident.Config>
     int level = use.level();
     marks.apply(player, target, byLevel(getConfig().stacksByLevel, level), getConfig().armorPerStack,
         getConfig().toughnessRatio, getConfig().durationTicks);
+    SeaborneKit.layer(target, SeaborneDeclarations.Layers.SUNDER_CRACK, byLevel(getConfig().stacksByLevel, level),
+        getConfig().durationTicks);
     if (target instanceof PlayerRef blocker && blocker.isBlocking()) {
       int ticks = byLevel(getConfig().shieldTicksByLevel, level);
       blocker.setCooldown(SHIELD, Math.max(blocker.cooldownTicks(SHIELD), ticks));
@@ -69,10 +75,10 @@ public final class BreachingTrident extends PairAbility<BreachingTrident.Config>
   }
 
   private void shredFx(LivingRef target) {
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(SeaborneDeclarations.Cues.SUNDER_SHRED, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> fallback
         .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D)
         .particle(Particles.BUBBLE, 6, 0D, 0D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F);
+        .sound(Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F));
   }
 
   @Override

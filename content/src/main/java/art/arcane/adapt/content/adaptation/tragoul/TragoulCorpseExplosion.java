@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -36,7 +39,10 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -146,6 +152,20 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
 
   static void novaFx(Adaptation<?> owner, Loc center, double radius, boolean servant, PlayerRef cause) {
     Rgb tint = servant ? NOVA_BONE : NOVA_CRIMSON;
+    ShockPort shocks = ShockPort.current();
+    if (shocks.available()) {
+      shocks.shock(center, new ShockSpec(radius, 0.6D, 3, cause));
+    }
+    FxArgs args = FxArgs.builder().number("radius", radius).flag("servant", servant).color("tint", tint).build();
+    Fx.cue(owner, center, new FxCue(TragOulDeclarations.CUE_NOVA, args), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause,
+        (FxEmitter ignored) -> {
+          if (!TragoulCues.registered()) {
+            novaParticles(owner, center, radius, tint, cause);
+          }
+        });
+  }
+
+  private static void novaParticles(Adaptation<?> owner, Loc center, double radius, Rgb tint, PlayerRef cause) {
     double inner = radius * 0.3;
     int ringPoints = (int) Math.max(12, Math.min(28, radius * 6));
     FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
@@ -165,8 +185,9 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
   }
 
   static void novaHitFx(Adaptation<?> owner, LivingRef enemy, PlayerRef cause) {
-    Fx.now(owner, enemy.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.2D, 0.02D);
+    TragoulCues.play(owner, enemy.location().add(0, 1.0D, 0), TragOulDeclarations.CUE_HIT_FLASH,
+        FxArgs.builder().entity("target", enemy.uuid()).color("tint", NOVA_CRIMSON).build(), FxPriority.COMBAT, cause,
+        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.2D, 0.02D));
   }
 
   @ConfigDescription("Mobs you kill detonate in a blood nova that damages nearby hostile mobs.")

@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,13 +35,71 @@ import java.util.UUID;
 
 /**
  * Agility leading Taming, third ability: a jump while riding your own mount leaps it with Skyrunner's high jump, so
- * horses, llamas and even pigs clear walls they never could.
+ * horses, llamas and even pigs clear walls they never could. Where kernels run, the leap is the mount leap kernel on
+ * the rider's client, so the mount leaves on the key press; the server answers with the rear and the cue.
  */
 public final class LeapFrog extends PairAbility<LeapFrog.Config> {
+  private static final Id CUE_LEAP = Id.adapt("agility/leap_frog");
+  private static final Id OWNER = Id.adapt("agility/leap_frog");
+  private static final long TUNE_MILLIS = 1_000L;
   private final Map<UUID, Boolean> jumpHeld = playerState();
+  private final MotionGrant leap = MotionGrant.of(AgilityMotionIds.KERNEL_MOUNT_LEAP);
+
+  /** Marks a leap the rider's client already made. */
+  private record Predicted() {
+  }
 
   public LeapFrog(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    setInterval(TUNE_MILLIS);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    leap.onAct(OWNER, (PlayerRef player, MotionResult result) -> {
+      EntityRef mount = player.vehicle();
+      if (mount != null) {
+        fire(player, mount, mount.location(), false, new Predicted());
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    leap.clear(OWNER);
+    super.unregister();
+  }
+
+  @Override
+  public void onTick() {
+    if (!MotionGrant.live()) {
+      return;
+    }
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null && player.isOnline()) {
+        AdaptApi.scheduler().runEntity(player, () -> tune(player));
+      }
+    }
+  }
+
+  /** Grants the mount leap kernel at the player's leap height and cooldown, or withdraws it. */
+  private void tune(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || AgilityMoves.level(AgilityMoves.skyrunner(), player) <= 0) {
+      leap.sync(player, OWNER, new MotionTuning(0, Map.of()));
+      return;
+    }
+    double height = getConfig().baseBlocks + byLevel(getConfig().extraBlocksByLevel, level);
+    leap.sync(player, OWNER, new MotionTuning(level, Map.of(
+        "launch", AgilityHighJump.launchVelocity(height),
+        "cooldown", (double) Math.max(1L, cooldownMillis(level) / 50L))));
+    leap.arm(player, true);
   }
 
   @Override
@@ -46,7 +112,7 @@ public final class LeapFrog extends PairAbility<LeapFrog.Config> {
     PlayerRef player = e.player();
     boolean jump = e.input().jump();
     Boolean was = jumpHeld.put(player.uuid(), jump);
-    if (!jump || Boolean.TRUE.equals(was) || getActiveLevel(player) <= 0
+    if (leap.granted(player.uuid()) || !jump || Boolean.TRUE.equals(was) || getActiveLevel(player) <= 0
         || AgilityMoves.level(AgilityMoves.skyrunner(), player) <= 0) {
       return;
     }
@@ -62,12 +128,15 @@ public final class LeapFrog extends PairAbility<LeapFrog.Config> {
     if (mount == null) {
       return Outcome.MISSED;
     }
-    double height = getConfig().baseBlocks + byLevel(getConfig().extraBlocksByLevel, use.level());
-    mount.setVelocity(mount.velocity().withY(AgilityHighJump.launchVelocity(height)));
+    if (context(Predicted.class) == null) {
+      double height = getConfig().baseBlocks + byLevel(getConfig().extraBlocksByLevel, use.level());
+      mount.setVelocity(mount.velocity().withY(AgilityHighJump.launchVelocity(height)));
+    }
     mount.setFallDistance(0F);
-    fx(mount.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    AccentPort.current().play(mount, AccentPort.Accent.REAR);
+    cue(mount.location(), AgilityMoves.cue(CUE_LEAP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 10, 0.5D)
-        .sound(Sounds.ENTITY_HORSE_BREATHE, 0.8F, 1.4F);
+        .sound(Sounds.ENTITY_HORSE_BREATHE, 0.8F, 1.4F));
     return Outcome.INSTANT;
   }
 

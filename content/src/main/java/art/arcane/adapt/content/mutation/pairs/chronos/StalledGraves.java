@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +16,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -23,6 +29,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
@@ -36,6 +43,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * held in time for a moment. Grave Digger is fused away once both lines are mutated, so the ability digs its own graves.
  */
 public final class StalledGraves extends PairAbility<StalledGraves.Config> {
+  private static final Id CUE = Id.adapt("chronos/stalled_graves");
+
   private static final DataKey<Byte> GRAVE_MOB = DataKey.adapt("excavation_grave_mob", DataCodecs.BYTE);
   private static final Id ZOMBIE = Id.minecraft("zombie");
   private static final Id SKELETON = Id.minecraft("skeleton");
@@ -78,14 +87,28 @@ public final class StalledGraves extends PairAbility<StalledGraves.Config> {
     }
     int heldTicks = byLevel(getConfig().heldTicksByLevel, use.level());
     hold(player, living, heldTicks);
-    fx(spawnAt.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(spawnAt.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.SOUL, 12, 0D, 0.6D, 0D, 0.3D, 0.01D)
-        .ring(Particles.END_ROD, 0.8D, 10, 0.05D);
+        .ring(Particles.END_ROD, 0.8D, 10, 0.05D));
     return Outcome.lasting(living, heldTicks);
   }
 
   /** Stills the risen mob, then lets it loose on the digger once the hold runs out. */
   void hold(PlayerRef player, LivingRef living, int heldTicks) {
+    if (ChronosTime.freeze(living, heldTicks)) {
+      living.teleport(living.location().add(0D, -0.9D, 0D), TeleportCause.PLUGIN);
+      ChronosFidelity.accent(this, living, ChronosCues.ROOT, FxArgs.EMPTY, player);
+      AdaptApi.scheduler().runEntity(living, () -> {
+        ChronosTime.release(living);
+        if (!living.isDead()) {
+          living.teleport(living.location().add(0D, 0.9D, 0D), TeleportCause.PLUGIN);
+          if (living instanceof MobRef mob && player.isOnline()) {
+            mob.setTarget(player);
+          }
+        }
+      }, heldTicks);
+      return;
+    }
     TemporalFreezeRegistry.Lease lease = TemporalFreezeRegistry.acquire(living);
     living.setAi(false);
     ChronosStasisField.applyStasis(this, living, HOLD_SLOWNESS, HOLD_JUMP_LOCK, heldTicks);

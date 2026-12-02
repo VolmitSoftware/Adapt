@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -104,5 +107,20 @@ public final class AxeCleaveArc {
 
   public void clear() {
     cleaving.clear();
+  }
+
+  /** The sweep arc a capable client draws: the swing's look, the arc's real radius and half angle, and its hits. */
+  public static FxCue cue(Vec3 look, double radius, double halfArcDegrees, int hits) {
+    return new FxCue(AxesDeclarations.CUE_CLEAVE, FxArgs.builder()
+        .number("radius", radius)
+        .number("yaw", arcStart(look, halfArcDegrees))
+        .number("span", halfArcDegrees * 2D)
+        .integer("hits", hits)
+        .build());
+  }
+
+  /** Degrees in the x-z plane, measured from +X toward +Z, where an arc centred on {@code look} starts. */
+  static double arcStart(Vec3 look, double halfArcDegrees) {
+    return Math.toDegrees(Math.atan2(look.z(), look.x())) - halfArcDegrees;
   }
 }

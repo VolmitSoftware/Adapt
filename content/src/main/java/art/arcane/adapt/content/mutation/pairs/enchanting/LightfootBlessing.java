@@ -1,16 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -61,9 +68,20 @@ public final class LightfootBlessing extends PairAbility<LightfootBlessing.Confi
     PlayerRef player = use.player();
     long millis = byLevel(getConfig().durationMillisByLevel, use.level());
     blessed.put(player.uuid(), new Blessing(System.currentTimeMillis() + millis, byLevel(getConfig().fallCutByLevel, use.level())));
-    player.addEffect(EffectInstance.of(JUMP_BOOST, (int) (millis / 50L), byLevel(getConfig().jumpAmplifierByLevel, use.level())));
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 10, 0, 0.1D, 0, 0.4D, 0.02D);
+    int amplifier = byLevel(getConfig().jumpAmplifierByLevel, use.level());
+    AdaptAttributeService attributes = AdaptAttributeService.get();
+    if (EnchantingCues.registered() && !attributes.isEmulated(Attributes.JUMP_STRENGTH)
+        && !attributes.isEmulated(Attributes.SAFE_FALL_DISTANCE) && player.hasAttribute(Attributes.SAFE_FALL_DISTANCE)) {
+      attributes.applyTimed(player, getId().toString(), "jump", Attributes.JUMP_STRENGTH, 0.1D * (amplifier + 1),
+          AttributeOperation.ADD_VALUE, millis / 50L);
+      attributes.applyTimed(player, getId().toString(), "fall", Attributes.SAFE_FALL_DISTANCE, amplifier + 1D,
+          AttributeOperation.ADD_VALUE, millis / 50L);
+    } else {
+      player.addEffect(EffectInstance.of(JUMP_BOOST, (int) (millis / 50L), amplifier));
+    }
+    EnchantingCues.play(this, player.location(), EnchantingDeclarations.CUE_FEATHER_LAND,
+        FxArgs.builder().id("p", AdaptParticles.GUST.type()).integer("count", 8).flag("jump", true).build(), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 10, 0, 0.1D, 0, 0.4D, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -81,6 +99,10 @@ public final class LightfootBlessing extends PairAbility<LightfootBlessing.Confi
       return;
     }
     e.setDamage(e.damage() * (1D - blessing.fallCut()));
+    EnchantingCues.play(this, player.location(), EnchantingDeclarations.CUE_FEATHER_LAND,
+        FxArgs.builder().id("p", AdaptParticles.GUST.type()).integer("count", 4).build(), FxPriority.AMBIENT, player,
+        (FxEmitter ignored) -> {
+        });
   }
 
   @Handle(priority = EventPriority.MONITOR)

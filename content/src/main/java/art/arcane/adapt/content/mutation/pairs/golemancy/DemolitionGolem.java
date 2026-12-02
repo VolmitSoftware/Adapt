@@ -4,15 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,6 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * take down your build around it. It removes only blocks you placed, a few a second, and carries them home.
  */
 public final class DemolitionGolem extends PairAbility<DemolitionGolem.Config> {
+  private Subscription demolishKey = Subscription.NONE;
+
   private final Map<UUID, Job> jobs = new ConcurrentHashMap<>();
 
   public DemolitionGolem(MutationSlot slot) {
@@ -63,6 +69,7 @@ public final class DemolitionGolem extends PairAbility<DemolitionGolem.Config> {
 
   @Override
   public void unregister() {
+    demolishKey.cancel();
     jobs.clear();
     super.unregister();
   }
@@ -85,14 +92,31 @@ public final class DemolitionGolem extends PairAbility<DemolitionGolem.Config> {
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
     ItemRef hand = player.inventory().mainHand();
-    if (e.hand() != Hand.MAIN_HAND || !player.isSneaking() || (hand != null && !hand.isEmpty())
-        || !(e.clicked() instanceof MobRef body) || getActiveLevel(player) <= 0) {
+    if (e.hand() == Hand.MAIN_HAND && player.isSneaking() && (hand == null || hand.isEmpty())
+        && e.clicked() instanceof MobRef body && BindingRoute.vanilla(player, GolemancyDeclarations.DEMOLITION)) {
+      demolish(player, body);
+    }
+  }
+
+  private void pressed(PlayerRef player) {
+    if (Aim.entity(player) instanceof MobRef body) {
+      demolish(player, body);
+    }
+  }
+
+  private void demolish(PlayerRef player, MobRef body) {
+    if (getActiveLevel(player) <= 0) {
       return;
     }
     GolemHandle golem = Golems.of(body).orElse(null);
     if (golem != null && player.uuid().equals(golem.owner()) && Golems.runs(golem, GolemCoreType.BREAKER)) {
       fire(player, body, body.location(), false, golem);
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    demolishKey = BindingRoute.on(this, GolemancyDeclarations.DEMOLITION, this::pressed);
   }
 
   @Override
@@ -113,14 +137,21 @@ public final class DemolitionGolem extends PairAbility<DemolitionGolem.Config> {
   }
 
   private void work(PlayerRef owner, Job job) {
-    List<ItemRef> haul = new ArrayList<>();
+    List<BlockRef> batch = new ArrayList<>();
     for (int i = 0; i < job.perSecond() && !job.left().isEmpty(); i++) {
       BlockRef block = job.left().poll();
       if (XpProvenance.isPlayerPlaced(block)) {
-        haul.addAll(GolemWork.breakFor(this, owner, block, null));
+        batch.add(block);
       }
     }
-    GolemWork.deliver(job.golem(), haul);
+    if (!GolemWork.breakWave(this, owner, batch, (BlockRef block) -> GolemWork.breakFor(this, owner, block, null),
+        (List<ItemRef> hauled) -> GolemWork.deliver(job.golem(), hauled))) {
+      List<ItemRef> haul = new ArrayList<>();
+      for (BlockRef block : batch) {
+        haul.addAll(GolemWork.breakFor(this, owner, block, null));
+      }
+      GolemWork.deliver(job.golem(), haul);
+    }
     if (job.left().isEmpty()) {
       jobs.remove(job.golem().id(), job);
     }

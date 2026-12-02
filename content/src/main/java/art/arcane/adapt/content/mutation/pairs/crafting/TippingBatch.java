@@ -3,17 +3,25 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Crafting leading Ranged, second ability: one lingering potion tips more arrows, taking the rest from your pack. */
 public final class TippingBatch extends PairAbility<TippingBatch.Config> {
@@ -59,6 +67,14 @@ public final class TippingBatch extends PairAbility<TippingBatch.Config> {
       return Outcome.MISSED;
     }
     e.setCurrentItem(tipped.copyWithAmount(tipped.amount() + taken));
+    FxArgs.Builder args = FxArgs.builder().vector("direction", use.player().location().direction());
+    Rgb tint = tipped.potionContents().map(PotionContents::color).orElse(null);
+    if (tint != null) {
+      args.color("tint", tint);
+    }
+    cue(Refunds.bench(use.player()), new FxCue(CraftingPairCues.TIPPING_BATCH, args.build()), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter unused) -> {
+        });
     return Outcome.INSTANT;
   }
 

@@ -1,14 +1,25 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.field.Anchor;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.value.Box;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -30,6 +41,10 @@ import java.util.function.Supplier;
  * jumping; when it ends the projectiles fall or vanish.
  */
 public final class ChronosStasis {
+  /** How many times its own time a bubble can be stretched to by {@link #extend}. */
+  public static final int EXTEND_ROOM = 3;
+  /** Where each live bubble's held look runs, keyed by bubble. */
+  private static final Id LOOKS = Id.adapt("chronos/stasis_look");
   private static final int HARD_MAX_ACTIVE_BUBBLES = 256;
   private static final int HARD_MAX_BUBBLES_PER_OWNER = 2;
   private static final int HARD_MAX_FROZEN_PROJECTILES = 1_024;
@@ -110,7 +125,110 @@ public final class ChronosStasis {
       retireBubble(bubble, false);
       return null;
     }
+    openReal(bubble, now);
     return bubble;
+  }
+
+  /**
+   * Where entities tick for real, the bubble is a field that gives everything inside it zero ticks: mobs stop
+   * mid-step and projectiles hang with their momentum kept, resuming exactly as they were when they leave or it ends.
+   */
+  private void openReal(StasisBubble bubble, long now) {
+    if (!FieldPort.current().available() || !TimePort.current().entitiesAvailable()) {
+      return;
+    }
+    int ticks = (int) Math.max(1L, (bubble.expiresAt - now) / 50L);
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.STASIS, bubble.radius)
+        .shape(FieldSpec.Shape.SPHERE, bubble.radius)
+        .lifetimeTicks(ticks * EXTEND_ROOM)
+        .owner(bubble.owner)
+        .tickScale(0D)
+        .onEnter((Field field, EntityRef entity) -> freezeReal(bubble, entity, false))
+        .onLeave((Field field, EntityRef entity) -> leaveReal(entity))
+        .args(FxArgs.builder().number("alpha", 0D).build())
+        .build();
+    bubble.real = FieldPort.current().open(bubble.center, spec).orElse(null);
+    if (bubble.real != null) {
+      bubble.look = AnchorPort.current().place(bubble.center, new AnchorSpec(LOOKS, bubble.id.toString(),
+          new FxCue(ChronosCues.STASIS_BUBBLE, FxArgs.builder().number("radius", bubble.radius).build()),
+          ticks * EXTEND_ROOM, false)).orElse(null);
+    }
+  }
+
+  /**
+   * Keeps {@code ownerId}'s live bubble centred on {@code center} up for {@code ticks} more: the real field and what it
+   * holds run on without closing, so the dome never pops. The field already holds up to {@link #EXTEND_ROOM} times its
+   * own time; past that the extension is cut. False when no such bubble is live.
+   */
+  public boolean extend(UUID ownerId, Loc center, int ticks) {
+    for (StasisBubble bubble : bubbles.values()) {
+      if (!bubble.ownerId.equals(ownerId) || !isBubbleCurrent(bubble) || !bubble.center.sameWorld(center)
+          || bubble.center.distanceSquared(center) > 1.0E-4D) {
+        continue;
+      }
+      long now = System.currentTimeMillis();
+      if (now >= bubble.expiresAt) {
+        return false;
+      }
+      long room = bubble.openedAt + (bubble.firstMillis * EXTEND_ROOM) - 50L;
+      bubble.expiresAt = Math.min(room, bubble.expiresAt + Math.max(0, ticks) * 50L);
+      Field field = bubble.real;
+      if (field != null) {
+        for (EntityRef entity : field.inside()) {
+          AdaptApi.scheduler().runEntity(entity, () -> freezeReal(bubble, entity, true));
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  private void freezeReal(StasisBubble bubble, EntityRef entity, boolean extended) {
+    if (!isBubbleCurrent(bubble)) {
+      return;
+    }
+    if (entity instanceof PlayerRef) {
+      return;
+    }
+    if (entity instanceof LivingRef living && (isShieldedTarget(bubble.ownerId, living)
+        || !owner.canPVE(bubble.owner, living.location()))) {
+      return;
+    }
+    int remaining = (int) Math.max(1L, (bubble.expiresAt - System.currentTimeMillis()) / 50L);
+    if (TimePort.current().scale(entity, 0D, remaining) && entity instanceof ProjectileRef) {
+      AdaptApi.players().find(bubble.ownerId).ifPresent((PlayerProfile profile) -> AdaptApi.scheduler()
+          .runEntity(profile.player(), () -> profile.addStat("chronos.stasis-field.projectiles-frozen", 1D)));
+    }
+  }
+
+  private void leaveReal(EntityRef entity) {
+    if (entity instanceof PlayerRef) {
+      return;
+    }
+    TimePort.current().clear(entity);
+  }
+
+  private void closeReal(StasisBubble bubble) {
+    Anchor look = bubble.look;
+    if (look != null) {
+      bubble.look = null;
+      look.remove();
+    }
+    Field field = bubble.real;
+    if (field == null) {
+      return;
+    }
+    bubble.real = null;
+    boolean remove = tuning.get().removeProjectilesOnExpire();
+    for (EntityRef entity : field.inside()) {
+      AdaptApi.scheduler().runEntity(entity, () -> {
+        leaveReal(entity);
+        if (remove && entity instanceof ProjectileRef && entity.isValid()) {
+          entity.remove();
+        }
+      });
+    }
+    field.close();
   }
 
   public void retire(StasisBubble bubble) {
@@ -145,6 +263,7 @@ public final class ChronosStasis {
     for (StasisBubbleCoordinator.Lease lease : coordinator.removeOwner(player.uuid())) {
       StasisBubble bubble = bubbles.remove(lease.bubbleId());
       if (bubble != null && bubble.generation == lease.generation()) {
+        closeReal(bubble);
         releaseBubbleProjectiles(bubble);
       }
     }
@@ -164,6 +283,9 @@ public final class ChronosStasis {
     acceptingCasts.set(false);
     lifecycle.incrementAndGet();
     coordinator.clear();
+    for (StasisBubble bubble : bubbles.values()) {
+      closeReal(bubble);
+    }
     bubbles.clear();
     restorationQueue.clear();
     frozenAuditQueue.clear();
@@ -221,6 +343,9 @@ public final class ChronosStasis {
       }
 
       bubble.nextPulseAt = now + getPulseIntervalMillis();
+      if (bubble.real != null) {
+        return;
+      }
       collectBubbleCandidatesRegionOwned(bubble);
       if (now >= bubble.nextVisualAt) {
         spawnOutlineRegionOwned(bubble, now);
@@ -364,6 +489,7 @@ public final class ChronosStasis {
       return;
     }
     bubbles.remove(bubble.id, bubble);
+    closeReal(bubble);
     releaseBubbleProjectiles(bubble);
     if (showFx) {
       emitExpiry(bubble);
@@ -514,6 +640,9 @@ public final class ChronosStasis {
   }
 
   private void spawnOutlineRegionOwned(StasisBubble bubble, long now) {
+    if (bubble.real != null) {
+      return;
+    }
     ChronosStasisField.outlineFx(owner, bubble.center, bubble.radius, getOutlineParticleCount(), now,
         workBudget::tryOutlinePoint);
   }
@@ -573,11 +702,15 @@ public final class ChronosStasis {
     private final Loc center;
     private final double radius;
     private final double radiusSquared;
-    private final long expiresAt;
+    private volatile long expiresAt;
+    private final long openedAt;
+    private final long firstMillis;
     private final long lifecycleToken;
     private final AtomicBoolean pulsePending = new AtomicBoolean();
     private volatile long nextPulseAt;
     private volatile long nextVisualAt;
+    private volatile Field real;
+    private volatile Anchor look;
 
     private StasisBubble(UUID id, long generation, UUID ownerId, PlayerRef owner,
                          Loc center, double radius, long expiresAt,
@@ -590,6 +723,8 @@ public final class ChronosStasis {
       this.radius = radius;
       this.radiusSquared = radius * radius;
       this.expiresAt = expiresAt;
+      this.openedAt = nextPulseAt;
+      this.firstMillis = Math.max(50L, expiresAt - nextPulseAt);
       this.nextPulseAt = nextPulseAt;
       this.nextVisualAt = nextVisualAt;
       this.lifecycleToken = lifecycleToken;

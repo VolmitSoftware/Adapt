@@ -5,10 +5,12 @@ import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Collection;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -34,6 +36,17 @@ public final class BuildBatches {
                              Consumer<BuildResult> done) {
     return Engine.bridge().builds().undo(Objects.requireNonNull(player, "player"), Objects.requireNonNull(owners, "owners"),
         maxAgeMillis, Math.max(1, pace), redoMillis, Objects.requireNonNull(done, "done"));
+  }
+
+  /**
+   * As {@link #undo(PlayerRef, Collection, long, int, long, Consumer)}; {@code removed} hears each block the moment it
+   * is cleared, newest placement first, with the state it had.
+   */
+  public static boolean undo(PlayerRef player, Collection<Id> owners, long maxAgeMillis, int pace, long redoMillis,
+                             BiConsumer<BlockRef, BlockStateRef> removed, Consumer<BuildResult> done) {
+    return Engine.bridge().builds().undo(Objects.requireNonNull(player, "player"), Objects.requireNonNull(owners, "owners"),
+        maxAgeMillis, Math.max(1, pace), redoMillis, Objects.requireNonNull(removed, "removed"),
+        Objects.requireNonNull(done, "done"));
   }
 
   /**

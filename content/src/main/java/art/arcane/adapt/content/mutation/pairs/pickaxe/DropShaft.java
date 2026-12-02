@@ -4,15 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.adaptation.axe.AxeMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * fall onto it, and the landing is cushioned as if on hay. The shaft stops above lava or water.
  */
 public final class DropShaft extends PairAbility<DropShaft.Config> {
+  private static final double CUSHIONED_FALL = 0.6D;
   private final Map<UUID, Shaft> shafts = new ConcurrentHashMap<>();
 
   public DropShaft(MutationSlot slot) {
@@ -78,6 +85,8 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
       shafts.remove(player.uuid(), shaft);
       return Outcome.MISSED;
     }
+    AxeMotion.grant(player, PickaxesDeclarations.KERNEL_DROP_SHAFT, new MotionTuning(use.level(),
+        Map.of("active", 1D, "maxFall", CUSHIONED_FALL)));
     return Outcome.lasting(player, shaft.ticksLeft);
   }
 
@@ -87,8 +96,9 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     Loc feet = player.location();
     BlockRef below = player.world().blockAt(feet.blockX(), (int) Math.floor(feet.y() - 0.01D), feet.blockZ());
     if (shaft.left > 0 && !below.isAir() && feet.y() - (below.y() + 1D) < 0.2D && breakable(player, below)) {
-      fx(below.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .particle(Particles.blockCrack(below.state()), 6, 0, 0.3D, 0, 0.3D, 0.0D);
+      cue(below.center(), new FxCue(PickaxesDeclarations.CUE_SHAFT_CRUMB, FxArgs.builder().id("block", below.type()).build()),
+          FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+          .particle(Particles.blockCrack(below.state()), 6, 0, 0.3D, 0, 0.3D, 0.0D));
       if (BonusBreaks.breakBlock(player, below, 1)) {
         shaft.left--;
       } else {
@@ -98,6 +108,7 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     if (shaft.ticksLeft <= 0 || !player.isOnline() || (shaft.left <= 0 && player.isOnGround())) {
       shafts.remove(player.uuid(), shaft);
       shaft.task.cancel();
+      AxeMotion.grant(player, PickaxesDeclarations.KERNEL_DROP_SHAFT, MotionTuning.ofLevel(0));
     }
   }
 

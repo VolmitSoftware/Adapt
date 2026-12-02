@@ -52,6 +52,11 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.api.declare.Declarations;
 
 public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.Config> {
   public static final Id ID = Id.adapt("sword/crimson_cyclone");
@@ -147,14 +152,34 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     addStat(player, "swords.crimson-cyclone.mobs-hit", hits);
 
     if (hits >= 6 && grantOnce(player, "challenge_swords_cyclone_6")) {
-      fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .burst(Particles.TOTEM, 12, 0.4D)
-          .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F);
+      cue(player.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_CHALLENGE, FxArgs.builder().integer("variant", 1).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+              .burst(Particles.TOTEM, 12, 0.4D)
+              .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
+              .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F));
     }
   }
 
   static void ringFx(Adaptation<?> owner, PlayerRef cause, Loc center, double maxRadius, int ringPoints) {
+    if (Declarations.registered()) {
+      Fx.cue(owner, center, cycloneCue(maxRadius, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, cause, (FxEmitter ignored) -> {
+      });
+      return;
+    }
+    ringTimeline(owner, cause, center, maxRadius, ringPoints);
+  }
+
+  /**
+   * The cyclone cue: a ribbon of slashes spinning out to {@code radius}. {@code variant} 0 is crimson, 1 trails
+   * embers, 2 is a water vortex.
+   */
+  public static FxCue cycloneCue(double radius, int variant) {
+    return new FxCue(SwordsDeclarations.CUE_CYCLONE, FxArgs.builder().number("radius", radius)
+        .integer("variant", variant).build());
+  }
+
+  private static void ringTimeline(Adaptation<?> owner, PlayerRef cause, Loc center, double maxRadius,
+                                   int ringPoints) {
     FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
         .duration(8)
         .priority(FxPriority.COMBAT)
@@ -174,9 +199,11 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
   }
 
   static void sparkFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
-    Fx.now(owner, target.location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.CRIMSON_SPORE, 3, 0, 0, 0, 0.3D, 0.01D)
-        .dustBurst(CRIMSON, 1, 0.2D, 1.0F);
+    Fx.cue(owner, target.location().add(0, 0.8D, 0), new FxCue(SwordsDeclarations.CUE_CYCLONE_NICK,
+            FxArgs.builder().vector("direction", cause == null ? target.location().direction() : cause.location().direction()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, cause, (FxEmitter emitter) -> emitter
+            .particle(Particles.CRIMSON_SPORE, 3, 0, 0, 0, 0.3D, 0.01D)
+            .dustBurst(CRIMSON, 1, 0.2D, 1.0F));
   }
 
   static boolean isCritTrigger(boolean critical) {

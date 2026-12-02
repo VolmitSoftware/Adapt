@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterJumpBoost;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -26,6 +28,17 @@ public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
 
   public ReboundSlam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -67,7 +80,9 @@ public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
     SmashLanding.Smash rebound = smash.wider(byLevel(getConfig().radiusByLevel, use.level()))
         .harder(byLevel(getConfig().damageByLevel, use.level()));
     landing.smash(use.player(), use.center(), rebound);
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).ring(Particles.CLOUD, rebound.radius(), 24, 0.1D);
+    AxesKit.cue(this, use.center(), AxesDeclarations.CUE_REBOUND, FxArgs.builder().number("radius", rebound.radius()).build(),
+        FxPriority.GAMEPLAY, use.player(),
+        () -> fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).ring(Particles.CLOUD, rebound.radius(), 24, 0.1D));
     return Outcome.INSTANT;
   }
 

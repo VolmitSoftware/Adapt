@@ -253,7 +253,8 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
     boolean chime = chimes(player);
     Overseer.dispatch(new OverseerSignal(owner, signal, player.location(), OverseerRules.radius(config.radiusByLevel, level) * Mutations.strength(this, player), channel,
         target,
-        now + config.sicHoldSeconds * MILLIS_PER_SECOND, rally, chime ? this::pulse : NO_PULSE));
+        now + config.sicHoldSeconds * MILLIS_PER_SECOND, rally,
+        chime ? (EntityRef golem) -> OverseerFeedback.pulse(this, player, golem) : NO_PULSE));
     if (chime) {
       OverseerFeedback.sent(this, player, signal);
     }
@@ -360,10 +361,6 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
 
   private boolean chimes(PlayerRef player) {
     return preference(player, GolemancyPreferences.SIGNAL_FEEDBACK) == GolemancyPreferences.SignalFeedback.CHIME_AND_PARTICLES;
-  }
-
-  private void pulse(EntityRef golem) {
-    OverseerFeedback.pulse(this, null, golem);
   }
 
   private void confirm(PlayerRef player, GolemSignal signal, DyeColor channel) {

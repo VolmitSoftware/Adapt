@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -71,11 +75,10 @@ public final class ReapingMachete extends PairAbility<ReapingMachete.Config> {
       return Outcome.MISSED;
     }
     double chance = byLevel(getConfig().replantChanceByLevel, use.level());
-    for (BlockRef crop : ripe) {
-      reap(player, crop, swing.sword(), ThreadLocalRandom.current().nextDouble() < chance);
-    }
-    fx(swing.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, Math.min(8, ripe.size() * 2), 0, 0, 0, 0.4D, 0D);
+    Cuttings.each(player, ripe,
+        (BlockRef crop) -> reap(player, crop, swing.sword(), ThreadLocalRandom.current().nextDouble() < chance));
+    cue(swing.center(), new FxCue(SwordsPairCues.REAPING_MACHETE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.HAPPY_VILLAGER, Math.min(8, ripe.size() * 2), 0, 0, 0, 0.4D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -87,7 +90,7 @@ public final class ReapingMachete extends PairAbility<ReapingMachete.Config> {
     } else {
       crop.setType(Id.minecraft("air"), true);
     }
-    Cuttings.give(player, drops);
+    Cuttings.give(player, drops, crop.center());
   }
 
   /** Takes one {@code seed} out of {@code drops} to plant again; false when none dropped. */

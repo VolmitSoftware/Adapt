@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,15 +14,18 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -30,6 +36,7 @@ import java.util.UUID;
  * on that attacker as if you had blocked it.
  */
 public final class GolemRiposte extends PairAbility<GolemRiposte.Config> {
+  private static final Rgb WINDOW = new Rgb(255, 230, 120);
   private final Map<UUID, Window> windows = playerState();
 
   public GolemRiposte(MutationSlot slot) {
@@ -70,7 +77,9 @@ public final class GolemRiposte extends PairAbility<GolemRiposte.Config> {
       return;
     }
     e.setDamage(e.damage() * (1D + window.bonus()));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 10, 0.3D);
+    cue(target.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_RIPOSTE_STRIKE, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 10, 0.3D));
   }
 
   @Override
@@ -84,7 +93,9 @@ public final class GolemRiposte extends PairAbility<GolemRiposte.Config> {
     int level = Golems.level(riposte, owner);
     windows.put(owner.uuid(), new Window(attacker.uuid(), System.currentTimeMillis() + riposte.getWindowMillis(level),
         riposte.getDamageBonus(level)));
-    fx(owner.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, owner).burst(Particles.ENCHANT, 8, 0.5D);
+    if (!MarkViews.entity(getId().toString(), "window", owner, attacker, WINDOW, (int) (riposte.getWindowMillis(level) / 50L))) {
+      fx(owner.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, owner).burst(Particles.ENCHANT, 8, 0.5D);
+    }
     return Outcome.INSTANT;
   }
 

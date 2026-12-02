@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.rift.RiftMagnet;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -11,6 +12,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,12 +81,20 @@ public final class RiftMagnetPulls {
    */
   public static int pullDrops(SimpleAdaptation<?> owner, PlayerRef player, double radius, int limit,
                               RiftVoidMagnet.Destination destination, Predicate<ItemEntityRef> accepts) {
+    return pullDrops(owner, player, radius, limit, destination, accepts, null);
+  }
+
+  /** As {@link #pullDrops}, each pulled sprite flying as {@code flight}, or the magnet's own when null. */
+  public static int pullDrops(SimpleAdaptation<?> owner, PlayerRef player, double radius, int limit,
+                              RiftVoidMagnet.Destination destination, Predicate<ItemEntityRef> accepts,
+                              @Nullable FlyInSpec flight) {
     int moved = 0;
     for (ItemEntityRef drop : near(player.location(), RiftVoidMagnet.boundedRadius(radius), ItemEntityRef.class,
         (ItemEntityRef item) -> owner.canSnatchItem(player, item) && accepts.test(item), limit)) {
       ItemRef original = drop.item().copy();
       if (original != null && !original.isEmpty() && original.amount() > 0) {
-        moved += RiftMagnet.collect(player, drop, original, destination);
+        moved += flight == null ? RiftMagnet.collect(player, drop, original, destination)
+            : RiftMagnet.collect(player, drop, original, destination, flight);
       }
     }
     return moved;

@@ -1,11 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.asset.Icon;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.Toast;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -71,6 +76,10 @@ public final class TastingNotes extends PairAbility<TastingNotes.Config> {
     boolean fresh = foods.add(food.toString());
     if (fresh) {
       use.adaptation().setStorage(player, TASTED_KEY, String.join(",", foods));
+      if (ScreenPort.current().renders(player)) {
+        Toast.of(Icon.item(food), Text.key("adapt.herbalism.tasting_notes.title"),
+            Text.key("adapt.herbalism.tasting_notes.tasted").with("count", foods.size())).themed(HerbalismFidelity.SKILL).show(player);
+      }
     }
     int bonus = Math.min(getConfig().maxBonus, foods.size() / Math.max(1, byLevel(getConfig().foodsPerBonusByLevel, use.level())));
     if (bonus > 0) {

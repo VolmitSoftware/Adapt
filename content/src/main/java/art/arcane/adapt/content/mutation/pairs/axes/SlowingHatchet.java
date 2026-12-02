@@ -3,13 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,7 +20,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
-
+import art.arcane.adapt.platform.value.Loc;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +35,7 @@ public final class SlowingHatchet extends PairAbility<SlowingHatchet.Config> {
 
   public SlowingHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
+    AxesKit.onImpact(Id.adapt("axes/pair/slowing_hatchet"), this::impact);
   }
 
   @Override
@@ -41,8 +45,15 @@ public final class SlowingHatchet extends PairAbility<SlowingHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    if (player != null && e.hitEntity() instanceof LivingRef target && getActiveLevel(player) > 0
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (impact.hitEntity() instanceof LivingRef target && getActiveLevel(player) > 0
         && canDamageTarget(player, target)) {
       fire(player, target, target.location(), false);
     }
@@ -62,12 +73,18 @@ public final class SlowingHatchet extends PairAbility<SlowingHatchet.Config> {
     boolean rooted = next >= getConfig().rootStacks;
     int amplifier = rooted ? getConfig().rootAmplifier : Math.max(0, next - 1);
     int ticks = (int) ((rooted ? getConfig().rootMillis : getConfig().stackMillis) / 50L);
-    target.addEffect(EffectInstance.of(SLOWNESS, ticks, amplifier));
+    TimePort time = TimePort.current();
+    if (!time.entitiesAvailable() || !time.scale(target, rooted ? 0D : 1D / (1D + next * getConfig().tickSlowPerStack), ticks)) {
+      target.addEffect(EffectInstance.of(SLOWNESS, ticks, amplifier));
+    }
     if (rooted) {
       stacks.remove(target.uuid());
     }
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .ring(Particles.REVERSE_PORTAL, 0.6D, rooted ? 16 : 8, 0D);
+    Loc middle = target.location().add(0D, target.height() * 0.5D, 0D);
+    AxesKit.cue(this, target, AxesDeclarations.CUE_SLOWING_CLOCK, FxArgs.builder().number("stacks", next)
+            .number("rooted", rooted ? 1 : 0).number("ticks", ticks).build(), FxPriority.COMBAT, use.player(),
+        () -> fx(middle, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+            .ring(Particles.REVERSE_PORTAL, 0.6D, rooted ? 16 : 8, 0D));
     return Outcome.INSTANT;
   }
 
@@ -92,6 +109,8 @@ public final class SlowingHatchet extends PairAbility<SlowingHatchet.Config> {
     int[] stacksByLevel = {2, 3, 4};
     @ConfigDoc(value = "Stacks that root the target in place.", impact = "Lower values root with fewer throws.")
     int rootStacks = 4;
+    @ConfigDoc(value = "Tick-rate cut per stack on modded servers, where the target's whole clock slows.", impact = "Higher values slow the target harder per stack.")
+    double tickSlowPerStack = 0.35D;
     @ConfigDoc(value = "Milliseconds stacks last after the last throw.", impact = "Higher values give more time for the second throw.")
     long stackMillis = 4_000L;
     @ConfigDoc(value = "How long a root holds, in milliseconds.", impact = "Higher values hold the target longer.")

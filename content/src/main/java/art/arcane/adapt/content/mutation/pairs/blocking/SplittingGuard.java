@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,9 +15,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -70,15 +76,16 @@ public final class SplittingGuard extends ShieldAbility<SplittingGuard.Config> {
     }
     sunder.apply(defender, attacker, getConfig().maxStacks, byLevel(getConfig().armorPerBlockByLevel, use.level()),
         getConfig().toughnessRatio, getConfig().sunderTicks);
+    GuardFx.layer(attacker, LayerSpec.of(BlockingDeclarations.LAYER_ARMOR_CRACK).forTicks((int) getConfig().sunderTicks));
     if (Boolean.TRUE.equals(context(Boolean.class)) && attacker instanceof PlayerRef other && BlockingShields.held(this, other)) {
       int ticks = byLevel(getConfig().shieldOutTicksByLevel, use.level());
       other.setCooldown(BlockingShields.SHIELD, Math.max(other.cooldownTicks(BlockingShields.SHIELD), ticks));
       fx(other.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
           .sound(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F);
     }
-    fx(attacker.location().add(0, attacker.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+    cue(attacker.location().add(0, attacker.height() * 0.6D, 0), new FxCue(BlockingDeclarations.CUE_SUNDER, FxArgs.builder().vector("direction", attacker.location().position().subtract(defender.location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 5, 0.3D)
-        .sound(Sounds.ITEM_AXE_STRIP, 0.5F, 0.8F);
+        .sound(Sounds.ITEM_AXE_STRIP, 0.5F, 0.8F));
     return Outcome.INSTANT;
   }
 

@@ -38,11 +38,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * One adaptation. The left page is the adaptation and what the player can do with it, read top to bottom from one left
  * edge: icon, name and level with the level pips, the description, then at the foot a line that says what blocks an
- * action and the action row; it stays put while the right page turns. The right page says how it is set: the
+ * action and the action row; it stays put while the right page turns. On a client with key mappings the keys that
+ * activate the adaptation sit under the description, each rebound by pressing a key or reset to its default, written
+ * through the game's key mappings. The right page says how it is set: the
  * adaptations it requires, the recipes it unlocks and its preferences, each under a heading, running on to further
  * leaves when they do not fit. Beside recipes on a spread the preferences keep to the foot of the right page. The shown level's stat lines, under a "Level" heading, sit on the left page just above the actions when there
  * are settings and the left page has room for them, and lead the right page otherwise.
@@ -104,6 +107,11 @@ public final class AdaptationScreen extends AdaptScreen {
     private final SectionHeading lentHeading = new SectionHeading("heading:lent", ScreenText.LENDS.text());
     private final UiGroup lentGroup = new UiGroup("lent", UiLayoutPolicy.flow(2));
     private final Map<String, KeptTile> lentTiles = new HashMap<>();
+    private final SectionHeading keysHeading = new SectionHeading("heading:keys", ScreenText.KEYS.text());
+    private final List<UiNode> keyNodes = new ArrayList<>();
+    private final KeyRows keyRows;
+    private List<KeyBook.Entry> keyEntries = List.of();
+    private String keyListening;
     private KeptView held;
     private KeptView keptBy;
     private int kept;
@@ -116,6 +124,11 @@ public final class AdaptationScreen extends AdaptScreen {
     AdaptationScreen(ScreenRouter router, Route.Adaptation route) {
         super(title(router, route.adaptationId()), route, router);
         adaptationId = route.adaptationId();
+        KeyBook keyBook = router.keyBook();
+        keyRows = keyBook == null ? null : new KeyRows(keyBook, () -> {
+            refresh();
+            requestLayout();
+        });
         summary = new Summary();
         track = summary.add(new LevelTrack("levels", this::pick));
         description = new TextBox("description", "");
@@ -212,6 +225,8 @@ public final class AdaptationScreen extends AdaptScreen {
         PlayerView player = router().state().player();
         state.put("level", Integer.toString(CatalogIndex.level(player, adaptationId)));
         state.put("kept", Integer.toString(kept));
+        state.put("keys", Integer.toString(keyEntries.size()));
+        state.put("listening", keyListening == null ? "" : keyListening);
     }
 
     /**
@@ -236,11 +251,17 @@ public final class AdaptationScreen extends AdaptScreen {
         flow.add(summary);
         flow.text(description, least);
         flow.add(notice);
+        if (!keyNodes.isEmpty()) {
+            flow.heading(keysHeading);
+            for (int index = 0; index < keyNodes.size(); index++) {
+                flow.add(keyNodes.get(index), index == 0 ? PAGE_GAP : 1);
+            }
+        }
         boolean anchored = placed && flow.spread();
         if (statsLeft && !anchored) {
             composeStats(flow, metrics, whole ? -1 : density >= 5 ? TIGHT_LINES : STAT_LINES);
         }
-        if (anchored) {
+        if (anchored && stats.any()) {
             flow.foot(levelHeading);
             flow.foot(stats);
         }
@@ -298,12 +319,36 @@ public final class AdaptationScreen extends AdaptScreen {
         int used = summary.preferredHeight(width, metrics) + PAGE_GAP
                 + (shrink ? Math.min(text, metrics.lineHeight() * DESCRIPTION_LINES) : text)
                 + SECTION_GAP + levelHeading.preferredHeight(width, metrics) + PAGE_GAP + stats.preferredHeight(width, metrics);
+        if (!keyNodes.isEmpty()) {
+            used += SECTION_GAP + keysHeading.preferredHeight(width, metrics);
+            for (int index = 0; index < keyNodes.size(); index++) {
+                used += (index == 0 ? PAGE_GAP : 1) + keyNodes.get(index).preferredHeight(width, metrics);
+            }
+        }
         for (UiNode foot : List.of(reason, actionRow)) {
             if (foot.visible()) {
                 used += PAGE_GAP + foot.preferredHeight(width, metrics);
             }
         }
         return used <= height;
+    }
+
+    /** Rebuilds the key rows only when a binding, its key or the row waiting for a key changed, so focus stays put. */
+    private void rebuildKeys(boolean ready) {
+        List<KeyBook.Entry> entries = ready && keyRows != null ? keyRows.entries(adaptationId) : List.of();
+        String listening = keyRows == null ? null : keyRows.listening();
+        if (entries.equals(keyEntries) && Objects.equals(listening, keyListening)) {
+            return;
+        }
+        keyEntries = entries;
+        keyListening = listening;
+        keyNodes.clear();
+        if (keyRows != null) {
+            keyRows.section();
+        }
+        for (KeyBook.Entry entry : entries) {
+            keyNodes.add(keyRows.row("keys", entry, adaptationId));
+        }
     }
 
     @Override
@@ -325,6 +370,9 @@ public final class AdaptationScreen extends AdaptScreen {
 
     @Override
     public boolean mouseClicked(UiMouseEvent event) {
+        if (keyRows != null && keyRows.mouseClicked(event)) {
+            return true;
+        }
         if (offer != null) {
             UiNode target = hit(event.x(), event.y());
             if (target == null || !actionRow.isAncestorOf(target) && !track.isAncestorOf(target)) {
@@ -335,7 +383,15 @@ public final class AdaptationScreen extends AdaptScreen {
     }
 
     @Override
+    public boolean keyReleased(UiKeyEvent event) {
+        return keyRows != null && keyRows.keyReleased(event) || super.keyReleased(event);
+    }
+
+    @Override
     public boolean keyPressed(UiKeyEvent event) {
+        if (keyRows != null && keyRows.keyPressed(event)) {
+            return true;
+        }
         boolean plain = event.modifiers().equals(UiModifiers.NONE) && overlays().isEmpty() && !editingText();
         UiKey key = event.key();
         if (plain && offer != null && key == UiKey.ESCAPE) {
@@ -374,6 +430,7 @@ public final class AdaptationScreen extends AdaptScreen {
         PlayerView player = router().state().player();
         AdaptationView adaptation = catalog == null ? null : catalog.shown(adaptationId);
         boolean ready = adaptation != null && player != null;
+        rebuildKeys(ready);
         KeptView keptView = ready ? router().state().keptAdaptation(adaptationId) : null;
         keptBy = keptView != null && catalog.skill(keptView.ownerId()) != null ? keptView : null;
         kept = LearnRules.floor(keptBy);

@@ -17,14 +17,18 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Architect leading Swords, first ability: blocks you throw with Brickbat bleed what they hit, as Bloody Blade does,
  * and a thrown glass block shatters and bleeds every creature near it too.
  */
 public final class SharpMasonry extends PairAbility<SharpMasonry.Config> {
+  private static final Id SHARD = Id.minecraft("glass_pane");
+
   public SharpMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass"));
+    BrickbatHits.onModded(Id.adapt("architect/sharp_masonry"), this::seen);
   }
 
   @Override
@@ -35,7 +39,10 @@ public final class SharpMasonry extends PairAbility<SharpMasonry.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && getActiveLevel(hit.thrower()) > 0 && (hit.target() != null || MirroredMasonry.isGlass(hit.block()))) {
       fire(hit.thrower(), hit.target(), hit.impact(), false, hit);
     }
@@ -60,7 +67,13 @@ public final class SharpMasonry extends PairAbility<SharpMasonry.Config> {
           (EntityRef candidate) -> candidate instanceof LivingRef && candidate.has(EntityTrait.ENEMY))) {
         LivingRef mob = (LivingRef) entity;
         if ((hit.target() == null || !mob.uuid().equals(hit.target().uuid())) && canDamageTarget(player, mob)) {
-          Bleeds.start(this, player, mob, bleed, getConfig().damagePerProc);
+          if (!Shards.fly(player, hit.impact(), mob, SHARD, (LivingRef struck) -> {
+            if (canDamageTarget(player, struck)) {
+              Bleeds.start(this, player, struck, bleed, getConfig().damagePerProc);
+            }
+          })) {
+            Bleeds.start(this, player, mob, bleed, getConfig().damagePerProc);
+          }
           bled++;
         }
       }

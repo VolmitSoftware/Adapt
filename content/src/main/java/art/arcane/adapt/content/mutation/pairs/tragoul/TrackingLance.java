@@ -3,12 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -39,6 +44,11 @@ public final class TrackingLance extends LanceAbility<TrackingLance.Config> {
   protected @Nullable LivingRef pick(PlayerRef player, int level, LivingRef corpse, Loc from, double range) {
     LivingRef prey = prey(player, corpse, from, byLevel(getConfig().reachByLevel, level));
     return prey != null ? prey : super.pick(player, level, corpse, from, range);
+  }
+
+  @Override
+  protected void flight(PlayerRef player, int level, Bolt lance, LivingRef target) {
+    Fx.attach(this, lance.entity(), FxCue.of(TragOulDeclarations.CUE_TRACKING_LANCE), FxKind.AESTHETIC, player);
   }
 
   @Override

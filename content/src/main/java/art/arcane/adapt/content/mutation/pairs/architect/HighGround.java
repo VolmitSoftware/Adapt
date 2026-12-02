@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -45,7 +49,7 @@ public final class HighGround extends PairAbility<HighGround.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
-    if (e.player().isSneaking() && getActiveLevel(e.player()) > 0) {
+    if ((!BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_SNEAK_PLACE) ? BindingRoute.down(e.player(), ArchitectDeclarations.BIND_SNEAK_PLACE) : e.player().isSneaking()) && getActiveLevel(e.player()) > 0) {
       pillar.record(e.player(), e.block());
     }
   }
@@ -84,9 +88,10 @@ public final class HighGround extends PairAbility<HighGround.Config> {
         AdaptApi.scheduler().runEntity(mob, () -> AbilityDamage.deal(mob, sweep, player));
       }
     }
-    fx(use.target().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(use.target().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.CYCLONE_ARC), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .ring(Particles.SWEEP_ATTACK, radius, 8, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

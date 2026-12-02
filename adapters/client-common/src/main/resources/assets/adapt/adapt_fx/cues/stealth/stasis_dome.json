@@ -1,0 +1,25 @@
+{
+  "lifetime": 40,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "dome",
+        "particle": "adapt:chrono_ring",
+        "radius": "$radius|4.0",
+        "points": 16
+      }
+    },
+    {
+      "at": 4,
+      "every": 4,
+      "until": 40,
+      "shape": {
+        "type": "dome",
+        "particle": "adapt:chrono_ring",
+        "radius": "$radius|4.0",
+        "points": 16
+      }
+    }
+  ]
+}

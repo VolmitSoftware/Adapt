@@ -6,20 +6,22 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulNova;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LastDamage;
@@ -101,9 +103,11 @@ public final class GolemNova extends PairAbility<GolemNova.Config> {
         }
       });
     }
-    fx(center.add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-        .dustBurst(16, radius * 0.4D, 1.2F)
-        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.9F, 0.6F);
+    TragoulCues.shock(center, radius, 0.6D, owner);
+    TragoulCues.play(this, center.add(0, 0.5D, 0), TragOulDeclarations.CUE_GOLEM_NOVA,
+        FxArgs.builder().number("radius", radius).build(), FxPriority.COMBAT, owner, (FxEmitter fx) -> fx
+            .dustBurst(16, radius * 0.4D, 1.2F)
+            .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.9F, 0.6F));
     return Outcome.INSTANT;
   }
 

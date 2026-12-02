@@ -5,14 +5,19 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthAssassinate;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -95,6 +100,11 @@ public final class QuietServants extends ServantRaiseAbility<QuietServants.Confi
     double multiplier = assassinateMultiplier(owner);
     double bonus = Math.max(0D, multiplier - 1D) * byLevel(getConfig().shareByLevel, level);
     hit.setDamage(hit.damage() * (1D + bonus));
+    if (bonus > 0D) {
+      TragoulCues.play(this, hit.entity(), TragOulDeclarations.CUE_DARK_SLASH, FxArgs.EMPTY, FxPriority.COMBAT, owner,
+          (FxEmitter ignored) -> {
+          });
+    }
   }
 
   /** Assassinate's multiplier at the owner's level, or at its first level when they have not learned it. */

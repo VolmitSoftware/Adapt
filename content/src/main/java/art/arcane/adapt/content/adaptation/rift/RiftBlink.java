@@ -31,17 +31,22 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.chronos.KernelGrants;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -61,12 +66,16 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements RiftManualBlink {
   public static final Id ID = Id.adapt("rift/blink");
@@ -103,12 +112,17 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public static final Id SOUL_FIRE = Id.minecraft("soul_fire");
   private static final Id ENDER_PEARL_DAMAGE = Id.minecraft("ender_pearl");
 
+  private static final Map<String, Map<Id, ToDoubleFunction<PlayerRef>>> CONTRIBUTIONS = new ConcurrentHashMap<>();
+  private static final Map<Id, Function<PlayerRef, Loc>> TARGETS = new ConcurrentHashMap<>();
+  private static final Set<Id> FACING = ConcurrentHashMap.newKeySet();
+
   private final Cooldowns lastBlink = cooldowns();
   private final DoubleJump doubleJump = DoubleJump.create();
   private final Map<UUID, UUID> pendingBlinks = new ConcurrentHashMap<>();
   private final Map<UUID, Boolean> replayingAttacks = playerState();
   private final Map<UUID, PendingAttack> deferredAttacks = new ConcurrentHashMap<>();
   private final Map<UUID, MotionSample> movement = playerState();
+  private final KernelGrants predicted = new KernelGrants(RiftBlinkKernel.ID, this::blinked);
 
   public RiftBlink() {
     super(ID);
@@ -183,11 +197,18 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
     if (!isBlinkEligible(p)) {
+      predicted.sync(p, null);
       movement.remove(p.uuid());
       doubleJump.reset(p.uuid());
       return;
     }
     Activation activation = preference(p, ACTIVATION);
+    if (KernelGrants.available()) {
+      predicted.sync(p, activation == Activation.MANUAL ? kernelTuning(p) : null);
+      if (activation == Activation.MANUAL) {
+        return;
+      }
+    }
     boolean useMovement = activation == Activation.MANUAL ? preference(p, DIRECTION) == Direction.MOMENTUM
         : preference(p, REACTIVE_DIRECTION) == ReactiveDirection.MOMENTUM;
     if (useMovement && e.changedPosition()) {
@@ -240,11 +261,118 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public void on(PlayerQuitEvent event) {
     PlayerRef player = event.player();
     movement.remove(player.uuid());
+    predicted.forget(player.uuid());
     pendingBlinks.remove(player.uuid());
     PendingAttack attack = deferredAttacks.remove(player.uuid());
     if (attack != null) {
       replayAttack(player, attack);
     }
+  }
+
+  /**
+   * Lets a pair ability shape the predicted blink of the players it applies to: {@code value} gives the scalar for a
+   * player, or a value not above zero for none. The largest of the base and every contribution wins.
+   */
+  public static void contribute(Id source, String scalar, ToDoubleFunction<PlayerRef> value) {
+    CONTRIBUTIONS.computeIfAbsent(scalar, (String unused) -> new ConcurrentHashMap<>()).put(source, value);
+  }
+
+  /**
+   * Lets a pair ability aim the predicted blink at a spot it knows, such as the one under a thrown axe; {@code spot}
+   * gives the feet position for a player, or null for none. The first spot found wins.
+   */
+  public static void target(Id source, Function<PlayerRef, Loc> spot) {
+    TARGETS.put(source, spot);
+    FACING.remove(source);
+  }
+
+  /** As {@link #target}, and the predicted blink also turns the player to the spot's yaw as it lands. */
+  public static void targetFacing(Id source, Function<PlayerRef, Loc> spot) {
+    TARGETS.put(source, spot);
+    FACING.add(source);
+  }
+
+  /** The predicted blink's tuning: this level's reach and the server's landing and cooldown rules. */
+  private MotionTuning kernelTuning(PlayerRef player) {
+    int level = getLevel(player);
+    Map<String, Double> scalars = new HashMap<>();
+    scalars.put(RiftBlinkKernel.DISTANCE, getBlinkDistance(level));
+    scalars.put(RiftBlinkKernel.MIN_DISTANCE, getConfig().minBlinkDistance);
+    scalars.put(RiftBlinkKernel.CARRY, momentumCarry() * momentumMultiplier(preference(player, MOMENTUM)));
+    scalars.put(RiftBlinkKernel.SNAP, (double) landingSnapDepth(getConfig().groundSnapDepth, preference(player, LANDING)));
+    scalars.put(RiftBlinkKernel.COOLDOWN, (double) Math.max(0L, getConfig().cooldownMillis / 50L));
+    scalars.put(RiftBlinkKernel.PHASE, (double) phaseMode(getConfig().allowPhasing, preference(player, PHASING)));
+    for (Map.Entry<String, Map<Id, ToDoubleFunction<PlayerRef>>> entry : CONTRIBUTIONS.entrySet()) {
+      for (ToDoubleFunction<PlayerRef> contribution : entry.getValue().values()) {
+        double value = contribution.applyAsDouble(player);
+        if (Double.isFinite(value) && value > 0D) {
+          scalars.merge(entry.getKey(), value, Math::max);
+        }
+      }
+    }
+    Aim aimed = aim(player);
+    Loc aim = aimed == null ? null : aimed.spot();
+    if (aim != null) {
+      scalars.put(RiftBlinkKernel.TARGET, 1D);
+      if (aimed.facing()) {
+        scalars.put(RiftBlinkKernel.TARGET_FACE, 1D);
+        scalars.put(RiftBlinkKernel.TARGET_YAW, (double) Math.round(aim.yaw()));
+      }
+      scalars.put(RiftBlinkKernel.TARGET_X, Math.round(aim.x() * 4D) / 4D);
+      scalars.put(RiftBlinkKernel.TARGET_Y, Math.round(aim.y() * 16D) / 16D);
+      scalars.put(RiftBlinkKernel.TARGET_Z, Math.round(aim.z() * 4D) / 4D);
+    }
+    return new MotionTuning(level, Map.copyOf(scalars));
+  }
+
+  /** The first spot a pair ability aims this player's blink at, in the player's world, or null. */
+  private static Aim aim(PlayerRef player) {
+    for (Map.Entry<Id, Function<PlayerRef, Loc>> target : TARGETS.entrySet()) {
+      Loc spot = target.getValue().apply(player);
+      if (spot != null && spot.sameWorld(player.location())) {
+        return new Aim(spot, FACING.contains(target.getKey()));
+      }
+    }
+    return null;
+  }
+
+  private record Aim(Loc spot, boolean facing) {
+  }
+
+  private double momentumCarry() {
+    return Double.isFinite(getConfig().momentumCarry) ? Math.max(0D, getConfig().momentumCarry) : 0D;
+  }
+
+  /**
+   * A blink the client already made: the server books it as one, deals the pearl damage, and confirms the spot with
+   * a teleport in place, so every blink rule that listens for the teleport still hears it.
+   */
+  private void blinked(PlayerRef p, MotionResult result) {
+    Vec3 offset = result.displacement() != null ? result.displacement() : result.velocity();
+    if (result.cue() == null || !RiftCues.BLINK.equals(result.cue().id()) || offset == null) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (!p.isOnline() || p.isDead()) {
+        return;
+      }
+      Loc arrival = p.location();
+      lastBlink.mark(p.uuid(), Math.max(0L, getConfig().cooldownMillis));
+      awardUsageBaselineXp(p, getLevel(p));
+      if (getActiveSiblingLevel(p, Id.adapt("rift/resist")) > 0) {
+        RiftResist.riftResistStackAdd(this, p, 10, 5);
+      }
+      p.setFallDistance(0);
+      double damage = getPearlDamage(getLevel(p));
+      if (Double.isFinite(damage) && damage > 0D) {
+        p.damage(damage, ENDER_PEARL_DAMAGE);
+      }
+      RiftTeleports.blinked(p, arrival.add(-offset.x(), -offset.y(), -offset.z()), arrival);
+      p.teleport(arrival, TeleportCause.PLUGIN);
+      addStat(p, "rift.teleports", 1);
+      addStat(p, "rift.blink.blinks", 1);
+      addStat(p, "rift.blink.distance-blinked", (int) Math.round(offset.length()));
+    });
   }
 
   private boolean isBlinkEligible(PlayerRef player) {
@@ -430,26 +558,29 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   }
 
   public static void fizzleFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .burst(Particles.SMOKE, 4, 0.2)
-        .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5f, 1.4f);
+    RiftCues.play(owner, p, RiftCues.BLINK_FIZZLE, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.SMOKE, 4, 0.2)
+            .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5f, 1.4f));
   }
 
   public static void departFx(Adaptation<?> owner, PlayerRef p, Loc origin, Loc destination) {
-    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .line(Particles.REVERSE_PORTAL, destination.x(), destination.y() + 1, destination.z(), 24)
-        .particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.25, 0.03)
-        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.7f);
+    RiftCues.play(owner, origin, RiftCues.BLINK, RiftCues.path(origin, destination), p,
+        (FxEmitter fallback) -> fallback
+            .line(Particles.REVERSE_PORTAL, destination.x(), destination.y() + 1, destination.z(), 24)
+            .particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.25, 0.03)
+            .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.7f));
   }
 
   /** Clears the fall, carries momentum and deals the pearl damage after a blink lands. */
   public static void arrive(Adaptation<?> owner, PlayerRef p, Vec3 carry, double pearlDamage) {
     land(p, carry, pearlDamage);
     Loc destination = p.location();
-    Fx.now(owner, destination, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .ring(Particles.END_ROD, 0.8, 10, 0.1)
-        .except(p)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f);
+    Fx.cue(owner, destination, new FxCue(RiftCues.ARRIVAL, RiftCues.facing(p.eyeLocation().direction())),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+            .ring(Particles.END_ROD, 0.8, 10, 0.1)
+            .except(p)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f));
     Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f, FxKind.AESTHETIC);
   }
 
@@ -476,6 +607,19 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       case SERVER -> depth;
       case NEAR -> Math.min(2, depth);
       case NONE -> 0;
+    };
+  }
+
+  /** The predicted kernel's phase mode for this server rule and preference. */
+  static int phaseMode(boolean serverAllows, Phasing mode) {
+    if (!serverAllows) {
+      return 0;
+    }
+    return switch (mode) {
+      case AIM -> 1;
+      case SNEAK -> 2;
+      case AUTO -> 3;
+      case NEVER -> 0;
     };
   }
 

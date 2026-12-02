@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -25,6 +31,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Loc;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -39,6 +46,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class StolenPattern extends PairAbility<StolenPattern.Config> {
   private static final Set<String> RAIDERS = Set.of("pillager", "vindicator", "piglin", "piglin_brute");
 
+  private static final Id PATTERN_SHEET = Id.minecraft("paper");
   private final Map<UUID, Set<Id>> patterns = new ConcurrentHashMap<>();
 
   public StolenPattern(MutationSlot slot) {
@@ -76,12 +84,16 @@ public final class StolenPattern extends PairAbility<StolenPattern.Config> {
       return;
     }
     int level = Math.max(1, getActiveLevel(player));
+    Loc chest = player.location().add(0, 1, 0);
+    Loc table = chest.add(player.location().direction().multiply(0.9D));
     for (ItemRef part : WeaponParts.share(crafted, byLevel(getConfig().savedByLevel, level))) {
+      UnarmedFx.flyIn(part, table, player);
       for (ItemRef left : player.inventory().addItem(part)) {
         player.world().dropItem(player.location().position(), left);
       }
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 8, 0.4D);
+    cue(chest, FxCue.of(StealthDeclarations.cue("pattern_refund")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 8, 0.4D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -100,7 +112,11 @@ public final class StolenPattern extends PairAbility<StolenPattern.Config> {
     if (!known.add(weapon)) {
       return Outcome.MISSED;
     }
-    fx(mob.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 8, 0.3D);
+    Loc belt = mob.location().add(0, 1, 0);
+    UnarmedFx.flyIn(AdaptApi.platform().host().items().create(PATTERN_SHEET), belt, use.player());
+    cue(belt, new FxCue(StealthDeclarations.cue("pattern_lift"), StealthFx.toward(belt, use.player().eyeLocation())
+            .build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

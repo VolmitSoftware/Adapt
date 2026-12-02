@@ -137,7 +137,9 @@ public final class EnchantingRerolls {
 
   private static boolean setSeed(PlayerRef p, int seed) {
     try {
-      p.setEnchantmentSeed(seed);
+      if (!EnchantingCues.rerollOpenTable(p)) {
+        p.setEnchantmentSeed(seed);
+      }
       return true;
     } catch (Throwable t) {
       AdaptApi.log().warn("Offer Reroll could not update the enchantment seed for " + p.name() + ".");

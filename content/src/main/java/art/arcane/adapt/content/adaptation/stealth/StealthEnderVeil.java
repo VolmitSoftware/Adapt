@@ -7,6 +7,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -110,12 +113,15 @@ public class StealthEnderVeil extends SimpleAdaptation<StealthEnderVeil.Config> 
 
     if (level > 1 || player.isSneaking()) {
       event.setCancelled(true);
+      Loc stare = event.enderman().location().add(0, 2.55D, 0);
       AdaptApi.scheduler().runEntity(player, () -> {
         recordSuppressedAggro(player);
-        fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .column(Particles.PORTAL, 12, 1.2D)
-            .burst(Particles.REVERSE_PORTAL, 3, 0.2D)
-            .chord(Sounds.ENTITY_ENDERMAN_STARE, 0.35F, 1.5F, Sounds.BLOCK_GLASS_BREAK, 0.2F, 2.0F);
+        Loc eye = player.eyeLocation();
+        cue(eye, new FxCue(StealthDeclarations.cue("stare_ward"), StealthFx.toward(eye, stare).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+                .column(Particles.PORTAL, 12, 1.2D)
+                .burst(Particles.REVERSE_PORTAL, 3, 0.2D)
+                .chord(Sounds.ENTITY_ENDERMAN_STARE, 0.35F, 1.5F, Sounds.BLOCK_GLASS_BREAK, 0.2F, 2.0F));
       });
     }
   }
@@ -146,8 +152,9 @@ public class StealthEnderVeil extends SimpleAdaptation<StealthEnderVeil.Config> 
     }
 
     double phase = ((System.currentTimeMillis() % 4000L) / 4000.0D) * Math.PI * 2.0D;
-    Loc orbit = player.eyeLocation().add(Math.cos(phase) * 0.6D, 0.35D, Math.sin(phase) * 0.6D);
-    fx(orbit, FxPriority.AMBIENT, FxKind.AESTHETIC, player).particle(Particles.PORTAL, 1, 0, 0, 0, 0, 0);
+    cue(player.eyeLocation(), FxCue.of(StealthDeclarations.cue("ender_orbit")), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx.particle(Particles.PORTAL, 1, Math.cos(phase) * 0.6D, 0.35D,
+            Math.sin(phase) * 0.6D, 0, 0));
 
     int delayTicks = Math.max(1, (int) Math.ceil(Math.max(50L, getInterval()) / 50.0D));
     if (!AdaptApi.scheduler().runEntity(player, () -> refreshAmbient(session), delayTicks)) {
@@ -177,9 +184,11 @@ public class StealthEnderVeil extends SimpleAdaptation<StealthEnderVeil.Config> 
     }
 
     aggroPuffCooldown.mark(player.uuid());
-    fx(enderman.location().add(0, 2.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.SMOKE, 4, 0.2D)
-        .sound(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3F, 0.8F);
+    Loc head = enderman.location().add(0, 2.0D, 0);
+    cue(head, new FxCue(StealthDeclarations.cue("ender_shimmer"), StealthFx.toward(head, player.eyeLocation()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 4, 0.2D)
+            .sound(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3F, 0.8F));
   }
 
   private static class VeilSession {

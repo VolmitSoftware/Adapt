@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -48,7 +51,9 @@ public final class MudCoatedEdge extends PairAbility<MudCoatedEdge.Config> {
   public void on(BlockBreakEvent e) {
     int level = getActiveLevel(e.player());
     if (level > 0 && Digging.shovelDig(e) && Digging.is(e.block().type(), "mud", "clay", "muddy_mangrove_roots")) {
-      coats.put(e.player().uuid(), byLevel(getConfig().hitsByLevel, level));
+      int hits = byLevel(getConfig().hitsByLevel, level);
+      coats.put(e.player().uuid(), hits);
+      SwordCoats.mud(e.player(), hits);
     }
   }
 
@@ -75,8 +80,10 @@ public final class MudCoatedEdge extends PairAbility<MudCoatedEdge.Config> {
     PlayerRef player = use.player();
     coats.computeIfPresent(player.uuid(), (UUID id, Integer left) -> left > 1 ? left - 1 : null);
     target.addEffect(EffectInstance.of(POISON, byLevel(getConfig().poisonTicksByLevel, use.level()), 0));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.ITEM_SLIME, 6, 0, 0.3D, 0, 0.3D, 0.02D);
+    SwordCoats.wearMud(player);
+    ExcavationFidelity.cue(this, target.location().add(0D, 1D, 0D), "mud_coat", FxArgs.EMPTY, FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .particle(Particles.ITEM_SLIME, 6, 0, 0.3D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

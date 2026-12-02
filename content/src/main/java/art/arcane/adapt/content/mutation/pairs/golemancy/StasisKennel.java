@@ -3,6 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,12 +16,15 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.golemancy.GolemStasis;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
@@ -36,6 +45,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * where it stands, the way Stasis holds a golem: it cannot move, be hurt or wander off until you wake it the same way.
  */
 public final class StasisKennel extends PairAbility<StasisKennel.Config> {
+  private static final int FROZEN_TICKS = 20 * 60 * 60;
+  private final Map<UUID, Field> shells = new ConcurrentHashMap<>();
   private static final DataKey<UUID> HELD = DataKey.adapt("pet_stasis", DataCodecs.UUID_STRING);
   private final Map<UUID, Set<UUID>> held = new ConcurrentHashMap<>();
 
@@ -89,26 +100,39 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
     }
     pets.add(pet.uuid());
     pet.data().set(HELD, owner.uuid());
-    pet.setAi(false);
+    if (TimePort.current().scale(pet, 0D, FROZEN_TICKS)) {
+      FieldPort.current().attach(pet, FieldSpec.builder(AdaptIds.EntityStyles.STASIS, Math.max(0.6D, pet.height() * 0.7D))
+          .lifetimeTicks(FROZEN_TICKS).owner(owner)
+          .args(FxArgs.builder().id("look", AdaptIds.Cues.GOLEMANCY_KENNEL_SHELL).build()).build()).ifPresent((Field shell) -> shells.put(pet.uuid(), shell));
+    } else {
+      pet.setAi(false);
+    }
     pet.setInvulnerable(true);
     pet.setPersistent(true);
-    fx(pet.location().add(0D, 0.6D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-        .burst(Particles.ENCHANT, 16, 0.6D)
-        .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.5F, 1.6F);
+    cue(pet.location().add(0D, 0.6D, 0D), new FxCue(GolemancyDeclarations.CUE_KENNEL_FREEZE, FxArgs.builder()
+            .number("height", pet.height()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .burst(Particles.ENCHANT, 16, 0.6D)
+            .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.5F, 1.6F));
     return Outcome.INSTANT;
   }
 
   private void wake(PlayerRef owner, LivingRef pet) {
     pet.data().remove(HELD);
+    TimePort.current().clear(pet);
+    Field shell = shells.remove(pet.uuid());
+    if (shell != null) {
+      shell.close();
+    }
     pet.setAi(true);
     pet.setInvulnerable(false);
     Set<UUID> pets = held.get(owner.uuid());
     if (pets != null) {
       pets.remove(pet.uuid());
     }
-    fx(pet.location().add(0D, 0.6D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-        .burst(Particles.END_ROD, 8, 0.5D)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.6F);
+    cue(pet.location().add(0D, 0.6D, 0D), new FxCue(GolemancyDeclarations.CUE_KENNEL_WAKE, FxArgs.builder()
+            .number("height", pet.height()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .burst(Particles.END_ROD, 8, 0.5D)
+            .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.6F));
   }
 
   @ConfigDescription("Your pets can be held in stasis with the Crook, a few at a time.")

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -29,5 +32,7 @@ public final class KineticsShred {
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.applyTimed(target, owner.getId().toString(), SLOT_SHRED, Attributes.ARMOR, -cut.armor(), AttributeOperation.ADD_VALUE, cut.ticks());
     attributes.applyTimed(target, owner.getId().toString(), SLOT_SHRED_TOUGHNESS, Attributes.ARMOR_TOUGHNESS, -cut.toughness(), AttributeOperation.ADD_VALUE, cut.ticks());
+    LayerPort.current().show(target, LayerSpec.of(KineticsMotionIds.LAYER_SHRED)
+        .value((int) Math.max(1, Math.min(4, Math.ceil(cut.armor() / 2.0D)))).forTicks(cut.ticks()));
   }
 }

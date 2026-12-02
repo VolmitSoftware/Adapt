@@ -1,0 +1,30 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "line",
+        "particle": "adapt:map_ink",
+        "x": "$dx",
+        "y": "$dy",
+        "z": "$dz",
+        "points": 6
+      },
+      "sound": {
+        "id": "minecraft:item.book.page_turn",
+        "volume": 0.5,
+        "pitch": 1.3
+      }
+    },
+    {
+      "at": 1,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:shade",
+        "count": 3,
+        "spread": 0.2
+      }
+    }
+  ]
+}

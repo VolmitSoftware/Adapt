@@ -6,6 +6,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -25,6 +27,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -114,10 +117,11 @@ public class BloodFrenzy extends SkillUpgrade<BloodFrenzy.Config> {
         getConfig().hungerDurationTicks * level, false);
     addStat(p, "hunter.blood-frenzy.frenzies", 1);
     cue(p, MutationCue.BOON);
-    startLinger(p, Math.max(strengthTicks, Math.max(speedTicks, regenTicks)));
-    fx(p.eyeLocation().add(0, -0.4D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    int frenzyTicks = Math.max(strengthTicks, Math.max(speedTicks, regenTicks));
+    startLinger(p, frenzyTicks);
+    cue(p.eyeLocation().add(0, -0.4D, 0), FxCue.of(HunterFidelity.CUE_FRENZY), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
         .dustBurst(FRENZY_RED, 10, 0.35D, 1.2F)
-        .particle(Particles.HEART, 3, 0, 0.3D, 0, 0.4D, 0);
+        .particle(Particles.HEART, 3, 0, 0.3D, 0, 0.4D, 0));
   }
 
   @Handle

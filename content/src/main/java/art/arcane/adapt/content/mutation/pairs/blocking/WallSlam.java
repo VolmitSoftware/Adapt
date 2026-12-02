@@ -4,7 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,7 +13,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -59,12 +62,16 @@ public final class WallSlam extends ShieldAbility<WallSlam.Config> {
     hit.setDamage(hit.damage() + byLevel(getConfig().damageByLevel, use.level()));
     AdaptApi.scheduler().runEntity(target, () -> {
       target.setVelocity(Vec3.ZERO);
-      target.addEffect(EffectInstance.of(SLOWNESS, ticks, 10).withParticles(false));
+      if (!TimePort.current().scale(target, 0D, ticks)) {
+        target.addEffect(EffectInstance.of(SLOWNESS, ticks, 10).withParticles(false));
+      }
       target.addEffect(EffectInstance.of(WEAKNESS, ticks, 1).withParticles(false));
     }, 1);
-    fx(target.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.CRIT, 8, 0.3D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.9F);
+    GuardFx.shock(target.location(), 1.5D, 0.5D, use.player());
+    GuardFx.cue(this, target.location().add(0, 1D, 0), BlockingDeclarations.CUE_STUN, GuardFx.args("ticks", ticks),
+        FxPriority.COMBAT, use.player(), (FxEmitter emitter) -> emitter
+            .burst(Particles.CRIT, 8, 0.3D)
+            .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.9F));
     return Outcome.lasting(target, ticks);
   }
 

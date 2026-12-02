@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.architect;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -9,18 +10,24 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.BlockFling;
-import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.content.mutation.pairs.architect.BrickbatHits;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -66,6 +73,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
   private static final Set<String> HELD_KINDS = Set.of("tnt", "scaffolding", "ladder", "cobweb", "lever", "redstone_wire",
       "tripwire", "snow", "sugar_cane", "bamboo", "cactus", "dragon_egg", "turtle_egg", "sniffer_egg", "frogspawn",
       "powder_snow", "pointed_dripstone", "big_dripleaf", "small_dripleaf");
+  private static final double LAUNCH_CUE_LEAD = 1.5D;
   private static final Set<String> SHATTERING = Set.of("ice", "packed_ice", "blue_ice", "glass", "glass_pane");
 
   private final Cooldowns cooldowns = cooldowns();
@@ -102,12 +110,31 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     }
 
     @Override
-    public void flingFx(PlayerRef owner, Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
-      BlockFling.launchFx(ArchitectBrickbat.this, owner, spawn, ball, block, flightTicks);
+    public void flingFx(PlayerRef owner, Loc spawn, EntityRef ball, BlockStateRef block, int flightTicks) {
+      if (!ThrownPort.current().available()) {
+        BlockFling.launchFx(ArchitectBrickbat.this, owner, spawn, ball, block, flightTicks);
+        return;
+      }
+      Vec3 heading = ball.velocity().lengthSquared() > 1.0E-6D ? ball.velocity().normalize() : spawn.direction();
+      Fx.cue(ArchitectBrickbat.this, spawn.add(heading.multiply(LAUNCH_CUE_LEAD)), new FxCue(ArchitectDeclarations.Cues.BRICK_LAUNCH, FxArgs.builder()
+              .id("block", block.type()).vector("direction", heading).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> BlockFling.launchFx(ArchitectBrickbat.this, owner, spawn, ball, block, flightTicks));
+      BrickbatHits.launched(owner, block.type(), ball);
+    }
+
+    @Override
+    public void flingHit(PlayerRef owner, ThrownHit hit, ItemRef look) {
+      BrickbatHits.moddedHit(owner, hit, look);
     }
 
     @Override
     public void impactFx(PlayerRef owner, Loc impact, BlockStateRef block) {
+      if (ThrownPort.current().available()) {
+        Fx.cue(ArchitectBrickbat.this, impact, new FxCue(ArchitectDeclarations.Cues.BRICK_IMPACT,
+                FxArgs.builder().id("block", block.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> BlockFling.impactFx(ArchitectBrickbat.this, owner, impact, block));
+        return;
+      }
       BlockFling.impactFx(ArchitectBrickbat.this, owner, impact, block);
     }
 
@@ -117,12 +144,17 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
 
     @Override
     public void hitFx(PlayerRef owner, LivingRef target) {
-      BlockFling.hitFx(ArchitectBrickbat.this, owner, target);
+      if (!ThrownPort.current().available()) {
+        BlockFling.hitFx(ArchitectBrickbat.this, owner, target);
+      }
     }
 
     @Override
     public void struck(PlayerRef owner, LivingRef target, ItemRef thrown) {
-      BlockFling.hitFx(ArchitectBrickbat.this, owner, target);
+      boolean modded = ThrownPort.current().available();
+      if (!modded) {
+        BlockFling.hitFx(ArchitectBrickbat.this, owner, target);
+      }
       double push = knockback(heft(thrown.type()), getConfig());
       if (push <= 0D) {
         return;
@@ -132,6 +164,9 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
         return;
       }
       target.setVelocity(target.velocity().add(away.normalize().multiply(push)).add(0D, push * 0.35D, 0D));
+      if (modded) {
+        return;
+      }
       Fx.now(ArchitectBrickbat.this, target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
           .burst(Particles.blockCrack(items().blockState(thrown.type())), 6, 0.4D);
     }
@@ -302,6 +337,9 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     Loc spawn = eye.add(eye.direction().normalize().multiply(0.6D));
     int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
     Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
+    if (ThrownPort.current().available() && BrickbatHits.carried(p)) {
+      velocity = velocity.add(p.velocity().withY(0D));
+    }
     boolean keeps = taken[0] && !shatters(type);
     AxeThrow.Fling fling = new AxeThrow.Fling(carried, block, carried, velocity, damage(heft, f, getConfig()), false,
         keeps, ticks + getConfig().flightGraceTicks);

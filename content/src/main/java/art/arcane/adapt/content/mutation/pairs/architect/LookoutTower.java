@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -69,7 +71,9 @@ public final class LookoutTower extends PairAbility<LookoutTower.Config> {
         break;
       }
       if (entity instanceof LivingRef mob && mob.has(EntityTrait.ENEMY) && !mob.isDead()) {
-        AdaptApi.scheduler().runEntity(mob, () -> mob.addEffect(EffectInstance.of(GLOWING, getConfig().glowTicks, 0)));
+        if (!ArchitectMarks.outline(player, getId().toString(), mob, Rgb.of(0xFF5A4A), getConfig().glowTicks)) {
+          AdaptApi.scheduler().runEntity(mob, () -> mob.addEffect(EffectInstance.of(GLOWING, getConfig().glowTicks, 0)));
+        }
         seen++;
       }
     }

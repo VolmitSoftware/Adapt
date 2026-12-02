@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.attribute.LegacyModifierKey;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -99,6 +100,7 @@ public final class AxeSunderMarks {
     }
 
     onShred.accept(target);
+    AxeFidelity.layer(target, AxesDeclarations.LAYER_SUNDER, stacks, durationTicks);
 
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (attacker.isOnline()) {

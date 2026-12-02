@@ -107,26 +107,27 @@ public final class MutationTools {
     }
     Map<Id, MutationTool<?>> byId = new HashMap<>();
     Map<Id, MutationTool<?>> byRecipe = new HashMap<>();
-    Map<Id, List<MutationTool<?>>> byBase = new HashMap<>();
+    Map<Id, List<MutationTool<?>>> byType = new HashMap<>();
     List<CustomItem.Definition<?>> items = new ArrayList<>();
     for (MutationTool<?> tool : all(registry)) {
       if (byId.putIfAbsent(tool.item().id(), tool) != null) {
         continue;
       }
       items.add(tool.item());
-      byBase.computeIfAbsent(tool.item().baseItem(), (Id ignored) -> new ArrayList<>()).add(tool);
+      byType.computeIfAbsent(tool.item().baseItem(), (Id ignored) -> new ArrayList<>()).add(tool);
+      byType.computeIfAbsent(tool.item().id(), (Id ignored) -> new ArrayList<>()).add(tool);
       for (RecipeSpec recipe : tool.recipes()) {
         byRecipe.putIfAbsent(recipe.key(), tool);
       }
     }
-    current = new ToolIndex(registry, revision, Map.copyOf(byId), Map.copyOf(byRecipe), Map.copyOf(byBase),
+    current = new ToolIndex(registry, revision, Map.copyOf(byId), Map.copyOf(byRecipe), Map.copyOf(byType),
         List.copyOf(items));
     index = current;
     return current;
   }
 
   private record ToolIndex(SkillRegistry registry, long revision, Map<Id, MutationTool<?>> byId,
-                           Map<Id, MutationTool<?>> byRecipe, Map<Id, List<MutationTool<?>>> byBase,
+                           Map<Id, MutationTool<?>> byRecipe, Map<Id, List<MutationTool<?>>> byType,
                            List<CustomItem.Definition<?>> items) {
   }
 
@@ -150,7 +151,7 @@ public final class MutationTools {
     if (registry == null) {
       return null;
     }
-    List<MutationTool<?>> candidates = index(registry).byBase().get(item.type());
+    List<MutationTool<?>> candidates = index(registry).byType().get(item.type());
     if (candidates == null) {
       return null;
     }

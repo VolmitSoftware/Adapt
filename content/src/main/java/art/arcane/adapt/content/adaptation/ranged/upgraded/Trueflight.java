@@ -6,21 +6,28 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedPreferences;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedTrajectorySight;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
 import art.arcane.adapt.content.adaptation.ranged.TrajectoryInk;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -112,7 +119,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
 
     locks.put(player.uuid(), new Lock(player, target, now + getConfig().lockMillis));
-    fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+    pip(player, target, 0);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -139,6 +146,12 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
 
     boolean ricochet = ricochetArrow.spentBy(e) > 0;
     Vec3 launch = arrow.velocity();
+    if (bolt(arrow, target, ricochet)) {
+      if (volleyTargets.size() >= 2) {
+        fireVolley(player, arrow, volleyTargets.subList(1, volleyTargets.size()), level, now);
+      }
+      return;
+    }
     flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
         arrow.location().position(), launch.lengthSquared() <= 0.000001D ? player.eyeLocation().direction() : launch,
         false, ricochet, now));
@@ -224,9 +237,9 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
 
     AdaptApi.scheduler().runEntity(arrow, arrow::remove, 1);
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-        .line(Particles.ELECTRIC_SPARK, aim.x(), aim.y(), aim.z(), 8)
-        .dustRing(new Rgb(180, 210, 255), 0.5D, 12, 1.0F);
+    cue(from, new FxCue(RangedFidelity.CUE_RICOCHET, FxArgs.builder().integer("bounce", 1).vector("velocity", direction).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.line(Particles.ELECTRIC_SPARK, aim.x(), aim.y(), aim.z(), 8)
+        .dustRing(new Rgb(180, 210, 255), 0.5D, 12, 1.0F));
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -261,7 +274,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
     LivingRef target = HeartseekerGuidance.lockCandidate(owner, getLockRange(level));
     if (target != null && canStrike(owner, target) && volley.add(target)) {
-      fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, owner).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+      pip(owner, target, volley.targets().size());
       cue(owner, MutationCue.BOON);
     }
   }
@@ -284,11 +297,14 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
         continue;
       }
       fired++;
-      flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
-          eye.position(), direction, false, false, now));
+      if (!bolt(arrow, target, false)) {
+        flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
+            eye.position(), direction, false, false, now));
+      }
     }
     if (fired > 0) {
       volleyReadyAt.put(player.uuid(), now + getConfig().volleyCooldownMillis);
+      HudStatus.cooldown(player.uuid(), this, now, getConfig().volleyCooldownMillis);
       addStat(player, "ranged.trueflight.volleys", 1);
       cue(player, MutationCue.FIGHT);
     }
@@ -381,6 +397,24 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
 
   private static Loc aimPoint(LivingRef target) {
     return target.location().add(0D, target.height() * 0.6D, 0D);
+  }
+
+  /** Turns the arrow into a bolt homing on {@code target} on both sides, bouncing once with a Ricochet Arrow. */
+  private boolean bolt(ProjectileRef arrow, LivingRef target, boolean ricochet) {
+    BoltSpec spec = BoltSpec.builder(ricochet ? AdaptIds.EntityStyles.RICOCHET_BOLT : AdaptIds.EntityStyles.BOLT)
+        .damage(arrow.damage())
+        .pierce(arrow.pierceLevel())
+        .bounces(ricochet ? 1 : 0)
+        .trail(Id.adapt("shock_arc"))
+        .build();
+    return RangedFidelity.seek(arrow, target, spec, getArc().turnDegreesPerTick()).isPresent();
+  }
+
+  /** Lock pips for the owner: numbered outlines on each locked creature, else the red ring. */
+  private void pip(PlayerRef owner, LivingRef target, int number) {
+    if (!RangedFidelity.outline(owner, "trueflight-" + number, target, LOCK_RED, (int) (getConfig().lockMillis / 50L))) {
+      fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, owner).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+    }
   }
 
   private HeartseekerGuidance.Arc getArc() {

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairAbsorption;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -55,7 +61,8 @@ public final class HeartwoodStance extends PairAbility<HeartwoodStance.Config> {
     int taken = hits.merge(p.uuid(), 1, Integer::sum);
     if (taken >= byLevel(getConfig().hitsPerStackByLevel, level)) {
       hits.remove(p.uuid());
-      stacks.merge(p.uuid(), 1, (Integer held, Integer one) -> Math.min(byLevel(getConfig().maxStacksByLevel, level), held + one));
+      int now = stacks.merge(p.uuid(), 1, (Integer held, Integer one) -> Math.min(byLevel(getConfig().maxStacksByLevel, level), held + one));
+      GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_BARK).value(now));
     }
   }
 
@@ -72,13 +79,14 @@ public final class HeartwoodStance extends PairAbility<HeartwoodStance.Config> {
     PlayerRef p = use.player();
     hits.remove(p.uuid());
     Integer held = stacks.remove(p.uuid());
+    GuardFx.hide(p, BlockingDeclarations.LAYER_BARK);
     if (held == null || held <= 0) {
       return Outcome.MISSED;
     }
     PairAbsorption.set(this, p, Math.max(p.absorption(), held * ABSORPTION_PER_STACK));
-    fx(p.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_BARK_SHED, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .particle(Particles.COMPOSTER, 10, 0, 0.4D, 0.6D, 0.4D, 0.02D)
-        .sound(Sounds.BLOCK_WOOD_PLACE, 0.8F, 0.7F);
+        .sound(Sounds.BLOCK_WOOD_PLACE, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

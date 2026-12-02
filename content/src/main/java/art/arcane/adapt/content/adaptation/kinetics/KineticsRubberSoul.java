@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -128,9 +133,10 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
   }
 
   static void springloadFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+    LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_SPRING).forTicks(40));
+    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_BOUNCE), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
         .particle(Particles.ITEM_SLIME, 6, 0, 0.2D, 0, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.5F, 1.4F);
+        .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.5F, 1.4F));
   }
 
   @ConfigDescription("Passive bounciness preserves landing momentum. Slime, honey, and bed landings grant a short springload bonus.")

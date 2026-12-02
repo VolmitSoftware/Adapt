@@ -100,12 +100,15 @@ public final class HudController {
         host.open(new HudEditorScreen(this));
     }
 
-    /** Advances the preview, and picks up a layout file edited by hand (checked once a second, one file stat). */
+    /** Advances the preview, chimes once when a longer cooldown ends, and picks up a layout file edited by hand (checked once a second, one file stat). */
     public void tick() {
         if (preview != null && model.active()) {
             preview.tick(model);
         }
         long now = model.clock().millis();
+        if (model.active() && model.readyCue(now)) {
+            host.playReady();
+        }
         if (layout != null && (checkedAt == Long.MIN_VALUE || now - checkedAt >= FILE_CHECK_MILLIS)) {
             checkedAt = now;
             long modified = store.modified();

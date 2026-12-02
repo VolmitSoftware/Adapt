@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -12,20 +16,20 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -39,6 +43,9 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
 
   public SilentHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
+    AxesKit.onImpact(Id.adapt("axes/pair/silent_hatchet"), this::impact);
+    AxeThrow.onModdedThrow(Id.adapt("axes/pair/silent_hatchet"), (PlayerRef thrower, AxeThrow.ThrowShape shape) ->
+        getActiveLevel(thrower) > 0 ? new AxeThrow.ThrowShape(shape.speedScale(), shape.gravity(), false) : shape);
   }
 
   @Override
@@ -49,33 +56,41 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || !(e.hitEntity() instanceof LivingRef target) || target instanceof PlayerRef
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (!(impact.hitEntity() instanceof LivingRef target) || target instanceof PlayerRef
         || getActiveLevel(player) <= 0 || !canDamageTarget(player, target) || !unaware(player, target)) {
       return;
     }
-    fire(player, target, target.location(), false, ball);
+    fire(player, target, target.location(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Impact ball = context(AxesKit.Impact.class);
     LivingRef target = use.target();
     if (ball == null || target == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    double bonus = AxeThrow.meleeBaseDamage(ball.item().type()) * (getConfig().assassinateMultiplier - 1D)
+    double bonus = AxeThrow.meleeBaseDamage(ball.axeType()) * (getConfig().assassinateMultiplier - 1D)
         * byLevel(getConfig().assassinateByLevel, use.level());
     if (use.level() >= getConfig().returnLevel) {
-      strikes.put(target.uuid(), new Strike(player.uuid(), ball.uuid(), ball.item().type(),
+      strikes.put(target.uuid(), new Strike(player.uuid(), ball.axe(), ball.axeType(),
           System.currentTimeMillis() + getConfig().killWindowMillis));
     }
     AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, bonus, player));
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SMOKE, 8, 0.3D)
-        .burst(Particles.CRIT, 10, 0.35D);
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_SILENT_STRIKE, FxArgs.builder()
+        .vector("direction", AxeThrow.hitDirection(player, target)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.SMOKE, 8, 0.3D)
+            .burst(Particles.CRIT, 10, 0.35D));
     return Outcome.INSTANT;
   }
 
@@ -87,8 +102,11 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
     }
     PlayerRef player = AdaptApi.platform().host().player(strike.thrower());
     if (player != null && player.isOnline()) {
-      AxesKit.recall(player, strike.projectile());
-      AxesKit.cutThrowCooldown(player, strike.axe(), 1D);
+      ItemRef axe = AxesKit.carriedAxe(player, strike.projectile());
+      if (AxesKit.recall(player, strike.projectile()) && axe != null) {
+        AxeFidelity.flyIn(axe, e.entity().location().add(0D, 0.5D, 0D), player);
+      }
+      AxeThrow.scaleCooldown(player, strike.axe(), 0D);
     }
   }
 

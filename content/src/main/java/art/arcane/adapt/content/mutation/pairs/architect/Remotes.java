@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -50,6 +51,16 @@ final class Remotes {
       return false;
     }
     wireless.triggerPulse(player, remote);
+    return true;
+  }
+
+  /** Sends {@code remote}'s pulse with its signal arc leaving {@code from}. */
+  static boolean pulse(PlayerRef player, ItemRef remote, Vec3 from) {
+    ArchitectWirelessRedstone wireless = ArchitectBuilds.find(ArchitectWirelessRedstone.ID, ArchitectWirelessRedstone.class);
+    if (wireless == null || Parents.level(wireless, player) <= 0) {
+      return false;
+    }
+    wireless.triggerPulse(player, remote, from);
     return true;
   }
 

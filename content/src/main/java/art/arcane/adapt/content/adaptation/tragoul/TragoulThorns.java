@@ -26,14 +26,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -45,7 +46,6 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.UUID;
-
 
 public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
   public static final Id ID = Id.adapt("tragoul/thorns");
@@ -125,17 +125,28 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
   }
 
   static void reflectFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {
-    Fx.now(owner, attacker, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .ring(Particles.CRIT, 0.6D, 10, 1.0D)
-        .dustBurst(THORN_CRIMSON, 4, 0.4D, 1.0F)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 1.4F, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.8F);
+    TragoulCues.play(owner, attacker, TragOulDeclarations.CUE_THORNS, thornArgs(cause, attacker, false), FxPriority.COMBAT, cause,
+        (FxEmitter fx) -> fx
+            .ring(Particles.CRIT, 0.6D, 10, 1.0D)
+            .dustBurst(THORN_CRIMSON, 4, 0.4D, 1.0F)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 1.4F, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.8F));
   }
 
   static void lethalFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {
-    Fx.now(owner, attacker, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.DAMAGE_INDICATOR, 6, 0, 1.0D, 0, 0.3D, 0.05D)
-        .dustBurst(THORN_LETHAL, 10, 0.4D, 1.0F)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.5F, 1.2F);
+    TragoulCues.play(owner, attacker, TragOulDeclarations.CUE_THORNS, thornArgs(cause, attacker, true), FxPriority.COMBAT, cause,
+        (FxEmitter fx) -> fx
+            .particle(Particles.DAMAGE_INDICATOR, 6, 0, 1.0D, 0, 0.3D, 0.05D)
+            .dustBurst(THORN_LETHAL, 10, 0.4D, 1.0F)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.5F, 1.2F));
+  }
+
+  /** The spikes punch out of the defender's chest toward the attacker. */
+  static FxArgs thornArgs(PlayerRef defender, LivingRef attacker, boolean lethal) {
+    return TragoulCues.toward(attacker.location(), defender.location().add(0, 1.2D, 0))
+        .vector("from", defender.location().add(0, 1.2D, 0).position())
+        .entity("defender", defender.uuid())
+        .flag("lethal", lethal)
+        .build();
   }
 
   @ConfigDescription("Reflect damage back to your attacker.")

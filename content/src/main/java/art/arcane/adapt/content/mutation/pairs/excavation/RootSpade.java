@@ -103,6 +103,10 @@ public final class RootSpade extends PairAbility<RootSpade.Config> {
     if (dug == null) {
       return Outcome.MISSED;
     }
+    if (Faces.wave(player, Faces.around(player, dug), getConfig().spreadBlocks,
+        (BlockRef cell) -> wood(cell.type()) && !Mutations.farmed(cell), getConfig().durabilityPerBlock)) {
+      return Outcome.INSTANT;
+    }
     int broken = 0;
     for (BlockRef cell : Faces.around(player, dug)) {
       if (broken >= getConfig().spreadBlocks) {

@@ -43915,3 +43915,24 @@ lore1 = "Gyvybė per sekundę"
 name = "Golemo metimas"
 description = "Sėlinkite ir spustelėkite dešiniuoju savo varinį ar šalčio golemą su abiem tuščiomis rankomis, kad sviestumėte jį ten, kur žiūrite. Jis žaloja pirmąjį padarą ar žaidėją, į kurį pataiko, ir suteikia jam Lėtumą, o nusileidęs negauna kritimo žalos."
 lore1 = "Žala"
+
+[adapt.client.required]
+missing = "Šiam serveriui reikia Adapt modo. Įdiek Adapt {version}, skirtą {loader} {minecraft}. {url}"
+mismatch = "Adapt versijos nesutampa. Serveris: {server_version} versija {server_build}. Tu: {client_version} versija {client_build}. {url}"
+content = "Adapt turinys nesutampa. Tavo pusėje trūksta arba skiriasi: {namespaces}."
+lost = "Adapt modas nustojo atsakinėti: {reason}. Prisijunk iš naujo, kad galėtum žaisti toliau."
+
+[adapt.architect.gravity_shift]
+name = "Gravitacijos posūkis"
+description = "Rodyklių klavišais nukreipk savo gravitaciją į sieną ar lubas. Shift ir rodyklė pasuka ant tos sienos, Aukštyn apverčia ant lubų, Žemyn grąžina, Kairėn grįžta žingsniu atgal."
+lore1 = "Sekundės be pasaulio gravitacijos"
+lore2 = "Atleisti kritimo blokai po posūkio"
+lore3 = "Pasuka ant sienos iki 3 blokų"
+lore4 = "Prideda apvertimą ant lubų, paviršiai iki 8 blokų"
+lore5 = "Paviršiaus nereikia; paviršiaus pasirinkimas iki 16 blokų"
+lore = ["Sekundės be pasaulio gravitacijos", "Atleisti kritimo blokai po posūkio", "Pasuka ant sienos iki 3 blokų", "Prideda apvertimą ant lubų, paviršiai iki 8 blokų", "Paviršiaus nereikia; paviršiaus pasirinkimas iki 16 blokų"]
+
+[adapt.skill.architect.group]
+building = "Statyba"
+working = "Formavimas"
+moving = "Judėjimas"

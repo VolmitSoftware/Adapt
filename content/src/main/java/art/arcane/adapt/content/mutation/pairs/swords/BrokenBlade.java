@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -26,6 +27,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Unarmed, third ability: when your sword breaks or leaves your hand mid fight, Combo Chain, which
@@ -102,8 +106,8 @@ public final class BrokenBlade extends PairAbility<BrokenBlade.Config> {
     }
     fighting.remove(player.uuid());
     UnarmedComboChain.feedback(this, player, player.location().add(0, 1, 0), reached, stacks);
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 8, 0.3D, 0.3D, 0.3D, 0.1D, 0D);
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_BROKEN_BLADE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.CRIT, 8, 0.3D, 0.3D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

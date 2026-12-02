@@ -1,6 +1,7 @@
 import art.arcane.volmit.packaging.PackagingArtifact
 import art.arcane.volmit.packaging.PluginPackagingPlugin
 import groovy.json.JsonOutput
+import java.security.MessageDigest
 
 buildscript {
     repositories {
@@ -162,13 +163,10 @@ if (providers.gradleProperty('includeCoreSources').getOrElse('true').toBoolean()
     sourceSets.main.resources.srcDir('../../content/src/main/resources')
     sourceSets.main.resources.srcDir('../../core/src/main/resources')
 }
-// The pack bake for vanilla clients on targets that offer the pack; the client-common classes it compiles against are
-// already in the jar. 1.20.1 and 1.21.1 clients cannot load the pack, so those targets leave it out.
-boolean servesPack = targetProperties.sourceFamily != 'mapped'
-ext.servesPack = servesPack
-if (servesPack) {
-    sourceSets.main.java.srcDir('../../pack/src/main/java')
-    sourceSets.main.resources.srcDir('../../pack/src/main/resources')
+// The 26.3 panel preview tests render through the pack's rasterizer; the pack itself never ships in a mod jar.
+if (targetProperties.sourceFamily != 'mapped') {
+    sourceSets.test.java.srcDir('../../pack/src/main/java')
+    sourceSets.test.resources.srcDir('../../pack/src/main/resources')
 }
 // client-common holds the optional client side; its classes load only behind the loaders' client entry points.
 for (String module : ['mod-common', 'client-common']) {
@@ -226,6 +224,7 @@ public final class AdaptModIdentity {
     public static final String NAME = ${JsonOutput.toJson(adapt.projectName)};
     public static final String VERSION = ${JsonOutput.toJson(adapt.projectVersion)};
     public static final String MINECRAFT_TARGET = ${JsonOutput.toJson(target)};
+    public static final String LOADER = ${JsonOutput.toJson([fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][loader])};
 
     private AdaptModIdentity() {
     }
@@ -277,30 +276,35 @@ Map<String, String> metadata = adapt + [
     fabricNestedJars: groovy.json.JsonOutput.toJson(((List<String>) targetProperties.fabricModules)
             .collect { String module -> [file: "META-INF/jars/${module}.jar".toString()] })
 ]
-// The stock pack's SHA-1, from the file the root build writes next to the baked zip (-PpackSha1File): a server whose own
-// pack has it sends players to pack.releaseUrl. A jar built without it serves the pack itself.
-String packSha1File = servesPack ? providers.gradleProperty('packSha1File').orNull : null
-Provider<Directory> packReleaseDirectory = layout.buildDirectory.dir('generated/pack-release')
-TaskProvider<Task> packRelease = packSha1File == null ? null : tasks.register('packRelease') {
-    inputs.file(packSha1File)
-    outputs.dir(packReleaseDirectory)
+// The build id a modded server and client compare at join: a hash of this jar's compiled classes, so two builds of the
+// same sources agree and any other build does not.
+Provider<Directory> buildIdDirectory = layout.buildDirectory.dir('generated/resources/build-id')
+TaskProvider<Task> buildId = tasks.register('generateBuildId') {
+    FileCollection classes = sourceSets.main.output.classesDirs
+    inputs.files(classes)
+    outputs.dir(buildIdDirectory)
     doLast {
-        String sha1 = new File(packSha1File).getText('US-ASCII').trim()
-        if (!(sha1 ==~ /[0-9a-f]{40}/)) {
-            throw new GradleException("${packSha1File} holds no SHA-1")
+        Map<String, File> entries = new TreeMap<>()
+        classes.asFileTree.visit { FileVisitDetails details ->
+            if (!details.directory) {
+                entries[details.relativePath.pathString] = details.file
+            }
         }
-        File file = packReleaseDirectory.get().file('art/arcane/adapt/pack/release.sha1').asFile
-        file.parentFile.mkdirs()
-        file.text = sha1 + '\n'
+        MessageDigest digest = MessageDigest.getInstance('SHA-256')
+        entries.each { String path, File file ->
+            digest.update(path.getBytes('UTF-8'))
+            digest.update(file.bytes)
+        }
+        File output = buildIdDirectory.get().file('art/arcane/adapt/build.id').asFile
+        output.parentFile.mkdirs()
+        output.text = digest.digest().encodeHex().toString().substring(0, 16) + '\n'
     }
 }
 tasks.named('processResources').configure {
+    from(buildId)
     dependsOn(languageSourceManifest)
     from(languageSourceManifest)
     from(itemLooks)
-    if (packRelease != null) {
-        from(packRelease)
-    }
     inputs.properties(metadata)
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'pack.mcmeta']) { expand(metadata) }
     if ((int) targetProperties.javaVersion < 21) {
@@ -354,5 +358,7 @@ afterEvaluate {
 }
 apply plugin: PluginPackagingPlugin
 
+apply from: '../../gradle/mod-optics.gradle'
+apply from: '../../gradle/mod-fidelity-assets.gradle'
 apply from: '../../gradle/mod-verify-artifact.gradle'
 apply from: '../../gradle/mod-gameplay-fixture.gradle'

@@ -3,14 +3,22 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationEarthMover;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -19,6 +27,11 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.Map;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Agility, third ability: Earth Mover aimed at the ground under your own feet throws you up and
@@ -26,6 +39,10 @@ import art.arcane.adapt.platform.value.Vec3;
  * the ability rides Earth Mover's gesture rather than replacing it.
  */
 public final class GroundHeave extends PairAbility<GroundHeave.Config> {
+  private static final double REACH = 5D;
+
+  private Subscription waveHook = Subscription.NONE;
+
   private static final double GRAVITY = 0.08D;
 
   public GroundHeave(MutationSlot slot) {
@@ -37,15 +54,33 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
     statLore(v, Format.f(byLevel(getConfig().heightByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    waveHook = ExcavationEarthMover.PRESSES.before(this, (PlayerRef player) -> {
+      if (Launches.sets(player)) {
+        heave(player, player.targetBlock(REACH));
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    waveHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !Launches.clicked(e) || player.location().pitch() < getConfig().minPitch
-        || !player.isOnGround()) {
+    if (Launches.clicked(e)) {
+      heave(e.player(), e.clickedBlock());
+    }
+  }
+
+  private void heave(PlayerRef player, @Nullable BlockRef clicked) {
+    if (getActiveLevel(player) <= 0 || player.location().pitch() < getConfig().minPitch || !player.isOnGround()) {
       return;
     }
-    if (e.clickedBlock() != null && (e.clickedBlock().x() != player.location().blockX()
-        || e.clickedBlock().z() != player.location().blockZ())) {
+    if (clicked != null && (clicked.x() != player.location().blockX() || clicked.z() != player.location().blockZ())) {
       return;
     }
     fire(player, null, player.location(), false);
@@ -58,11 +93,20 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
     double height = byLevel(getConfig().heightByLevel, use.level());
     Vec3 forward = Vec3.fromRotation(at.yaw(), 0F).withY(0D);
     Vec3 push = forward.lengthSquared() < 0.01D ? Vec3.ZERO : forward.normalize().multiply(getConfig().forwardSpeed);
-    player.setVelocity(push.withY(Math.sqrt(2D * GRAVITY * height)));
+    double lift = Math.sqrt(2D * GRAVITY * height);
+    MotionPort motion = MotionLedger.port();
+    boolean predicted = motion.available()
+        && motion.state(player, ExcavationMotion.GROUND_HEAVE).cooldownTicks() > 0;
+    if (!predicted) {
+      player.setVelocity(push.withY(lift));
+    }
+    ExcavationFidelity.charge(player, ExcavationMotion.GROUND_HEAVE, use.level(),
+        Map.of("speed", getConfig().forwardSpeed, "lift", lift), 1);
     player.setFallDistance(0F);
-    fx(at, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
-        .ring(Particles.CLOUD, 1.2D, 12, 0.1D)
-        .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.7F);
+    ExcavationFidelity.cue(this, at, "ground_heave", FxArgs.builder().number("height", height).build(),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx
+            .ring(Particles.CLOUD, 1.2D, 12, 0.1D)
+            .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

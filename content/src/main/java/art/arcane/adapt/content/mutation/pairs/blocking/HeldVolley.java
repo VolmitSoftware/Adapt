@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +38,7 @@ import java.util.UUID;
  * Lowering the shield sends them all back the way they came.
  */
 public final class HeldVolley extends PairAbility<HeldVolley.Config> {
+  private static final int FROZEN_TICKS = 600;
   private final Map<UUID, List<Held>> held = playerState();
 
   public HeldVolley(MutationSlot slot) {
@@ -81,6 +88,11 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
       return Outcome.MISSED;
     }
     Vec3 incoming = shot.velocity();
+    if (TimePort.current().scale(shot, 0.0D, FROZEN_TICKS)) {
+      held.computeIfAbsent(p.uuid(), (UUID id) -> new ArrayList<>()).add(new Held(shot, incoming, System.currentTimeMillis()));
+      GuardFx.accent(this, shot, BlockingDeclarations.CUE_FREEZE, FxArgs.EMPTY, p);
+      return Outcome.INSTANT;
+    }
     shot.setGravity(false);
     // The game discards an arrow left at rest by a cancelled hit, so it stops a tick later, after its bounce.
     AdaptApi.scheduler().runEntity(shot, () -> {
@@ -89,7 +101,7 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
       }
     }, 1L);
     held.computeIfAbsent(p.uuid(), (UUID id) -> new ArrayList<>()).add(new Held(shot, incoming, System.currentTimeMillis()));
-    fx(shot.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 4, 0, 0.1D, 0.1D, 0.1D, 0D);
+    cue(shot.location(), new FxCue(BlockingDeclarations.CUE_HELD_SHOT, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.particle(Particles.END_ROD, 4, 0, 0.1D, 0.1D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -118,6 +130,7 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
       ProjectileRef projectile = shot.shot();
       AdaptApi.scheduler().runEntity(projectile, () -> {
         if (projectile.isValid()) {
+          TimePort.current().clear(projectile);
           projectile.setGravity(true);
           projectile.setShooter(p);
           projectile.setVelocity(shot.incoming().multiply(-speed));

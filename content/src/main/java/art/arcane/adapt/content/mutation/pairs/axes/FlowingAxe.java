@@ -11,7 +11,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -19,7 +21,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -63,6 +64,7 @@ public final class FlowingAxe extends PairAbility<FlowingAxe.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ATTACK_SPEED,
         stacks * byLevel(getConfig().speedPerStackByLevel, use.level()), AttributeOperation.ADD_MULTIPLIED_BASE,
         getConfig().windowMillis / 50L);
+    AxeFidelity.layer(player, AxesDeclarations.LAYER_FLOW_PIPS, stacks, (int) (getConfig().windowMillis / 50L));
     return Outcome.MISSED;
   }
 

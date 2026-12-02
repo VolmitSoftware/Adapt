@@ -1,0 +1,58 @@
+{
+  "ramp": [
+    "#612d0e",
+    "#a44b17",
+    "#e6854d",
+    "#e5c9ba"
+  ],
+  "accent": "#625a66",
+  "emissive": false,
+  "sprites": [
+    "ring",
+    "puff",
+    "mote"
+  ],
+  "particles": {},
+  "sounds": {
+    "wind_loop": {
+      "subtitle": "Wind rushes",
+      "variants": [
+        {
+          "event": "minecraft:item.elytra.flying",
+          "pitch": 1.0,
+          "volume": 0.4
+        }
+      ]
+    },
+    "rubber_thud": {
+      "subtitle": "Rubber thud",
+      "variants": [
+        {
+          "event": "minecraft:block.slime_block.fall",
+          "pitch": 0.9,
+          "volume": 0.8
+        }
+      ]
+    },
+    "chain_tension": {
+      "subtitle": "Chains tense",
+      "variants": [
+        {
+          "event": "minecraft:block.chain.place",
+          "pitch": 0.7,
+          "volume": 0.5
+        }
+      ]
+    },
+    "anvil_thud": {
+      "subtitle": "Anvil thud",
+      "variants": [
+        {
+          "event": "minecraft:block.anvil.land",
+          "pitch": 0.6,
+          "volume": 0.7
+        }
+      ]
+    }
+  }
+}

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -46,8 +49,10 @@ public final class BittenLuck extends PairAbility<BittenLuck.Config> {
     PlayerRef player = use.player();
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.LUCK, 1D,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, byLevel(getConfig().ticksByLevel, use.level()));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, 4, 0D, 0.3D, 0D, 0.3D, 0D);
+    AxeFidelity.cue(this, player, SeaborneDeclarations.Cues.LUCKY_BITE, FxArgs.EMPTY, FxPriority.AMBIENT,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+        .particle(Particles.HAPPY_VILLAGER, 4, 0D, 0.3D, 0D, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

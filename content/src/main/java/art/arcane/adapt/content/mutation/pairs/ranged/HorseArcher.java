@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,11 +14,15 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -114,9 +121,20 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
     }
     Vec3 ride = ride(use.player(), mount);
     double share = Math.min(1D, horizontal(ride) / Math.max(0.01D, getConfig().fullSpeed));
-    BONUS.set(ArrowShots.arrow(shot), share * byLevel(getConfig().maxBonusByLevel, use.level()));
+    double bonus = share * byLevel(getConfig().maxBonusByLevel, use.level());
+    ProjectileRef arrow = ArrowShots.arrow(shot);
+    double damage = arrow.damage() * (1D + bonus);
+    if (RangedFidelity.adoptArrow(arrow, (BoltSpec.Builder spec) -> spec.damage(damage)
+        .inheritsMotion(getConfig().carriedSpeed)).isPresent()) {
+      cue(use.player().location(), new FxCue(RangedPairCues.HORSE_ARCHER, FxArgs.builder().vector("direction", ride.withY(0D))
+              .number("share", share).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> {
+          });
+      return Outcome.INSTANT;
+    }
+    BONUS.set(arrow, bonus);
     ArrowShots.arrow(shot).setVelocity(ArrowShots.arrow(shot).velocity().add(ride.withY(0D).multiply(getConfig().carriedSpeed)));
-    fx(use.player().location(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 4, 0.3D);
+    cue(use.player().location(), new FxCue(RangedPairCues.HORSE_ARCHER, FxArgs.builder().vector("direction", ride.withY(0D)).number("share", share).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

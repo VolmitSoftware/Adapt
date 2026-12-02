@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,8 +64,10 @@ public final class StoneDebt extends PairAbility<StoneDebt.Config> {
     for (int pulse = 1; pulse <= pulses; pulse++) {
       AdaptApi.scheduler().runEntity(player, () -> pay(player, share), pulse * 20L);
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-        .particle(Particles.SOUL, 3, 0, 0.2D, 0, 0.2D, 0.01D);
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_STONE_FLAKES, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, player,
+        () -> fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+        .particle(Particles.SOUL, 3, 0, 0.2D, 0, 0.2D, 0.01D));
     return Outcome.lasting(player, pulses * 20);
   }
 

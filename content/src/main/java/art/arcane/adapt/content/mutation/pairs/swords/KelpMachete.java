@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -70,13 +74,13 @@ public final class KelpMachete extends PairAbility<KelpMachete.Config> {
     int kelp = 0;
     for (BlockRef plant : cut) {
       kelp += KELP_BLOCKS.contains(plant.type()) ? 1 : 0;
-      plant.setType(WATER, true);
     }
+    Cuttings.each(player, cut, (BlockRef plant) -> plant.setType(WATER, true));
     if (kelp > 0) {
-      Cuttings.give(player, List.of(Cuttings.item(KELP, kelp)));
+      Cuttings.give(player, List.of(Cuttings.item(KELP, kelp)), swing.center());
     }
-    fx(swing.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, Math.min(12, cut.size() * 2), 0, 0, 0, 0.4D, 0.05D);
+    cue(swing.center(), new FxCue(SwordsPairCues.KELP_MACHETE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.BUBBLE, Math.min(12, cut.size() * 2), 0, 0, 0, 0.4D, 0.05D));
     return Outcome.INSTANT;
   }
 

@@ -5,16 +5,20 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -24,10 +28,11 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Taming leading Rift, third ability: a pet Last Breath saves is sent to the spot your bound Rift Gate eye points at
@@ -76,7 +81,10 @@ public final class GateHome extends PairAbility<GateHome.Config> {
     sentAt.put(pet.uuid(), now);
     Loc home = gate.add(0.5D, 1D, 0.5D);
     AdaptApi.scheduler().runEntity(pet, () -> pet.teleport(home, TeleportCause.PLUGIN), getConfig().delayTicks);
-    fx(pet.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.PORTAL, 16, 0.5D);
+    GuardFx.cue(this, pet.location().add(0, 1, 0), TamingDeclarations.CUE_RIFT_TEAR,
+        FxArgs.builder().vector("to", home.position()).build(), FxPriority.TRANSITION, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.PORTAL, 16, 0.5D));
+    PetFx.arrive(home, TamingDeclarations.CUE_RIFT_TEAR);
     return Outcome.INSTANT;
   }
 

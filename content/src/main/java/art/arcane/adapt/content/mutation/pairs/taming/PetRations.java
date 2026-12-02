@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -84,13 +90,16 @@ public final class PetRations extends PairAbility<PetRations.Config> {
       return Outcome.MISSED;
     }
     owner.inventory().removeItem(crop, 1);
+    GuardFx.flyIn(AdaptApi.platform().host().items().create(crop, 1), owner.location().add(0, 1, 0), pet);
     long now = System.currentTimeMillis();
     fedAt.put(pet.uuid(), now);
     if (fedAt.size() > 512) {
       fedAt.values().removeIf((Long at) -> now - at > 60_000L);
     }
     pet.heal(heal);
-    fx(pet.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.HEART, 3, 0.3D);
+    cue(pet.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_RATION_HEAL,
+            FxArgs.builder().vector("direction", pet.location().direction()).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback.burst(Particles.HEART, 3, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -25,6 +25,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -34,7 +36,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -46,6 +50,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.api.world.BlockScan;
 
@@ -181,6 +186,7 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
     sessions.remove(id);
     BlockScan.cancel(this, id);
     displays().clearViewer(getId().toString(), id);
+    MarkPort.current().clearViewer(getId().toString(), id);
     cacheSculkState(p, p.isSneaking());
     if (isPlayerEnabled(p) && p.isSneaking()) {
       sessions.put(id, new TrapSession(p, id));
@@ -202,6 +208,7 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
       sessions.remove(id);
       BlockScan.cancel(this, id);
       displays().clearViewer(getId().toString(), id);
+    MarkPort.current().clearViewer(getId().toString(), id);
       return;
     }
 
@@ -251,8 +258,9 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
     )) {
       e.setCancelled(true);
       showTrap(p, e.block().location(), getMarkerDurationTicks());
-      AdaptApi.scheduler().runEntity(p, () -> fx(p, FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
-          .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.25F, 1.4F));
+      AdaptApi.scheduler().runEntity(p, () -> cue(p.location(), FxCue.of(StealthDeclarations.cue("trap_ripple")),
+          FxPriority.AMBIENT, FxKind.FUNCTIONAL, p,
+          (FxEmitter fx) -> fx.sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.25F, 1.4F)));
     }
   }
 
@@ -372,6 +380,12 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
       if (!matchesTrap(currentType, chests, tripwires, plates, sculk)) {
         return;
       }
+      String key = "trap-" + anchor.blockX() + ":" + anchor.blockY() + ":" + anchor.blockZ();
+      if (MarkPort.current().box(getId().toString(), key, player,
+          Loc.of(anchor.world(), new Vec3(anchor.blockX(), anchor.blockY(), anchor.blockZ())), new Vec3(1D, 1D, 1D),
+          StealthFx.outline(trapColor(currentType)), durationTicks)) {
+        return;
+      }
       displays().showBlock(
           getId().toString(),
           "trap-" + anchor.blockX() + ":" + anchor.blockY() + ":" + anchor.blockZ(),
@@ -401,6 +415,7 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
     sculkStates.clear();
     BlockScan.cancelAll(this);
     displays().clearChannel(getId().toString());
+    MarkPort.current().clearChannel(getId().toString());
     super.unregister();
   }
 

@@ -4,9 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -14,7 +17,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.item.GolemItems;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +35,8 @@ import java.util.Optional;
  * The book is used up and the rune comes out a tier higher.
  */
 public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
+  private Subscription bindKey = Subscription.NONE;
+
   private static final Id BOOK = Id.minecraft("enchanted_book");
 
   public BookboundRunes(MutationSlot slot) {
@@ -42,18 +49,34 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
     statLore(v, Format.f(byLevel(getConfig().bookLevelByLevel, level), 0), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bindKey = BindingRoute.on(this, GolemancyDeclarations.BOOKBOUND_RUNES, this::bind);
+  }
+
+  @Override
+  public void unregister() {
+    bindKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.isUseDenied() || e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || !player.isSneaking()
-        || getActiveLevel(player) <= 0 || GolemItems.runeOf(player.inventory().mainHand()).isEmpty()) {
-      return;
-    }
-    ItemRef book = player.inventory().offHand();
-    if (book != null && BOOK.equals(book.type())) {
+    if (!e.isUseDenied() && e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && player.isSneaking()
+        && BindingRoute.vanilla(player, GolemancyDeclarations.BOOKBOUND_RUNES) && bind(player)) {
       e.setCancelled(true);
-      fire(player, null, player.location(), false);
     }
+  }
+
+  private boolean bind(PlayerRef player) {
+    ItemRef book = player.inventory().offHand();
+    if (getActiveLevel(player) <= 0 || GolemItems.runeOf(player.inventory().mainHand()).isEmpty() || book == null
+        || !BOOK.equals(book.type())) {
+      return false;
+    }
+    fire(player, null, player.location(), false);
+    return true;
   }
 
   @Override
@@ -69,7 +92,8 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
     int tier = Math.min(GolemRuneType.MAX_TIER, rune.get().tier() + byLevel(getConfig().tiersByLevel, use.level()));
     player.inventory().setMainHand(GolemItems.rune(new GolemRune(rune.get().aspect(), tier)));
     player.inventory().setOffHand(AdaptApi.platform().host().items().empty());
-    fx(player.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 16, 0.6D);
+    cue(player.location().add(0, 1.2D, 0), FxCue.of(GolemancyDeclarations.CUE_PAGE_FOLD), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 16, 0.6D));
     return Outcome.INSTANT;
   }
 

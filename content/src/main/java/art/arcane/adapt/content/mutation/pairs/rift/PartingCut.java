@@ -4,6 +4,10 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +17,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -35,6 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * attacker once with your sword.
  */
 public final class PartingCut extends PairAbility<PartingCut.Config> {
+  private static final Id CUE = Id.adapt("rift/parting_cut");
+
   private static final long ATTACKER_MEMORY_MILLIS = 1_000L;
   private final Map<UUID, Attack> lethal = new ConcurrentHashMap<>();
 
@@ -67,7 +76,7 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
         || getActiveLevel(player) <= 0 || !RiftMoves.isVoidSave(e)) {
       return;
     }
-    fire(player, attack.attacker(), e.from(), false, e);
+    fire(player, attack.attacker(), RiftMoves.from(e), false, e);
   }
 
   @Handle
@@ -84,7 +93,7 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
         || !ItemKinds.isSword(player.inventory().mainHand())) {
       return Outcome.MISSED;
     }
-    Loc image = e.from();
+    Loc image = RiftMoves.from(e);
     double reach = getConfig().reach;
     if (!attacker.location().sameWorld(image) || attacker.location().distanceSquared(image) > reach * reach
         || !mayHurt(player, attacker)) {
@@ -94,12 +103,17 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
     if (!(damage > 0D)) {
       return Outcome.MISSED;
     }
+    if (DecoyPort.current().available()) {
+      DecoyPort.current().spawn(player, image, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
+          .lifetimeTicks(12).mimicEquipment().hitsToBreak(1).build());
+    }
     attacker.damage(damage, player);
     Loc at = attacker.location();
-    fx(image, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(image, new FxCue(CUE, RiftCues.path(image, at.add(0D, 1D, 0D))), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player, (FxEmitter cueFx) -> cueFx
         .column(Particles.SQUID_INK, 10, 1.8D)
         .line(Particles.SWEEP_ATTACK, at.x() - image.x(), at.y() + 1D - image.y(), at.z() - image.z(), 4)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

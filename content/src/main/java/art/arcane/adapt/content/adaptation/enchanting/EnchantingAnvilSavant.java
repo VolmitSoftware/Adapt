@@ -30,6 +30,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.AnvilCostPort;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -43,7 +44,6 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
 import java.util.UUID;
-
 
 public class EnchantingAnvilSavant extends SimpleAdaptation<EnchantingAnvilSavant.Config> {
   public static final Id ID = Id.adapt("enchanting/anvil_savant");
@@ -99,6 +99,10 @@ public class EnchantingAnvilSavant extends SimpleAdaptation<EnchantingAnvilSavan
     int saved = current - reduced;
     if (saved > 0) {
       pendingSaved.put(p.uuid(), saved);
+      AnvilCostPort anvils = AnvilCostPort.current();
+      if (anvils.available() && anvils.show(p, current, reduced)) {
+        return;
+      }
       if (actionbarCooldown.isReady(p.uuid(), 350L)) {
         actionbarCooldown.mark(p.uuid());
         HudStatus.show(p, TextFormat.GREEN + Text.key("adapt.enchanting.anvil_savant.saved_message").withMarkup("levels", String.valueOf(saved)).resolve());

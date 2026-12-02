@@ -1,0 +1,105 @@
+{
+  "ramp": [
+    "#1d432a",
+    "#317246",
+    "#4cb06d",
+    "#bbd5c3"
+  ],
+  "accent": "#2FA8D8",
+  "emissive": false,
+  "sprites": [
+    "wisp",
+    "chip",
+    "ribbon",
+    "spark"
+  ],
+  "particles": {},
+  "sounds": {
+    "phase_through": {
+      "variants": [
+        {
+          "event": "minecraft:entity.enderman.teleport",
+          "pitch": 1.6,
+          "volume": 0.4
+        }
+      ]
+    },
+    "roll": {
+      "variants": [
+        {
+          "event": "minecraft:entity.player.small_fall",
+          "pitch": 0.8,
+          "volume": 0.8
+        },
+        {
+          "event": "minecraft:block.wool.step",
+          "pitch": 0.7,
+          "volume": 1.0
+        }
+      ]
+    },
+    "wall_kick": {
+      "variants": [
+        {
+          "event": "minecraft:entity.player.attack.knockback",
+          "pitch": 1.2,
+          "volume": 0.8
+        }
+      ]
+    },
+    "wall_scrape": {
+      "variants": [
+        {
+          "event": "minecraft:block.gravel.step",
+          "pitch": 1.4,
+          "volume": 0.6
+        }
+      ]
+    },
+    "hook_fire": {
+      "subtitle": "Grappling hook fires",
+      "variants": [
+        {
+          "event": "minecraft:entity.fishing_bobber.throw",
+          "pitch": 1.2,
+          "volume": 0.8
+        }
+      ]
+    },
+    "hook_reel": {
+      "subtitle": "Line reels in",
+      "variants": [
+        {
+          "event": "minecraft:entity.fishing_bobber.retrieve",
+          "pitch": 1.0,
+          "volume": 0.7
+        }
+      ]
+    },
+    "vault": {
+      "subtitle": "Player vaults",
+      "variants": [
+        {
+          "event": "minecraft:entity.phantom.flap",
+          "pitch": 1.5,
+          "volume": 0.5
+        },
+        {
+          "event": "minecraft:item.armor.equip_leather",
+          "pitch": 1.2,
+          "volume": 0.6
+        }
+      ]
+    },
+    "slide": {
+      "subtitle": "Player slides",
+      "variants": [
+        {
+          "event": "minecraft:block.gravel.step",
+          "pitch": 1.2,
+          "volume": 0.7
+        }
+      ]
+    }
+  }
+}

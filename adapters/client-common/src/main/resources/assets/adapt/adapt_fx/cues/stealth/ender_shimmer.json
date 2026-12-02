@@ -1,0 +1,54 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:umbra_wisp",
+        "count": 2,
+        "x": "$dx",
+        "y": "$dy",
+        "z": "$dz",
+        "spread": 0.15
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:umbra_wisp",
+        "count": 2,
+        "x": "$hx",
+        "y": "$hy",
+        "z": "$hz",
+        "spread": 0.12
+      }
+    },
+    {
+      "at": 4,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:umbra_wisp",
+        "count": 2,
+        "spread": 0.2
+      }
+    },
+    {
+      "at": 0,
+      "shape": {
+        "type": "line",
+        "particle": "adapt:shade",
+        "x": "$dx",
+        "y": "$dy",
+        "z": "$dz",
+        "points": 8
+      },
+      "sound": {
+        "id": "minecraft:entity.enderman.ambient",
+        "volume": 0.3,
+        "pitch": 0.8
+      }
+    }
+  ]
+}

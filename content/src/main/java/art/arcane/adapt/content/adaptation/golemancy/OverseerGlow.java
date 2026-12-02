@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.viewer.GlowColor;
 
 import java.util.List;
@@ -15,11 +18,17 @@ import java.util.concurrent.atomic.AtomicLong;
 
 final class OverseerGlow {
   private static final GlowColor COLOR = GlowColor.RED;
+  private static final String MARKS = "adapt:golemancy/overseer";
+  private static final String TARGET_KEY = "target";
+  private static final Rgb TARGET = new Rgb(255, 85, 85);
 
   private final Map<UUID, Glow> glows = new ConcurrentHashMap<>();
   private final AtomicLong generations = new AtomicLong();
 
   void show(PlayerRef owner, LivingRef target, int ticks) {
+    if (ticks > 0 && MarkViews.entity(MARKS, TARGET_KEY, owner, target, TARGET, ticks)) {
+      return;
+    }
     ViewerGlowPort coordinator = coordinator();
     if (coordinator == null || !coordinator.isAvailable() || ticks <= 0) {
       return;
@@ -40,6 +49,7 @@ final class OverseerGlow {
   }
 
   void clear(PlayerRef owner) {
+    MarkPort.current().clearViewerKey(MARKS, TARGET_KEY, owner.uuid());
     Glow glow = glows.remove(owner.uuid());
     ViewerGlowPort coordinator = coordinator();
     if (glow != null && coordinator != null) {
@@ -48,6 +58,7 @@ final class OverseerGlow {
   }
 
   void clearAll() {
+    MarkPort.current().clearChannel(MARKS);
     List<Glow> current = List.copyOf(glows.values());
     glows.clear();
     ViewerGlowPort coordinator = coordinator();

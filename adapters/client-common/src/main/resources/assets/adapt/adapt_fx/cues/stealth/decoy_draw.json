@@ -1,0 +1,32 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:shade",
+        "count": 3,
+        "spread": 0.1
+      },
+      "sound": {
+        "id": "minecraft:item.crossbow.loading_middle",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    },
+    {
+      "at": 3,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:afterimage",
+        "count": 1
+      },
+      "sound": {
+        "id": "minecraft:entity.arrow.shoot",
+        "volume": 0.5,
+        "pitch": 1.2
+      }
+    }
+  ]
+}

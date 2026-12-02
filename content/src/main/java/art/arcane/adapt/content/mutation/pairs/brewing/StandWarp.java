@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
@@ -75,7 +76,12 @@ final class StandWarp {
       return;
     }
     stands.put(block, IDLE_ROUNDS);
-    int skip = (int) Math.round(roundTicks * speed.faster(stand, owner, level));
+    double faster = speed.faster(stand, owner, level);
+    if (faster > 0 && TimePort.current().blocksAvailable()
+        && TimePort.current().accelerate(block, 1.0D + faster, Math.max(1, roundTicks))) {
+      return;
+    }
+    int skip = (int) Math.round(roundTicks * faster);
     if (skip > 0) {
       stand.setBrewingTime(Math.max(1, stand.brewingTime() - skip));
     }

@@ -1,5 +1,17 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.content.declare.AdaptIds;
+import java.util.concurrent.ConcurrentHashMap;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -49,6 +61,7 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
 
   private final Map<UUID, Long> lastTap = playerState();
   private final Map<UUID, AirState> states = playerState();
+  private Subscription toggleKey = Subscription.NONE;
 
   public KineticsTerminalToggle() {
     super(ID);
@@ -60,7 +73,7 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, ORDER, GESTURE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, ORDER, GESTURE), GESTURE);
   }
 
   @Override
@@ -77,13 +90,29 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
     statLore(v, Format.f(getGravityDelta(level), 2), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    toggleKey.cancel();
+    toggleKey = BindingRoute.on(this, KineticsDeclarations.TERMINAL_TOGGLE, (PlayerRef p) -> toggle(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    toggleKey.cancel();
+    toggleKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking()) {
-      return;
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), KineticsDeclarations.TERMINAL_TOGGLE)) {
+      toggle(e.player(), true);
     }
+  }
 
-    PlayerRef p = e.player();
+  /** Steps the air mode; {@code gesture} applies the double tap preference, which the own-key binding drops. */
+  private void toggle(PlayerRef p, boolean gesture) {
     AirState state = states.get(p.uuid());
     int airTicks = state == null ? 0 : elapsedAirTicks(p.ticksLived(), state.airborneSinceTick);
     if (!shouldToggle(p.isOnGround(), airTicks, getConfig().minAirTicks)) {
@@ -94,7 +123,7 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
       return;
     }
 
-    if (preference(p, GESTURE) == Gesture.DOUBLE) {
+    if (gesture && BindingRoute.input(this, p, GESTURE) == Gesture.DOUBLE) {
       long now = System.currentTimeMillis();
       Long previous = lastTap.put(p.uuid(), now);
       if (previous == null || now - previous > 350L) {
@@ -110,6 +139,7 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
       case HANG_ONLY -> active.mode == MODE_HANG ? MODE_NONE : MODE_HANG;
     };
     states.put(p.uuid(), active);
+    showMode(p, active.mode);
     if (active.mode == MODE_NONE) {
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
     } else {
@@ -130,6 +160,7 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
       }
       AirState landed = states.remove(p.uuid());
       if (landed != null && landed.mode != MODE_NONE) {
+        showMode(p, MODE_NONE);
         AdaptAttributeService.get().removeAll(p, getId().toString());
         HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
       }
@@ -177,6 +208,28 @@ public class KineticsTerminalToggle extends SimpleAdaptation<KineticsTerminalTog
 
   static double gravityAmount(int mode, double gravityDelta) {
     return mode == MODE_DIVE ? gravityDelta : -gravityDelta;
+  }
+
+  private final Map<UUID, FxAttach> modeCues = new ConcurrentHashMap<>();
+
+  private void showMode(PlayerRef p, int mode) {
+    FxAttach before = modeCues.remove(p.uuid());
+    if (before != null) {
+      before.end();
+    }
+    ScreenPort.current().stop(p, AdaptIds.ScreenEffects.SCREEN_RUSH);
+    if (mode == MODE_NONE) {
+      return;
+    }
+    boolean dive = mode == MODE_DIVE;
+    if (dive) {
+      ScreenPort.current().play(p, ScreenFx.held(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.3F));
+    }
+    FxAttach cue = Fx.attach(this, p, FxCue.of(dive ? KineticsMotionIds.CUE_DIVE : KineticsMotionIds.CUE_HANG),
+        FxKind.AESTHETIC, p);
+    if (cue.active()) {
+      modeCues.put(p.uuid(), cue);
+    }
   }
 
   private void refreshMode(PlayerRef p, int mode, int level) {

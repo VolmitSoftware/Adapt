@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server;
 
+import art.arcane.adapt.testkit.TestBuilds;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
@@ -24,6 +25,7 @@ import art.arcane.adapt.client.protocol.AssetRef;
 import art.arcane.adapt.client.protocol.ClientCapability;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.FeedbackKind;
 import art.arcane.adapt.client.protocol.FrameCodec;
@@ -633,7 +635,8 @@ class ClientUiServiceTest {
     assertThat(accept.server().capabilityMask() & ClientProtocol.JUMPS).isZero();
     assertThat(ReportedJumps.reporting(player.uuid())).isFalse();
     platform.host().runGame(FakeGameContent.v1_20_1());
-    assertThat(ClientUiService.servedCapabilities(platform.host())).isEqualTo(ClientProtocol.ALL);
+    assertThat(ClientUiService.servedCapabilities(platform.host()))
+        .isEqualTo(ClientProtocol.ALL & ~(FidelityProtocol.MODDED_TIER & ~FidelityProtocol.BUKKIT_TIER));
   }
 
   @Test
@@ -959,7 +962,7 @@ class ClientUiServiceTest {
   }
 
   private void hello(int mask) throws ClientProtocolException {
-    service.receive(player.uuid(), FrameCodec.encodeClient(new ClientFrame.Hello(mask == 0 ? 0 : ClientProtocol.VERSION, mask)));
+    service.receive(player.uuid(), FrameCodec.encodeClient(new ClientFrame.Hello(mask == 0 ? 0 : ClientProtocol.VERSION, mask, TestBuilds.CLIENT)));
   }
 
   private void client(ClientFrame frame) throws ClientProtocolException {

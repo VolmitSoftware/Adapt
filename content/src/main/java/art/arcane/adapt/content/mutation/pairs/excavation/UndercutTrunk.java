@@ -12,6 +12,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,12 +25,14 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -69,6 +76,36 @@ public final class UndercutTrunk extends PairAbility<UndercutTrunk.Config> {
     }
   }
 
+  /**
+   * The trunk comes down as a staged wave from the stump up, each piece thrown as a falling block, and the logs fly to
+   * the inventory; false where waves are not drawn.
+   */
+  private boolean fell(PlayerRef player, BlockRef stump, List<BlockRef> logs) {
+    if (!ExcavationFidelity.waves()) {
+      return false;
+    }
+    List<BlockRef> standing = new ArrayList<>();
+    for (BlockRef log : logs) {
+      if (!Mutations.farmed(log) && canBlockBreak(player, log.location())) {
+        standing.add(log);
+      }
+    }
+    standing.sort(Comparator.comparingInt(BlockRef::y));
+    ThrownPort thrown = ThrownPort.current();
+    return ExcavationFidelity.breakWave(player, standing, 1, 2, (BlockRef log) -> {
+      if (!ItemKinds.isLog(log.type()) || !player.isOnline()) {
+        return;
+      }
+      ItemRef wood = AdaptApi.platform().host().items().create(log.type(), 1);
+      if (thrown.available()) {
+        thrown.throwBlock(player, log.state(), log.center(), new Vec3(0.12D, 0.05D, 0.12D),
+            ThrownSpec.builder(AdaptIds.EntityStyles.FELLED_TREE).spin(6D).lifetimeTicks(30).build());
+      }
+      log.setType(Id.minecraft("air"), true);
+      ExcavationFinds.surface(player, log.center(), wood, null);
+    }, null);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     BlockRef stump = context(BlockRef.class);
@@ -79,6 +116,9 @@ public final class UndercutTrunk extends PairAbility<UndercutTrunk.Config> {
     List<BlockRef> logs = tree(stump, byLevel(getConfig().maxLogsByLevel, use.level()));
     if (logs.isEmpty()) {
       return Outcome.MISSED;
+    }
+    if (fell(player, stump, logs)) {
+      return Outcome.INSTANT;
     }
     int felled = 0;
     for (BlockRef log : logs) {

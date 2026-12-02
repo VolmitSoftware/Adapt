@@ -1,5 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.platform.value.Rgb;
+import java.util.Optional;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -32,6 +41,7 @@ import java.util.UUID;
  * seconds seeks it as Heartseeker would, with no lock needed.
  */
 public final class ReturnFire extends PairAbility<ReturnFire.Config> {
+  private static final Id CUE_SEEK = Id.adapt("agility/return_fire");
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
   private final Map<UUID, Mark> marks = playerState();
 
@@ -80,6 +90,14 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
     if (arrow == null || !(use.target() instanceof LivingRef target)) {
       return Outcome.MISSED;
     }
+    MarkPort.current().entity("agility", "return_fire", use.player(), target, MarkStyle.outline(new Rgb(126, 196, 228))
+        .seenThroughWalls(), getConfig().seekTicks);
+    Optional<Bolt> bolt = BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .trail(Id.adapt("living_arrow_trail")).build());
+    if (bolt.isPresent()) {
+      bolt.get().home(target, getConfig().turnPerTick * 90.0D);
+      return Outcome.INSTANT;
+    }
     seek(use.player(), arrow, target, getConfig().seekTicks);
     return Outcome.INSTANT;
   }
@@ -98,7 +116,7 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
       arrow.setVelocity(steered.normalize().multiply(speed));
     }
     if (ticksLeft % 3 == 0) {
-      fx(arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.END_ROD, 1, 0D);
+      cue(arrow.location(), AgilityMoves.cue(CUE_SEEK, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.END_ROD, 1, 0D));
     }
     AdaptApi.scheduler().runEntity(arrow, () -> seek(player, arrow, target, ticksLeft - 1), 1L);
   }

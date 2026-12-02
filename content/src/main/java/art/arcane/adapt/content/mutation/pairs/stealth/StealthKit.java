@@ -5,15 +5,27 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -25,6 +37,8 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -35,7 +49,6 @@ import java.util.function.Predicate;
 /** What the Stealth abilities borrow from the Stealth skill: its detection rules, its decoys, crouched kills, pets and drops. */
 final class StealthKit {
   static final Id STEALTH = Id.adapt("stealth");
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final String GHOST_ARMOR_SLOT = "armor";
 
   private StealthKit() {
@@ -81,6 +94,52 @@ final class StealthKit {
     return entity != null && StealthShadowDecoy.isDecoy(entity) ? StealthShadowDecoy.MINION_KIND.ownerOf(entity) : null;
   }
 
+  /** How far the registered decoy {@code decoy} lures monsters; 0 for the Bukkit stand or no decoy. */
+  static double lureRadius(EntityRef decoy) {
+    StealthShadowDecoy decoys = decoys();
+    Decoy registered = decoys == null ? null : decoys.registeredDecoy(decoy);
+    return registered == null ? 0D : registered.spec().lureRadius();
+  }
+
+  /** Whether {@code decoy} is a registered decoy entity rather than the Bukkit stand. */
+  static boolean registeredDecoy(EntityRef decoy) {
+    StealthShadowDecoy decoys = decoys();
+    return decoys != null && decoys.registeredDecoy(decoy) != null;
+  }
+
+  /** A registered decoy swings {@code hand} back at whoever struck it; the Bukkit stand has no arms to swing. */
+  static void swingBack(EntityRef decoy, Hand hand) {
+    if (registeredDecoy(decoy) && decoy instanceof LivingRef living) {
+      living.swingHand(hand);
+    }
+  }
+
+  /** A registered decoy takes {@code pose}; false for the Bukkit stand or where poses are not drawn. */
+  static boolean pose(EntityRef decoy, DecoySpec.Pose pose) {
+    StealthShadowDecoy decoys = decoys();
+    Decoy registered = decoys == null ? null : decoys.registeredDecoy(decoy);
+    return registered != null && registered.pose(pose);
+  }
+
+  /** A registered decoy raises or draws what it holds in {@code hand} for {@code ticks}; false for the Bukkit stand. */
+  /** The registered decoy that {@code decoy} is, or null for the Bukkit stand. */
+  static @Nullable Decoy registered(@Nullable EntityRef decoy) {
+    StealthShadowDecoy decoys = decoys();
+    return decoys == null || decoy == null ? null : decoys.registeredDecoy(decoy);
+  }
+
+  /** A registered decoy shows {@code item} in {@code hand} instead of its owner's; false for the Bukkit stand. */
+  static boolean hold(EntityRef decoy, Hand hand, @Nullable Id item) {
+    Decoy registered = registered(decoy);
+    return registered != null && registered.hold(hand, item);
+  }
+
+  static boolean useItem(EntityRef decoy, Hand hand, int ticks) {
+    StealthShadowDecoy decoys = decoys();
+    Decoy registered = decoys == null ? null : decoys.registeredDecoy(decoy);
+    return registered != null && registered.useItem(hand, ticks);
+  }
+
   /** The online player with this id, or null. */
   static @Nullable PlayerRef online(@Nullable UUID id) {
     if (id == null) {
@@ -111,6 +170,21 @@ final class StealthKit {
       return null;
     }
     return killer;
+  }
+
+  /**
+   * The Stealth cue {@code name} at the chest of {@code use}'s player, its motes drawn in from where the effect fired
+   * and tinted {@code tint} when given; {@code fallback} is what the effect always drew there.
+   */
+  static void drawIn(BlockUse use, String name, @Nullable Rgb tint, Consumer<FxEmitter> fallback) {
+    PlayerRef player = use.player();
+    Loc chest = player.location().add(0, 1, 0);
+    FxArgs.Builder args = StealthFx.toward(chest, use.at() == null ? chest : use.at());
+    if (tint != null) {
+      args.color("tint", tint);
+    }
+    Fx.cue(use.adaptation(), chest, new FxCue(StealthDeclarations.cue(name), args.build()), FxPriority.TRAIL,
+        FxKind.AESTHETIC, player, fallback);
   }
 
   /** The player's tamed pets within {@code radius}, nearest scan order, at most {@code limit}. */
@@ -191,7 +265,7 @@ final class StealthKit {
       return true;
     }
     UmbralForm umbral = enabled(UmbralForm.ID, UmbralForm.class);
-    return umbral != null && player.isSneaking() && player.hasEffect(INVISIBILITY) && umbral.getActiveLevel(player) > 0;
+    return umbral != null && player.isSneaking() && StealthFx.veiled(player) && umbral.getActiveLevel(player) > 0;
   }
 
   /** Umbral Form's level for the player, or 0 without it. */

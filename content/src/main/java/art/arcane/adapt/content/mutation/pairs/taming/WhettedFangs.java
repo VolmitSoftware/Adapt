@@ -5,16 +5,20 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.Hand;
@@ -83,8 +87,10 @@ public final class WhettedFangs extends PairAbility<WhettedFangs.Config> {
     double damage = byLevel(getConfig().damageByLevel, use.level());
     for (LivingRef pet : pets) {
       AdaptApi.scheduler().runEntity(pet, () -> sharpen(pet, damage));
+      GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_FANG).forTicks((int) getConfig().sharpTicks));
     }
-    fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 12, 0.5D);
+    GuardFx.cue(this, player.location().add(0, 1, 0), TamingDeclarations.CUE_SHARPEN, FxArgs.EMPTY, FxPriority.GAMEPLAY, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

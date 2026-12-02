@@ -1,0 +1,41 @@
+{
+  "ramp": [
+    "#2e4120",
+    "#4d6f35",
+    "#78ac53",
+    "#c5d3bb"
+  ],
+  "accent": "#c3824a",
+  "emissive": false,
+  "sprites": [],
+  "particles": {},
+  "sounds": {
+    "trunk_crack": {
+      "variants": [
+        {
+          "event": "minecraft:block.wood.break",
+          "pitch": 0.6,
+          "volume": 1.0
+        }
+      ]
+    },
+    "trunk_land": {
+      "variants": [
+        {
+          "event": "minecraft:block.wood.place",
+          "pitch": 0.5,
+          "volume": 1.0
+        }
+      ]
+    },
+    "whirl": {
+      "variants": [
+        {
+          "event": "minecraft:entity.player.attack.sweep",
+          "pitch": 0.8,
+          "volume": 0.9
+        }
+      ]
+    }
+  }
+}

@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -37,12 +38,14 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.GeneratedStructure;
 
 import java.util.List;
 import java.util.UUID;
@@ -132,6 +135,19 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
     }
   }
 
+  /** The banner's args: the viewer, the kind and the place named, a structure where one holds the player. */
+  private static FxArgs bannerArgs(PlayerRef player, boolean structure) {
+    FxArgs.Builder args = FxArgs.builder().entity("viewer", player.uuid()).flag("structure", structure)
+        .id("biome", player.world().blockAt(player.location()).biome());
+    if (structure) {
+      List<GeneratedStructure> around = FirstVisits.structuresAround(player.location());
+      if (!around.isEmpty()) {
+        args.id("place", around.get(0).structure());
+      }
+    }
+    return args.build();
+  }
+
   private void rewardDiscovery(PlayerRef player, int level, boolean structure) {
     double xpAmount = firstVisitXp(getLevelPercent(level), getConfig().firstVisitXpBase, getConfig().firstVisitXpFactor);
     if (structure) {
@@ -147,7 +163,7 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
     addStat(player, "discovery.trailblazer.discoveries", 1);
 
     Rgb color = structure ? new Rgb(255, 200, 60) : new Rgb(0, 255, 255);
-    timeline(player, FxKind.AESTHETIC, player)
+    CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure), FxKind.AESTHETIC, player, 18, () -> timeline(player, FxKind.AESTHETIC, player)
         .duration(18)
         .priority(FxPriority.TRANSITION)
         .cullRadius(28)
@@ -157,7 +173,7 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
             f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, structure ? 1.0F : 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
           }
         })
-        .start();
+        .start());
   }
 
   private void flushDiscoveryXp(PlayerRef player) {

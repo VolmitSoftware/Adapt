@@ -28,6 +28,9 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 
 /**
  * Crafting leading Taming, first ability: tack you craft rolls Masterwork, and a hurt pet wearing a Masterwork piece
@@ -94,8 +97,8 @@ public final class FittedTack extends PairAbility<FittedTack.Config> {
       return Outcome.MISSED;
     }
     pet.setHealth(pet.health() + healed);
-    fx(pet.location().add(0, pet.height() * 0.6D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.HEART, 2, 0, 0.2D, 0, 0.2D, 0.02D);
+    cue(pet.location().add(0, pet.height() * 0.6D, 0), FxCue.of(CraftingPairCues.FITTED_TACK), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.particle(Particles.HEART, 2, 0, 0.2D, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
 

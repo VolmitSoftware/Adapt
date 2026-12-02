@@ -202,6 +202,7 @@ public final class RangedFetch {
     }
 
     int requested = stack.amount();
+    RangedFidelity.flyTo(stack, itemLocation, batch.player, RangedFidelity.RETURN_FLIGHT);
     List<ItemRef> leftovers = batch.player.inventory().addItem(stack.copy());
     int remaining = 0;
     for (ItemRef leftover : leftovers) {

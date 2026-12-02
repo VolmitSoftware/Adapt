@@ -1,20 +1,26 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeShieldSplitter;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -78,6 +84,7 @@ public final class SunderingBite extends PairAbility<SunderingBite.Config> {
     if (cleaveLevel > 0) {
       int cap = Math.max(1, (int) Math.round(cleave.getMaxStacks(cleaveLevel) * byLevel(getConfig().capShareByLevel, use.level())));
       marks.apply(owner, victim, cap, cleave.getShredPerStack(cleaveLevel), getConfig().toughnessRatio, getConfig().shredTicks);
+      GuardFx.layer(victim, LayerSpec.of(TamingDeclarations.LAYER_CRACK).forTicks((int) getConfig().shredTicks));
       landed = true;
     }
     if (victim instanceof PlayerRef blocker && blocking(blocker) && PetEvents.level(AxeShieldSplitter.ID, owner) > 0) {
@@ -87,7 +94,10 @@ public final class SunderingBite extends PairAbility<SunderingBite.Config> {
         shieldStruck.put(blocker.uuid(), now);
         int ticks = byLevel(getConfig().shieldTicksByLevel, use.level());
         blocker.setCooldown(SHIELD, Math.max(blocker.cooldownTicks(SHIELD), ticks));
-        fx(blocker.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 8, 0.3D);
+        cue(blocker.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_SHIELD_SUNDER,
+                FxArgs.builder().vector("direction", blocker.location().direction()).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 8, 0.3D));
         landed = true;
       }
     }
@@ -95,7 +105,7 @@ public final class SunderingBite extends PairAbility<SunderingBite.Config> {
   }
 
   private static boolean blocking(PlayerRef player) {
-    return player.isHandRaised() && ItemKinds.isShield(player.activeItem());
+    return player.isHandRaised() && BlockingShields.isShield(player.activeItem());
   }
 
   @ConfigDescription("Your pets' bites strip armor as Sunder does and knock raised shields out.")

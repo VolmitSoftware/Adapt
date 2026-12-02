@@ -63,7 +63,7 @@ class FireproofBondTest {
   private ItemEntityRef drop(boolean linked) {
     ItemRef item = FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 1);
     if (linked) {
-      item.data().set(EnchantingSoulVault.TOKEN_KEY, "token");
+      EnchantingSoulVault.link(item, "token");
     }
     ItemEntityRef entity = bench.world.createItemEntity(new Vec3(2.5D, SignatureBench.Y, 0.5D), item);
     bench.adapt.post(new ItemSpawnEvent(entity, entity.location()));

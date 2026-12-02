@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,9 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -82,7 +88,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
   @Handle(priority = EventPriority.HIGH)
   public void onBlockDropPrepare(BlockDropItemEvent event) {
     PlayerRef player = event.player();
-    if (preferenceEnabled(player, PickaxePreferences.REQUIRE_SNEAK) && !player.isSneaking()) {
+    if (preferenceEnabled(player, PickaxePreferences.REQUIRE_SNEAK) && !stance(player)) {
       return;
     }
     BlockRef block = event.block();
@@ -96,7 +102,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
     }
     int level = context.level();
     boolean silkTouch = tool.enchantments().containsKey(SILK_TOUCH);
-    if (!silkTouch && (level <= 1 || !player.isSneaking())) {
+    if (!silkTouch && (level <= 1 || !stance(player))) {
       return;
     }
 
@@ -132,35 +138,40 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
       if (plan.item().isValid()) {
         plan.item().remove();
       }
-      fx(plan.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, plan.player())
+      cue(plan.center(), new FxCue(PickaxesDeclarations.CUE_SPAWNER_FIZZLE, FxArgs.EMPTY), FxPriority.TRANSITION,
+          FxKind.FUNCTIONAL, plan.player(), (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 6, 0, 0.3, 0, 0.2, 0.02)
-          .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6f, 0.6f, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.5f);
+          .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6f, 0.6f, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.5f));
       return;
     }
 
-    timeline(plan.center(), FxKind.AESTHETIC, plan.player())
-        .duration(18)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(32)
-        .frame((fxE, tick, progress) -> {
-          fxE.ring(Particles.SOUL, 1.4D - (1.2D * progress), 16, 0.4D);
-          fxE.particle(Particles.PORTAL, 4, 0, 0.5, 0, 0.8, 0.1);
-          if (tick == 0) {
-            fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8f, 0.8f);
-          } else if ((tick & 3) == 0) {
-            fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, (float) (1.0D + (progress * 0.8D)));
-          }
-          if (tick == 17) {
-            fxE.particle(Particles.FLASH, 1, 0, 0.5, 0, 0, 0)
-                .ring(Particles.SOUL, 1.6D, 20, 0.4D)
-                .chord(Sounds.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.9f, 1.2f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.0f);
-          }
-        })
-        .start();
+    AxeFidelity.cue(this, plan.center(), PickaxesDeclarations.CUE_SPAWNER_LIFT, FxArgs.EMPTY,
+        FxPriority.TRANSITION, FxKind.AESTHETIC, plan.player(), () -> {
+        timeline(plan.center(), FxKind.AESTHETIC, plan.player())
+            .duration(18)
+            .priority(FxPriority.TRANSITION)
+            .cullRadius(32)
+            .frame((fxE, tick, progress) -> {
+              fxE.ring(Particles.SOUL, 1.4D - (1.2D * progress), 16, 0.4D);
+              fxE.particle(Particles.PORTAL, 4, 0, 0.5, 0, 0.8, 0.1);
+              if (tick == 0) {
+                fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8f, 0.8f);
+              } else if ((tick & 3) == 0) {
+                fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, (float) (1.0D + (progress * 0.8D)));
+              }
+              if (tick == 17) {
+                fxE.particle(Particles.FLASH, 1, 0, 0.5, 0, 0, 0)
+                    .ring(Particles.SOUL, 1.6D, 20, 0.4D)
+                    .chord(Sounds.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.9f, 1.2f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.0f);
+              }
+            })
+            .start();
+    });
     addStat(plan.player(), "pickaxe.silk-spawner.spawners-collected", 1);
-    fx(plan.dropLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, plan.player())
+    cue(plan.dropLocation(), new FxCue(PickaxesDeclarations.CUE_SPAWNER_DROP, FxArgs.EMPTY), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, plan.player(), (FxEmitter fallback) -> fallback
         .column(Particles.END_ROD, 8, 1.0D)
-        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.6f, 0.7f);
+        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.6f, 0.7f));
   }
 
   @Override
@@ -195,5 +206,9 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
   }
 
   private record DropPlan(PlayerRef player, Loc dropLocation, Loc center, ItemEntityRef item) {
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

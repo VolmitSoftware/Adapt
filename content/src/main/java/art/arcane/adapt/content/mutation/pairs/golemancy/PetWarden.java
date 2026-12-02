@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.golem.GolemBrain;
 import art.arcane.adapt.content.golem.GolemCombat;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -68,7 +69,9 @@ public final class PetWarden extends PairAbility<PetWarden.Config> {
     MobRef golem = warden.entity();
     long until = System.currentTimeMillis() + getConfig().commandMillis;
     AdaptApi.scheduler().runEntity(golem, () -> GolemancyRuntime.brain(golem).ifPresent((GolemBrain brain) -> brain.command(attacker, until)));
-    fx(attacker.location().add(0, attacker.height(), 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, use.player()).burst(Particles.ANGRY_VILLAGER, 2, 0.3D);
+    if (!MarkViews.entity(getId().toString(), "target", use.player(), attacker, Golems.TARGET, (int) (getConfig().commandMillis / 50L))) {
+      fx(attacker.location().add(0, attacker.height(), 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, use.player()).burst(Particles.ANGRY_VILLAGER, 2, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 

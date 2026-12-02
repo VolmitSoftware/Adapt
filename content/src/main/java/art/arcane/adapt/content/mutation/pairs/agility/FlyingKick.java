@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -30,8 +33,10 @@ import java.util.UUID;
  * sucker punch, its knockback growing with your speed.
  */
 public final class FlyingKick extends PairAbility<FlyingKick.Config> {
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
-  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter();
+  private static final Id CUE = Id.adapt("agility/flying_kick");
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
+  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter(
+      this, this::watchesWallKick, this::onWallKick);
   private final Map<UUID, Long> launchedAt = playerState();
 
   public FlyingKick(MutationSlot slot) {
@@ -46,30 +51,38 @@ public final class FlyingKick extends PairAbility<FlyingKick.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    if (dashes.dashed(e)) {
-      launchedAt.put(e.player().uuid(), AgilityMoves.now());
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onDash(PlayerRef player) {
+    launchedAt.put(player.uuid(), AgilityMoves.now());
   }
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      releases.before(e);
-    }
+    releases.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (releases.released(e)) {
-      launchedAt.put(e.player().uuid(), AgilityMoves.now());
-    }
+    releases.after(e);
+  }
+
+  private boolean watchesWallKick(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onWallKick(PlayerRef player) {
+    launchedAt.put(player.uuid(), AgilityMoves.now());
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -100,9 +113,11 @@ public final class FlyingKick extends PairAbility<FlyingKick.Config> {
       Vec3 knock = push.normalize().multiply(getConfig().knockback * scale);
       target.setVelocity(new Vec3(knock.x(), getConfig().knockLift, knock.z()));
     }
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    Vec3 kick = push.lengthSquared() <= 1.0E-4D ? Vec3.ZERO : push.normalize();
+    cue(target.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", kick.x())
+        .number("dz", kick.z()).number("height", target.height() / 2D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 6, 0.3D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.8F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.8F));
     return Outcome.INSTANT;
   }
 

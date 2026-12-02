@@ -1,11 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -56,8 +60,13 @@ public final class LifeTincture extends PairAbility<LifeTincture.Config> {
     long now = System.currentTimeMillis();
     long kept = Math.round(left * (1D - byLevel(getConfig().cutByLevel, use.level())));
     use.player().data().set(TragoulLastRites.DEATH_SAVE.deadlineKey(), now + kept);
-    fx(use.player().location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.TOTEM, 12, 0.3D, 0.5D, 0.3D, 0.1D, 0D);
+    TragoulLastRites rites = owned(TragoulLastRites.ID, TragoulLastRites.class);
+    if (rites != null) {
+      HudStatus.cooldown(use.player().uuid(), rites, now, kept);
+    }
+    cue(use.player().location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.TIMER_DRAIN), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.TOTEM, 12, 0.3D, 0.5D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

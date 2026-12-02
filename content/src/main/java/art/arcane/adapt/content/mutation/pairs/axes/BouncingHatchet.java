@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,16 +17,15 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.Comparator;
 
 /**
@@ -35,6 +35,7 @@ import java.util.Comparator;
 public final class BouncingHatchet extends PairAbility<BouncingHatchet.Config> {
   public BouncingHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    AxesKit.onImpact(Id.adapt("axes/pair/bouncing_hatchet"), this::impact);
   }
 
   @Override
@@ -45,17 +46,23 @@ public final class BouncingHatchet extends PairAbility<BouncingHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || e.hitBlock() == null || e.hitEntity() != null || getActiveLevel(player) <= 0) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (impact.hitBlock() == null || impact.hitEntity() != null || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, ball.location(), false, ball);
+    fire(player, null, impact.at(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Impact ball = context(AxesKit.Impact.class);
     Loc impact = use.at();
     PlayerRef player = use.player();
     if (ball == null || impact == null) {
@@ -69,7 +76,7 @@ public final class BouncingHatchet extends PairAbility<BouncingHatchet.Config> {
     if (target == null) {
       return Outcome.MISSED;
     }
-    double damage = AxeThrow.meleeBaseDamage(ball.item().type()) * getConfig().bounceDamageShare;
+    double damage = AxeThrow.meleeBaseDamage(ball.axeType()) * getConfig().bounceDamageShare;
     KineticsWindburst windburst = owned(KineticsWindburst.ID, KineticsWindburst.class);
     double force = (windburst == null || !windburst.isEnabled() ? getConfig().force
         : windburst.getForce(Math.max(1, AxesKit.level(player, windburst)))) * byLevel(getConfig().throwByLevel, use.level());
@@ -77,14 +84,26 @@ public final class BouncingHatchet extends PairAbility<BouncingHatchet.Config> {
     Vec3 flat = new Vec3(away.x(), 0D, away.z());
     Vec3 push = (flat.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 0D) : flat.normalize().multiply(force))
         .add(0D, force * getConfig().lift, 0D);
+    Loc aim = target.location().add(0D, target.height() * 0.5D, 0D);
+    if (ball.flying() != null && ball.flying().active() && ball.flying().redirect(target)) {
+      AdaptApi.scheduler().runEntity(target, () -> {
+        AbilityDamage.deal(target, damage, player);
+        target.setVelocity(target.velocity().add(push));
+        AxesKit.cue(this, aim, AxesDeclarations.CUE_WIND_RING, FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+        });
+      }, Math.max(1, (int) Math.ceil(impact.distance(aim) / 1.2D)));
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(target, () -> {
       AbilityDamage.deal(target, damage, player);
       target.setVelocity(target.velocity().add(push));
     });
-    fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, target.location().x(), target.location().y() + target.height() * 0.5D,
-            target.location().z(), 8)
-        .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.7F, 1.2F);
+    AxesKit.cue(this, impact, AxesDeclarations.CUE_BOUNCE, FxArgs.builder()
+            .number("x", aim.x() - impact.x()).number("y", aim.y() - impact.y()).number("z", aim.z() - impact.z()).build(),
+        FxPriority.COMBAT, player, () -> fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+            .line(Particles.CRIT, target.location().x(), target.location().y() + target.height() * 0.5D,
+                target.location().z(), 8)
+            .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 

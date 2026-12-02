@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "effect.adapt.stone_skin": "Stone Skin",
+    "key.adapt.pickaxe.seam_leap": "Seam Leap",
+    "key.adapt.pickaxe.ore_rush": "Ore Rush",
+    "key.adapt.pickaxe.chisel": "Ore Chisel",
+    "key.adapt.pickaxe.quarry_sense": "Quarry Sense",
+    "key.adapt.pickaxe.mining_stance": "Mining stance (hold)",
+    "key.category.adapt.pickaxe": "Adapt: Pickaxes",
+    "subtitles.adapt.pickaxe.quench": "Ingot quenches",
+    "block.adapt.charge": "Prospector's Charge",
+    "item.adapt.pickaxe.tool.prospectors_charge": "Prospector's Charge"
+  }
+}

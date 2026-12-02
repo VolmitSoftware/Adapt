@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    {
+      "id": "minecraft:warden",
+      "required": false
+    }
+  ]
+}

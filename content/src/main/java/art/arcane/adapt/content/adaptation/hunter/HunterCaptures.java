@@ -64,6 +64,8 @@ public final class HunterCaptures {
     }
     captives.put(creature.uuid(), new Captive(trapper, System.currentTimeMillis() + (Math.max(1L, holdTicks) * 50L)));
     root(creature);
+    HunterFidelity.layer(creature, HunterFidelity.LAYER_SNARE_CAGE, 0, HunterFidelity.BLOOD,
+        (int) Math.min(Integer.MAX_VALUE, Math.max(1L, holdTicks)));
     return true;
   }
 

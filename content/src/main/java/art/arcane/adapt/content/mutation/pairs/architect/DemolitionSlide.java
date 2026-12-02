@@ -3,15 +3,24 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.agility.AgilitySlipstreamSlide;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -31,7 +40,9 @@ import java.util.List;
  * does, straight back into your inventory, as you pass through.
  */
 public final class DemolitionSlide extends PairAbility<DemolitionSlide.Config> {
+  private static final Id LISTENER = Id.adapt("architect/demolition_slide");
   private final PlacedBlocks placed = new PlacedBlocks(512);
+  private final MotionGrant slideKernel = MotionGrant.of(AgilityMotionIds.KERNEL_SLIDE);
 
   public DemolitionSlide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tnt"));
@@ -49,16 +60,35 @@ public final class DemolitionSlide extends PairAbility<DemolitionSlide.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    slideKernel.onAct(LISTENER, this::slid);
+  }
+
+  /** On a modded server the slide kernel itself drives the demolition, tick by tick along the slide. */
+  private void slid(PlayerRef player, MotionResult result) {
+    Vec3 carried = result.velocity();
+    if (placed.isEmpty() || result.state().phase() != AgilityKernels.SLIDING || carried == null
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    Vec3 heading = carried.withY(0D);
+    if (heading.lengthSquared() >= getConfig().slideSpeed * getConfig().slideSpeed
+        && !ahead(player, heading, 1).isEmpty()) {
+      fire(player, null, player.location(), false, heading);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (placed.isEmpty() || !player.isSneaking() || !player.isOnGround() || getActiveLevel(player) <= 0
-        || speed(player) < getConfig().slideSpeed) {
+    if (MotionLedger.port().available() || placed.isEmpty() || !player.isSneaking() || !player.isOnGround()
+        || getActiveLevel(player) <= 0 || speed(player) < getConfig().slideSpeed) {
       return;
     }
     AgilitySlipstreamSlide slide = owned(AgilitySlipstreamSlide.ID, AgilitySlipstreamSlide.class);
-    if (slide != null && Parents.level(slide, player) > 0 && !ahead(player, 1).isEmpty()) {
-      fire(player, null, player.location(), false);
+    if (slide != null && Parents.level(slide, player) > 0 && !ahead(player, player.movement(), 1).isEmpty()) {
+      fire(player, null, player.location(), false, player.movement().withY(0D));
     }
   }
 
@@ -68,32 +98,37 @@ public final class DemolitionSlide extends PairAbility<DemolitionSlide.Config> {
   }
 
   @Override
+  public void unregister() {
+    slideKernel.clear(LISTENER);
+    super.unregister();
+  }
+
+  @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
+    Vec3 given = context(Vec3.class);
+    Vec3 heading = given == null ? player.movement().withY(0D) : given;
     int broken = 0;
-    for (BlockRef block : ahead(player, byLevel(getConfig().blocksByLevel, use.level()))) {
+    for (BlockRef block : ahead(player, heading, byLevel(getConfig().blocksByLevel, use.level()))) {
       if (!canBlockBreak(player, block.location())) {
         continue;
       }
       Id type = block.type();
       placed.forget(block);
       block.setType(Id.minecraft("air"), true);
+      cue(block.center(), new FxCue(ArchitectDeclarations.Cues.SLIDE_BURST, FxArgs.builder().id("block", type)
+              .vector("direction", heading).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.burst(Particles.CLOUD, 4, 0.4D).sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F));
       Erasing.giveBack(player, type, block);
       broken++;
     }
-    if (broken == 0) {
-      return Outcome.MISSED;
-    }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CLOUD, 10, 0.5D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F);
-    return Outcome.INSTANT;
+    return broken == 0 ? Outcome.MISSED : Outcome.INSTANT;
   }
 
   /** Your recent placements in the slide's path, feet and head height, up to {@code most}, nearest first. */
-  private List<BlockRef> ahead(PlayerRef player, int most) {
+  private List<BlockRef> ahead(PlayerRef player, Vec3 heading, int most) {
     List<BlockRef> found = new ArrayList<>();
-    Vec3 direction = player.movement().withY(0D);
+    Vec3 direction = heading.withY(0D);
     if (direction.lengthSquared() < 1.0E-6D) {
       return found;
     }

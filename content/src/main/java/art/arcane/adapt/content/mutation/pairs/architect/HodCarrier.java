@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,11 +19,15 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ai.AdaptGoal;
+import art.arcane.adapt.platform.entity.ai.GoalFlag;
+import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -30,8 +37,12 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Architect leading Taming, first ability: when Supply Line has nothing left to refill your last block, your nearest
@@ -39,6 +50,10 @@ import java.util.Set;
  */
 public final class HodCarrier extends PairAbility<HodCarrier.Config> {
   private static final Set<String> PACK_ANIMALS = Set.of("donkey", "mule", "llama", "trader_llama");
+  private static final Id GOAL = Id.adapt("architect/hod_carrier");
+  private static final int GOAL_PRIORITY = 2;
+  private static final long CALL_MILLIS = 15_000L;
+  private final Map<UUID, Call> calls = new ConcurrentHashMap<>();
 
   public HodCarrier(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chest"));
@@ -76,11 +91,81 @@ public final class HodCarrier extends PairAbility<HodCarrier.Config> {
     if (carrier == null) {
       return Outcome.MISSED;
     }
-    carrier.pathTo(player.location(), getConfig().walkSpeed);
-    fx(carrier.location().add(0D, 1.2D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
-        .particle(Particles.HAPPY_VILLAGER, 6, 0.4D, 0.4D, 0.4D, 0D, 0D)
-        .sound(Sounds.ENTITY_HORSE_BREATHE, 0.7F, 1.1F);
+    if (!answer(carrier, player)) {
+      carrier.pathTo(player.location(), getConfig().walkSpeed);
+    }
+    cue(carrier.location().add(0D, 1.2D, 0D), new FxCue(ArchitectDeclarations.Cues.HOD_CALL,
+            FxArgs.builder().vector("to", player.location().add(0D, 1D, 0D).position()).build()), FxPriority.GAMEPLAY,
+        FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
+            .particle(Particles.HAPPY_VILLAGER, 6, 0.4D, 0.4D, 0.4D, 0D, 0D)
+            .sound(Sounds.ENTITY_HORSE_BREATHE, 0.7F, 1.1F));
     return Outcome.INSTANT;
+  }
+
+  /** Hands the walk to a real goal on the animal where declared content is registered; false where it is not. */
+  private boolean answer(MobRef carrier, PlayerRef player) {
+    if (!ArchitectDeclarations.registered()) {
+      return false;
+    }
+    MobGoalsRef goals = carrier.goals();
+    if (goals == null) {
+      return false;
+    }
+    calls.put(carrier.uuid(), new Call(player.uuid(), System.currentTimeMillis() + CALL_MILLIS));
+    if (!goals.has(GOAL)) {
+      goals.add(GOAL_PRIORITY, new Approach(carrier, calls, getConfig().besideDistance, getConfig().walkSpeed));
+    }
+    return true;
+  }
+
+  private record Call(UUID ownerId, long untilMillis) {
+  }
+
+  /** Walks a called pack animal to its builder until it stands beside them or the call runs out. */
+  private record Approach(MobRef carrier, Map<UUID, Call> calls, double beside, double speed) implements AdaptGoal {
+    @Override
+    public Id key() {
+      return GOAL;
+    }
+
+    @Override
+    public Set<GoalFlag> flags() {
+      return EnumSet.of(GoalFlag.MOVE, GoalFlag.LOOK);
+    }
+
+    @Override
+    public boolean shouldActivate() {
+      PlayerRef owner = owner();
+      return owner != null && carrier.location().sameWorld(owner.location())
+          && carrier.location().distanceSquared(owner.location()) > beside * beside;
+    }
+
+    @Override
+    public void tick() {
+      PlayerRef owner = owner();
+      if (owner != null) {
+        carrier.pathTo(owner.location(), speed);
+      }
+    }
+
+    @Override
+    public void stop() {
+      carrier.stopPathing();
+      PlayerRef owner = owner();
+      if (owner != null && carrier.location().distanceSquared(owner.location()) <= beside * beside) {
+        calls.remove(carrier.uuid());
+      }
+    }
+
+    private @Nullable PlayerRef owner() {
+      Call call = calls.get(carrier.uuid());
+      if (call == null || System.currentTimeMillis() > call.untilMillis()) {
+        calls.remove(carrier.uuid());
+        return null;
+      }
+      PlayerRef owner = AdaptApi.platform().host().player(call.ownerId());
+      return owner != null && owner.isOnline() ? owner : null;
+    }
   }
 
   /** The nearest owned pack animal within {@code reach} not already beside the player; chested ones first. */

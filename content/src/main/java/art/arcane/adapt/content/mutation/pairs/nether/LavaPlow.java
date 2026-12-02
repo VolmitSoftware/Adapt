@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
@@ -76,9 +81,14 @@ public final class LavaPlow extends PairAbility<LavaPlow.Config> {
       return Outcome.MISSED;
     }
     player.setFoodLevel(Math.max(0, player.foodLevel() - getConfig().foodCost));
-    fx(player.location().add(ahead.multiply(1.5D)), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .arc(Particles.LAVA, wave + 1D, 10, Math.atan2(ahead.z(), ahead.x()), Math.PI * 0.5D, 0.2D)
-        .sound(Sounds.BLOCK_LAVA_POP, 0.8F, 0.8F);
+    Loc front = player.location().add(ahead.multiply(1.5D));
+    NetherKit.shock(front, reach, getConfig().knockback, player);
+    double heading = Math.atan2(ahead.z(), ahead.x());
+    cue(front, new FxCue(NetherDeclarations.Cues.LAVA_PLOW, FxArgs.builder()
+            .vector("ahead", ahead).number("width", getConfig().halfWidth * 2D).number("reach", reach).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .arc(Particles.LAVA, wave + 1D, 10, heading, Math.PI * 0.5D, 0.2D)
+            .sound(Sounds.BLOCK_LAVA_POP, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

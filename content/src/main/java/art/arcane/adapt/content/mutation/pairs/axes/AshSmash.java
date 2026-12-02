@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,7 +24,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-
 import java.util.Set;
 
 /** Axes leading Nether, second ability: a Ground Smash on Nether ground sets what it launches alight. */
@@ -38,6 +39,17 @@ public final class AshSmash extends PairAbility<AshSmash.Config> {
 
   public AshSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherrack"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -86,14 +98,18 @@ public final class AshSmash extends PairAbility<AshSmash.Config> {
         continue;
       }
       target.setFireTicks(Math.max(target.fireTicks(), burnTicks));
+      AxesKit.cue(this, target, AxesDeclarations.CUE_EMBER_TRAIL, FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+      });
       if (soulSand) {
         target.addEffect(EffectInstance.of(SLOWNESS, slowTicks + getConfig().airTicks, getConfig().slowAmplifier));
       }
     }
-    fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.FLAME, landed.smash().radius(), 16, 0.1D)
-        .burst(Particles.ASH, 20, 1.2D)
-        .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.8F, 0.7F);
+    AxesKit.cue(this, center, AxesDeclarations.CUE_CINDER_WAVE,
+        FxArgs.builder().number("radius", landed.smash().radius()).build(), FxPriority.GAMEPLAY, player,
+        () -> fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+            .ring(Particles.FLAME, landed.smash().radius(), 16, 0.1D)
+            .burst(Particles.ASH, 20, 1.2D)
+            .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

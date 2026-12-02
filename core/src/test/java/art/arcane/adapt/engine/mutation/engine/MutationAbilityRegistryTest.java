@@ -87,4 +87,40 @@ class MutationAbilityRegistryTest {
     }
     assertThat(abilities).isGreaterThanOrEqualTo(41);
   }
+
+  @Test
+  void everyAdaptationShowsItsDeclaredUsageOrNone() {
+    int withUsage = 0;
+    for (Skill<?> skill : registry.getSkills()) {
+      assertThat(SkillHost.of(skill).getFuel().getUsage()).isEmpty();
+      for (art.arcane.adapt.api.content.Adaptation<?> adaptation : skill.getAdaptations()) {
+        String usage = adaptation.getUsage();
+        assertThat(usage).isEqualTo(SkillHost.optionalText(art.arcane.adapt.engine.adaptation.AdaptationHost.of(adaptation).textKey() + ".usage"));
+        withUsage += usage.isEmpty() ? 0 : 1;
+      }
+    }
+    assertThat(withUsage).isPositive();
+  }
+
+  @Test
+  void everyAbilityShowsItsSignaturesUsageOrNone() {
+    for (Skill<?> lead : registry.getSkills()) {
+      for (Skill<?> partner : registry.getSkills()) {
+        if (lead == partner) {
+          continue;
+        }
+        MutatedSkill mutated = registry.getMutatedSkill(new SkillPair(lead.getId(), partner.getId()));
+        for (MutationAdaptation adaptation : mutated.getMutationAdaptations()) {
+          String key = MutatedText.pairKey(Id.ADAPT, adaptation.getSlot()) + ".usage";
+          String usage = adaptation.getUsage();
+          if (AdaptLanguage.declared(key) == null) {
+            assertThat(usage).as(key).isEmpty();
+          } else {
+            assertThat(usage).as(key).isNotEmpty().doesNotContain("[missing:")
+                .isEqualTo(MutatedText.usage(MutatedText.ENGLISH, mutated.parents(), adaptation.getAbility()));
+          }
+        }
+      }
+    }
+  }
 }

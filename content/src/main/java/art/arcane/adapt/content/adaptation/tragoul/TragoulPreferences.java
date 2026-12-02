@@ -5,6 +5,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.viewer.GlowColor;
+
 import java.util.List;
 import java.util.Set;
 

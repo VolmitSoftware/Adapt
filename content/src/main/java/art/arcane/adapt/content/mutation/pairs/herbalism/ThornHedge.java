@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -26,6 +30,7 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.EntityInsideBlockEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -37,6 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * time, and a mob caught in one leaves you a Blood Trail.
  */
 public final class ThornHedge extends PairAbility<ThornHedge.Config> {
+  private static final Rgb THORN_BLOOD = new Rgb(160, 30, 30);
   private static final DataKey<String> PLANTER = DataKey.adapt("thorn-hedge-planter", DataCodecs.STRING);
   private static final Id BUSH = Id.minecraft("sweet_berry_bush");
   private static final Id SLOWNESS = Id.minecraft("slowness");
@@ -114,8 +120,10 @@ public final class ThornHedge extends PairAbility<ThornHedge.Config> {
     mob.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, getConfig().slowAmplifier));
     long trailTicks = byLevel(getConfig().trailMillisByLevel, use.level()) / 50L;
     wounds.mark(owner, mob, trailTicks, getConfig().trailRange, MAX_TRACKED);
-    fx(mob.location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-        .burst(Particles.CRIT, 4, 0.3D);
+    ExcavationFidelity.outline(getId().toString(), owner, mob, THORN_BLOOD, (int) trailTicks);
+    HerbalismFidelity.cue(this, mob.location().add(0D, 0.5D, 0D), "thorn_prick", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fx) -> fx
+            .burst(Particles.CRIT, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -4,13 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -27,6 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Chronos leading Unarmed, second ability: a recall takes the mob you hold in Seismic Throw's grab back with you. */
 public final class RecallGrip extends RecallKit<RecallGrip.Config> {
+  private static final Id CUE = Id.adapt("chronos/recall_grip");
+
   private final Map<UUID, LivingRef> carried = new ConcurrentHashMap<>();
 
   public RecallGrip(MutationSlot slot) {
@@ -40,6 +48,12 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
 
   @Override
   protected void cast(PlayerRef player, Recall recall) {
+    HoldPort holds = HoldPort.current();
+    if (holds.available()) {
+      double size = byLevel(getConfig().sizeByLevel, getActiveLevel(player));
+      holds.of(player).ifPresent((Hold hold) -> keepIfItFits(player, hold, size, recall));
+      return;
+    }
     SeismicThrow grapple = owned(SeismicThrow.ID, SeismicThrow.class);
     UnarmedGrab.Grab grab = grapple == null ? null : grapple.grab.grabs.get(player.uuid());
     if (grab == null || System.currentTimeMillis() - grab.grabbedAtMillis > grapple.grab.grabTimeoutMillis.getAsLong()) {
@@ -51,6 +65,25 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
         && target.height() <= player.height() * size && target.width() <= player.width() * size) {
       carried.put(player.uuid(), target);
     }
+  }
+
+  /**
+   * A real hold travels with its holder, so a mob that fits stays in the fist through the recall's one teleport; one
+   * too big for the level is let go where it was.
+   */
+  private void keepIfItFits(PlayerRef player, Hold hold, double size, Recall recall) {
+    if (hold.isBlock() || hold.target().isEmpty()) {
+      return;
+    }
+    if (!(hold.target().get() instanceof LivingRef target) || target.height() > player.height() * size
+        || target.width() > player.width() * size) {
+      hold.drop();
+      return;
+    }
+    Loc held = target.location();
+    FxArgs path = held.sameWorld(recall.mark()) ? ChronosCues.path(held, recall.mark()) : FxArgs.EMPTY;
+    cue(target, new FxCue(CUE, path), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.REVERSE_PORTAL, 12, 0.3D, 0.5D, 0.3D, 0.05D, 0D));
   }
 
   @Override
@@ -82,8 +115,10 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
         target.teleport(front, TeleportCause.PLUGIN);
       }
     });
-    fx(from.add(0D, 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.REVERSE_PORTAL, 18, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
+    cue(from.add(0D, 0.8D, 0D), new FxCue(CUE, ChronosCues.path(from, front)), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.REVERSE_PORTAL, 18, 0.3D, 0.5D, 0.3D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

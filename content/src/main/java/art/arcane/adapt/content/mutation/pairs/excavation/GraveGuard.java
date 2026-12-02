@@ -1,17 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.BindingPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.BlockingPerfectGuard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -57,14 +60,15 @@ public final class GraveGuard extends PairAbility<GraveGuard.Config> {
     long now = System.currentTimeMillis();
     if (graveReady.getOrDefault(player.uuid(), 0L) <= now) {
       graveReady.put(player.uuid(), now + getConfig().graveCooldownMillis);
-      Graves.raise(player, e.block().location(), true);
+      HudStatus.cooldown(player, this, getConfig().graveCooldownMillis);
+      Graves.raise(this, player, e.block().location(), true);
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker)
-        || !player.uuid().equals(Graves.digger(attacker)) || !ItemKinds.isShield(player.inventory().offHand())
+        || !player.uuid().equals(Graves.digger(attacker)) || !BlockingShields.isShield(player.inventory().offHand())
         || parried.contains(attacker.uuid()) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -89,6 +93,11 @@ public final class GraveGuard extends PairAbility<GraveGuard.Config> {
     e.setCancelled(true);
     PlayerRef player = use.player();
     attacker.addEffect(EffectInstance.of(SLOWNESS, byLevel(getConfig().slowTicksByLevel, use.level()), 2));
+    if (BindingPort.current().available()) {
+      BlockingPerfectGuard.push(attacker, player.location(), getConfig().knockback);
+      BlockingPerfectGuard.parryFlash(this, player);
+      return Outcome.INSTANT;
+    }
     Vec3 away = attacker.location().position().subtract(player.location().position()).withY(0D);
     if (away.lengthSquared() > 0.01D) {
       attacker.setVelocity(away.normalize().multiply(getConfig().knockback).withY(0.3D));

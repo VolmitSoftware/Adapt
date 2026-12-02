@@ -19,6 +19,9 @@
 package art.arcane.adapt.content.item;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.text.Text;
 
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -31,8 +34,11 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.item.ItemArt;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 public final class ChalkWandItem {
@@ -44,12 +50,19 @@ public final class ChalkWandItem {
   private static final int MAX_CONTROL_POINTS = 32;
   private static final int MAX_HORIZONTAL_COORDINATE = 30_000_000;
   private static final int MAX_VERTICAL_COORDINATE = 4_096;
+  private static final Map<Tool, CustomItem.Definition<CustomItem.Plain>> REGISTERED = registeredItems();
 
   private ChalkWandItem() {
   }
 
+  /** The registered item of each chalk tool, which modded platforms make in place of a marked stick. */
+  public static List<CustomItem.Definition<CustomItem.Plain>> items() {
+    return List.copyOf(REGISTERED.values());
+  }
+
   public static ItemRef create(Tool tool) {
-    ItemRef item = AdaptApi.platform().host().items().create(MATERIAL, 1);
+    boolean registered = Declarations.registered();
+    ItemRef item = registered ? REGISTERED.get(tool).create(1) : AdaptApi.platform().host().items().create(MATERIAL, 1);
     item.setDisplayName(TextFormat.AQUA + tool.nameKey().resolve());
     item.setLore(List.of(
         TextFormat.GRAY + tool.usageKey().resolve(),
@@ -58,18 +71,24 @@ public final class ChalkWandItem {
     ));
     item.setMaxStackSize(1);
     item.setGlintOverride(true);
-    ItemArt.applyLook(item, "chalk-" + tool.id().replace('_', '-'));
+    if (!registered) {
+      ItemArt.applyLook(item, "chalk-" + tool.id().replace('_', '-'));
+    }
     item.data().set(TOOL_KEY, tool.id());
     return item;
   }
 
   public static WandData read(ItemRef item) {
-    if (item == null || item.isEmpty() || !MATERIAL.equals(item.type())) {
+    if (item == null || item.isEmpty()) {
+      return null;
+    }
+    Tool registered = registeredTool(item.type());
+    if (registered == null && !MATERIAL.equals(item.type())) {
       return null;
     }
 
     DataHolder data = item.data();
-    Tool tool = Tool.fromId(data.get(TOOL_KEY));
+    Tool tool = registered != null ? registered : Tool.fromId(data.get(TOOL_KEY));
     if (tool == null) {
       return null;
     }
@@ -158,6 +177,23 @@ public final class ChalkWandItem {
     return Math.abs((long) point.x()) <= MAX_HORIZONTAL_COORDINATE
         && Math.abs((long) point.z()) <= MAX_HORIZONTAL_COORDINATE
         && Math.abs((long) point.y()) <= MAX_VERTICAL_COORDINATE;
+  }
+
+  private static Tool registeredTool(Id type) {
+    for (Map.Entry<Tool, CustomItem.Definition<CustomItem.Plain>> entry : REGISTERED.entrySet()) {
+      if (entry.getValue().id().equals(type)) {
+        return entry.getKey();
+      }
+    }
+    return null;
+  }
+
+  private static Map<Tool, CustomItem.Definition<CustomItem.Plain>> registeredItems() {
+    Map<Tool, CustomItem.Definition<CustomItem.Plain>> items = new EnumMap<>(Tool.class);
+    for (Tool tool : Tool.values()) {
+      items.put(tool, CustomItem.builder(Id.adapt("chalk/" + tool.id()), MATERIAL).maxStackSize(1).allow(VanillaUse.USE).build());
+    }
+    return Collections.unmodifiableMap(items);
   }
 
   public enum Tool {

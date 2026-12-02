@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -328,9 +331,10 @@ public class AgilityFeatherfoot extends SimpleAdaptation<AgilityFeatherfoot.Conf
     }
 
     fxThrottle.mark(p.uuid());
-    fx(block.location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .particle(Particles.CLOUD, 3, 0, 0.05D, 0, 0.15D, 0.02D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 1.6F);
+    cue(block.location().add(0.5D, 1.0D, 0.5D), FxCue.of(AgilityMotionIds.CUE_FOOTFALL), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .particle(Particles.CLOUD, 3, 0, 0.05D, 0, 0.15D, 0.02D)
+            .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 1.6F));
   }
 
   private int getSurfacesIgnored(int level) {

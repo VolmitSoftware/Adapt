@@ -1,0 +1,28 @@
+{
+  "skill": "adapt:hunter",
+  "color": "#91A750",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:instinct"
+    },
+    {
+      "vanilla": "minecraft:damage_indicator",
+      "particle": "adapt:blood_drop"
+    },
+    {
+      "vanilla": "minecraft:angry_villager",
+      "particle": "adapt:instinct",
+      "tint": "#e64628"
+    },
+    {
+      "vanilla": "minecraft:glow",
+      "particle": "adapt:scent"
+    },
+    {
+      "vanilla": "minecraft:happy_villager",
+      "particle": "adapt:scent",
+      "tint": "#8cbe5a"
+    }
+  ]
+}

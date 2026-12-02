@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Brewing leading Unarmed, first ability: drinking your own brew coats your fists for the next bare-hand hits. */
 public final class KnuckleTonic extends PairAbility<KnuckleTonic.Config> {
+  public static final Id FISTS = LayerLook.declare(Id.adapt("brewing/knuckle_tonic"), LayerLook.pips(0x7FD37A));
   private final Map<UUID, CoatedRim.Coating> fists = new ConcurrentHashMap<>();
 
   public KnuckleTonic(MutationSlot slot) {
@@ -66,8 +73,9 @@ public final class KnuckleTonic extends PairAbility<KnuckleTonic.Config> {
     } else {
       fists.put(combat.attacker().uuid(), new CoatedRim.Coating(coating.effects(), coating.blocks() - 1));
     }
-    fx(combat.target().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, combat.attacker())
-        .particle(Particles.WITCH, 6, 0.3D, 0.4D, 0.3D, 0D, 0D);
+    cue(combat.target().location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.KNUCKLE_SPARKS), FxPriority.COMBAT, FxKind.AESTHETIC, combat.attacker(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.WITCH, 6, 0.3D, 0.4D, 0.3D, 0D, 0D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -92,6 +100,9 @@ public final class KnuckleTonic extends PairAbility<KnuckleTonic.Config> {
       return Outcome.MISSED;
     }
     fists.put(use.player().uuid(), new CoatedRim.Coating(List.copyOf(coat), byLevel(getConfig().hitsByLevel, use.level())));
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(use.player(), LayerSpec.of(FISTS).value(byLevel(getConfig().hitsByLevel, use.level())));
+    }
     return Outcome.INSTANT;
   }
 

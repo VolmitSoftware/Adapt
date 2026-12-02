@@ -6,11 +6,14 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -46,6 +49,13 @@ public final class LavaSkater extends PairAbility<LavaSkater.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
+    if (PredictedMotion.available()) {
+      int level = getActiveLevel(player);
+      PredictedMotion.sync(player, NetherDeclarations.Kernels.LAVA_SKATE, level <= 0 ? null : new MotionTuning(level,
+          Map.of("speed", SPRINT_SPEED * byLevel(getConfig().sprintShareByLevel, level), "carve", getConfig().carve,
+              "jumpLift", bounce(byLevel(getConfig().bounceBlocksByLevel, level)))));
+      return;
+    }
     if (!e.changedPosition() || !player.isSprinting() || getActiveLevel(player) <= 0 || !NetherKit.striding(player)) {
       return;
     }
@@ -65,7 +75,7 @@ public final class LavaSkater extends PairAbility<LavaSkater.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJumpEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) > 0 && NetherKit.striding(player)) {
+    if (!PredictedMotion.available() && getActiveLevel(player) > 0 && NetherKit.striding(player)) {
       fire(player, null, player.location(), false, e);
     }
   }
@@ -116,5 +126,7 @@ public final class LavaSkater extends PairAbility<LavaSkater.Config> {
     double[] sprintShareByLevel = {0.7D, 0.85D, 1D};
     @ConfigDoc(value = "Height of a bounce off lava in blocks, at levels 1, 2 and 3.", impact = "Higher values bounce higher.")
     double[] bounceBlocksByLevel = {2D, 3D, 4D};
+    @ConfigDoc(value = "Share of the turn toward the look a predicted skater makes each tick, from 0 to 1.", impact = "Higher values carve tighter turns.")
+    double carve = 0.3D;
   }
 }

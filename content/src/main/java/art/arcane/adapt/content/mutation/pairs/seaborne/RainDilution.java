@@ -4,17 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +26,7 @@ import java.util.Set;
 
 /** Seaborne leading Brewing, first ability: while wet, harmful effects wear off faster and helpful ones last longer. */
 public final class RainDilution extends PairAbility<RainDilution.Config> {
+  private static final Rgb RAIN = new Rgb(90, 150, 230);
   private static final int TICKS_PER_SECOND = 20;
 
   public RainDilution(MutationSlot slot) {
@@ -76,6 +81,12 @@ public final class RainDilution extends PairAbility<RainDilution.Config> {
         continue;
       }
       player.removeEffect(effect.type());
+      ScreenPort screen = ScreenPort.current();
+      if (screen.renders(player)) {
+        screen.hud(player, HudWidgets.EFFECT_RING, FxArgs.builder().id(HudWidgets.EFFECT, effect.type())
+            .flag(HudWidgets.PULSE, true).color(HudWidgets.COLOR, RAIN).text(HudWidgets.KEY, effect.type().toString())
+            .integer(HudWidgets.TICKS, 20).build());
+      }
       if (duration > 0) {
         player.addEffect(EffectInstance.of(effect.type(), duration, effect.amplifier())
             .withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()));

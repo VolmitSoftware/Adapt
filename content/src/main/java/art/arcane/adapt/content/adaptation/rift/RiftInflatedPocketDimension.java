@@ -27,16 +27,21 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.ItemTransferXp;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -68,6 +73,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
           new PlayerPreference.Choice<>(Items.FOOD, Text.key("adapt.riftinflatedpocketdimension.preferences.preference_items_food"), Id.minecraft("bread"), 1))).labelled(Text.key("adapt.riftinflatedpocketdimension.preferences.preference_items"));
 
   private final RiftPocket pocket = new RiftPocket(this, this::acceptsItem);
+  private Subscription bound = Subscription.NONE;
 
   public RiftInflatedPocketDimension() {
     super(ID);
@@ -152,10 +158,11 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
 
     e.setCancelled(true);
     Loc from = target.location().add(0.5, 0.5, 0.5);
+    RiftFidelity.outOfTear(this, p, AdaptApi.platform().host().items().create(requested, moved));
     Vec3 toHand = p.eyeLocation().position().subtract(from.position());
-    fx(from, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(from, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .trail(Particles.PORTAL, toHand.x(), toHand.y(), toHand.z(), Math.max(0.5, toHand.length()), 6)
-        .chord(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4f, 1.7f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 1.6f);
+        .chord(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4f, 1.7f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3f, 1.6f));
     addStat(p, "rift.inflated-pocket.items-pulled", moved);
   }
 
@@ -174,10 +181,22 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
         (PlayerRef player, int moved) -> addStat(player, "rift.inflated-pocket.items-pulled", moved));
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, RiftDeclarations.POCKET_STORE, this::storeHeld);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!preferenceEnabled(p, STORE) || getActiveLevel(p, PlayerRef::isSneaking) <= 0) {
+    if (!preferenceEnabled(p, STORE) || !BindingRoute.vanilla(p, RiftDeclarations.POCKET_STORE)
+        || getActiveLevel(p, PlayerRef::isSneaking) <= 0) {
       return;
     }
 
@@ -185,21 +204,49 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
     if (!acceptsItem(p, dropped.type())) {
       return;
     }
-    InventoryRef enderChest = p.enderChest();
-    if (!canFullyFitInInventory(enderChest, dropped, enderChest.maxStackSize())) {
+    if (!fits(p, dropped)) {
       e.setCancelled(true);
-      fx(p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-          .burst(Particles.SMOKE, 3, 0.2)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
       return;
     }
 
+    Loc dropAt = e.itemDrop().location();
     e.itemDrop().remove();
-    enderChest.addItem(dropped);
+    stored(p, dropped, dropAt);
+  }
 
-    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+  /** The store binding on its own key: the stack in the main hand goes to the ender chest. */
+  private void storeHeld(PlayerRef p) {
+    ItemRef held = p.inventory().mainHand();
+    if (!preferenceEnabled(p, STORE) || !hasActiveAdaptation(p) || held == null || held.isEmpty()
+        || !acceptsItem(p, held.type())) {
+      return;
+    }
+    ItemRef stack = held.copy();
+    if (!fits(p, stack)) {
+      return;
+    }
+    p.inventory().setMainHand(AdaptApi.platform().host().items().empty());
+    stored(p, stack, RiftFidelity.hand(p));
+  }
+
+  private boolean fits(PlayerRef p, ItemRef item) {
+    InventoryRef enderChest = p.enderChest();
+    if (canFullyFitInInventory(enderChest, item, enderChest.maxStackSize())) {
+      return true;
+    }
+    cue(p, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter cueFx) -> cueFx
+        .burst(Particles.SMOKE, 3, 0.2)
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f));
+    return false;
+  }
+
+  private void stored(PlayerRef p, ItemRef dropped, Loc dropAt) {
+    p.enderChest().addItem(dropped);
+    RiftFidelity.intoTear(this, dropped, dropAt, RiftFidelity.hand(p), p);
+
+    cue(p, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .particle(Particles.PORTAL, 5, 0, 1.0, 0, 0.2, 0.03)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 1.4f);
+        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 1.4f));
     double credited = ItemTransferXp.claim(getSkill(), p, dropped.type().legacyName(),
         dropped.amount(), dropped.maxStackSize(), getConfig().transferXpWindowMillis);
     if (credited > 0D) {
@@ -248,12 +295,17 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
 
   /** The chime of a refill; an empty hand also gets the portal puff at the placed block. */
   public static void refillFx(Adaptation<?> owner, PlayerRef p, BlockRef placedBlock, boolean wasEmptyHand) {
+    if (RiftFidelity.flies() && AdaptApi.platform().host().items().isItem(placedBlock.type())) {
+      RiftFidelity.outOfTear(owner, p, AdaptApi.platform().host().items().create(placedBlock.type(), 1));
+    }
     if (wasEmptyHand) {
-      Fx.now(owner, placedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.AESTHETIC, p)
+      RiftCues.play(owner, placedBlock.location().add(0.5, 0.5, 0.5), RiftCues.POCKET, FxPriority.TRAIL, FxKind.AESTHETIC, p,
+          (FxEmitter cueFx) -> cueFx
           .particle(Particles.REVERSE_PORTAL, 3, 0, 0.3, 0, 0.15, 0.02)
-          .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.3f, 1.9f);
+          .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.3f, 1.9f));
     } else {
-      Fx.now(owner, p, FxPriority.TRAIL, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.3f, 1.9f);
+      RiftCues.play(owner, p, RiftCues.POCKET, FxPriority.TRAIL, FxKind.AESTHETIC, p,
+          (FxEmitter cueFx) -> cueFx.sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.3f, 1.9f));
     }
   }
 

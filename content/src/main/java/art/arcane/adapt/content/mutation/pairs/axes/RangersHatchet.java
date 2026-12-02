@@ -5,6 +5,10 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -12,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.ranged.RangedForce;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -22,7 +27,6 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
@@ -37,6 +41,10 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
 
   public RangersHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    AxesKit.onImpact(Id.adapt("axes/pair/rangers_hatchet"), this::impact);
+    AxeThrow.onModdedThrow(Id.adapt("axes/pair/rangers_hatchet"), (PlayerRef thrower, AxeThrow.ThrowShape shape) ->
+        getActiveLevel(thrower) > 0 ? new AxeThrow.ThrowShape(shape.speedScale() * (1D + speedBonus(thrower)),
+            shape.gravity() * getConfig().moddedGravityShare, shape.whirl()) : shape);
   }
 
   @Override
@@ -48,48 +56,60 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+    thrown(e.player());
+  }
+
+  private void thrown(PlayerRef player) {
     if (getActiveLevel(player) <= 0) {
       return;
     }
-    ProjectileRef ball = AxesKit.justThrown(player);
+    AxesKit.Launched launched = AxesKit.justThrown(player);
+    ProjectileRef ball = launched == null ? null : launched.ball();
     if (ball != null && !flights.containsKey(ball.uuid()) && flights.size() < getConfig().maxTracked) {
       flights.put(ball.uuid(), getActiveLevel(player));
       ball.setVelocity(ball.velocity().multiply(1D + speedBonus(player)));
+    } else if (launched != null && ball == null) {
+      Fx.attach(this, launched.entity(), new FxCue(AxesDeclarations.CUE_RANGER_STREAK, FxArgs.EMPTY), FxKind.AESTHETIC,
+          player);
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || getActiveLevel(player) <= 0) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, e.hitEntity() instanceof LivingRef living ? living : null, ball.location(), false, e);
+    fire(player, impact.hitEntity() instanceof LivingRef living ? living : null, impact.at(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    AxesKit.Impact e = context(AxesKit.Impact.class);
     Loc impact = use.at();
     if (e == null || impact == null) {
       return Outcome.MISSED;
     }
-    ProjectileRef ball = e.projectile();
-    flights.remove(ball.uuid());
+    flights.remove(e.axe());
     PlayerRef player = use.player();
-    double damage = AxeThrow.meleeBaseDamage(ball.item().type()) * getConfig().extraHitShare;
+    double damage = AxeThrow.meleeBaseDamage(e.axeType()) * getConfig().extraHitShare;
     LivingRef struck = use.target();
     if (struck != null && use.level() >= getConfig().pierceLevel) {
-      Vec3 heading = ball.velocity().lengthSquared() > 1.0E-6D ? ball.velocity().normalize()
+      Vec3 heading = e.velocity().lengthSquared() > 1.0E-6D ? e.velocity().normalize()
           : struck.location().position().subtract(player.location().position()).normalize();
       strike(player, next(player, impact.add(heading.multiply(getConfig().pierceReach * 0.5D)), getConfig().pierceReach,
           struck), damage);
     } else if (struck == null && e.hitBlock() != null && use.level() >= getConfig().bounceLevel) {
       strike(player, next(player, impact, getConfig().bounceReach, null), damage);
     }
-    AxesKit.recall(player, ball.uuid());
+    AxesKit.recall(player, e.axe());
     return Outcome.INSTANT;
   }
 
@@ -117,6 +137,10 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+  }
+
+  @Override
   public void unregister() {
     flights.clear();
     super.unregister();
@@ -138,5 +162,7 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
     double bounceReach = 5D;
     @ConfigDoc(value = "Most throws remembered at once.", impact = "Lower values bound memory on busy servers.")
     int maxTracked = 256;
+    @ConfigDoc(value = "Share of normal gravity a modded thrown axe keeps, for a flatter arc.", impact = "Lower values fly flatter.")
+    double moddedGravityShare = 0.4D;
   }
 }

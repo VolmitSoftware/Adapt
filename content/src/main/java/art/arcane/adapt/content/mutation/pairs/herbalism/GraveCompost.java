@@ -3,10 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -32,6 +36,8 @@ import java.util.Set;
  * the ground around it, and each globe grows the crops in the cascade's reach.
  */
 public final class GraveCompost extends PairAbility<GraveCompost.Config> {
+  private Subscription cascadeHook = Subscription.NONE;
+
   private static final DataKey<Byte> GLOBE = DataKey.adapt("tragoul-globe", DataCodecs.BYTE);
   private static final Set<Id> REMAINS = Set.of(Id.minecraft("rotten_flesh"), Id.minecraft("bone"));
   private static final int SCAN_BUDGET = 8192;
@@ -49,6 +55,22 @@ public final class GraveCompost extends PairAbility<GraveCompost.Config> {
   @Override
   public boolean paysOut() {
     return true;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
+      BlockRef composter = HerbalismG4Parts.pressTarget(player);
+      if (composter != null && getActiveLevel(player) > 0) {
+        fire(player, null, composter.center(), false, composter);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    cascadeHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -98,9 +120,10 @@ public final class GraveCompost extends PairAbility<GraveCompost.Config> {
         }
       });
     }
-    fx(composter.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.SOUL, 8, 0, 0.5D, 0, 0.5D, 0.02D)
-        .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 0.8F);
+    cue(composter.center(), new FxCue(Id.adapt("herbalism/compost_fill"), FxArgs.builder().id("accent", Id.adapt("soul_wisp")).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.SOUL, 8, 0, 0.5D, 0, 0.5D, 0.02D)
+            .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 0.8F));
     return Outcome.INSTANT;
   }
 

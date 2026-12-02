@@ -5,11 +5,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -77,6 +82,9 @@ public final class HonedFocus extends PairAbility<HonedFocus.Config> {
     honed.put(player.uuid(), new Honed(target.uuid(), steps));
     double per = apex.getPerStackBonus(level);
     e.setDamage(e.damage() * (1D + ((cap - 1 + steps) * per)) / (1D + ((cap - 1) * per)));
+    cue(target, new FxCue(HunterPairCues.HONED_FOCUS, FxArgs.builder().integer("steps", steps).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

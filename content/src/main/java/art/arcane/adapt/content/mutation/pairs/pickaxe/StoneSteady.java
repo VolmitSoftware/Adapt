@@ -4,12 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -52,6 +58,9 @@ public final class StoneSteady extends PairAbility<StoneSteady.Config> {
       int left = player.cooldownTicks(SHIELD);
       if (left > 0) {
         player.setCooldown(SHIELD, Math.max(1, left - shorter));
+        cue(player, new FxCue(PickaxesDeclarations.CUE_SHIELD_DUST, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC,
+            player, (FxEmitter fallback) -> {
+            });
       }
     }, 1);
     return Outcome.INSTANT;

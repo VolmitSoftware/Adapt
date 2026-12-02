@@ -25,7 +25,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +35,9 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,6 +51,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 
 public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShield.Config> {
+  public static final Rgb SHANK_AMBER = new Rgb(210, 140, 40);
   public static final Id ID = Id.adapt("herbalism/hungry_shield");
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.herbalism.preferences.herbalismhungryshield.food-reserve"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> BASICS = CommonPreferences.toggle("basics", Text.key("adapt.herbalism.preferences.herbalismhungryshield.basics"), CommonPreferences.Toggle.ON);
@@ -146,16 +151,24 @@ public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShiel
   }
 
   public static void absorbFx(Adaptation<?> owner, PlayerRef p, double ringRadius, int intensity) {
-    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    hudFlash(p, SHANK_AMBER);
+    HerbalismFidelity.cue(owner, p.location().add(0, 1, 0), "hunger_guard", FxArgs.builder().number("radius", ringRadius)
+        .integer("intensity", intensity).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .dustRing(new Rgb(210, 140, 40), ringRadius, 16, 1.0F)
         .burst(Particles.CRIT, intensity, 0.5D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 0.7F);
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 0.7F));
+  }
+
+  /** The hunger shanks that pay flash on the HUD of a player whose client draws screen effects. */
+  public static boolean hudFlash(PlayerRef p, Rgb color) {
+    return ExcavationFidelity.screen(p, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.35F, 8).color(color));
   }
 
   public static void shieldBreakFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .burst(Particles.SMOKE, 3, 0.3D)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.6F, Sounds.ITEM_SHIELD_BLOCK, 0.3F, 0.5F);
+    HerbalismFidelity.cue(owner, p.location().add(0, 1, 0), "hunger_break", FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 3, 0.3D)
+            .chord(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.6F, Sounds.ITEM_SHIELD_BLOCK, 0.3F, 0.5F));
   }
 
   @ConfigDescription("Take damage to your hunger before your health, covering more damage types as the adaptation levels up.")

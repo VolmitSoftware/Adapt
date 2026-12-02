@@ -26,16 +26,25 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.multiItems.MultiArmor;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -68,6 +77,8 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   private static final MultiArmor multiarmor = new MultiArmor();
   private static final long SWAP_COOLDOWN_MILLIS = 3000L;
   private final Cooldowns swapCooldowns = cooldowns();
+  private Subscription glideKey = Subscription.NONE;
+  private Subscription splitKey = Subscription.NONE;
 
 
   public BlockingMultiArmor() {
@@ -118,6 +129,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
     }
 
     PlayerRef p = e.player();
+    listenForGlide();
     ItemRef chest = p.inventory().armor(EquipmentSlot.CHEST);
     if (chest.isEmpty() || !hasActiveAdaptation(p) || !validateArmor(chest)) {
       return;
@@ -135,7 +147,8 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
       swapCooldowns.mark(p.uuid(), SWAP_COOLDOWN_MILLIS);
       transformFx(p, false);
       addStat(p, "blocking.multi-armor.swaps", 1);
-    } else if (preferenceEnabled(p, BlockingPreferences.FALL) && preference(p, BlockingPreferences.FALL_DISTANCE).exceeded(p.fallDistance())) {
+    } else if (glideKey == Subscription.NONE && preferenceEnabled(p, BlockingPreferences.FALL)
+        && preference(p, BlockingPreferences.FALL_DISTANCE).exceeded(p.fallDistance())) {
       if (ItemKinds.isElytra(chest)) {
         return;
       }
@@ -146,44 +159,93 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
     }
   }
 
+  /**
+   * Where the glide key reaches the server, pressing it in the air unfolds the wings on that frame, in place of the
+   * fall-distance swap a move event later.
+   */
+  private synchronized void listenForGlide() {
+    if (glideKey == Subscription.NONE) {
+      glideKey = GuardFx.onPress(this, BlockingDeclarations.GLIDE, this::glide);
+    }
+  }
+
+  private void glide(PlayerRef p) {
+    AdaptApi.scheduler().runEntity(p, () -> {
+      ItemRef chest = p.inventory().armor(EquipmentSlot.CHEST);
+      if (p.isOnGround() || p.isFlying() || chest.isEmpty() || !hasActiveAdaptation(p) || !validateArmor(chest)
+          || !ItemKinds.isChestplate(chest) || !swapCooldowns.isReady(p.uuid(), SWAP_COOLDOWN_MILLIS)) {
+        return;
+      }
+      p.inventory().setArmor(EquipmentSlot.CHEST, multiarmor.nextElytra(chest));
+      p.setGliding(true);
+      swapCooldowns.mark(p.uuid(), SWAP_COOLDOWN_MILLIS);
+      transformFx(p, true);
+      addStat(p, "blocking.multi-armor.swaps", 1);
+    });
+  }
+
+  @Override
+  public void unregister() {
+    splitKey.cancel();
+    glideKey.cancel();
+    glideKey = Subscription.NONE;
+    super.unregister();
+  }
+
   private void transformFx(PlayerRef p, boolean toElytra) {
+    FxArgs args = FxArgs.builder().flag("unfold", toElytra).build();
     if (toElytra) {
-      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+      GuardFx.cue(this, p, BlockingDeclarations.CUE_MULTI_ARMOR, args, FxPriority.TRANSITION, p, (FxEmitter emitter) -> emitter
           .column(Particles.WAX_ON, 10, 1.8D)
           .burst(Particles.END_ROD, 3, 0.2D)
-          .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.ENTITY_IRON_GOLEM_STEP, 0.5F, 0.77F, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.4F);
+          .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.ENTITY_IRON_GOLEM_STEP, 0.5F, 0.77F, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.4F));
+      ScreenPort.current().play(p, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 2, 1, 5, null));
       return;
     }
-    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    GuardFx.cue(this, p, BlockingDeclarations.CUE_MULTI_ARMOR_FOLD, args, FxPriority.TRANSITION, p, (FxEmitter emitter) -> emitter
         .column(Particles.WAX_ON, 10, 1.8D)
         .burst(Particles.END_ROD, 3, 0.2D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.BLOCK_BEEHIVE_SHEAR, 0.5F, 0.77F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.4F, 0.9F);
+        .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.BLOCK_BEEHIVE_SHEAR, 0.5F, 0.77F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.4F, 0.9F));
   }
 
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p)) {
+    if (!hasActiveAdaptation(p) || !p.isSneaking() || !BindingRoute.vanilla(p, BlockingDeclarations.SPLIT)) {
       return;
     }
-    if (p.isSneaking()) {
-      if (validateArmor(e.itemDrop().item())) {
-        ItemRef source = e.itemDrop().item();
-        List<ItemRef> drops = multiarmor.explode(source);
-
-        AdaptApi.scheduler().runEntity(p, () -> {
-          fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-              .particle(Particles.itemCrack(source), 12, 0, 0.2D, 0, 0.3D, 0.05D)
-              .burst(Particles.CRIT, 4, 0.3D)
-              .chord(Sounds.ENTITY_IRON_GOLEM_DEATH, 0.25F, 0.77F, Sounds.BLOCK_ANVIL_DESTROY, 0.3F, 1.1F);
-          for (ItemRef i : drops) {
-            p.world().dropItem(p.location().position(), i);
-          }
-        });
-        e.itemDrop().setItem(AdaptApi.platform().host().items().empty());
-      }
+    if (validateArmor(e.itemDrop().item())) {
+      split(p, e.itemDrop().item());
+      e.itemDrop().setItem(AdaptApi.platform().host().items().empty());
     }
+  }
+
+  /** The split binding on its own key: splits the Multi-Armor in the main hand into its pieces. */
+  private void splitHeld(PlayerRef p) {
+    ItemRef held = p.inventory().mainHand().copy();
+    if (hasActiveAdaptation(p) && validateArmor(held)) {
+      p.inventory().setMainHand(AdaptApi.platform().host().items().empty());
+      split(p, held);
+    }
+  }
+
+  private void split(PlayerRef p, ItemRef source) {
+    List<ItemRef> drops = multiarmor.explode(source);
+    AdaptApi.scheduler().runEntity(p, () -> {
+      cue(p, new FxCue(BlockingDeclarations.CUE_ARMOR_SPLIT, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+          .particle(Particles.itemCrack(source), 12, 0, 0.2D, 0, 0.3D, 0.05D)
+          .burst(Particles.CRIT, 4, 0.3D)
+          .chord(Sounds.ENTITY_IRON_GOLEM_DEATH, 0.25F, 0.77F, Sounds.BLOCK_ANVIL_DESTROY, 0.3F, 1.1F));
+      for (ItemRef i : drops) {
+        p.world().dropItem(p.location().position(), i);
+      }
+    });
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    splitKey = BindingRoute.on(this, BlockingDeclarations.SPLIT, this::splitHeld);
   }
 
 
@@ -207,9 +269,9 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
 
           if (multiarmor.explode(cursor).size() >= getSlots(level) || multiarmor.explode(clicked).size() >= getSlots(level)) {
             e.setCancelled(true);
-            fx(player, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+            cue(player, new FxCue(BlockingDeclarations.CUE_ARMOR_REFUSE, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
                 .particle(Particles.SMOKE, 3, 0, 1.0D, 0, 0.1D, 0.01D)
-                .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0F, 0.77F);
+                .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0F, 0.77F));
             return;
           }
         }
@@ -219,9 +281,9 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
             e.setCancelled(true);
             e.setCursor(AdaptApi.platform().host().items().empty());
             e.setCurrentItem(multiarmor.build(cursor, clicked));
-            fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            cue(player, new FxCue(BlockingDeclarations.CUE_ARMOR_FUSE, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
                 .burst(Particles.END_ROD, 8, 0.4D)
-                .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.4F);
+                .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.4F));
           }
         }
       }

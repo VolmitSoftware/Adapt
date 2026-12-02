@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.internal;
 
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -19,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** What the engine does for any attached skill or adaptation: config, ticking, lifetime and shared helpers. */
 @ApiStatus.Internal
@@ -93,4 +95,16 @@ public interface ComponentRuntime {
   FxTimeline timeline(EntityRef entity, FxKind kind, @Nullable PlayerRef cause);
 
   void sfx(Loc location, Id sound, float volume, float pitch, FxKind kind, @Nullable PlayerRef cause);
+
+  /** A named cue at {@code location}; without a cue runtime the fallback draws it on an ordinary emitter. */
+  default void cue(Loc location, FxCue cue, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                   Consumer<FxEmitter> fallback) {
+    fallback.accept(fx(location, priority, kind, cause));
+  }
+
+  /** As {@link #cue(Loc, FxCue, FxPriority, FxKind, PlayerRef, Consumer)}, at {@code entity}. */
+  default void cue(EntityRef entity, FxCue cue, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                   Consumer<FxEmitter> fallback) {
+    fallback.accept(fx(entity, priority, kind, cause));
+  }
 }

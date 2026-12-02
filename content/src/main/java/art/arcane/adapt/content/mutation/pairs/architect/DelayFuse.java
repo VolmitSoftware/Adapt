@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -69,7 +72,8 @@ public final class DelayFuse extends PairAbility<DelayFuse.Config> {
         }
       }, Math.max(1, delay + (pulse * every)));
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.6F, 1.6F);
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FUSE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.6F, 1.6F));
     return Outcome.INSTANT;
   }
 

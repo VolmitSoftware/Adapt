@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -19,6 +21,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemTeleport;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -149,7 +152,8 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     }
     double bonus = getConfig().ambushBonusPerAssassinateLevel * assassinate * byLevel(getConfig().shareByLevel, level);
     e.setDamage(e.damage() * (1D + bonus));
-    fx(victim.location().add(0, victim.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 12, 0.3D);
+    cue(victim.location().add(0, victim.height() * 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_SENTRY_AMBUSH),
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx.burst(Particles.CRIT, 12, 0.3D));
   }
 
   @Override
@@ -170,7 +174,8 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     GolemTeleport.teleport(sentry, behind);
     long until = System.currentTimeMillis() + getConfig().commandMillis;
     AdaptApi.scheduler().runEntity(body, () -> GolemancyRuntime.brain(body).ifPresent((GolemBrain brain) -> brain.command(mob, until)));
-    fx(behind.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SMOKE, 10, 0.4D);
+    cue(behind.add(0, 1, 0), FxCue.of(GolemancyDeclarations.CUE_SHADOW_STEP), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

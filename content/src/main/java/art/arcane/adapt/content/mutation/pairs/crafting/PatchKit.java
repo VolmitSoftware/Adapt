@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,6 +15,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -75,17 +81,19 @@ public final class PatchKit extends PairAbility<PatchKit.Config> {
   @Nullable ItemRef repaired(List<ItemRef> matrix, int level) {
     ItemRef shield = null;
     int patches = 0;
+    int iron = 0;
     for (ItemRef cell : matrix) {
       if (cell == null || cell.isEmpty()) {
         continue;
       }
-      if (TunedShield.SHIELD.equals(cell.type())) {
+      if (BlockingShields.isShield(cell)) {
         if (shield != null) {
           return null;
         }
         shield = cell;
       } else {
         patches++;
+        iron += IRON.equals(cell.type()) ? 1 : 0;
       }
     }
     if (shield == null || shield.damage() <= 0 || patches <= 0) {
@@ -93,6 +101,7 @@ public final class PatchKit extends PairAbility<PatchKit.Config> {
     }
     ItemRef repaired = shield.copyWithAmount(1);
     repaired.setDamage(Math.max(0, shield.damage() - (patches * byLevel(getConfig().repairByLevel, level))));
+    ItemVariants.apply(repaired, iron * 2 >= patches ? ItemVariants.PATCH_IRON : ItemVariants.PATCH_PLANK);
     return repaired;
   }
 
@@ -105,8 +114,9 @@ public final class PatchKit extends PairAbility<PatchKit.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    fx(use.player().location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.5F);
+    cue(use.player().location().add(0, 1, 0), new FxCue(CraftingPairCues.PATCH_KIT, FxArgs.builder()
+            .vector("direction", use.player().location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fx) -> fx.sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.5F));
     return Outcome.INSTANT;
   }
 

@@ -11,6 +11,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -84,6 +86,10 @@ public final class VeinBurst extends PairAbility<VeinBurst.Config> {
       Vec3 push = away.lengthSquared() < 1.0E-4D ? new Vec3(0D, 0D, 0D) : away.normalize().multiply(getConfig().strength);
       entity.setVelocity(push.withY(getConfig().lift));
       thrown++;
+    }
+    if (ShockPort.current().available()
+        && ShockPort.current().shock(at, new ShockSpec(radius, getConfig().strength, Math.max(2, (int) Math.ceil(radius / 2D)), player))) {
+      return thrown > 0 ? Outcome.INSTANT : Outcome.MISSED;
     }
     fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.GUST, 1, 0, 0, 0, 0D, 0D)

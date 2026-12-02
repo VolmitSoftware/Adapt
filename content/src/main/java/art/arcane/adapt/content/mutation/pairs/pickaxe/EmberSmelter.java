@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,12 +15,15 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -90,6 +96,10 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
       if (!item.item().type().equals(ingot)) {
         continue;
       }
+      if (FlyInPort.current().available()) {
+        Loc from = smelt.golem() != null ? smelt.golem().location().add(0, 1.2D, 0) : item.location();
+        FlyInPort.current().fly(item.item().copy(), from, player, FlyInSpec.SINGLE);
+      }
       for (ItemRef left : player.inventory().addItem(item.item().copy())) {
         player.world().dropItem(player.location().position(), left);
       }
@@ -98,7 +108,8 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
     }
     if (smelt.golem() != null) {
       Loc golem = smelt.golem().location().add(0, 1.5D, 0);
-      fx(golem, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.FLAME, 8, 0, 0.3D, 0, 0.3D, 0.02D);
+      cue(golem, new FxCue(PickaxesDeclarations.CUE_GOLEM_SMELT, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.particle(Particles.FLAME, 8, 0, 0.3D, 0, 0.3D, 0.02D));
     }
     return Outcome.INSTANT;
   }

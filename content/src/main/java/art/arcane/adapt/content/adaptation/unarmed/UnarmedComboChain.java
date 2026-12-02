@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -35,6 +37,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,6 +50,7 @@ import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 
 public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config> {
@@ -147,9 +151,14 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
   }
 
   public static void feedback(Adaptation<?> owner, PlayerRef cause, Loc hitLocation, int stacks, int maxStacks) {
+    FxCue counter = new FxCue(UnarmedDeclarations.cue("combo"), meterArgs(stacks, maxStacks));
     if (stacks >= maxStacks) {
       Loc center = hitLocation.add(0, 1, 0);
-      Fx.now(owner, center, FxPriority.COMBAT, FxKind.FUNCTIONAL, cause).sound(Sounds.BLOCK_ANVIL_PLACE, 0.55F, 1.7F);
+      Fx.cue(owner, center, counter, FxPriority.COMBAT, FxKind.FUNCTIONAL, cause,
+          (FxEmitter fx) -> fx.sound(Sounds.BLOCK_ANVIL_PLACE, 0.55F, 1.7F));
+      if (UnarmedFx.registered()) {
+        return;
+      }
       FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
           .duration(8)
           .priority(FxPriority.COMBAT)
@@ -166,17 +175,34 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     float pitch = Math.min(2.0F, 0.85F + (stacks * 0.09F));
     ParticleSpec tier = stacks >= (maxStacks * 0.6D) ? Particles.WAX_ON : Particles.CRIT;
     int count = 4 + Math.min(14, stacks * 2);
-    FxEmitter fx = Fx.now(owner, hitLocation.add(0, 0.9, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, cause)
-        .particle(tier, count, 0, 0, 0, 0.22D, 0.1D)
-        .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.55F, pitch);
-    if (stacks >= maxStacks - 1) {
-      fx.particle(Particles.WAX_ON, 2, 0, 1.0D, 0, 0.2D, 0.05D);
-    }
+    Fx.cue(owner, hitLocation.add(0, 0.9, 0), counter, FxPriority.COMBAT, FxKind.FUNCTIONAL, cause, (FxEmitter fx) -> {
+      fx.particle(tier, count, 0, 0, 0, 0.22D, 0.1D).sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.55F, pitch);
+      if (stacks >= maxStacks - 1) {
+        fx.particle(Particles.WAX_ON, 2, 0, 1.0D, 0, 0.2D, 0.05D);
+      }
+    });
+  }
+
+  /**
+   * The combo meter: an arc filling {@code stacks / max} of a circle in a colour shifting toward the max colour,
+   * sparks growing with stacks, and at max a locked chi ring ({@code lock} points, zero below max).
+   */
+  static FxArgs meterArgs(int stacks, int maxStacks) {
+    double fill = maxStacks <= 0 ? 1D : Math.min(1D, stacks / (double) maxStacks);
+    Rgb tint = new Rgb((int) Math.round(230 + (25 * fill)), (int) Math.round(200 - (120 * fill)), (int) Math.round(120 - (90 * fill)));
+    return FxArgs.builder().integer("stacks", stacks).integer("max", maxStacks)
+        .number("span", 360D * fill).integer("meter", Math.max(3, (int) Math.round(18 * fill)))
+        .integer("sparks", 3 + Math.min(14, stacks * 2)).number("spread", 0.12D + (0.03D * Math.min(10, stacks)))
+        .integer("lock", stacks >= maxStacks ? 14 : 0).number("pitch", Math.min(2D, 0.85D + (stacks * 0.09D)))
+        .color("tint", tint).build();
   }
 
   static void brokenFx(Adaptation<?> owner, PlayerRef cause, Loc loc) {
-    Fx.now(owner, loc, FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause)
-        .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D);
+    Fx.cue(owner, loc, FxCue.of(UnarmedDeclarations.cue("combo_drop")), FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause,
+        (FxEmitter fx) -> fx.particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D));
+    if (UnarmedFx.registered()) {
+      return;
+    }
     FxTimeline.at(owner, loc, FxKind.FUNCTIONAL, cause)
         .duration(3)
         .priority(FxPriority.TRANSITION)

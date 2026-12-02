@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.adaptation.brewing.BrewResults;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -141,8 +142,8 @@ public final class KelpTincture extends PairAbility<KelpTincture.Config> {
   }
 
   private BrewingRecipe recipe(MutationSlot slot, String kind, Id reagent, Rgb color) {
-    ItemRef draught = Potions.of(Potions.Type.REGULAR)
-        .setName(Text.key(PairMessages.signatureKey(slot) + "." + kind).resolve()).setColor(color).build();
+    ItemRef draught = BrewResults.result(Id.adapt(kind + "_draught"), () -> Potions.of(Potions.Type.REGULAR)
+        .setName(Text.key(PairMessages.signatureKey(slot) + "." + kind).resolve()).setColor(color).build());
     draught.data().set(DRAUGHT, kind);
     return new BrewingRecipe(Id.adapt("brewing-" + kind + "-draught"), reagent,
         Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), draught, 400, 20);

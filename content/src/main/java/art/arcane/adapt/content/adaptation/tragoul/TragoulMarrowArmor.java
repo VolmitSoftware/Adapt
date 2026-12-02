@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -38,12 +41,14 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -122,6 +127,16 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
     });
   }
 
+  /** Bone plates regrow on the marrow layer as bones are picked up. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityPickupItemEvent e) {
+    if (!(e.entity() instanceof PlayerRef p) || !TragoulMarrow.platesShown() || !TragoulMarrow.isBone(e.item().item())
+        || getActiveLevel(p) <= 0) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> marrow.showPlates(p), 1L);
+  }
+
   public double getAbsorbPercent(int level) {
     return Math.min(getConfig().maxAbsorbPercent,
         Math.max(0, getConfig().absorbPercentBase + (getLevelPercent(level) * getConfig().absorbPercentFactor)));
@@ -132,12 +147,22 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
   }
 
   static void noBoneFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .burst(Particles.SMOKE, 1, 0.1)
-        .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.3F, 0.6F);
+    Fx.cue(owner, p.location().add(0, 1.0, 0), FxCue.of(TragOulDeclarations.CUE_MARROW_EMPTY), FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 1, 0.1)
+            .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.3F, 0.6F));
   }
 
   public static void shieldFx(Adaptation<?> owner, PlayerRef p) {
+    TragoulCues.play(owner, p, TragOulDeclarations.CUE_MARROW_CRACK, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+        (FxEmitter ignored) -> {
+          if (!TragoulCues.registered()) {
+            shieldParticles(owner, p);
+          }
+        });
+  }
+
+  private static void shieldParticles(Adaptation<?> owner, PlayerRef p) {
     ParticleSpec boneCrack = Particles.blockCrack(AdaptApi.platform().host().items().blockState(BONE_BLOCK));
     FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(4)

@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /** Swords leading Excavation, third ability: a riposte throws the attacker back and slows it, as Earth Mover does. */
 public final class GroundRiposte extends PairAbility<GroundRiposte.Config> {
@@ -55,8 +56,10 @@ public final class GroundRiposte extends PairAbility<GroundRiposte.Config> {
     target.setVelocity(away.multiply(speed).withY(getConfig().lift));
     int slowTicks = (int) Math.max(1L, byLevel(getConfig().slowMillisByLevel, level) / 50L);
     target.addEffect(EffectInstance.of(SLOWNESS, slowTicks, getConfig().slowAmplifier).withParticles(false));
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.POOF, 8, 0.3D, 0.1D, 0.3D, 0.05D, 0D);
+    if (!FidelityKit.shock(player.location(), Math.max(1D, player.location().distance(target.location())), 0.6D, 6, player)) {
+      fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .particle(Particles.POOF, 8, 0.3D, 0.1D, 0.3D, 0.05D, 0D);
+    }
     return Outcome.lasting(target, slowTicks);
   }
 

@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -124,9 +128,9 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
     e.setDamage(Math.max(0, before - redirected));
 
     Loc impact = allyLocation.add(0, 1.0D, 0);
-    fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, bestBlocker)
+    cue(impact, new FxCue(BlockingDeclarations.CUE_WARD_CATCH, FxArgs.builder().vector("to", bestBlocker.location().position().add(0, 1.0D, 0)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, bestBlocker, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 4, 0.2D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F));
 
     PlayerRef blocker = bestBlocker;
     AdaptApi.scheduler().runEntity(blocker, () -> absorbRedirect(blocker, redirected, impact));
@@ -143,9 +147,10 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
     xp(blocker, redirected * getConfig().xpPerDamageRedirected);
 
     Loc shield = blocker.eyeLocation();
-    fx(shield, FxPriority.COMBAT, FxKind.AESTHETIC, blocker)
-        .line(Particles.END_ROD, allyImpact.x(), allyImpact.y(), allyImpact.z(), 6)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.3F);
+    GuardFx.cue(this, shield, BlockingDeclarations.CUE_INTERPOSE, FxArgs.builder().vector("to", allyImpact.position()).build(),
+        FxPriority.COMBAT, blocker, (FxEmitter emitter) -> emitter
+            .line(Particles.END_ROD, allyImpact.x(), allyImpact.y(), allyImpact.z(), 6)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.3F));
   }
 
   private double getRange(int level) {

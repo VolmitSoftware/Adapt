@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -72,6 +78,13 @@ public final class SeededArrows extends PairAbility<SeededArrows.Config> {
     int pulses = (int) Math.max(1L, byLevel(getConfig().pulseMillisByLevel, use.level()) / (PULSE_TICKS * 50L));
     int radius = (int) Math.round(byLevel(getConfig().radiusByLevel, use.level()));
     pulse(use.player(), stuck, radius, pulses);
+    HerbalismFidelity.layer(stuck.arrow(), "leaf_tuft", null, pulses * PULSE_TICKS);
+    AnchorPort anchors = AnchorPort.current();
+    if (anchors.available()) {
+      anchors.place(stuck.block().center(), new AnchorSpec(getId(), stuck.arrow().uuid().toString(),
+          new FxCue(HerbalismFidelity.cueId("leaf_tuft"), FxArgs.builder().integer("radius", radius).build()),
+          pulses * PULSE_TICKS, true));
+    }
     return Outcome.lasting(use.player(), pulses * PULSE_TICKS);
   }
 
@@ -100,8 +113,9 @@ public final class SeededArrows extends PairAbility<SeededArrows.Config> {
       grown += HerbalismParts.grow(this, player, crop, 1);
     }
     if (grown > 0) {
-      fx(stuck.block().center().add(0D, 0.6D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .ring(Particles.HAPPY_VILLAGER, radius, 12, 0.2D);
+      HerbalismFidelity.cue(this, stuck.block().center().add(0D, 0.6D, 0D), "arrow_pulse",
+          FxArgs.builder().number("radius", radius).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.ring(Particles.HAPPY_VILLAGER, radius, 12, 0.2D));
     }
     AdaptApi.scheduler().runAt(stuck.block().location(), () -> pulse(player, stuck, radius, left - 1), PULSE_TICKS);
   }

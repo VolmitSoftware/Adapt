@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -19,6 +20,7 @@ import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,7 +29,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -108,9 +109,11 @@ public final class JetCleave extends PairAbility<JetCleave.Config> {
       AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, player));
       struck++;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.SPLASH, radius, 24, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.7F);
+    AxesKit.cue(this, player.location().add(0D, 1D, 0D), AxesDeclarations.CUE_JET_CLEAVE,
+        FxArgs.builder().number("radius", radius).build(), FxPriority.COMBAT, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+            .ring(Particles.SPLASH, radius, 24, 0D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.7F));
     return Outcome.INSTANT;
   }
 

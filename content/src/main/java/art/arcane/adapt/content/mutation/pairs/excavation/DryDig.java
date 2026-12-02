@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -11,9 +15,11 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -83,6 +89,14 @@ public final class DryDig extends PairAbility<DryDig.Config> {
     int ticks = byLevel(getConfig().dryTicksByLevel, use.level());
     String key = key(dug);
     dry.put(key, System.currentTimeMillis() + (ticks * 50L));
+    if (ExcavationDeclarations.DRY_AIR.place(dug, ticks)) {
+      AdaptApi.scheduler().runAt(dug.location(), () -> dry.remove(key), ticks + 1L);
+      ExcavationFidelity.cue(this, dug.center(), "dry_dig", FxArgs.builder().integer("ticks", ticks).build(),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+          });
+      rollTreasure(use, dug);
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runAt(dug.location(), () -> {
       if (dug.type().equals(WATER)) {
         dug.setType(Id.minecraft("air"), false);
@@ -94,6 +108,11 @@ public final class DryDig extends PairAbility<DryDig.Config> {
         dug.setState(dug.state(), true);
       }
     }, ticks + 1L);
+    rollTreasure(use, dug);
+    return Outcome.INSTANT;
+  }
+
+  private void rollTreasure(BlockUse use, BlockRef dug) {
     if (use.level() >= getConfig().treasureLevel && ExcavationFinds.isTreasureBlock(dug.type())
         && ThreadLocalRandom.current().nextDouble() < getConfig().treasureChance) {
       ExcavationLoot.Roll roll = loot.roll(getConfig().lootTable, ThreadLocalRandom.current());
@@ -101,7 +120,6 @@ public final class DryDig extends PairAbility<DryDig.Config> {
         ExcavationFinds.unearthTreasure(this, use.player(), dug.center(), roll);
       }
     }
-    return Outcome.INSTANT;
   }
 
   /** Whether water touches {@code block} from above or a side. */

@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -25,16 +29,21 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -48,11 +57,15 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   public static final Id ID = Id.adapt("axe/chop");
+
+  private Subscription keys = Subscription.NONE;
 
   public AxeChop() {
     super(ID);
@@ -82,8 +95,21 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    keys = BindingRoute.on(this, AxesDeclarations.Bindings.CHOP, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    keys.cancel();
+    keys = Subscription.NONE;
+    super.unregister();
+  }
+
+  @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.WORK);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.WORK),
+        AxePreferences.SNEAK);
   }
 
   @Override
@@ -109,55 +135,92 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     }
 
     PlayerRef p = e.player();
+    if (!BindingRoute.vanilla(p, AxesDeclarations.Bindings.CHOP)) {
+      return;
+    }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
       return;
     }
-    if (p.cooldownTicks(p.inventory().mainHand().type()) > 0) {
-      return;
-    }
-
-    if ((preferenceEnabled(p, AxePreferences.SNEAK) && !p.isSneaking()) || !ItemKinds.isAxe(p.inventory().mainHand()) || !hasActiveAdaptation(p)) {
+    if (BindingRoute.inputOn(this, p, AxePreferences.SNEAK) && !p.isSneaking()) {
       return;
     }
 
     BlockRef target = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
-    if (target == null) {
-      return;
-    }
-
-    if (!canBlockBreak(p, target.location())) {
-      return;
-    }
-
-    BlockStateRef b = target.state();
-    if (ItemKinds.isLog(b.type())) {
+    if (chops(p, target)) {
       e.setCancelled(true);
+      fell(p, target);
+    }
+  }
+
+  private void pressed(PlayerRef p) {
+    BlockRef target = p.targetBlock(5);
+    if (chops(p, target)) {
+      fell(p, target);
+    }
+  }
+
+  private boolean chops(PlayerRef p, @Nullable BlockRef target) {
+    return target != null && p.cooldownTicks(p.inventory().mainHand().type()) <= 0
+        && ItemKinds.isAxe(p.inventory().mainHand()) && hasActiveAdaptation(p) && canBlockBreak(p, target.location())
+        && ItemKinds.isLog(target.state().type());
+  }
+
+  private void fell(PlayerRef p, BlockRef target) {
+    BlockStateRef b = target.state();
+    {
       Loc chopLoc = target.location().add(0.5D, 1.0D, 0.5D);
-      timeline(chopLoc, FxKind.AESTHETIC, p)
-          .duration(4)
-          .priority(FxPriority.GAMEPLAY)
-          .cullRadius(24)
-          .frame((fx, tick, progress) -> {
-            fx.ring(Particles.CRIT, 0.6D - (0.55D * progress), 8, 0.0D);
-            if (tick == 0) {
-              fx.chord(Sounds.ITEM_AXE_STRIP, 1.25F, 0.6F, Sounds.ITEM_AXE_WAX_OFF, 0.4F, 1.4F);
-            }
-          })
-          .start();
-      int logsChopped = 0;
-      for (int i = 0; i < Math.max(1, (int) Math.floor(getActiveLevel(p) * preference(p, AxePreferences.WORK).multiplier())); i++) {
-        if (AxeFelling.chopTop(this, target, getRange(getLevel(p)), p)) {
-          logsChopped++;
-          p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
-          damageHand(p, getDamagePerBlock(getLevelPercent(p)));
+      AxeFidelity.cue(this, chopLoc, AxesDeclarations.CUE_CHOP, FxArgs.builder().id("block", b.type()).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, () -> {
+          timeline(chopLoc, FxKind.AESTHETIC, p)
+              .duration(4)
+              .priority(FxPriority.GAMEPLAY)
+              .cullRadius(24)
+              .frame((fx, tick, progress) -> {
+                fx.ring(Particles.CRIT, 0.6D - (0.55D * progress), 8, 0.0D);
+                if (tick == 0) {
+                  fx.chord(Sounds.ITEM_AXE_STRIP, 1.25F, 0.6F, Sounds.ITEM_AXE_WAX_OFF, 0.4F, 1.4F);
+                }
+              })
+              .start();
+      });
+      if (BreakWavePort.current().available()) {
+        BlockRef top = AxeFelling.trunkTop(this, target, getRange(getLevel(p)));
+        List<BlockRef> column = new ArrayList<>();
+        for (int y = target.y(); y <= top.y(); y++) {
+          column.add(target.world().blockAt(target.x(), y, target.z()));
+        }
+        p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
+        if (AxeFidelity.wave(p, column, Math.min(10, column.size() * 2), (BlockRef log) -> {
+        }, () -> chop(p, target, b))) {
+          return;
         }
       }
-      if (logsChopped > 0) {
-        HudStatus.cooldown(p, this, getCooldownTime(getLevelPercent(p)) * 50L);
-        addStat(p, "axe.chop.trees-felled", 1);
-        int felledLogs = logsChopped;
-        int steps = Math.min(8, Math.max(3, felledLogs));
-        Loc base = target.location().add(0.5D, 0.0D, 0.5D);
+      chop(p, target, b);
+    }
+  }
+
+  private void chop(PlayerRef p, BlockRef target, BlockStateRef b) {
+    if (!p.isOnline() || !ItemKinds.isAxe(p.inventory().mainHand())) {
+      return;
+    }
+    int logsChopped = 0;
+    for (int i = 0; i < Math.max(1, (int) Math.floor(getActiveLevel(p) * preference(p, AxePreferences.WORK).multiplier())); i++) {
+      if (AxeFelling.chopTop(this, target, getRange(getLevel(p)), p)) {
+        logsChopped++;
+        p.setCooldown(p.inventory().mainHand().type(), getCooldownTime(getLevelPercent(p)));
+        damageHand(p, getDamagePerBlock(getLevelPercent(p)));
+      }
+    }
+    if (logsChopped > 0) {
+      HudStatus.cooldown(p, this, getCooldownTime(getLevelPercent(p)) * 50L);
+      addStat(p, "axe.chop.trees-felled", 1);
+      int felledLogs = logsChopped;
+      int steps = Math.min(8, Math.max(3, felledLogs));
+      Loc base = target.location().add(0.5D, 0.0D, 0.5D);
+      FxAttach climb = Fx.attach(this, p, new FxCue(AxesDeclarations.CUE_CHOP_CLIMB, FxArgs.builder().vector("base", base.position())
+          .number("height", felledLogs).integer("steps", steps).id("block", b.type()).build()), FxKind.AESTHETIC, p);
+      if (climb.active()) {
+        AdaptApi.scheduler().runEntity(p, climb::end, steps + 4L, climb::end);
+      } else {
         timeline(base, FxKind.AESTHETIC, p)
             .duration(steps)
             .priority(FxPriority.TRANSITION)
@@ -169,11 +232,14 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
               }
             })
             .start();
-        if (logsChopped >= getConfig().maxLevel && grantOnce(p, "challenge_axe_chop_one_swing")) {
-          fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-              .column(Particles.TOTEM, 20, 2.0D)
-              .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
-        }
+      }
+      if (logsChopped >= getConfig().maxLevel && grantOnce(p, "challenge_axe_chop_one_swing")) {
+        cue(p.location().add(0.0D, 1.0D, 0.0D), new FxCue(AxesDeclarations.CUE_TROPHY,
+                FxArgs.builder().id("block", b.type()).build()),
+            FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+            (FxEmitter fallback) -> fallback
+                .column(Particles.TOTEM, 20, 2.0D)
+                .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F));
       }
     }
   }

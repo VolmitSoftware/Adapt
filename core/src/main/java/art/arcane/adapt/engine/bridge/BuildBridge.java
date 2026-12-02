@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /** {@link BuildRuntime} over the engine's build batches, which own the budget, the journal and the protection checks. */
@@ -61,7 +63,17 @@ final class BuildBridge implements BuildRuntime {
     for (Id owner : owners) {
       keys.add(owner.toString());
     }
-    return BuildBatches.get().undo(player, keys, maxAgeMillis, pace, redoMillis, relay(done));
+    return BuildBatches.get().undo(player, keys, maxAgeMillis, pace, redoMillis, null, relay(done));
+  }
+
+  @Override
+  public boolean undo(PlayerRef player, Collection<Id> owners, long maxAgeMillis, int pace, long redoMillis,
+                      BiConsumer<BlockRef, BlockStateRef> removed, Consumer<BuildResult> done) {
+    List<String> keys = new ArrayList<>(owners.size());
+    for (Id owner : owners) {
+      keys.add(owner.toString());
+    }
+    return BuildBatches.get().undo(player, keys, maxAgeMillis, pace, redoMillis, removed, relay(done));
   }
 
   @Override

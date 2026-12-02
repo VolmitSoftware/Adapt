@@ -27,14 +27,16 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -51,8 +53,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
-
 import java.util.concurrent.ThreadLocalRandom;
+
 public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> {
   public static final Id ID = Id.adapt("herbalism/replant");
   private static final Rgb LIME = new Rgb(0, 255, 0);
@@ -200,10 +202,11 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
 
   /** The puff on a harvested crop; {@code planted} adds the planting sound. */
   public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, boolean planted) {
-    Fx.now(owner, b.location().add(0.5, 0.6, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .dustRing(LIME, 0.4D, 8, 0.8F)
-        .particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
-        .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D);
+    HerbalismFidelity.cue(owner, b.location().add(0.5, 0.6, 0.5), "replant", FxArgs.builder()
+            .flag("planted", planted).id("crop", b.type()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter fx) -> fx.dustRing(LIME, 0.4D, 8, 0.8F)
+            .particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
+            .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D));
 
     if (planted) {
       Fx.now(owner, b.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)

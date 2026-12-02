@@ -3,10 +3,14 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -35,6 +39,7 @@ public final class ChronosAura {
   public static final int HARD_MAX_PLAYERS_PER_PASS = 512;
   public static final int HARD_MAX_SAMPLES_PER_PASS = 8192;
   private static final int MAX_CATCH_UP_PULSES = 4;
+  private static final double STATION_FACTOR = 4D;
 
   private final Adaptation<?> owner;
   private final Tuning tuning;
@@ -67,6 +72,11 @@ public final class ChronosAura {
     boolean brewing(PlayerRef player);
 
     void accelerated(PlayerRef player, int count);
+
+    /** The tick factor a sped-up block runs at for one pulse, where blocks tick for real. */
+    default double realFactor(int level) {
+      return 2D + 0.5D * Math.max(0, level - 1);
+    }
   }
 
   /** {@code nextPulseAt} comes from the owner's player state. */
@@ -160,6 +170,9 @@ public final class ChronosAura {
     if (block.isAir()) {
       return false;
     }
+    if (TimePort.current().blocksAvailable()) {
+      return accelerateReal(player, block, type, level);
+    }
 
     if (ChronosAccelerate.FURNACE_TYPES.contains(type)) {
       if (tuning.furnaces(player)) {
@@ -189,6 +202,29 @@ public final class ChronosAura {
       return false;
     }
     return advanceCrop(owner, player, block);
+  }
+
+  /**
+   * The aura where blocks tick for real: a sampled block entity or random-ticking block runs extra ticks for one pulse,
+   * so furnace arrows, brewing bubbles and crops visibly run fast instead of jumping a stage.
+   */
+  private boolean accelerateReal(PlayerRef player, BlockRef block, Id type, int level) {
+    boolean station = ChronosAccelerate.FURNACE_TYPES.contains(type) || ChronosAccelerate.BREWING_STAND.equals(type);
+    if (ChronosAccelerate.FURNACE_TYPES.contains(type) && !tuning.furnaces(player)
+        || ChronosAccelerate.BREWING_STAND.equals(type) && !tuning.brewing(player)
+        || !station && !tuning.crops(player)
+        || !owner.canInteract(player, block.location())) {
+      return false;
+    }
+    TimePort time = TimePort.current();
+    int ticks = (int) Math.max(1L, tuning.pulseIntervalMillis() / 50L);
+    if (time.exempt(block) || !time.accelerate(block, Math.max(1D, tuning.realFactor(level)), ticks)) {
+      return false;
+    }
+    Loc at = block.location().add(0.5D, 1.0D, 0.5D);
+    ChronosCues.play(owner, at, ChronosCues.AURA, FxArgs.builder().integer("ticks", ticks).build(), player,
+        (FxEmitter fallback) -> fallback.particle(Particles.WAX_ON, 1, 0D, 0D, 0D, 0.2D, 0D));
+    return true;
   }
 
   private static int claimSamples(AtomicInteger remaining, int requested) {
@@ -226,6 +262,16 @@ public final class ChronosAura {
   }
 
   /** Moves a burning furnace's current smelt {@code ticks} ahead, never finishing it outright. */
+  /**
+   * Where blocks tick for real, a jump of {@code ticks} becomes the same number of extra ticks spread over a short run
+   * at {@value #STATION_FACTOR}x, so the arrow and flame advance smoothly instead of skipping ahead.
+   */
+  private static boolean runExtraTicks(BlockRef block, int ticks) {
+    TimePort time = TimePort.current();
+    int run = Math.max(1, (int) Math.ceil(ticks / (STATION_FACTOR - 1D)));
+    return !time.exempt(block) && time.accelerate(block, STATION_FACTOR, run);
+  }
+
   public static boolean advanceFurnace(Adaptation<?> owner, PlayerRef player, BlockRef block, FurnaceRef furnace, int ticks) {
     if (furnace.burnTime() <= 0) {
       return false;
@@ -238,6 +284,9 @@ public final class ChronosAura {
     int current = furnace.cookTime();
     if (total <= 0 || current >= total - 1 || ticks <= 0) {
       return false;
+    }
+    if (TimePort.current().blocksAvailable()) {
+      return canAccelerateTarget(owner, player, block, true) && runExtraTicks(block, ticks);
     }
     if (!canAccelerateTarget(owner, player, block, true)) {
       return false;
@@ -255,6 +304,9 @@ public final class ChronosAura {
     }
     if (!canAccelerateTarget(owner, player, block, true)) {
       return false;
+    }
+    if (TimePort.current().blocksAvailable()) {
+      return runExtraTicks(block, ticks);
     }
     stand.setBrewingTime(Math.max(1, brewingTime - ticks));
     return true;
@@ -310,7 +362,8 @@ public final class ChronosAura {
         return;
       }
       tuning.accelerated(player, count);
-      Fx.now(owner, center, FxPriority.AMBIENT, FxKind.AESTHETIC, player).dustRing(AURA_COLOR, tuning.radius(level), 8, 0.9F);
+      ChronosCues.play(owner, center, ChronosCues.AURA, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx.dustRing(AURA_COLOR, tuning.radius(level), 8, 0.9F));
     }
   }
 }

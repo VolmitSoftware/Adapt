@@ -29,6 +29,8 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.insight.InsightFeed;
+import art.arcane.adapt.api.insight.InsightMark;
+import art.arcane.adapt.api.insight.InsightView;
 import art.arcane.adapt.api.integration.GlossOverlay;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -36,8 +38,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.insight.InsightMark;
-import art.arcane.adapt.api.insight.InsightView;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -82,6 +85,7 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   private static final long ACTION_BAR_REFRESH_MILLIS = 1000L;
   private static final String ACTION_BAR_PURPOSE = "insight";
   private static final int MAX_MARKS = 6;
+  private static final int PLATE_TICKS = 40;
   private static final double MAX_MARK_RANGE = 16D;
 
   private final Map<UUID, InsightHud> huds = new ConcurrentHashMap<>();
@@ -452,6 +456,9 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
       return;
     }
 
+    if (route == InsightRoute.CLIENT) {
+      LayerPort.current().show(inspection.target(), LayerSpec.of(DiscoveryDeclarations.LAYER_INSIGHT_PLATE).onlyFor(owner).forTicks(PLATE_TICKS));
+    }
     InsightHud previous = huds.put(playerId, new InsightHud(owner, targetId, route, barText, barSentAt));
     if ((previous == null || !previous.targetId().equals(targetId))
         && xpCooldowns.isReady(playerId, getConfig().xpCooldownMs)) {

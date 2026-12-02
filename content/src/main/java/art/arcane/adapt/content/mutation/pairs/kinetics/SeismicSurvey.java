@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -16,7 +22,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -28,6 +33,7 @@ import java.util.List;
  */
 public final class SeismicSurvey extends PairAbility<SeismicSurvey.Config> {
   private static final Rgb ORE = new Rgb(230, 230, 230);
+  private static final Id CUE_ECHO = Id.adapt("kinetics/seismic_echo");
 
   public SeismicSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sculk_shrieker"));
@@ -55,6 +61,8 @@ public final class SeismicSurvey extends PairAbility<SeismicSurvey.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().showTicksByLevel, use.level());
+    ShockPort.current().shock(p.location(), new ShockSpec(getConfig().radius, 0.0D, 10, p));
+    cue(p.location(), KineticsKit.cue(CUE_ECHO, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     for (BlockRef find : finds) {
       KeenEyeScan.glimmer(this, p, find, tint(find), ticks);
     }

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -49,9 +53,10 @@ public final class RubbleFinds extends MasonAbility<RubbleFinds.Config> {
       return Outcome.MISSED;
     }
     at.world().dropItemNaturally(at.position(), roll(random, getConfig().rareChance));
-    fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    cue(at, new FxCue(NetherDeclarations.Cues.FIND_POP, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fallback) -> fallback
         .burst(Particles.WAX_ON, 4, 0.3D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.1F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 

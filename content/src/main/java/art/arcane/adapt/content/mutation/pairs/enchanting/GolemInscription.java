@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,9 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -119,9 +122,10 @@ public final class GolemInscription extends PairAbility<GolemInscription.Config>
     golem.data().set(INSCRIPTION, EnchantingPairKit.writeLevels(written));
     golem.data().set(STRENGTH, byLevel(getConfig().strengthByLevel, use.level()));
     player.inventory().setMainHand(AdaptApi.platform().host().items().empty());
-    fx(golem.location().add(0, 1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 18, 0, 0.6D, 0, 0.6D, 0.05D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.1F);
+    EnchantingCues.play(this, golem.location().add(0, 1D, 0), EnchantingDeclarations.CUE_GOLEM_INSCRIBE, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 18, 0, 0.6D, 0, 0.6D, 0.05D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

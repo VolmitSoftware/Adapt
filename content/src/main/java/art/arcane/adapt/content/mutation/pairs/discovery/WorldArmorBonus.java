@@ -5,12 +5,18 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.discovery.WorldArmor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,8 +24,10 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -87,6 +95,34 @@ public abstract class WorldArmorBonus<C extends WorldArmorBonus.Config> extends 
     if (before == null || Math.abs(before - bonus) > 0.01D) {
       AdaptAttributeService.get().apply(player, getId().toString(), SLOT, Attributes.ARMOR, bonus, AttributeOperation.ADD_VALUE);
     }
+    if (before == null || Math.round(before) != Math.round(bonus)) {
+      rising(player);
+    }
+  }
+
+  /** The tint of the motes that drift in as this bonus rises, or null for none. */
+  protected @Nullable Rgb moteTint() {
+    return null;
+  }
+
+  /** A particle that joins the motes, or null for none. */
+  protected @Nullable Id moteFlake() {
+    return null;
+  }
+
+  private void rising(PlayerRef player) {
+    Rgb tint = moteTint();
+    if (tint == null) {
+      return;
+    }
+    FxArgs.Builder args = FxArgs.builder().color("tint", tint);
+    Id flake = moteFlake();
+    if (flake != null) {
+      args.id("flake", flake);
+    }
+    cue(player, new FxCue(DiscoveryDeclarations.CUE_ARMOR_MOTES, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter ignored) -> {
+        });
   }
 
   private void clear(PlayerRef player) {

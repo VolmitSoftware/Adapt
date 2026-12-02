@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.addon;
 
+import art.arcane.adapt.api.declare.Declarations;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -29,4 +30,13 @@ public interface AdaptAddon {
    * <p>An exception thrown here rejects this addon only; the reason is logged and kept on its handle.
    */
   void register(ContentRegistrar registrar);
+
+  /**
+   * Declares what must exist before registries freeze: items, blocks, entity styles, effects, potions, particles,
+   * sounds, cues, key bindings and movement kernels. Called once per game start, before {@link #register}, with no
+   * core running, so it may only build definitions.
+   */
+  @ApiStatus.Experimental
+  default void declare(Declarations declarations) {
+  }
 }

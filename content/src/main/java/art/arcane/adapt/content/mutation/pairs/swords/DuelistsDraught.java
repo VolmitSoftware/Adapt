@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -34,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * running down, for a limited time each duel.
  */
 public final class DuelistsDraught extends PairAbility<DuelistsDraught.Config> {
+  private static final int FREEZE_SLACK_TICKS = 5;
   private final Map<UUID, Hold> holds = new ConcurrentHashMap<>();
 
   public DuelistsDraught(MutationSlot slot) {
@@ -88,9 +93,10 @@ public final class DuelistsDraught extends PairAbility<DuelistsDraught.Config> {
     if (holds.putIfAbsent(player.uuid(), hold) != null) {
       return Outcome.MISSED;
     }
+    freeze(player, hold);
     AdaptApi.scheduler().runEntity(player, () -> keep(player, hold), getConfig().checkTicks);
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 8, 0.3D, 0.6D, 0.3D, 0.02D, 0D);
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsPairCues.DUELISTS_DRAUGHT), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter emitter) -> emitter.particle(Particles.WITCH, 8, 0.3D, 0.6D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -104,8 +110,10 @@ public final class DuelistsDraught extends PairAbility<DuelistsDraught.Config> {
     }
     if (!player.isOnline() || player.isDead() || getActiveLevel(player) <= 0 || !SwordsKit.inDuel(player)) {
       holds.remove(player.uuid(), hold);
+      ClientStatePort.current().freezeEffectTimers(player, 0);
       return;
     }
+    freeze(player, hold);
     if (System.currentTimeMillis() < hold.until()) {
       for (EffectInstance effect : hold.effects()) {
         EffectInstance now = player.effect(effect.type());
@@ -116,6 +124,26 @@ public final class DuelistsDraught extends PairAbility<DuelistsDraught.Config> {
       }
     }
     AdaptApi.scheduler().runEntity(player, () -> keep(player, hold), getConfig().checkTicks);
+  }
+
+  /**
+   * Freezes the effect list on the client, and the timers with it, while the hold has time left and every effect on the
+   * player is one the hold keeps; a harmful effect or the end of the hold lets them run again.
+   */
+  private void freeze(PlayerRef player, Hold hold) {
+    ClientStatePort client = ClientStatePort.current();
+    if (!client.renders(player)) {
+      return;
+    }
+    long left = hold.until() - System.currentTimeMillis();
+    boolean clean = left > 0L;
+    for (EffectInstance effect : player.effects()) {
+      if (!effect.isInfinite() && !ChronosOvertime.BENEFICIAL.contains(effect.type())) {
+        clean = false;
+        break;
+      }
+    }
+    client.freezeEffectTimers(player, clean ? (int) Math.min(left / 50L, getConfig().checkTicks + FREEZE_SLACK_TICKS) : 0);
   }
 
   private boolean holdable(EffectInstance effect) {

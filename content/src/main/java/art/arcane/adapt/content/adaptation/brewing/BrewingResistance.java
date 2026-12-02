@@ -24,14 +24,20 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -48,16 +54,16 @@ public class BrewingResistance extends SimpleAdaptation<BrewingResistance.Config
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("iron_block"));
     setInterval(1333);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-resistance-1"), Id.minecraft("iron_ingot"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-resistance-1"), Id.minecraft("iron_ingot"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), BrewResults.result(AdaptIds.Potions.RESISTANCE, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.resistance.name").resolve())
             .setColor(Rgb.of(0xFFFFFF))
             .addEffect(Id.minecraft("resistance"), 1200, 0, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-resistance-2"), Id.minecraft("iron_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-resistance-2"), Id.minecraft("iron_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.RESISTANCE), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.resistance.strong_name").resolve())
             .setColor(Rgb.of(0xFFFFFF))
             .addEffect(Id.minecraft("resistance"), 600, 1, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("iron_chestplate"))
         .key("challenge_brewing_resistance_25")
@@ -78,18 +84,23 @@ public class BrewingResistance extends SimpleAdaptation<BrewingResistance.Config
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.resistance.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
-        .duration(4)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24.0D)
-        .frame((f, tick, progress) -> {
-          f.dustRing(Rgb.of(0xFFFFFF), tick < 3 ? 0.9D : 0.35D, 10, 1.2F);
-          if (tick == 0) {
-            f.particle(Particles.END_ROD, 3, 0, 0.3D, 0, 0.2D, 0.02D)
-                .chord(Sounds.BLOCK_ANVIL_LAND, 0.2F, 1.9F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.0F);
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.RESISTANCE_PLATE), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()),
+        (FxEmitter fallback) -> {
+          if (!Declarations.registered()) {
+            timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
+          .duration(4)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(24.0D)
+          .frame((f, tick, progress) -> {
+            f.dustRing(Rgb.of(0xFFFFFF), tick < 3 ? 0.9D : 0.35D, 10, 1.2F);
+            if (tick == 0) {
+              f.particle(Particles.END_ROD, 3, 0, 0.3D, 0, 0.2D, 0.02D)
+                  .chord(Sounds.BLOCK_ANVIL_LAND, 0.2F, 1.9F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.0F);
+            }
+          })
+          .start();
           }
-        })
-        .start();
+        });
   }
 
   @ConfigDescription("Brew a Potion of Resistance from Awkward Potion and Iron.")

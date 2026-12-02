@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthPockets;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -25,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -105,7 +110,9 @@ public final class CutpurseHound extends PairAbility<CutpurseHound.Config> {
         (MobRef thief) -> load)) {
       load.deliver(owner, carrier);
     }
-    fx(mark.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.WAX_ON, 4, 0.3D);
+    cue(mark.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_CUTPURSE,
+            FxArgs.builder().vector("to", carrier.location().add(0, 0.6D, 0).position()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback.burst(Particles.WAX_ON, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -4,12 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -97,7 +101,9 @@ public final class LadderArrow extends PairAbility<LadderArrow.Config> {
       off.setAmount(off.amount() - column.size());
       player.inventory().setOffHand(off.amount() <= 0 ? AdaptApi.platform().host().items().empty() : off);
     }
-    fx(column.get(0).center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).column(Particles.CRIT, 6, column.size());
+    cue(column.get(0).center(), new FxCue(RangedFidelity.CUE_LADDER_ARROW, FxArgs.builder()
+        .integer("rungs", column.size()).flag("scaffold", !ladder).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.column(Particles.CRIT, 6, column.size()));
     return Outcome.INSTANT;
   }
 

@@ -100,6 +100,14 @@ public class EnchantingRuneSight extends SimpleAdaptation<EnchantingRuneSight.Co
       return;
     }
 
+    if (EnchantingCues.commit(p, offers)) {
+      int clues = preferenceEnabled(p, FULL) ? (level >= getConfig().maxLevel ? Integer.MAX_VALUE : getRevealDepth(level)) : 1;
+      EnchantingCues.revealClues(p, clues);
+      addStat(p, "enchanting.rune-sight.offers-revealed", Math.min(offers.size(),
+          preferenceEnabled(p, FULL) ? getRevealDepth(level) : 1));
+      return;
+    }
+
     UUID id = p.uuid();
     if (!revealThrottle.isReady(id, getConfig().revealThrottleMs)) {
       return;

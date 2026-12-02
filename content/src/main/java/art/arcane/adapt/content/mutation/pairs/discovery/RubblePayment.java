@@ -4,11 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -16,6 +22,7 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Discovery leading Architect, second ability: Experimental Resistance can take building blocks from your inventory
@@ -48,11 +55,18 @@ public final class RubblePayment extends ResistPayingAbility<RubblePayment.Confi
       if (owed <= 0) {
         break;
       }
-      owed -= player.inventory().removeItem(blocks.getKey(), Math.min(owed, blocks.getValue()));
+      int taken = player.inventory().removeItem(blocks.getKey(), Math.min(owed, blocks.getValue()));
+      owed -= taken;
+      if (taken > 0) {
+        FlyInPort.current().fly(AdaptApi.platform().host().items().create(blocks.getKey(), taken), player.location().add(0D, 1D, 0D),
+            player.location().add(ThreadLocalRandom.current().nextDouble(-1.2D, 1.2D), 0.1D, ThreadLocalRandom.current().nextDouble(-1.2D, 1.2D)),
+            new FlyInSpec(1, 10, 0.4D, null));
+      }
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("cobblestone"))),
-            16, 0.4D, 0.2D, 0.4D, 0.02D, 0D);
+    cue(player.location(), FxCue.of(DiscoveryDeclarations.CUE_RUBBLE_PAY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("cobblestone"))),
+                16, 0.4D, 0.2D, 0.4D, 0.02D, 0D));
     return owed <= 0;
   }
 

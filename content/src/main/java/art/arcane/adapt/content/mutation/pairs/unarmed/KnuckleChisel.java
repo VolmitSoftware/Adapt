@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,12 +20,14 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Set;
@@ -71,9 +76,12 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
     if (drop == null) {
       return Outcome.MISSED;
     }
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.blockCrack(block.state()), 6, 0.2D, 0.2D, 0.2D, 0.05D, 0D)
-        .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.4F);
+    boolean hot = use.level() >= getConfig().smeltLevel && SMELTED.contains(drop.type().path());
+    cue(block.center(), new FxCue(UnarmedDeclarations.cue("chisel_chip"), FxArgs.builder()
+            .color("color", hot ? new Rgb(255, 138, 40) : new Rgb(168, 168, 168)).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.blockCrack(block.state()), 6, 0.2D, 0.2D, 0.2D, 0.05D, 0D)
+            .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.4F));
     if (ThreadLocalRandom.current().nextDouble()
         >= byLevel(getConfig().chanceShareByLevel, use.level()) * getConfig().chiselChance) {
       return Outcome.INSTANT;

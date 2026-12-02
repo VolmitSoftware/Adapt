@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.testkit.TestContent;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
@@ -58,6 +59,8 @@ class AxeShieldSplitterCooldownTest extends AdaptTestBase {
         AxeShieldSplitter adaptation = spy(original);
         AdaptationHost runtime = RuntimeSpy.install(original, adaptation);
         doThrow(new FeedbackReached()).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
+        doThrow(new FeedbackReached()).when(runtime).cue(any(Loc.class), any(FxCue.class), any(FxPriority.class),
+                any(FxKind.class), any(), any());
         PlayerRef attacker = mock(PlayerRef.class);
         PlayerRef blocker = mock(PlayerRef.class);
         EntityDamageByEntityEvent event = mock(EntityDamageByEntityEvent.class);

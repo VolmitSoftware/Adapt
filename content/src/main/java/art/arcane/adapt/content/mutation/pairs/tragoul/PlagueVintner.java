@@ -4,15 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulPlagueBearer;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -25,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +73,8 @@ public final class PlagueVintner extends PairAbility<PlagueVintner.Config> {
       return Outcome.MISSED;
     }
     double share = byLevel(getConfig().shareByLevel, use.level());
+    Rgb tint = EffectTints.of(effects.get(0).type());
+    Loc source = corpse.location().add(0D, corpse.height() * 0.6D, 0D);
     for (LivingRef host : hosts) {
       AdaptApi.scheduler().runEntity(host, () -> {
         if (!host.isValid() || host.isDead()) {
@@ -79,8 +84,10 @@ public final class PlagueVintner extends PairAbility<PlagueVintner.Config> {
           int ticks = (int) Math.max(1L, Math.round(effect.durationTicks() * share));
           host.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
         }
-        fx(host.location().add(0D, host.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .burst(Particles.WITCH, 6, 0.3D);
+        Loc landing = host.location().add(0D, host.height() * 0.6D, 0D);
+        TragoulCues.play(this, landing, TragOulDeclarations.CUE_PLAGUE_VINTNER,
+            TragoulCues.toward(landing, source).color("tint", tint).build(), FxPriority.COMBAT, player,
+            (FxEmitter fx) -> fx.burst(Particles.WITCH, 6, 0.3D));
       });
     }
     return Outcome.INSTANT;

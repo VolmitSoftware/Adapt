@@ -51,6 +51,7 @@ public class MirrorGuard extends SkillUpgrade<MirrorGuard.Config> {
 
   @Override
   protected void onRuntimeActivated() {
+    parry.listen();
     mirror.activate();
     retaliation.activate();
   }

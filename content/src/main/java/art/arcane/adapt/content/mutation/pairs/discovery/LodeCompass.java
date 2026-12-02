@@ -5,13 +5,17 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
+import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -31,6 +35,8 @@ import org.jetbrains.annotations.Nullable;
  * the nearest vein of that ore instead of a structure.
  */
 public final class LodeCompass extends PairAbility<LodeCompass.Config> {
+  private Subscription pulseHook = Subscription.NONE;
+
   private static final Id LINE_BLOCK = Id.minecraft("light_gray_stained_glass");
   private static final Rgb LINE_COLOR = new Rgb(210, 210, 220);
 
@@ -45,8 +51,13 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (!PairFinds.pulseClick(e) || getActiveLevel(player) <= 0) {
+    if (PairFinds.pulseClick(e)) {
+      pulsed(e.player());
+    }
+  }
+
+  private void pulsed(PlayerRef player) {
+    if (getActiveLevel(player) <= 0) {
       return;
     }
     DiscoveryCartographerPulse pulse = PairAbility.owned(DiscoveryCartographerPulse.ID, DiscoveryCartographerPulse.class);
@@ -56,9 +67,14 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    pulseHook = DiscoveryCartographerPulse.PRESSES.after(this, this::pulsed);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -74,9 +90,19 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
     Loc eye = player.eyeLocation();
     Vec3 direction = target.position().subtract(eye.position()).normalize();
     Loc start = eye.add(direction.multiply(0.65D));
-    ViewerDisplayPort.current().showLine(getId().toString(), "vein", player, start, start.add(direction.multiply(6D)),
-        AdaptApi.platform().host().items().blockState(LINE_BLOCK), LINE_COLOR, 0.08D, getConfig().lineTicks);
+    double horizontal = Math.sqrt((direction.x() * direction.x()) + (direction.z() * direction.z()));
+    if (MarkPort.current().renders(player) && horizontal > 0.0D) {
+      DiscoverySixthSense.pointTowards(this, player, "vein", direction.x() / horizontal, direction.z() / horizontal,
+          Math.sqrt(target.distanceSquared(eye)), getConfig().lineTicks);
+    } else {
+      MarkViews.line(getId().toString(), "vein", player, start, start.add(direction.multiply(6D)),
+          AdaptApi.platform().host().items().blockState(LINE_BLOCK), LINE_COLOR, 0.08D, getConfig().lineTicks);
+    }
     long distance = Math.round(Math.sqrt(vein.center().distanceSquared(player.location())));
+    if (distance <= getConfig().outlineRange) {
+      MarkPort.current().box(getId().toString(), "vein-block", player, vein.location(), new Vec3(1D, 1D, 1D),
+          MarkStyle.outline(LINE_COLOR).seenThroughWalls(), getConfig().lineTicks);
+    }
     HudStatus.ambient(player, this, TextFormat.WHITE + Format.capitalizeWords(vein.type().path().replace('_', ' ')) + " "
         + TextFormat.GRAY + distance);
     return Outcome.INSTANT;
@@ -118,7 +144,8 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    pulseHook.cancel();
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 
@@ -128,6 +155,8 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
 
   @ConfigDescription("A Cartographer Pulse with ore in your off hand points your compass at the nearest vein of it.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Distance within which a client with the mod outlines the vein itself, in blocks.", impact = "Higher values outline veins from farther away.")
+    double outlineRange = 24D;
     @ConfigDoc(value = "Vein search reach at levels 1, 2 and 3, in blocks.", impact = "Higher values find veins farther away but read more blocks.")
     int[] reachByLevel = {24, 32, 48};
     @ConfigDoc(value = "Blocks between the read positions; veins are wider than one block.", impact = "Lower values miss fewer small veins but read more blocks.")

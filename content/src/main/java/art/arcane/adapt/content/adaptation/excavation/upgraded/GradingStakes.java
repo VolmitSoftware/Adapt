@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.excavation.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -9,11 +10,13 @@ import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
-import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
-import art.arcane.adapt.content.item.ToolItems;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,7 +42,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-
 /**
  * Landshaper's stakes: the first stake sets the height, the second the far corner, and after a short preview the
  * ground between them is levelled to that height. Soft ground above is dug with the shovel from the hotbar and drops
@@ -48,17 +50,20 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class GradingStakes extends MutationTool<GradingStakes.Data> {
   static final Id ID = Id.adapt("excavation/tool/grading_stakes");
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(ID, Id.minecraft("stick"), Data.class, new Data()).build();
   private static final int HOTBAR = 9;
   private static final Id FARMLAND = Id.minecraft("farmland");
   private static final List<Id> FILL = List.of(Id.minecraft("dirt"), Id.minecraft("sand"), Id.minecraft("gravel"));
   private static final int STAKE_MARKER_TICKS = 1200;
   private static final Rgb OUTLINE = new Rgb(200, 160, 90);
+  private static final Rgb STRING_COLOR = new Rgb(235, 230, 215);
 
   private final Landshaper landshaper;
   private final Map<UUID, Grade> grades = new ConcurrentHashMap<>();
 
   GradingStakes(Landshaper landshaper) {
-    super(ToolItems.builder(ID, Id.minecraft("stick"), Data.class, new Data()).build(), landshaper, 1);
+    super(ITEM, landshaper, 1);
     this.landshaper = landshaper;
   }
 
@@ -116,6 +121,7 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
       store(player, item, first);
       displays().showBlock(landshaper.getId().toString(), "stake", player, block.location(), block.state(), OUTLINE,
           STAKE_MARKER_TICKS);
+      plantStake(block, STAKE_MARKER_TICKS);
       return;
     }
 
@@ -143,8 +149,20 @@ public final class GradingStakes extends MutationTool<GradingStakes.Data> {
       displays().showCuboid(landshaper.getId().toString(), "plane", player, new Loc(block.world(), minX, data.y + 1, minZ),
           new Vec3(maxX - minX + 1, 0.1D, maxZ - minZ + 1), ghost, OUTLINE, false, preview);
     }
+    plantStake(block, preview);
+    ExcavationFidelity.line(landshaper.getId().toString(), "string", player,
+        new Loc(block.world(), data.x + 0.5D, data.y + 1.6D, data.z + 0.5D),
+        new Loc(block.world(), block.x() + 0.5D, block.y() + 1.6D, block.z() + 0.5D), STRING_COLOR, preview);
     if (!AdaptApi.scheduler().runEntity(player, () -> run(player, grade), preview, () -> grades.remove(player.uuid(), grade))) {
       grades.remove(player.uuid(), grade);
+    }
+  }
+
+  /** Sets a registered stake on top of {@code ground} for {@code ticks}; nothing where blocks are not registered. */
+  private static void plantStake(BlockRef ground, int ticks) {
+    BlockRef above = ground.relative(0, 1, 0);
+    if (above.isAir()) {
+      ExcavationDeclarations.STAKE.place(above, ticks);
     }
   }
 

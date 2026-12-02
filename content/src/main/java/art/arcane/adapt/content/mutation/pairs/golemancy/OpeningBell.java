@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedStrike;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -76,14 +80,16 @@ public final class OpeningBell extends PairAbility<OpeningBell.Config> {
     }
     int level = Math.max(1, Golems.level(sucker, player));
     e.setDamage(e.damage() + (UnarmedStrike.fist(e, player) * sucker.getDamage(sucker.getLevelPercent(level))));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 12, 0.3D);
+    cue(target.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_OPENING_BELL, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 12, 0.3D));
   }
 
   @Override
   public Outcome run(BlockUse use) {
     armedUntil.put(use.player().uuid(), System.currentTimeMillis() + getConfig().armedMillis);
-    fx(use.player().location().add(0, 1.8D, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, use.player())
-        .burst(Particles.ELECTRIC_SPARK, 6, 0.3D);
+    cue(use.player().location().add(0, 1.8D, 0), new FxCue(GolemancyDeclarations.CUE_BELL, FxArgs.builder().entity("viewer", use.player().uuid()).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, use.player(), (FxEmitter emitter) -> emitter
+        .burst(Particles.ELECTRIC_SPARK, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

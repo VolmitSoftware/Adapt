@@ -1,19 +1,19 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
@@ -26,6 +26,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.viewer.GlowColor;
 
 import java.util.Map;
 import java.util.Set;
@@ -37,6 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * moment of the glow turns their first arrow back as Mirror Block does.
  */
 public final class AimedWarning extends PairAbility<AimedWarning.Config> {
+  private static final Rgb AIM = new Rgb(230, 40, 40);
   private static final GlowLayer LAYER = new GlowLayer(Id.adapt("glow/aimed_warning"), 450);
   private static final Set<Id> SHOOTERS = Set.of(Id.minecraft("skeleton"), Id.minecraft("stray"), Id.minecraft("bogged"),
       Id.minecraft("pillager"), Id.minecraft("piglin"), Id.minecraft("drowned"), Id.minecraft("illusioner"));
@@ -96,9 +99,12 @@ public final class AimedWarning extends PairAbility<AimedWarning.Config> {
       boolean aiming = mob.target() != null && mob.target().uuid().equals(player.uuid());
       if (aiming && !marks.containsKey(mob.uuid())) {
         marks.put(mob.uuid(), System.currentTimeMillis());
-        glow.set(LAYER, mob, player, GlowColor.RED);
+        if (!MarkViews.entity(getId().toString(), mob.uuid().toString(), player, mob, AIM, 0)) {
+          glow.set(LAYER, mob, player, GlowColor.RED);
+        }
         found++;
       } else if (!aiming && marks.remove(mob.uuid()) != null) {
+        MarkViews.clearViewerKey(getId().toString(), mob.uuid().toString(), player.uuid());
         glow.unset(LAYER, mob.uuid(), mob.entityId(), player);
       }
     }
@@ -107,7 +113,7 @@ public final class AimedWarning extends PairAbility<AimedWarning.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action().isRightClick() && ItemKinds.isShield(player.inventory().hand(e.hand() == null ? Hand.MAIN_HAND : e.hand()))
+    if (e.action().isRightClick() && BlockingShields.isShield(player.inventory().hand(e.hand() == null ? Hand.MAIN_HAND : e.hand()))
         && !warned.isEmpty()) {
       raised.put(player.uuid(), System.currentTimeMillis());
     }
@@ -148,6 +154,7 @@ public final class AimedWarning extends PairAbility<AimedWarning.Config> {
     }
     e.setCancelled(true);
     if (use.target() != null) {
+      MarkViews.clearViewerKey(getId().toString(), use.target().uuid().toString(), player.uuid());
       ViewerGlowPort.current().unset(LAYER, use.target().uuid(), use.target().entityId(), player);
     }
     return Outcome.INSTANT;

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -62,6 +65,7 @@ public final class KineticsDive {
     }
     if (hadDiveState) {
       removeModifiers(p);
+      MotionGrant.of(KineticsMotionIds.KERNEL_METEOR).charge(p, 0, 0);
     }
   }
 
@@ -74,6 +78,16 @@ public final class KineticsDive {
   }
 
   private void accelerate(PlayerRef p, Pull pull) {
+    if (MotionGrant.live()) {
+      MotionGrant kernel = MotionGrant.of(KineticsMotionIds.KERNEL_METEOR);
+      kernel.sync(p, owner.getId(), new MotionTuning(1, Map.of(
+          "accel", Math.min(2D, Math.max(0D, pull.acceleration())),
+          "cap", Math.min(10D, Math.max(0D, pull.terminalFallSpeed())))));
+      if (kernel.state(p).charges() < 1) {
+        kernel.charge(p, 1, 0);
+      }
+      return;
+    }
     int currentTick = p.ticksLived();
     Integer previousTick = acceleratedAtTick.put(p.uuid(), currentTick);
     if (!shouldAccelerateAtTick(previousTick, currentTick)) {

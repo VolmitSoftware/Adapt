@@ -24,17 +24,23 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
@@ -49,11 +55,11 @@ public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("black_concrete"));
     setInterval(1335);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-darkness"), Id.minecraft("black_concrete"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("night_vision")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-darkness"), Id.minecraft("black_concrete"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("night_vision")), BrewResults.result(AdaptIds.Potions.DARKNESS, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.darkness.name").resolve())
             .setColor(Rgb.of(0x000000))
             .addEffect(Id.minecraft("darkness"), 600, 0, true, true, true)
-            .build(), 320, 16));
+            .build()), 320, 16));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("brewing_stand"))
         .key("challenge_brewing_darkness_25")
@@ -75,20 +81,25 @@ public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.darkness.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24.0D)
-        .frame((f, tick, progress) -> {
-          f.ring(Particles.SCULK_SOUL, 1.0D - (0.8D * progress), 12, 0.4D);
-          if (tick == 0) {
-            f.chord(Sounds.BLOCK_SCULK_CATALYST_BREAK, 0.5F, 1.0F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
-          }
-          if (tick == 5) {
-            f.sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.7F);
-          }
-        })
-        .start();
+    PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.DARKNESS_SOULS), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
+      if (!Declarations.registered()) {
+        timeline(loc, FxKind.AESTHETIC, brewer)
+          .duration(6)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(24.0D)
+          .frame((f, tick, progress) -> {
+            f.ring(Particles.SCULK_SOUL, 1.0D - (0.8D * progress), 12, 0.4D);
+            if (tick == 0) {
+              f.chord(Sounds.BLOCK_SCULK_CATALYST_BREAK, 0.5F, 1.0F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
+            }
+            if (tick == 5) {
+              f.sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.7F);
+            }
+          })
+          .start();
+      }
+    });
   }
 
   @ConfigDescription("Brew a Potion of Darkness from NightVision Potion and Black Concrete.")

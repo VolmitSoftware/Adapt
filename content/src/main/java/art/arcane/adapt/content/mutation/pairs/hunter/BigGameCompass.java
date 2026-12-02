@@ -9,7 +9,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +29,8 @@ import java.util.UUID;
 
 /** Hunter leading Discovery, first ability: Omniscience, which stands in for Sixth Sense, reads out the nearest wild ravager, warden or elder guardian. */
 public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
+  private static final int QUARRY_MARK_TICKS = 100;
+  private static final int STRIP_TICKS = 50;
   private final Map<UUID, UUID> quarries = playerState();
 
   public BigGameCompass(MutationSlot slot) {
@@ -67,7 +72,7 @@ public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
       return;
     }
     if (quarry.uuid().equals(quarries.get(player.uuid()))) {
-      HunterKit.readout(this, player, quarry);
+      show(player, quarry);
       return;
     }
     fire(player, quarry, null, false);
@@ -80,8 +85,18 @@ public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
       return Outcome.MISSED;
     }
     quarries.put(use.player().uuid(), quarry.uuid());
-    HunterKit.readout(this, use.player(), quarry);
+    show(use.player(), quarry);
+    HunterFidelity.outline(use.player(), "big-game", quarry, HunterFidelity.FOCUS, QUARRY_MARK_TICKS);
     return Outcome.INSTANT;
+  }
+
+  /** A marker on the compass strip where the client draws one, else the text readout. */
+  private void show(PlayerRef player, LivingRef quarry) {
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(player) || !marks.pointer(HunterFidelity.MARKS, "big-game", player, quarry.location(),
+        MarkPort.Pointer.COMPASS_STRIP, MarkStyle.outline(HunterFidelity.FOCUS), STRIP_TICKS)) {
+      HunterKit.readout(this, player, quarry);
+    }
   }
 
   private @Nullable LivingRef nearest(PlayerRef player, double reach) {

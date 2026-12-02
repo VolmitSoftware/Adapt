@@ -3,8 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -37,7 +36,7 @@ public final class CrouchedEmber extends PairAbility<CrouchedEmber.Config> {
     if (killer == null || getActiveLevel(killer) <= 0) {
       return;
     }
-    fire(killer, null, killer.location(), false);
+    fire(killer, null, e.entity().location().add(0, 0.8D, 0), false);
   }
 
   @Override
@@ -49,9 +48,9 @@ public final class CrouchedEmber extends PairAbility<CrouchedEmber.Config> {
       return Outcome.MISSED;
     }
     player.addEffect(EffectInstance.of(FIRE_RESISTANCE, ticks, 0).withParticles(false));
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+    StealthKit.drawIn(use, "crouched_ember", null, (FxEmitter fx) -> fx
         .burst(Particles.FLAME, 6, 0.3D)
-        .burst(Particles.SMOKE, 4, 0.25D);
+        .burst(Particles.SMOKE, 4, 0.25D));
     return Outcome.INSTANT;
   }
 

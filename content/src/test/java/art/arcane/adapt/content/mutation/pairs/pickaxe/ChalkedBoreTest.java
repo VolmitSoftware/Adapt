@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
 import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -48,6 +50,24 @@ class ChalkedBoreTest {
   @AfterEach
   void stop() {
     bench.close();
+    FakeBindings.uninstall();
+  }
+
+  @Test
+  void withTheStanceOnItsOwnKeyTheKeyBoresAndSneakingAloneDoesNot() {
+    bench.kit.learn("pickaxe", "architect", AbilitySlot.SECOND, 1);
+    FakeBindings keys = FakeBindings.install();
+    keys.rebind(PickaxesDeclarations.Bindings.MINING_STANCE);
+
+    PickaxeKit.mine(bench, bench.world.blockAt(0, 60, 3));
+    assertThat(bench.world.blockAt(2, 60, 3).type()).isEqualTo(STONE);
+
+    bench.world.set(0, 60, 3, "stone");
+    bench.player.setSneaking(false);
+    keys.press(bench.player, PickaxesDeclarations.Bindings.MINING_STANCE);
+    PickaxeKit.mine(bench, bench.world.blockAt(0, 60, 3));
+
+    assertThat(bench.world.blockAt(4, 60, 3).isAir()).isTrue();
   }
 
   @Test

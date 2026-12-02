@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -128,8 +129,10 @@ public final class ShadowSurvey extends PairAbility<ShadowSurvey.Config> {
           Id type = block.type();
           if (type != null && type.isMinecraft() && CACHES.contains(type.path())
               && block.center().distanceSquared(at) <= radiusSquared) {
-            ViewerDisplayPort.current().showBlock(getId().toString(), "cache-" + block.x() + ":" + block.y() + ":" + block.z(),
-                player, block.location(), block.state(), CACHE_GOLD, getConfig().markerTicks);
+            if (!StealthFx.box(getId().toString(), player, block, CACHE_GOLD, getConfig().markerTicks)) {
+              ViewerDisplayPort.current().showBlock(getId().toString(), "cache-" + block.x() + ":" + block.y() + ":" + block.z(),
+                  player, block.location(), block.state(), CACHE_GOLD, getConfig().markerTicks);
+            }
             shown++;
           }
         }

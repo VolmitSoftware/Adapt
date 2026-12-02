@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -91,9 +94,9 @@ public final class KnuckleBreakdown extends PairAbility<KnuckleBreakdown.Config>
       at.world().dropItem(at.position(), offerings.get(0).copyWithAmount(stack));
       amount -= stack;
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.itemCrack(source), 12, 0D, 0D, 0D, 0.15D, 0.15D)
-        .sound(Sounds.BLOCK_BASALT_BREAK, 0.8F, 0.6F);
+    cue(at, FxCue.of(UnarmedDeclarations.cue("breakdown")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.itemCrack(source), 12, 0D, 0D, 0D, 0.15D, 0.15D)
+        .sound(Sounds.BLOCK_BASALT_BREAK, 0.8F, 0.6F));
     return Outcome.INSTANT;
   }
 

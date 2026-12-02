@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -13,7 +18,9 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -41,6 +48,7 @@ public final class BleedingPath extends PairAbility<BleedingPath.Config> {
   private static final long TICK_MILLIS = 500L;
   private static final long PULSE_MILLIS = 1000L;
   private static final Rgb BLOOD = new Rgb(130, 0, 10);
+  private static final Id TRAIL_CHANNEL = Id.adapt("tragoul/bleeding_path");
 
   private final OverflowHealWindow window = new OverflowHealWindow();
   private final Map<UUID, Trail> trails = new ConcurrentHashMap<>();
@@ -82,8 +90,11 @@ public final class BleedingPath extends PairAbility<BleedingPath.Config> {
     Trail trail = trails.computeIfAbsent(player.uuid(), (UUID ignored) -> new Trail());
     trail.prune(now);
     if (player.isSprinting() && runBonus(player) >= getConfig().minimumRunBonus) {
-      trail.mark(player.location(), now + byLevel(getConfig().trailMillisByLevel, level), getConfig().maxPoints);
-      fx(player.location().add(0D, 0.1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).dustBurst(BLOOD, 3, 0.2D, 1F);
+      long millis = byLevel(getConfig().trailMillisByLevel, level);
+      trail.mark(player.location(), now + millis, getConfig().maxPoints);
+      if (!decal(player, millis)) {
+        fx(player.location().add(0D, 0.1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).dustBurst(BLOOD, 3, 0.2D, 1F);
+      }
     }
     if (trail.points.isEmpty()) {
       trails.remove(player.uuid());
@@ -129,10 +140,25 @@ public final class BleedingPath extends PairAbility<BleedingPath.Config> {
       AdaptApi.scheduler().runEntity(mob, () -> {
         if (mob.isValid() && !mob.isDead() && canDamageTarget(player, mob)) {
           mob.damage(damage, player);
-          fx(mob.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).dustBurst(BLOOD, 4, 0.3D, 1F);
+          TragoulCues.play(this, mob.location(), TragOulDeclarations.CUE_BLEED_DRIPS,
+              FxArgs.builder().number("h", mob.height() * 0.6D).build(), FxPriority.TRAIL, player,
+              (FxEmitter fx) -> fx.dustBurst(BLOOD, 4, 0.3D, 1F));
         }
       });
     }
+  }
+
+  /** A fading blood decal on the block under the player, held where it was laid; false where anchors do not exist. */
+  private static boolean decal(PlayerRef player, long millis) {
+    AnchorPort anchors = AnchorPort.current();
+    if (!anchors.available()) {
+      return false;
+    }
+    Loc at = player.location();
+    String key = player.uuid() + ":" + at.blockX() + "," + at.blockY() + "," + at.blockZ();
+    int ticks = (int) Math.max(1L, millis / 50L);
+    FxCue cue = new FxCue(TragOulDeclarations.CUE_BLOOD_TRAIL, FxArgs.builder().integer("ticks", ticks).build());
+    return anchors.place(at.add(0D, 0.05D, 0D), new AnchorSpec(TRAIL_CHANNEL, key, cue, ticks, false)).isPresent();
   }
 
   private List<LivingRef> standing(PlayerRef player, Trail trail) {

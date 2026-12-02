@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.world.SurfacePort;
+import art.arcane.adapt.api.world.SurfaceSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -26,6 +30,7 @@ import java.util.UUID;
 
 /** Kinetics leading Seaborne, second ability: sprinting onto water with Surface Skate skims you across it for a moment. */
 public final class WaterSkim extends PairAbility<WaterSkim.Config> {
+  private static final Id CUE_WAKE = Id.adapt("kinetics/water_skim");
   private static final Id WATER = Id.minecraft("water");
   private final Map<UUID, Long> skimming = playerState();
 
@@ -63,14 +68,17 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
     PlayerRef p = use.player();
     int ticks = byLevel(getConfig().skimTicksByLevel, use.level());
     skimming.put(p.uuid(), System.currentTimeMillis() + (ticks * 50L));
+    SurfacePort.current().grant(p, new SurfaceSpec(getId(), SurfaceSpec.Medium.WATER, 1.5D, ticks));
     hold(p);
     return Outcome.lasting(p, ticks);
   }
 
   private void hold(PlayerRef p) {
     Vec3 velocity = p.velocity();
-    p.setVelocity(new Vec3(velocity.x() * getConfig().glide, Math.max(0.02D, velocity.y()), velocity.z() * getConfig().glide));
-    fx(p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p).particle(Particles.SPLASH, 3, 0, 0, 0, 0.2D, 0D);
+    if (SurfacePort.current().of(p, getId()).isEmpty()) {
+      MotionPush.velocity(p, new Vec3(velocity.x() * getConfig().glide, Math.max(0.02D, velocity.y()), velocity.z() * getConfig().glide));
+    }
+    cue(p.location(), KineticsKit.cue(CUE_WAKE, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.SPLASH, 3, 0, 0, 0, 0.2D, 0D));
   }
 
   @ConfigDescription("Sprinting onto water with Surface Skate carries you across the surface for a short distance before you sink.")

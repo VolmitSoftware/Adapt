@@ -7,12 +7,18 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -29,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Unarmed leading Nether, second ability: bare fists break netherrack and soul ground at a tool's speed. */
 public final class RockBreaker extends PairAbility<RockBreaker.Config> {
+  private static final Rgb EMBER = new Rgb(255, 106, 42);
   private static final Id NETHERRACK = Id.minecraft("netherrack");
   private static final Set<Id> SOUL_GROUND = Set.of(Id.minecraft("soul_sand"), Id.minecraft("soul_soil"));
   private final Map<UUID, Long> windows = new ConcurrentHashMap<>();
@@ -57,6 +65,9 @@ public final class RockBreaker extends PairAbility<RockBreaker.Config> {
     Long until = windows.get(player.uuid());
     if (until != null && System.currentTimeMillis() < until) {
       speed(player, block.type(), level);
+      cue(block.center(), new FxCue(UnarmedDeclarations.cue("stage_spark"), FxArgs.builder()
+              .color("tint", EMBER).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          });
       return;
     }
     fire(player, null, block.center(), false, block);
@@ -81,6 +92,9 @@ public final class RockBreaker extends PairAbility<RockBreaker.Config> {
     }
     PlayerRef player = use.player();
     speed(player, block.type(), use.level());
+    cue(block.center(), new FxCue(UnarmedDeclarations.cue("stage_spark"), FxArgs.builder()
+            .color("tint", EMBER).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+        });
     windows.put(player.uuid(), System.currentTimeMillis() + (getConfig().windowTicks * 50L));
     return Outcome.lasting(player, getConfig().windowTicks);
   }

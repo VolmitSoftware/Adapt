@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,9 +14,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -25,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -42,6 +47,7 @@ public final class StudiedBrickbat extends PairAbility<StudiedBrickbat.Config> {
 
   public StudiedBrickbat(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
+    BrickbatHits.onModded(Id.adapt("architect/studied_brickbat"), this::seen);
   }
 
   @Override
@@ -56,7 +62,10 @@ public final class StudiedBrickbat extends PairAbility<StudiedBrickbat.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && hit.target() != null && getActiveLevel(hit.thrower()) > 0) {
       hits.expect(hit);
     }
@@ -108,11 +117,14 @@ public final class StudiedBrickbat extends PairAbility<StudiedBrickbat.Config> {
       List<ItemRef> loot = AdaptApi.platform().host().animals().rollLoot(e.entity(), use.player(), 0F,
           ThreadLocalRandom.current());
       e.drops().addAll(loot);
+      for (ItemRef item : loot) {
+        ArchitectFlyIns.toPlayer(item, e.entity().location(), use.player());
+      }
     }
     if (whole <= 0) {
       return Outcome.MISSED;
     }
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 12, 0.6D);
+    cue(e.entity().location(), FxCue.of(ArchitectDeclarations.Cues.FIELD_NOTES), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback.burst(Particles.ENCHANT, 12, 0.6D));
     return Outcome.INSTANT;
   }
 

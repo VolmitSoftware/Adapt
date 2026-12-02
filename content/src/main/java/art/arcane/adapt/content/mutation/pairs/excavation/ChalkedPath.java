@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkFill;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -26,9 +27,12 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Excavation leading Architect, third ability: right-click the ground of one of your Chalk Line guides with a shovel
@@ -70,6 +74,9 @@ public final class ChalkedPath extends PairAbility<ChalkedPath.Config> {
     }
     WorldRef world = player.world();
     int most = byLevel(getConfig().blocksByLevel, use.level());
+    if (ExcavationFidelity.waves()) {
+      return pressInOrder(player, world, guide, most);
+    }
     int pressed = 0;
     for (Point point : guide.points()) {
       ItemRef shovel = player.inventory().mainHand();
@@ -87,6 +94,37 @@ public final class ChalkedPath extends PairAbility<ChalkedPath.Config> {
       return Outcome.MISSED;
     }
     fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.9F);
+    return Outcome.INSTANT;
+  }
+
+  /** Presses the guide cell by cell in guide order, each cell flattening with its own shovel sound. */
+  private Outcome pressInOrder(PlayerRef player, WorldRef world, Guide guide, int most) {
+    List<BlockRef> cells = new ArrayList<>();
+    for (Point point : guide.points()) {
+      ItemRef shovel = player.inventory().mainHand();
+      if (cells.size() >= most || !ItemKinds.isShovel(shovel)) {
+        break;
+      }
+      BlockRef cell = ground(world, point);
+      if (cell != null && canBlockPlace(player, cell.location()) && !cells.contains(cell) && wear(player, shovel)) {
+        cells.add(cell);
+      }
+    }
+    if (cells.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    BlockStateRef path = AdaptApi.platform().host().items().blockState(DIRT_PATH);
+    boolean started = ExcavationFidelity.breakWave(player, cells, 1, 2, (BlockRef cell) -> {
+      cell.setState(path, false);
+      fx(cell.location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+          .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.8F, 0.85F + ThreadLocalRandom.current().nextFloat() * 0.2F);
+    }, null);
+    if (!started) {
+      for (BlockRef cell : cells) {
+        cell.setState(path, false);
+      }
+      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.9F);
+    }
     return Outcome.INSTANT;
   }
 

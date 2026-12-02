@@ -10,9 +10,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.discovery.StructureSense;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMoonJump;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Featherweight;
@@ -94,7 +94,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     sweep.forget(e.player().uuid());
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -135,7 +135,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
   @Override
   public void unregister() {
     sweep.close();
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

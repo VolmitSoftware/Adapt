@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,9 +38,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * when the slow began is kept, and every moment of hovering adds to the smash.
  */
 public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
+  private static final Id CUE = Id.adapt("chronos/suspended_smash");
+
   private static final long DRIFT_GRACE_MILLIS = 1500L;
+  private static final long METER_MILLIS = 250L;
+  private static final String HUD_KEY = "suspended_smash";
   private final Map<UUID, Float> lastFall = new ConcurrentHashMap<>();
   private final Map<UUID, Hover> hovers = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> meterShown = new ConcurrentHashMap<>();
 
   public SuspendedSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
@@ -54,6 +67,9 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
         hovers.remove(id);
         lastFall.remove(id);
       }
+      if (!meterShown.isEmpty() && meterShown.remove(id) != null) {
+        ChronosFidelity.endHud(player, HudWidgets.METER, HUD_KEY);
+      }
       return;
     }
     if (!ItemKinds.isMace(player.inventory().mainHand()) || getActiveLevel(player) <= 0) {
@@ -62,7 +78,9 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
     long now = System.currentTimeMillis();
     if (WatchKit.drifting(player)) {
       Hover hover = hovers.get(id);
-      hovers.put(id, hover == null ? new Hover(lastFall.getOrDefault(id, 0F), now, now) : hover.at(now));
+      Hover next = hover == null ? new Hover(lastFall.getOrDefault(id, 0F), now, now) : hover.at(now);
+      hovers.put(id, next);
+      showMeter(player, next, now);
       return;
     }
     lastFall.put(id, player.fallDistance());
@@ -87,6 +105,9 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     PlayerRef player = use.player();
     Hover hover = hovers.remove(player.uuid());
+    if (meterShown.remove(player.uuid()) != null) {
+      ChronosFidelity.endHud(player, HudWidgets.METER, HUD_KEY);
+    }
     if (e == null || hover == null) {
       return Outcome.MISSED;
     }
@@ -98,8 +119,10 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + extra);
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.END_ROD, 1.5D, 12, 0.1D);
+    ShockPort.current().shock(e.entity().location(), new ShockSpec(Math.min(8D, 1.5D + (height / 4D)),
+        Math.min(1.5D, 0.3D + (height / 20D)), 10, player));
+    cue(e.entity().location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .ring(Particles.END_ROD, 1.5D, 12, 0.1D));
     return Outcome.INSTANT;
   }
 
@@ -107,6 +130,28 @@ public final class SuspendedSmash extends PairAbility<SuspendedSmash.Config> {
   public void on(PlayerQuitEvent e) {
     hovers.remove(e.player().uuid());
     lastFall.remove(e.player().uuid());
+    meterShown.remove(e.player().uuid());
+  }
+
+  /** The kept height so far as a HUD charge meter, refreshed a few times a second while hovering. */
+  private void showMeter(PlayerRef player, Hover hover, long now) {
+    if (!ScreenPort.current().renders(player)) {
+      return;
+    }
+    Long shown = meterShown.get(player.uuid());
+    if (shown != null && now - shown < METER_MILLIS) {
+      return;
+    }
+    meterShown.put(player.uuid(), now);
+    int level = getActiveLevel(player);
+    double kept = hover.height() * byLevel(getConfig().keptByLevel, level);
+    double bonus = byLevel(getConfig().maxBonusBlocksByLevel, level);
+    double height = kept + Math.min(bonus,
+        (hover.last() - hover.since()) / (double) byLevel(getConfig().millisPerBlockByLevel, level));
+    ChronosFidelity.hud(player, HudWidgets.METER, HUD_KEY, 40, FxArgs.builder()
+        .number(HudWidgets.VALUE, height / Math.max(1D, kept + bonus))
+        .text(HudWidgets.LABEL, Format.f(height, 1))
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
   }
 
   /** The mace's smash bonus for a fall of {@code blocks}: 4 a block up to 3, 2 a block up to 8, then 1 a block. */

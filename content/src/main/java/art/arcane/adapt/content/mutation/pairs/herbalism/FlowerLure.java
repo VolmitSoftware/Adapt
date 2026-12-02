@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGoals;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AnimalOps;
@@ -35,6 +39,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * off hand Wild Empathy's instant tame gets a second chance.
  */
 public final class FlowerLure extends PairAbility<FlowerLure.Config> {
+  private static final int TEMPT_TICKS = 60;
   private static final double FOLLOW_GAP = 2.5D;
 
   public FlowerLure(MutationSlot slot) {
@@ -78,7 +83,10 @@ public final class FlowerLure extends PairAbility<FlowerLure.Config> {
       if (entity instanceof MobRef animal && entity.has(EntityTrait.ANIMAL) && !animal.isDead()
           && entity.tameOwner() == null && !animals.isTamed(entity)
           && animal.location().distance(player.location()) > FOLLOW_GAP) {
-        animal.pathTo(player.location(), 1.0D);
+        if (!HerbalismGoals.go(animal, HerbalismGoals.TEMPT, () -> player.location(), 1.0D, FOLLOW_GAP,
+            TEMPT_TICKS)) {
+          animal.pathTo(player.location(), 1.0D);
+        }
         led++;
       }
     }
@@ -117,8 +125,9 @@ public final class FlowerLure extends PairAbility<FlowerLure.Config> {
     if (food != null && !food.isEmpty()) {
       player.inventory().removeItem(food.type(), 1);
     }
-    fx(target.location().add(0D, target.height(), 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.HEART, 4, 0.2D);
+    cue(target.location().add(0D, target.height(), 0D), new FxCue(Id.adapt("herbalism/flower_lure"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .burst(Particles.HEART, 4, 0.2D));
     return Outcome.INSTANT;
   }
 

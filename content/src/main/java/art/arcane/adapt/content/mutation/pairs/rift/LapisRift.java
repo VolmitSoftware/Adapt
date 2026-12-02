@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftInflatedPocketDimension;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * Rift leading Enchanting, first ability: an enchanting table you use tops its lapis slot up from your ender chest
@@ -29,6 +34,8 @@ import art.arcane.adapt.platform.value.Id;
  * table still holds when you close it comes back to your inventory, as it always does.
  */
 public final class LapisRift extends PairAbility<LapisRift.Config> {
+  private static final Id CUE = Id.adapt("rift/lapis_rift");
+
   private static final Id LAPIS = Id.minecraft("lapis_lazuli");
   private static final int LAPIS_SLOT = 1;
 
@@ -74,9 +81,15 @@ public final class LapisRift extends PairAbility<LapisRift.Config> {
       return Outcome.MISSED;
     }
     table.setItem(LAPIS_SLOT, AdaptApi.platform().host().items().create(LAPIS, have + drawn));
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    Loc tear = use.center().add(0D, 1.2D, 0D);
+    if (FlyInPort.current().fly(AdaptApi.platform().host().items().create(LAPIS, drawn), tear, use.center(),
+        RiftFidelity.TEAR_FLIGHT)) {
+      RiftFidelity.tear(this, tear, player);
+      return Outcome.INSTANT;
+    }
+    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .burst(Particles.PORTAL, 10, 0.4D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.5F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.5F));
     return Outcome.INSTANT;
   }
 

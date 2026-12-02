@@ -137,8 +137,10 @@ final class PackAdaptationScreen {
     int target = target(frame, adaptation, level);
     String rest = description(page, adaptation.description());
     String shown = rest.isEmpty() ? adaptation.description() : rest;
+    List<String> iconLore = new ArrayList<>(shown.isEmpty() ? List.of() : PackLabels.described(shown));
+    iconLore.addAll(PackLabels.usage(screens.views().usage(viewer, adaptation.id())));
     page.put(page.layout().slot("icon"), PageBuilder.icon(adaptation.icon(), PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()),
-        shown.isEmpty() ? List.of() : PackLabels.described(shown)), null, page.resources().icon(adaptation.icon(), page.kit(), level == 0));
+        iconLore), null, page.resources().icon(adaptation.icon(), page.kit(), level == 0));
     page.name("name", PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()));
     page.text("state", level > 0 ? AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", PackLabels.roman(level)),
         trusted("maximum", PackLabels.roman(adaptation.maxLevel()))) : AdaptLanguage.text(GuiMessages.PACK_NOT_LEARNED));

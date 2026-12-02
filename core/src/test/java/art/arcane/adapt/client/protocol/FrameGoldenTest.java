@@ -11,8 +11,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Pins the wire bytes of every frame. A failure here means the protocol changed: bump
- * {@link ClientProtocol#VERSION} and rewrite the vectors under {@code client-protocol/} on purpose.
+ * Pins the wire bytes of every frame. A failure here means the protocol changed: rewrite the vectors under
+ * {@code client-protocol/} on purpose. Nothing is released yet, so {@link ClientProtocol#VERSION} stays 4.
  */
 class FrameGoldenTest {
   @Test

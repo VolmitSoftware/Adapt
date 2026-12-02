@@ -12,7 +12,11 @@ public final class ChronosRoot {
   private ChronosRoot() {
   }
 
+  /** Where entities tick for real the root stops the target's ticks outright; elsewhere heavy Slowness and a stop. */
   public static void root(LivingRef target, int durationTicks, int amplifier) {
+    if (ChronosTime.freeze(target, durationTicks)) {
+      return;
+    }
     target.addEffect(EffectInstance.of(SLOWNESS, durationTicks, amplifier).withAmbient(true));
     target.setVelocity(Vec3.ZERO);
   }

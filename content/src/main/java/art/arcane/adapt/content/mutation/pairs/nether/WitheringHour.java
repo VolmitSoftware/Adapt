@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +16,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -36,6 +44,11 @@ public final class WitheringHour extends PairAbility<WitheringHour.Config> {
 
   public WitheringHour(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
+    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
+      if (getActiveLevel(impact.thrower()) > 0) {
+        fire(impact.thrower(), null, impact.at(), false, impact);
+      }
+    });
   }
 
   @Override
@@ -63,11 +76,35 @@ public final class WitheringHour extends PairAbility<WitheringHour.Config> {
     }
     int ticks = byLevel(getConfig().fieldTicksByLevel, use.level());
     double radius = byLevel(getConfig().radiusByLevel, use.level());
+    if (FieldPort.current().available() && TimePort.current().entitiesAvailable() && clockField(use.player(), center,
+        radius, ticks)) {
+      return Outcome.INSTANT;
+    }
     pulse(use.player(), center, radius, ticks);
     fx(center, FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
         .dome(Particles.SOUL, radius, 24)
         .sound(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 0.6F);
     return Outcome.INSTANT;
+  }
+
+  /** A soul clock dome where mobs run at reduced ticks and arrows stop dead until it closes. */
+  private boolean clockField(PlayerRef thrower, Loc center, double radius, int ticks) {
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.TIME_FIELD, radius)
+        .shape(FieldSpec.Shape.DOME, radius)
+        .lifetimeTicks(ticks)
+        .owner(thrower)
+        .tickScale(getConfig().fieldTickScale)
+        .args(FxArgs.builder().id("look", NetherDeclarations.Cues.WITHERING_HOUR).build())
+        .onEnter((Field field, EntityRef entered) -> {
+          if (entered.has(EntityTrait.ARROW)) {
+            TimePort.current().scale(entered, 0D, ticks);
+          } else if (entered instanceof LivingRef living && !(entered instanceof PlayerRef) && !living.isDead()
+              && canDamageTarget(thrower, living)) {
+            living.addEffect(EffectInstance.of(WITHER, getConfig().witherTicks, 0));
+          }
+        })
+        .build();
+    return FieldPort.current().open(center, spec).isPresent();
   }
 
   private void pulse(PlayerRef thrower, Loc center, double radius, int ticksLeft) {
@@ -98,5 +135,7 @@ public final class WitheringHour extends PairAbility<WitheringHour.Config> {
     int slownessAmplifier = 2;
     @ConfigDoc(value = "Wither length each pulse refreshes, in ticks.", impact = "Higher values wither mobs past the field's end.")
     int witherTicks = 40;
+    @ConfigDoc(value = "Share of normal speed mobs keep inside the field, where the platform can slow their ticks.", impact = "Lower values slow mobs in the field more.")
+    double fieldTickScale = 0.4D;
   }
 }

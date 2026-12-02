@@ -12,6 +12,7 @@ import art.arcane.adapt.testkit.FakeLiving;
 
 /** A mob for the agility ability tests that records its target. */
 final class AgilityMob extends FakeLiving implements MobRef {
+  final AgilityGoals goals = new AgilityGoals();
   private static final Id FALL = Id.minecraft("fall");
   private LivingRef target;
 
@@ -117,6 +118,6 @@ final class AgilityMob extends FakeLiving implements MobRef {
 
   @Override
   public MobGoalsRef goals() {
-    return null;
+    return goals;
   }
 }

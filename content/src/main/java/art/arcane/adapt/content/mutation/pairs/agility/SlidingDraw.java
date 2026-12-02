@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,8 +30,10 @@ import java.util.UUID;
  * on a little longer while the bow stays drawn; loosing the arrow ends it.
  */
 public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
+  private static final Id CUE_LOOSE = Id.adapt("agility/sliding_draw");
   private static final Id BOW = Id.minecraft("bow");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
   private final Map<UUID, Boolean> loosed = playerState();
 
   public SlidingDraw(MutationSlot slot) {
@@ -41,22 +47,30 @@ public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onSlide(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     if (e.shooter() instanceof PlayerRef player && getActiveLevel(player) > 0) {
       loosed.put(player.uuid(), true);
+      if (AgilityMoves.sliding(player)) {
+        cue(player.location().add(0D, 0.4D, 0D), AgilityMoves.cue(CUE_LOOSE, this), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> { });
+      }
     }
   }
 
@@ -85,7 +99,7 @@ public final class SlidingDraw extends PairAbility<SlidingDraw.Config> {
     if (drawing(player) && player.isOnGround()) {
       Vec3 now = player.velocity();
       if (now.withY(0D).length() < speed) {
-        player.setVelocity(new Vec3(direction.x() * speed, now.y(), direction.z() * speed));
+        MotionPush.velocity(player, new Vec3(direction.x() * speed, now.y(), direction.z() * speed));
       }
     } else if (!sliding) {
       return;

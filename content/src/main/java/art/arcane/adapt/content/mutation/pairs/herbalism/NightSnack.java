@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -77,9 +82,11 @@ public final class NightSnack extends PairAbility<NightSnack.Config> {
     PlayerRef player = use.player();
     long hidden = byLevel(getConfig().hiddenMillisByLevel, use.level());
     int ticks = (int) (hidden / 50L);
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
+    player.addEffect(EffectInstance.of(Declarations.registered() ? AdaptIds.Effects.VEIL : INVISIBILITY,
+        ticks, 0).withParticles(false));
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + hidden);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 10, 0.3D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("herbalism/night_snack"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 10, 0.3D));
     return Outcome.lasting(player, ticks);
   }
 

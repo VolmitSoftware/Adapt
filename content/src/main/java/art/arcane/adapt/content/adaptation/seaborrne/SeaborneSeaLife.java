@@ -5,9 +5,13 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -47,7 +51,13 @@ public final class SeaborneSeaLife {
         continue;
       }
 
-      if (DOLPHIN.equals(entity.type())) {
+      if (DOLPHIN.equals(entity.type()) && SeaborneFishWhisperer.realGoals()) {
+        AdaptApi.scheduler().runEntity(entity, () -> {
+          if (!victim.equals(entity.target())) {
+            entity.setTarget(victim);
+          }
+        });
+      } else if (DOLPHIN.equals(entity.type())) {
         AdaptApi.scheduler().runEntity(entity, () -> chargeDolphin(owner, cause, entity, victimLocation, dolphinStrength));
       } else if (AXOLOTL.equals(entity.type())) {
         AdaptApi.scheduler().runEntity(entity, () -> {
@@ -75,8 +85,8 @@ public final class SeaborneSeaLife {
     }
     double strength = Math.max(0D, dolphinStrength);
     dolphin.setVelocity(dolphin.velocity().multiply(0.4D).add(toVictim.normalize().multiply(strength)));
-    Fx.now(owner, dolphin.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
-        .particle(Particles.BUBBLE, 4, 0D, 0.1D, 0D, 0.2D, 0.03D);
+    Fx.cue(owner, dolphin.location(), new FxCue(SeaborneDeclarations.Cues.DOLPHIN_RUSH, FxArgs.builder().vector("direction", toVictim).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, cause, (FxEmitter fallback) -> fallback
+        .particle(Particles.BUBBLE, 4, 0D, 0.1D, 0D, 0.2D, 0.03D));
   }
 
   public static int luckAmplifier(int level, int maxLevel) {

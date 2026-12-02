@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +11,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -21,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -81,8 +87,34 @@ public final class StoneSplinters extends PairAbility<StoneSplinters.Config> {
     return Outcome.INSTANT;
   }
 
+  private boolean shard(PlayerRef player, Loc from, Loc to, LivingRef target, boolean pinning) {
+    Vec3 path = to.position().subtract(from.position());
+    if (path.lengthSquared() < 1.0E-6D) {
+      return false;
+    }
+    BoltSpec.Builder spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .gravity(0.01D)
+        .lifetimeTicks(40)
+        .trail(AdaptParticles.ROCK_CHIP.type())
+        .onHit((BoltHit hit) -> {
+          if (hit.entity() != null && hit.entity().uuid().equals(target.uuid()) && target.isValid()) {
+            target.damage(getConfig().damage, player);
+            if (pinning) {
+              target.addEffect(EffectInstance.of(SLOWNESS, getConfig().pinTicks, 1));
+            }
+          }
+        });
+    if (pinning) {
+      spec.pins();
+    }
+    return BoltPort.current().fire(player, from, path.normalize().multiply(1.8D), spec.build()).isPresent();
+  }
+
   private void strike(PlayerRef player, Loc from, LivingRef target, boolean pinning) {
     Loc to = target.location().add(0, target.height() * 0.6D, 0);
+    if (BoltPort.current().available() && shard(player, from, to, target, pinning)) {
+      return;
+    }
     fx(from, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .line(Particles.CRIT, to.x(), to.y(), to.z(), 10)
         .sound(Sounds.ENTITY_ARROW_SHOOT, 0.5F, 1.4F);

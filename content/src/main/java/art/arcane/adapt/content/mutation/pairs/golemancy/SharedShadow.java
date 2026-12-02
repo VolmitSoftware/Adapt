@@ -9,10 +9,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -105,7 +108,10 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
       MobRef body = golem.entity();
       now.put(body.uuid(), body);
       shaded.add(body.uuid());
-      AdaptApi.scheduler().runEntity(body, () -> body.setInvisible(true));
+      AdaptApi.scheduler().runEntity(body, () -> {
+        body.setInvisible(true);
+        LayerPort.current().show(body, LayerSpec.of(GolemancyDeclarations.LAYER_GHOSTED).onlyFor(owner));
+      });
     }
     boolean first = !hidden.containsKey(owner.uuid());
     reveal(owner.uuid(), now);
@@ -131,7 +137,10 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
       if (!keep.containsKey(entry.getKey())) {
         MobRef body = entry.getValue();
         shaded.remove(entry.getKey());
-        AdaptApi.scheduler().runEntity(body, () -> body.setInvisible(false));
+        AdaptApi.scheduler().runEntity(body, () -> {
+          body.setInvisible(false);
+          LayerPort.current().hide(body, GolemancyDeclarations.LAYER_GHOSTED);
+        });
       }
     }
   }

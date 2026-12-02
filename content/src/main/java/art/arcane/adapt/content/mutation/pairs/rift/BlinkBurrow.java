@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,9 +15,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationShaft;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -26,10 +32,13 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Rift leading Excavation, second ability: a Rift Blink aimed down into soft ground digs a shaft and drops you in it. */
 public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
+  private static final Id CUE = Id.adapt("rift/blink_burrow");
+
   private final ExcavationShaft shaft = new ExcavationShaft(this, (PlayerRef player, BlockRef dug) -> { });
 
   public BlinkBurrow(MutationSlot slot) {
@@ -71,6 +80,10 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
     List<BlockRef> plan = shaft.plan(player, ground, Math.max(1, byLevel(getConfig().depthByLevel, use.level())),
         Math.max(0, getConfig().safeFloorMargin));
     ItemRef hand = player.inventory().mainHand();
+    if (BreakWavePort.current().available() && wave(player, plan, hand)) {
+      RiftFidelity.tear(this, ground.location().add(0.5D, 1D, 0.5D), player);
+      return Outcome.INSTANT;
+    }
     BlockRef bottom = null;
     for (BlockRef block : plan) {
       if (!ProtectionProbes.attemptBlockBreakProbe(player, block) || !block.breakNaturally(hand)) {
@@ -85,10 +98,37 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
     if (RiftBlinkPath.isSafeDestination(floor, player.height())) {
       RiftBlinkShifts.redirect(e, floor);
     }
-    fx(ground.location().add(0.5D, 1D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(ground.location().add(0.5D, 1D, 0.5D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.CLOUD, 1.0D, 10, 0.1D)
-        .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.6F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.2F);
+        .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.6F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.2F));
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Where breaking can be staged: the shaft opens top down one block a tick from under the landing, so the player
+   * drops through it as it clears instead of being moved to its bottom.
+   */
+  private boolean wave(PlayerRef player, List<BlockRef> plan, ItemRef hand) {
+    List<BlockRef> allowed = new ArrayList<>(plan.size());
+    for (BlockRef block : plan) {
+      if (!ProtectionProbes.attemptBlockBreakProbe(player, block)) {
+        break;
+      }
+      allowed.add(block);
+    }
+    if (allowed.isEmpty()) {
+      return false;
+    }
+    Runnable settle = () -> AdaptApi.scheduler().runEntity(player, () -> player.setFallDistance(0F));
+    BreakWaveSpec spec = new BreakWaveSpec(1, 0, (BlockRef block) -> {
+      block.breakNaturally(hand);
+      player.setFallDistance(0F);
+    }, () -> {
+      settle.run();
+      AdaptApi.scheduler().runEntity(player, () -> player.setFallDistance(0F), 10L);
+    });
+    return BreakWavePort.current().start(player, allowed, spec);
   }
 
   @ConfigDescription("A Rift Blink aimed down into soft ground digs a Burrow shaft and drops you to its bottom.")

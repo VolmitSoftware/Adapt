@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -73,6 +74,9 @@ public final class SmokeBlind extends SmokeAbility<SmokeBlind.Config> {
       for (int dy = 0; dy < height; dy++) {
         BlockRef block = ground.relative(dx, dy, dz);
         if (block.isAir() && !placed.containsKey(key(block)) && canBlockPlace(player, block.location())) {
+          if (StealthDeclarations.SMOKE_WALL.place(block, (int) (byLevel(getConfig().lastMillisByLevel, use.level()) / 50L))) {
+            continue;
+          }
           block.setType(TINTED_GLASS, false);
           placed.put(key(block), block);
           ring.add(block);

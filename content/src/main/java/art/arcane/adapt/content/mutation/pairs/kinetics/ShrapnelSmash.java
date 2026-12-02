@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -27,6 +33,7 @@ import java.util.List;
 
 /** Kinetics leading Architect, first ability: a high smash throws blocks from your off hand at the mobs around you as Brickbats. */
 public final class ShrapnelSmash extends PairAbility<ShrapnelSmash.Config> {
+  private static final Id CUE_SHARD = Id.adapt("kinetics/shrapnel");
   public ShrapnelSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flower_pot"));
   }
@@ -67,8 +74,14 @@ public final class ShrapnelSmash extends PairAbility<ShrapnelSmash.Config> {
     Loc from = p.location().add(0D, 1D, 0D);
     for (LivingRef foe : foes) {
       foe.damage(damage, p);
-      fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, p).line(Particles.CRIT, foe.location().x() - from.x(),
-          foe.location().y() + 1D - from.y(), foe.location().z() - from.z(), 6);
+      Vec3 aim = foe.location().add(0D, foe.height() * 0.5D, 0D).position().subtract(from.position());
+      if (aim.lengthSquared() > 1.0E-6D) {
+        ThrownPort.current().throwBlock(p, AdaptApi.platform().host().items().blockState(off.type()), from,
+            aim.normalize().multiply(0.9D), ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK).spin(40D).gravity(0.0D)
+                .lifetimeTicks((int) Math.ceil(aim.length() / 0.9D) + 1).build());
+      }
+      cue(from, new FxCue(CUE_SHARD, KineticsKit.args(this).id("block", off.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.line(Particles.CRIT, foe.location().x() - from.x(),
+          foe.location().y() + 1D - from.y(), foe.location().z() - from.z(), 6));
     }
     int left = off.amount() - foes.size();
     p.inventory().setOffHand(left > 0 ? off.copyWithAmount(left) : AdaptApi.platform().host().items().empty());

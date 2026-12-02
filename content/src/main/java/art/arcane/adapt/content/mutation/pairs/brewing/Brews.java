@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.Potions;
@@ -181,6 +188,53 @@ public final class Brews {
    * Adds every effect, or lengthens the one already running to {@code effect}'s duration when that is longer and of
    * the same or higher level.
    */
+  /**
+   * Shows a timed brew rule as its registered effect, with an icon and timer, where effects are registered; the
+   * caller keeps enforcing the rule.
+   */
+  public static void mark(LivingRef entity, Id effect, int ticks, int stacks) {
+    if (BrewingDeclarations.registered() && ticks > 0) {
+      entity.addEffect(EffectInstance.of(effect, ticks, Math.max(0, stacks - 1)));
+    }
+  }
+
+  /** Draws {@code item} flying from {@code from} to {@code to}; the caller still moves the real item. */
+  public static void fly(@Nullable ItemRef item, Loc from, EntityRef to) {
+    FlyInPort port = FlyInPort.current();
+    if (port.available() && item != null && !item.isEmpty()) {
+      port.fly(item.copyWithAmount(1), from, to, FlyInSpec.SINGLE);
+    }
+  }
+
+  /** Draws {@code item} flying from {@code from} to a place, such as a stand slot. */
+  public static void fly(@Nullable ItemRef item, Loc from, Loc to) {
+    FlyInPort port = FlyInPort.current();
+    if (port.available() && item != null && !item.isEmpty()) {
+      port.fly(item.copyWithAmount(1), from, to, FlyInSpec.SINGLE);
+    }
+  }
+
+  /** Draws a sprite of {@code type} flying from {@code from} to {@code to}. */
+  public static void fly(Id type, Loc from, EntityRef to) {
+    if (FlyInPort.current().available()) {
+      fly(AdaptApi.platform().host().items().create(type, 1), from, to);
+    }
+  }
+
+  /** A private outline on {@code target} for {@code viewer} only; false where their client draws no marks. */
+  public static boolean outline(PlayerRef viewer, String channel, EntityRef target, Rgb color, int ticks) {
+    MarkPort marks = MarkPort.current();
+    return viewer != null && marks.renders(viewer) && marks.entity(channel, target.uuid().toString(), viewer, target,
+        MarkStyle.outline(color).seenThroughWalls(), Math.max(1, ticks));
+  }
+
+  /** A thin line from {@code from} to {@code to} for {@code viewer} only; false where their client draws no marks. */
+  public static boolean thread(PlayerRef viewer, String channel, String key, Loc from, Loc to, Rgb color, int ticks) {
+    MarkPort marks = MarkPort.current();
+    return viewer != null && marks.renders(viewer) && marks.line(channel, key, viewer, from, to,
+        new MarkStyle(color, 0.8F, 1.5F, false, false), Math.max(1, ticks));
+  }
+
   public static void give(LivingRef entity, EffectInstance effect) {
     EffectInstance current = entity.effect(effect.type());
     if (current != null && (current.isInfinite() || (current.amplifier() >= effect.amplifier()

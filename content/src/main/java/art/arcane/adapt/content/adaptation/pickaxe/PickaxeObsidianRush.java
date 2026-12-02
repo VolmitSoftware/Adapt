@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +38,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -130,16 +135,21 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
 
     if (rush.surge(p, rushSpeedBonus(getAmplifier(context.level())), durationTicks)) {
       Rgb surge = CRYING_OBSIDIAN.equals(e.block().type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x3B2E5A);
-      timeline(p, FxKind.AESTHETIC, p)
-          .duration(6)
-          .priority(FxPriority.TRANSITION)
-          .frame((fxE, tick, progress) -> {
-            fxE.dustHelix(surge, 0.6D, 2.2D, 12, progress * Math.PI * 2.0D, 1.2F);
-            if (tick == 0 || tick == 2 || tick == 4) {
-              fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.7D + (progress * 0.4D)));
-            }
-          })
-          .start();
+      BlockRef struck = e.block();
+      AxeFidelity.cue(this, struck.center(), PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().color("color", surge)
+          .id("block", struck.type()).vector("direction", p.location().direction()).build(), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, p, () -> {
+            timeline(p, FxKind.AESTHETIC, p)
+                .duration(6)
+                .priority(FxPriority.TRANSITION)
+                .frame((fxE, tick, progress) -> {
+                  fxE.dustHelix(surge, 0.6D, 2.2D, 12, progress * Math.PI * 2.0D, 1.2F);
+                  if (tick == 0 || tick == 2 || tick == 4) {
+                    fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.7D + (progress * 0.4D)));
+                  }
+                })
+                .start();
+          });
     }
   }
 
@@ -157,10 +167,13 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
 
     addStat(p, "pickaxe.obsidian-rush.obsidian-mined", 1);
     Rgb tint = CRYING_OBSIDIAN.equals(b.type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x2A2140);
-    fx(b.center(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(b.center(),
+        new FxCue(PickaxesDeclarations.CUE_FRACTURE,
+        FxArgs.builder().color("color", tint).id("block", b.type()).vector("direction",
+        p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .particle(Particles.blockCrack(b.state()), 8, 0, 0, 0, 0.2, 0.0)
         .dustBurst(tint, 4, 0.2, 1.2f)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.7f, 1.2f);
+        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.7f, 1.2f));
   }
 
   @ConfigDescription("Gain a strong mining speed burst while mining obsidian with a diamond or netherite pickaxe.")

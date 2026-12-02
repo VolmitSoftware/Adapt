@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -62,13 +69,24 @@ public final class PatientKill extends PairAbility<PatientKill.Config> {
     double threshold = Math.min(byLevel(getConfig().capByLevel, use.level()),
         stacks * byLevel(getConfig().perStackByLevel, use.level()));
     double left = target.health() - e.finalDamage();
+    notch(player, target, threshold);
     if (left <= 0D || left > target.maxHealth() * threshold) {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + left + 1D);
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SWEEP_ATTACK, 2, 0.2D);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(HunterPairCues.PATIENT_FINISH,
+            FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback.burst(Particles.SWEEP_ATTACK, 2, 0.2D));
     return Outcome.INSTANT;
+  }
+
+  /** Marks the finish line on the target's health bar for the hunter alone, where their client draws marks. */
+  private void notch(PlayerRef player, LivingRef target, double threshold) {
+    MarkPort marks = MarkPort.current();
+    if (threshold > 0D && marks.renders(player)) {
+      marks.healthBar(HunterFidelity.MARKS, "patient_kill", player, target, threshold, MarkStyle.outline(HunterFidelity.FOCUS),
+          getConfig().notchTicks);
+    }
   }
 
   @ConfigDescription("Apex Predator stacks on a target raise a sword finishing threshold.")
@@ -77,5 +95,7 @@ public final class PatientKill extends PairAbility<PatientKill.Config> {
     double[] perStackByLevel = {0.02D, 0.035D, 0.05D};
     @ConfigDoc(value = "Highest finishing threshold at levels 1, 2 and 3.", impact = "Higher values let stacks finish healthier targets.")
     double[] capByLevel = {0.2D, 0.3D, 0.4D};
+    @ConfigDoc(value = "Ticks the finish line stays on the target's health bar after a hit where clients draw marks.", impact = "Higher values keep it up longer between hits.")
+    int notchTicks = 80;
   }
 }

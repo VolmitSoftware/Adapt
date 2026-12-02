@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -77,24 +78,33 @@ public final class KnuckleFelling extends PairAbility<KnuckleFelling.Config> {
       return Outcome.MISSED;
     }
     tree.sort(Comparator.comparingInt((BlockRef log) -> -log.y()));
-    int taken = 0;
+    List<BlockRef> taken = new ArrayList<>();
     for (BlockRef log : tree) {
-      if (taken >= byLevel(getConfig().logsPerPunchByLevel, use.level())) {
+      if (taken.size() >= byLevel(getConfig().logsPerPunchByLevel, use.level())) {
         break;
       }
-      if (Mutations.farmed(log) || !canBlockBreak(player, log.location())) {
-        continue;
+      if (!Mutations.farmed(log) && canBlockBreak(player, log.location())) {
+        taken.add(log);
       }
-      ItemRef item = AdaptApi.platform().host().items().create(log.type(), 1);
+    }
+    if (!UnarmedFx.breakWave(player, taken, (BlockRef log) -> take(player, log, true))) {
+      for (BlockRef log : taken) {
+        take(player, log, false);
+      }
+    }
+    return taken.isEmpty() ? Outcome.MISSED : Outcome.INSTANT;
+  }
+
+  private void take(PlayerRef player, BlockRef log, boolean flies) {
+    ItemRef item = AdaptApi.platform().host().items().create(log.type(), 1);
+    if (!flies || !UnarmedFx.flyIn(item, log.center(), player)) {
       fx(log.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
           .particle(Particles.blockCrack(log.state()), 6, 0.3D, 0.3D, 0.3D, 0.1D, 0D);
-      log.setType(AIR, true);
-      for (ItemRef rest : player.inventory().addItem(item)) {
-        player.world().dropItem(player.location().position(), rest);
-      }
-      taken++;
     }
-    return taken > 0 ? Outcome.INSTANT : Outcome.MISSED;
+    log.setType(AIR, true);
+    for (ItemRef rest : player.inventory().addItem(item)) {
+      player.world().dropItem(player.location().position(), rest);
+    }
   }
 
   /** The logs joined to {@code base}, faces and edges, up to {@code limit}. */

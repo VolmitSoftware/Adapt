@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -107,6 +112,8 @@ public final class SplittingDraught extends PairAbility<SplittingDraught.Config>
     long now = System.currentTimeMillis();
     until.put(use.player().uuid(), now + millis);
     HudStatus.duration(use.player().uuid(), this, now, millis);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.CLEAVE_WEDGE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
+    });
     return Outcome.INSTANT;
   }
 

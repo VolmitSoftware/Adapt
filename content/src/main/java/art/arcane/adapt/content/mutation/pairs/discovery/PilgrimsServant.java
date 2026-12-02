@@ -64,7 +64,10 @@ public final class PilgrimsServant extends PairAbility<PilgrimsServant.Config> {
     }
     int servantLevel = Math.max(1, servants.getActiveLevel(player));
     MobRef servant = servants.raise(player, player.location(), servantLevel, lifetimeTicks(use.level()));
-    return servant == null ? Outcome.MISSED : Outcome.lasting(servant, lifetimeTicks(use.level()));
+    if (servant == null) {
+      return Outcome.MISSED;
+    }
+    return Outcome.lasting(servant, lifetimeTicks(use.level()));
   }
 
   int lifetimeTicks(int level) {

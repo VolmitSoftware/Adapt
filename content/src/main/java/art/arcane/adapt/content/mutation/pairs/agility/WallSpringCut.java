@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -35,8 +37,11 @@ import java.util.UUID;
  * second as a cyclone cut at any height with extra reach, and from level 2 a hit gives back a mid-air charge.
  */
 public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
+  private static final Id CUE_CUT = Id.adapt("agility/wall_spring_cut");
+  private static final Id CUE_REACH = Id.adapt("agility/reach_arc");
   private static final String SLOT = "wall-spring-cut";
-  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter();
+  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter(
+      this, this::watchesWallKick, this::onWallKick);
   private final Map<UUID, Long> armedAt = playerState();
 
   public WallSpringCut(MutationSlot slot) {
@@ -52,21 +57,28 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      releases.before(e);
-    }
+    releases.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (!releases.released(e) || !ItemKinds.isSword(player.inventory().mainHand()) || !facingCreature(player)) {
+    releases.after(e);
+  }
+
+  private boolean watchesWallKick(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onWallKick(PlayerRef player) {
+    if (!ItemKinds.isSword(player.inventory().mainHand()) || !facingCreature(player)) {
       return;
     }
     int level = getActiveLevel(player);
     armedAt.put(player.uuid(), AgilityMoves.now());
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ENTITY_INTERACTION_RANGE,
         byLevel(getConfig().reachByLevel, level), AttributeOperation.ADD_VALUE, getConfig().windowTicks);
+    cue(player.eyeLocation(), new FxCue(CUE_REACH, AgilityMoves.args(this).number("radius", 3D + byLevel(getConfig().reachByLevel, level))
+        .number("yaw", player.location().yaw()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -99,9 +111,9 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
     if (byLevel(getConfig().refillsByLevel, use.level()) > 0) {
       AgilityMoves.refundAirCharges(player, byLevel(getConfig().refillsByLevel, use.level()));
     }
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(e.entity().location(), AgilityMoves.cue(CUE_CUT, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.SWEEP_ATTACK, radius, 8, 1D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 1.2F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 

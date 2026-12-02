@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,13 +13,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -30,6 +31,9 @@ import art.arcane.adapt.platform.world.RayHit;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Rift, first ability: a sprinting sword swing at a creature beyond your reach blinks you the rest of
@@ -73,15 +77,16 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
       return Outcome.MISSED;
     }
     Loc from = player.location();
-    player.teleport(arrival, TeleportCause.PLUGIN);
+    LungeHelpers.blink(LungeHelpers.RIFT_LUNGE, player, arrival);
     double swing = player.hasAttribute(Attributes.ATTACK_DAMAGE) ? player.attributeValue(Attributes.ATTACK_DAMAGE) : 1D;
     target.damage(swing, player);
-    fx(from.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.PORTAL, 16, 0.4D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 1.3F);
-    fx(arrival.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(from.add(0D, 1D, 0D), new FxCue(SwordsDeclarations.CUE_RIFT_STREAK, FxArgs.builder()
+        .vector("direction", arrival.position().subtract(from.position())).number("distance", arrival.distance(from)).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx.burst(Particles.PORTAL, 16, 0.4D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 1.3F));
+    cue(arrival.add(0D, 1D, 0D), new FxCue(SwordsPairCues.RIFT_ARRIVAL, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
     return Outcome.INSTANT;
   }
 

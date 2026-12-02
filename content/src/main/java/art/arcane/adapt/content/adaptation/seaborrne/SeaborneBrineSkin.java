@@ -25,12 +25,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -100,9 +103,11 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
         addStat(player, "seaborne.brine-skin.wet-ticks", getInterval() / 50D);
         if (wetFx.isReady(id, 2000L)) {
           wetFx.mark(id);
-          fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+          AxeFidelity.cue(this, player, SeaborneDeclarations.Cues.BRINE_SHEEN, FxArgs.EMPTY, FxPriority.AMBIENT,
+              FxKind.AESTHETIC, player,
+              () -> fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
               .particle(Particles.SPLASH, 3, 0D, 0.4D, 0D, 0.25D, 0.02D)
-              .particle(Particles.GLOW, 2, 0D, 0.5D, 0D, 0.2D, 0D);
+              .particle(Particles.GLOW, 2, 0D, 0.5D, 0D, 0.2D, 0D));
         }
       });
     }
@@ -129,9 +134,10 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
       e.setDamage(e.damage() * (1D - getDamageReduction(level)));
       if (reductionFx.isReady(p.uuid(), 500L)) {
         reductionFx.mark(p.uuid());
-        fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+        AxeFidelity.cue(this, p, SeaborneDeclarations.Cues.SHELL_THICKEN, FxArgs.EMPTY, FxPriority.COMBAT,
+            FxKind.AESTHETIC, p, () -> fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .ring(Particles.SPLASH, 0.6D, 8, 0.1D)
-            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.4F);
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.4F));
       }
     });
   }

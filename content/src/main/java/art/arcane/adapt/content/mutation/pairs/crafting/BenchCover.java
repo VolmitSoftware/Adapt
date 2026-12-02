@@ -1,18 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import java.util.concurrent.atomic.AtomicReference;
+import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -26,9 +36,15 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Crafting leading Blocking, third ability: while a Portable Table is open, your off-hand shield takes hits from the front. */
+/**
+ * Crafting leading Blocking, third ability: while a Portable Table is open, your off-hand shield takes hits from the
+ * front. Where mob accents run, the shield stays raised in the vanilla blocking pose while the table is open, so others
+ * see the cover.
+ */
 public final class BenchCover extends PairAbility<BenchCover.Config> {
+  private static final long COVER_TICKS = 21L;
   private final Set<UUID> crafting = ConcurrentHashMap.newKeySet();
+  private Subscription stationKey = Subscription.NONE;
 
   public BenchCover(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("scaffolding"));
@@ -40,15 +56,40 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> opened(p));
+  }
+
+  @Override
   public void unregister() {
+    stationKey.cancel();
     crafting.clear();
     super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (PortableUse.opens(e) && getActiveLevel(e.player()) > 0) {
-      crafting.add(e.player().uuid());
+    if (PortableUse.clicks(e)) {
+      opened(e.player());
+    }
+  }
+
+  private void opened(PlayerRef player) {
+    if (PortableUse.opens(player) && getActiveLevel(player) > 0 && crafting.add(player.uuid())
+        && AccentPort.current().available()) {
+      AtomicReference<TaskHandle> cover = new AtomicReference<>();
+      cover.set(AdaptApi.scheduler().repeatEntity(player, () -> {
+        if (!crafting.contains(player.uuid()) || !player.isOnline()) {
+          TaskHandle handle = cover.get();
+          if (handle != null) {
+            handle.cancel();
+          }
+          return;
+        }
+        if (BlockingShields.isShield(player.inventory().offHand())) {
+          AccentPort.current().play(player, AccentPort.Accent.BLOCK);
+        }
+      }, 1L, COVER_TICKS, null));
     }
   }
 
@@ -60,7 +101,7 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && crafting.contains(player.uuid())
-        && TunedShield.SHIELD.equals(player.inventory().offHand().type())
+        && BlockingShields.isShield(player.inventory().offHand())
         && BlockingParry.faces(player, e.damager(), getConfig().minFacingAlignment)) {
       fire(player, null, player.location(), false, e);
     }
@@ -71,7 +112,7 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     PlayerRef player = use.player();
     ItemRef shield = player.inventory().offHand();
-    if (e == null || !TunedShield.SHIELD.equals(shield.type())) {
+    if (e == null || !BlockingShields.isShield(shield)) {
       return Outcome.MISSED;
     }
     e.setCancelled(true);
@@ -80,7 +121,9 @@ public final class BenchCover extends PairAbility<BenchCover.Config> {
     ItemRef worn = shield.copy();
     worn.setDamage(damage);
     player.inventory().setOffHand(max > 0 && damage >= max ? AdaptApi.platform().host().items().empty() : worn);
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F);
+    cue(player.location().add(0, 1, 0), new FxCue(CraftingDeclarations.CUE_SHIELD_CLANG,
+        FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

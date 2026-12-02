@@ -5,13 +5,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * TragOul leading Enchanting, second ability: every Bone Harvest globe you collect banks marrow that stands in for
@@ -82,8 +85,11 @@ public final class MarrowLapis extends PairAbility<MarrowLapis.Config> {
         player.inventory().addItem(AdaptApi.platform().host().items().create(LAPIS, paid));
       }
     }, 1);
-    fx(enchant.table().location().add(0.5D, 1D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.7F, 0.8F);
+    Loc table = enchant.table().location().add(0.5D, 1D, 0.5D);
+    TragoulCues.flyIn(AdaptApi.platform().host().items().create(LAPIS), table, player, paid);
+    TragoulCues.play(this, table, TragOulDeclarations.CUE_MARROW_LAPIS,
+        TragoulCues.toward(table, player.location().add(0D, 1D, 0D)).build(), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.7F, 0.8F));
     return Outcome.INSTANT;
   }
 

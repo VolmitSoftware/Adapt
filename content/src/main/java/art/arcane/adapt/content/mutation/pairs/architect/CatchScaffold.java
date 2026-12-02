@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -18,6 +20,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -156,9 +159,9 @@ public final class CatchScaffold extends PairAbility<CatchScaffold.Config> {
     caughtAt.put(golem.uuid(), now);
     golem.setFallDistance(0F);
     golem.setVelocity(golem.velocity().withY(0D));
-    fx(under.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    cue(under.center(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_FORM), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .burst(Particles.CLOUD, 8, 0.5D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.7F, 1.2F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 

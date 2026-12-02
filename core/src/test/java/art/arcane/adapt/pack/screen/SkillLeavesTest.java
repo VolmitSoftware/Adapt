@@ -192,11 +192,11 @@ class SkillLeavesTest {
   @Test
   void theListTakesNoMoreLeavesThanColumnByColumnSaveTaming() {
     Map<String, Integer> expected = new LinkedHashMap<>();
-    for (String skill : List.of("agility", "architect", "axes", "brewing", "chronos", "crafting", "excavation", "pickaxe", "ranged",
+    for (String skill : List.of("agility", "axes", "brewing", "chronos", "crafting", "excavation", "pickaxe", "ranged",
         "rift", "unarmed", "discovery", "hunter")) {
       expected.put("adapt:" + skill, 1);
     }
-    for (String skill : List.of("blocking", "enchanting", "golemancy", "herbalism", "kinetics", "nether", "seaborne", "stealth",
+    for (String skill : List.of("architect", "blocking", "enchanting", "golemancy", "herbalism", "kinetics", "nether", "seaborne", "stealth",
         "swords", "tragoul")) {
       expected.put("adapt:" + skill, 2);
     }

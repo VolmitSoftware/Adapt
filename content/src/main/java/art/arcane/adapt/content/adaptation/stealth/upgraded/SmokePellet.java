@@ -21,12 +21,14 @@ import java.util.function.Consumer;
  */
 public final class SmokePellet extends MutationTool<CustomItem.Plain> {
   private static final int MAX_STACK = 64;
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM =
+      ToolItems.plain(Id.adapt("stealth/tool/smoke_pellet"), Id.minecraft("firework_star")).maxStackSize(MAX_STACK).build();
   static final int CRAFTED = 4;
 
   private final PhantomDecoy owner;
 
   SmokePellet(PhantomDecoy owner) {
-    super(ToolItems.plain(Id.adapt("stealth/tool/smoke_pellet"), Id.minecraft("firework_star")).maxStackSize(MAX_STACK).build(), owner, 1);
+    super(ITEM, owner, 1);
     this.owner = owner;
   }
 

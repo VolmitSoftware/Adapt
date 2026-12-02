@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,6 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Kinetics leading Pickaxe, third ability: a spear strike on an ore in Phalanx Reach chisels it as Ore Chisel does. */
 public final class SpearChisel extends PairAbility<SpearChisel.Config> {
+  private static final Id CUE_CHIP = Id.adapt("kinetics/spear_chisel");
   private static final double HAND_REACH = 4.5D;
 
   public SpearChisel(MutationSlot slot) {
@@ -75,11 +80,19 @@ public final class SpearChisel extends PairAbility<SpearChisel.Config> {
     }
     LungeBore.wear(p.inventory(), slot, getConfig().wearPerChisel);
     if (ThreadLocalRandom.current().nextDouble() < getConfig().dropChance) {
-      target.world().dropItemNaturally(target.center().position(), drop);
+      if (FlyInPort.current().available() && FlyInPort.current().fly(drop, target.center(), p, FlyInSpec.SINGLE)) {
+        AdaptApi.scheduler().runEntity(p, () -> {
+          for (ItemRef left : p.inventory().addItem(drop.copy())) {
+            p.world().dropItemNaturally(p.location().position(), left);
+          }
+        }, FlyInSpec.SINGLE.travelTicks());
+      } else {
+        target.world().dropItemNaturally(target.center().position(), drop);
+      }
     }
-    fx(target.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+    cue(target.center(), KineticsKit.cue(CUE_CHIP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 6, 0, 0, 0, 0.08D, 0.1D)
-        .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F);
+        .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F));
     return Outcome.INSTANT;
   }
 

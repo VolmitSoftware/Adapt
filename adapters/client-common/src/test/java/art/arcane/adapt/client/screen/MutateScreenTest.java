@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.FeedbackKind;
@@ -414,7 +416,7 @@ class MutateScreenTest {
 
     private static ScreenFixture fixture(int width, int height, double scale) {
         ScreenFixture fixture = new ScreenFixture(width, height, scale);
-        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo("test", "26.3", SPREAD));
+        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), SPREAD));
         return fixture;
     }
 

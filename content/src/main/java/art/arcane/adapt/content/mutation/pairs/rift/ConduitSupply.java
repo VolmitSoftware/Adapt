@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +19,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.Chunks;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.rift.RiftConduit;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
@@ -44,6 +48,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * you place the last block of a stack and Supply Line found nothing, your hand refills from that container.
  */
 public final class ConduitSupply extends PairAbility<ConduitSupply.Config> {
+  private static final Id CUE = Id.adapt("rift/conduit_supply");
+
   private static final DataKey<String> HOME = DataKey.adapt("rift_conduit_supply_home", DataCodecs.STRING);
   private static final long WINDOW_MILLIS = 60_000L;
   private static final int AFTER_SUPPLY_LINE_TICKS = 2;
@@ -143,9 +149,14 @@ public final class ConduitSupply extends PairAbility<ConduitSupply.Config> {
         player.world().dropItemNaturally(player.location().position(), leftover);
       }
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    if (RiftFidelity.outOfTear(this, player, pulled)) {
+      return;
+    }
+    cue(player.location().add(0, 1, 0), new FxCue(CUE, RiftCues.facing(player.eyeLocation().direction())),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 8, 0D, 0.3D, 0D, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F));
   }
 
   private int allowed(PlayerRef player, int level) {

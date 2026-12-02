@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
@@ -9,7 +10,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsShockwave;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -17,7 +21,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.platform.value.Id;
 
 /**
@@ -53,6 +56,11 @@ public final class ArrivalShock extends PairAbility<ArrivalShock.Config> {
     shockwave.release(new KineticsShockwave.Wave(player, player.location(), byLevel(getConfig().radiusByLevel, use.level()),
         getConfig().force, 0D, false, (LivingRef target) -> { }));
     long braceTicks = Math.max(1L, byLevel(getConfig().braceMillisByLevel, use.level()) / 50L);
+    if (ShockPort.current().available()) {
+      ShockPort.current().shock(player.location(), new ShockSpec(byLevel(getConfig().radiusByLevel, use.level()),
+          getConfig().force, 8, player));
+    }
+    RiftFidelity.layer(player, RiftFidelity.SHELL_LAYER, (int) braceTicks, RiftFidelity.RIFT, (int) braceTicks);
     brace(player, Attributes.KNOCKBACK_RESISTANCE, "knockback", getConfig().knockbackResistance, braceTicks);
     brace(player, Attributes.ARMOR_TOUGHNESS, "toughness", getConfig().toughness, braceTicks);
     brace(player, Attributes.SAFE_FALL_DISTANCE, "fall", getConfig().safeFall, braceTicks);

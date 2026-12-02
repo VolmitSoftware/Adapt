@@ -3,11 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -57,6 +62,8 @@ public final class BareTonic extends PairAbility<BareTonic.Config> {
     ItemRef drink = e.item().copy();
     Brews.setEffects(drink, stretched);
     e.setItem(drink);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.FIST_BADGE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
+    });
     return Outcome.INSTANT;
   }
 

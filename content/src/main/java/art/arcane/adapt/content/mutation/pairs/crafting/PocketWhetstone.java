@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -22,6 +29,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Crafting leading Swords, second ability: sneak right-click with a sword in hand and a grindstone in the other to run
@@ -29,6 +38,7 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
   private static final Id GRINDSTONE = Id.minecraft("grindstone");
+  private Subscription honeKey = Subscription.NONE;
 
   public PocketWhetstone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint"));
@@ -39,17 +49,34 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    honeKey = BindingRoute.on(this, CraftingDeclarations.BIND_POCKET_WHETSTONE, (PlayerRef p) -> hone(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    honeKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || !player.isSneaking()
-        || !player.inventory().mainHand().type().path().endsWith("_sword")
-        || !GRINDSTONE.equals(player.inventory().offHand().type()) || getActiveLevel(player) <= 0) {
+    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick()
+        || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_POCKET_WHETSTONE)) {
       return;
     }
-    if (fire(player, null, player.location(), false)) {
+    if (hone(e.player(), true)) {
       e.setCancelled(true);
     }
+  }
+
+  private boolean hone(PlayerRef player, boolean gesture) {
+    if ((gesture && !player.isSneaking()) || !player.inventory().mainHand().type().path().endsWith("_sword")
+        || !GRINDSTONE.equals(player.inventory().offHand().type()) || getActiveLevel(player) <= 0) {
+      return false;
+    }
+    return fire(player, null, player.location(), false);
   }
 
   @Override
@@ -65,9 +92,13 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
         * byLevel(getConfig().shareByLevel, use.level());
     AdaptAttributeService.get().applyTimed(player, ritual.getId().toString(), "sharp", Attributes.ATTACK_DAMAGE, damage,
         AttributeOperation.ADD_VALUE, ticks);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 1.3F);
+    FidelityKit.layer(player, SwordsDeclarations.LAYER_GRINDSTONE, null, 0, 20);
+    SwordsWhetstoneRitual.glint(player, ticks, 0);
+    cue(player.location().add(0, 1, 0), new FxCue(CraftingPairCues.POCKET_WHETSTONE, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.05D)
+            .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 1.3F));
     return Outcome.INSTANT;
   }
 

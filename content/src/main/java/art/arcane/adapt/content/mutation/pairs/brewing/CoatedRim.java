@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +15,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,6 +30,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,14 +83,18 @@ public final class CoatedRim extends PairAbility<CoatedRim.Config> {
     } else {
       coatings.put(blocker.uuid(), new Coating(coating.effects(), coating.blocks() - 1));
     }
-    fx(attacker.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, blocker)
-        .particle(Particles.WITCH, 8, 0.3D, 0.4D, 0.3D, 0D, 0D);
+    cue(attacker.location().add(0D, 1D, 0D), new FxCue(BrewingDeclarations.Cues.COAT_PASS,
+            FxArgs.builder().vector("from", blocker.location().add(0D, 1D, 0D).position())
+                .integer("left", Math.max(0, coating.blocks() - 1)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, blocker,
+        (FxEmitter fallback) -> fallback.particle(Particles.WITCH, 8, 0.3D, 0.4D, 0.3D, 0D, 0D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     coatings.remove(e.player().uuid());
   }
+
+  public static final Id COAT_LAYER = LayerLook.declare(Id.adapt("brewing/coated_rim"), LayerLook.pips(0x7FD37A));
 
   @Override
   public Outcome run(BlockUse use) {
@@ -98,8 +111,16 @@ public final class CoatedRim extends PairAbility<CoatedRim.Config> {
     }
     e.setItem(Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("water")));
     coatings.put(use.player().uuid(), new Coating(List.copyOf(coat), byLevel(getConfig().blocksByLevel, use.level())));
-    fx(use.player().location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.WITCH, 10, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    Brews.mark(use.player(), AdaptIds.Effects.COATED_RIM, ticks, byLevel(getConfig().blocksByLevel, use.level()));
+    LayerPort layers = LayerPort.current();
+    if (layers.available()) {
+      layers.show(use.player(), LayerSpec.of(COAT_LAYER).value(byLevel(getConfig().blocksByLevel, use.level()))
+          .tint(Rgb.of(0x6FA84B)).forTicks(ticks));
+    }
+    cue(use.player(), new FxCue(BrewingDeclarations.Cues.COAT_APPLY,
+            FxArgs.builder().vector("direction", use.player().location().direction()).build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+            .particle(Particles.WITCH, 10, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,6 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.client.fx.cues.DiscoveryHud;
 import art.arcane.adapt.client.hud.HudClock;
 import art.arcane.adapt.client.hud.HudController;
 import art.arcane.adapt.client.hud.HudLayoutStore;
@@ -10,6 +11,7 @@ import art.arcane.adapt.client.items.ItemIndex;
 import art.arcane.adapt.client.net.ClientNet;
 import art.arcane.adapt.client.panel.PanelPreview;
 import art.arcane.adapt.client.screen.ClientScreens;
+import art.arcane.adapt.client.screen.CooldownMark;
 import art.arcane.adapt.client.screen.ScreenPreview;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
@@ -47,6 +49,7 @@ public final class AdaptClient {
     private final List<Runnable> startTickers = new ArrayList<>();
     private final HudController hud;
     private final InsightHud insight;
+    private final UiWorld world;
     private boolean hudVisible = true;
     private boolean connected;
 
@@ -57,6 +60,7 @@ public final class AdaptClient {
         this.clientThread = Objects.requireNonNull(clientThread, "clientThread");
         this.debugHud = debugHud;
         this.hud = new HudController(host, HudLayoutStore.inGameDirectory(), HudClock.SYSTEM, HudSamples.previewRequested());
+        DiscoveryHud.avoid(hud.renderer()::occupied);
         keyActions.put(AdaptKey.TOGGLE_HUD, this::toggleHud);
         keyActions.put(AdaptKey.OPEN_HUD_EDITOR, hud::openEditor);
         net.install(net.sinks().withHud(hud.model()));
@@ -64,6 +68,8 @@ public final class AdaptClient {
         net.state().onDisconnected(() -> PageTone.show(PageTone.LIGHT));
         net.state().onCatalog(hud.model()::catalog);
         net.state().onPlayer(hud.model()::player);
+        CooldownMark.attach(hud.model()::statuses, () -> hud.model().clock().millis());
+        this.world = Objects.requireNonNull(world, "world");
         this.insight = new InsightHud(host, world, net, System::currentTimeMillis);
         insight.avoid(hud.renderer()::occupied);
     }
@@ -89,6 +95,11 @@ public final class AdaptClient {
 
     public UiHost host() {
         return host;
+    }
+
+    /** The client's level and camera as HUD widgets read them. */
+    public UiWorld world() {
+        return world;
     }
 
     /** The HUD; its model is the session's HUD sink and follows the catalog and player view. */

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -63,6 +64,7 @@ public final class FellingBlow extends PairAbility<FellingBlow.Config> {
     if (target.isOnGround()) {
       target.setNoDamageTicks(0);
       AbilityDamage.deal(target, damage, player);
+      AxeFidelity.shock(target.location(), Math.max(1.5D, target.width() * 2D), 0.8D, player);
       return;
     }
     if (ticksLeft > 0) {

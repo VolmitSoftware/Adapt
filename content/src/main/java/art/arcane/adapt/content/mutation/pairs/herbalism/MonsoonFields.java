@@ -97,7 +97,7 @@ public final class MonsoonFields extends PairAbility<MonsoonFields.Config> {
     AdaptApi.scheduler().runAt(at, () -> {
       for (Planted crop : planted) {
         if (crop.block().type().equals(crop.type()) && crop.block().state().age() == 0) {
-          HerbalismParts.grow(this, player, crop.block(), stages);
+          HerbalismParts.tick(this, player, crop.block(), stages);
         }
       }
     }, 1L);
@@ -133,7 +133,7 @@ public final class MonsoonFields extends PairAbility<MonsoonFields.Config> {
           continue;
         }
         if (learner.consumeFood(getConfig().foodPerStage, FOOD_FLOOR)) {
-          HerbalismParts.grow(this, player, crop, 1);
+          HerbalismParts.tick(this, player, crop, 1);
         }
         break;
       }

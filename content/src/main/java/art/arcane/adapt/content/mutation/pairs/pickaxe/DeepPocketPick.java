@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -25,6 +31,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -128,6 +135,9 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
         continue;
       }
       moved++;
+      if (FlyInPort.current().available()) {
+        FlyInPort.current().fly(stack.copyWithAmount(stored), entity.location(), tear(player), FlyInSpec.SINGLE);
+      }
       if (stored >= stack.amount()) {
         items.remove();
         entity.remove();
@@ -138,6 +148,12 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
     return moved;
   }
 
+  private static Loc tear(PlayerRef player) {
+    Vec3 look = player.location().direction().withY(0D);
+    Vec3 side = look.lengthSquared() < 1.0E-6D ? new Vec3(0.6D, 0D, 0D) : new Vec3(-look.z(), 0D, look.x()).normalize().multiply(0.6D);
+    return player.location().add(side.x(), 1D, side.z());
+  }
+
   private static boolean stash(PlayerRef player, ItemEntityRef item) {
     InventoryRef chest = player.enderChest();
     ItemRef stack = item.item();
@@ -145,6 +161,9 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
     int left = amount(refused);
     if (left >= stack.amount()) {
       return false;
+    }
+    if (FlyInPort.current().available()) {
+      FlyInPort.current().fly(stack.copyWithAmount(stack.amount() - left), item.location(), tear(player), FlyInSpec.SINGLE);
     }
     if (left <= 0) {
       item.remove();
@@ -163,7 +182,8 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
   }
 
   private Outcome landed(PlayerRef player, Loc at) {
-    fx(at, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.PORTAL, 10, 0, 0.2D, 0, 0.3D, 0.1D);
+    cue(at, new FxCue(PickaxesDeclarations.CUE_ENDER_STOW, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.PORTAL, 10, 0, 0.2D, 0, 0.3D, 0.1D));
     return Outcome.INSTANT;
   }
 

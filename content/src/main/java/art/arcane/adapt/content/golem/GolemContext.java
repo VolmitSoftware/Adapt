@@ -1,14 +1,18 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.node.NodeContainers;
 import art.arcane.adapt.content.golem.node.NodeRecord;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -21,8 +25,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Predicate;
 import java.util.function.IntConsumer;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 public final class GolemContext {
@@ -180,11 +184,32 @@ public final class GolemContext {
   }
 
   public Optional<ItemRef> carry(ItemRef stack) {
-    return worker.cargo().add(stack, capacity());
+    Optional<ItemRef> left = worker.cargo().add(stack, capacity());
+    showCargo();
+    return left;
   }
 
   public int take(Predicate<ItemRef> matches, int amount) {
-    return worker.cargo().take(matches, amount);
+    int taken = worker.cargo().take(matches, amount);
+    showCargo();
+    return taken;
+  }
+
+  /** What the golem carries, drawn on its body where clients draw layers: a pack that fills, or the stack in its hands. */
+  private void showCargo() {
+    LayerPort layers = LayerPort.current();
+    if (!layers.available()) {
+      return;
+    }
+    MobRef body = golem();
+    List<ItemRef> items = carriedItems();
+    Id layer = core() == GolemCoreType.SORTER ? GolemancyDeclarations.LAYER_CARRIED : GolemancyDeclarations.LAYER_PACK;
+    if (items.isEmpty()) {
+      layers.hide(body, layer);
+      return;
+    }
+    int fill = capacity() <= 0 ? 0 : Math.min(100, carried() * 100 / capacity());
+    layers.show(body, LayerSpec.of(layer).item(items.getFirst()).value(fill));
   }
 
   public int deliver(InventoryRef inventory, Predicate<ItemRef> accepts) {
@@ -198,6 +223,7 @@ public final class GolemContext {
 
   public int deliverUpTo(InventoryRef inventory, ToIntFunction<ItemRef> amount, IntConsumer stackDelivered) {
     int moved = transfer(inventory, amount, stackDelivered);
+    showCargo();
     if (moved > 0) {
       worker.handle().addItemsMoved(moved);
       GolemWorkStats.moved(worker.handle(), moved);
@@ -206,8 +232,10 @@ public final class GolemContext {
   }
 
   public int putBack(InventoryRef inventory, ToIntFunction<ItemRef> amount) {
-    return transfer(inventory, amount, delivered -> {
+    int moved = transfer(inventory, amount, delivered -> {
     });
+    showCargo();
+    return moved;
   }
 
   public void interact(BlockRef container, int ticks) {

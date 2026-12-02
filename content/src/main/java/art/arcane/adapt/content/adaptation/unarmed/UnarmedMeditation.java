@@ -30,18 +30,24 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudGlyph;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeMod;
@@ -75,6 +81,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
   public final Map<UUID, Boolean> medState = playerState();
   private final Set<UUID> activeSessions = ConcurrentHashMap.newKeySet();
   private final Set<UUID> capacityPlayers = ConcurrentHashMap.newKeySet();
+  private Subscription meditateKey = Subscription.NONE;
 
   public UnarmedMeditation() {
     super(ID);
@@ -131,6 +138,9 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
+    if (!BindingRoute.vanilla(e.player(), UnarmedDeclarations.MEDITATE)) {
+      return;
+    }
     if (!e.isSneaking()) {
       stopMeditation(e.player());
       return;
@@ -148,7 +158,19 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    meditateKey = BindingRoute.hold(this, UnarmedDeclarations.MEDITATE, this::startMeditation, this::stopMeditation);
+  }
+
+  /** Whether the player holds the meditation stance: sneaking, or the meditation binding on a key of its own. */
+  private static boolean holding(PlayerRef player) {
+    return BindingRoute.vanilla(player, UnarmedDeclarations.MEDITATE) ? player.isSneaking()
+        : BindingRoute.down(player, UnarmedDeclarations.MEDITATE);
+  }
+
+  @Override
   public void unregister() {
+    meditateKey.cancel();
     activeSessions.clear();
     lastPositions.clear();
     medState.clear();
@@ -179,7 +201,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     UUID id = player.uuid();
     boolean hasCapacity = capacityPlayers.contains(id);
     boolean hasSession = activeSessions.contains(id);
-    boolean sneaking = player.isSneaking();
+    boolean sneaking = holding(player);
     if (!sneaking && !hasCapacity && !hasSession) {
       return;
     }
@@ -220,7 +242,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
 
   private void pulseMeditation(PlayerRef player) {
     UUID id = player.uuid();
-    if (!activeSessions.contains(id) || !player.isOnline() || player.isDead() || !player.isSneaking()
+    if (!activeSessions.contains(id) || !player.isOnline() || player.isDead() || !holding(player)
         || (preferenceEnabled(player, UnarmedPreferences.MANUAL) && !preferenceEnabled(player, UnarmedPreferences.ARMED))
         || ItemKinds.isItem(player.inventory().mainHand()) || ItemKinds.isItem(player.inventory().offHand())
         || !combatCooldown.isReady(id, getConfig().combatLockoutMillis)) {
@@ -259,10 +281,11 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
       }
       player.setAbsorption(Math.min(cap, absorption + gained));
       double fill = cap <= 0 ? 1.0D : Math.min(1.0D, (absorption + gained) / cap);
-      fx(current.add(0, 1.1D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .column(Particles.END_ROD, 2, 1.0D)
-          .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.4D, 0.04D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, (float) (1.4D + (fill * 0.3D)));
+      cue(current.add(0, 1.1D, 0), new FxCue(UnarmedDeclarations.cue("meditation"),
+              FxArgs.builder().number("fill", fill).entity("player", player.uuid()).build()), FxPriority.AMBIENT,
+          FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.column(Particles.END_ROD, 2, 1.0D)
+              .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.4D, 0.04D)
+              .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, (float) (1.4D + (fill * 0.3D))));
       xpSilent(player, getConfig().xpPerPulse, "meditation");
       addStat(player, "unarmed.meditation.absorption-gained", gained);
     }
@@ -357,9 +380,10 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     }
     HudStatus.toggle(id, this, true);
 
-    fx(p.location().add(0, 0.1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .ring(Particles.END_ROD, 0.6D, 6, 0.1D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.2F);
+    cue(p.location().add(0, 0.1D, 0), FxCue.of(UnarmedDeclarations.cue("meditation_settle")), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+            .ring(Particles.END_ROD, 0.6D, 6, 0.1D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.2F));
   }
 
   private void breakMeditation(PlayerRef p, UUID id) {
@@ -368,9 +392,9 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     }
     HudStatus.clear(id, this, HudGlyph.TOGGLE);
 
-    fx(p.location().add(0, 0.2D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.3F, 0.8F);
+    cue(p.location().add(0, 0.2D, 0), FxCue.of(UnarmedDeclarations.cue("meditation_break")), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.3F, 0.8F));
   }
 
   public double getAbsorptionCap(int level) {

@@ -5,36 +5,49 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.chronos.ChronosServerSnap;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerHarvestBlockEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +60,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * step, recorded as forced growth, and chorus fruit sends you to the spot you look at instead of a random one.
  */
 public final class ChorusOrchard extends Signature<ChorusOrchard.Config> implements HarvestMoon.SweepHook {
+  private static final Id CHORUS_FRUIT = Id.minecraft("chorus_fruit");
   private static final Id CHORUS_FLOWER = Id.minecraft("chorus_flower");
   private static final Id CHORUS_PLANT = Id.minecraft("chorus_plant");
   private static final Id END_STONE = Id.minecraft("end_stone");
@@ -55,6 +69,10 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
   private final Map<UUID, PlayerTeleportEvent> eating = new ConcurrentHashMap<>();
   private final Cooldowns aimed = cooldowns();
   private final Cooldowns ripened = cooldowns();
+  /** The chorus jump as a predicted blink the client covers at once; the server confirms it in place. */
+  private final ChronosServerSnap snap = new ChronosServerSnap(RiftDeclarations.KERNEL_SNAP,
+      (PlayerRef player, MotionResult result) -> {
+      });
 
   public ChorusOrchard(MutationSlot slot) {
     super(slot);
@@ -97,6 +115,33 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
     }
   }
 
+  /** Starting to eat a chorus fruit shows the owner a ghost of themselves where the fruit will put them. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    InteractAction action = e.action();
+    if ((action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK) || e.hand() == null
+        || !CHORUS_FRUIT.equals(player.inventory().hand(e.hand()).type()) || !MarkPort.current().renders(player)) {
+      return;
+    }
+    int level = getActiveLevel(player);
+    if (level <= 0 || !aimed.isReady(player.uuid(), Math.max(0L, getConfig().aimCooldownMillis))) {
+      return;
+    }
+    Loc landing = landing(player, level);
+    if (landing != null) {
+      double width = player.width();
+      MarkPort.current().box(RiftFidelity.MARKS, "chorus-" + player.uuid(), player,
+          landing.add(-width / 2D, 0D, -width / 2D), new Vec3(width, player.height(), width),
+          MarkStyle.outline(RiftFidelity.RIFT).filled(0.25F), 36);
+    }
+  }
+
+  private @Nullable Loc landing(PlayerRef player, int level) {
+    return RiftBlinkPath.find(player, player.eyeLocation().direction(), new RiftBlinkPath.Shape(range(level), 1.5D,
+        (double vertical) -> false, RiftBlink.Targeting.DISTANCE, RiftBlink.Landing.SERVER, 3, 0));
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (!e.protectionProbe()) {
@@ -112,6 +157,7 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     eating.remove(e.player().uuid());
+    snap.forget(e.player().uuid());
   }
 
   @Override
@@ -150,15 +196,23 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
 
   private Outcome aim(BlockUse use, PlayerTeleportEvent teleport) {
     PlayerRef player = use.player();
-    double range = range(use.level());
-    Loc landing = RiftBlinkPath.find(player, player.eyeLocation().direction(), new RiftBlinkPath.Shape(range, 1.5D,
-        (double vertical) -> false, RiftBlink.Targeting.DISTANCE, RiftBlink.Landing.SERVER, 3, 0));
+    Loc landing = landing(player, use.level());
     if (landing == null || !canInteract(player, landing) || !checkRegion(player, landing)) {
       return Outcome.MISSED;
     }
     Loc origin = player.location();
-    teleport.setTo(landing.withRotation(origin.yaw(), origin.pitch()));
-    fx(origin.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 16, 0.4D);
+    Loc target = landing.withRotation(origin.yaw(), origin.pitch());
+    if (snap.snap(player, target)) {
+      teleport.setCancelled(true);
+    } else {
+      teleport.setTo(target);
+    }
+    cue(origin.add(0, 1, 0), FxCue.of(RiftCues.CHORUS_ORCHARD), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx.burst(Particles.PORTAL, 16, 0.4D));
+    RiftCues.play(this, origin.add(0, 1, 0), RiftCues.BLINK, RiftCues.path(origin, landing), player,
+        (FxEmitter unused) -> {
+        });
+    RiftFidelity.clearMark(player, "chorus-" + player.uuid());
     return Outcome.INSTANT;
   }
 
@@ -214,7 +268,8 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
         .with("up", "true").with("down", String.valueOf(rooted)), false);
     XpProvenance.recordBonemeal(above);
     XpProvenance.recordBonemeal(flower);
-    fx(above.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 6, 0.25D);
+    cue(above.center(), FxCue.of(RiftCues.CHORUS_ORCHARD), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx.burst(Particles.REVERSE_PORTAL, 6, 0.25D));
     return true;
   }
 

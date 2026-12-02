@@ -1,19 +1,30 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Thrown;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,9 +50,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * so most rewinds only clear the cooldown. A throw is the axe leaving your hand on a click that put it on cooldown.
  */
 public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
+  private static final Id CUE = Id.adapt("chronos/rewound_throw");
+
   private static final double FIND_RADIUS = 2.5D;
   private static final double LAUNCH_RADIUS = 2.5D;
+  /** Degrees per tick the recalled axe turns, against the way it was thrown. */
+  private static final double RECALL_SPIN = 36D;
+  private static final int RECALL_TICKS = 60;
   private final Map<UUID, Id> raised = new ConcurrentHashMap<>();
+  private Subscription bound = Subscription.NONE;
   private final Map<UUID, Throw> throwsByPlayer = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> ownersByBall = new ConcurrentHashMap<>();
 
@@ -98,10 +115,22 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     landed(e.entity());
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() != InteractAction.PHYSICAL && player.isSneaking() && RecallKit.holdsClock(player)
+    if (e.action() != InteractAction.PHYSICAL && BindingRoute.vanilla(player, ChronosDeclarations.CLOCK)
+        && player.isSneaking() && RecallKit.holdsClock(player)
         && throwsByPlayer.containsKey(player.uuid()) && getActiveLevel(player) > 0
         && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
@@ -115,6 +144,13 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     Throw known = throwsByPlayer.remove(player);
     if (known != null) {
       ownersByBall.remove(known.ball());
+    }
+  }
+
+  private void bound(PlayerRef player) {
+    if (throwsByPlayer.containsKey(player.uuid())
+        && getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
     }
   }
 
@@ -136,13 +172,10 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
     if (dropped != null) {
       from = dropped.location();
       ItemRef axe = dropped.item().copy();
-      dropped.remove();
-      if (player.inventory().mainHand().isEmpty()) {
-        player.inventory().setMainHand(axe);
-      } else {
-        for (ItemRef overflow : player.inventory().addItem(axe)) {
-          player.world().dropItem(player.location().position(), overflow);
-        }
+      if (!recall(player, dropped, axe)) {
+        dropped.remove();
+        ChronosFidelity.fly(axe, from, player);
+        give(player, axe);
       }
     }
     player.setCooldown(known.axe(), 0);
@@ -151,9 +184,38 @@ public final class RewoundThrow extends PairAbility<RewoundThrow.Config> {
       throwing.throwing.cooldowns.clear(player.uuid());
     }
     Loc eye = player.eyeLocation();
-    fx(from.add(0D, 0.3D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .line(Particles.REVERSE_PORTAL, eye.x(), eye.y(), eye.z(), 12);
+    cue(from.add(0D, 0.3D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .line(Particles.REVERSE_PORTAL, eye.x(), eye.y(), eye.z(), 12));
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Where thrown items are real, the landed axe lifts and flies back into the hand spinning backward, and is handed
+   * over when it arrives. False when it could not be thrown back.
+   */
+  private static boolean recall(PlayerRef player, ItemEntityRef dropped, ItemRef axe) {
+    if (!ThrownPort.current().available()) {
+      return false;
+    }
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+        .spin(-RECALL_SPIN)
+        .gravity(0D)
+        .drag(0D)
+        .lifetimeTicks(RECALL_TICKS)
+        .onReturn((Thrown thrown) -> AdaptApi.scheduler().runEntity(player, () -> give(player, axe)))
+        .build();
+    return ThrownPort.current().recallItem(dropped, player, spec).isPresent();
+  }
+
+  private static void give(PlayerRef player, ItemRef axe) {
+    if (player.inventory().mainHand().isEmpty()) {
+      player.inventory().setMainHand(axe);
+      return;
+    }
+    for (ItemRef overflow : player.inventory().addItem(axe)) {
+      player.world().dropItem(player.location().position(), overflow);
+    }
   }
 
   private void landed(EntityRef entity) {

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.StatLines;
@@ -45,7 +49,7 @@ public final class RecutInPlace extends PairAbility<RecutInPlace.Config> {
     BlockRef block = e.clickedBlock();
     ItemRef hand = player.inventory().mainHand();
     if (e.action() != InteractAction.LEFT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || block == null
-        || !player.isSneaking() || hand == null || hand.isEmpty() || getActiveLevel(player) <= 0) {
+        || !(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_RECUT) ? BindingRoute.down(player, ArchitectDeclarations.BIND_RECUT) : player.isSneaking()) || hand == null || hand.isEmpty() || getActiveLevel(player) <= 0) {
       return;
     }
     Shapes.Cut cut = Shapes.of(block.type());
@@ -79,9 +83,10 @@ public final class RecutInPlace extends PairAbility<RecutInPlace.Config> {
       Erasing.giveBack(player, slab, block);
     }
     block.setState(AdaptApi.platform().host().items().blockState(next.id()), true);
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.SHAPE_TWEEN), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .burst(Particles.blockCrack(block.state()), 6, 0.4D)
-        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.5F, 1.4F);
+        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 

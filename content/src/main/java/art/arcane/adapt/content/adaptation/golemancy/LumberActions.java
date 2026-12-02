@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.golem.GolemContext;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -20,6 +22,7 @@ final class LumberActions {
   private static final Id CRIMSON_FUNGUS = Id.minecraft("crimson_fungus");
   private static final Id WARPED_FUNGUS = Id.minecraft("warped_fungus");
   static final int SWEEP_SLICE = 64;
+  private static final int STAGE_TICKS = 6;
 
   private final GolemLumberCore core;
   private final Predicate<BlockRef> placed;
@@ -46,9 +49,39 @@ final class LumberActions {
   }
 
   void fell(GolemContext golem, LumberTrees.Tree tree, List<LumberTrees.Part> parts) {
+    if (staged(golem, tree, parts)) {
+      return;
+    }
     List<ItemRef> drops = remove(golem.world(), parts);
     stow(golem, tree, golem.withBonusYield(drops));
-    LumberFeedback.play(core, golem.owner(), center(golem, parts.getFirst()), tree.nether() ? LumberFeedback.Kind.FELL_STEM : LumberFeedback.Kind.FELL);
+    LumberFeedback.play(core, golem, center(golem, parts.getFirst()), tree.nether() ? LumberFeedback.Kind.FELL_STEM : LumberFeedback.Kind.FELL);
+  }
+
+  /** Breaks the batch log by log with destroy stages and a chip burst per swing, where clients draw break waves. */
+  private boolean staged(GolemContext golem, LumberTrees.Tree tree, List<LumberTrees.Part> parts) {
+    BreakWavePort waves = BreakWavePort.current();
+    if (!waves.available() || parts.isEmpty()) {
+      return false;
+    }
+    WorldRef world = golem.world();
+    List<BlockRef> blocks = new ArrayList<>(parts.size());
+    for (LumberTrees.Part part : parts) {
+      blocks.add(world.blockAt(part.x(), part.y(), part.z()));
+    }
+    int window = Math.max(1, LumberNodeBehavior.ACT_INTERVAL_TICKS - STAGE_TICKS);
+    int perTick = Math.max(1, (blocks.size() + window - 1) / window);
+    LumberFeedback.Kind kind = tree.nether() ? LumberFeedback.Kind.FELL_STEM : LumberFeedback.Kind.FELL;
+    Loc first = center(golem, parts.getFirst());
+    return waves.start(null, blocks, new BreakWaveSpec(perTick, STAGE_TICKS, (BlockRef block) -> {
+      List<ItemRef> drops = new ArrayList<>(block.drops(null, null));
+      block.setType(AIR, true);
+      if (!golem.golem().isValid()) {
+        drops.forEach((ItemRef item) -> block.world().dropItemNaturally(block.center().position(), item));
+        return;
+      }
+      stow(golem, tree, golem.withBonusYield(drops));
+      LumberFeedback.chop(core, golem, block.center());
+    }, () -> LumberFeedback.play(core, golem, first, kind)));
   }
 
   int sweep(GolemContext golem, TreeView view, LumberTrees.Tree tree, List<LumberTrees.Part> leaves, int from) {
@@ -76,7 +109,7 @@ final class LumberActions {
     }
     if (first != null) {
       stow(golem, tree, golem.withBonusYield(drops));
-      LumberFeedback.play(core, golem.owner(), center(golem, first), LumberFeedback.Kind.SWEEP);
+      LumberFeedback.play(core, golem, center(golem, first), LumberFeedback.Kind.SWEEP);
     }
     return index;
   }
@@ -108,7 +141,7 @@ final class LumberActions {
     for (LumberTrees.Part spot : spots) {
       golem.world().blockAt(spot.x(), spot.y(), spot.z()).setType(sapling, true);
     }
-    LumberFeedback.play(core, golem.owner(), center(golem, tree.base()), tree.nether() ? LumberFeedback.Kind.PLANT_FUNGUS : LumberFeedback.Kind.PLANT);
+    LumberFeedback.play(core, golem, center(golem, tree.base()), tree.nether() ? LumberFeedback.Kind.PLANT_FUNGUS : LumberFeedback.Kind.PLANT);
     return true;
   }
 

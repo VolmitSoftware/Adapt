@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -19,6 +25,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * you, never past the length each effect had when it was first seen.
  */
 public final class BottledVein extends PairAbility<BottledVein.Config> {
+  private static final int RING_TICKS = 30;
   static final Set<Id> HELPFUL = Set.of(
       Id.minecraft("speed"), Id.minecraft("haste"), Id.minecraft("strength"), Id.minecraft("jump_boost"),
       Id.minecraft("regeneration"), Id.minecraft("resistance"), Id.minecraft("fire_resistance"),
@@ -90,8 +98,21 @@ public final class BottledVein extends PairAbility<BottledVein.Config> {
     if (extended.isEmpty()) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 3, 0, 0.3D, 0, 0.3D, 0.01D);
+    Loc ore = use.at() == null ? player.location().add(0, 1, 0) : use.at();
+    cue(ore, new FxCue(PickaxesDeclarations.CUE_MOTE, FxArgs.builder().entity("target", player.uuid()).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+        });
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      for (EffectInstance effect : extended) {
+        screen.hud(player, HudWidgets.EFFECT_RING, FxArgs.builder().id(HudWidgets.EFFECT, effect.type())
+            .flag(HudWidgets.PULSE, true).integer(HudWidgets.TICKS, RING_TICKS).text(HudWidgets.KEY, effect.type().toString()).build());
+      }
+    } else {
+      fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+          .particle(Particles.WITCH, 3, 0, 0.3D, 0, 0.3D, 0.01D);
+    }
     return Outcome.INSTANT;
   }
 

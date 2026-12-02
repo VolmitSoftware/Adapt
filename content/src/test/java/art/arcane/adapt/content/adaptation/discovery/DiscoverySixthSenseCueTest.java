@@ -5,6 +5,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -32,12 +33,14 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -73,6 +76,11 @@ class DiscoverySixthSenseCueTest extends AdaptTestBase {
     AdaptationHost runtime = RuntimeSpy.install(original, sense);
     doReturn(effects).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
     doReturn(effects).when(runtime).fx(any(EntityRef.class), any(FxPriority.class), any(FxKind.class), any());
+    doAnswer(call -> {
+      Consumer<FxEmitter> fallback = call.getArgument(5);
+      fallback.accept(effects);
+      return null;
+    }).when(runtime).cue(any(Loc.class), any(FxCue.class), any(FxPriority.class), any(FxKind.class), any(), any());
     doReturn(5).when(sense).getActiveLevel(player);
     doReturn(true).when(sense).preferenceEnabled(player, DiscoverySixthSense.HUD);
     doReturn(false).when(sense).preferenceEnabled(player, DiscoverySixthSense.FULL);

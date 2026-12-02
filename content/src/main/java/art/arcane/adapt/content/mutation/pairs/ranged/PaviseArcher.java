@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +16,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBastionStance;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -69,7 +75,9 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
     EntityShootBowEvent shot = context(EntityShootBowEvent.class);
     if (shot != null) {
       BONUS.set(ArrowShots.arrow(shot), byLevel(getConfig().bonusShareByLevel, use.level()) * ArrowShots.heavyBonus(player));
-      fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
+      cue(player.location(), new FxCue(RangedPairCues.PAVISE_BRACE, FxArgs.builder()
+              .vector("direction", player.eyeLocation().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.3D));
       return Outcome.INSTANT;
     }
     EntityDamageByEntityEvent incoming = context(EntityDamageByEntityEvent.class);
@@ -79,13 +87,15 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
     }
     double reduction = bastion.getProjectileReduction(Math.max(1, bastion.getActiveLevel(player)));
     incoming.setDamage(Math.max(0D, incoming.damage() * (1D - reduction)));
-    fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).particle(Particles.CLOUD, 5, 0, 0, 0, 0.1D, 0.02D);
+    cue(player.eyeLocation(), new FxCue(RangedFidelity.CUE_PAVISE_ARCHER, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.particle(Particles.CLOUD, 5, 0, 0, 0, 0.1D, 0.02D));
     return Outcome.INSTANT;
   }
 
   private boolean planted(PlayerRef player) {
     Vec3 velocity = player.velocity();
-    return player.isSneaking() && player.isOnGround() && ArrowShots.holds(player.inventory().offHand(), ArrowShots.SHIELD)
+    return player.isSneaking() && player.isOnGround() && BlockingShields.isShield(player.inventory().offHand())
         && (velocity.x() * velocity.x()) + (velocity.z() * velocity.z()) <= getConfig().stillSpeedSquared;
   }
 

@@ -24,6 +24,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +40,9 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -73,6 +81,11 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   private static final int MAX_INVISIBLE_PLAYER_INSPECTIONS = 128;
   private static final double MAX_SIGHT_RANGE = 160D;
   private static final Id NIGHT_VISION_EFFECT = Id.minecraft("night_vision");
+
+  /** The sight effect: the registered dark sight, a gamma lift with no swirls, where it exists; else night vision. */
+  private static Id sightEffect() {
+    return UnarmedFx.registered() ? AdaptIds.Effects.DARK_SIGHT : NIGHT_VISION_EFFECT;
+  }
   private static final Id BLINDNESS_EFFECT = Id.minecraft("blindness");
   private static final Id INVISIBILITY_EFFECT = Id.minecraft("invisibility");
 
@@ -185,7 +198,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
     if (!(e.entity() instanceof PlayerRef player)
-        || !e.modifiedType().equals(NIGHT_VISION_EFFECT)) {
+        || !e.modifiedType().equals(sightEffect())) {
       return;
     }
     UUID playerId = player.uuid();
@@ -210,6 +223,11 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private void openSightFx(PlayerRef p) {
+    FxAttach open = Fx.attach(this, p, FxCue.of(StealthDeclarations.cue("sight_open")), FxKind.AESTHETIC, p);
+    if (open.active()) {
+      AdaptApi.scheduler().runEntity(p, open::end, 9);
+      return;
+    }
     timeline(p, FxKind.AESTHETIC, p).duration(5).priority(FxPriority.TRANSITION).cullRadius(12)
         .frame((fx, tick, progress) -> {
           fx.ring(Particles.END_ROD, 0.5D - (0.35D * progress), 6, 1.5D);
@@ -220,9 +238,11 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private void closeSightFx(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .burst(Particles.SMOKE, 4, 0.15D)
-        .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 0.7F);
+    cue(p.eyeLocation(), new FxCue(StealthDeclarations.cue("sight_close"), FxArgs.builder()
+            .vector("direction", p.eyeLocation().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 4, 0.15D)
+            .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 0.7F));
   }
 
 
@@ -347,7 +367,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
     if (!preferenceEnabled(player, NIGHT_VISION)) {
       return;
     }
-    if (player.hasEffect(NIGHT_VISION_EFFECT)) {
+    if (player.hasEffect(sightEffect())) {
       appliedNightVision.remove(id);
       return;
     }
@@ -369,7 +389,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       return;
     }
 
-    EffectInstance current = player.effect(NIGHT_VISION_EFFECT);
+    EffectInstance current = player.effect(sightEffect());
     if (current == null) {
       appliedNightVision.remove(id);
       applyNightVisionIfNeeded(player, id);
@@ -398,13 +418,13 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       return false;
     }
 
-    EffectInstance current = player.effect(NIGHT_VISION_EFFECT);
+    EffectInstance current = player.effect(sightEffect());
     if (current == null || !isManagedNightVision(current)) {
       return false;
     }
     nightVisionMutation.put(id, true);
     try {
-      player.removeEffect(NIGHT_VISION_EFFECT);
+      player.removeEffect(sightEffect());
     } finally {
       nightVisionMutation.remove(id);
     }
@@ -421,7 +441,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private EffectInstance managedNightVision() {
-    return EffectInstance.of(NIGHT_VISION_EFFECT, 1000, 0).withParticles(false).withIcon(false);
+    return EffectInstance.of(sightEffect(), 1000, 0).withParticles(false).withIcon(false);
   }
 
   private boolean isManagedNightVision(EffectInstance effect) {
@@ -498,6 +518,10 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
     );
     SightGlow current = glows.get(targetId);
     long expiresAt = System.currentTimeMillis() + GLOW_LEASE_MILLIS;
+    if (UnarmedFx.outline("stealth/sight", viewer, target, StealthFx.SHADE, (int) (GLOW_LEASE_MILLIS / 50L))) {
+      glows.put(targetId, new SightGlow(target, runtimeEntityId, expiresAt));
+      return;
+    }
     if (current != null && current.entity().equals(target) && current.runtimeEntityId() == runtimeEntityId) {
       glows.put(targetId, new SightGlow(target, runtimeEntityId, expiresAt));
       return;

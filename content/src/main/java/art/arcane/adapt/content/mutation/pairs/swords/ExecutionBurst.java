@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Tragoul, second ability: an Executioner's Edge kill bursts in a second blood nova carrying the extra
@@ -80,9 +81,11 @@ public final class ExecutionBurst extends PairAbility<ExecutionBurst.Config> {
       target.damage(damage, MAGIC, player);
       hit++;
     }
-    fx(center.add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 10, 0.6D, 0.4D, 0.6D, 0.1D, 0D)
-        .particle(Particles.CRIMSON_SPORE, 16, 1D, 0.5D, 1D, 0.02D, 0D);
+    if (!FidelityKit.shock(center, 3D, 0.8D, 8, player)) {
+      fx(center.add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .particle(Particles.DAMAGE_INDICATOR, 10, 0.6D, 0.4D, 0.6D, 0.1D, 0D)
+          .particle(Particles.CRIMSON_SPORE, 16, 1D, 0.5D, 1D, 0.02D, 0D);
+    }
     return hit > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 

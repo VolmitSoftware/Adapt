@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -49,7 +54,9 @@ public final class PearlSnare extends PairAbility<PearlSnare.Config> {
   private void caught(PlayerRef owner, LivingRef caught) {
     int level = getActiveLevel(owner);
     if (level > 0) {
-      tags.put(owner.uuid(), new Tag(caught.uuid(), System.currentTimeMillis() + byLevel(getConfig().tagMillisByLevel, level)));
+      long millis = byLevel(getConfig().tagMillisByLevel, level);
+      tags.put(owner.uuid(), new Tag(caught.uuid(), System.currentTimeMillis() + millis));
+      HunterFidelity.outline(owner, "pearl-tag", caught, new Rgb(140, 60, 200), (int) Math.max(1L, millis / 50L));
     }
   }
 
@@ -71,8 +78,11 @@ public final class PearlSnare extends PairAbility<PearlSnare.Config> {
     if (tagged == null || use.at() == null || !tagged.location().sameWorld(use.at())) {
       return Outcome.MISSED;
     }
-    fx(tagged.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.PORTAL, 12, 0.4D);
+    cue(tagged.location(), FxCue.of(HunterFidelity.CUE_PEARL_SNARE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.PORTAL, 12, 0.4D));
     tagged.teleport(use.at().withRotation(tagged.location().yaw(), tagged.location().pitch()), TeleportCause.PLUGIN);
+    cue(use.at(), FxCue.of(HunterPairCues.PEARL_ARRIVE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> {
+    });
     return Outcome.INSTANT;
   }
 

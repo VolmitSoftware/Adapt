@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 /**
@@ -77,9 +80,15 @@ public final class SoulBurrow extends PairAbility<SoulBurrow.Config> {
     if (shaft == null) {
       return Outcome.MISSED;
     }
-    shafts.put(use.player(), shaft, byLevel(getConfig().lastsMillisByLevel, use.level()));
-    fx(use.player().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SOUL, 10, 0, 0.5D, 0, 0.4D, 0.02D);
+    long lasts = byLevel(getConfig().lastsMillisByLevel, use.level());
+    shafts.put(use.player(), shaft, lasts);
+    Loc mid = new Loc(use.player().world(), shaft.x() + 0.5D, shaft.bottomY(), shaft.z() + 0.5D);
+    boolean walls = ExcavationFidelity.anchor(mid, "soul_shaft", use.player().uuid().toString(), "soul_shaft",
+        FxArgs.builder().number("height", shaft.depth()).build(), (int) (lasts / 50L)).isPresent();
+    if (!walls) {
+      fx(use.player().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+          .particle(Particles.SOUL, 10, 0, 0.5D, 0, 0.4D, 0.02D);
+    }
     return Outcome.INSTANT;
   }
 

@@ -5,11 +5,18 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -54,6 +61,7 @@ public final class BleedingSnare extends PairAbility<BleedingSnare.Config> {
       return Outcome.MISSED;
     }
     double drain = byLevel(getConfig().drainByLevel, use.level());
+    HunterFidelity.layer(caught, HunterFidelity.LAYER_BLEED, 0, HunterFidelity.BLOOD, getConfig().drains * 20);
     for (int second = 1; second <= getConfig().drains; second++) {
       AdaptApi.scheduler().runEntity(caught, () -> bleed(use.player(), caught, drain), second * 20L);
     }
@@ -66,6 +74,10 @@ public final class BleedingSnare extends PairAbility<BleedingSnare.Config> {
     }
     double lost = Math.min(drain, caught.health());
     AbilityDamage.deal(caught, lost, owner);
+    cue(caught.location().add(0D, caught.height() * 0.5D, 0D), new FxCue(HunterPairCues.BLEEDING_SNARE, FxArgs.builder()
+            .entity("owner", owner.uuid()).vector("to", owner.location().add(0D, 1D, 0D).position()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> {
+        });
     AdaptApi.scheduler().runEntity(owner, () -> owner.setHealth(Math.min(owner.maxHealth(), owner.health() + lost)));
   }
 

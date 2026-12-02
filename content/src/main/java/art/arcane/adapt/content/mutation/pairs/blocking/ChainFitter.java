@@ -7,7 +7,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -62,6 +64,7 @@ public final class ChainFitter extends PairAbility<ChainFitter.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(wear);
+    GuardFx.accent(this, use.player(), BlockingDeclarations.CUE_CHAIN_LINKS, GuardFx.args("pieces", pieces), use.player());
     return Outcome.INSTANT;
   }
 

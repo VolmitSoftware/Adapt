@@ -1,0 +1,347 @@
+package art.arcane.adapt.content.skill;
+
+import art.arcane.adapt.content.adaptation.brewing.upgraded.AlchemistsBandolier;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.declare.CueSource;
+import art.arcane.adapt.api.declare.CustomEffect;
+import art.arcane.adapt.api.declare.CustomPotion;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.declare.ItemComponent;
+import art.arcane.adapt.api.declare.ParticleDefinition;
+import art.arcane.adapt.api.declare.SkillPalette;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Binding;
+import art.arcane.adapt.api.input.Gesture;
+import art.arcane.adapt.api.input.VanillaAction;
+import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.motion.ImpulseSpec;
+import art.arcane.adapt.api.motion.MotionKernels;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.brewing.BrewingKernels;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.EffectCategory;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.fx.ParticleSpec;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** What Brewing declares: its bindings, kernels, cues, sounds, palette and registered things. */
+public final class BrewingDeclarations {
+  public static final Id SKILL = Id.adapt("brewing");
+
+  public static final Id FUME = Id.adapt("brewing/fume");
+  public static final Id BUBBLE_POP = Id.adapt("brewing/bubble_pop");
+  public static final Id DRIP = Id.adapt("brewing/drip");
+
+  public static final ItemComponent.Definition<Integer> BREW_STRENGTH =
+      ItemComponent.of(AdaptIds.Components.BREW_STRENGTH, DataCodecs.INT);
+  public static final ItemComponent.Definition<Integer> AGED = ItemComponent.of(AdaptIds.Components.AGED, DataCodecs.INT);
+  public static final ItemComponent.Definition<String> VIAL_ENCHANT =
+      ItemComponent.of(AdaptIds.Components.VIAL_ENCHANT, DataCodecs.STRING);
+  /** Quarters left in a bottle, 1 to 4. */
+  public static final ItemComponent.Definition<Integer> DOSES = ItemComponent.of(Id.adapt("doses"), DataCodecs.INT);
+  /** The extra effect a fungal base carries forward, as {@code effect;ticks}. */
+  public static final ItemComponent.Definition<String> FUNGAL_EXTRA =
+      ItemComponent.of(Id.adapt("fungal_extra"), DataCodecs.STRING);
+  /** A Witch's Shelf mix: a splash potion of its own that throws the effects it carries. */
+  public static final CustomItem.Definition<CustomItem.Plain> MIXED_SPLASH =
+      CustomItem.builder(AdaptIds.Items.MIXED_SPLASH, Id.minecraft("splash_potion")).maxStackSize(1).build();
+
+  public static final Id BRINE_EFFECT = AdaptIds.Potions.BRINE_DRAUGHT;
+  public static final Id TIDE_EFFECT = AdaptIds.Potions.TIDE_DRAUGHT;
+  public static final Id EAGLE_EFFECT = AdaptIds.Potions.EAGLE_DRAUGHT;
+  public static final Id WHETSTONE_EFFECT = AdaptIds.Potions.WHETSTONE_OIL;
+
+  /** Knockback resistance one level of {@code adapt:weighted} adds. */
+  public static final double WEIGHT_STEP = 0.1D;
+
+  public static final Id UPDRAFT = Id.adapt("brewing/updraft");
+  public static final Id SPRINGING_MIST = Id.adapt("brewing/springing_mist");
+  public static final Id BOTTLED_BLINK = Id.adapt("brewing/bottled_blink");
+  public static final Id BANDOLIER_PICK = Id.adapt("brewing/bandolier_pick");
+  public static final Binding BIND_BANDOLIER_PICK = Binding.builder(BANDOLIER_PICK, VanillaAction.SWAP_HANDS)
+      .category(SKILL).owner(Id.adapt("brewing/upgrade/master_distiller")).build();
+  public static final Binding BIND_BANDOLIER_BACK = Binding.builder(Id.adapt("brewing/bandolier_back"),
+      VanillaAction.SWAP_HANDS).category(SKILL).owner(Id.adapt("brewing/upgrade/master_distiller")).build();
+  public static final Binding BIND_STAND_FLETCHING = Binding.builder(Id.adapt("brewing/stand_fletching"),
+      VanillaAction.USE).category(SKILL).owner(BindingOwners.pair("brewing", "ranged", AbilitySlot.FIRST)).build();
+  public static final Binding BIND_VANISHING_DECOY = Binding.builder(Id.adapt("brewing/vanishing_decoy"),
+      VanillaAction.SNEAK).category(SKILL).gesture(Gesture.HOLD)
+      .owner(BindingOwners.pair("brewing", "stealth", AbilitySlot.SECOND)).build();
+
+  /** The skill's named cues. */
+  public static final class Cues {
+    public static final Id SUPERHEAT = cue("superheat");
+    public static final Id LINGERING_CURL = cue("lingering_curl");
+    public static final Id ABSORPTION_RING = cue("absorption_ring");
+    public static final Id BLINDNESS_INK = cue("blindness_ink");
+    public static final Id DARKNESS_SOULS = cue("darkness_souls");
+    public static final Id DECAY_ASH = cue("decay_ash");
+    public static final Id HASTE_CHIME = cue("haste_chime");
+    public static final Id HEALTH_HEARTS = cue("health_hearts");
+    public static final Id NAUSEA_HELIX = cue("nausea_helix");
+    public static final Id SPLASH_RING = cue("splash_ring");
+    public static final Id ELIXIR_SWIRL = cue("elixir_swirl");
+    public static final Id RIFT_SEAM = cue("rift_seam");
+    public static final Id KNUCKLE_SPARKS = cue("knuckle_sparks");
+    public static final Id CURSE_BURN = cue("curse_burn");
+    public static final Id ECHO_GHOST = cue("echo_ghost");
+    public static final Id SALVE_SEAM = cue("salve_seam");
+    public static final Id WARD_RING = cue("ward_ring");
+    public static final Id QUENCH_STEAM = cue("quench_steam");
+    public static final Id TIMER_DRAIN = cue("timer_drain");
+    public static final Id PATINA_FRONT = cue("patina_front");
+    public static final Id INGREDIENT_BOUNCE = cue("ingredient_bounce");
+    public static final Id BLOOD_FILL = cue("blood_fill");
+    public static final Id SEEP_STAIN = cue("seep_stain");
+    public static final Id SHADE_SMOKE = cue("shade_smoke");
+    public static final Id CLEAVE_WEDGE = cue("cleave_wedge");
+    public static final Id DECOY_SMOKE = cue("decoy_smoke");
+    public static final Id STAND_PREVIEW = cue("stand_preview");
+    public static final Id ARROW_DIP = cue("arrow_dip");
+    public static final Id GROWTH_PULSE = cue("growth_pulse");
+    public static final Id SOULFIRE_DISTILLERY = cue("soulfire_distillery");
+    public static final Id FIST_BADGE = cue("fist_badge");
+    public static final Id SCENT_TINT = cue("scent_tint");
+    public static final Id BLOOD_RIM = cue("blood_rim");
+    public static final Id FUNGAL_SPORES = cue("fungal_spores");
+    public static final Id HASTE_WAVE = cue("haste_wave");
+    public static final Id MINERAL_CRACKLE = cue("mineral_crackle");
+    public static final Id HEAT_SHIMMER = cue("heat_shimmer");
+    public static final Id MUD_SEAL = cue("mud_seal");
+    public static final Id FROST_STEEP = cue("frost_steep");
+    public static final Id DUST_FILM = cue("dust_film");
+    public static final Id FUEL_FILL = cue("fuel_fill");
+    public static final Id ENDER_DROP = cue("ender_drop");
+    public static final Id CAMPFIRE_CLIMB = cue("campfire_climb");
+    public static final Id RED_WISP = cue("red_wisp");
+    public static final Id BOTTLE_SHATTER = cue("bottle_shatter");
+    public static final Id PETAL_BURST = cue("petal_burst");
+    public static final Id VIAL_GLINT = cue("vial_glint");
+    public static final Id FATIGUE_SAG = cue("fatigue_sag");
+    public static final Id HUNGER_GNAW = cue("hunger_gnaw");
+    public static final Id SATURATION_STEAM = cue("saturation_steam");
+    public static final Id RESISTANCE_PLATE = cue("resistance_plate");
+    public static final Id SUPERHEAT_FINISH = cue("superheat_finish");
+    public static final Id BATCH_LOOP = cue("batch_loop");
+    public static final Id DIGGERS_DRILL = cue("diggers_drill");
+    public static final Id XP_DISTILL = cue("xp_distill");
+    public static final Id QUICK_DRINK = cue("quick_drink");
+    public static final Id LAST_HEARTBEAT = cue("last_heartbeat");
+    public static final Id SHARED_POOL = cue("shared_pool");
+    public static final Id SHACKLE = cue("shackle");
+    public static final Id STEADY_STANCE = cue("steady_stance");
+    public static final Id MIX_POUR = cue("mix_pour");
+    public static final Id BLINDNESS_BREW = cue("blindness_brew");
+    public static final Id DECAY_BREW = cue("decay_brew");
+    public static final Id DISTILL_EXTEND = cue("distill_extend");
+    public static final Id ACID_PIT = cue("acid_pit");
+    public static final Id COAT_PASS = cue("coat_pass");
+    public static final Id COAT_APPLY = cue("coat_apply");
+    public static final Id CUT_MARK_HIT = cue("cut_mark_hit");
+    public static final Id CLOUD_DOSE = cue("cloud_dose");
+    public static final Id MIST_BOUNCE = cue("mist_bounce");
+    public static final Id UPDRAFT_LAUNCH = cue("updraft_launch");
+    public static final Id OIL_SHEEN = cue("oil_sheen");
+
+    private Cues() {
+    }
+
+    private static Id cue(String name) {
+      return Id.adapt("brewing/" + name);
+    }
+  }
+
+  /**
+   * One registered potion: its effects and tint. None has a global brewing mix; each brews only through the
+   * skill-gated recipe of the adaptation or pair ability that unlocks it.
+   */
+  public record Brew(Id id, Rgb tint, List<EffectInstance> effects) {
+  }
+
+  private static final Map<Id, Brew> BREWS = new LinkedHashMap<>();
+
+  static {
+    brew(AdaptIds.Potions.ABSORPTION, 0xF7D51D, effect("absorption", 1200, 0));
+    brew(strong(AdaptIds.Potions.ABSORPTION), 0xF7D51D, effect("absorption", 600, 1));
+    brew(AdaptIds.Potions.BLINDNESS, 0x16161D, effect("blindness", 600, 0));
+    brew(strong(AdaptIds.Potions.BLINDNESS), 0x16161D, effect("blindness", 300, 1));
+    brew(AdaptIds.Potions.DARKNESS, 0x0E3A4A, effect("darkness", 600, 0));
+    brew(AdaptIds.Potions.DECAY, 0x6E6A66, effect("wither", 320, 0));
+    brew(strong(AdaptIds.Potions.DECAY), 0x6E6A66, effect("wither", 160, 1));
+    brew(AdaptIds.Potions.FATIGUE, 0x5DA03A, effect("mining_fatigue", 1200, 0));
+    brew(strong(AdaptIds.Potions.FATIGUE), 0x5DA03A, effect("mining_fatigue", 600, 1));
+    brew(AdaptIds.Potions.HASTE, 0x9A5CC6, effect("haste", 1200, 0));
+    brew(strong(AdaptIds.Potions.HASTE), 0x9A5CC6, effect("haste", 600, 1));
+    brew(AdaptIds.Potions.HEALTH_BOOST, 0xE0533A, effect("health_boost", 1200, 0));
+    brew(strong(AdaptIds.Potions.HEALTH_BOOST), 0xE0533A, effect("health_boost", 1200, 1));
+    brew(AdaptIds.Potions.HUNGER, 0x587C2A, effect("hunger", 1200, 0));
+    brew(strong(AdaptIds.Potions.HUNGER), 0x587C2A, effect("hunger", 600, 1));
+    brew(AdaptIds.Potions.NAUSEA, 0x8A4FA0, effect("nausea", 600, 0));
+    brew(strong(AdaptIds.Potions.NAUSEA), 0x8A4FA0, effect("nausea", 300, 1));
+    brew(AdaptIds.Potions.RESISTANCE, 0x9DA3A8, effect("resistance", 1200, 0));
+    brew(strong(AdaptIds.Potions.RESISTANCE), 0x9DA3A8, effect("resistance", 600, 1));
+    brew(AdaptIds.Potions.SATURATION, 0xE3C45A, effect("saturation", 1, 4));
+    brew(strong(AdaptIds.Potions.SATURATION), 0xE3C45A, effect("saturation", 1, 8));
+    brew(AdaptIds.Potions.ELIXIR, 0xFFE38A, effect("absorption", 1200, 0),
+        effect("health_boost", 1200, 0), effect("resistance", 1200, 0), effect("saturation", 1, 4),
+        effect("haste", 1200, 0));
+    brew(AdaptIds.Potions.BRAWLERS_DRAUGHT, 0x8C8F94, EffectInstance.of(AdaptIds.Effects.BRAWLER, 1200, 1));
+    brew(AdaptIds.Potions.BRINE_DRAUGHT, 0x2E8B57, EffectInstance.of(BRINE_EFFECT, 3600, 0));
+    brew(AdaptIds.Potions.TIDE_DRAUGHT, 0x40E0D0, EffectInstance.of(TIDE_EFFECT, 3600, 0));
+    brew(AdaptIds.Potions.EAGLE_DRAUGHT, 0xD8C9A3, EffectInstance.of(EAGLE_EFFECT, 3600, 0));
+    brew(AdaptIds.Potions.RIFT_DRAUGHT, 0x2A7F72);
+    brew(AdaptIds.Potions.WHETSTONE_OIL, 0xB8C2C8, EffectInstance.of(WHETSTONE_EFFECT, 3600, 0));
+    brew(AdaptIds.Potions.CRIMSON_BASE, 0xA8323A, effect("fire_resistance", 200, 0));
+    brew(AdaptIds.Potions.WARPED_BASE, 0x2E9C8C, effect("slow_falling", 200, 0));
+    tincture("poppy", 0xC8302A, "night_vision");
+    tincture("cornflower", 0x4A6FD8, "jump_boost");
+    tincture("allium", 0xB66AD8, "fire_resistance");
+    tincture("lily_of_the_valley", 0xEDEDE0, "poison");
+    tincture("oxeye_daisy", 0xF2E8B0, "regeneration");
+    tincture("azure_bluet", 0xC8D8E8, "blindness");
+    tincture("red_tulip", 0xD8402E, "weakness");
+    tincture("wither_rose", 0x2A2420, "wither");
+    soulfire("strength", 1800, 2);
+    soulfire("fire_resistance", 3600, 1);
+    soulfire("speed", 1800, 2);
+    soulfire("regeneration", 450, 2);
+  }
+
+  private BrewingDeclarations() {
+  }
+
+  /** Whether declared potions, effects and blocks are real game content where this runs. */
+  public static boolean registered() {
+    return Declarations.registered();
+  }
+
+  /** The strong form of a registered brew. */
+  public static Id strong(Id potion) {
+    return Id.adapt("strong_" + potion.path());
+  }
+
+  /** The tincture a flower brews. */
+  public static Id tincture(Id flower) {
+    return Id.adapt(flower.path() + "_tincture");
+  }
+
+  /** The Soulfire Distillery bottle that raises {@code effect} one amplifier. */
+  public static Id soulfire(String effect) {
+    return Id.adapt("soulfire_" + effect);
+  }
+
+  public static Map<Id, Brew> brews() {
+    return BREWS;
+  }
+
+  /** The effects a registered potion gives; empty for an id that is not one of the skill's brews. */
+  public static List<EffectInstance> effectsOf(Id potion) {
+    Brew brew = potion == null ? null : BREWS.get(potion);
+    return brew == null ? List.of() : brew.effects();
+  }
+
+  public static void declare(Declarations declarations) {
+    declarations.item(AlchemistsBandolier.ITEM);
+    for (Brew brew : BREWS.values()) {
+      CustomPotion.Builder potion = CustomPotion.builder(brew.id()).color(brew.tint());
+      for (EffectInstance effect : brew.effects()) {
+        potion.effect(effect);
+      }
+      declarations.potion(potion.build());
+    }
+    effect(declarations, AdaptIds.Effects.BRAWLER, "strength", EffectCategory.BENEFICIAL, 0x8C8F94);
+    effect(declarations, AdaptIds.Effects.COATED_RIM, "resistance", EffectCategory.BENEFICIAL, 0x6FA84B);
+    effect(declarations, AdaptIds.Effects.FLEETFOOT, "speed", EffectCategory.BENEFICIAL, 0x8FD3F0);
+    effect(declarations, AdaptIds.Effects.HOBBLED, "slowness", EffectCategory.HARMFUL, 0x5A4A3A);
+    declarations.effect(CustomEffect.builder(AdaptIds.Effects.STEADY_FOOTING, Id.minecraft("resistance"))
+        .category(EffectCategory.BENEFICIAL).color(Rgb.of(0xC9B89A))
+        .modifier(Attributes.KNOCKBACK_RESISTANCE, 1D, AttributeOperation.ADD_VALUE).build());
+    declarations.effect(CustomEffect.builder(AdaptIds.Effects.WEIGHTED, Id.minecraft("slowness"))
+        .category(EffectCategory.NEUTRAL).color(Rgb.of(0x4E5560))
+        .modifier(Attributes.KNOCKBACK_RESISTANCE, WEIGHT_STEP, AttributeOperation.ADD_VALUE).build());
+    effect(declarations, BRINE_EFFECT, "regeneration", EffectCategory.BENEFICIAL, 0x2E8B57);
+    effect(declarations, TIDE_EFFECT, "dolphins_grace", EffectCategory.BENEFICIAL, 0x40E0D0);
+    effect(declarations, EAGLE_EFFECT, "night_vision", EffectCategory.BENEFICIAL, 0xD8C9A3);
+    effect(declarations, WHETSTONE_EFFECT, "strength", EffectCategory.BENEFICIAL, 0xB8C2C8);
+    declarations.item(MIXED_SPLASH);
+    declarations.component(BREW_STRENGTH);
+    declarations.component(AGED);
+    declarations.component(VIAL_ENCHANT);
+    declarations.component(DOSES);
+    declarations.component(FUNGAL_EXTRA);
+    declarations.particle(new ParticleDefinition(FUME, "brewing_fume", ParticleDefinition.Motion.RISE, 24, 0.18F, 0.42F,
+        ParticleDefinition.Tint.CALLER, false, ParticleSpec.of(Id.minecraft("effect"))));
+    declarations.particle(new ParticleDefinition(BUBBLE_POP, "brewing_bubble_pop", ParticleDefinition.Motion.GLINT, 6, 0.12F,
+        0.2F, ParticleDefinition.Tint.SKILL, false, Particles.BUBBLE_POP));
+    declarations.particle(new ParticleDefinition(DRIP, "brewing_drip", ParticleDefinition.Motion.FALL, 18, 0.1F, 0.08F,
+        ParticleDefinition.Tint.CALLER, false, ParticleSpec.of(Id.minecraft("dripping_water"))));
+    declarations.palette(new SkillPalette(SKILL, List.of(
+        new SkillPalette.Swap(Id.minecraft("entity_effect"), FUME, null),
+        new SkillPalette.Swap(Id.minecraft("effect"), FUME, null),
+        new SkillPalette.Swap(Id.minecraft("witch"), FUME, Rgb.of(0x8A4FA0)),
+        new SkillPalette.Swap(Id.minecraft("bubble_pop"), BUBBLE_POP, null),
+        new SkillPalette.Swap(Id.minecraft("bubble"), BUBBLE_POP, null),
+        new SkillPalette.Swap(Id.minecraft("splash"), DRIP, null),
+        new SkillPalette.Swap(Id.minecraft("dripping_water"), DRIP, null),
+        new SkillPalette.Swap(Id.minecraft("falling_water"), DRIP, null))));
+    for (Id cue : cueIds()) {
+      declarations.cue(cue, CueSource.renderer());
+    }
+    declarations.binding(Binding.builder(UPDRAFT, VanillaAction.JUMP).category(SKILL)
+        .owner(BindingOwners.pair("brewing", "agility", AbilitySlot.SECOND)).build());
+    declarations.binding(BIND_BANDOLIER_PICK);
+    declarations.binding(BIND_BANDOLIER_BACK);
+    declarations.binding(BIND_STAND_FLETCHING);
+    declarations.binding(BIND_VANISHING_DECOY);
+    declarations.motion(UPDRAFT, MotionKernels.impulseOnInput(
+        new ImpulseSpec(UPDRAFT, 0.0D, 1.1D, ImpulseSpec.Where.GROUND, 10, 0, null)));
+    declarations.motion(SPRINGING_MIST, BrewingKernels.springOnLanding(0.25D, 0.9D));
+    declarations.motion(BOTTLED_BLINK, BrewingKernels.blink(6.0D, 3));
+  }
+
+  /** Every cue id the skill declares, in declaration order. */
+  public static List<Id> cueIds() {
+    return List.of(Cues.SUPERHEAT, Cues.LINGERING_CURL, Cues.ABSORPTION_RING, Cues.BLINDNESS_INK, Cues.DARKNESS_SOULS,
+        Cues.DECAY_ASH, Cues.HASTE_CHIME, Cues.HEALTH_HEARTS, Cues.NAUSEA_HELIX, Cues.SPLASH_RING, Cues.ELIXIR_SWIRL,
+        Cues.RIFT_SEAM, Cues.KNUCKLE_SPARKS, Cues.CURSE_BURN, Cues.ECHO_GHOST, Cues.SALVE_SEAM, Cues.WARD_RING,
+        Cues.QUENCH_STEAM, Cues.TIMER_DRAIN, Cues.PATINA_FRONT, Cues.INGREDIENT_BOUNCE, Cues.BLOOD_FILL,
+        Cues.SEEP_STAIN, Cues.SHADE_SMOKE, Cues.CLEAVE_WEDGE, Cues.DECOY_SMOKE, Cues.STAND_PREVIEW, Cues.ARROW_DIP,
+        Cues.GROWTH_PULSE, Cues.SOULFIRE_DISTILLERY, Cues.FIST_BADGE, Cues.SCENT_TINT, Cues.BLOOD_RIM, Cues.FUNGAL_SPORES, Cues.HASTE_WAVE, Cues.MINERAL_CRACKLE,
+        Cues.HEAT_SHIMMER, Cues.MUD_SEAL, Cues.FROST_STEEP, Cues.DUST_FILM, Cues.FUEL_FILL, Cues.ENDER_DROP,
+        Cues.CAMPFIRE_CLIMB, Cues.RED_WISP, Cues.BOTTLE_SHATTER, Cues.PETAL_BURST, Cues.VIAL_GLINT,
+        Cues.FATIGUE_SAG, Cues.HUNGER_GNAW, Cues.SATURATION_STEAM, Cues.RESISTANCE_PLATE, Cues.SUPERHEAT_FINISH, Cues.BATCH_LOOP,
+        Cues.DIGGERS_DRILL, Cues.XP_DISTILL, Cues.QUICK_DRINK, Cues.LAST_HEARTBEAT, Cues.SHARED_POOL, Cues.SHACKLE, Cues.STEADY_STANCE,
+        Cues.MIX_POUR, Cues.BLINDNESS_BREW, Cues.DECAY_BREW, Cues.DISTILL_EXTEND, Cues.ACID_PIT, Cues.COAT_PASS,
+        Cues.COAT_APPLY, Cues.CUT_MARK_HIT, Cues.CLOUD_DOSE, Cues.MIST_BOUNCE, Cues.UPDRAFT_LAUNCH, Cues.OIL_SHEEN);
+  }
+
+  private static void brew(Id id, int tint, EffectInstance... effects) {
+    BREWS.put(id, new Brew(id, Rgb.of(tint), List.of(effects)));
+  }
+
+  private static void tincture(String flower, int tint, String effect) {
+    Id id = tincture(Id.minecraft(flower));
+    BREWS.put(id, new Brew(id, Rgb.of(tint), List.of(effect(effect, 600, 0))));
+  }
+
+  private static void soulfire(String effect, int ticks, int amplifier) {
+    Id id = soulfire(effect);
+    BREWS.put(id, new Brew(id, Rgb.of(0x4FD2E0), List.of(effect(effect, ticks, amplifier))));
+  }
+
+  private static EffectInstance effect(String type, int ticks, int amplifier) {
+    return EffectInstance.of(Id.minecraft(type), ticks, amplifier);
+  }
+
+  private static void effect(Declarations declarations, Id id, String fallback, EffectCategory category, int color) {
+    declarations.effect(CustomEffect.builder(id, Id.minecraft(fallback)).category(category).color(Rgb.of(color))
+        .build());
+  }
+}

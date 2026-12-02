@@ -6,6 +6,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -140,10 +144,15 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
   private void bolt(PlayerRef attacker, LivingRef target, boolean thunder) {
     Loc ground = target.location();
     target.world().strikeLightningEffect(ground.position());
-    fx(ground.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
+    FxCue cue = new FxCue(SeaborneDeclarations.Cues.STORM, FxArgs.builder()
+        .entity("from", attacker.uuid())
+        .entity("to", target.uuid())
+        .flag("thunder", thunder)
+        .build());
+    cue(ground.add(0D, 1D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
         .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
         .burst(Particles.ELECTRIC_SPARK, thunder ? 16 : 10, 0.4D)
-        .chord(Sounds.ENTITY_LIGHTNING_BOLT_IMPACT, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_THUNDER, thunder ? 0.5F : 0.3F, 1.6F);
+        .chord(Sounds.ENTITY_LIGHTNING_BOLT_IMPACT, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_THUNDER, thunder ? 0.5F : 0.3F, 1.6F));
   }
 
   public double getDamage(int level, boolean thunder) {

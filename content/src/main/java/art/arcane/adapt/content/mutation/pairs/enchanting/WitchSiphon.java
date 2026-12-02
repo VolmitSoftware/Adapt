@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,6 +23,8 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,8 +79,20 @@ public final class WitchSiphon extends PairAbility<WitchSiphon.Config> {
         e.drops().add(splash);
       }
     }
-    fx(e.entity().location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.WITCH, 10, 0, 0.4D, 0, 0.4D, 0.02D);
+    Loc corpse = e.entity().location().add(0, 1D, 0);
+    for (int index = 0; index < effects.size() && index < 6; index++) {
+      Rgb color = Potions.color(effects.get(index).type());
+      double angle = index * Math.PI / 3D;
+      Loc up = corpse.add(Math.cos(angle) * 0.6D, 1.2D, Math.sin(angle) * 0.6D);
+      if (index == 0) {
+        EnchantingCues.feed(this, corpse, corpse, up, AdaptParticles.GLYPH.type(), AdaptParticles.GLYPH.type(), color,
+            FxPriority.COMBAT, use.player(), (FxEmitter fx) -> fx.particle(Particles.WITCH, 10, 0, 0.4D, 0, 0.4D, 0.02D));
+      } else {
+        EnchantingCues.feed(this, corpse, corpse, up, AdaptParticles.GLYPH.type(), AdaptParticles.GLYPH.type(), color,
+            FxPriority.COMBAT, use.player(), (FxEmitter ignored) -> {
+            });
+      }
+    }
     return Outcome.INSTANT;
   }
 

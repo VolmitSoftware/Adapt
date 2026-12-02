@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -73,9 +77,10 @@ public final class AshLettering extends PairAbility<AshLettering.Config> {
     ItemRef book = NetherKit.item(Id.minecraft("enchanted_book"), 1);
     book.setStoredEnchantment(best.getKey(), best.getValue());
     e.drops().add(book);
-    fx(e.entity().location().add(0D, 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+    cue(e.entity().location().add(0D, 0.8D, 0D), new FxCue(NetherDeclarations.Cues.ASH_LETTERS, FxArgs.EMPTY),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .burst(Particles.ENCHANT, 14, 0.5D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 1.2F);
+        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

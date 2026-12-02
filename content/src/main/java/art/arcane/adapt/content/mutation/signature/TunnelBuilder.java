@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
@@ -17,6 +22,7 @@ import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -109,6 +115,9 @@ public final class TunnelBuilder extends Signature<TunnelBuilder.Config> {
     if (!AdaptApi.scheduler().runEntity(player, () -> line(player, bore, lining, level), Math.max(2, getConfig().delayTicks))) {
       return Outcome.MISSED;
     }
+    cue(bore.origin().center(), new FxCue(PickaxesDeclarations.CUE_TUNNEL_BUILDER, FxArgs.builder()
+            .flag("torch", torch).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+        });
     return Outcome.INSTANT;
   }
 

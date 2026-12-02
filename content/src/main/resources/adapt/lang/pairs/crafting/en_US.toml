@@ -2,357 +2,359 @@
 
 [mutated.signature.crafting.axes.first]
 name = "Hewn Salvage"
-description = "Sneak and right-click a dropped item with any axe to take it apart into half of its main material, as Unmaker's take-apart does with shears. Wooden items give back a larger share of their planks. Each item taken apart costs the axe durability."
+description = "Take apart dropped items with an axe as Deconstruction does. Wooden items give back more of their planks."
+usage = "Sneak + right-click a dropped item with an axe"
 lore1 = "Planks back from wood"
 
 [mutated.signature.crafting.axes.third]
 name = "Thrown Teardown"
-description = "Passive: when an axe you throw with Worldsplitter (left-click the air with an axe) lands, the dropped items right around that spot are taken apart, as Unmaker's take-apart does. Each gives back a share of its main material, left where the item lay."
+description = "A Throwing Axe that lands among dropped items takes them apart, and the materials stay where they fell."
 lore1 = "Dropped stacks per throw"
 lore2 = "Main material back"
 
 [mutated.signature.crafting.chronos.first]
 name = "Undo the Craft"
-description = "Passive: when you take apart an unstackable item you crafted a short while ago with Unmaker's take-apart (drop it, then sneak and right-click it with shears), you get back a larger share of its main material."
+description = "Taking apart a piece you crafted a short while ago with Deconstruction gives back more of its ingredients, as if the craft never happened."
 lore1 = "Main material back"
 lore2 = "Time after the craft"
 
 [mutated.signature.crafting.chronos.third]
 name = "Familiar Pattern"
-description = "Passive: when you take a craft from the same recipe as your last one within a few seconds, some of the materials it used come back to your inventory. Each repeat restarts the timer, and only recipes made from several different materials count."
+description = "Crafting the same recipe again soon after hands some ingredients back. Each repeat refreshes the window."
 lore1 = "Ingredients back per repeat"
 lore2 = "Time to repeat the craft"
 
 [mutated.signature.crafting.enchanting.second]
 name = "Unpicked Runes"
-description = "Passive: when you take apart an enchanted item with Unmaker's take-apart (drop it, then sneak and right-click it with shears), you may also get one of its enchantments back on an enchanted book. Level 1 returns its lowest enchantment, level 2 a random one and level 3 its highest."
+description = "Taking apart an enchanted item with Deconstruction can give back one of its enchantments as a book."
 lore1 = "Book chance"
 
 [mutated.signature.crafting.discovery.third]
 name = "Dissected Gear"
-description = "Passive: unstackable items a mob drops when a player kills it remember the mob's kind. With Explorer's Luck, taking one apart with Unmaker's take-apart (drop it, then sneak and right-click it with shears) counts as kills toward Explorer's Luck's bonus damage against that kind."
+description = "Taking apart gear a mob dropped with Deconstruction counts toward that species' Field Notes as kills."
 lore1 = "Kills per piece"
 lore2 = "Daily cap per species"
 
 [mutated.signature.crafting.tragoul.third]
 name = "Charnel Compactor"
-description = "Sneak and press swap hands while looking at a crafting table to press the bones you carry into bone blocks and your rotten flesh into leather. Every few bone blocks pressed roll for a bone globe, which Blood Set Craft spends from your off hand to hand back one of each material of a tool or armor craft."
+description = "The Compactor also presses bones into bone blocks and rotten flesh into leather, and every 9 bone blocks it presses can make a bone globe."
 lore1 = "Bone globe chance per roll"
 
 [mutated.signature.crafting.excavation.first]
 name = "Sifter's Grid"
-description = "Craft flint, clay balls and packed mud with the sieve recipes this ability adds. Every so many items you sift this way roll for treasure, as Gravekeeper's digging does, and a find such as a pottery sherd or an emerald drops at your feet."
+description = "Gravel, sand or mud crafted with a string sieves into flint, a clay ball or packed mud, and every so many sifts turn up a Treasure Hunter find."
 lore1 = "Items sifted per treasure roll"
 
 [mutated.signature.crafting.excavation.second]
 name = "Clay Thrift"
-description = "Passive: each craft that uses sand, gravel, clay, mud, soul sand or similar soft ground has a chance to hand one of that material back to your inventory, even when the recipe uses nothing else."
+description = "Crafting with sand, clay or mud can hand one unit back, even on single material recipes like sandstone and bricks."
 lore1 = "Refund chance"
 
 [mutated.signature.crafting.pickaxe.first]
 name = "Grid Smelter"
-description = "Craft iron, gold and copper ingots without a furnace, using this ability's smelting recipes. They burn coal or charcoal from your inventory, one piece for every few ingots, and stop working when you run out. At level 3, with Motherlode, each ingot may come with a bonus ingot."
+description = "Raw iron, gold and copper smelt into ingots in your crafting grid, burning a little coal from your inventory. At level 3 Autosmelt can add an ingot."
 lore1 = "Raw ore per coal"
 
 [mutated.signature.crafting.architect.second]
 name = "Template Copy"
-description = "Craft a copy of a Mason's Template (Skyhook's copy tool) that holds a saved shape: you get new templates with the same shape and rotation, and yours comes back. Each copy costs paper from your inventory, and another player can build from a copy with their own blocks."
+description = "Craft a Mason's Template with paper to copy its shape and rotation, so a friend can build it with their own blocks."
 lore1 = "Copies per craft"
 lore2 = "Sheets of paper per copy"
 
 [mutated.signature.crafting.ranged.first]
 name = "Masterwork Fletching"
-description = "Passive: arrows you craft can roll a Masterwork bonus, as Grand Artisan's tools and armor do. A Masterwork arrow you shoot flies faster, so it hits harder, and at level 3 it also passes through one more mob."
+description = "Arrows you craft roll Masterwork, each stack of a shift click batch on its own. A Masterwork arrow flies faster, and at level 3 it pierces one more mob."
 lore1 = "Arrow speed"
 lore2 = "Extra pierce"
 
 [mutated.signature.crafting.ranged.second]
 name = "Tipping Batch"
-description = "Craft tipped arrows with a single click, not a shift-click, and the potion tips more arrows than usual, taking the extra plain arrows from your inventory."
+description = "One lingering potion around arrows tips more than the usual eight, taking the extra plain arrows from your inventory."
 lore1 = "Arrows per potion"
 
 [mutated.signature.crafting.ranged.third]
 name = "Masterwork Bowstring"
-description = "Passive: bows and crossbows you craft can roll a Masterwork bonus (extra durability), as Grand Artisan's tools and armor do. An arrow shot from a Masterwork bow before full draw flies as if you had drawn it further. Crossbows only get the durability."
+description = "Bows and crossbows you craft roll Masterwork, and a Masterwork bow draws faster: a part draw shoots as if pulled further."
 lore1 = "Power added to part draws"
 
 [mutated.signature.crafting.blocking.first]
 name = "Tuned Shield"
-description = "Passive: shields you craft can roll a Masterwork bonus (extra durability), as Grand Artisan's tools and armor do. With Mirror Guard, a Masterwork shield raised a little too early for the parry still cancels the hit, without reflecting it, and a bigger bonus allows an earlier raise."
+description = "Shields you craft roll Masterwork, and a Masterwork shield widens Perfect Guard's window by the Masterwork durability it carries."
 lore1 = "Parry ticks per 50 Masterwork"
 lore2 = "Most extra parry ticks"
 
 [mutated.signature.crafting.blocking.second]
 name = "Patch Kit"
-description = "Craft a damaged shield together with the patch materials the recipe shows to repair it, with no anvil and no level cost. Each patch restores a set amount of durability, and one craft takes several patches."
+description = "A damaged shield in the crafting grid with planks or iron ingots beside it comes out repaired, with no anvil and no level cost."
 lore1 = "Durability per patch"
 
 [mutated.signature.crafting.seaborne.first]
 name = "Trident Pattern"
-description = "Craft a trident with the recipe this ability adds. A trident made this way can roll a Masterwork bonus (extra durability), as Grand Artisan's tools and armor do, at a share of your usual chance."
+description = "You learn a trident recipe: 3 prismarine crystals over a stick and a nautilus shell, with 2 prismarine shards. Tridents you craft can roll Masterwork."
 lore1 = "Share of your Masterwork chance"
 
 [mutated.signature.crafting.seaborne.third]
 name = "Net Maker"
-description = "Passive: fishing rods you craft can roll a Masterwork bonus (extra durability), as Grand Artisan's tools and armor do. With Deep Fortune, each catch on a Masterwork rod has an extra chance to also bring a bonus item and some experience orbs."
+description = "Fishing rods you craft roll Masterwork, and fishing with a Masterwork rod raises Fisher's Fantasy's bonus chance."
 lore1 = "Extra bonus catch chance"
 
 [mutated.signature.crafting.taming.first]
 name = "Fitted Tack"
-description = "Passive: saddles, wolf armor and horse armor you craft can roll a Masterwork bonus, as Grand Artisan's tools and armor do. With Alpha, when a mob or player hurts a pet wearing a Masterwork piece, the pet heals extra on top of Alpha's healing."
+description = "Wolf armor, horse armor and saddles you craft roll Masterwork. A pet wearing a Masterwork piece heals more from Tame Regeneration, more often."
 lore1 = "Healing multiplier"
 
 [mutated.signature.crafting.hunter.second]
 name = "Snare Kit"
-description = "Craft snares one at a time, not with a shift-click, and each craft makes more of them. These are the snares Stalker's Trail sets on a block to root hostile mobs (stop them in place) and catch animals. Each craft also rolls your Masterwork chance for extra snares."
+description = "The Hunter's Snare recipe makes more snares, and a craft that rolls Masterwork makes extra ones."
 lore1 = "Snares per craft"
 lore2 = "Extra on Masterwork"
 
 [mutated.signature.crafting.architect.third]
 name = "Fine Chalk"
-description = "Passive: Chalk Wands you craft for Master Builder (wands that draw build guides only you see) can roll a Masterwork bonus, as Grand Artisan's tools and armor do. While you hold a Masterwork wand, your block reach is longer, so you can set its points far away."
+description = "Chalk Line wands you craft roll Masterwork, and a Masterwork wand sets points on blocks farther away than you can reach."
 lore1 = "Extra reach in blocks"
 
 [mutated.signature.crafting.tragoul.second]
 name = "Ossuary Repair"
-description = "Craft a damaged armor piece with the repair recipe this ability adds to mend it, with no anvil and no level cost. With Deathless, each piece mended this way that you wear takes a little off every hit you take, up to a cap for the set."
+description = "Put bones around a damaged armor piece at a crafting table to repair it. Armor mended this way absorbs a little more through Marrow Armor."
 lore1 = "Durability per bone"
 lore2 = "Deathless bonus per piece"
 
 [mutated.signature.crafting.axes.second]
 name = "Timber Masterwork"
-description = "Passive: logs you break carry your mark, and so do the planks and sticks you craft from them. Tools and armor you craft with any of your marked wood roll a Masterwork bonus (extra durability shown as Masterwork on the item) more often than your usual chance."
+description = "Logs you chop mark the planks and sticks cut from them, and tools and armor crafted from your own wood roll Masterwork more often."
 lore1 = "Masterwork chance multiplier"
 
 [mutated.signature.crafting.swords.first]
 name = "Bladesmith's Bench"
-description = "Passive: a sword you craft that comes out with Grand Artisan's Masterwork bonus (extra durability shown as Masterwork on the item) also rolls extra attack damage, written on the sword. Repairing two swords together adds up their Heirloom Edge kills (the kills a named sword counts toward its damage bonus)."
+description = "Swords you craft that roll Masterwork also roll extra attack damage. Tinkerer merging two swords adds their Heirloom Edge kills together."
 lore1 = "Attack damage"
 
 [mutated.signature.crafting.swords.third]
 name = "Mended Edge"
-description = "Passive: each mob you kill with a sword that carries a Masterwork bonus (extra durability shown as Masterwork on the item) restores some of the sword's durability. Player kills do not count."
+description = "A sword with a Masterwork bonus regains durability on each kill."
 lore1 = "Durability per kill"
 
 [mutated.signature.crafting.excavation.third]
 name = "Masterwork Spade"
-description = "Passive: while you have Landshaper, digging with a shovel that carries a Masterwork bonus breaks a few more soft blocks around the dug block, in the plane you face, reaching one block further out than Landshaper. The bonus is extra durability shown as Masterwork on the item. Each extra block costs shovel durability."
+description = "A Masterwork shovel digs wider: Tunneler takes extra cells around each block while the shovel keeps its bonus durability."
 lore1 = "Extra blocks around each dig"
 
 [mutated.signature.crafting.pickaxe.second]
 name = "Deep Masterwork"
-description = "Passive: while you have Earthshaker, mining deepslate or obsidian with a pickaxe that carries a Masterwork bonus (extra durability shown as Masterwork on the item) gives you extra break speed, renewed as long as you keep digging. It adds to Earthshaker's own faster deepslate and obsidian mining."
+description = "Masterwork pickaxes dig deepslate and obsidian faster, on top of Deep Core and Obsidian Rush."
 lore1 = "Break speed"
 
 [mutated.signature.crafting.herbalism.first]
 name = "Gardener's Masterwork"
-description = "Passive: hoes you craft may come out with a reach mark, shown on the hoe, covering a 3 by 3 square or, from a rare roll at level 3, a wider one. While you have Harvest Moon, right-clicking a fully grown crop with a reach hoe also harvests and replants the grown crops in that square around it."
+description = "Hoes you craft can roll Masterwork reach. A reach hoe makes Harvest and Replant take the 3 by 3 around the crop, and the top roll at level 3 reaches 5 by 5."
 lore1 = "Reach roll chance"
 lore2 = "Chance of 5 by 5"
 
 [mutated.signature.crafting.nether.first]
 name = "Hellforged Smithing"
-description = "Passive: gear you upgrade to netherite at a smithing table can come out with Grand Artisan's Masterwork bonus (extra durability shown as Masterwork on the item). Each Masterwork netherite armor piece you wear adds a chance to shrug off Wither, with Wither King, and fire or lava damage, with Hellwalker."
+description = "Gear you upgrade to netherite at a smithing table has a high Masterwork chance. Each Masterwork netherite piece you wear adds a chance to shrug off wither and fire."
 lore1 = "Masterwork chance"
 lore2 = "Resist chance per piece"
 
 [mutated.signature.crafting.enchanting.first]
 name = "Etched Reforge"
-description = "Use a smithing table to write an enchanted book's strongest enchantments onto a tool, weapon or armor piece, using up the book. At level 3, a piece with a Masterwork bonus (extra durability shown as Masterwork on the item) also raises its lowest enchantment by one level."
+description = "Reforge gear with an enchanted book to write the book's enchantments onto it. At level 3 a Masterwork piece also raises its lowest enchantment one level."
+usage = "Smithing table, enchanted book in the template slot"
 lore1 = "Enchantments written"
 
 [mutated.signature.crafting.enchanting.third]
 name = "Masterwork Discount"
-description = "Passive: anvil work where either item carries a Masterwork bonus (extra durability shown as Masterwork on the item) costs fewer experience levels, never less than one."
+description = "Masterwork gear costs fewer levels at the anvil, on top of Anvil Savant."
 lore1 = "Fewer anvil levels"
 
 [mutated.signature.crafting.rift.third]
 name = "Void-Stitched Armor"
-description = "Passive: when a hit would kill you and you carry no ender pearl, a worn armor piece with a Masterwork bonus pays for Voidborn's rescue (a teleport to safety) instead. It loses part of that bonus, which is extra durability shown as Masterwork on the item."
+description = "When Void Skin saves you with no ender pearl to spend, a worn Masterwork piece pays instead with part of its bonus."
 lore1 = "Bonus burned per save"
 
 [mutated.signature.crafting.tragoul.first]
 name = "Blood Set Craft"
-description = "Sneak while picking up a Bone Harvest blood globe to keep it instead of using it. Craft a tool or armor piece with a kept globe in your off hand to use it up. A bone globe (Charnel Compactor presses them) gives back one of each material in the recipe, and a blood globe makes the piece roll a high Masterwork bonus (extra durability shown as Masterwork), certain at level 3."
+description = "A kept globe in your off hand is spent by the next tool or armor craft. A blood globe makes it roll Masterwork from the top of its range, sure at level 3; a bone globe hands back one of every input."
 lore1 = "Blood globe: top share of range"
 
 [mutated.signature.crafting.herbalism.second]
 name = "Homegrown Portions"
-description = "Passive: crops you harvest fully grown remember you, and food you craft or smelt from them can give extra portions, a second roll on top of Provisioner's bonus portions (extra food when you craft or cook food)."
+description = "Food you craft or smelt from crops you harvested yourself rolls Provisioner a second time."
 lore1 = "Second roll chance"
 
 [mutated.signature.crafting.hunter.third]
 name = "Hunter's Rations"
-description = "Passive: meat and fish that drop from mobs you kill, and food you cook or craft from them, give you Speed for a few seconds when you eat them."
+description = "Food you cook or craft from meat your kills dropped gives a burst of Hunter's Speed when eaten."
 lore1 = "Speed duration"
 
 [mutated.signature.crafting.seaborne.second]
 name = "Air Rations"
-description = "Passive: fish you cook in a furnace or smoker, and food you craft with fish, gives you Water Breathing for a few seconds when you eat it."
+description = "Fish you cook or craft into a meal gives Water Breathing when eaten."
 lore1 = "Water Breathing duration"
 
 [mutated.signature.crafting.brewing.first]
 name = "Brewed Rations"
-description = "Craft brewed rations to stretch a potion over several meals: each portion gives the potion's first effect when eaten, for a share of the potion's length. Shift-click crafting does not work for them."
+description = "Craft a food with a potion and you get portions that each give the potion's effect when eaten, for part of its length."
 lore1 = "Portions"
 lore2 = "Effect length"
 
 [mutated.signature.crafting.brewing.second]
 name = "Potion Splice"
-description = "Craft a spliced potion to merge two drinkable potions of the same effect into one bottle. It lasts as long as the longer one plus a share of the shorter, at the stronger level of the two."
+description = "Two potions of the same effect crafted together make one bottle that lasts the longer length plus part of the shorter."
 lore1 = "Shorter length added"
 
 [mutated.signature.crafting.brewing.third]
 name = "Steeped Lining"
-description = "Craft steeped armor: an armor piece that holds a beneficial potion's effect, named on the piece. When a mob or player hits you while you wear it, it may give you that effect for a few seconds, and each piece has its own cooldown."
+description = "Armor crafted with a beneficial potion holds a little of it. When the wearer is hit, the piece can give a few seconds of that effect, once every 30 seconds."
 lore1 = "Chance when hit"
 
 [mutated.signature.crafting.taming.second]
 name = "Crafted Treats"
-description = "Passive: food you craft becomes a treat. Right-click one of your pets with a treat to use it up: the pet heals a good amount, whatever it normally eats, and gets Speed for a few seconds."
+description = "Food you craft with Provisioner can be fed to your pets. It heals them twice as much and gives them Pack Leader Aura's speed for a while."
 lore1 = "Pet Speed duration"
 
 [mutated.signature.crafting.kinetics.second]
 name = "Gust Batch"
-description = "Passive: crafting wind charges gives you a few extra per craft, except with shift-click. A wind charge you crafted bursts wider when you throw it, also pushing away mobs and players just outside the normal burst."
+description = "Wind charges come off your bench in bigger batches, and the ones you crafted burst wider when thrown."
 lore1 = "Extra charges per craft"
 lore2 = "Burst width multiplier"
 
 [mutated.signature.crafting.nether.second]
 name = "Crafted Skulls Burn"
-description = "Passive: wither skeleton skulls you craft can fly charged when you throw them with Wither King (right-click with a skull to throw it). A charged skull deals extra damage and leaves a longer Wither on what it hits."
+description = "Wither skeleton skulls you craft can fly charged when you throw them with Wither Skull Throw, hitting harder and withering longer."
 lore1 = "Charged chance"
 
 [mutated.signature.crafting.hunter.first]
 name = "Trophy Forging"
-description = "Passive: while you have Stalker's Trail, drops from mobs you kill remember their kind. A weapon you craft with such a drop is marked with that kind and deals extra damage to it. Arrows and bolts it shoots, and a marked trident you throw, deal the extra damage too."
+description = "A weapon you craft from the drops of a Trophy Skinner kill remembers that species and deals more damage to it. The species is written on the item."
 lore1 = "Damage to the species"
 
 [mutated.signature.crafting.chronos.second]
 name = "Clockwork Edge"
-description = "Craft a Clockwork Edge sword or axe. While you have Frozen Moment, its hits on mobs add stacks of Slowness, each stack one level stronger, and a few stacks root the target (stop it in place) for a moment, then the count starts over. Players are not affected."
+description = "Craft a sword or axe with a clock to make it carry Aberrant Touch. Its hits add slowness stacks that root a target at the threshold."
 lore1 = "Hits per stack"
 lore2 = "Slowness levels held back"
 
 [mutated.signature.crafting.rift.first]
 name = "Ender Workbench"
-description = "Passive: when you open a crafting table, placed or opened from your hand with Field Workshop, stacks from the first slots of your ender chest move into your free inventory slots so you can craft with them. What is left goes back to the ender chest when you close it."
+description = "Opening a crafting table, a Portable Table included, lends the first slots of your ender chest to your inventory, so crafts and Bulk Artisan batches can use them. What is left goes back when the table closes."
 lore1 = "Ender chest slots"
 
 [mutated.signature.crafting.golemancy.second]
 name = "Workshop Golems"
-description = "Passive: when you open a crafting table, stacks from the home chests of your golems nearby (the chest each golem works from) move into your free inventory slots so you can craft with them. What is left goes back when you close it."
+description = "Opening a crafting table lends the stacks in your golems' home chests nearby to your inventory, so crafts and Bulk Artisan batches can draw on them. What is left goes back when the table closes."
 lore1 = "Home chest reach in blocks"
 
 [mutated.signature.crafting.golemancy.first]
 name = "Bench Runes"
-description = "Craft tier 1 runes (the golem upgrades Runeforged infuses at the Animus Plinth) without the plinth ritual, paying a share of the experience levels the ritual costs. The craft is refused if you lack the levels. At level 3, with Grand Artisan, a craft may hand back one of its materials."
+description = "Tier 1 runes can be crafted at a crafting table from their four plinth items around a blank rune, for fewer levels and no ritual. At level 3 Thrifty Hands can hand one of the four back."
 lore1 = "Share of the ritual's levels"
 
 [mutated.signature.crafting.golemancy.third]
 name = "Walking Workshop"
-description = "Sneak and right-click one of your golems with an empty hand to use a workstation kept in its home chest, with no hunger cost, while the golem is near that chest. Level 1 opens crafting tables, level 2 adds stonecutters, looms and cartography tables, level 3 anvils and grindstones. It needs Field Workshop."
+description = "Sneak right-click one of your golems with an empty hand to open a station kept in its home chest, wherever it has walked, with no Portable Tables hunger. A crafting table at first, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3."
 lore1 = "Workstation kinds it opens"
 
 [mutated.signature.crafting.rift.second]
 name = "Rift Artisan"
-description = "Passive: when you craft a Rift Gate eye (an eye of ender that binds to a spot you teleport back to), a plain eye of ender or a Reliquary Portkey (opens a bound container from anywhere), you may get a second one free. Shift-click batch crafts do not count."
+description = "Rift Gate eyes, Reliquary Portkeys and eyes of ender you craft can come out as a pair."
 lore1 = "Pair chance"
 
 [mutated.signature.crafting.blocking.third]
 name = "Bench Cover"
-description = "Passive: while a workstation you opened from your hand with Field Workshop (click the air holding it) is open, a hit from in front of you is stopped by the shield in your off hand, which loses durability instead. A shield worn out this way breaks."
+description = "While you have a Portable Table open, hits from the front are taken by the shield in your off hand, so you can craft in the field without turning your back."
 lore1 = "Shield wear per hit"
 
 [mutated.signature.crafting.kinetics.first]
 name = "Rolling Workshop"
-description = "Passive: when you open a workstation from your hand with Field Workshop (click the air holding it) while moving, your speed and direction are saved, and closing it sends you on with a share of that speed."
+description = "A Portable Table opened while you sprint, skate or fall remembers your speed, and closing it gives that speed back."
 lore1 = "Speed given back"
 
 [mutated.signature.crafting.agility.third]
 name = "Running Bench"
-description = "Passive: when you open a workstation from your hand with Field Workshop (click the air holding it) while sprinting, each craft you take from it gives you bonus armor for a few seconds. More crafts add time, up to a cap."
+description = "Each craft you take from a Portable Table mid sprint banks a few seconds of Armor Up's armor."
 lore1 = "Armor held per craft"
 lore2 = "Longest armor hold"
 
 [mutated.signature.crafting.nether.third]
 name = "Field Smelter"
-description = "Right-click lava or a magma block with a blast furnace in your main hand to smelt the raw iron, gold and copper and the ancient debris you carry, up to a set amount per use. Raw ores become ingots and ancient debris becomes netherite scrap, with no fuel."
+description = "With a blast furnace in your main hand, right-click lava or a magma block to smelt the raw ore you carry on the spot."
 lore1 = "Ore per use"
 
 [mutated.signature.crafting.swords.second]
 name = "Pocket Whetstone"
-description = "Sneak and right-click with a sword while holding a grindstone in your off hand to get Whetstone Ritual's sharpening (bonus attack damage for a while) without placing the grindstone. It gives a share of the ritual's bonus and costs no durability or experience levels."
+description = "Sneak right-click with a sword while holding a grindstone in your off hand to run Whetstone Ritual without placing it, at part of its bonus."
 lore1 = "Ritual bonus"
 
 [mutated.signature.crafting.herbalism.third]
 name = "Seed Satchel"
-description = "Passive: when a right-click uses up the last seeds, carrots, potatoes or nether wart in your hand, your hand refills with up to a stack of the same item from the Backpacks you carry. It needs Wildgrowth."
+description = "When the seeds in your hand run out, Seed Sower keeps sowing from the same seeds in the backpacks you carry."
 lore1 = "Backpacks searched"
 
 [mutated.signature.crafting.kinetics.third]
 name = "Ballast Packs"
-description = "Passive: when you start sneaking with a mace or spear in your main hand, each completely full Backpack you carry adds knockback resistance until you stand up, on top of Heavy Frame's (sneaking with a mace or spear steadies you). Only a few Backpacks count."
+description = "Full backpacks you carry weigh you down usefully: while sneaking with a mace or spear, each one adds to Heavy Frame's knockback resistance."
 lore1 = "Knockback resistance per pack"
 
 [mutated.signature.crafting.unarmed.first]
 name = "Hand Wraps"
-description = "Craft Hand Wraps and hold them in your off hand: your punches with an empty main hand deal extra damage, and each punch uses up one of the uses shown on the wraps. Crafted wraps can roll a Masterwork bonus, as Grand Artisan's tools and armor do, which gives them more uses."
+description = "A new recipe, string around leather, makes hand wraps for the off hand. Bare handed punches with them on deal more damage, and crafted wraps can roll Masterwork to last longer."
 lore1 = "Fist damage"
 
 [mutated.signature.crafting.unarmed.second]
 name = "Stitched Combo"
-description = "Passive: while you have Unbroken Combo, your punches with an empty main hand deal extra damage when the Hand Wraps in your off hand carry a Masterwork bonus. A bigger bonus adds more damage, up to a cap."
+description = "Masterwork on your hand wraps holds more Combo Chain stacks, one for each 50 points of Masterwork."
 lore1 = "Most damage steps"
 
 [mutated.signature.crafting.unarmed.third]
 name = "Quick Rewrap"
-description = "Passive: when you punch with an empty main hand and the Hand Wraps in your off hand are worn out, they rewrap at once from string in your inventory, restoring part of their uses, so that punch already counts. It needs Titan Fists."
+description = "When your hand wraps wear out, they rewrap from string in your inventory before the next punch lands."
 lore1 = "String per rewrap"
 lore2 = "Uses restored"
 
 [mutated.signature.crafting.pickaxe.third]
 name = "Chisel Kit"
-description = "Craft a Chisel Kit and right-click an ore block with it to chip off a piece of that ore without breaking the block or wearing your pickaxe. Each use may drop a piece and uses up one of the kit's uses, and it only works while you have Motherlode."
+description = "Craft a chisel from flint and an iron nugget. It chisels ore as Ore Chisel does without touching your pickaxe, and wears out after a set number of uses."
 lore1 = "Uses per chisel"
 
 [mutated.signature.crafting.taming.third]
 name = "Pet Collar"
-description = "Craft a Pet Collar and put it on a pet by right-clicking your pet with it, up to a cap of collared pets. Sneak and right-click the air holding another collar to teleport every collared pet in a loaded area to you. It needs One Mind."
+description = "Craft a collar from leather and an iron nugget and put it on a pet. Sneak right-click with a collar to call collared pets to you from anywhere in the world."
 lore1 = "Most collared pets"
 
 [mutated.signature.crafting.stealth.first]
 name = "Felt Lining"
-description = "Passive: armor you craft carries your mark. While you wear enough of your own marked pieces and are not sneaking, a mob that is not facing you cannot start targeting you."
+description = "Armor you craft is lined. Wearing enough of your own pieces, mobs that are not looking at you do not notice you, as Silent Step would."
 lore1 = "Pieces needed"
 
 [mutated.signature.crafting.stealth.second]
 name = "Soft Soles"
-description = "Passive: boots you craft carry your mark. While you wear your own marked boots, sculk sensors and shriekers do not pick up your footsteps, from level 2 also your landings, swimming and splashing, and at level 3 your eating, drinking and handling of items."
+description = "Boots you craft have soft soles. Wearing them, sculk sensors and shriekers do not hear your steps, as at Trap Sense's top level. From level 2 they miss your landings and swimming too, and at level 3 your eating, drinking and handling of items."
 lore1 = "Kinds of sound hushed"
 
 [mutated.signature.crafting.stealth.third]
 name = "Skull Mask"
-description = "Passive: a zombie head, skeleton skull, creeper head or wither skeleton skull you craft with Craftable Skulls works as a mask. Wearing it, mobs of that kind (their variants such as husks and strays included) ignore you until you come close, though a mob you hit still fights back."
+description = "A mob head you craft with Craftable Skulls is a mask. Wearing it, mobs of its kind do not notice you, as if Silent Step hid you, until you come close or strike one."
 lore1 = "Notice range in blocks"
 
 [mutated.signature.crafting.agility.first]
 name = "Worn In Boots"
-description = "Passive: boots you craft carry your mark. While you wear your own marked boots and have Slipstream, starting a sprint gives you a short burst of Speed that covers Slipstream's slow build-up."
+description = "Boots you craft come out broken in. Wearing them, a sprint starts with a burst of speed and Marathoner saves more sprint hunger."
 lore1 = "Head start"
 
 [mutated.signature.crafting.agility.second]
 name = "Hurdle Rails"
-description = "Passive: fences, walls and fence gates you craft carry your mark. When Vault (sprint and jump at a fence to clear it) takes you over one you placed, it carries you farther forward."
+description = "Fences, walls and gates you craft are hurdles. Vaulting one you placed carries you farther forward."
 lore1 = "Extra blocks of carry"
 
 [mutated.signature.crafting.discovery.first]
 name = "Charted Compass"
-description = "Passive: when you craft a compass, every ordinary compass you carry points at the nearest structure within range, such as a village, desert pyramid, igloo or buried treasure. It needs Omniscience."
+description = "Crafting a compass points your compass at the nearest structure Sixth Sense tracks."
 lore1 = "Search reach in blocks"
 
 [mutated.signature.crafting.discovery.second]
 name = "Sherd Mold"
-description = "Craft a copy of a pottery sherd and get your original back as well. Each copy costs some clay, and copies are limited to a few each real-world day."
+description = "With Relic Appraiser, a pottery sherd pressed into clay at the table makes a copy of it, and the original comes back."
 lore1 = "Clay per copy"
 lore2 = "Copies a day"

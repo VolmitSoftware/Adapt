@@ -2,12 +2,19 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -105,6 +112,95 @@ final class HerbalismParts {
    * sparkle; the stages it grew.
    */
   static int grow(Adaptation<?> owner, PlayerRef player, BlockRef crop, int steps) {
+    return setAge(owner, player, crop, steps);
+  }
+
+  /**
+   * As {@link #grow}, but where blocks take extra random ticks the crop grows by its own rules instead of having its
+   * age written; the stages paid for.
+   */
+  static int tick(Adaptation<?> owner, PlayerRef player, BlockRef crop, int steps) {
+    if (!HerbalismFidelity.realGrowth()) {
+      return setAge(owner, player, crop, steps);
+    }
+    BlockStateRef state = crop.state();
+    if (steps <= 0 || (state.age() >= 0 && state.age() >= state.maxAge())
+        || !HerbalismGrowthPulses.mayGrow(owner, player, crop) || !HerbalismFidelity.grow(crop, steps)) {
+      return 0;
+    }
+    XpProvenance.recordBonemeal(crop);
+    HerbalismGrowthAura.growFx(owner, player, crop, false);
+    return steps;
+  }
+
+  /**
+   * Where blocks take extra ticks, raises the crop one stage every {@code everyTicks} starting after
+   * {@code delayTicks}, so clients see it climb through each stage, ending with {@code puff} at the crop when set; else
+   * as {@link #grow}. The stages it will grow.
+   */
+  static int stepUp(Adaptation<?> owner, PlayerRef player, BlockRef crop, int steps, long delayTicks, long everyTicks,
+                    @Nullable String puff) {
+    if (!HerbalismFidelity.realGrowth()) {
+      return setAge(owner, player, crop, steps);
+    }
+    BlockStateRef state = crop.state();
+    int stages = Math.min(steps, state.maxAge() - state.age());
+    if (stages <= 0 || state.age() < 0 || !HerbalismGrowthPulses.mayGrow(owner, player, crop)) {
+      return 0;
+    }
+    Id type = crop.type();
+    for (int stage = 0; stage < stages; stage++) {
+      boolean last = stage == stages - 1;
+      Runnable step = () -> {
+        if (crop.type().equals(type) && setAge(owner, player, crop, 1) > 0 && last && puff != null) {
+          HerbalismFidelity.cue(owner, crop.center(), puff, FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+              (FxEmitter ignored) -> {
+              });
+        }
+      };
+      long at = delayTicks + (stage * Math.max(1L, everyTicks));
+      if (at <= 0L) {
+        step.run();
+      } else if (!AdaptApi.scheduler().runAt(crop.location(), step, at)) {
+        step.run();
+      }
+    }
+    return stages;
+  }
+
+  /** Ticks a sown seed sprite takes to reach its cell. */
+  static final long SEED_FLIGHT_TICKS = 8L;
+
+  /**
+   * Where sprites are drawn, flies one seed from the player's hand to {@code crop} and, as it lands, runs
+   * {@code beforeLand} and sets the crop, or drops the seed back when the cell was taken; false, with nothing done,
+   * elsewhere.
+   */
+  static boolean sowInFlight(Adaptation<?> owner, PlayerRef player, BlockRef crop, Id seedType, Id cropType,
+                             long landing, @Nullable Runnable beforeLand) {
+    if (!ExcavationFidelity.flies()) {
+      return false;
+    }
+    ItemRef seed = AdaptApi.platform().host().items().create(seedType);
+    ExcavationFidelity.flyTo(seed, player.eyeLocation().add(0D, -0.3D, 0D), crop.center(), null);
+    Runnable land = () -> {
+      if (!crop.isAir()) {
+        crop.world().dropItemNaturally(crop.center().position(), seed.copy());
+        return;
+      }
+      if (beforeLand != null) {
+        beforeLand.run();
+      }
+      crop.setType(cropType, true);
+      HerbalismSeedSower.plantFx(owner, player, crop);
+    };
+    if (!AdaptApi.scheduler().runAt(crop.location(), land, Math.max(1L, landing))) {
+      land.run();
+    }
+    return true;
+  }
+
+  private static int setAge(Adaptation<?> owner, PlayerRef player, BlockRef crop, int steps) {
     BlockStateRef state = crop.state();
     if (steps <= 0 || state.age() < 0 || state.age() >= state.maxAge() || !HerbalismGrowthPulses.mayGrow(owner, player, crop)) {
       return 0;

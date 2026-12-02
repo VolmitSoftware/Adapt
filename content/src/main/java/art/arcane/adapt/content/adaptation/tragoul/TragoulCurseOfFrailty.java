@@ -19,12 +19,17 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,7 +38,8 @@ import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -180,9 +186,13 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
       return;
     }
 
-    target.addEffect(EffectInstance.of(WEAKNESS, duration, weaknessAmplifier).withAmbient(true));
-    if (heavy) {
-      target.addEffect(EffectInstance.of(SLOWNESS, duration, slownessAmplifier).withAmbient(true));
+    if (TragoulCues.registered()) {
+      curseRegistered(target, duration, weaknessAmplifier, heavy, slownessAmplifier);
+    } else {
+      target.addEffect(EffectInstance.of(WEAKNESS, duration, weaknessAmplifier).withAmbient(true));
+      if (heavy) {
+        target.addEffect(EffectInstance.of(SLOWNESS, duration, slownessAmplifier).withAmbient(true));
+      }
     }
     playCurse(target, heavy, player);
     AdaptApi.scheduler().runEntity(player, () -> finishCurseOwnerOwned(player));
@@ -229,7 +239,33 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     return owner != null && playerId.equals(owner);
   }
 
+  /**
+   * The curse as one Frailty effect with its own icon carrying the weakness, and once heavy the slowness too, with a
+   * cracked-bone mark over the target that dims as the curse runs out. A slowness set stronger than the weakness keeps
+   * its own hidden effect.
+   */
+  private static void curseRegistered(LivingRef target, int duration, int weaknessAmplifier, boolean heavy,
+                                      int slownessAmplifier) {
+    boolean together = heavy && slownessAmplifier == weaknessAmplifier;
+    target.addEffect(EffectInstance.of(together ? TragOulDeclarations.HEAVY_FRAILTY.id() : TragOulDeclarations.FRAILTY.id(),
+        duration, weaknessAmplifier).withAmbient(true));
+    if (heavy && !together) {
+      target.addEffect(EffectInstance.of(SLOWNESS, duration, slownessAmplifier).withAmbient(true).withParticles(false)
+          .withIcon(false));
+    }
+    TragoulCues.layer(target, LayerSpec.of(TragOulDeclarations.LAYER_FRAILTY).value(heavy ? 1 : 0).forTicks(duration));
+  }
+
   private void playCurse(LivingRef target, boolean heavy, PlayerRef cause) {
+    Fx.cue(this, target, new FxCue(TragOulDeclarations.CUE_CURSE, FxArgs.builder().flag("heavy", heavy).build()),
+        FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause, (FxEmitter ignored) -> {
+          if (!TragoulCues.registered()) {
+            curseParticles(target, heavy, cause);
+          }
+        });
+  }
+
+  private void curseParticles(LivingRef target, boolean heavy, PlayerRef cause) {
     timeline(target, FxKind.FUNCTIONAL, cause)
         .duration(5)
         .priority(FxPriority.TRANSITION)

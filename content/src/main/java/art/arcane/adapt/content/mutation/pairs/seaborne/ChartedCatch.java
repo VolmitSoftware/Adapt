@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,8 +19,10 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
+import art.arcane.adapt.api.world.CompassPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -82,15 +88,23 @@ public final class ChartedCatch extends PairAbility<ChartedCatch.Config> {
       return Outcome.MISSED;
     }
     Loc at = found.at();
-    ItemRef chart = SeaborneKit.item(Id.minecraft("paper"), 1);
+    boolean registered = Declarations.registered();
+    ItemRef chart = registered ? SeaborneDeclarations.SEA_CHART.create(1) : SeaborneKit.item(Id.minecraft("paper"), 1);
     chart.setDisplayName(Text.key(PairMessages.signatureKey(getSlot()) + ".chart").resolve(player));
     chart.setLore(List.of(DiscoverySixthSense.structureName(found.structure(), null) + ": " + at.blockX()
         + ", " + at.blockZ()));
-    chart.setGlintOverride(true);
+    if (registered) {
+      SeaborneDeclarations.CHART_TARGET.write(chart, new SeaborneDeclarations.ChartTarget(at.blockX(), at.blockZ()));
+      if (CompassPort.current().available()) {
+        CompassPort.current().point(chart, at);
+      }
+    } else {
+      chart.setGlintOverride(true);
+    }
     SeaborneKit.giveCatch(player, chart);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.CHART_UNFURL, FxArgs.builder().vector("direction", player.eyeLocation().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.GLOW, 6, 0D, 0D, 0D, 0.3D, 0D)
-        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.1F);
+        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

@@ -1,8 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityMarathoner;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -82,8 +89,13 @@ public final class SecondBreakfast extends PairAbility<SecondBreakfast.Config> {
     int amplifier = (int) Math.floor(fill * getConfig().topSpeedAmplifier);
     int ticks = (int) (free / 50L);
     player.addEffect(EffectInstance.of(SPEED, ticks, Math.max(0, amplifier)).withParticles(false));
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.4D, 0.02D);
+    HerbalismFidelity.cue(this, player.location(), "breakfast_dash", FxArgs.builder().vector("direction", player.location().direction()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.4D, 0.02D));
+    FxAttach trail = Fx.attach(this, player, FxCue.of(HerbalismFidelity.cueId("leaf_trail")), FxKind.AESTHETIC, player);
+    if (trail.active()) {
+      AdaptApi.scheduler().runEntity(player, trail::end, Math.max(1L, ticks));
+    }
     return Outcome.lasting(player, ticks);
   }
 

@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -72,9 +76,9 @@ public class SeaborneTridentMastery extends SimpleAdaptation<SeaborneTridentMast
 
     @Override
     public void returning(PlayerRef thrower, Loc tridentLocation) {
-      fx(tridentLocation, FxPriority.TRAIL, FxKind.AESTHETIC, thrower)
+      cue(tridentLocation, new FxCue(SeaborneDeclarations.Cues.TRIDENT_WAKE, FxArgs.builder().flag("chime", true).build()), FxPriority.TRAIL, FxKind.AESTHETIC, thrower, (FxEmitter fallback) -> fallback
           .particle(Particles.BUBBLE, 2, 0D, 0D, 0D, 0.1D, 0.02D)
-          .sound(Sounds.ITEM_TRIDENT_RETURN, 0.25F, 1.4F);
+          .sound(Sounds.ITEM_TRIDENT_RETURN, 0.25F, 1.4F));
     }
   });
   public SeaborneTridentMastery() {
@@ -117,10 +121,10 @@ public class SeaborneTridentMastery extends SimpleAdaptation<SeaborneTridentMast
     }
 
     SeaborneTridents.strike(e, getDamageBonus(hit.level()));
-    fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker())
+    cue(e.entity().location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.TRIDENT_STRIKE, FxArgs.builder().vector("direction", e.entity().location().position().subtract(hit.attacker().location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker(), (FxEmitter fallback) -> fallback
         .particle(Particles.CRIT, 8, 0D, 0D, 0D, 0.35D, 0.1D)
         .particle(Particles.BUBBLE, 6, 0D, 0D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.ITEM_TRIDENT_HIT, 0.6F, 1.1F);
+        .sound(Sounds.ITEM_TRIDENT_HIT, 0.6F, 1.1F));
     AdaptApi.scheduler().runEntity(hit.attacker(), () -> rewardHitOwned(hit.attacker()));
   }
 

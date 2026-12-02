@@ -26,19 +26,24 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudGlyph;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -62,6 +67,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
+  private static final Rgb INK_SMOKE = new Rgb(24, 22, 34);
   public static final Id ID = Id.adapt("seaborne/ink_veil");
   public static final PlayerPreference<CommonPreferences.Scale> VISUALS = CommonPreferences.scale("visuals", Text.key("adapt.seaborneinkveil.preferences.preference_visuals"));
 
@@ -167,6 +173,11 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     Loc center = p.location().add(0D, 1.0D, 0D);
     int blindTicks = getBlindTicks(level);
     renewConcealment(p, getConcealmentTicks(level));
+    if (FieldPort.current().available() && inkField(p, center, radius, blindTicks, getConcealmentTicks(level))) {
+      addStat(p, "seaborne.ink-veil.clouds-burst", 1);
+      xp(p, getConfig().burstXp);
+      return;
+    }
 
     int maxAffected = getMaxAffectedHostiles();
     int affected = 0;
@@ -216,6 +227,29 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
           emitInkFrame(f.only(p), cloudRadius, radius, tick, density);
         })
         .start();
+  }
+
+  /**
+   * A lingering ink volume that drifts with the water: monsters inside are blinded and lose the owner, and sight
+   * through it is blocked.
+   */
+  private boolean inkField(PlayerRef p, Loc center, double radius, int blindTicks, int lifetimeTicks) {
+    int ticks = Math.max(getCloudVisualTicks(), lifetimeTicks);
+    FieldSpec.Builder spec = FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius)
+        .lifetimeTicks(ticks)
+        .owner(p)
+        .blocksSight()
+        .onEnter((Field field, EntityRef entered) -> {
+          if (entered instanceof MobRef monster && monster.has(EntityTrait.MONSTER)) {
+            monster.addEffect(EffectInstance.of(BLINDNESS, blindTicks, 0));
+            LivingRef target = monster.target();
+            if (target != null && target.uuid().equals(p.uuid())) {
+              monster.setTarget(null);
+            }
+          }
+        });
+    return StealthFx.openSmoke(this, center, spec, radius, ticks, StealthFx.smokeTint(INK_SMOKE), p).isPresent();
   }
 
   private void emitInkBurst(FxEmitter emitter, double radius, double density) {

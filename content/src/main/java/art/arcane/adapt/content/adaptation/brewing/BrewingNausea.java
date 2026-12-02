@@ -24,16 +24,23 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
@@ -48,16 +55,16 @@ public class BrewingNausea extends SimpleAdaptation<BrewingNausea.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("crimson_fungus"));
     setInterval(1333);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-nausea-1"), Id.minecraft("brown_mushroom"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-nausea-1"), Id.minecraft("brown_mushroom"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), BrewResults.result(AdaptIds.Potions.NAUSEA, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.nausea.name").resolve())
             .setColor(Rgb.of(0x00FF00))
             .addEffect(Id.minecraft("nausea"), 600, 0, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-nausea-2"), Id.minecraft("crimson_fungus"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-nausea-2"), Id.minecraft("crimson_fungus"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.NAUSEA), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.nausea.strong_name").resolve())
             .setColor(Rgb.of(0x00FF00))
             .addEffect(Id.minecraft("nausea"), 300, 1, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("poisonous_potato"))
         .key("challenge_brewing_nausea_25")
@@ -78,20 +85,25 @@ public class BrewingNausea extends SimpleAdaptation<BrewingNausea.Config> {
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.nausea.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24.0D)
-        .frame((f, tick, progress) -> {
-          f.helix(Particles.PORTAL, 0.45D + (0.15D * Math.sin(progress * Math.PI * 2.0D)), 1.0D, 8, progress * Math.PI * 2.0D);
-          if (tick == 0) {
-            f.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.3F, 0.7F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.8F);
-          }
-          if (tick == 4) {
-            f.particle(Particles.WITCH, 2, 0, 0.5D, 0, 0.2D, 0.01D);
-          }
-        })
-        .start();
+    PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.NAUSEA_HELIX), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
+      if (!Declarations.registered()) {
+        timeline(loc, FxKind.AESTHETIC, brewer)
+          .duration(5)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(24.0D)
+          .frame((f, tick, progress) -> {
+            f.helix(Particles.PORTAL, 0.45D + (0.15D * Math.sin(progress * Math.PI * 2.0D)), 1.0D, 8, progress * Math.PI * 2.0D);
+            if (tick == 0) {
+              f.chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.3F, 0.7F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.8F);
+            }
+            if (tick == 4) {
+              f.particle(Particles.WITCH, 2, 0, 0.5D, 0, 0.2D, 0.01D);
+            }
+          })
+          .start();
+      }
+    });
   }
 
   @ConfigDescription("Brew a Potion of Nausea from Awkward Potion and Mushroom.")

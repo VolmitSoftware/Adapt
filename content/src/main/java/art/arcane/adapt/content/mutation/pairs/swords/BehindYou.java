@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,7 +16,6 @@ import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -24,6 +24,9 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /** Swords leading Rift, third ability: a riposte hit blinks you behind the target. */
 public final class BehindYou extends PairAbility<BehindYou.Config> {
@@ -58,11 +61,12 @@ public final class BehindYou extends PairAbility<BehindYou.Config> {
     Loc from = player.location();
     AdaptApi.scheduler().runEntity(player, () -> {
       if (player.isOnline() && !player.isDead()) {
-        player.teleport(spot, TeleportCause.PLUGIN);
+        LungeHelpers.blink(LungeHelpers.BLINK, player, spot);
       }
     });
-    fx(from.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.PORTAL, 16, 0.3D, 0.5D, 0.3D, 0.2D, 0D);
+    cue(from.add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_RIFT_STREAK, FxArgs.builder()
+        .vector("direction", spot.position().subtract(from.position())).number("distance", spot.distance(from)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.PORTAL, 16, 0.3D, 0.5D, 0.3D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

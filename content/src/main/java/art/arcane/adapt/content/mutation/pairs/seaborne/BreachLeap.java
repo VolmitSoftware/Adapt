@@ -7,11 +7,14 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -39,6 +42,14 @@ public final class BreachLeap extends PairAbility<BreachLeap.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
+    if (PredictedMotion.available()) {
+      int level = getActiveLevel(player);
+      PredictedMotion.sync(player, SeaborneDeclarations.Kernels.BREACH_LEAP, level <= 0 ? null : new MotionTuning(level,
+          Map.of("lift", Math.sqrt(2D * getConfig().gravity * byLevel(getConfig().heightByLevel, level)),
+              "exit", getConfig().riseSpeed, "gravity", getConfig().leapGravity,
+              "cooldown", cooldownMillis(level) / 50D)));
+      return;
+    }
     if (getActiveLevel(player) <= 0) {
       return;
     }
@@ -76,6 +87,8 @@ public final class BreachLeap extends PairAbility<BreachLeap.Config> {
     double riseSpeed = 0.1D;
     @ConfigDoc(value = "Gravity used to turn height into speed, in blocks per tick squared.", impact = "Higher values give stronger leaps for the same height.")
     double gravity = 0.08D;
+    @ConfigDoc(value = "Share of gravity during a predicted leap, where the client predicts movement.", impact = "Lower values float the leap longer, as Moon Jump does.")
+    double leapGravity = 0.4D;
 
     public Config() {
       cooldownMillisByLevel = new long[]{2_000L, 2_000L, 2_000L};

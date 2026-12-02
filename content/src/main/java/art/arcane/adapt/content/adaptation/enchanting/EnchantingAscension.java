@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.adaptation.enchanting;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.EnchantLevelPort;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -16,6 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
@@ -27,6 +31,7 @@ import java.util.stream.Collectors;
 public final class EnchantingAscension {
   private static final DataKey<String> ASCENDED_KEY = DataKey.adapt("ascended", DataCodecs.STRING);
   private static final DataKey<String> GROWN_KEY = DataKey.adapt("soulforged-grown", DataCodecs.STRING);
+  private static final AtomicReference<Subscription> HOOK = new AtomicReference<>();
 
   private EnchantingAscension() {
   }
@@ -63,13 +68,56 @@ public final class EnchantingAscension {
     return null;
   }
 
+  /**
+   * Whether the bonus level is read through the enchantment-level hook: the stack keeps the vanilla maximum and the
+   * ascension component says which enchantments read one higher while awake.
+   */
+  public static boolean hooked() {
+    if (!EnchantingCues.registered() || !EnchantLevelPort.current().available()) {
+      return false;
+    }
+    if (HOOK.get() == null) {
+      Subscription subscription = EnchantLevelPort.current().onLevel(EnchantingAscension::hookedLevel);
+      if (!HOOK.compareAndSet(null, subscription)) {
+        subscription.cancel();
+      }
+    }
+    return true;
+  }
+
+  /** Removes the level hook; the next {@link #hooked()} installs it again. */
+  public static void unhook() {
+    Subscription subscription = HOOK.getAndSet(null);
+    if (subscription != null) {
+      subscription.cancel();
+    }
+  }
+
+  static int hookedLevel(ItemRef item, Id enchantment, int level) {
+    String raw = EnchantingDeclarations.ASCENSION.read(item).orElse(null);
+    if (raw == null || !raw.startsWith("awake:") || level != maxLevel(enchantment)) {
+      return level;
+    }
+    for (String id : raw.substring("awake:".length()).split(",")) {
+      if (id.equals(enchantment.toString())) {
+        return level + 1;
+      }
+    }
+    return level;
+  }
+
   /** Raises {@code enchant} one past its maximum on {@code item} and records it, awake. */
   public static void ascend(ItemRef item, Id enchant) {
     Set<Id> done = new LinkedHashSet<>(ascended(item));
     done.add(enchant);
     write(item, ASCENDED_KEY, done);
+    if (hooked()) {
+      mirror(item, done, true);
+      return;
+    }
     item.setEnchantment(enchant, maxLevel(enchant) + 1);
     relore(item, done);
+    mirror(item, done, true);
   }
 
   /**
@@ -80,6 +128,9 @@ public final class EnchantingAscension {
     Set<Id> done = ascended(item);
     if (done.isEmpty()) {
       return false;
+    }
+    if (hooked()) {
+      return settleHooked(item, done, awake);
     }
     boolean changed = false;
     Set<Id> kept = new LinkedHashSet<>();
@@ -101,6 +152,35 @@ public final class EnchantingAscension {
       write(item, ASCENDED_KEY, kept);
       relore(item, kept);
     }
+    if (changed) {
+      mirror(item, kept, awake);
+    }
+    return changed;
+  }
+
+  private static boolean settleHooked(ItemRef item, Set<Id> done, boolean awake) {
+    boolean changed = false;
+    Set<Id> kept = new LinkedHashSet<>();
+    for (Id enchant : done) {
+      int max = maxLevel(enchant);
+      int current = item.enchantmentLevel(enchant);
+      if (current == max + 1) {
+        item.setEnchantment(enchant, max);
+        changed = true;
+      } else if (current != max) {
+        changed = true;
+        continue;
+      }
+      kept.add(enchant);
+    }
+    if (kept.size() != done.size()) {
+      write(item, ASCENDED_KEY, kept);
+    }
+    String state = EnchantingDeclarations.ASCENSION.read(item).orElse("");
+    if (changed || kept.isEmpty() || !state.startsWith(awake ? "awake:" : "dormant:")) {
+      mirror(item, kept, awake);
+      changed = true;
+    }
     return changed;
   }
 
@@ -118,6 +198,7 @@ public final class EnchantingAscension {
     item.data().remove(ASCENDED_KEY);
     item.data().remove(GROWN_KEY);
     relore(item, Set.of());
+    mirror(item, Set.of(), false);
     return true;
   }
 
@@ -150,6 +231,22 @@ public final class EnchantingAscension {
       lore.add(prefix + enchant.path().replace('_', ' '));
     }
     item.setLore(lore);
+  }
+
+  /**
+   * The ascensions as a component the client reads for the tooltip line and the awake glow: {@code awake:} or
+   * {@code dormant:} and the ascended enchantments.
+   */
+  private static void mirror(ItemRef item, Set<Id> ascended, boolean awake) {
+    if (!EnchantingCues.registered()) {
+      return;
+    }
+    if (ascended.isEmpty()) {
+      EnchantingDeclarations.ASCENSION.remove(item);
+      return;
+    }
+    EnchantingDeclarations.ASCENSION.write(item, (awake ? "awake:" : "dormant:")
+        + ascended.stream().map(Id::toString).collect(Collectors.joining(",")));
   }
 
   private static Set<Id> read(@Nullable ItemRef item, DataKey<String> key) {

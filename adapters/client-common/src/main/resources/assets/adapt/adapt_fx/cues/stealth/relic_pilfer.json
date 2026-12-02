@@ -1,0 +1,29 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:shade",
+        "count": 6,
+        "spread": 0.3
+      },
+      "sound": {
+        "id": "minecraft:item.armor.equip_leather",
+        "volume": 0.5,
+        "pitch": 1.6
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:ore_glint",
+        "count": 2,
+        "y": 0.3,
+        "spread": 0.1
+      }
+    }
+  ]
+}

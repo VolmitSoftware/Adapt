@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.server.hud;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.engine.mutation.engine.MutationEngine;
 import art.arcane.adapt.engine.skill.LegacyContentNames;
 
 import art.arcane.adapt.engine.notification.AdaptHud;
@@ -18,7 +20,12 @@ import java.util.UUID;
  * or toggle, sent through {@link AdaptHud#status(UUID, String, HudStatusSpec)} with the adaptation's icon and skill. Every call is a
  * cheap capability check for everyone else and changes nothing they see, so callers keep their own feedback. Each
  * adaptation owns one glyph per {@link HudGlyph} kind, purpose {@code adapt:status:<adaptation>.<kind>}, apart from
- * the adaptation's own text status ({@code adapt:status:<adaptation>}).
+ * the adaptation's own text status ({@code adapt:status:<adaptation>}). A mutation signature shows as the mutated
+ * adaptation holding its slot, so the engine's cooldown and the signature's own gates share one glyph.
+ *
+ * <p>This is the one place every ability cooldown reaches the HUD: {@code Cooldowns.mark(player, millis)}, an
+ * {@code ItemCooldowns} gate owned by an adaptation, {@code HudStatus.cooldown} and {@code HudStatus.charges}, and the
+ * mutation engine's cooldown all end here.
  */
 public final class AbilityGlyphs {
   /** Shorter cooldowns are input debounce or proc gates and would only flicker. */
@@ -32,8 +39,9 @@ public final class AbilityGlyphs {
     if (durationMillis < MIN_COOLDOWN_MILLIS || !capable(playerId)) {
       return false;
     }
-    return AdaptHud.status(playerId, purpose(adaptation, HudGlyph.COOLDOWN), HudStatusSpec.cooldown(skillId(adaptation),
-        ViewIcons.adaptation(adaptation), adaptation.getDisplayName(), startedAtMillis, durationMillis));
+    Adaptation<?> shown = shown(adaptation);
+    return AdaptHud.status(playerId, purpose(shown, HudGlyph.COOLDOWN), HudStatusSpec.cooldown(skillId(shown),
+        ViewIcons.adaptation(shown), shown.getDisplayName(), startedAtMillis, durationMillis));
   }
 
   /** A cooldown of {@code durationMillis} starting now. */
@@ -53,8 +61,9 @@ public final class AbilityGlyphs {
       return false;
     }
     int cap = Math.max(0, max);
-    return AdaptHud.status(playerId, purpose(adaptation, HudGlyph.CHARGES), HudStatusSpec.charges(skillId(adaptation),
-        ViewIcons.adaptation(adaptation), adaptation.getDisplayName(), lit, cap,
+    Adaptation<?> shown = shown(adaptation);
+    return AdaptHud.status(playerId, purpose(shown, HudGlyph.CHARGES), HudStatusSpec.charges(skillId(shown),
+        ViewIcons.adaptation(shown), shown.getDisplayName(), lit, cap,
         rechargeStartedAtMillis, Math.max(0L, rechargeMillis)));
   }
 
@@ -69,8 +78,9 @@ public final class AbilityGlyphs {
     if (!capable(playerId)) {
       return false;
     }
-    return AdaptHud.status(playerId, purpose(adaptation, HudGlyph.DURATION), HudStatusSpec.duration(skillId(adaptation),
-        ViewIcons.adaptation(adaptation), adaptation.getDisplayName(), startedAtMillis, Math.max(0L, durationMillis),
+    Adaptation<?> shown = shown(adaptation);
+    return AdaptHud.status(playerId, purpose(shown, HudGlyph.DURATION), HudStatusSpec.duration(skillId(shown),
+        ViewIcons.adaptation(shown), shown.getDisplayName(), startedAtMillis, Math.max(0L, durationMillis),
         Math.max(0, stacks), Math.max(0, maxStacks)));
   }
 
@@ -78,13 +88,14 @@ public final class AbilityGlyphs {
     if (!capable(playerId)) {
       return false;
     }
-    return AdaptHud.status(playerId, purpose(adaptation, HudGlyph.TOGGLE), HudStatusSpec.toggle(skillId(adaptation),
-        ViewIcons.adaptation(adaptation), adaptation.getDisplayName(), lit));
+    Adaptation<?> shown = shown(adaptation);
+    return AdaptHud.status(playerId, purpose(shown, HudGlyph.TOGGLE), HudStatusSpec.toggle(skillId(shown),
+        ViewIcons.adaptation(shown), shown.getDisplayName(), lit));
   }
 
   /** Removes the adaptation's glyph of this kind, for example when a cooldown is reset or the last minion dies. */
   public static void clear(UUID playerId, Adaptation<?> adaptation, HudGlyph glyph) {
-    AdaptHud.clearStatus(playerId, purpose(adaptation, glyph));
+    AdaptHud.clearStatus(playerId, purpose(shown(adaptation), glyph));
   }
 
   public static boolean capable(UUID playerId) {
@@ -94,6 +105,15 @@ public final class AbilityGlyphs {
   /** The status purpose without the {@code adapt:status:} prefix: {@code <adaptation>.<kind>}. */
   public static String purpose(Adaptation<?> adaptation, HudGlyph glyph) {
     return LegacyContentNames.of(adaptation.getId()) + "." + glyph.name().toLowerCase(Locale.ROOT);
+  }
+
+  /** The adaptation a player sees for {@code adaptation}: a signature's holder, else itself. */
+  static Adaptation<?> shown(Adaptation<?> adaptation) {
+    if (adaptation instanceof Signature<?> signature) {
+      Adaptation<?> holder = MutationEngine.holder(signature);
+      return holder == null ? adaptation : holder;
+    }
+    return adaptation;
   }
 
   private static String skillId(Adaptation<?> adaptation) {

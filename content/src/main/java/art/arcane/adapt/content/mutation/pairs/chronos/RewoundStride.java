@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,9 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.content.adaptation.agility.AgilityRunRamp;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * until you next sprint, and refills Skyrunner's wall latches and mid-air charges. The run-up is sampled while you move.
  */
 public final class RewoundStride extends RecallKit<RewoundStride.Config> {
+  private static final Id CUE = Id.adapt("chronos/rewound_stride");
+
   private static final long KEEP_MILLIS = 8_000L;
   private static final long PENDING_MILLIS = 5_000L;
   private final Map<UUID, Deque<Run>> runs = new ConcurrentHashMap<>();
@@ -105,6 +112,10 @@ public final class RewoundStride extends RecallKit<RewoundStride.Config> {
       if (!player.isOnGround()) {
         int full = skyrunner.getMidAirCharges(skyLevel);
         skyrunner.setCharges(player, full, full);
+        ChronosFidelity.hud(player, HudWidgets.PIPS, "dash", 40, FxArgs.builder()
+            .integer(HudWidgets.COUNT, full)
+            .integer(HudWidgets.MAX, full)
+            .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
       }
     }
     if (restored <= 0D && !latches) {
@@ -116,8 +127,8 @@ public final class RewoundStride extends RecallKit<RewoundStride.Config> {
         resume(player);
       }
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.3D, 0.02D);
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -129,6 +140,7 @@ public final class RewoundStride extends RecallKit<RewoundStride.Config> {
     }
     AgilityRunRamp.State state = windUp.runRamp.states.computeIfAbsent(player.uuid(), (UUID id) -> new AgilityRunRamp.State());
     state.runningTicks = Math.max(state.runningTicks, run.ticks());
+    state.snapNext = true;
   }
 
   /** The Slipstream run length sampled last at or before {@code at}, or the oldest sample when all are newer. */

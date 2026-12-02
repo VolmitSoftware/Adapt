@@ -3,14 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +20,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
@@ -55,6 +59,7 @@ public final class SharedSickness extends PairAbility<SharedSickness.Config> {
     }
     double share = byLevel(getConfig().shareByLevel, use.level());
     int passed = 0;
+    Rgb tint = null;
     for (Id type : SICKNESS) {
       EffectInstance effect = player.effect(type);
       if (effect == null || effect.durationTicks() == EffectInstance.INFINITE) {
@@ -63,14 +68,18 @@ public final class SharedSickness extends PairAbility<SharedSickness.Config> {
       int ticks = (int) Math.round(effect.durationTicks() * share);
       if (ticks > 0) {
         attacker.addEffect(EffectInstance.of(type, ticks, effect.amplifier()));
+        tint = tint == null ? EffectTints.of(type) : tint;
         passed++;
       }
     }
     if (passed <= 0) {
       return Outcome.MISSED;
     }
-    fx(attacker.location().add(0, attacker.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.WITCH, 8, 0.3D);
+    Loc hit = attacker.location().add(0, attacker.height() * 0.6D, 0);
+    TragoulCues.play(this, hit, TragOulDeclarations.CUE_SICKNESS_THORNS,
+        TragoulCues.toward(hit, player.location().add(0, 1D, 0))
+            .color("tint", tint == null ? EffectTints.PLAGUE : tint).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.WITCH, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -11,8 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -27,6 +30,7 @@ import art.arcane.adapt.platform.value.Loc;
  * Clod Hurler clod back at the shooter.
  */
 public final class DirtShield extends PairAbility<DirtShield.Config> {
+  private static final Id CLOD = Id.minecraft("dirt");
   public DirtShield(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coarse_dirt"));
   }
@@ -58,7 +62,12 @@ public final class DirtShield extends PairAbility<DirtShield.Config> {
         || !canDamageTarget(use.player(), shooter)) {
       return Outcome.MISSED;
     }
-    shooter.damage(byLevel(getConfig().clodDamageByLevel, use.level()), pet);
+    double clod = byLevel(getConfig().clodDamageByLevel, use.level());
+    if (GuardFx.lob(pet, AdaptApi.platform().host().items().blockState(CLOD), pet.location().add(0, 0.5D, 0), shooter,
+        (EntityRef struck) -> shooter.damage(clod, pet))) {
+      return Outcome.INSTANT;
+    }
+    shooter.damage(clod, pet);
     Loc to = shooter.location().add(0, shooter.height() * 0.5D, 0);
     fx(pet.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
         .line(Particles.ASH, to.x(), to.y(), to.z(), 12);

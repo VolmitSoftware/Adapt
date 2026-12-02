@@ -39,9 +39,17 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 public class CraftingCompactor extends SimpleAdaptation<CraftingCompactor.Config> {
   public static final Id ID = Id.adapt("crafting/compactor");
@@ -54,6 +62,7 @@ public class CraftingCompactor extends SimpleAdaptation<CraftingCompactor.Config
   private static final Id CRAFTING_TABLE = Id.minecraft("crafting_table");
 
   private final Compaction compaction = new Compaction(this);
+  private Subscription compactKey = Subscription.NONE;
 
   public CraftingCompactor() {
     super(ID);
@@ -90,26 +99,49 @@ public class CraftingCompactor extends SimpleAdaptation<CraftingCompactor.Config
   }
 
 
+  @Override
+  protected void onRuntimeActivated() {
+    compactKey = BindingRoute.on(this, CraftingDeclarations.BIND_COMPACT, (PlayerRef p) -> pressed(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    compactKey.cancel();
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerSwapHandItemsEvent e) {
-    PlayerRef p = e.player();
+    if (!BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_COMPACT)) {
+      return;
+    }
+    if (pressed(e.player(), true)) {
+      e.setCancelled(true);
+    }
+  }
+
+  private boolean pressed(PlayerRef p, boolean gesture) {
     int level = getActiveLevel(p);
     BlockRef targetBlock = p.targetBlock(5);
     Id targetType = targetBlock == null ? AIR : targetBlock.type();
     boolean defaultInventoryView = !p.hasOpenContainer();
-    if (!isActivation(p.isSneaking(), level, defaultInventoryView, targetType)) {
-      return;
+    if (!isActivation(!gesture || p.isSneaking(), level, defaultInventoryView, targetType)) {
+      return false;
     }
 
-    e.setCancelled(true);
     int blocks = compaction.compact(p);
     if (blocks > 0) {
       addStat(p, "crafting.compactor.blocks-compacted", blocks);
-      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, Math.min(12, 3 + blocks), 0, 0.2D, 0, 0.25D, 0.15D)
-          .sound(Sounds.BLOCK_STONE_PLACE, 0.4F, 1.2F);
+      Loc chest = p.location().add(0, 1, 0);
+      Vec3 table = targetBlock.location().add(0.5D, 1D, 0.5D).position().subtract(chest.position());
+      cue(chest, new FxCue(CraftingDeclarations.CUE_COMPACT, FxArgs.builder().integer("blocks", blocks).vector("table", table)
+              .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.CRIT, Math.min(12, 3 + blocks), 0, 0.2D, 0, 0.25D, 0.15D)
+              .sound(Sounds.BLOCK_STONE_PLACE, 0.4F, 1.2F));
     }
+    return true;
   }
 
   static boolean isActivation(boolean sneaking, int activeLevel, boolean defaultInventoryView, Id targetType) {

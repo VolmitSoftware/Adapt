@@ -4,16 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBrickbat;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
@@ -30,6 +37,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 /**
  * Architect leading Herbalism, second ability: with Brickbat, sweet berries and cobwebs can be thrown. The throw plants
@@ -40,6 +48,8 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private static final Id BERRIES = Id.minecraft("sweet_berries");
   private static final Id COBWEB = Id.minecraft("cobweb");
+  private static final Id BUSH = Id.minecraft("sweet_berry_bush");
+  private static final Id AIR = Id.minecraft("air");
 
   public BrambleThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sweet_berries"));
@@ -72,22 +82,42 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     }
     Id plant = Id.minecraft(ball.data().get(BRAMBLE));
     ball.remove();
-    if (!(e.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
-      return;
+    if (e.hitEntity() instanceof LivingRef target && getActiveLevel(player) > 0) {
+      plant(player, target, plant);
     }
+  }
+
+  private void plant(PlayerRef player, LivingRef target, Id plant) {
     BlockRef feet = target.world().blockAt(target.location());
     if (!feet.isAir() || !canBlockPlace(player, feet.location()) || !ProtectionProbes.attemptBlockPlaceProbe(player, feet)) {
       return;
     }
-    feet.setType(plant.path().equals("cobweb") ? COBWEB : Id.minecraft("sweet_berry_bush"), true);
+    boolean web = COBWEB.equals(plant);
+    feet.setType(web ? COBWEB : BUSH, true);
     target.setVelocity(new Vec3(0D, 0D, 0D));
-    int ticks = (int) (byLevel(getConfig().holdMillisByLevel, getActiveLevel(player)) / 50L);
+    int ticks = Math.max(1, (int) (byLevel(getConfig().holdMillisByLevel, getActiveLevel(player)) / 50L));
     Id placed = feet.type();
+    if (!web && ArchitectDeclarations.registered()) {
+      BlockStateRef grown = feet.state();
+      int stages = Math.max(1, grown.maxAge());
+      feet.setState(grown.with("age", Integer.toString(stages)), true);
+      for (int stage = 1; stage <= stages; stage++) {
+        int age = stages - stage;
+        AdaptApi.scheduler().runAt(feet.location(), () -> {
+          if (placed.equals(feet.type())) {
+            feet.setState(feet.state().with("age", Integer.toString(age)), true);
+            cue(feet.center(), FxCue.of(ArchitectDeclarations.Cues.BRAMBLE), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+                player, (FxEmitter fallback) -> {
+                });
+          }
+        }, Math.max(1, ticks * stage / (stages + 1)));
+      }
+    }
     AdaptApi.scheduler().runAt(feet.location(), () -> {
       if (placed.equals(feet.type())) {
-        feet.setType(Id.minecraft("air"), true);
+        feet.setType(AIR, true);
       }
-    }, Math.max(1, ticks));
+    }, ticks);
     fx(feet.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 0.8F, 0.8F);
   }
 
@@ -102,6 +132,12 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     Loc eye = player.eyeLocation();
     Vec3 velocity = eye.direction().normalize().multiply(getConfig().throwSpeed);
     ItemRef shown = hand.copyWithAmount(1);
+    if (ThrownPort.current().available() && throwModded(player, eye, velocity, hand.type())) {
+      hand.setAmount(hand.amount() - 1);
+      player.inventory().setMainHand(hand);
+      fx(eye, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_SNOWBALL_THROW, 0.7F, 0.8F);
+      return Outcome.INSTANT;
+    }
     ProjectileRef ball = player.launchProjectile(SNOWBALL, (ProjectileRef thrown) -> {
       thrown.setItem(shown);
       thrown.setVelocity(velocity);
@@ -114,6 +150,24 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     player.inventory().setMainHand(hand);
     fx(eye, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_SNOWBALL_THROW, 0.7F, 0.8F);
     return Outcome.INSTANT;
+  }
+
+  /** Throws the bush or web as a tumbling block that plants itself at the feet of what it strikes. */
+  private boolean throwModded(PlayerRef player, Loc eye, Vec3 velocity, Id held) {
+    Id plant = COBWEB.equals(held) ? COBWEB : BUSH;
+    BlockStateRef state = AdaptApi.platform().host().items().blockState(plant);
+    if (state == null) {
+      return false;
+    }
+    return ThrownPort.current().throwBlock(player, state, eye, velocity, ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK)
+        .spin(14D)
+        .lifetimeTicks(60)
+        .onHit((ThrownHit hit) -> {
+          if (hit.entity() instanceof LivingRef target && getActiveLevel(player) > 0) {
+            plant(player, target, COBWEB.equals(plant) ? COBWEB : BERRIES);
+          }
+        })
+        .build()).isPresent();
   }
 
   @ConfigDescription("Brickbat throws sweet berries and cobwebs that root their target in place.")

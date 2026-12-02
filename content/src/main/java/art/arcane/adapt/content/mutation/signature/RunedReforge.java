@@ -1,27 +1,32 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
+import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.MutationTool;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.mutation.MutationTool;
-import art.arcane.adapt.api.mutation.ToolUse;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -35,13 +40,14 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-
 /**
  * Enchanting leading Crafting, first ability: a Runed Book in the main hand presses the Masterwork
  * bonus of the gear in the off hand into itself, and a full book sets its bonus on gear that has none. Book and gear
  * change in the same tick, so a bonus is never in two places.
  */
 public final class RunedReforge extends Signature<RunedReforge.Config> {
+  private static final double FAIR_SHARE = 0.2D;
+  private static final double FULL_SHARE = 0.35D;
   private final RunedBook book;
   private final Map<UUID, ToolUse> using = new ConcurrentHashMap<>();
 
@@ -50,7 +56,7 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("chipped_anvil"));
-    book = registerTool(new RunedBook(this, getSlot().pair().child("tool/runed_book")));
+    book = registerTool(new RunedBook(this));
   }
 
   @Override
@@ -108,6 +114,7 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
       pressed.share = bonus.durabilityShare() * kept(use.level());
       pressed.edge = bonus.edge() && use.level() >= getConfig().edgeLevel;
       nextBook = book.create(pressed);
+      ItemVariants.apply(nextBook, ItemVariants.RUNED_FILL.get(fillStage(pressed)));
     } else {
       nextGear = masterwork.apply(gear, new CraftingMasterwork.Bonus(data.share, data.edge));
       if (nextGear == null) {
@@ -117,9 +124,10 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
     }
     inventory.setOffHand(nextGear);
     inventory.setMainHand(nextBook == null ? AdaptApi.platform().host().items().empty() : nextBook);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.ENCHANT, 16, 0.4D)
-        .burst(Particles.CRIT, 6, 0.3D);
+    EnchantingCues.play(this, player.location().add(0, 1, 0), EnchantingDeclarations.CUE_RUNED_REFORGE,
+        FxArgs.builder().flag("pressed", nextBook != null).build(), FxPriority.TRANSITION, player, (FxEmitter fx) -> fx
+            .burst(Particles.ENCHANT, 16, 0.4D)
+            .burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -136,6 +144,14 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
     return null;
   }
 
+  /** The fill stage a pressed bonus shows: a small, a fair or a full share, and an edge always full. */
+  private static int fillStage(RunedBook.Data data) {
+    if (data.edge || data.share >= FULL_SHARE) {
+      return 2;
+    }
+    return data.share >= FAIR_SHARE ? 1 : 0;
+  }
+
   double kept(int level) {
     return Math.min(1D, Math.max(0D, PairAbility.scaled(level, getMaxLevel(), getConfig().keptAtFirstLevel,
         getConfig().keptAtTopLevel)));
@@ -143,10 +159,13 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
 
   /** A Runed Book: blank, or holding one pressed Masterwork bonus. */
   public static final class RunedBook extends MutationTool<RunedBook.Data> {
+    public static final CustomItem.Definition<Data> ITEM = ToolItems.builder(
+        new SkillPair(Id.adapt("enchanting"), Id.adapt("crafting")).child("tool/runed_book"), Id.minecraft("enchanted_book"),
+        Data.class, new Data()).build();
     private final RunedReforge owner;
 
-    private RunedBook(RunedReforge owner, Id id) {
-      super(ToolItems.builder(id, Id.minecraft("enchanted_book"), Data.class, new Data()).build(), owner, 1);
+    private RunedBook(RunedReforge owner) {
+      super(ITEM, owner, 1);
       this.owner = owner;
     }
 

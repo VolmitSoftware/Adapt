@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +20,7 @@ import art.arcane.adapt.content.adaptation.sword.SwordsHamstring;
 import art.arcane.adapt.content.adaptation.sword.SwordsPoisonedBlade;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +31,10 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Golemancy leading Swords, first ability: a bone golem with a sword fights with your Bloody Blade bleed, Poisoned
@@ -36,6 +44,9 @@ public final class DrilledSkeletons extends PairAbility<DrilledSkeletons.Config>
   private static final Id POISON = Id.minecraft("poison");
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final Id BLEED = Id.minecraft("generic");
+  private static final Rgb BLEED_TINT = new Rgb(170, 20, 30);
+  private static final Rgb POISON_TINT = new Rgb(90, 160, 40);
+  private static final Rgb SLOW_TINT = new Rgb(120, 140, 170);
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
 
   public DrilledSkeletons(MutationSlot slot) {
@@ -96,7 +107,28 @@ public final class DrilledSkeletons extends PairAbility<DrilledSkeletons.Config>
       target.addEffect(EffectInstance.of(SLOWNESS, Math.max(20, (int) Math.round(hamstring * getConfig().slowTicksPerLevel)),
           hamstring >= getConfig().strongSlowLevel ? 1 : 0));
     }
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
+    List<Rgb> blades = new ArrayList<>(3);
+    if (bleed > 0D) {
+      blades.add(BLEED_TINT);
+    }
+    if (poison > 0D) {
+      blades.add(POISON_TINT);
+    }
+    if (hamstring > 0D) {
+      blades.add(SLOW_TINT);
+    }
+    MobRef golem = hit.body();
+    double yaw = Math.toDegrees(Math.atan2(-golem.location().direction().x(), golem.location().direction().z()));
+    for (int index = 0; index < blades.size(); index++) {
+      boolean first = index == 0;
+      cue(target.location().add(0, 1 + index * 0.15D, 0), new FxCue(GolemancyDeclarations.CUE_BLADE_TRAIL, FxArgs.builder()
+              .color("color", blades.get(index)).number("yaw", yaw).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter emitter) -> {
+            if (first) {
+              emitter.burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
+            }
+          });
+    }
     return Outcome.INSTANT;
   }
 

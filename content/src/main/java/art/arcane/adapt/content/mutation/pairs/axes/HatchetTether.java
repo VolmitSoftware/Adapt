@@ -1,18 +1,31 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityAirDash;
+import art.arcane.adapt.content.adaptation.axe.AxeMotion;
+import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,11 +34,88 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Axes leading Agility, second ability: a thrown axe that sticks in a block pulls you to it like an Air Dash. */
 public final class HatchetTether extends PairAbility<HatchetTether.Config> {
+  private static final Id MODDED_HIT = Id.adapt("axes/pair/hatchet_tether");
+  private static final int ANCHOR_TICKS = 100;
+  private static final int ROPE_REFRESH_TICKS = 3;
+  private final Map<UUID, Anchor> anchors = new ConcurrentHashMap<>();
+
+  private record Anchor(UUID axe, Loc at, FxAttach rope) {
+  }
+
   public HatchetTether(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
+    AxeThrow.onModdedHit(MODDED_HIT, this::anchored);
+    MotionLedger.port().onAct(AxesDeclarations.KERNEL_HATCHET_TETHER, this::pulled);
+  }
+
+  /** Keeps the rope's far end on the stuck axe while the player moves. */
+  private void tighten(PlayerRef player, FxAttach rope) {
+    Anchor anchor = anchors.get(player.uuid());
+    if (anchor == null || anchor.rope() != rope || !rope.active() || !player.isOnline()) {
+      return;
+    }
+    rope.update(ropeArgs(player, anchor.at()));
+    AdaptApi.scheduler().runEntity(player, () -> tighten(player, rope), ROPE_REFRESH_TICKS);
+  }
+
+  private static FxArgs ropeArgs(PlayerRef player, Loc at) {
+    Loc feet = player.location();
+    return FxArgs.builder().number("x", at.x() - feet.x()).number("y", at.y() - feet.y())
+        .number("z", at.z() - feet.z()).build();
+  }
+
+  /** The pull fired: the rope reels in and the axe comes free into the hand as the player arrives. */
+  private void pulled(PlayerRef player, MotionResult result) {
+    Anchor anchor = anchors.remove(player.uuid());
+    if (anchor == null) {
+      return;
+    }
+    int travel = Math.max(2, (int) Math.ceil(Math.sqrt(anchor.at().distanceSquared(player.location()))
+        / Math.max(0.1D, getConfig().maxSpeed)));
+    AdaptApi.scheduler().runEntity(player, () -> {
+      anchor.rope().end();
+      AxesKit.recall(player, anchor.axe());
+    }, travel);
+  }
+
+  /** The modded tether: a stuck axe becomes the pull target of the tether kernel until it is used or times out. */
+  private void anchored(PlayerRef player, ThrownHit hit) {
+    int level = getActiveLevel(player);
+    if (hit.block() == null || hit.entity() != null || level <= 0
+        || !player.world().uid().equals(hit.at().world().uid())) {
+      return;
+    }
+    double range = byLevel(getConfig().rangeByLevel, level);
+    if (hit.at().distanceSquared(player.location()) > range * range) {
+      return;
+    }
+    Loc at = hit.at();
+    UUID axe = hit.thrown().entity().uuid();
+    FxAttach rope = Fx.attach(this, player, new FxCue(AxesDeclarations.CUE_HATCHET_ROPE, ropeArgs(player, at)),
+        FxKind.AESTHETIC, player);
+    Anchor previous = anchors.put(player.uuid(), new Anchor(axe, at, rope));
+    if (previous != null) {
+      previous.rope().end();
+    }
+    tighten(player, rope);
+    MotionTuning tuning = new MotionTuning(level, Map.of("active", 1D, "tx", at.x(), "ty", at.y(), "tz", at.z(),
+        "speed", getConfig().maxSpeed, "cooldown", 10D));
+    if (AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, tuning)) {
+      AdaptApi.scheduler().runEntity(player, () -> {
+        AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, MotionTuning.ofLevel(level));
+        Anchor left = anchors.get(player.uuid());
+        if (left != null && left.axe().equals(axe)) {
+          anchors.remove(player.uuid());
+          left.rope().end();
+        }
+      }, ANCHOR_TICKS);
+    }
   }
 
   @Override
@@ -75,10 +165,12 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
       return true;
     }
     int used = dash.chargesUsed.getOrDefault(player.uuid(), 0);
-    if (used >= dash.getMaxCharges(level)) {
+    int max = dash.getMaxCharges(level);
+    if (used >= max) {
       return false;
     }
     dash.chargesUsed.put(player.uuid(), used + 1);
+    HudStatus.charges(player.uuid(), dash, Math.max(0, max - used - 1), max);
     return true;
   }
 

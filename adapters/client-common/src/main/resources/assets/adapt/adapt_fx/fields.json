@@ -1,0 +1,9 @@
+{
+  "adapt:field": "adapt:field/edge",
+  "adapt:smoke": "adapt:stealth/smoke_field",
+  "adapt:steam_pool": "adapt:nether/steam_pool",
+  "adapt:stasis": "adapt:field/edge",
+  "adapt:time_field": "adapt:chronos/time_field",
+  "adapt:rift_gate": "adapt:field/edge",
+  "adapt:tide_dome": "adapt:seaborne/air_dome"
+}

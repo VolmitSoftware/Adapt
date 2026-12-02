@@ -2,9 +2,12 @@ package art.arcane.adapt.content.adaptation.herbalism;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -12,11 +15,11 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
-import java.util.concurrent.ThreadLocalRandom;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -119,6 +122,7 @@ public final class HerbalismHarvest {
         owner.xp(p, b.center(), skill.plantCropSeedsXP);
       }
     }
+    stampGrower(p, items);
     if (sink != null) {
       List<ItemRef> produce = new ArrayList<>(items.size());
       for (ItemRef i : items) {
@@ -140,6 +144,18 @@ public final class HerbalismHarvest {
 
     HerbalismReplant.harvestFx(owner, p, b, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
     return true;
+  }
+
+  /** Where items carry components, marks harvested food with who grew it. */
+  private static void stampGrower(PlayerRef p, List<ItemRef> items) {
+    if (!Declarations.registered()) {
+      return;
+    }
+    for (ItemRef item : items) {
+      if (ItemKinds.isItem(item) && item.amount() > 0 && HerbalismHungryHippo.isFood(item.type())) {
+        HerbalismDeclarations.HOMEGROWN.write(item, p.uuid());
+      }
+    }
   }
 
   private int siblingBlockBreakLevel(PlayerRef p, Id sibling, Loc location) {
@@ -184,6 +200,7 @@ public final class HerbalismHarvest {
         p.world().dropItemNaturally(b.center().position(), i);
         continue;
       }
+      ExcavationFidelity.flyIn(i, b.center(), p, null);
       List<ItemRef> overflow = p.inventory().addItem(i);
       if (overflow == null || overflow.isEmpty()) {
         caught = true;

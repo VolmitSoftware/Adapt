@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +26,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
@@ -28,6 +35,8 @@ import java.util.List;
  * times as much, as Golem Mending does with its remedies.
  */
 public final class GolemSalve extends PairAbility<GolemSalve.Config> {
+  private static final Id SEAM = LayerLook.declare(Id.adapt("brewing/salve_seam"), LayerLook.aura(0x6FD38A));
+  private static final int SEAM_TICKS = 60;
   private static final List<Id> SALVES = List.of(Brews.INSTANT_HEALTH, Brews.REGENERATION);
 
   public GolemSalve(MutationSlot slot) {
@@ -81,8 +90,12 @@ public final class GolemSalve extends PairAbility<GolemSalve.Config> {
           }
         }
       }, 1L);
-      fx(body.location().add(0D, 1.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-          .particle(Particles.HEART, 4, 0.5D, 0.5D, 0.5D, 0D, 0D);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(body, LayerSpec.of(SEAM).tint(Rgb.of(0x6FD38A)).forTicks(SEAM_TICKS));
+      }
+      cue(body.location().add(0D, 1.5D, 0D), FxCue.of(BrewingDeclarations.Cues.SALVE_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fallback) -> fallback
+          .particle(Particles.HEART, 4, 0.5D, 0.5D, 0.5D, 0D, 0D));
     }
     return Outcome.INSTANT;
   }

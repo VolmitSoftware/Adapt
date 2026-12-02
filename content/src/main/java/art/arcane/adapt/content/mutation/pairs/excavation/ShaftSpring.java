@@ -3,14 +3,22 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -32,6 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * one block of lift for each block dug. The landing after the spring is cushioned, as Roll Landing does.
  */
 public final class ShaftSpring extends PairAbility<ShaftSpring.Config> {
+  private Subscription springKey = Subscription.NONE;
+
   private static final double GRAVITY = 0.08D;
   private final ShaftLog shafts = new ShaftLog();
   private final Map<UUID, Long> cushioned = new ConcurrentHashMap<>();
@@ -53,13 +63,34 @@ public final class ShaftSpring extends PairAbility<ShaftSpring.Config> {
     }
     BlockRef start = Burrows.sunk(e);
     if (start != null) {
-      Burrows.afterDig(player, start, (Burrows.Shaft shaft) -> shafts.put(player, shaft, getConfig().windowMillis));
+      Burrows.afterDig(player, start, (Burrows.Shaft shaft) -> {
+        shafts.put(player, shaft, getConfig().windowMillis);
+        int level = getActiveLevel(player);
+        ExcavationFidelity.charge(player, ExcavationMotion.SHAFT_SPRING, level,
+            Map.of("height", (double) Math.min(byLevel(getConfig().maxLiftByLevel, level), shaft.depth()) + 1D), 1);
+      });
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    springKey = BindingRoute.on(this, ExcavationDeclarations.SHAFT_SPRING, this::spring);
+  }
+
+  @Override
+  public void unregister() {
+    springKey.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJumpEvent e) {
-    PlayerRef player = e.player();
+    if (BindingRoute.vanilla(e.player(), ExcavationDeclarations.SHAFT_SPRING)) {
+      spring(e.player());
+    }
+  }
+
+  private void spring(PlayerRef player) {
     Burrows.Shaft shaft = shafts.inside(player);
     if (shaft != null && shaft.atBottom(player.location()) && getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false, shaft);
@@ -91,12 +122,15 @@ public final class ShaftSpring extends PairAbility<ShaftSpring.Config> {
     PlayerRef player = use.player();
     shafts.forget(player.uuid());
     int lift = Math.min(byLevel(getConfig().maxLiftByLevel, use.level()), shaft.depth()) + 1;
-    player.setVelocity(new Vec3(0D, Math.sqrt(2D * GRAVITY * lift), 0D));
+    if (!MotionLedger.port().available()) {
+      player.setVelocity(new Vec3(0D, Math.sqrt(2D * GRAVITY * lift), 0D));
+    }
     player.setFallDistance(0F);
     cushioned.put(player.uuid(), System.currentTimeMillis() + getConfig().cushionMillis);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .column(Particles.CLOUD, 8, Math.max(1D, shaft.depth()))
-        .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.7F, 1.2F);
+    ExcavationFidelity.cue(this, player.location(), "shaft_spring", FxArgs.builder().integer("depth", shaft.depth())
+            .build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .column(Particles.CLOUD, 8, Math.max(1D, shaft.depth()))
+            .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 

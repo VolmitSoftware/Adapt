@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Enchanting, second ability: with lapis lazuli in the off hand, Whetstone Ritual is paid in lapis
@@ -58,6 +59,9 @@ public final class LapisHone extends PairAbility<LapisHone.Config> {
       return Outcome.MISSED;
     }
     e.setCancelled(true);
+    if (e.clickedBlock() != null) {
+      FidelityKit.fly(lapis.copyWithAmount(cost), player.location().add(0, 1, 0), e.clickedBlock().center());
+    }
     player.inventory().setMainHand(sword);
     player.inventory().setOffHand(lapis.amount() == cost ? AdaptApi.platform().host().items().empty()
         : lapis.copyWithAmount(lapis.amount() - cost));

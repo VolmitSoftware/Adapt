@@ -1,0 +1,55 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade",
+        "x": 0.25,
+        "y": -1,
+        "z": 0,
+        "length": 1.4,
+        "points": 8
+      },
+      "sound": {
+        "id": "minecraft:entity.warden.attack_impact",
+        "volume": 0.5,
+        "pitch": 1.4
+      }
+    },
+    {
+      "at": 0,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade",
+        "x": 0,
+        "y": -1,
+        "z": 0,
+        "length": 1.4,
+        "points": 8
+      }
+    },
+    {
+      "at": 0,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade",
+        "x": -0.25,
+        "y": -1,
+        "z": 0,
+        "length": 1.4,
+        "points": 8
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:umbra_wisp",
+        "count": 6,
+        "spread": 0.35
+      }
+    }
+  ]
+}

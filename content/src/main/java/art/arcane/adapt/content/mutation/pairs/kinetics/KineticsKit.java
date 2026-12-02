@@ -3,8 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -207,6 +212,28 @@ final class KineticsKit {
     Run sample = runs.get(player.uuid());
     int age = sample == null ? -1 : player.ticksLived() - sample.tick();
     return age >= 0 && age <= 1 ? KineticsChargeLance.horizontalSpeed(sample.x(), sample.z()) : 0D;
+  }
+
+  /** A named cue of a Kinetics pair ability; the ability id lets pair palettes apply. */
+  static FxCue cue(Id cue, Adaptation<?> ability) {
+    return new FxCue(cue, args(ability).build());
+  }
+
+  /** Cue arguments that start with the ability id. */
+  static FxArgs.Builder args(Adaptation<?> ability) {
+    return FxArgs.builder().id("ability", ability.getId());
+  }
+
+  /** Private outlines on {@code creatures} for the player, where marks draw; false when none were drawn. */
+  static boolean outline(Adaptation<?> ability, PlayerRef viewer, List<? extends EntityRef> creatures, Rgb color, int ticks) {
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(viewer)) {
+      return false;
+    }
+    for (EntityRef creature : creatures) {
+      marks.entity(ability.getId().toString(), creature.uuid().toString(), viewer, creature, MarkStyle.outline(color), ticks);
+    }
+    return true;
   }
 
   /** One movement sample: the tick and the horizontal distance moved in it. */

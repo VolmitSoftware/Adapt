@@ -5,8 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -45,7 +44,7 @@ public final class UmbralBlood extends PairAbility<UmbralBlood.Config> {
     if (killer == null || getActiveLevel(killer) <= 0) {
       return;
     }
-    fire(killer, null, killer.location(), Mutations.farmed(killer, e.entity()));
+    fire(killer, null, e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()));
   }
 
   @Override
@@ -56,8 +55,7 @@ public final class UmbralBlood extends PairAbility<UmbralBlood.Config> {
         || TragoulBlood.fill(tragoul, player, byLevel(getConfig().heartsByLevel, use.level()) * 2D) <= 0D) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    StealthKit.drawIn(use, "umbral_blood", null, (FxEmitter fx) -> fx.burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

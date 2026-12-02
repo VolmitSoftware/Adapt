@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -100,7 +105,7 @@ public final class OrbCollector extends PairAbility<OrbCollector.Config> {
         owner.giveExp(held);
         given += held;
         held = 0;
-        fx(owner.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner).burst(Particles.ENCHANT, 6, 0.4D);
+        cue(owner.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_THREAD, FxArgs.builder().entity("from", body.uuid()).id("particle", AdaptParticles.XP_GLINT.type()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 6, 0.4D));
       }
       if (held > 0) {
         stored.put(golem.id(), held);

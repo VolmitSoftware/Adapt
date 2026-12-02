@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -328,6 +329,15 @@ class BookFitTest {
                         && entry.bottom() <= right.bottom(), where + " effect-" + index + " " + entry + " outside " + right);
             }
             ScreenLayoutTest.check(screen, where);
+        }
+    }
+
+    @Test
+    void anAdaptationWithoutStatsShowsNoLevelHeading() {
+        for (int[] size : new int[][] {{640, 360, 3}, {960, 540, 2}, {480, 270, 4}}) {
+            ScreenFixture fixture = typical(size);
+            fixture.open(new Route.Adaptation(TypicalCatalog.STATLESS_ADAPTATION));
+            assertNull(fixture.find("heading:level"), size[0] + "x" + size[1]);
         }
     }
 

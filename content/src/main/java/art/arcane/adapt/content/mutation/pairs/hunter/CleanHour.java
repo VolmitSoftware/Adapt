@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -10,6 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
  * the upgrade that stands in for Time in a Bottle; big game banks more.
  */
 public final class CleanHour extends PairAbility<CleanHour.Config> {
+  private static final Id SAND = Id.minecraft("sand");
   public CleanHour(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
   }
@@ -68,6 +71,8 @@ public final class CleanHour extends PairAbility<CleanHour.Config> {
         }
         ChronoTimeBottle.setStoredSeconds(item, Math.min(capacity, stored + credit));
         player.inventory().setItem(slot, item);
+        HunterFidelity.flyTo(AdaptApi.platform().host().items().create(SAND, 1),
+            e.entity().location().add(0D, e.entity().height() * 0.5D, 0D), player);
         return Outcome.INSTANT;
       }
     }

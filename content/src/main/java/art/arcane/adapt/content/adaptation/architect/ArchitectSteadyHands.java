@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -149,9 +153,10 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
     Mutations.landed(this, p);
     if (auraCd.isReady(p.uuid(), 250)) {
       auraCd.mark(p.uuid());
-      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustRing(new Rgb(255, 225, 120), 0.5D, 12, 0.8F)
-          .sound(Sounds.BLOCK_WOOL_STEP, 0.3f, 1.2f);
+      cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.STEADY_CHALK), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .dustRing(new Rgb(255, 225, 120), 0.5D, 12, 0.8F)
+              .sound(Sounds.BLOCK_WOOL_STEP, 0.3f, 1.2f));
     }
   }
 

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Hunter, third ability: clods of mud or clay stick to what they hit, slowing it and putting
@@ -31,6 +35,7 @@ public final class MudClod extends PairAbility<MudClod.Config> {
 
   public MudClod(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("mud"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -41,7 +46,10 @@ public final class MudClod extends PairAbility<MudClod.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0
         && Digging.is(hit.block(), "mud", "clay", "muddy_mangrove_roots")) {
       fire(hit.owner(), hit.target(), hit.impact(), false, hit);
@@ -72,8 +80,10 @@ public final class MudClod extends PairAbility<MudClod.Config> {
       int ticks = byLevel(getConfig().slowTicksByLevel, use.level());
       hit.target().addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().slowAmplifier));
       focus.mark(use.player(), hit.target(), byLevel(getConfig().stacksByLevel, use.level()), getConfig().focusMillis);
-      fx(hit.target().location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-          .particle(Particles.ITEM_SLIME, 8, 0, 0.2D, 0, 0.3D, 0.02D);
+      ExcavationFidelity.layer(hit.target(), "mud_lump", byLevel(getConfig().stacksByLevel, use.level()), null, ticks);
+      ExcavationFidelity.cue(this, hit.target().location().add(0D, 0.5D, 0D), "mud_splat", FxArgs.builder()
+              .vector("direction", use.player().location().direction()).build(), FxPriority.COMBAT, FxKind.AESTHETIC,
+          use.player(), (FxEmitter fx) -> fx.particle(Particles.ITEM_SLIME, 8, 0, 0.2D, 0, 0.3D, 0.02D));
       return Outcome.INSTANT;
     }
     Strike strike = context(Strike.class);

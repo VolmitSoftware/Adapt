@@ -1,14 +1,17 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -24,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -39,6 +43,7 @@ public final class TrenchCounter extends PairAbility<TrenchCounter.Config> {
 
   public TrenchCounter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_shovel"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -50,7 +55,7 @@ public final class TrenchCounter extends PairAbility<TrenchCounter.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
-    if (Digging.shovelDig(e) && ItemKinds.isShield(player.inventory().offHand()) && !Mutations.farmed(e.block())
+    if (Digging.shovelDig(e) && BlockingShields.isShield(player.inventory().offHand()) && !Mutations.farmed(e.block())
         && getActiveLevel(player) > 0) {
       int cap = getConfig().maxStacks * byLevel(getConfig().blocksPerStackByLevel, getActiveLevel(player));
       dug.merge(player.uuid(), 1, (Integer a, Integer b) -> Math.min(cap, a + b));
@@ -59,7 +64,10 @@ public final class TrenchCounter extends PairAbility<TrenchCounter.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit == null || getActiveLevel(hit.owner()) <= 0) {
       return;
     }
@@ -100,9 +108,10 @@ public final class TrenchCounter extends PairAbility<TrenchCounter.Config> {
       Vec3 shove = away.normalize().multiply(push).withY(0.2D);
       AdaptApi.scheduler().runEntity(e.entity(), () -> e.entity().setVelocity(shove), 1L);
     }
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 6 + (spend.stacks() * 2), 0, 0.3D, 0, 0.3D, 0.1D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F);
+    cue(e.entity().location().add(0D, 1D, 0D), new FxCue(Id.adapt("excavation/trench_shove"), FxArgs.builder().integer("stacks", spend.stacks()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.CRIT, 6 + (spend.stacks() * 2), 0, 0.3D, 0, 0.3D, 0.1D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F));
     return Outcome.INSTANT;
   }
 

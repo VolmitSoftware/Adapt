@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -11,6 +15,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -105,6 +110,8 @@ public final class StudiedTaming extends PairAbility<StudiedTaming.Config> {
     Id food = player.inventory().mainHand().type();
     UUID ownerId = player.uuid();
     AdaptApi.scheduler().runEntity(target, () -> empathy.forceTame(player, ownerId, target, food));
+    cue(target, FxCue.of(DiscoveryDeclarations.CUE_INKED_HEART), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+    });
     return Outcome.INSTANT;
   }
 

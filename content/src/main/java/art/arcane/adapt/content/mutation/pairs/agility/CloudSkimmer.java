@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,6 +30,7 @@ import java.util.UUID;
  * keep them for a few seconds after you leave it.
  */
 public final class CloudSkimmer extends PairAbility<CloudSkimmer.Config> {
+  private static final Id CUE = Id.adapt("agility/cloud_wake");
   private final Map<UUID, UUID> soaked = playerState();
 
   public CloudSkimmer(MutationSlot slot) {
@@ -78,7 +82,7 @@ public final class CloudSkimmer extends PairAbility<CloudSkimmer.Config> {
     if (kept == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WITCH, 8, 0.4D);
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", -player.velocity().x()).number("dz", -player.velocity().z()).integer("kept", kept).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.WITCH, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

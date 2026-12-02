@@ -90,7 +90,7 @@ public final class SkatingBloom extends PairAbility<SkatingBloom.Config> {
           if (!profile.consumeFood(getConfig().foodPerStep * steps, FOOD_FLOOR)) {
             return;
           }
-          HerbalismParts.grow(this, player, crop, steps);
+          HerbalismParts.tick(this, player, crop, steps);
         }
       }
     }

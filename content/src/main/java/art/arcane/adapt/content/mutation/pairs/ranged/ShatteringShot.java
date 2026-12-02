@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -107,7 +111,8 @@ public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
     potion.remove();
     double radius = getConfig().splashRadius * byLevel(getConfig().radiusScaleByLevel, use.level());
     PotionDoses.splash(this, use.player(), at, PotionDoses.effects(contents.get()), radius, 1D);
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.WITCH, 20, radius * 0.5D);
+    cue(at, new FxCue(RangedFidelity.CUE_SHATTERING_SHOT, FxArgs.builder().number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.WITCH, 20, radius * 0.5D));
     return Outcome.INSTANT;
   }
 

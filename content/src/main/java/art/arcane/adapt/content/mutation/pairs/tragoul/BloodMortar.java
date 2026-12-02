@@ -4,7 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,11 +13,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -104,9 +106,12 @@ public final class BloodMortar extends PairAbility<BloodMortar.Config> {
       double spent = healed / perPoint;
       AdaptApi.scheduler().runEntity(player, () -> tide.draw(player, spent), RESERVOIR_DELAY_TICKS);
     }
-    fx(golem.location().add(0D, golem.height() * 0.7D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 3, 0D, 0D, 0D, 0.3D, 0.02D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.5F, 1.2F);
+    TragoulCues.play(this, golem.location().add(0D, golem.height() * 0.7D, 0D), TragOulDeclarations.CUE_BLOOD_MORTAR,
+        TragoulCues.toward(golem.location().add(0D, golem.height() * 0.7D, 0D), player.location().add(0D, 1D, 0D))
+            .entity("from", player.uuid()).entity("golem", golem.uuid()).number("healed", healed).build(),
+        FxPriority.TRANSITION, player, (FxEmitter fx) -> fx
+            .particle(Particles.DAMAGE_INDICATOR, 3, 0D, 0D, 0D, 0.3D, 0.02D)
+            .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.5F, 1.2F));
     return true;
   }
 

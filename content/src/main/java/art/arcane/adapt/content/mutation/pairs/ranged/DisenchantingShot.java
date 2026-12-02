@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -87,7 +90,8 @@ public final class DisenchantingShot extends PairAbility<DisenchantingShot.Confi
     int max = AdaptApi.platform().host().registries().enchantmentMaxLevel(picked.getKey());
     book.setStoredEnchantment(picked.getKey(), Math.max(1, max > 0 ? Math.min(picked.getValue(), max) : picked.getValue()));
     e.drops().add(book);
-    fx(victim.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 16, 0.5D);
+    cue(victim.location().add(0D, 1D, 0D), FxCue.of(RangedFidelity.CUE_DISENCHANTING_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 16, 0.5D));
     return Outcome.INSTANT;
   }
 

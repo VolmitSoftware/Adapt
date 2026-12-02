@@ -99,4 +99,7 @@ public interface EngineBridge {
 
   /** Ability helpers: velocity bursts, double jumps, item wear and vanilla experience. */
   AbilityRuntime abilities();
+
+  /** The platform's implementation of an optional port, or {@code fallback} when it installed none. */
+  <T> T port(Class<T> type, T fallback);
 }

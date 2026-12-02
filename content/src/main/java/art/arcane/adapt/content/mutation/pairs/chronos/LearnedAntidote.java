@@ -4,11 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -73,6 +76,11 @@ public final class LearnedAntidote extends PairAbility<LearnedAntidote.Config> {
         player.removeEffect(effect.type());
         ChronosEffectStretch.restore(player, EffectInstance.of(effect.type(), shorter, effect.amplifier())
             .withAmbient(current.ambient()).withParticles(current.particles()).withIcon(current.icon()));
+        ChronosFidelity.layer(player, ChronosFidelity.DOUBLE_LAYER, 1, ChronosFidelity.CHRONO, 6);
+        ChronosFidelity.hud(player, HudWidgets.ICON, "antidote:" + effect.type(), 20, FxArgs.builder()
+            .id(HudWidgets.ICON_ID, effect.type())
+            .flag(HudWidgets.PULSE, true)
+            .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
       } finally {
         shortening.remove(player.uuid());
       }

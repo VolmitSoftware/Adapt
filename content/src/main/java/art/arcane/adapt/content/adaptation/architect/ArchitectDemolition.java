@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -138,8 +141,8 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     ConcurrentLinkedDeque<BlockKey> deque = order.computeIfAbsent(id, unused -> new ConcurrentLinkedDeque<>());
     deque.addLast(block);
     placed.put(block, new DemolitionMark(id, System.currentTimeMillis(), placedItem));
-    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 2, 0.1D);
+    cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_TAG), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 2, 0.1D));
     int cap = trackingCap((int) (getConfig().maxTrackedPerPlayer * Mutations.strength(this, p)));
     while (deque.size() > cap) {
       BlockKey oldest = deque.pollFirst();
@@ -213,10 +216,10 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     e.setExperience(0);
     restitute(p, e.block().location().add(0.5, 0.5, 0.5), restitution);
 
-    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
         .dustBurst(new Rgb(255, 120, 40), 6, 0.4D, 1.0F)
-        .chord(Sounds.BLOCK_STONE_BREAK, 0.6f, 1.0f, Sounds.BLOCK_ANVIL_LAND, 0.15f, 1.6f);
+        .chord(Sounds.BLOCK_STONE_BREAK, 0.6f, 1.0f, Sounds.BLOCK_ANVIL_LAND, 0.15f, 1.6f));
 
     addStat(p, "architect.demolition.blocks-demolished", 1);
     Mutations.landed(this, p);
@@ -271,6 +274,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
         continue;
       }
 
+      ArchitectFlyIns.toPlayer(item, location.add(0.5D, 0.5D, 0.5D), p);
       for (ItemRef overflow : p.inventory().addItem(item)) {
         if (world != null && overflow != null && !overflow.type().isAir()) {
           world.dropItemNaturally(location.position(), overflow);

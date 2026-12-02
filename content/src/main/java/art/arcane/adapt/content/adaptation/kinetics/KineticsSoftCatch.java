@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -138,9 +141,9 @@ public class KineticsSoftCatch extends SimpleAdaptation<KineticsSoftCatch.Config
   }
 
   public static void cushionFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_CUSHION), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_WOOL_FALL, 0.6F, 1.1F);
+        .sound(Sounds.BLOCK_WOOL_FALL, 0.6F, 1.1F));
   }
 
   @ConfigDescription("Soft and springy blocks break your fall, and a fresh bounce grants a grace window.")

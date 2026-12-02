@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.golem.item;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.declare.CustomBlock;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.api.content.GuideItem;
 import java.util.EnumSet;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -29,9 +33,12 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.text.TextFormat;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -71,8 +78,21 @@ public final class GolemItems {
       Id.minecraft("waxed_copper_block"), Id.minecraft("waxed_exposed_copper"), Id.minecraft("waxed_weathered_copper"),
       Id.minecraft("waxed_oxidized_copper"));
   private static volatile ModelMaterials ownerBoundMaterials;
+  private static final Map<Id, Registered> REGISTERED = registeredItems();
 
   private GolemItems() {
+  }
+
+  /**
+   * The registered item of each Golemancy item but the dormant golem, which modded platforms make in place of a
+   * marked vanilla stack; a dormant golem there is the statue block item of its body.
+   */
+  public static List<CustomItem.Definition<CustomItem.Plain>> items() {
+    List<CustomItem.Definition<CustomItem.Plain>> items = new ArrayList<>(REGISTERED.size());
+    for (Registered registered : REGISTERED.values()) {
+      items.add(registered.item());
+    }
+    return List.copyOf(items);
   }
 
   public static ItemRef crook() {
@@ -258,7 +278,11 @@ public final class GolemItems {
 
   public static Optional<GolemItemKind> kindOf(ItemRef item) {
     DataHolder data = dataOf(item);
-    return data == null ? Optional.empty() : kindOf(data);
+    if (data == null) {
+      return Optional.empty();
+    }
+    Optional<GolemItemKind> kind = kindOf(data);
+    return kind.isPresent() ? kind : registered(item.type()).map((Registered registered) -> registered.variant().kind());
   }
 
   public static boolean isGolemItem(ItemRef item) {
@@ -297,7 +321,7 @@ public final class GolemItems {
     if (container == null) {
       return Optional.empty();
     }
-    if (kindOf(container).orElse(null) != GolemItemKind.CROOK) {
+    if (kindOf(item).orElse(null) != GolemItemKind.CROOK) {
       return Optional.empty();
     }
     String stored = container.get(CROOK_CHANNEL_KEY);
@@ -316,7 +340,7 @@ public final class GolemItems {
     if (container == null) {
       return false;
     }
-    if (kindOf(container).orElse(null) != GolemItemKind.CROOK) {
+    if (kindOf(item).orElse(null) != GolemItemKind.CROOK) {
       return false;
     }
     if (channel == null) {
@@ -383,6 +407,19 @@ public final class GolemItems {
   }
 
   private static ItemRef model(GolemItemKind kind, Id base, GolemItemData data) {
+    if (Declarations.registered()) {
+      if (kind == GolemItemKind.DORMANT_GOLEM) {
+        CustomBlock.Definition<CustomBlock.Plain> statue = GolemancyDeclarations.statueOf(base);
+        if (statue != null) {
+          return AdaptApi.platform().host().items().create(statue.id(), 1);
+        }
+      } else {
+        Registered registered = REGISTERED.get(Id.adapt(NAMESPACE + "/" + variantPath(kind, data)));
+        if (registered != null) {
+          return registered.item().create(1);
+        }
+      }
+    }
     String look = look(kind, base, data);
     return switch (kind) {
       case DORMANT_GOLEM -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, kind.id(), base.path().toLowerCase(Locale.ROOT));
@@ -390,6 +427,54 @@ public final class GolemItems {
       case RUNE -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, kind.id(), data.aspect().id());
       default -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, kind.id());
     };
+  }
+
+  /** The path of one variant below {@code golemancy/}, such as {@code rune/ember/2}. */
+  private static String variantPath(GolemItemKind kind, GolemItemData data) {
+    return switch (kind) {
+      case CORE -> kind.id() + "/" + data.role().id();
+      case NODE -> kind.id() + "/" + data.type().id();
+      case RUNE -> kind.id() + "/" + data.aspect().id() + "/" + data.tier();
+      default -> kind.id();
+    };
+  }
+
+  private static Optional<Registered> registered(Id type) {
+    return Id.ADAPT.equals(type.namespace()) ? Optional.ofNullable(REGISTERED.get(type)) : Optional.empty();
+  }
+
+  private static Map<Id, Registered> registeredItems() {
+    Map<Id, Registered> items = new LinkedHashMap<>();
+    List<Variant> variants = new ArrayList<>();
+    variants.add(new Variant(GolemItemKind.CROOK, GolemItemData.EMPTY));
+    variants.add(new Variant(GolemItemKind.BLANK_CORE, GolemItemData.EMPTY));
+    for (GolemCoreType role : GolemCoreType.values()) {
+      if (role != GolemCoreType.BLANK) {
+        variants.add(new Variant(GolemItemKind.CORE, GolemItemData.role(role)));
+      }
+    }
+    variants.add(new Variant(GolemItemKind.SHATTERED_CORE, GolemItemData.EMPTY));
+    variants.add(new Variant(GolemItemKind.BLANK_NODE, GolemItemData.EMPTY));
+    for (NodeType type : NodeType.values()) {
+      variants.add(new Variant(GolemItemKind.NODE, GolemItemData.node(type)));
+    }
+    variants.add(new Variant(GolemItemKind.BLANK_RUNE, GolemItemData.EMPTY));
+    for (GolemRuneType aspect : GolemRuneType.values()) {
+      for (int tier = GolemRuneType.MIN_TIER; tier <= GolemRuneType.MAX_TIER; tier++) {
+        variants.add(new Variant(GolemItemKind.RUNE, GolemItemData.rune(new GolemRune(aspect, tier))));
+      }
+    }
+    variants.add(new Variant(GolemItemKind.MASTERWORK_HEART, GolemItemData.EMPTY));
+    for (Variant variant : variants) {
+      Id id = Id.adapt(NAMESPACE + "/" + variantPath(variant.kind(), variant.data()));
+      items.put(id, new Registered(CustomItem.builder(id, registeredBase(variant)).maxStackSize(variant.kind().maxStackSize())
+          .build(), variant));
+    }
+    return Collections.unmodifiableMap(items);
+  }
+
+  private static Id registeredBase(Variant variant) {
+    return variant.kind() == GolemItemKind.RUNE ? runeBase(variant.data().aspect()) : baseMaterial(variant.kind());
   }
 
   /** The client mod's look of one golemancy variant, such as {@code golemancy-rune-ember-2}. */
@@ -568,7 +653,11 @@ public final class GolemItems {
     if (container == null) {
       return Optional.empty();
     }
-    return kindOf(container).map((GolemItemKind kind) -> new Tag(kind, golemData(container)));
+    Optional<GolemItemKind> kind = kindOf(container);
+    if (kind.isPresent()) {
+      return Optional.of(new Tag(kind.get(), golemData(container)));
+    }
+    return registered(item.type()).map((Registered registered) -> new Tag(registered.variant().kind(), registered.variant().data()));
   }
 
   private static GolemItemData golemData(DataHolder container) {
@@ -594,6 +683,9 @@ public final class GolemItems {
   }
 
   private record Variant(GolemItemKind kind, GolemItemData data) {
+  }
+
+  private record Registered(CustomItem.Definition<CustomItem.Plain> item, Variant variant) {
   }
 
   private static final class Resolver implements ExactItemResolver {

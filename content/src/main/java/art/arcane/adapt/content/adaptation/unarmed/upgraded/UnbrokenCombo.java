@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -19,9 +22,11 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedCombo;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressurePoint;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.Hand;
@@ -144,10 +149,11 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     e.setDamage(e.damage() + bonus);
     victim.addEffect(EffectInstance.of(UnarmedPressure.WEAKNESS, getConfig().finisherWeaknessTicks, getFinisherWeaknessAmplifier(level)));
     disarm(p, victim);
-    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.CRIT, 16, 0D, 0D, 0D, 0.4D, 0.1D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.7F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.2F);
+    cue(victim.location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("finisher"),
+            FxArgs.builder().integer("stacks", stacks).entity("victim", victim.uuid()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.CRIT, 16, 0D, 0D, 0D, 0.4D, 0.1D)
+            .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.7F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.2F));
     xpOn(p, victim, bonus * getConfig().xpPerBonusDamage);
     addStat(p, "unarmed.unbroken-combo.finishers", 1);
     cue(p, MutationCue.BOON);
@@ -165,6 +171,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     ItemRef empty = AdaptApi.platform().host().items().empty();
     ItemRef held = victim.equipment(hand).copy();
     if (victim instanceof PlayerRef holder) {
+      UnarmedFx.flyIn(held, holder.eyeLocation(), holder);
       stow(holder, hand, held, empty);
       return;
     }
@@ -172,6 +179,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     if (!Mutations.farmed(p, victim)) {
       ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0D, 0.4D, 0D).position(), held);
       dropped.setPickupDelay(getConfig().disarmPickupDelayTicks);
+      UnarmedFx.flyTo(held, victim.eyeLocation(), dropped.location());
     }
   }
 

@@ -28,6 +28,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Stealth, second ability: a mob you Hamstrung loses you once you sneak a few blocks from it, even
@@ -123,8 +125,10 @@ public final class HamstringFade extends PairAbility<HamstringFade.Config> {
     if (hunted != null && hunted.uuid().equals(use.player().uuid())) {
       mob.setTarget(null);
     }
-    fx(mob.location().add(0, 1.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SMOKE, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+    if (!FidelityKit.outline("adapt:swords/hamstring_fade", use.player(), mob, Rgb.of(0x9A9A9A), 10)) {
+      fx(mob.location().add(0, 1.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+          .particle(Particles.SMOKE, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+    }
     return Outcome.lasting(mob, (int) Math.max(1L, (mark.until() - System.currentTimeMillis()) / 50L));
   }
 

@@ -315,7 +315,7 @@ class HudRendererTest {
     }
 
     @Test
-    void glyphsDrawIconsWithoutTextGroupedBySkill() {
+    void glyphsDrawIconsGroupedBySkillWithOnlyTheLongCooldownCountingDown() {
         HudFakes.Clock clock = new HudFakes.Clock();
         HudModel model = new HudModel(clock);
         model.status(glyph("b", HudGlyph.COOLDOWN, "tragoul", "minecraft:shield", clock.epoch, 9000L, 0, 0));
@@ -327,7 +327,7 @@ class HudRendererTest {
         List<String> items = draw.calls.stream().filter((String call) -> call.startsWith("item ")).toList();
         assertEquals(2, items.size());
         assertTrue(items.get(0).contains("ender_pearl"));
-        assertTrue(draw.texts().isEmpty(), draw.texts().toString());
+        assertEquals(List.of("8"), draw.texts());
         int glyph = 20;
         assertEquals(glyph * 2 + GlyphLayout.GAP, renderer.placed("abilities").box().width(), 1e-6);
     }

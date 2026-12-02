@@ -68,6 +68,9 @@ public final class GustTrident extends PairAbility<GustTrident.Config> {
     if (pushed == 0) {
       return Outcome.MISSED;
     }
+    if (SeaborneKit.shock(target.location(), byLevel(getConfig().radiusByLevel, level), getConfig().strength, player)) {
+      return Outcome.INSTANT;
+    }
     fx(target.location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .ring(Particles.GUST, byLevel(getConfig().radiusByLevel, level), 16, 0D)
         .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.1F);

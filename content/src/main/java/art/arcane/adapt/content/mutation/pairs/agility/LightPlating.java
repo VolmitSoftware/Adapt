@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -25,6 +29,8 @@ import art.arcane.adapt.platform.value.Id;
  * counts your worn armor for less, so you can run in armored and still hit nearly as if bare.
  */
 public final class LightPlating extends PairAbility<LightPlating.Config> {
+  private static final Id CUE_FISTS = Id.adapt("agility/light_plating");
+  private static final Id LAYER_FISTS = LayerLook.declare(Id.adapt("agility/fist_plates"), LayerLook.tint(Id.minecraft("iron_block"), 0xCCE0E0E0));
   public LightPlating(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
   }
@@ -61,7 +67,10 @@ public final class LightPlating extends PairAbility<LightPlating.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + gained);
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 4, 0.3D);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(LAYER_FISTS).forTicks(10));
+    }
+    cue(e.entity().location(), AgilityMoves.cue(CUE_FISTS, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.CRIT, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

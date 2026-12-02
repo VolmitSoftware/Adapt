@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.blocking.ShieldAbility.Guard;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +33,7 @@ import java.util.UUID;
  * you, as they do when Vanishing Step turns you unseen.
  */
 public final class HideStance extends PairAbility<HideStance.Config> {
+  private static final int FADE_TICKS = 60;
   private final Map<UUID, Long> crouched = playerState();
 
   public HideStance(MutationSlot slot) {
@@ -85,7 +92,8 @@ public final class HideStance extends PairAbility<HideStance.Config> {
     if (dropped == 0) {
       return Outcome.MISSED;
     }
-    fx(p.location().add(0, 1D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.SMOKE, 8, 0, 0.3D, 0.5D, 0.3D, 0.01D);
+    GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_FADE).forTicks(FADE_TICKS));
+    cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_HIDE_FADE, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.particle(Particles.SMOKE, 8, 0, 0.3D, 0.5D, 0.3D, 0.01D));
     return Outcome.INSTANT;
   }
 

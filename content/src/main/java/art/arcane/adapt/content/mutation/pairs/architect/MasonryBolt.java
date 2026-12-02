@@ -9,9 +9,13 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -74,7 +78,10 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
     BlockRef hit = e.hitBlock();
     BlockRef spot = hit != null && e.hitFace() != null ? hit.relative(e.hitFace())
         : bolt.world().blockAt(bolt.location());
-    Loc start = starts.remove(bolt.uuid());
+    land(player, block, spot, starts.remove(bolt.uuid()));
+  }
+
+  private void land(PlayerRef player, ItemRef block, BlockRef spot, Loc start) {
     double range = getActiveLevel(player) <= 0 ? 0D : byLevel(getConfig().rangeByLevel, getActiveLevel(player));
     BlockStateRef state = ArchitectBuilds.placedState(block);
     if (state != null && start != null && spot.location().distanceSquared(start) <= range * range
@@ -88,6 +95,26 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
     }
   }
 
+  /** Fires the block itself on the arrow's arc; it places where it lands, or drops when it may not. */
+  private boolean fireModded(PlayerRef player, ItemRef carried, Loc eye, Vec3 velocity) {
+    BlockStateRef state = ArchitectBuilds.placedState(carried);
+    if (state == null) {
+      return false;
+    }
+    return ThrownPort.current().throwBlock(player, state, eye, velocity, ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK)
+        .spin(6D)
+        .gravity(0.05D)
+        .drag(0.01D)
+        .lifetimeTicks(200)
+        .onHit((ThrownHit hit) -> {
+          Vec3 back = hit.velocity().lengthSquared() < 1.0E-6D ? new Vec3(0D, 0.3D, 0D)
+              : hit.velocity().normalize().multiply(-0.3D);
+          BlockRef spot = hit.at().world().blockAt(hit.at().add(back));
+          land(player, carried, spot, eye);
+        })
+        .build()).isPresent();
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     EntityShootBowEvent e = context(EntityShootBowEvent.class);
@@ -99,6 +126,12 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
     ItemRef carried = off.copyWithAmount(1);
     Vec3 velocity = e.projectile().velocity();
     Loc eye = player.eyeLocation();
+    if (ThrownPort.current().available() && fireModded(player, carried, eye, velocity)) {
+      off.setAmount(off.amount() - 1);
+      player.inventory().setOffHand(off);
+      fx(eye, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_SNOWBALL_THROW, 0.8F, 0.6F);
+      return Outcome.INSTANT;
+    }
     ProjectileRef launched = player.launchProjectile(SNOWBALL, (ProjectileRef ball) -> {
       ball.setItem(carried);
       ball.setVelocity(velocity);

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -59,10 +64,15 @@ public final class ReboundCharge extends PairAbility<ReboundCharge.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    Vec3 back = UnarmedKit.flatLook(player).multiply(-byLevel(getConfig().reboundByLevel, use.level()) * getConfig().speedPerBlock);
-    player.setVelocity(new Vec3(back.x(), getConfig().lift, back.z()));
+    double speed = byLevel(getConfig().reboundByLevel, use.level()) * getConfig().speedPerBlock;
+    if (!UnarmedFx.impulse(player, UnarmedDeclarations.REBOUND, speed, getConfig().lift)) {
+      Vec3 back = UnarmedKit.flatLook(player).multiply(-speed);
+      player.setVelocity(new Vec3(back.x(), getConfig().lift, back.z()));
+    }
     softLandings.put(player.uuid(), System.currentTimeMillis() + getConfig().softLandingMillis);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).particle(Particles.CLOUD, 8, 0.3D, 0.1D, 0.3D, 0.05D, 0D);
+    cue(player.location(), new FxCue(UnarmedDeclarations.cue("rebound"),
+        UnarmedFx.facing(FxArgs.builder(), UnarmedKit.flatLook(player).multiply(-1D), 120D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 8, 0.3D, 0.1D, 0.3D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -70,6 +75,7 @@ public final class LavaSnatch extends PairAbility<LavaSnatch.Config> {
     for (ItemEntityRef drop : StealthKit.drops(player, byLevel(getConfig().reachByLevel, use.level()),
         getConfig().maxItems, (ItemEntityRef item) -> burning(item) && canSnatchItem(player, item))) {
       drop.setFireTicks(0);
+      UnarmedFx.flyIn(drop.item(), drop.location(), player);
       if (safeGiveItem(player, drop, drop.item().copy())) {
         pulled++;
       }
@@ -77,7 +83,9 @@ public final class LavaSnatch extends PairAbility<LavaSnatch.Config> {
     if (pulled == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.SMALL_FLAME, 6, 0.3D);
+    cue(player.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("lava_cool"), FxArgs.builder()
+            .vector("direction", player.eyeLocation().direction()).integer("count", pulled).build()), FxPriority.TRAIL,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SMALL_FLAME, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

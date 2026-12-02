@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,7 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.CompassPort;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
@@ -88,14 +92,17 @@ public final class SeekingTome extends PairAbility<SeekingTome.Config> {
       return Outcome.MISSED;
     }
     ItemRef compass = e.currentItem().copy();
-    compass.data().set(SEEKING, home + "|" + byLevel(getConfig().pulsesByLevel, use.level()));
+    int pulses = byLevel(getConfig().pulsesByLevel, use.level());
+    compass.data().set(SEEKING, home + "|" + pulses);
     compass.setGlintOverride(true);
+    pips(compass, home, pulses, pulses);
     e.setCancelled(true);
     e.setCurrentItem(compass);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    fx(use.player().eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
-        .sound(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.2F);
+    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_SEEK_BIND, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
+            .sound(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 
@@ -118,13 +125,36 @@ public final class SeekingTome extends PairAbility<SeekingTome.Config> {
     } else {
       compass.data().set(SEEKING, parts[0] + "|" + left);
     }
+    pips(compass, Id.parse(parts[0]), left, byLevel(getConfig().pulsesByLevel, use.level()));
+    CompassPort compasses = CompassPort.current();
+    if (compasses.available() && compasses.point(compass, found)) {
+      player.inventory().setMainHand(compass);
+      EnchantingCues.play(this, player.eyeLocation(), EnchantingDeclarations.CUE_SEEK_PULSE, EnchantingCues.facing(player), FxPriority.TRANSITION, player,
+          (FxEmitter fx) -> fx
+              .particle(Particles.END_ROD, 6, 0, 0, 0, 0.3D, 0.02D));
+      return Outcome.INSTANT;
+    }
     player.inventory().setMainHand(compass);
     player.setCompassTarget(found);
     int distance = (int) Math.round(found.position().withY(0D).distance(player.location().position().withY(0D)));
     HudStatus.show(player, TextFormat.LIGHT_PURPLE + Id.parse(parts[0]).path().replace('_', ' ') + TextFormat.GRAY + " " + distance + "m");
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.END_ROD, 6, 0, 0, 0, 0.3D, 0.02D);
+    EnchantingCues.play(this, player.eyeLocation(), EnchantingDeclarations.CUE_SEEK_PULSE, EnchantingCues.facing(player), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.END_ROD, 6, 0, 0, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
+  }
+
+  /** The charge left as pips in the compass tooltip, where components are registered. */
+  private static void pips(ItemRef compass, Id home, int left, int full) {
+    if (!EnchantingCues.registered()) {
+      return;
+    }
+    if (left <= 0) {
+      EnchantingDeclarations.SEEKING.remove(compass);
+      return;
+    }
+    EnchantingDeclarations.SEEKING.write(compass, home.path().replace('_', ' ') + " "
+        + "#".repeat(left) + "-".repeat(Math.max(0, full - left)));
   }
 
   /** The structure a treasure book seeks: the home of the first treasure enchantment it holds. */

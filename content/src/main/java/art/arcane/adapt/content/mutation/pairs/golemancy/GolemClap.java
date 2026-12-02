@@ -12,6 +12,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -79,8 +81,10 @@ public final class GolemClap extends PairAbility<GolemClap.Config> {
           .add(0D, getConfig().upwardForce, 0D);
       AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(push));
     }
-    fx(from.add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SWEEP_ATTACK, 3, 0.6D)
-        .ring(Particles.CLOUD, getConfig().swarmRadius, 16, 0.2D);
+    if (!ShockPort.current().shock(from, new ShockSpec(getConfig().swarmRadius, getConfig().force, 8, owner))) {
+      fx(from.add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SWEEP_ATTACK, 3, 0.6D)
+          .ring(Particles.CLOUD, getConfig().swarmRadius, 16, 0.2D);
+    }
     return Outcome.INSTANT;
   }
 

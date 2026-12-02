@@ -3,7 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -102,9 +102,10 @@ public final class SoftGroundFooting extends PairAbility<SoftGroundFooting.Confi
     } else {
       e.setDamage(left);
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.POOF, 6, 0, 0.1D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_SAND_BREAK, 0.5F, 0.8F);
+    HerbalismRootedFooting.roots(this, player, player.location(), null, Id.adapt("dustwave"), FxPriority.COMBAT,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.POOF, 6, 0, 0.1D, 0, 0.3D, 0.02D)
+            .sound(Sounds.BLOCK_SAND_BREAK, 0.5F, 0.8F));
     return Outcome.INSTANT;
   }
 

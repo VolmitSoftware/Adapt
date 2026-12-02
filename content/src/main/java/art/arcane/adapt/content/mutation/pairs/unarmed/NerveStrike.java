@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,12 +25,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Unarmed leading Stealth, second ability: an unseen combo hit presses harder and silences the mob. */
 public final class NerveStrike extends PairAbility<NerveStrike.Config> {
+  private static final Rgb INK_TINT = new Rgb(40, 34, 64);
   private final Map<UUID, Long> unseen = new ConcurrentHashMap<>();
 
   public NerveStrike(MutationSlot slot) {
@@ -68,12 +75,15 @@ public final class NerveStrike extends PairAbility<NerveStrike.Config> {
       UnarmedPressure.stack(victim, UnarmedPressure.SLOWNESS, getConfig().maxSlownessAmplifier,
           getConfig().slownessTicks);
     }
-    if (!victim.isSilent()) {
+    if (UnarmedFx.effect(victim, AdaptIds.Effects.SILENCED, getConfig().silenceTicks, 0)) {
+      UnarmedFx.layer(victim, AdaptIds.Layers.UNARMED_PRESSURE_POINTS, 1, INK_TINT, getConfig().silenceTicks, null);
+    } else if (!victim.isSilent()) {
       victim.setSilent(true);
       AdaptApi.scheduler().runEntity(victim, () -> victim.setSilent(false), getConfig().silenceTicks);
     }
-    fx(victim.location().add(0D, victim.height(), 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SCULK_SOUL, 4, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+    cue(victim.location().add(0D, victim.height(), 0D), FxCue.of(UnarmedDeclarations.cue("nerve")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
+        .particle(Particles.SCULK_SOUL, 4, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

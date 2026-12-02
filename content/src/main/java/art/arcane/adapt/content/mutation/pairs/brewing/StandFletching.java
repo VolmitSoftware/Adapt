@@ -4,16 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.adaptation.brewing.BrewingLingering;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,6 +46,8 @@ public final class StandFletching extends PairAbility<StandFletching.Config> {
   private static final Id TIPPED_ARROW = Id.minecraft("tipped_arrow");
   private static final Id BREWING_STAND = Id.minecraft("brewing_stand");
   private static final double ARROW_SHARE = 0.125D;
+  private static final double REACH = 5.0D;
+  private Subscription fletchKey = Subscription.NONE;
 
   public StandFletching(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
@@ -52,11 +59,33 @@ public final class StandFletching extends PairAbility<StandFletching.Config> {
     statLore(v, Format.pc(byLevel(getConfig().lingeringShareByLevel, level), 0), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    fletchKey.cancel();
+    fletchKey = BindingRoute.on(this, BrewingDeclarations.BIND_STAND_FLETCHING, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    fletchKey.cancel();
+    fletchKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void pressed(PlayerRef player) {
+    BlockRef block = player.targetBlock(REACH);
+    if (block == null || !BREWING_STAND.equals(block.type()) || !ARROW.equals(player.inventory().mainHand().type())
+        || getActiveLevel(player) <= 0 || !player.uuid().equals(BlockOwners.owner(block).orElse(null))) {
+      return;
+    }
+    fire(player, null, block.center(), false, block);
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef block = e.clickedBlock();
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || block == null
+    if (!BindingRoute.vanilla(player, BrewingDeclarations.BIND_STAND_FLETCHING) || e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || block == null
         || !BREWING_STAND.equals(block.type()) || !player.isSneaking() || e.item() == null
         || !ARROW.equals(e.item().type()) || getActiveLevel(player) <= 0
         || !player.uuid().equals(BlockOwners.owner(block).orElse(null))) {
@@ -90,12 +119,14 @@ public final class StandFletching extends PairAbility<StandFletching.Config> {
     tips.setPotionContents(PotionContents.EMPTY.withCustomEffects(tipped));
     arrows.setAmount(arrows.amount() - count);
     player.inventory().setMainHand(arrows.amount() <= 0 ? AdaptApi.platform().host().items().empty() : arrows);
+    Brews.fly(tips, use.center(), player);
     for (ItemRef leftover : player.inventory().addItem(tips)) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
     stand.get().setBottle(slot, AdaptApi.platform().host().items().create(Id.minecraft("glass_bottle"), 1));
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 10, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.ARROW_DIP), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.WITCH, 10, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

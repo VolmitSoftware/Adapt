@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +31,7 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -113,11 +118,7 @@ public final class HoglinTamer extends PairAbility<HoglinTamer.Config> {
     if (target instanceof PlayerRef || PetEvents.ownedBy(target, owner)) {
       return;
     }
-    for (MobRef hoglin : BondedBeasts.near(owner, getConfig().followRadius, TYPES)) {
-      if (hoglin != target) {
-        hoglin.setTarget(target);
-      }
-    }
+    BondedBeasts.defend(owner, target, BondedBeasts.near(owner, getConfig().followRadius, TYPES));
   }
 
   @Override
@@ -133,13 +134,18 @@ public final class HoglinTamer extends PairAbility<HoglinTamer.Config> {
     }
     spend(player);
     if (ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
-      fx(hoglin.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.3D);
+      cue(hoglin.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_HOGLIN_REFUSE,
+              FxArgs.builder().vector("direction", hoglin.location().direction()).build()),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.SMOKE, 6, 0.3D));
       return Outcome.INSTANT;
     }
     BondedBeasts.bond(hoglin, player);
     hoglin.setTarget(null);
     hoglin.setPersistent(true);
-    fx(hoglin.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HEART, 6, 0.4D);
+    cue(hoglin.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_HOGLIN_BOND, FxArgs.EMPTY),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.HEART, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

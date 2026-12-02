@@ -5,7 +5,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -101,10 +104,25 @@ public final class DeathSwing extends RitesSaveAbility<DeathSwing.Config> {
     int healed = (int) Math.min(caught.size() + 1, byLevel(getConfig().healCapByLevel, use.level()));
     player.setHealth(Math.min(player.maxHealth(), player.health() + (healed * getConfig().healPerMob)));
     Loc center = player.location();
-    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.SWEEP_ATTACK, radius * 0.7D, 12, 1D)
-        .chord(Sounds.ENTITY_SKELETON_HURT, 0.8F, 0.6F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.8F);
+    TragoulCues.play(this, center, TragOulDeclarations.CUE_DEATH_SWING, swingArgs(player, radius, caught),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .ring(Particles.SWEEP_ATTACK, radius * 0.7D, 12, 1D)
+            .chord(Sounds.ENTITY_SKELETON_HURT, 0.8F, 0.6F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.8F));
     return Outcome.INSTANT;
+  }
+
+  /** A blood arc along the swing, and a drain ribbon back from each mob it caught. */
+  static FxArgs swingArgs(PlayerRef player, double radius, List<LivingRef> caught) {
+    int count = Math.min(caught.size(), FxArgs.MAX_ENTRIES - 4);
+    FxArgs.Builder args = FxArgs.builder()
+        .entity("player", player.uuid())
+        .number("radius", radius)
+        .number("yaw", player.location().yaw())
+        .integer("count", count);
+    for (int index = 0; index < count; index++) {
+      args.entity("t" + index, caught.get(index).uuid());
+    }
+    return args.build();
   }
 
   private static boolean axe(ItemRef item) {

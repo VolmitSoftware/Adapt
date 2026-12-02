@@ -1,14 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -27,6 +35,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.UUID;
 
@@ -36,7 +45,10 @@ import java.util.UUID;
  */
 public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
   private static final DataKey<Byte> BANKED_KEY = DataKey.adapt("rift-banked-globe", DataCodecs.BYTE);
-  private static final Id MAGMA_CREAM = Id.minecraft("magma_cream");
+  /** A banked globe cracking open in the hand: a short crack and a burst in the globe's colour. */
+  public static final Id TAKE_CUE = Id.adapt("rift/banked_globe_take");
+  private static final Rgb BLOOD = new Rgb(190, 30, 40);
+  private static final Rgb BONE = new Rgb(232, 226, 205);
   private static final double GLOBE_SEARCH = 1.5D;
 
   public BankedGlobes(MutationSlot slot) {
@@ -98,6 +110,9 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
     player.inventory().setMainHand(held.amount() <= 1
         ? AdaptApi.platform().host().items().empty() : held.copyWithAmount(held.amount() - 1));
     harvest.applyBuff(player, blood, Math.max(1, harvest.getLevel(player)));
+    Fx.cue(this, RiftFidelity.hand(player), new FxCue(TAKE_CUE, FxArgs.builder().color("color", blood ? BLOOD : BONE)
+        .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter unused) -> {
+        });
   }
 
   @Override
@@ -106,19 +121,23 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
     if (globe == null || !globe.isValid() || globe.isDead() || !AdaptApi.scheduler().owns(globe)) {
       return Outcome.MISSED;
     }
+    ItemRef banked = banked(globe.item());
     PlayerRef player = use.player();
-    if (!RiftEnderStash.store(player, banked(globe.item()))) {
+    if (!RiftEnderStash.store(player, banked)) {
       return Outcome.MISSED;
     }
+    Loc from = globe.location();
     globe.remove();
-    RiftVoidMagnet.pullFx(this, player, 1);
+    if (!RiftFidelity.intoTear(this, banked, from, RiftFidelity.hand(player), player)) {
+      RiftVoidMagnet.pullFx(this, player, 1);
+    }
     return Outcome.INSTANT;
   }
 
   /** A copy of a Bone Harvest globe stack that can be used from the hand. */
   private static ItemRef banked(ItemRef globe) {
     ItemRef banked = globe.copy();
-    banked.data().set(BANKED_KEY, (byte) (MAGMA_CREAM.equals(banked.type()) ? 1 : 0));
+    banked.data().set(BANKED_KEY, (byte) (TragOulDeclarations.isBloodGlobe(banked) ? 1 : 0));
     return banked;
   }
 

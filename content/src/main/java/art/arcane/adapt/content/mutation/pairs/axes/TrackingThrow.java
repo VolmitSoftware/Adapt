@@ -12,8 +12,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterPredatorFocus;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,7 +26,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,10 +34,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Axes leading Hunter, first ability: a thrown axe opens a Blood Trail and readies a focused follow-up swing. */
 public final class TrackingThrow extends PairAbility<TrackingThrow.Config> {
   private static final int MAX_TRAILS = 64;
+  private static final Rgb TRAIL_RED = new Rgb(170, 20, 30);
   private final Map<UUID, Mark> marks = new ConcurrentHashMap<>();
 
   public TrackingThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+    AxesKit.onImpact(Id.adapt("axes/pair/tracking_throw"), this::impact);
   }
 
   @Override
@@ -45,8 +50,15 @@ public final class TrackingThrow extends PairAbility<TrackingThrow.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    if (player == null || !(e.hitEntity() instanceof LivingRef target) || target instanceof PlayerRef
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (!(impact.hitEntity() instanceof LivingRef target) || target instanceof PlayerRef
         || getActiveLevel(player) <= 0 || !canDamageTarget(player, target)) {
       return;
     }
@@ -66,10 +78,18 @@ public final class TrackingThrow extends PairAbility<TrackingThrow.Config> {
       trail.wounds.mark(player, target, trail.getTrailDurationTicks(trailLevel), trail.getTrackingRange(trailLevel),
           MAX_TRAILS);
     }
-    marks.put(player.uuid(), new Mark(target.uuid(),
-        System.currentTimeMillis() + byLevel(getConfig().windowMillisByLevel, use.level()), use.level()));
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D);
+    long window = byLevel(getConfig().windowMillisByLevel, use.level());
+    marks.put(player.uuid(), new Mark(target.uuid(), System.currentTimeMillis() + window, use.level()));
+    int ticks = (int) (window / 50L);
+    boolean marked = AxesKit.mark(this, player, target, TRAIL_RED, true, ticks);
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      screen.play(player, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_VIGNETTE, 0.25F, 3, Math.max(1, ticks - 6), 3, TRAIL_RED));
+    }
+    if (!marked) {
+      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 
@@ -85,6 +105,7 @@ public final class TrackingThrow extends PairAbility<TrackingThrow.Config> {
       return;
     }
     marks.remove(player.uuid());
+    ScreenPort.current().stop(player, AdaptIds.ScreenEffects.SCREEN_VIGNETTE);
     HunterPredatorFocus focus = owned(HunterPredatorFocus.ID, HunterPredatorFocus.class);
     if (mark.until() < System.currentTimeMillis() || focus == null || !focus.isEnabled()) {
       return;

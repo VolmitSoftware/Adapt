@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -44,11 +48,33 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
   private final AgilityRoll roll = new AgilityRoll(this, playerState());
   public final Cooldowns struckAt = cooldowns();
   private final Map<UUID, Boolean> wasOnGround = playerState();
+  private final MotionGrant kip = MotionGrant.of(AgilityMotionIds.KERNEL_KIP_UP);
+  private final MotionGrant rollKernel = MotionGrant.of(AgilityMotionIds.KERNEL_ROLL);
 
   public Untouchable() {
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("rabbit_foot"));
+    kip.onAct(ID, this::kipped);
+    pulseOwners(() -> 1000L, kip::hasGrants, (UUID id) -> MotionGrant.live(), (PlayerRef p) -> {
+      int level = getActiveLevel(p);
+      kip.sync(p, ID, new MotionTuning(level, Map.of("push", getConfig().recoverySpeed)));
+      rollKernel.sync(p, ID, MotionTuning.ofLevel(level));
+    });
+  }
+
+  @Override
+  public void unregister() {
+    super.unregister();
+    kip.clear(ID);
+    rollKernel.clear(ID);
+  }
+
+  private void kipped(PlayerRef p, MotionResult result) {
+    if (getActiveLevel(p) > 0) {
+      struckAt.clear(p.uuid());
+      addStat(p, "agility.untouchable.recoveries", 1);
+    }
   }
 
   @Override
@@ -97,6 +123,15 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
 
     int durationTicks = getSpeedDurationTicks(level);
     struckAt.mark(p.uuid());
+    if (MotionGrant.live() && kip.granted(p.uuid())) {
+      long window = getRecoveryWindowMillis(level);
+      kip.charge(p, 1, 0);
+      AdaptApi.scheduler().runEntity(p, () -> {
+        if (struckAt.remaining(p.uuid(), window) <= 0) {
+          kip.charge(p, 0, 0);
+        }
+      }, Math.max(1L, window / 50L) + 1L);
+    }
     AgilityKip.speedBurst(this, p, getSpeedAmplifier(level), durationTicks);
     cue(p, MutationCue.BOON);
     LingeringSound lingering = linger(p);
@@ -118,7 +153,9 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
       }
 
       e.setCancelled(true);
-      roll.roll(p, getConfig().rollProneTicks, prevented);
+      if (!MotionGrant.live()) {
+        roll.roll(p, getConfig().rollProneTicks, prevented);
+      }
       cue(p, MutationCue.BOON);
       addStat(p, "agility.untouchable.fall-damage-prevented", prevented);
     });
@@ -126,6 +163,9 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
+    if (MotionGrant.live()) {
+      return;
+    }
     PlayerRef p = e.player();
     UUID id = p.uuid();
     boolean groundNow = p.isOnGround();

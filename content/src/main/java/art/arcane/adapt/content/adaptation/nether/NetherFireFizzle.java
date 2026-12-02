@@ -2,6 +2,11 @@ package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 
@@ -29,7 +34,9 @@ public final class NetherFireFizzle {
     }
     boolean warded = cooldowns.isReady(id, 3000L);
     cooldowns.mark(id);
-    NetherFireResist.fizzleFx(owner, p, warded);
+    AxeFidelity.cue(owner, p, NetherDeclarations.Cues.FIRE_FIZZLE, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p,
+        () -> NetherFireResist.fizzleFx(owner, p, warded));
     return true;
   }
 }

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -75,10 +78,12 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
     ItemRef kept = AdaptApi.platform().host().items().create(TIPPED_ARROW, 1);
     kept.setPotionContents(tip);
     PlayerRef player = use.player();
+    ArrowShots.flyHome(kept, e.projectile().location(), player);
     for (ItemRef leftover : player.inventory().addItem(kept)) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
-    fx(e.projectile().location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.WITCH, 5, 0.2D);
+    cue(e.projectile().location(), FxCue.of(RangedPairCues.KEPT_TIPS), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WITCH, 5, 0.2D));
     return Outcome.INSTANT;
   }
 

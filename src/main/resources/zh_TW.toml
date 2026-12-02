@@ -43915,3 +43915,24 @@ lore1 = "每秒生命值"
 name = "魔像投擲"
 description = "雙手空著，對你自己的銅魔像或霜魔像潛行並右鍵點擊，把它扔向你注視的位置。它會傷害第一個撞上的生物或玩家並使其緩速，落地時自己不受墜落傷害。"
 lore1 = "傷害"
+
+[adapt.client.required]
+missing = "此伺服器需要 Adapt 模組。請為 {loader} {minecraft} 安裝 Adapt {version}。{url}"
+mismatch = "Adapt 版本不一致。伺服器：{server_version} 建置 {server_build}。你：{client_version} 建置 {client_build}。{url}"
+content = "Adapt 內容不一致。你這邊缺少或不同的：{namespaces}。"
+lost = "Adapt 模組停止回應：{reason}。請重新連線以繼續遊戲。"
+
+[adapt.architect.gravity_shift]
+name = "重力轉換"
+description = "用方向鍵把自己的重力轉向牆面或天花板。Shift 加方向鍵轉向那面牆，上翻到天花板，下返回，左退回一步。"
+lore1 = "脫離世界重力的秒數"
+lore2 = "轉換後免除的墜落格數"
+lore3 = "轉向 3 格內的牆面"
+lore4 = "加入天花板翻轉，8 格內的表面"
+lore5 = "無需表面；選面最遠 16 格"
+lore = ["脫離世界重力的秒數", "轉換後免除的墜落格數", "轉向 3 格內的牆面", "加入天花板翻轉，8 格內的表面", "無需表面；選面最遠 16 格"]
+
+[adapt.skill.architect.group]
+building = "建造"
+working = "塑形"
+moving = "移動"

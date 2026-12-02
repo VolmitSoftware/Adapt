@@ -12,6 +12,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -73,6 +75,12 @@ public final class TridentSpade extends PairAbility<TridentSpade.Config> {
         break;
       }
       drops.addAll(block.drops(tool, player));
+      if (BreakWavePort.current().available()
+          && BreakWavePort.current().start(player, List.of(block), new BreakWaveSpec(1, 2 + (dug * 2),
+          (BlockRef cracked) -> cracked.setType(AIR, true), null))) {
+        block = block.relative(BlockFace.DOWN);
+        continue;
+      }
       fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
           .particle(Particles.CLOUD, 4, 0D, 0D, 0D, 0.3D, 0.02D);
       block.setType(AIR, true);

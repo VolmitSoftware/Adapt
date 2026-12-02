@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -23,8 +24,10 @@ import java.util.List;
  * smelting ore.
  */
 public final class OreFurnace extends AuraPulse<OreFurnace.Config> {
+  private static final int PULSE_TICKS = 100;
+
   public OreFurnace(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("blast_furnace"), 5000L);
+    super(slot, Config.class, Id.minecraft("blast_furnace"), PULSE_TICKS * 50L);
   }
 
   @Override
@@ -50,8 +53,12 @@ public final class OreFurnace extends AuraPulse<OreFurnace.Config> {
     boolean worked = false;
     for (BlockRef block : found.blocks()) {
       FurnaceRef furnace = block.furnace().orElse(null);
-      if (furnace != null && smeltingOre(block) && ChronosAura.advanceFurnace(this, use.player(), block, furnace,
-          (int) Math.round(furnace.cookTimeTotal() * boost))) {
+      if (furnace == null || !smeltingOre(block)) {
+        continue;
+      }
+      int jump = (int) Math.round(furnace.cookTimeTotal() * boost);
+      if (ChronosFidelity.accelerate(block, 1D + (jump / (double) PULSE_TICKS), PULSE_TICKS)
+          || ChronosAura.advanceFurnace(this, use.player(), block, furnace, jump)) {
         ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), true, use.player());
         worked = true;
       }

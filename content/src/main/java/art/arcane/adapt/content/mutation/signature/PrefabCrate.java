@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -49,6 +50,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.platform.value.Loc;
 
 
 /**
@@ -204,6 +215,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     }
     previews.remove(player.uuid());
     displays().clearViewer(getId().toString(), player.uuid());
+    MarkPort.current().clearViewer(getId().toString(), player.uuid());
     unfolding.put(player.uuid(), anchor);
     try {
       fire(player, null, anchor.location(), false);
@@ -252,7 +264,27 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       player.inventory().setMainHand(held);
       return Outcome.MISSED;
     }
+    unfoldFx(player, anchor, placements, data);
     return Outcome.INSTANT;
+  }
+
+  /** The crate opening and each block flying out of it toward its place, in build order. */
+  private void unfoldFx(PlayerRef player, BlockRef anchor, List<ArchitectPattern.Placement> placements, Crate.Data data) {
+    Loc mouth = anchor.center();
+    cue(mouth, new FxCue(CraftingDeclarations.CUE_PREFAB_CRATE, FxArgs.builder().integer("blocks", placements.size())
+        .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter unused) -> {
+        });
+    int flown = 0;
+    for (ArchitectPattern.Placement placement : placements) {
+      Id unit = placement.state().placementItem();
+      if (flown >= Skyhook.MAX_GHOSTS || unit == null || data.contents.getOrDefault(unit.toString(), 0) <= 0) {
+        continue;
+      }
+      if (!FidelityKit.fly(items().create(unit, 1), mouth, placement.block().center())) {
+        return;
+      }
+      flown++;
+    }
   }
 
   private void preview(PlayerRef player, Crate.Data data, BlockRef anchor) {
@@ -262,13 +294,22 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
         data.template.turns, System.currentTimeMillis() + (long) (getConfig().previewSeconds * 1000D)));
     ViewerDisplayPort displays = displays();
     displays.clearViewer(getId().toString(), player.uuid());
+    MarkPort marks = MarkPort.current();
+    boolean ghosts = marks.renders(player);
+    if (ghosts) {
+      marks.clearViewer(getId().toString(), player.uuid());
+    }
     int ticks = (int) Math.max(20L, Math.round(getConfig().previewSeconds * 20D));
     int shown = 0;
     for (ArchitectPattern.Placement placement : placements) {
       if (shown >= Skyhook.MAX_GHOSTS) {
         break;
       }
-      if (open(placement.block())) {
+      if (open(placement.block()) && ghosts) {
+        marks.ghost(getId().toString(), "ghost:" + shown, player, placement.block().location(), placement.state(),
+            MarkStyle.outline(GHOST).filled(0.35F), ticks);
+        shown++;
+      } else if (open(placement.block())) {
         displays.showBlock(getId().toString(), "ghost:" + shown, player, placement.block().location(), placement.state(), GHOST,
             ticks);
         shown++;
@@ -446,10 +487,12 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
 
   /** The crate item: the template it packs and the blocks it holds for that build. */
   public static final class Crate extends MutationTool<Crate.Data> {
+    public static final CustomItem.Definition<Data> ITEM =
+        ToolItems.builder(TOOL_ID, CHEST, Data.class, new Data()).build();
     private final PrefabCrate owner;
 
     private Crate(PrefabCrate owner) {
-      super(ToolItems.builder(TOOL_ID, CHEST, Data.class, new Data()).build(), owner, 1);
+      super(ITEM, owner, 1);
       this.owner = owner;
     }
 

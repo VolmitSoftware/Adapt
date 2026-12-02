@@ -1,10 +1,18 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import java.util.Map;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -32,6 +40,8 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
  * Wind Up, Slipstream Slide and Marathoner fused: running keeps adding speed up to a ceiling that rises with level, a
@@ -47,12 +57,50 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   private final Cooldowns slideCooldown = cooldowns();
   private final Cooldowns lastSprint = cooldowns();
   private final Cooldowns slideCarry = cooldowns();
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SLIDE);
+  private static final List<Consumer<PlayerRef>> SLIDE_WATCHERS = new CopyOnWriteArrayList<>();
 
   public Slipstream() {
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("blue_ice"));
     setInterval(50);
+    kernel.onAct(ID, this::slid);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(),
+        (PlayerRef p) -> kernel.sync(p, ID, new MotionTuning(getActiveLevel(p), Map.of(
+            "speed", getSlideForce(getActiveLevel(p)),
+            "maxTicks", (double) getSlideTicks(getActiveLevel(p)),
+            "cooldown", (double) Math.max(1L, getSlideCooldownMillis(getActiveLevel(p)) / 50L)))));
+  }
+
+  private void slid(PlayerRef p, MotionResult result) {
+    if (result.cue() == null || !AgilityMotionIds.CUE_SLIDE.equals(result.cue().id()) || getActiveLevel(p) <= 0) {
+      return;
+    }
+    slideCarry.mark(p.uuid());
+    int level = getActiveLevel(p);
+    HudStatus.cooldown(p, this, (getSlideTicks(level) * 50L) + getSlideCooldownMillis(level));
+    cue(p, MutationCue.BOON);
+    addStat(p, "agility.slipstream.slides", 1);
+    started(p);
+  }
+
+  /**
+   * Calls {@code watcher} on the player's thread as each Slipstream slide starts, whichever key or kernel set it off.
+   */
+  public static Subscription onSlide(Consumer<PlayerRef> watcher) {
+    SLIDE_WATCHERS.add(watcher);
+    return () -> SLIDE_WATCHERS.remove(watcher);
+  }
+
+  private static void started(PlayerRef p) {
+    for (Consumer<PlayerRef> watcher : SLIDE_WATCHERS) {
+      AdaptApi.scheduler().runEntity(p, () -> watcher.accept(p));
+    }
+  }
+
+  private boolean kernelSliding(PlayerRef p) {
+    return MotionGrant.live() && kernel.state(p).phase() == AgilityKernels.SLIDING;
   }
 
   @Override
@@ -69,6 +117,7 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   public void unregister() {
     super.unregister();
     slide.shutdown();
+    kernel.clear(ID);
   }
 
   @Override
@@ -89,7 +138,7 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
 
   /** Whether the player is in a Slipstream slide. */
   public boolean sliding(PlayerRef p) {
-    return slide.sliding(p.uuid());
+    return MotionGrant.live() ? kernelSliding(p) : slide.sliding(p.uuid());
   }
 
   public int featherfootLevel(int level) {
@@ -128,6 +177,9 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
+    if (MotionGrant.live()) {
+      return;
+    }
     PlayerRef p = e.player();
     if (!e.isSneaking()) {
       if (preference(p, AgilitySlipstreamSlide.CONTROL) == AgilitySlipstreamSlide.Control.HOLD) {
@@ -192,6 +244,7 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
     LingeringSound lingering = linger(p);
     AdaptApi.scheduler().runEntity(p, lingering::stop, slideTicks);
     addStat(p, "agility.slipstream.slides", 1);
+    started(p);
   }
 
   private boolean carried(UUID id, int level) {
@@ -217,16 +270,16 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
     return getConfig().speedPerStepBase + (level * getConfig().speedPerStepPerLevel);
   }
 
-  double getSlideForce(int level) {
+  public double getSlideForce(int level) {
     return getConfig().slideForceBase + (level * getConfig().slideForcePerLevel);
   }
 
-  long getSlideCooldownMillis(int level) {
+  public long getSlideCooldownMillis(int level) {
     return (long) Math.max(getConfig().minimumSlideCooldownMillis,
         getConfig().slideCooldownMillisBase - (level * getConfig().slideCooldownMillisPerLevel));
   }
 
-  int getSlideTicks(int level) {
+  public int getSlideTicks(int level) {
     return Math.max(3, getConfig().slideTicksBase + (level * getConfig().slideTicksPerLevel));
   }
 

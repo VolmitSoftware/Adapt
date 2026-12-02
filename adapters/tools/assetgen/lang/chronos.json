@@ -1,0 +1,12 @@
+{
+  "en_us": {
+    "key.adapt.chronos.trigger": "Chronos Trigger",
+    "key.adapt.chronos.recall": "Instant Recall",
+    "key.adapt.chronos.pocket_watch": "Pocket Watch Drift",
+    "key.adapt.chronos.stasis": "Amethyst Shard",
+    "key.adapt.chronos.clock": "Clock Click",
+    "key.adapt.chronos.pearl_stasis": "Pearl Stasis",
+    "effect.adapt.slowed_time": "Slowed Time",
+    "effect.adapt.stasis": "Stasis"
+  }
+}

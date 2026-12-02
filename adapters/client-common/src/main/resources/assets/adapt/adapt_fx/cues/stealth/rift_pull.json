@@ -1,0 +1,54 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:void_mote",
+        "radius": 0.7,
+        "points": 10
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:void_mote",
+        "radius": 0.45,
+        "points": 8
+      }
+    },
+    {
+      "at": 4,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:void_mote",
+        "radius": 0.2,
+        "points": 6
+      }
+    },
+    {
+      "at": 5,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:pocket_rift",
+        "count": 1
+      }
+    },
+    {
+      "at": 6,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:umbra_wisp",
+        "count": 3,
+        "spread": 0.1
+      },
+      "sound": {
+        "id": "minecraft:block.ender_chest.close",
+        "volume": 0.5,
+        "pitch": 1.2
+      }
+    }
+  ]
+}

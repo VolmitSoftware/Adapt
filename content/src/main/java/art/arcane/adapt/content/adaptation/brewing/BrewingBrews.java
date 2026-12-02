@@ -4,7 +4,6 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.platform.entity.EffectInstance;
-import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
@@ -57,7 +56,7 @@ public final class BrewingBrews {
   public static List<EffectInstance> effectsOf(List<BrewingRecipe> recipes) {
     List<EffectInstance> effects = new ArrayList<>();
     for (BrewingRecipe recipe : recipes) {
-      effects.addAll(recipe.result().potionContents().map(PotionContents::customEffects).orElse(List.of()));
+      effects.addAll(BrewResults.effects(recipe.result()));
     }
     return effects;
   }

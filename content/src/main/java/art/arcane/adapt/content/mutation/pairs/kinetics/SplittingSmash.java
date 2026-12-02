@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,6 +34,7 @@ import java.util.List;
  * their armor and knocks raised shields down.
  */
 public final class SplittingSmash extends PairAbility<SplittingSmash.Config> {
+  private static final Id CUE_SPLIT = Id.adapt("kinetics/splitting_smash");
   private static final Id SHIELD = Id.minecraft("shield");
   private final AxeSunderMarks sunder = new AxeSunderMarks(this, Id.of("adapt", "kinetics-splitting-sunder"),
       (LivingRef target) -> { }, (PlayerRef player) -> { });
@@ -67,6 +72,7 @@ public final class SplittingSmash extends PairAbility<SplittingSmash.Config> {
       return Outcome.MISSED;
     }
     Vec3 throwing = facing.normalize().multiply(getConfig().force).withY(getConfig().lift);
+    ShockPort.current().shock(p.location(), new ShockSpec(getConfig().radius, 0.0D, 6, p).cone(facing.normalize(), 30D));
     int stacks = byLevel(getConfig().stacksByLevel, use.level());
     int shieldTicks = byLevel(getConfig().shieldTicksByLevel, use.level());
     for (LivingRef target : targets) {
@@ -83,9 +89,10 @@ public final class SplittingSmash extends PairAbility<SplittingSmash.Config> {
         }
       }, 1L);
     }
-    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(p.location(), new FxCue(CUE_SPLIT, KineticsKit.args(this).number("dx", facing.normalize().x() * getConfig().radius)
+        .number("dz", facing.normalize().z() * getConfig().radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .arc(Particles.SWEEP_ATTACK, 1.5D, 5, Math.toRadians(p.location().yaw()), Math.PI / 2D, 0.5D)
-        .sound(Sounds.ITEM_SHIELD_BREAK, 0.6F, 0.8F);
+        .sound(Sounds.ITEM_SHIELD_BREAK, 0.6F, 0.8F));
     return Outcome.INSTANT;
   }
 

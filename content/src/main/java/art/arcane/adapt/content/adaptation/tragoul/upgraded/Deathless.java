@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.tragoul.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -9,13 +10,13 @@ import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrow;
@@ -23,12 +24,15 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulPreferences;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSpirit;
 import art.arcane.adapt.content.golem.ServantFrame;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -53,6 +57,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
 
   private final Cooldowns absorbCooldowns = cooldowns();
   private final Cooldowns raiseCooldowns = cooldowns();
+  private Subscription raiseKey = Subscription.NONE;
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
 
   public Deathless() {
@@ -112,6 +117,11 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
     tryPreventDeath(e);
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityTargetEvent e) {
+    TragoulSpirit.keepHidden(e);
+  }
+
   public void tryPreventDeath(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || e.finalDamage() < p.health()) {
       return;
@@ -143,7 +153,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || e.hand() != Hand.MAIN_HAND || e.item() == null || !BONE.equals(e.item().type())
+    if (!BindingRoute.vanilla(p, TragOulDeclarations.BIND_RAISE) || !p.isSneaking() || e.hand() != Hand.MAIN_HAND || e.item() == null || !BONE.equals(e.item().type())
         || (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)) {
       return;
     }
@@ -154,6 +164,28 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
       }
       raiseByHand(p, level);
     });
+  }
+
+  private void raisePressed(PlayerRef p) {
+    withAdaptedPlayer(p, () -> {
+      int level = getActiveLevel(p);
+      if (level > 0) {
+        raiseByHand(p, level);
+      }
+    });
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    raiseKey.cancel();
+    raiseKey = BindingRoute.on(this, TragOulDeclarations.BIND_RAISE, this::raisePressed);
+  }
+
+  @Override
+  public void unregister() {
+    raiseKey.cancel();
+    raiseKey = Subscription.NONE;
+    super.unregister();
   }
 
   private void raiseByHand(PlayerRef p, int level) {

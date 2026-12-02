@@ -43915,3 +43915,24 @@ lore1 = "Salute al secondo"
 name = "Lancio del Golem"
 description = "Accovacciati e clicca con il destro sul tuo golem di rame o di gelo con entrambe le mani vuote per lanciarlo dove guardi. Danneggia il primo mob o giocatore che colpisce e gli dà Lentezza, e non subisce danni da caduta quando atterra."
 lore1 = "Danni"
+
+[adapt.client.required]
+missing = "Questo server richiede la mod Adapt. Installa Adapt {version} per {loader} {minecraft}. {url}"
+mismatch = "Le versioni di Adapt non coincidono. Server: {server_version} build {server_build}. Tu: {client_version} build {client_build}. {url}"
+content = "I contenuti di Adapt non coincidono. Mancanti o diversi da te: {namespaces}."
+lost = "La mod Adapt ha smesso di rispondere: {reason}. Riconnettiti per continuare a giocare."
+
+[adapt.architect.gravity_shift]
+name = "Spostamento di gravità"
+description = "Rivolgi la tua gravità verso un muro o il soffitto con le frecce. Shift e una freccia ti girano su quel muro, Su ti porta al soffitto, Giù ti riporta indietro, Sinistra torna di un passo."
+lore1 = "Secondi senza la gravità del mondo"
+lore2 = "Blocchi di caduta perdonati dopo uno spostamento"
+lore3 = "Gira su un muro entro 3 blocchi"
+lore4 = "Aggiunge il giro sul soffitto, facce entro 8 blocchi"
+lore5 = "Nessuna faccia richiesta; scelta faccia fino a 16 blocchi"
+lore = ["Secondi senza la gravità del mondo", "Blocchi di caduta perdonati dopo uno spostamento", "Gira su un muro entro 3 blocchi", "Aggiunge il giro sul soffitto, facce entro 8 blocchi", "Nessuna faccia richiesta; scelta faccia fino a 16 blocchi"]
+
+[adapt.skill.architect.group]
+building = "Costruzione"
+working = "Modellazione"
+moving = "Movimento"

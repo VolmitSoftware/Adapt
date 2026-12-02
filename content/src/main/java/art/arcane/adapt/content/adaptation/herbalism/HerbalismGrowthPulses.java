@@ -64,6 +64,10 @@ public final class HerbalismGrowthPulses {
 
     /** Food level the hunger cost never takes the player under. */
     int foodFloor(PlayerRef player);
+
+    /** Runs on the block's thread after {@code block} grew {@code stages} stages for {@code player}. */
+    default void grew(PlayerRef player, BlockRef block, int stages) {
+    }
   }
 
   public record Pulse(double radius, int samples, double strength, double foodCost, boolean surfaceOnly) {
@@ -237,12 +241,13 @@ public final class HerbalismGrowthPulses {
       return;
     }
     BlockStateRef ageable = block.state();
-    if (ageable.age() < 0) {
+    boolean real = HerbalismFidelity.realGrowth();
+    if (ageable.age() < 0 && !real) {
       completeGrowthSample(sample.pulse, 0);
       return;
     }
 
-    int remainingAge = ageable.maxAge() - ageable.age();
+    int remainingAge = ageable.age() < 0 ? (int) Math.max(1D, sample.strength) : ageable.maxAge() - ageable.age();
     if (remainingAge <= 0) {
       completeGrowthSample(sample.pulse, 0);
       return;
@@ -297,6 +302,10 @@ public final class HerbalismGrowthPulses {
       completeGrowthSample(mutation.pulse, 0);
       return;
     }
+    if (HerbalismFidelity.realGrowth()) {
+      applyRealGrowth(mutation, p, adaptPlayer, block);
+      return;
+    }
     BlockStateRef ageable = block.state();
     if (ageable.age() < 0 || ageable.age() >= ageable.maxAge() || !mayGrow(owner, p, block)) {
       completeGrowthSample(mutation.pulse, 0);
@@ -323,7 +332,30 @@ public final class HerbalismGrowthPulses {
     XpProvenance.recordBonemeal(block);
     BlockStateRef finalData = block.state();
     HerbalismGrowthAura.growFx(owner, p, block, finalData.age() >= 0 && finalData.age() >= finalData.maxAge());
+    planner.grew(p, block, grown);
     completeGrowthSample(mutation.pulse, grown);
+  }
+
+  /** Pays for and gives random ticks to a growable block, so it grows by its own rules, modded crops included. */
+  private void applyRealGrowth(GrowthMutation mutation, PlayerRef p, PlayerProfile adaptPlayer, BlockRef block) {
+    BlockStateRef state = block.state();
+    if ((state.age() >= 0 && state.age() >= state.maxAge()) || !mayGrow(owner, p, block)) {
+      completeGrowthSample(mutation.pulse, 0);
+      return;
+    }
+    int paid = 0;
+    while (paid < mutation.increments && owner.payHungerCost(p, "hunger", (int) Math.ceil(mutation.foodCost),
+        () -> adaptPlayer.consumeFood(mutation.foodCost, planner.foodFloor(p)))) {
+      paid++;
+    }
+    if (paid <= 0 || !HerbalismFidelity.grow(block, paid)) {
+      completeGrowthSample(mutation.pulse, 0);
+      return;
+    }
+    XpProvenance.recordBonemeal(block);
+    HerbalismGrowthAura.growFx(owner, p, block, false);
+    planner.grew(p, block, paid);
+    completeGrowthSample(mutation.pulse, paid);
   }
 
   private void completeGrowthSample(GrowthPulse pulse, int grown) {

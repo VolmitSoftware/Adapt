@@ -11,6 +11,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -68,7 +70,9 @@ public final class GolemStomp extends PairAbility<GolemStomp.Config> {
       mob.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), 0D) + lift, velocity.z()));
       mob.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().slowAmplifier));
     });
-    fx(mob.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.POOF, 8, 0.5D);
+    if (!ShockPort.current().shock(mob.location(), new ShockSpec(1.5D, lift, 6, use.player()))) {
+      fx(mob.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.POOF, 8, 0.5D);
+    }
     return Outcome.INSTANT;
   }
 

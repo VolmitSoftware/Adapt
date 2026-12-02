@@ -4,12 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,8 +26,11 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -49,8 +59,9 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
     }
     PlayerRef player = use.player();
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
-    EntityRef decoy = decoys.spawnDecoy(this, player, ticks, getConfig().pullRadius, (PlayerRef owner) -> {
-    });
+    EntityRef decoy = DecoyPort.current().available() ? body(player, save.at(), ticks)
+        : decoys.spawnDecoy(this, player, ticks, getConfig().pullRadius, (PlayerRef owner) -> {
+        });
     if (decoy == null) {
       return Outcome.MISSED;
     }
@@ -63,16 +74,34 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
         });
       }
     }
-    player.addEffect(EffectInstance.of(INVISIBILITY, getConfig().invisibleCapTicks, 0).withAmbient(true)
-        .withParticles(false));
+    if (TragoulCues.registered()) {
+      player.addEffect(EffectInstance.of(TragOulDeclarations.SPIRIT.id(), getConfig().invisibleCapTicks, 0)
+          .withAmbient(true).withParticles(false));
+      TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_SPIRIT).forTicks(getConfig().invisibleCapTicks));
+    } else {
+      player.addEffect(EffectInstance.of(INVISIBILITY, getConfig().invisibleCapTicks, 0).withAmbient(true)
+          .withParticles(false));
+    }
     hidden.put(player.uuid(), true);
     return Outcome.lasting(player, ticks);
+  }
+
+  /** The registered Shadow Decoy left where the player fell, wearing their gear; null when none could stand. */
+  private @Nullable EntityRef body(PlayerRef player, Loc at, int ticks) {
+    DecoySpec spec = DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY).lifetimeTicks(ticks).mimicEquipment().pose(DecoySpec.Pose.FALLEN)
+        .lureRadius(getConfig().pullRadius).build();
+    Optional<Decoy> spawned = DecoyPort.current().spawn(player, at, spec);
+    return spawned.map(Decoy::entity).orElse(null);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && hidden.remove(player.uuid()) != null) {
       player.removeEffect(INVISIBILITY);
+      if (TragoulCues.registered()) {
+        player.removeEffect(TragOulDeclarations.SPIRIT.id());
+        TragoulCues.hideLayer(player, TragOulDeclarations.LAYER_SPIRIT);
+      }
     }
   }
 

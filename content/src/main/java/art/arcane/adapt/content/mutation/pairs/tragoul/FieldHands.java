@@ -4,10 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -17,8 +19,10 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -126,13 +130,26 @@ public final class FieldHands extends PairAbility<FieldHands.Config> {
       BlockStateRef state = crop.state();
       Loc drop = crop.location().add(0.5D, 0.3D, 0.5D);
       for (ItemRef item : crop.drops(AdaptApi.platform().host().items().empty(), harvest.servant())) {
-        crop.world().dropItemNaturally(drop.position(), item);
+        if (TragoulCues.flyIn(item, drop, player)) {
+          for (ItemRef left : player.inventory().addItem(item)) {
+            player.world().dropItemNaturally(player.location().position(), left);
+          }
+        } else {
+          crop.world().dropItemNaturally(drop.position(), item);
+        }
       }
       crop.setState(state.with("age", "0"), true);
       harvest.servant().lookAt(drop);
-      fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .burst(Particles.HAPPY_VILLAGER, 4, 0.3D)
-          .sound(Sounds.ITEM_CROP_PLANT, 0.6F, 1F);
+      AccentPort accents = AccentPort.current();
+      if (accents.available()) {
+        accents.play(harvest.servant(), AccentPort.Accent.CROUCH);
+        accents.play(harvest.servant(), AccentPort.Accent.SWING);
+      }
+      TragoulCues.play(this, drop, TragOulDeclarations.CUE_FIELD_PLUCK,
+          FxArgs.builder().vector("direction", player.location().position().subtract(drop.position())).build(),
+          FxPriority.AMBIENT, player, (FxEmitter fx) -> fx
+              .burst(Particles.HAPPY_VILLAGER, 4, 0.3D)
+              .sound(Sounds.ITEM_CROP_PLANT, 0.6F, 1F));
     }
   }
 

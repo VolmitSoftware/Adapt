@@ -42,7 +42,7 @@ final class RiftTaglockMarks {
 
   /** The target a pearl marked as {@code kind} carries, or null for any other item. */
   static @Nullable String target(@Nullable ItemRef item, String kind) {
-    if (!ItemKinds.isItem(item) || !ENDER_PEARL.equals(item.type())) {
+    if (!ItemKinds.isItem(item) || !RiftEnderTaglock.taglockKind(item)) {
       return null;
     }
     String mark = item.data().get(MARK);
@@ -62,7 +62,7 @@ final class RiftTaglockMarks {
 
   /** Swaps one plain pearl from the main hand for a pearl marked as {@code kind} with {@code target}. */
   static void tag(PlayerRef player, String kind, String target, String name, String targetName) {
-    ItemRef pearl = AdaptApi.platform().host().items().create(ENDER_PEARL, 1);
+    ItemRef pearl = RiftEnderTaglock.taglockBase();
     pearl.data().set(MARK, kind + SEPARATOR + target);
     pearl.setDisplayName(TextFormat.LIGHT_PURPLE + name);
     pearl.setLore(List.of(

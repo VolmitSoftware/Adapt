@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -24,9 +30,11 @@ import art.arcane.adapt.platform.value.Id;
  * Slowness on each one it passes through.
  */
 public final class HamstringSlide extends PairAbility<HamstringSlide.Config> {
+  private static final Id CUE = Id.adapt("agility/hamstring");
   private static final Id WEAKNESS = Id.minecraft("weakness");
   private static final Id SLOWNESS = Id.minecraft("slowness");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
 
   public HamstringSlide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_rose"));
@@ -40,16 +48,20 @@ public final class HamstringSlide extends PairAbility<HamstringSlide.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onSlide(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -63,7 +75,10 @@ public final class HamstringSlide extends PairAbility<HamstringSlide.Config> {
           }
           target.addEffect(EffectInstance.of(WEAKNESS, ticks, 0));
           target.addEffect(EffectInstance.of(SLOWNESS, ticks, 0));
-          fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SCULK_SOUL, 4, 0.3D);
+          if (LayerPort.current().available()) {
+            LayerPort.current().show(target, LayerSpec.of(AgilityMotionIds.LAYER_LIMP).forTicks(ticks));
+          }
+          cue(target.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SCULK_SOUL, 4, 0.3D));
           return true;
         });
     return Outcome.INSTANT;

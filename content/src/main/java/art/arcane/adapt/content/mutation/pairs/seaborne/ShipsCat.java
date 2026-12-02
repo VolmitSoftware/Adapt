@@ -1,8 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +16,17 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -53,6 +63,9 @@ public final class ShipsCat extends PairAbility<ShipsCat.Config> {
     }
   }
 
+  private static final Id CARRIED = LayerLook.declare(Id.adapt("seaborne/carried_catch"), LayerLook.item(LayerLook.Anchor.MOUTH));
+  private static final int CARRY_TICKS = 60;
+
   @Override
   public Outcome run(BlockUse use) {
     LivingRef cat = context(LivingRef.class);
@@ -60,10 +73,20 @@ public final class ShipsCat extends PairAbility<ShipsCat.Config> {
       return Outcome.MISSED;
     }
     Id fish = ThreadLocalRandom.current().nextDouble() < 0.6D ? Id.minecraft("cod") : Id.minecraft("salmon");
+    if (LayerPort.current().available() && cat instanceof MobRef walker) {
+      ItemRef carried = SeaborneKit.item(fish, 1);
+      LayerPort.current().show(cat, LayerSpec.of(CARRIED).item(carried).forTicks(CARRY_TICKS));
+      walker.pathTo(use.player().location(), 1.1D);
+      AdaptApi.scheduler().runEntity(cat, () -> {
+        LayerPort.current().hide(cat, CARRIED);
+        cat.world().dropItemNaturally(cat.location().position(), carried);
+      }, CARRY_TICKS);
+      return Outcome.INSTANT;
+    }
     cat.world().dropItemNaturally(cat.location().position(), SeaborneKit.item(fish, 1));
-    fx(cat.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+    cue(cat.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.CAT_GIFT, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .particle(Particles.HEART, 2, 0D, 0.3D, 0D, 0.3D, 0D)
-        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.5F, 1.5F);
+        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.5F, 1.5F));
     return Outcome.INSTANT;
   }
 

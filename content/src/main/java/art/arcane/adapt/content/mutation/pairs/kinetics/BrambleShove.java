@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -29,6 +32,8 @@ import java.util.Set;
 
 /** Kinetics leading Herbalism, third ability: Dead Zone shoves a creature into sweet berry bushes that sprout at its feet. */
 public final class BrambleShove extends PairAbility<BrambleShove.Config> {
+  private static final Id CUE_GROW = Id.adapt("kinetics/bramble_grow");
+  private static final Id CUE_WITHER = Id.adapt("kinetics/bramble_wither");
   private static final Id BUSH = Id.minecraft("sweet_berry_bush");
   private static final Id AIR = Id.minecraft("air");
   private static final Set<String> SOIL = Set.of("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol",
@@ -92,11 +97,19 @@ public final class BrambleShove extends PairAbility<BrambleShove.Config> {
     if (placed.isEmpty()) {
       return;
     }
-    fx(feet.center(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.5D, 0D);
+    if (AnchorPort.current().available()) {
+      for (BlockRef block : placed) {
+        AnchorPort.current().place(block.center(), new AnchorSpec(getId(), block.x() + ":" + block.y() + ":" + block.z(),
+            KineticsKit.cue(CUE_GROW, this), (int) last, false));
+      }
+    } else {
+      cue(feet.center(), KineticsKit.cue(CUE_GROW, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.5D, 0D));
+    }
     AdaptApi.scheduler().runAt(feet.location(), () -> {
       for (BlockRef block : placed) {
         if (BUSH.equals(block.type())) {
           block.setType(AIR, false);
+          cue(block.center(), KineticsKit.cue(CUE_WITHER, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
         }
       }
     }, last);

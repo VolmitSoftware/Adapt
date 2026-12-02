@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,8 +38,10 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
@@ -118,22 +123,28 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
       AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.lingering.potions-extended", enhancedPotions));
       Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
       ParticleData.DustTransition transition = new ParticleData.DustTransition(new Rgb(0x8A, 0x2B, 0xE2), new Rgb(0xFF, 0x77, 0xFF), 1.2F);
-      timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(owner))
-          .duration(6)
-          .priority(FxPriority.TRANSITION)
-          .cullRadius(24.0D)
-          .frame((f, tick, progress) -> {
-            f.ring(Particles.DUST_COLOR_TRANSITION, 0.4D + (0.6D * progress), 10, 0.3D, transition);
-            if (tick == 0) {
-              f.particle(Particles.DRAGON_BREATH, 16, 0, 0.2D, 0, 0.4D, 0.01D, new ParticleData.Power(1.0F))
-                  .chord(Sounds.BLOCK_BREWING_STAND_BREW, 1.0F, 0.75F, Sounds.BLOCK_BREWING_STAND_BREW, 1.0F, 1.75F, Sounds.ENTITY_ENDER_DRAGON_FLAP, 0.3F, 1.2F)
-                  .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F);
+      PlayerRef brewer = AdaptApi.platform().host().player(owner);
+      cue(loc, FxCue.of(BrewingDeclarations.Cues.LINGERING_CURL), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer,
+          (FxEmitter fallback) -> {
+            if (!Declarations.registered()) {
+              timeline(loc, FxKind.AESTHETIC, brewer)
+            .duration(6)
+            .priority(FxPriority.TRANSITION)
+            .cullRadius(24.0D)
+            .frame((f, tick, progress) -> {
+              f.ring(Particles.DUST_COLOR_TRANSITION, 0.4D + (0.6D * progress), 10, 0.3D, transition);
+              if (tick == 0) {
+                f.particle(Particles.DRAGON_BREATH, 16, 0, 0.2D, 0, 0.4D, 0.01D, new ParticleData.Power(1.0F))
+                    .chord(Sounds.BLOCK_BREWING_STAND_BREW, 1.0F, 0.75F, Sounds.BLOCK_BREWING_STAND_BREW, 1.0F, 1.75F, Sounds.ENTITY_ENDER_DRAGON_FLAP, 0.3F, 1.2F)
+                    .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F);
+              }
+              if (tick == 3) {
+                f.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+              }
+            })
+            .start();
             }
-            if (tick == 3) {
-              f.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
-            }
-          })
-          .start();
+          });
     }
   }
 

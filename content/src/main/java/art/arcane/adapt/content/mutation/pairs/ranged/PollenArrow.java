@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -88,6 +93,9 @@ public final class PollenArrow extends PairAbility<PollenArrow.Config> {
           if (CROPS.contains(block.type().path()) && state.age() < state.maxAge() && canBlockPlace(use.player(), block.location())) {
             block.setState(state.with("age", Integer.toString(Math.min(state.maxAge(), state.age() + getConfig().stages))), true);
             grown++;
+            cue(block.center(), FxCue.of(RangedPairCues.POLLEN_GROW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+                (FxEmitter emitter) -> {
+                });
           }
         }
       }
@@ -95,7 +103,10 @@ public final class PollenArrow extends PairAbility<PollenArrow.Config> {
     if (grown <= 0) {
       return Outcome.MISSED;
     }
-    fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.SPORE_BLOSSOM_AIR, 10 + grown, radius * 0.5D);
+    int puffs = 10 + grown;
+    cue(at, new FxCue(RangedFidelity.CUE_POLLEN_ARROW, FxArgs.builder().number("radius", radius).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.SPORE_BLOSSOM_AIR, puffs, radius * 0.5D));
     return Outcome.INSTANT;
   }
 

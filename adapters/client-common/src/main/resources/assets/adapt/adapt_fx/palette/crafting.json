@@ -1,0 +1,38 @@
+{
+  "skill": "adapt:crafting",
+  "color": "#C59652",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:forge_spark"
+    },
+    {
+      "vanilla": "minecraft:lava",
+      "particle": "adapt:forge_spark"
+    },
+    {
+      "vanilla": "minecraft:small_flame",
+      "particle": "adapt:forge_spark"
+    },
+    {
+      "vanilla": "minecraft:poof",
+      "particle": "adapt:sawdust"
+    },
+    {
+      "vanilla": "minecraft:composter",
+      "particle": "adapt:sawdust"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:thread"
+    },
+    {
+      "vanilla": "minecraft:wax_off",
+      "particle": "adapt:thread"
+    },
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:glyph"
+    }
+  ]
+}

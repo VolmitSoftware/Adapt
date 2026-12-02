@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.bridge;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.api.content.ContentVeto;
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.api.AdaptClock;
 import art.arcane.adapt.api.AdaptSettings;
@@ -246,5 +247,10 @@ public final class CoreBridge implements EngineBridge {
   @Override
   public AbilityRuntime abilities() {
     return abilities;
+  }
+
+  @Override
+  public <T> T port(Class<T> type, T fallback) {
+    return AdaptPorts.get(type, fallback);
   }
 }

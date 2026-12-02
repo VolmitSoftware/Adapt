@@ -32,6 +32,11 @@ public final class MinecraftUiHost implements UiHost {
     }
 
     @Override
+    public void playReady() {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.45F));
+    }
+
+    @Override
     public String clipboard() {
         return Minecraft.getInstance().keyboardHandler.getClipboard();
     }

@@ -5,12 +5,17 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -99,6 +104,9 @@ public final class IronBarPikes extends PairAbility<IronBarPikes.Config> {
         cutAt.put(mob.uuid(), now);
         AdaptApi.scheduler().runEntity(mob, () -> AbilityDamage.deal(mob, damage, owner));
         Bleeds.start(this, owner, mob, getConfig().bleedMillis, getConfig().bleedPerProc);
+        cue(bar.center(), FxCue.of(ArchitectDeclarations.Cues.BAR_RING), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> {
+            });
         cut++;
       }
     }

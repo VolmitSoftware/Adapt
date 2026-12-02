@@ -53,6 +53,8 @@ public final class FrameLimits {
   /** Files one {@link ClientFrame.AssetRequest} may name; ids of at most {@link #MAX_ID_BYTES} keep it in one payload. */
   public static final int MAX_ASSET_REQUEST = 64;
   public static final int ASSET_HASH_BYTES = 20;
+  /** Content namespaces one {@link BuildStamp} may list. */
+  public static final int MAX_DECLARATION_NAMESPACES = 256;
 
   private FrameLimits() {
   }

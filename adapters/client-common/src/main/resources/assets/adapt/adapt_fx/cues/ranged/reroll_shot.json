@@ -1,0 +1,42 @@
+{
+  "lifetime": 12,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "orbit",
+        "particle": "adapt:glyph",
+        "arms": 4,
+        "radius": 0.9,
+        "angle": "$age"
+      },
+      "every": 2,
+      "until": 8
+    },
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "minecraft:enchant",
+        "count": 8,
+        "spread": 0.6
+      }
+    },
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:item.book.page_turn",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    },
+    {
+      "at": 4,
+      "sound": {
+        "id": "minecraft:block.enchantment_table.use",
+        "volume": 0.6,
+        "pitch": 1.3
+      }
+    }
+  ]
+}

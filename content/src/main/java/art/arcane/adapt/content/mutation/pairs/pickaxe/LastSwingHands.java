@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +15,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -90,9 +93,11 @@ public final class LastSwingHands extends PairAbility<LastSwingHands.Config> {
     long duration = byLevel(getConfig().durationMillisByLevel, use.level());
     double bonus = Math.max(0D, (pickaxeSpeed(e.item().type()) - 1D) * byLevel(getConfig().speedShareByLevel, use.level()));
     windows.put(player.uuid(), new Window(System.currentTimeMillis() + duration, bonus));
-    fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_STONE_DUST_ARMS, FxArgs.EMPTY, FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.CRIT, 10, 0, 0.3D, 0, 0.3D, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.6F, 1.2F);
+        .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.6F, 1.2F));
     return Outcome.lasting(player, (int) (duration / 50L));
   }
 

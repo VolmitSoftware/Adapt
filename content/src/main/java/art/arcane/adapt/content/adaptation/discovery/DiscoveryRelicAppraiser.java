@@ -26,15 +26,22 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.golem.item.GolemItems;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataKey;
@@ -48,6 +55,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +73,9 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
   static final double MAX_RANDOM_SKILL_XP = 10_000D;
 
   private final Cooldowns cooldowns = cooldowns();
+  /** Relic appraisal's pairs and upgrade, run around its own appraisal on the binding. */
+  public static final PressChain PRESSES = new PressChain();
+  private Subscription appraiseKey = Subscription.NONE;
 
   public DiscoveryRelicAppraiser() {
     super(ID);
@@ -110,14 +121,26 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
     RelicAppraisal.restorePlaced(e);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    appraiseKey = BindingRoute.on(DiscoveryDeclarations.APPRAISE, (PlayerRef p) -> PRESSES.reaches(p, this),
+        (PlayerRef p) -> PRESSES.run(this, p, (PlayerRef pressed) -> appraise(pressed, null)));
+  }
+
+  @Override
+  public void unregister() {
+    appraiseKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!RelicAppraisal.isAppraisalClick(e)) {
-      return;
+    if (RelicAppraisal.isAppraisalClick(e)) {
+      appraise(e.player(), e);
     }
+  }
 
-    PlayerRef p = e.player();
-
+  private void appraise(PlayerRef p, @Nullable PlayerInteractEvent e) {
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;
@@ -138,9 +161,10 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
     }
 
     if (hand.data().has(RelicAppraisal.APPRAISED)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
+              .number("pitch", 0.7D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.7F);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.7F));
       return;
     }
 
@@ -151,11 +175,13 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
       return;
     }
     if (preferenceEnabled(p, CONFIRM) && !confirm(p, "appraise", hand)) {
-      e.setCancelled(true);
+      if (e != null) {
+        e.setCancelled(true);
+      }
       return;
     }
     cooldowns.mark(id);
-    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK) {
+    if (e != null && e.action() == InteractAction.RIGHT_CLICK_BLOCK) {
       e.setCancelled(true);
     }
 
@@ -168,7 +194,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
     RelicAppraisal.grantRandomSkillXp(p, getSkill(), getConfig().randomSkillXpMin, getConfig().randomSkillXpMax);
     addStat(p, "discovery.relic-appraiser.appraised", 1);
 
-    timeline(p, FxKind.AESTHETIC, p)
+    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_APPRAISE, FxArgs.EMPTY, FxKind.AESTHETIC, p, 12, () -> timeline(p, FxKind.AESTHETIC, p)
         .duration(12)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)
@@ -179,7 +205,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
           }
         })
         .onComplete(() -> fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).particle(Particles.ENCHANT, 8, 0, 0.4, 0, 0.3, 0.02))
-        .start();
+        .start());
   }
 
   public static boolean isAppraisable(ItemRef item) {

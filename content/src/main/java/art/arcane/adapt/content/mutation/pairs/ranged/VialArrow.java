@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -70,8 +74,12 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
     }
     DOSES.remove(e.projectile());
     Loc at = e.projectile().location();
-    PotionDoses.splash(this, player, at, dose.effects(), getConfig().splashRadius, dose.strength());
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.WITCH, 12, 1D);
+    if (!dose.lingering() || !PotionDoses.linger(this, player, at, dose.effects(), getConfig().splashRadius,
+        dose.strength(), getConfig().lingerTicks)) {
+      PotionDoses.splash(this, player, at, dose.effects(), getConfig().splashRadius, dose.strength());
+    }
+    cue(at, new FxCue(RangedPairCues.VIAL_ARROW, FxArgs.builder().number("radius", getConfig().splashRadius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WITCH, 12, 1D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -88,6 +96,8 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
     if (shot == null || contents == null) {
       return Outcome.MISSED;
     }
+    ItemRef vial = held.copyWithAmount(1);
+    boolean lingering = ArrowShots.holds(held, Potions.Type.LINGERING.material());
     Charge charge = charges.get(player.uuid());
     if (charge == null || charge.left() <= 0 || !charge.contents().equals(contents)) {
       if (player.gameMode() != GameMode.CREATIVE) {
@@ -98,8 +108,15 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
     }
     charges.put(player.uuid(), new Charge(charge.contents(), charge.left() - 1));
     ProjectileRef arrow = ArrowShots.arrow(shot);
-    DOSES.set(arrow, new Dose(PotionDoses.effects(contents), byLevel(getConfig().strengthByLevel, use.level())));
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.WITCH, 4, 0.3D);
+    DOSES.set(arrow, new Dose(PotionDoses.effects(contents), byLevel(getConfig().strengthByLevel, use.level()),
+        lingering));
+    ArrowShots.tip(arrow, vial);
+    FxArgs.Builder vialArgs = FxArgs.builder().vector("direction", player.eyeLocation().direction());
+    if (charge.contents().color() != null) {
+      vialArgs.color("color", charge.contents().color());
+    }
+    cue(player.location(), new FxCue(RangedPairCues.VIAL_NOCK, vialArgs.build()), FxPriority.TRAIL, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback.burst(Particles.WITCH, 4, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -114,7 +131,7 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
   private record Charge(PotionContents contents, int left) {
   }
 
-  private record Dose(List<EffectInstance> effects, double strength) {
+  private record Dose(List<EffectInstance> effects, double strength, boolean lingering) {
   }
 
   @ConfigDescription("Fully drawn arrows carry the splash or lingering potion in your off hand and break it where they land.")
@@ -125,5 +142,7 @@ public final class VialArrow extends PairAbility<VialArrow.Config> {
     double[] strengthByLevel = {0.4D, 0.6D, 0.8D};
     @ConfigDoc(value = "Radius of an arrow's splash, in blocks.", impact = "Higher values reach more creatures around the impact.")
     double splashRadius = 4D;
+    @ConfigDoc(value = "Ticks a lingering cloud stays where the arrow landed, where the server can leave one.", impact = "Higher values leave the cloud longer.")
+    int lingerTicks = 200;
   }
 }

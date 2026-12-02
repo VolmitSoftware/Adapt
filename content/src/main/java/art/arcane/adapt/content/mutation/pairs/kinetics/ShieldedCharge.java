@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -29,6 +33,7 @@ import java.util.UUID;
  * from level 2 frontal arrows glance off.
  */
 public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
+  private static final Id CUE_GLANCE = Id.adapt("kinetics/shield_glance");
   private final Map<UUID, KineticsKit.Run> runs = playerState();
 
   public ShieldedCharge(MutationSlot slot) {
@@ -98,6 +103,7 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
     if (facing.lengthSquared() > 1.0E-6D && incoming.lengthSquared() > 1.0E-6D
         && facing.normalize().dot(incoming.normalize()) < -getConfig().frontCone) {
       e.setCancelled(true);
+      cue(arrow.location(), KineticsKit.cue(CUE_GLANCE, this), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fx) -> { });
     }
   }
 
@@ -107,7 +113,7 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
    */
   private static boolean shielded(PlayerRef p) {
     return p.isBlocking() || (p.isHandRaised() && ItemKinds.isSpear(p.activeItem())
-        && ItemKinds.isShield(p.inventory().offHand()));
+        && BlockingShields.isShield(p.inventory().offHand()));
   }
 
   private record Charge(EntityDamageByEntityEvent hit, double speed) {

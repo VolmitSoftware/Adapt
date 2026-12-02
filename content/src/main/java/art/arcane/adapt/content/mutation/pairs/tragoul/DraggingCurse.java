@@ -6,15 +6,20 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.viewer.ClientStatePort;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCurseOfFrailty;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -74,6 +79,9 @@ public final class DraggingCurse extends PairAbility<DraggingCurse.Config> {
       if (drag.debt >= 1D - 1.0E-9D) {
         drag.debt -= 1D;
         e.setCancelled(true);
+        TragoulCues.play(this, attacker, TragOulDeclarations.CUE_WHIFF, FxArgs.EMPTY, FxPriority.COMBAT, null,
+            (FxEmitter ignored) -> {
+            });
       }
     }
   }
@@ -111,8 +119,17 @@ public final class DraggingCurse extends PairAbility<DraggingCurse.Config> {
           AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     }
     dragged.put(attacker.uuid(), new Drag(System.currentTimeMillis() + (ticks * 50L), slow, bySpeed));
-    fx(attacker.location().add(0, attacker.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SMOKE, 6, 0.3D);
+    double pace = Math.max(0.1D, 1D - slow);
+    if (attacker instanceof PlayerRef cursed) {
+      ClientStatePort clients = ClientStatePort.current();
+      if (clients.renders(cursed)) {
+        clients.swingSpeed(cursed, pace, ticks);
+      }
+    }
+    AccentPort.current().swingSpeed(attacker, pace, ticks);
+    TragoulCues.play(this, attacker.location().add(0, attacker.height() * 0.6D, 0), TragOulDeclarations.CUE_DRAG_CURSE,
+        FxArgs.builder().number("height", attacker.height()).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.lasting(attacker, ticks);
   }
 

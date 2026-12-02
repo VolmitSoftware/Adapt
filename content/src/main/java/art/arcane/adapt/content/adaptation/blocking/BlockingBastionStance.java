@@ -27,6 +27,11 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +40,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -43,6 +49,8 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.platform.event.player.PlayerGameModeChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
@@ -58,8 +66,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStance.Config> {
   public static final Id ID = Id.adapt("blocking/bastion_stance");
+  private static final int BRACED_TILT_TICKS = 10;
   private static final Id IRON_BLOCK = Id.minecraft("iron_block");
   private static final double IMPACT_FX_THRESHOLD = 0.4D;
+  private static final int HARD_PARRY_TICKS = 4;
   private final Map<UUID, Boolean> activeSessions = playerState();
   private final Map<UUID, BlockingBrace.State> stanceStates = playerState();
   private final BlockingBrace brace = new BlockingBrace(this, stanceStates, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, new BlockingBrace.Stance() {
@@ -154,6 +164,11 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   }
 
   private void hardParry(PlayerRef defender) {
+    FxAttach brace = Fx.attach(this, defender, new FxCue(BlockingDeclarations.CUE_HARD_PARRY, FxArgs.EMPTY), FxKind.AESTHETIC, defender);
+    if (brace.active()) {
+      AdaptApi.scheduler().runEntity(defender, brace::end, HARD_PARRY_TICKS);
+      return;
+    }
     Loc chest = defender.location().add(0, 1.0D, 0);
     fx(chest, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.END_ROD, 2, 0.05D)
@@ -169,9 +184,17 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   private void softenPuff(PlayerRef defender) {
     Vec3 look = defender.eyeLocation().direction();
     Loc shield = defender.eyeLocation().add(look.x() * 0.5D, look.y() * 0.5D, look.z() * 0.5D);
-    fx(shield, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+    cue(shield, new FxCue(BlockingDeclarations.CUE_SOFTEN, FxArgs.builder().vector("direction", look).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
         .particle(Particles.CLOUD, 5, 0, 0, 0, 0.1D, 0.02D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.75F, 0.75F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.75F, 0.75F));
+  }
+
+  /** A braced player's client skips the hurt camera tilt, so the hit reads as taken on the shield. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(EntityDamageEvent e) {
+    if (e.entity() instanceof PlayerRef p && isBastionStance(p, getActiveLevel(p))) {
+      ClientStatePort.current().suppressHurtTilt(p, BRACED_TILT_TICKS);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -185,9 +208,9 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     Vec3 v = e.velocity();
     double horizontal = Math.sqrt((v.x() * v.x()) + (v.z() * v.z()));
     if (braceImpactFx(horizontal, getKnockbackReduction(level))) {
-      fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .ring(Particles.blockCrack(AdaptApi.platform().host().items().blockState(IRON_BLOCK)), 0.6D, 4, 0.1D)
-          .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.4F, 0.9F);
+      GuardFx.cue(this, p.location(), BlockingDeclarations.CUE_BASTION, FxArgs.EMPTY, FxPriority.COMBAT, p,
+          (FxEmitter fx) -> fx.ring(Particles.blockCrack(AdaptApi.platform().host().items().blockState(IRON_BLOCK)), 0.6D, 4, 0.1D)
+              .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.4F, 0.9F));
     }
   }
 

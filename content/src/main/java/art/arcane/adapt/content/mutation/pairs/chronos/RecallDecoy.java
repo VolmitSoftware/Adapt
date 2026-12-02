@@ -4,16 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * Chronos leading Stealth, first ability: a recall leaves a Shadow Decoy where you stood. The decoy keeps you invisible
@@ -21,6 +26,9 @@ import art.arcane.adapt.platform.value.Id;
  * is seen, so the decoy is set back to where the rewind began.
  */
 public final class RecallDecoy extends RecallKit<RecallDecoy.Config> {
+  /** Ticks the rewind's last afterimage holds at the departure before it becomes the decoy. */
+  private static final int SOLIDIFY_TICKS = 5;
+
   public RecallDecoy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carved_pumpkin"));
   }
@@ -42,13 +50,25 @@ public final class RecallDecoy extends RecallKit<RecallDecoy.Config> {
     if (recall == null || decoys == null || !decoys.isEnabled()) {
       return Outcome.MISSED;
     }
-    EntityRef anchor = decoys.spawnDecoy(this, use.player(), byLevel(getConfig().decoyTicksByLevel, use.level()),
-        getConfig().aggroRadius, (PlayerRef owner) -> {
-        });
+    PlayerRef player = use.player();
+    int ticks = byLevel(getConfig().decoyTicksByLevel, use.level());
+    if (DecoyPort.current().available()) {
+      ChronosFidelity.accent(this, recall.departure(), ChronosCues.REWIND_MARK, FxArgs.EMPTY, player);
+      Loc departure = recall.departure();
+      return AdaptApi.scheduler().runAt(departure, () -> {
+        if (player.isOnline() && decoys.isEnabled()) {
+          decoys.spawnDecoy(this, player, departure, ticks, getConfig().aggroRadius, (PlayerRef owner) -> {
+          });
+        }
+      }, SOLIDIFY_TICKS) ? Outcome.INSTANT : Outcome.MISSED;
+    }
+    EntityRef anchor = decoys.spawnDecoy(this, player, ticks, getConfig().aggroRadius, (PlayerRef owner) -> {
+    });
     if (anchor == null) {
       return Outcome.MISSED;
     }
     AdaptApi.scheduler().runEntity(anchor, () -> anchor.teleport(recall.departure(), TeleportCause.PLUGIN));
+    ChronosFidelity.accent(this, recall.departure(), ChronosCues.REWIND_MARK, FxArgs.EMPTY, player);
     return Outcome.INSTANT;
   }
 

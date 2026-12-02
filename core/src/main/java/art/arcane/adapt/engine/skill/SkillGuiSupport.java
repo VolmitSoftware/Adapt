@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.engine.skill;
 
+import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptLog;
@@ -241,6 +242,7 @@ final class SkillGuiSupport {
             : C.GREEN + AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", Form.toRoman(level)),
                 trusted("maximum", Form.toRoman(adaptation.getMaxLevel()))))
         .addLore(C.GRAY + adaptation.getDescription())
+        .addLore(AdaptationUsage.lore(adaptation))
         .setRole(MenuRole.NAVIGATION)
         .onLeftClick((MenuClick e) -> ComponentHost.of(adaptation).openGui(player));
   }

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -56,8 +61,9 @@ public final class PackAdrenaline extends PairAbility<PackAdrenaline.Config> {
       AdaptApi.scheduler().runEntity(pet, () -> {
         pet.addEffect(EffectInstance.of(HunterKit.SPEED, ticks, 0));
         pet.addEffect(EffectInstance.of(HunterKit.STRENGTH, ticks, 0));
-        fx(pet.location().add(0D, pet.height(), 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-            .burst(Particles.ANGRY_VILLAGER, 2, 0.3D);
+        HunterFidelity.layer(pet, HunterFidelity.LAYER_PACK_AURA, 0, HunterFidelity.BLOOD, ticks);
+        cue(pet.location().add(0D, pet.height(), 0D), new FxCue(HunterPairCues.ROUSE, FxArgs.builder().color("tint", HunterFidelity.BLOOD).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter
+            .burst(Particles.ANGRY_VILLAGER, 2, 0.3D));
       });
     }
     return Outcome.INSTANT;

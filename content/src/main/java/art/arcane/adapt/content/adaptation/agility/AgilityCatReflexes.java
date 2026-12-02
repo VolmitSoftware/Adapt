@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -119,8 +123,9 @@ public class AgilityCatReflexes extends SimpleAdaptation<AgilityCatReflexes.Conf
 
 
   static void sidestepFx(Adaptation<?> owner, PlayerRef p, ProjectileRef projectile) {
-    Fx.now(owner, projectile.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 6, 0.2D)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.7F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.9F);
+    Fx.cue(owner, projectile.location(), new FxCue(AgilityMotionIds.CUE_DODGE, FxArgs.builder()
+        .vector("direction", projectile.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .burst(Particles.CRIT, 6, 0.2D)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.7F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.9F));
   }
 }

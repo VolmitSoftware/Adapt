@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,9 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.minion.ServantPack;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -90,7 +93,8 @@ public final class UnendingServant extends PairAbility<UnendingServant.Config> {
     PlayerRef owner = use.player();
     double health = byLevel(getConfig().healthByLevel, use.level());
     AdaptApi.scheduler().runAt(fallen.at(), () -> rise(owner, fallen, health), getConfig().delayTicks);
-    fx(fallen.at().add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.SOUL, 8, 0.3D);
+    TragoulCues.play(this, fallen.at().add(0, 0.5D, 0), TragOulDeclarations.CUE_BONE_SCATTER, FxArgs.EMPTY,
+        FxPriority.GAMEPLAY, owner, (FxEmitter fx) -> fx.burst(Particles.SOUL, 8, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -100,7 +104,7 @@ public final class UnendingServant extends PairAbility<UnendingServant.Config> {
       return;
     }
     AdaptApi.scheduler().runEntity(owner, () -> {
-      MobRef again = pack.raise(owner, fallen.at(), ServantRaises.servantLevel(owner), fallen.lifetimeTicks());
+      MobRef again = pack.raise(owner, fallen.at(), ServantRaises.servantLevel(owner), fallen.lifetimeTicks(), true);
       if (again == null) {
         return;
       }
@@ -109,9 +113,10 @@ public final class UnendingServant extends PairAbility<UnendingServant.Config> {
       }
       risen.add(again.uuid());
       again.setHealth(Math.max(1D, again.maxHealth() * health));
-      fx(fallen.at().add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
-          .burst(Particles.REVERSE_PORTAL, 14, 0.4D)
-          .sound(Sounds.ENTITY_SKELETON_AMBIENT, 0.8F, 0.6F);
+      TragoulCues.play(this, fallen.at().add(0, 1D, 0), TragOulDeclarations.CUE_BONE_REGATHER, FxArgs.EMPTY,
+          FxPriority.GAMEPLAY, owner, (FxEmitter fx) -> fx
+              .burst(Particles.REVERSE_PORTAL, 14, 0.4D)
+              .sound(Sounds.ENTITY_SKELETON_AMBIENT, 0.8F, 0.6F));
     });
   }
 

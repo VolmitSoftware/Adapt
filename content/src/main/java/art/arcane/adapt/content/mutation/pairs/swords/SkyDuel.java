@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -81,7 +85,7 @@ public final class SkyDuel extends PairAbility<SkyDuel.Config> {
       if (skyrunner == null || !skyrunner.isEnabled() || !skyrunner.refreshCharge(player)) {
         return Outcome.MISSED;
       }
-      fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.END_ROD, 8, 0.4D);
+      cue(player.location(), FxCue.of(SwordsPairCues.SKY_REFILL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.END_ROD, 8, 0.4D));
       return Outcome.INSTANT;
     }
     int level = use.level();
@@ -91,11 +95,15 @@ public final class SkyDuel extends PairAbility<SkyDuel.Config> {
     }
     hovers.put(player.uuid(), used + 1);
     int ticks = byLevel(getConfig().hoverTicksByLevel, level);
+    if (player.velocity().y() < 0D && LungeHelpers.SKY_HOLD.push(player, player.velocity().withY(0D), ticks)) {
+      cue(player.location(), FxCue.of(SwordsDeclarations.CUE_SKY_DUEL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.ring(Particles.CLOUD, 0.6D, 8, 0D));
+      return Outcome.INSTANT;
+    }
     hold(player);
     for (int tick = 1; tick <= ticks; tick++) {
       AdaptApi.scheduler().runEntity(player, () -> hold(player), tick);
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 0.6D, 8, 0D);
+    cue(player.location(), FxCue.of(SwordsDeclarations.CUE_SKY_DUEL), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.ring(Particles.CLOUD, 0.6D, 8, 0D));
     return Outcome.INSTANT;
   }
 

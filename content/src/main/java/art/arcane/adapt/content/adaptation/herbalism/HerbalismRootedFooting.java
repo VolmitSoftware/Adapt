@@ -21,10 +21,12 @@ package art.arcane.adapt.content.adaptation.herbalism;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -45,10 +47,13 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFooting.Config> {
   public static final Id ID = Id.adapt("herbalism/rooted_footing");
@@ -110,9 +115,10 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
       addStat(p, "herbalism.rooted-footing.farmland-saved", 1);
       if (trampleFx.isReady(p.uuid(), 500L)) {
         trampleFx.mark(p.uuid());
-        fx(e.clickedBlock().location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-            .particle(Particles.COMPOSTER, 2, 0, 0, 0, 0.2D, 0.01D)
-            .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.3F, 1.2F);
+        roots(this, p, e.clickedBlock().location().add(0.5, 1.0, 0.5), null, null, FxPriority.AMBIENT,
+            (FxEmitter emitter) -> emitter
+                .particle(Particles.COMPOSTER, 2, 0, 0, 0, 0.2D, 0.01D)
+                .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.3F, 1.2F));
       }
     }
   }
@@ -148,16 +154,35 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
 
     int count = (int) Math.max(4, Math.min(12, Math.ceil(absorbed)));
     double ringRadius = Math.min(2.2D, 0.9D + (absorbed * 0.12D));
-    FxEmitter landing = fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .dustRing(new Rgb(120, 180, 90), ringRadius, 16, 1.0F)
-        .dome(Particles.COMPOSTER, ringRadius, count)
-        .chord(Sounds.BLOCK_GRASS_BREAK, 0.6F, 0.8F, Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 1.1F);
-
-    if (e.damage() <= 0.01) {
+    boolean whole = e.damage() <= 0.01;
+    if (whole) {
       e.setCancelled(true);
-      landing.particle(Particles.HAPPY_VILLAGER, 4, 0, 0.4D, 0, 0.4D, 0.02D)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.4F);
     }
+    roots(this, p, p.location(), null, null, FxPriority.COMBAT, (FxEmitter landing) -> {
+      landing.dustRing(new Rgb(120, 180, 90), ringRadius, 16, 1.0F)
+          .dome(Particles.COMPOSTER, ringRadius, count)
+          .chord(Sounds.BLOCK_GRASS_BREAK, 0.6F, 0.8F, Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 1.1F);
+      if (whole) {
+        landing.particle(Particles.HAPPY_VILLAGER, 4, 0, 0.4D, 0, 0.4D, 0.02D)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.4F);
+      }
+    });
+  }
+
+  /**
+   * Root tendrils gripping the ground at {@code at}, tinted by {@code tint} and ringed with {@code dust} when given,
+   * where clients play cues; {@code fallback} elsewhere.
+   */
+  public static void roots(Adaptation<?> owner, PlayerRef cause, Loc at, @Nullable Rgb tint, @Nullable Id dust,
+                           FxPriority priority, Consumer<FxEmitter> fallback) {
+    FxArgs.Builder args = FxArgs.builder();
+    if (tint != null) {
+      args.color("tint", tint);
+    }
+    if (dust != null) {
+      args.id("dust", dust);
+    }
+    HerbalismFidelity.cue(owner, at, "rooted_landing", args.build(), priority, FxKind.AESTHETIC, cause, fallback);
   }
 
   static double absorbedDamage(double absorbCap, int usableFood, double foodPerDamage) {

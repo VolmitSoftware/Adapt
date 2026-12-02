@@ -1,5 +1,8 @@
 package art.arcane.adapt.client.screen;
 
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.FeedbackKind;
@@ -83,7 +86,7 @@ class UnmutateControlTest {
 
     private static ScreenFixture page(boolean debug, int capabilities) {
         ScreenFixture fixture = SkillSeatsTest.fixture(SIZE, List.<String[]>of(new String[] {lead(), partner()}), Set.of());
-        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo("test", "26.3", capabilities));
+        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), capabilities));
         PlayerView player = fixture.state.player();
         PlayerAccess access = player.access();
         fixture.state.acceptPlayer(new PlayerView(player.header(), player.skills(), player.adaptationLevels(), player.preferences(),

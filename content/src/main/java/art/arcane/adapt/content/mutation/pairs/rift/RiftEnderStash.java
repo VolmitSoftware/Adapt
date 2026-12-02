@@ -88,6 +88,6 @@ public final class RiftEnderStash {
   }
 
   private static boolean armed(PlayerRef player, RiftVoidMagnet.Control control) {
-    return player.isSneaking() || control == RiftVoidMagnet.Control.ARMED;
+    return RiftVoidMagnet.held(player) || control == RiftVoidMagnet.Control.ARMED;
   }
 }

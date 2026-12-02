@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,8 +34,10 @@ import art.arcane.adapt.platform.world.BlockRef;
  * a one by two hole ahead of you as you go, the drops landing in your inventory and the shovel taking the wear.
  */
 public final class SandSwimmer extends PairAbility<SandSwimmer.Config> {
+  private static final Id CUE_DIG = Id.adapt("agility/sand_swim");
   private static final Id AIR = Id.minecraft("air");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
 
   public SandSwimmer(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_shovel"));
@@ -49,16 +55,20 @@ public final class SandSwimmer extends PairAbility<SandSwimmer.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0 && shovelSlot(e.player()) >= 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0 && shovelSlot(player) >= 0;
+  }
+
+  private void onSlide(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -105,6 +115,9 @@ public final class SandSwimmer extends PairAbility<SandSwimmer.Config> {
       }
       ItemRef shovel = player.inventory().item(slot);
       for (ItemRef drop : block.drops(shovel, player)) {
+        if (FlyInPort.current().available()) {
+          FlyInPort.current().fly(drop, block.center(), player, FlyInSpec.SINGLE);
+        }
         for (ItemRef left : player.inventory().addItem(drop)) {
           player.world().dropItem(player.location().position(), left);
         }
@@ -116,9 +129,9 @@ public final class SandSwimmer extends PairAbility<SandSwimmer.Config> {
       } else {
         player.inventory().setItem(slot, shovel);
       }
-      fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+      cue(block.center(), new FxCue(CUE_DIG, AgilityMoves.args(SandSwimmer.this).id("block", block.type()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
           .particle(Particles.blockCrack(block.state()), 6, 0D, 0.2D, 0D, 0.3D, 0.05D)
-          .sound(Sounds.BLOCK_SAND_BREAK, 0.6F, 1F);
+          .sound(Sounds.BLOCK_SAND_BREAK, 0.6F, 1F));
       return true;
     }
   }

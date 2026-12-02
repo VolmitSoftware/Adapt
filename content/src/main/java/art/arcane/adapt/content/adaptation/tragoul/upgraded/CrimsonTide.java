@@ -4,6 +4,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -15,6 +20,7 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulPreferences;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulReactiveDamage;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulReflection;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSiphon;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +44,7 @@ public class CrimsonTide extends SkillUpgrade<CrimsonTide.Config> implements Tra
 
   private final Cooldowns reflectCooldowns = cooldowns();
   private final Map<UUID, Pool> pools = playerState();
+  private final Map<UUID, FxAttach> vials = playerState();
   private final TragoulSiphon siphon = new TragoulSiphon(this, playerState(), this::getHealPercent,
       this::getHealCapPerSecond, (PlayerRef player, double healed) -> {
         addStat(player, "tragoul.crimson-tide.health-siphoned", healed);
@@ -80,6 +87,7 @@ public class CrimsonTide extends SkillUpgrade<CrimsonTide.Config> implements Tra
       settle(pool, System.currentTimeMillis());
       double taken = Math.min(pool.blood, amount);
       pool.blood -= taken;
+      showReservoir(player, pool);
       return taken;
     }
   }
@@ -113,8 +121,33 @@ public class CrimsonTide extends SkillUpgrade<CrimsonTide.Config> implements Tra
       double stored = pool.blood - before;
       if (stored > 0D) {
         addStat(player, "tragoul.crimson-tide.blood-stored", stored);
+        showReservoir(player, pool);
       }
       return stored;
+    }
+  }
+
+  /**
+   * The reservoir as a vial beside the player's health bar, where the client draws it. The client drains it out of
+   * combat from the same window and rate the server settles with.
+   */
+  private void showReservoir(PlayerRef player, Pool pool) {
+    FxArgs args = FxArgs.builder()
+        .number("blood", pool.blood)
+        .number("capacity", getReservoirHealth(getActiveLevel(player)))
+        .number("windowMillis", getConfig().combatWindowMillis)
+        .number("intervalMillis", getConfig().bloodDrainIntervalMillis)
+        .number("drain", getConfig().bloodDrainPerInterval)
+        .build();
+    FxAttach vial = vials.get(player.uuid());
+    if (vial != null && vial.active()) {
+      vial.update(args);
+      return;
+    }
+    FxAttach started = Fx.attach(this, player, new FxCue(TragOulDeclarations.CUE_RESERVOIR, args), FxKind.FUNCTIONAL,
+        player);
+    if (started.active()) {
+      vials.put(player.uuid(), started);
     }
   }
 
@@ -172,6 +205,8 @@ public class CrimsonTide extends SkillUpgrade<CrimsonTide.Config> implements Tra
     siphon.stop();
     drain.stop();
     pools.clear();
+    vials.values().forEach(FxAttach::end);
+    vials.clear();
     super.unregister();
   }
 
@@ -191,7 +226,7 @@ public class CrimsonTide extends SkillUpgrade<CrimsonTide.Config> implements Tra
     return Math.max(0D, getConfig().reflectDamageBase + (level * getConfig().reflectDamagePerLevel));
   }
 
-  double getReservoirHealth(int level) {
+  public double getReservoirHealth(int level) {
     return level <= 0 ? 0D : Math.max(0D, getConfig().reservoirHeartsBase + (level * getConfig().reservoirHeartsPerLevel)) * 2D;
   }
 

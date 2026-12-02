@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.LinkedHashMap;
@@ -80,8 +86,12 @@ public final class BookShot extends PairAbility<BookShot.Config> {
       return Outcome.MISSED;
     }
     e.projectile().data().set(LENT, EnchantingPairKit.writeLevels(lent));
-    fx(use.player().eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.03D);
+    FxAttach trail = Fx.attach(this, e.projectile(), new FxCue(EnchantingDeclarations.CUE_GLYPH_TRAIL,
+        FxArgs.builder().color("tint", lentColor(lent.keySet().iterator().next())).build()), FxKind.AESTHETIC, use.player());
+    if (!trail.active()) {
+      fx(use.player().eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
+          .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.03D);
+    }
     return Outcome.INSTANT;
   }
 
@@ -123,6 +133,20 @@ public final class BookShot extends PairAbility<BookShot.Config> {
         drops.add(extra);
       }
     }
+  }
+
+  /** The trail colour of the enchantment a shot borrows: red power, orange flame, white punch, green looting. */
+  private static Rgb lentColor(Id enchant) {
+    if (FIRE_ASPECT.equals(enchant)) {
+      return Rgb.of(0xFF8A2A);
+    }
+    if (KNOCKBACK.equals(enchant)) {
+      return Rgb.of(0xF0F0FF);
+    }
+    if (LOOTING.equals(enchant)) {
+      return Rgb.of(0x5FE36A);
+    }
+    return Rgb.of(0xE0404A);
   }
 
   private static Map<Id, Integer> lent(EntityRef damager) {

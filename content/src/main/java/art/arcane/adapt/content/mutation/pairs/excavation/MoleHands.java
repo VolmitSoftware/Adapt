@@ -113,8 +113,9 @@ public final class MoleHands extends PairAbility<MoleHands.Config> {
     if (dug == null) {
       return Outcome.MISSED;
     }
-    int broken = 0;
-    for (BlockRef cell : Faces.around(player, dug)) {
+    int broken = Faces.wave(player, Faces.around(player, dug), getConfig().spreadBlocks,
+        (BlockRef cell) -> Digging.is(cell.type(), SOFT) && !Mutations.farmed(cell), 0) ? 1 : 0;
+    for (BlockRef cell : broken > 0 ? List.<BlockRef>of() : Faces.around(player, dug)) {
       if (broken >= getConfig().spreadBlocks) {
         break;
       }

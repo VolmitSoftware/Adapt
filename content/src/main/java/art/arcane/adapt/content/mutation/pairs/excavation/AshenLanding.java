@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Nether, third ability: landings on soul sand, soul soil and magma are cut further, on top of
@@ -51,12 +53,25 @@ public final class AshenLanding extends PairAbility<AshenLanding.Config> {
     } else {
       e.setDamage(left);
     }
+    Id ground = ashGround(use.player());
+    if (ground != null) {
+      ExcavationSoftFall.cushion(this, use.player().location(), ground, left <= 0.01D,
+          Digging.is(ground, "magma_block") ? "magma_lick" : "ashen_cushion", use.player());
+    }
     return Outcome.INSTANT;
   }
 
   private static boolean onAsh(PlayerRef player) {
+    return ashGround(player) != null;
+  }
+
+  private static @Nullable Id ashGround(PlayerRef player) {
     BlockRef feet = player.world().blockAt(player.location());
-    return ash(feet.type()) || ash(feet.relative(BlockFace.DOWN).type());
+    if (ash(feet.type())) {
+      return feet.type();
+    }
+    Id below = feet.relative(BlockFace.DOWN).type();
+    return ash(below) ? below : null;
   }
 
   private static boolean ash(Id type) {

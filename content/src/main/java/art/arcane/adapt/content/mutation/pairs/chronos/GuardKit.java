@@ -87,7 +87,18 @@ final class GuardKit {
       }
       left -= forgive(ledger, player, left);
     }
+    if (left < amount) {
+      showDebt(player);
+    }
     return amount - left;
+  }
+
+  /** Redraws Borrowed Time's HUD hourglass after the debt changed outside its own pulses. */
+  static void showDebt(PlayerRef player) {
+    ChronosBorrowedTime borrowed = borrowedTime();
+    if (borrowed != null) {
+      borrowed.showDebt(player);
+    }
   }
 
   private static double forgive(ChronosDebt ledger, PlayerRef player, double amount) {
@@ -125,6 +136,7 @@ final class GuardKit {
     int spread = Math.max(1, pulses);
     borrowed.debt.deferred.computeIfAbsent(player.uuid(), (UUID unused) -> new ConcurrentLinkedDeque<>())
         .add(new ChronosDebt.DeferredDamage(amount / spread, spread));
+    borrowed.showDebt(player);
   }
 
   /**

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.agility.AgilityCatReflexes;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -29,6 +35,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Instinct's leaps reach you from farther away.
  */
 public final class LightFootedPack extends PairAbility<LightFootedPack.Config> {
+  private static final int AFTERIMAGE_TICKS = 8;
   private final ReachIntercepts reach = new ReachIntercepts(this);
 
   public LightFootedPack(MutationSlot slot) {
@@ -77,12 +84,17 @@ public final class LightFootedPack extends PairAbility<LightFootedPack.Config> {
       return Outcome.MISSED;
     }
     e.setCancelled(true);
+    GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_AFTERIMAGE).forTicks(AFTERIMAGE_TICKS));
     Vec3 shot = e.damager().velocity().withY(0);
     if (shot.lengthSquared() > 1.0E-4D) {
       Vec3 side = new Vec3(-shot.z(), 0D, shot.x()).normalize().multiply(getConfig().nudge);
       pet.setVelocity(pet.velocity().add(side.withY(0.15D)));
     }
-    fx(pet.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 4, 0.2D);
+    cue(pet.location().add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_SIDESTEP,
+            FxArgs.builder().vector("direction",
+                shot.lengthSquared() > 1.0E-4D ? new Vec3(-shot.z(), 0D, shot.x()) : pet.location().direction()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.CLOUD, 4, 0.2D));
     return Outcome.INSTANT;
   }
 

@@ -1,12 +1,18 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.golem.GolemActResult;
 import art.arcane.adapt.content.golem.GolemContext;
+import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.golem.GolemToolPlan;
+import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.node.NodeArea;
 import art.arcane.adapt.content.golem.node.NodeBehavior;
@@ -93,6 +99,7 @@ final class BreakerNodeBehavior implements NodeBehavior {
       return GolemActResult.BLOCKED;
     }
     if (golem.actIndex() == 0) {
+      stage(golem, block, actIntervalTicks(golem, task));
       return GolemActResult.WORKING;
     }
     boolean silk = BreakerRules.silk(config, level, record);
@@ -127,6 +134,18 @@ final class BreakerNodeBehavior implements NodeBehavior {
     return BreakerRules.intervalTicks(core.config().intervalTicksByLevel, GolemancySupport.ownerLevel(core, golem));
   }
 
+  /** Shows destroy stages on the block over the golem's swing, where clients draw break waves; the act breaks it. */
+  private static void stage(GolemContext golem, BlockRef block, int ticks) {
+    BreakWavePort waves = BreakWavePort.current();
+    if (!waves.available()) {
+      return;
+    }
+    GolemHandle handle = golem.handle();
+    double pace = handle == null ? 1D : GolemWorkSpeed.intervalMultiplier(handle) / GolemMastery.coreSpeed(handle, GolemCoreType.BREAKER);
+    waves.start(null, List.of(block), new BreakWaveSpec(1, Math.max(1, (int) Math.round(ticks * pace)), (BlockRef ignored) -> {
+    }, null));
+  }
+
   private void mine(GolemContext golem, BlockRef block, ItemRef tool) {
     BlockStateRef broken = block.state();
     List<ItemRef> drops = drops(golem, block, broken, tool);
@@ -138,7 +157,7 @@ final class BreakerNodeBehavior implements NodeBehavior {
       }
       golem.carry(item).ifPresent(left -> block.world().dropItemNaturally(at.position(), left));
     }
-    BreakerFeedback.play(core, golem.owner(), at, broken);
+    BreakerFeedback.play(core, golem, at, broken);
   }
 
   private List<ItemRef> drops(GolemContext golem, BlockRef block, BlockStateRef broken, ItemRef tool) {

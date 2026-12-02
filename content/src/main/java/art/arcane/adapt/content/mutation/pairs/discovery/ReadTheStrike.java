@@ -1,18 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPerfectGuard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -108,6 +113,8 @@ public final class ReadTheStrike extends PairAbility<ReadTheStrike.Config> {
     if (push.lengthSquared() > 1.0E-4D) {
       attacker.setVelocity(push.normalize().multiply(getConfig().knockback).withY(0.25D));
     }
+    cue(player, FxCue.of(DiscoveryDeclarations.CUE_PARRY), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+    });
     BlockingPerfectGuard.parryFlash(this, player);
     if (!Mutations.farmed(player, attacker)) {
       player.giveExp(getConfig().experiencePerParry);
@@ -116,7 +123,7 @@ public final class ReadTheStrike extends PairAbility<ReadTheStrike.Config> {
   }
 
   static boolean shielded(PlayerRef player) {
-    return ItemKinds.isShield(player.inventory().hand(Hand.MAIN_HAND)) || ItemKinds.isShield(player.inventory().hand(Hand.OFF_HAND));
+    return BlockingShields.isShield(player.inventory().hand(Hand.MAIN_HAND)) || BlockingShields.isShield(player.inventory().hand(Hand.OFF_HAND));
   }
 
   static LivingRef attacker(EntityRef damager) {

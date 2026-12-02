@@ -1,0 +1,17 @@
+{
+  "ramp": [
+    "#2c2c96",
+    "#5555ce",
+    "#9696e1",
+    "#cdcde6"
+  ],
+  "accent": "#9d3c4c",
+  "emissive": false,
+  "sprites": [
+    "glyph",
+    "ribbon",
+    "mote"
+  ],
+  "particles": {},
+  "sounds": {}
+}

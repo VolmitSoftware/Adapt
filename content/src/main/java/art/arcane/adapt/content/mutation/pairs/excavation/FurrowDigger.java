@@ -4,16 +4,24 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -35,6 +43,8 @@ public final class FurrowDigger extends PairAbility<FurrowDigger.Config> {
       Id.minecraft("carrot"), Id.minecraft("carrots"),
       Id.minecraft("potato"), Id.minecraft("potatoes"));
   private static final long SWING_MILLIS = 50L;
+  private static final long SEED_FLIGHT_TICKS = 10L;
+  private static final long WET_DELAY_TICKS = 8L;
   private final Map<UUID, Swing> swings = new ConcurrentHashMap<>();
 
   private record Swing(long at, int tilled) {
@@ -79,6 +89,10 @@ public final class FurrowDigger extends PairAbility<FurrowDigger.Config> {
     }
     swings.put(player.uuid(), new Swing(swing != null && tilled > 0 ? swing.at() : now, tilled + 1));
     BlockRef floor = dug.relative(BlockFace.DOWN);
+    if (ExcavationFidelity.flies()) {
+      furrow(player, dug, floor, tilled, use.level());
+      return Outcome.INSTANT;
+    }
     BlockStateRef farmland = AdaptApi.platform().host().items().blockState(Id.minecraft("farmland"))
         .with("moisture", use.level() >= getConfig().wetLevel ? "7" : "0");
     floor.setState(farmland, false);
@@ -90,6 +104,56 @@ public final class FurrowDigger extends PairAbility<FurrowDigger.Config> {
       }, 1L);
     }
     return Outcome.INSTANT;
+  }
+
+  /**
+   * The furrow runs out from the dug block: each cell tills a beat after the last, a seed sprite flies from the hand
+   * and sprouts where it lands, and watered cells darken from dry a moment later.
+   */
+  private void furrow(PlayerRef player, BlockRef dug, BlockRef floor, int index, int level) {
+    long till = 1L + index * 2L;
+    boolean wet = level >= getConfig().wetLevel;
+    AdaptApi.scheduler().runAt(floor.location(), () -> {
+      if (!Digging.is(floor.type(), "dirt", "grass_block", "coarse_dirt", "rooted_dirt", "dirt_path")) {
+        return;
+      }
+      floor.setState(farmland(false), false);
+      ExcavationFidelity.cue(this, floor.center().add(0D, 0.5D, 0D), "furrow", FxArgs.EMPTY, FxPriority.AMBIENT,
+          FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.sound(Sounds.ITEM_HOE_TILL, 0.7F, 1.1F));
+      if (wet) {
+        AdaptApi.scheduler().runAt(floor.location(), () -> {
+          if (Digging.is(floor.type(), "farmland")) {
+            floor.setState(farmland(true), false);
+          }
+        }, WET_DELAY_TICKS);
+      }
+      if (level >= getConfig().seedLevel) {
+        sow(player, dug, floor);
+      }
+    }, till);
+  }
+
+  private void sow(PlayerRef player, BlockRef cell, BlockRef floor) {
+    for (Map.Entry<Id, Id> seed : SEEDS.entrySet()) {
+      if (player.inventory().removeItem(seed.getKey(), 1) <= 0) {
+        continue;
+      }
+      ItemRef sprite = AdaptApi.platform().host().items().create(seed.getKey());
+      ExcavationFidelity.flyTo(sprite, player.eyeLocation().add(0D, -0.3D, 0D), cell.center(), null);
+      AdaptApi.scheduler().runAt(cell.location(), () -> {
+        if (cell.isAir() && Digging.is(floor.type(), "farmland")) {
+          cell.setState(AdaptApi.platform().host().items().blockState(seed.getValue()), false);
+          HerbalismSeedSower.plantFx(this, player, cell);
+        } else {
+          cell.world().dropItemNaturally(cell.center().position(), sprite.copy());
+        }
+      }, SEED_FLIGHT_TICKS);
+      return;
+    }
+  }
+
+  private static BlockStateRef farmland(boolean wet) {
+    return AdaptApi.platform().host().items().blockState(Id.minecraft("farmland")).with("moisture", wet ? "7" : "0");
   }
 
   private void plant(PlayerRef player, BlockRef cell) {

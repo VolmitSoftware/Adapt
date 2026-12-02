@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -12,18 +16,19 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -33,6 +38,7 @@ import java.util.Set;
 public final class OreHatchet extends PairAbility<OreHatchet.Config> {
   public OreHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
+    AxesKit.onImpact(Id.adapt("axes/pair/ore_hatchet"), this::impact);
   }
 
   @Override
@@ -47,26 +53,40 @@ public final class OreHatchet extends PairAbility<OreHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    BlockRef block = e.hitBlock();
-    if (player == null || block == null || !ItemKinds.isOre(block.state()) || getActiveLevel(player) <= 0) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    BlockRef block = impact.hitBlock();
+    if (block == null || !ItemKinds.isOre(block.state()) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, block.location(), Mutations.farmed(block), ball);
+    fire(player, null, block.location(), Mutations.farmed(block), impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Impact ball = context(AxesKit.Impact.class);
     PlayerRef player = use.player();
     if (ball == null || use.at() == null) {
       return Outcome.MISSED;
     }
     BlockRef origin = use.at().world().blockAt(use.at());
     Id ore = origin.type();
-    Id axe = ball.item().type();
+    Id axe = ball.axeType();
     int left = byLevel(getConfig().blocksByLevel, use.level());
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> vein = AxesKit.connected(origin, left,
+          (BlockRef block) -> block.type().equals(ore) && canBlockBreak(player, block.location()));
+      if (AxeFidelity.wave(player, vein, Math.max(4, vein.size() * 2),
+          (BlockRef block) -> Quarrying.quarry(player, block, axe), null)) {
+        return Outcome.INSTANT;
+      }
+    }
     Set<BlockRef> seen = new HashSet<>();
     Deque<BlockRef> open = new ArrayDeque<>();
     open.add(origin);
@@ -92,9 +112,11 @@ public final class OreHatchet extends PairAbility<OreHatchet.Config> {
     if (split == 0) {
       return Outcome.MISSED;
     }
-    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 8, 0.4D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 1.1F);
+    cue(origin.center(), new FxCue(AxesDeclarations.CUE_ORE_SPLIT, FxArgs.builder().id("block", ore).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.CRIT, 8, 0.4D)
+            .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

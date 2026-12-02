@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,6 +31,7 @@ import java.util.UUID;
  * slide, and topping out a scaffold column sets more scaffolding above you from your stack.
  */
 public final class ScaffoldClimber extends PairAbility<ScaffoldClimber.Config> {
+  private static final Id CUE_TOP = Id.adapt("agility/scaffold_top");
   private static final Id SCAFFOLDING = Id.minecraft("scaffolding");
   private static final double VANILLA_CLIMB = 0.15D;
   private final Map<UUID, Long> toppedAt = playerState();
@@ -54,15 +59,18 @@ public final class ScaffoldClimber extends PairAbility<ScaffoldClimber.Config> {
     }
     float pitch = player.location().pitch();
     double speed = VANILLA_CLIMB * byLevel(getConfig().climbSpeedByLevel, level);
+    boolean kernel = MotionGrant.live() && MotionGrant.of(AgilityMotionIds.KERNEL_LADDER_SLIDE).granted(player.uuid());
     if (pitch <= -getConfig().lookDegrees) {
-      player.setVelocity(player.velocity().withY(speed));
+      if (!kernel) {
+        MotionPush.velocity(player, player.velocity().withY(speed));
+      }
       player.setFallDistance(0F);
       if (feet.relative(BlockFace.UP).isAir()
           && AgilityMoves.now() - toppedAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) >= getConfig().topOutTicks) {
         fire(player, null, feet.center(), false);
       }
-    } else if (pitch >= getConfig().lookDegrees && !player.isOnGround()) {
-      player.setVelocity(player.velocity().withY(-speed));
+    } else if (!kernel && pitch >= getConfig().lookDegrees && !player.isOnGround()) {
+      MotionPush.velocity(player, player.velocity().withY(-speed));
       player.setFallDistance(0F);
     }
   }
@@ -86,7 +94,7 @@ public final class ScaffoldClimber extends PairAbility<ScaffoldClimber.Config> {
     if (added == 0) {
       return Outcome.MISSED;
     }
-    fx(top.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_BAMBOO_HIT, 0.7F, 1.2F);
+    cue(top.center(), AgilityMoves.cue(CUE_TOP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BAMBOO_HIT, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 

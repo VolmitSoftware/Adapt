@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
@@ -14,6 +15,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -56,6 +58,16 @@ public final class EarthenArmor extends WorldArmorBonus<EarthenArmor.Config> {
         dug.removeFirst();
       }
     }
+  }
+
+  @Override
+  protected Rgb moteTint() {
+    return new Rgb(134, 96, 67);
+  }
+
+  @Override
+  protected Id moteFlake() {
+    return AdaptParticles.SAND_GRAIN.type();
   }
 
   @Override

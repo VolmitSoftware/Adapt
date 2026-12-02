@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.hunter.HunterTrophies;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeSilkSpawner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -65,7 +69,8 @@ public final class SpawnerTrophy extends PairAbility<SpawnerTrophy.Config> {
         at.world().dropItemNaturally(at.position(), trophy);
       }
     }
-    fx(at, FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).particle(Particles.VILLAGER_HAPPY, 8, 0, 0.3D, 0, 0.3D, 0D);
+    cue(at, new FxCue(PickaxesDeclarations.CUE_TROPHY_BURST, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fallback) -> fallback.particle(Particles.VILLAGER_HAPPY, 8, 0, 0.3D, 0, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

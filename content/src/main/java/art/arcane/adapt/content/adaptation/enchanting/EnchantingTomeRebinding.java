@@ -24,17 +24,22 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -44,10 +49,11 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-
 
 public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebinding.Config> {
   public static final Id ID = Id.adapt("enchanting/tome_rebinding");
@@ -57,6 +63,8 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
   private static final Id ANVIL = Id.minecraft("anvil");
   private static final Id CHIPPED_ANVIL = Id.minecraft("chipped_anvil");
   private static final Id DAMAGED_ANVIL = Id.minecraft("damaged_anvil");
+
+  private Subscription splitKey = Subscription.NONE;
 
   public EnchantingTomeRebinding() {
     super(ID);
@@ -82,7 +90,7 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, CONFIRM, SNEAK);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CONFIRM, SNEAK), SNEAK);
   }
 
   @Override
@@ -107,6 +115,19 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
     return tomeXpCost(getConfig().xpCostBase, getConfig().xpCostFactor, getConfig().minXpCost, getLevelPercent(level));
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    splitKey.cancel();
+    splitKey = BindingRoute.on(this, EnchantingDeclarations.TOME_SPLIT, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    splitKey.cancel();
+    splitKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
@@ -122,30 +143,76 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
     }
 
     int level = getActiveInteractLevel(p, target.location());
-    if (level <= 0 || preferenceEnabled(p, SNEAK) && !p.isSneaking()) {
+    if (level <= 0) {
+      return;
+    }
+    if (!BindingRoute.vanilla(p, EnchantingDeclarations.TOME_SPLIT)) {
+      if (BindingRoute.down(p, EnchantingDeclarations.TOME_SPLIT)) {
+        e.setCancelled(true);
+      }
+      return;
+    }
+    if (BindingRoute.inputOn(this, p, SNEAK) && !p.isSneaking()) {
       return;
     }
 
+    List<ItemRef> books = split(p, book, level, () -> e.setCancelled(true));
+    if (books != null) {
+      EnchantingBooks.dropSplit(p, droppedItem, books);
+      splitDone(p, target, book, books);
+    }
+  }
+
+  private void pressed(PlayerRef p) {
+    ItemRef book = p.inventory().mainHand();
+    BlockRef target = p.targetBlock(5);
+    if (!EnchantingBooks.isMultiEnchantBook(book) || target == null || !isAnvilTarget(target.type())) {
+      return;
+    }
+
+    int level = getActiveInteractLevel(p, target.location());
+    if (level <= 0) {
+      return;
+    }
+
+    List<ItemRef> books = split(p, book, level, () -> {
+    });
+    if (books != null) {
+      EnchantingBooks.handSplit(p, books);
+      splitDone(p, target, book, books);
+    }
+  }
+
+  private @Nullable List<ItemRef> split(PlayerRef p, ItemRef book, int level, Runnable onConfirm) {
     int cost = getXpCost(level);
     if (p.level() < cost) {
       FxPresets.failFizzle(this, p);
-      return;
+      return null;
     }
 
     if (preferenceEnabled(p, CONFIRM) && !confirm(p, "split", book)) {
-      e.setCancelled(true);
-      return;
+      onConfirm.run();
+      return null;
     }
     List<ItemRef> books = EnchantingBooks.splitBook(book, getLossChance(level));
     if (!payExperienceCost(p, "experience-levels", cost, () -> EnchantingBooks.spendLevels(p, cost))) {
-      return;
+      return null;
     }
+    return books;
+  }
 
-    EnchantingBooks.dropSplit(p, droppedItem, books);
+  private void splitDone(PlayerRef p, BlockRef target, ItemRef book, List<ItemRef> books) {
     addStat(p, "enchanting.tome-rebinding.books-split", 1);
     xp(p, getConfig().skillXpOnSplit * books.size());
     HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.tome_rebinding.message").withMarkup("count", String.valueOf(books.size())).resolve());
-    splitFx(p);
+    EnchantingCues.play(this, target.location().add(0.5D, 1.2D, 0.5D), EnchantingDeclarations.CUE_REBIND,
+        FxArgs.builder().integer("books", Math.min(books.size(), 8))
+            .integer("lost", book.storedEnchantments().size() > books.size() ? 6 : 0).build(),
+        FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            splitFx(p);
+          }
+        });
   }
 
   static boolean isAnvilTarget(Id material) {

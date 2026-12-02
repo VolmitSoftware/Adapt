@@ -4,11 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -18,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * full five stacks send them all at your target.
  */
 public final class PackCombo extends PairAbility<PackCombo.Config> {
+  private static final Rgb PACK_TINT = new Rgb(214, 160, 82);
   private final Map<UUID, Long> windows = new ConcurrentHashMap<>();
 
   public PackCombo(MutationSlot slot) {
@@ -84,6 +92,18 @@ public final class PackCombo extends PairAbility<PackCombo.Config> {
       }
     }
     windows.put(player.uuid(), System.currentTimeMillis() + (getConfig().windowTicks * 50L));
+    int stacks = Math.max(1, UnarmedKit.stacks(player));
+    for (LivingRef pet : pets) {
+      MarkPort.current().line("unarmed/pack_combo", pet.uuid().toString(), player, player.location().add(0D, 1D, 0D),
+          pet.location().add(0D, pet.height() / 2D, 0D),
+          new MarkStyle(PACK_TINT, 1.0F, Math.min(6.0F, 1.0F + stacks), false, false), getConfig().windowTicks);
+    }
+    if (target != null && use.level() >= getConfig().pounceLevel && UnarmedKit.stacks(player) >= getConfig().pounceStacks) {
+      UnarmedFx.outline("unarmed/pack_combo", player, target, PACK_TINT, 30);
+      UnarmedFx.cue(this, target, UnarmedDeclarations.cue("pack_tether"), FxArgs.builder().flag("pounce", true).build(),
+          player, (FxEmitter fx) -> {
+          });
+    }
     return Outcome.lasting(player, getConfig().windowTicks);
   }
 

@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -52,7 +53,7 @@ public final class BlinkWake extends PairAbility<BlinkWake.Config> {
     if (getActiveLevel(player) <= 0 || !RiftArrivals.blinkedOrPearled(e)) {
       return;
     }
-    fire(player, null, e.from(), false, e);
+    fire(player, null, RiftMoves.from(e), false, e);
   }
 
   @Handle
@@ -74,13 +75,14 @@ public final class BlinkWake extends PairAbility<BlinkWake.Config> {
       return Outcome.MISSED;
     }
     long now = System.currentTimeMillis();
-    Loc center = e.from().add(0D, 1D, 0D);
+    Loc center = RiftMoves.from(e).add(0D, 1D, 0D);
     ChronosStasis.StasisBubble bubble = stasis.open(use.player(), center, getConfig().radius, now,
         now + byLevel(getConfig().bubbleMillisByLevel, use.level()));
     if (bubble == null) {
       return Outcome.MISSED;
     }
     stasis.castFx(bubble);
+    RiftFidelity.tear(this, center, use.player());
     return Outcome.INSTANT;
   }
 

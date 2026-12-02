@@ -18,12 +18,18 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -91,17 +97,24 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
 
     Loc corpse = victim.location().add(0, victim.height() * 0.5D, 0);
     float markPitch = precision.projectileKill() ? 2.0F : 1.4F;
-    timeline(corpse, FxKind.AESTHETIC, killer)
-        .duration(2)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(32)
-        .frame((f, tick, progress) -> {
-          f.ring(Particles.CRIT, 0.6D - (0.5D * progress), 6, 0.0D);
-          if (tick == 0) {
-            f.chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.7F, markPitch, Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4F, 1.9F);
-          }
-        })
-        .start();
+    FxAttach mark = Fx.attach(this, killer, new FxCue(HunterFidelity.CUE_PRECISE_MARK, FxArgs.builder()
+        .vector("at", corpse.position()).vector("direction", killer.location().direction()).number("pitch", markPitch)
+        .build()), FxKind.AESTHETIC, killer);
+    if (mark.active()) {
+      AdaptApi.scheduler().runEntity(killer, mark::end, 8);
+    } else {
+      timeline(corpse, FxKind.AESTHETIC, killer)
+          .duration(2)
+          .priority(FxPriority.COMBAT)
+          .cullRadius(32)
+          .frame((f, tick, progress) -> {
+            f.ring(Particles.CRIT, 0.6D - (0.5D * progress), 6, 0.0D);
+            if (tick == 0) {
+              f.chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.7F, markPitch, Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4F, 1.9F);
+            }
+          })
+          .start();
+    }
 
     HunterTrophies.DropOutcome outcome = HunterTrophies.decideDrops(
         ThreadLocalRandom.current().nextDouble(),
@@ -119,9 +132,10 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
         e.drops().add(trophy);
         addStat(killer, "hunter.trophy-skinner.trophies-collected", 1);
         xp(killer, getConfig().xpPerTrophy);
-        fx(corpse, FxPriority.COMBAT, FxKind.AESTHETIC, killer)
+        cue(corpse, FxCue.of(HunterFidelity.CUE_TROPHY_POP), FxPriority.COMBAT, FxKind.AESTHETIC, killer,
+            (FxEmitter emitter) -> emitter
             .particle(Particles.VILLAGER_HAPPY, 8, 0, 0.2D, 0, 0.3D, 0)
-            .chord(Sounds.ENTITY_WOLF_SHAKE, 0.55F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.8F);
+            .chord(Sounds.ENTITY_WOLF_SHAKE, 0.55F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.8F));
       }
     }
 
@@ -130,18 +144,24 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
       if (head != null) {
         e.drops().add(head);
         addStat(killer, "hunter.trophy-skinner.heads-collected", 1);
-        timeline(corpse, FxKind.AESTHETIC, killer)
-            .duration(3)
-            .priority(FxPriority.TRANSITION)
-            .cullRadius(32)
-            .frame((f, tick, progress) -> {
-              f.column(Particles.TOTEM, 12, 1.4D);
-              f.particle(Particles.GLOW, 4, 0, 0.4D, 0, 0.3D, 0);
-              if (tick == 0) {
-                f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.5F);
-              }
-            })
-            .start();
+        FxAttach crown = Fx.attach(this, killer, new FxCue(HunterFidelity.CUE_HEAD_TROPHY,
+            FxArgs.builder().vector("at", corpse.position()).build()), FxKind.AESTHETIC, killer);
+        if (crown.active()) {
+          AdaptApi.scheduler().runEntity(killer, crown::end, 16);
+        } else {
+          timeline(corpse, FxKind.AESTHETIC, killer)
+              .duration(3)
+              .priority(FxPriority.TRANSITION)
+              .cullRadius(32)
+              .frame((f, tick, progress) -> {
+                f.column(Particles.TOTEM, 12, 1.4D);
+                f.particle(Particles.GLOW, 4, 0, 0.4D, 0, 0.3D, 0);
+                if (tick == 0) {
+                  f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.5F);
+                }
+              })
+              .start();
+        }
       }
     }
   }

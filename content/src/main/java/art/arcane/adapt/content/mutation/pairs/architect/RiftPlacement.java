@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -74,9 +77,10 @@ public final class RiftPlacement extends PairAbility<RiftPlacement.Config> {
       }
     }
     charge.put(player.uuid(), used);
-    fx(spot.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(spot.center(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .burst(Particles.PORTAL, 12, 0.5D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.6F);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.6F));
     return Outcome.INSTANT;
   }
 

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,9 +13,14 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +28,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
@@ -33,11 +41,21 @@ import java.util.UUID;
  * throw ends there so the axe comes back to your hand.
  */
 public final class AxeAnchor extends PairAbility<AxeAnchor.Config> {
+  private static final Id CUE = Id.adapt("rift/axe_anchor");
+
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private final Map<UUID, ProjectileRef> thrown = playerState();
 
   public AxeAnchor(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_axe"));
+    RiftBlink.target(getId(), this::aim);
+  }
+
+  /** Where the predicted blink lands while the axe flies: the spot under it, refreshed as the player moves. */
+  private @Nullable Loc aim(PlayerRef player) {
+    int level = getActiveLevel(player);
+    EntityRef axe = level <= 0 ? null : flyingAxe(player, byLevel(getConfig().rangeByLevel, level));
+    return axe == null ? null : standAt(player, axe.location());
   }
 
   @Override
@@ -61,7 +79,7 @@ public final class AxeAnchor extends PairAbility<AxeAnchor.Config> {
     if (!RiftBlinkShifts.blinked(e) || getActiveLevel(player) <= 0) {
       return;
     }
-    ProjectileRef axe = flyingAxe(player, byLevel(getConfig().rangeByLevel, getActiveLevel(player)));
+    EntityRef axe = flyingAxe(player, byLevel(getConfig().rangeByLevel, getActiveLevel(player)));
     if (axe != null) {
       fire(player, null, axe.location(), false, e);
     }
@@ -76,7 +94,7 @@ public final class AxeAnchor extends PairAbility<AxeAnchor.Config> {
   public Outcome run(BlockUse use) {
     PlayerTeleportEvent e = context(PlayerTeleportEvent.class);
     PlayerRef player = use.player();
-    ProjectileRef axe = flyingAxe(player, byLevel(getConfig().rangeByLevel, use.level()));
+    EntityRef axe = flyingAxe(player, byLevel(getConfig().rangeByLevel, use.level()));
     if (e == null || axe == null) {
       return Outcome.MISSED;
     }
@@ -86,17 +104,24 @@ public final class AxeAnchor extends PairAbility<AxeAnchor.Config> {
     }
     RiftBlinkShifts.redirect(e, spot);
     thrown.remove(player.uuid());
-    axe.remove();
-    fx(spot.add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    if (axe instanceof ProjectileRef) {
+      axe.remove();
+    }
+    cue(spot.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.facing(player.eyeLocation().direction())),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .burst(Particles.REVERSE_PORTAL, 10, 0.4D)
-        .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.2F);
+        .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 
-  private @Nullable ProjectileRef flyingAxe(PlayerRef player, double range) {
+  /**
+   * The player's axe in flight within {@code range}: the tracked snowball, or where thrown axes are real the thrown axe
+   * entity itself, which keeps flying home to the hand after the blink lands under it.
+   */
+  private @Nullable EntityRef flyingAxe(PlayerRef player, double range) {
     ProjectileRef axe = thrown.get(player.uuid());
     if (axe == null) {
-      return null;
+      return ThrownPort.current().available() ? moddedAxe(player, range) : null;
     }
     if (!axe.isValid() || axe.isDead()) {
       thrown.remove(player.uuid());
@@ -105,6 +130,22 @@ public final class AxeAnchor extends PairAbility<AxeAnchor.Config> {
     Loc here = player.location();
     Loc there = axe.location();
     return here.sameWorld(there) && here.distanceSquared(there) <= range * range ? axe : null;
+  }
+
+  private static @Nullable EntityRef moddedAxe(PlayerRef player, double range) {
+    Loc here = player.location();
+    UUID owner = player.uuid();
+    EntityRef nearest = null;
+    double best = range * range;
+    for (EntityRef entity : here.world().entitiesIn(Box.around(here.position(), range, range, range),
+        (EntityRef candidate) -> owner.equals(AxeThrow.moddedThrower(candidate)))) {
+      double distance = entity.location().distanceSquared(here);
+      if (entity.isValid() && distance <= best) {
+        best = distance;
+        nearest = entity;
+      }
+    }
+    return nearest;
   }
 
   /** The spot under the flying axe when you fit there, else the spot below that or above it. */

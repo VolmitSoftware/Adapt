@@ -4,16 +4,20 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -71,8 +75,10 @@ public final class BareBrushing extends PairAbility<BareBrushing.Config> {
     int dusted = stage == null ? 0 : Integer.parseInt(stage);
     if (dusted < LAST_STAGE) {
       block.setState(state.with(DUSTED, String.valueOf(dusted + 1)), false);
-      fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .particle(Particles.blockCrack(state), 4, 0.3D, 0.3D, 0.3D, 0.02D, 0D);
+      cue(block.center(), new FxCue(DiscoveryDeclarations.CUE_BRUSH_STROKE, FxArgs.builder().id("block", block.type())
+              .integer("stage", dusted + 1).vector("direction", player.location().direction()).build()), FxPriority.TRAIL,
+          FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+              .particle(Particles.blockCrack(state), 4, 0.3D, 0.3D, 0.3D, 0.02D, 0D));
       return;
     }
     boolean farmed = Mutations.farmed(block);
@@ -84,8 +90,9 @@ public final class BareBrushing extends PairAbility<BareBrushing.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     double rare = PairFinds.rareChance(player, getConfig().rareChanceWithoutArchaeologist) + rareBonus(use.level());
-    PairFinds.give(player, DiscoveryArchaeologist.rollReward(ThreadLocalRandom.current().nextDouble() < rare));
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WAX_ON, 8, 0.4D);
+    PairFinds.give(player, DiscoveryArchaeologist.rollReward(ThreadLocalRandom.current().nextDouble() < rare), use.center());
+    cue(use.center(), new FxCue(Id.adapt("discovery/brushed_find"), FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WAX_ON, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

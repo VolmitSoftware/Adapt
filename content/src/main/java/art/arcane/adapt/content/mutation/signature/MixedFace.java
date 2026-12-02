@@ -5,21 +5,26 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
-import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
-import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
-import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
-import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
+import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -168,6 +173,10 @@ public final class MixedFace extends Signature<MixedFace.Config> {
         inventory.setHeldSlot(held);
       }
     };
+    ExcavationFidelity.cue(this, origin.center(), "mixed_face", FxArgs.builder().integer("stone", stone.size())
+            .integer("soft", soft.size()).integer("pickaxe", pickaxe).integer("shovel", shovel).build(),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+        });
     pass(player, stone, pickaxe, true, () -> pass(player, soft, shovel, false, handBack));
   }
 

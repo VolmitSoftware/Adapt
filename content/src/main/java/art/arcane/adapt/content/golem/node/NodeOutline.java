@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.golem.node;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
@@ -81,7 +81,7 @@ public final class NodeOutline {
   public void forget(UUID viewer) {
     selected.remove(viewer);
     if (outlined.remove(viewer) != null) {
-      displays().clearViewer(CHANNEL, viewer);
+      MarkViews.clearViewer(CHANNEL, viewer);
     }
   }
 
@@ -89,7 +89,7 @@ public final class NodeOutline {
     selected.clear();
     outlined.clear();
     if (AdaptApi.isRunning()) {
-      displays().clearChannel(CHANNEL);
+      MarkViews.clearChannel(CHANNEL);
     }
   }
 
@@ -109,21 +109,18 @@ public final class NodeOutline {
     BlockStateRef glass = blocks.apply(target.record().channel());
     String id = boxKey(target.key());
     Rgb glow = target.editing() ? target.record().channel() == null ? WHITE : target.record().channel().color() : null;
-    displays().showCuboid(CHANNEL, id + "-outside", viewer, minimum, size, glass, glow, false, DURATION_TICKS);
-    displays().showCuboid(CHANNEL, id + "-inside", viewer, minimum, size, glass, glow, true, DURATION_TICKS);
+    MarkViews.cuboid(CHANNEL, id + "-outside", viewer, minimum, size, glass, glow, false, DURATION_TICKS);
+    MarkViews.cuboid(CHANNEL, id + "-inside", viewer, minimum, size, glass, glow, true, DURATION_TICKS);
   }
 
-  private static ViewerDisplayPort displays() {
-    return ViewerDisplayPort.current();
-  }
 
   private static String boxKey(NodeKey key) {
     return key.x() + ":" + key.y() + ":" + key.z() + ":" + key.face();
   }
 
   private static void clear(UUID viewer, NodeKey key) {
-    displays().clearViewerKey(CHANNEL, boxKey(key) + "-outside", viewer);
-    displays().clearViewerKey(CHANNEL, boxKey(key) + "-inside", viewer);
+    MarkViews.clearViewerKey(CHANNEL, boxKey(key) + "-outside", viewer);
+    MarkViews.clearViewerKey(CHANNEL, boxKey(key) + "-inside", viewer);
   }
 
   private static boolean sameShape(NodeRecord drawn, NodeRecord current) {

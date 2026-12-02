@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -99,9 +103,12 @@ public final class SharedSiphon extends PairAbility<SharedSiphon.Config> {
     }
     double missing = pet.maxHealth() - pet.health();
     pet.setHealth(pet.health() + Math.min(missing, overflow * byLevel(getConfig().shareByLevel, level)));
-    fx(pet.location().add(0D, pet.height() * 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.HEART, 2, 0.3D)
-        .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.4F);
+    Loc chest = player.location().add(0D, 1D, 0D);
+    Loc petChest = pet.location().add(0D, pet.height() * 0.8D, 0D);
+    TragoulCues.play(this, chest, TragOulDeclarations.CUE_SIPHON_LINK, TragoulCues.toward(chest, petChest).build(),
+        FxPriority.TRANSITION, player, (FxEmitter ignored) -> fx(petChest, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            .burst(Particles.HEART, 2, 0.3D)
+            .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.4F));
     return true;
   }
 

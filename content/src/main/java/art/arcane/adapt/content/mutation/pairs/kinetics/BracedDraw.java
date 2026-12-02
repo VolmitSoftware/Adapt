@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -19,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Kinetics leading Ranged, third ability: braced in Heavy Frame, Heavy Draw's speed penalty shrinks. */
 public final class BracedDraw extends PairAbility<BracedDraw.Config> {
+  private static final Id CUE_RECOIL = Id.adapt("kinetics/braced_recoil");
   public BracedDraw(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("dispenser"));
   }
@@ -53,6 +62,12 @@ public final class BracedDraw extends PairAbility<BracedDraw.Config> {
     double scale = tagged > 0 ? (factor + ((1D - factor) * cut)) / factor
         : 1D + ((1D - factor) * cut * getConfig().unslowedShare);
     projectile.setVelocity(projectile.velocity().multiply(scale));
+    if (BoltPort.current().adopt(projectile, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(Id.adapt("mass_mote"))
+        .build()).isPresent()) {
+      cue(use.player().eyeLocation(), KineticsKit.cue(CUE_RECOIL, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fx) -> { });
+      ScreenPort.current().play(use.player(), ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 4));
+    }
     return Outcome.INSTANT;
   }
 

@@ -3,14 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,10 +21,12 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** TragOul leading Blocking, first ability: hits stopped on a shield still meet Thorns, harder and sooner. */
 public final class SpikedRim extends PairAbility<SpikedRim.Config> {
   private static final Id WEAKNESS = Id.minecraft("weakness");
+  private static final int RIM_TICKS = 20;
 
   public SpikedRim(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cactus"));
@@ -57,8 +62,11 @@ public final class SpikedRim extends PairAbility<SpikedRim.Config> {
     if (frailty > 0) {
       attacker.addEffect(EffectInstance.of(WEAKNESS, frailty, 0).withAmbient(true));
     }
-    fx(attacker.location().add(0, attacker.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 8, 0.3D);
+    TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_SPIKED_RIM).forTicks(RIM_TICKS));
+    Loc hit = attacker.location().add(0, attacker.height() * 0.6D, 0);
+    TragoulCues.play(this, hit, TragOulDeclarations.CUE_RIM_SPIKES,
+        TragoulCues.toward(hit, player.location().add(0, 1.1D, 0)).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

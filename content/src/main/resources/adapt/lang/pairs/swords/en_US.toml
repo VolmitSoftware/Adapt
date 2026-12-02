@@ -2,355 +2,355 @@
 
 [mutated.signature.swords.taming.first]
 name = "Blood Scent"
-description = "Passive: a sword hit on a target that has Witherblade's Wither (your sword hits wither it, bleed it and stop its healing) sends your pets near it to attack it. From level 2, their bites on it renew the Wither and the no-healing."
+description = "A sword hit on a target your Witherblade keeps bleeding sends your nearby pets at it. From level 2 each bite of a sent pet refreshes the bleed."
 lore1 = "Pets sent"
 lore2 = "Pet range"
 
 [mutated.signature.swords.hunter.first]
 name = "Bleeding Track"
-description = "Passive: a sword hit on a mob that has Witherblade's Wither (your sword hits wither and bleed it) leaves a blood trail behind it that only you can see for a few seconds. While the trail lasts, your sword hits on that mob from behind deal more damage. Players never get a trail."
+description = "A target your Witherblade keeps bleeding leaves you a blood trail at any health. Sword hits from behind on a trailed target deal more."
 lore1 = "Damage from behind"
 
 [mutated.signature.swords.stealth.second]
 name = "Hamstring Fade"
-description = "Passive: after your Hamstring slows a mob (a sword hit on a running target slows it), sneak far enough away from it and it loses track of you, even if it was attacking you. It cannot target you again until the slow wears off."
+description = "A mob you have hamstrung loses you once you sneak far enough from it, even if it was hunting you."
 lore1 = "Blocks to sneak away"
 
 [mutated.signature.swords.stealth.third]
 name = "Blind Side"
-description = "Passive: in a duel (exactly one hostile mob or player near you), Duelist's Verdict's extra damage against low-health targets starts at a higher share of health when the target cannot see you."
+description = "Executioner's Edge takes a creature that has not seen you at a higher share of its health."
 lore1 = "Added to low-health threshold"
 
 [mutated.signature.swords.unarmed.third]
 name = "Broken Blade"
-description = "Passive: when your sword breaks, or you drop it, within a few seconds of giving or taking a hit, Unbroken Combo starts at once with several combo stacks (each one raises your unarmed damage and the target's Slowness)."
+description = "When your sword breaks or leaves your hand in a fight, your fists come up ready: Combo Chain starts with stacks on it."
 lore1 = "Starting combo stacks"
 
 [mutated.signature.swords.brewing.first]
 name = "Coated Edge"
-description = "Hold a potion with a harmful effect, such as Poison or Weakness, in your off hand, and each sword hit gives the target that effect for a share of the potion's time. Every few hits use up one potion, leaving an empty bottle. Instant effects such as Harming do not carry over."
+description = "With a harmful potion in your off hand, each sword hit lands part of its effects on the target. The potion is used up after a few hits."
 lore1 = "Effect duration per hit"
 lore2 = "Hits per potion"
 
 [mutated.signature.swords.chronos.second]
 name = "Rooting Hamstring"
-description = "Passive: each Hamstring hit (a sword hit on a running target, which slows it) on the same target adds a stack, and stacks fade if a few seconds pass without another. At enough stacks the target is rooted (stopped in place) for a moment."
+description = "Hamstring slows stack up on one target. Enough of them root it in place."
 lore1 = "Hamstring hits to root"
 lore2 = "Root duration"
 
 [mutated.signature.swords.enchanting.first]
 name = "Stolen Runes"
-description = "Passive: a sword hit on a mob or player wearing or holding enchanted gear takes one level from its highest enchantment for a few seconds and adds that level to your sword for the same time. Your sword holds one borrowed level at a time, and each target can be robbed again only after a while."
+description = "A sword hit on a creature in enchanted gear strips one level from its best enchantment for a while and lends that level to your sword."
 lore1 = "Loan duration"
 lore2 = "Same target cooldown"
 
 [mutated.signature.swords.ranged.first]
 name = "Marked Cut"
-description = "Passive: a sword hit makes the target your Trueflight lock (arrows you shoot curve to it) for a few seconds, so you can switch to a bow and fire without aiming at it while you draw. A lock you draw yourself still takes priority."
+description = "A sword hit locks the creature as Heartseeker's target, so your next arrows seek it without drawing on it first."
 lore1 = "Lock duration"
 [mutated.signature.swords.taming.third]
 name = "Pet Riposte"
-description = "Passive: when a mob or player hits one of your pets near you, your Riposte Window arms as if you had blocked with a shield: your next sword hit within a few seconds deals bonus damage."
+description = "When a pet near you takes a hit, your Riposte Window arms for your next sword hit."
 lore1 = "Pet range in blocks"
 lore2 = "Riposte window"
 
 [mutated.signature.swords.excavation.third]
 name = "Ground Riposte"
-description = "Passive: your riposte (the next sword hit after a hit lands on your raised shield, which Riposte Window makes stronger) also throws the target back a few blocks and gives it Slowness for a moment."
+description = "A riposte throws the attacker back and slows it, as Earth Mover does."
 lore1 = "Blocks thrown"
 lore2 = "Slowness duration"
 
 [mutated.signature.swords.hunter.third]
 name = "Riposte Focus"
-description = "Passive: your riposte (the next sword hit after a hit lands on your raised shield, which Riposte Window makes stronger) also fills part of your Apex Predator stacks on that target at once. Apex Predator stacks add damage to repeated hits on one target."
+description = "A riposte fills your Predator Focus on that attacker at once."
 lore1 = "Apex Predator stacks filled"
 
 [mutated.signature.swords.blocking.first]
 name = "Deflecting Edge"
-description = "Swing a sword (left-click) as an arrow flies at you to send it back at whoever shot it, no shield needed. From level 2 this also works on tridents, and at level 3 on fireballs."
+description = "Swing a sword at an arrow as it reaches you and the blade sends it back at the shooter, no shield needed. Tridents work from level 2 and fireballs at level 3."
 lore1 = "Projectile kinds sent back"
 
 [mutated.signature.swords.blocking.second]
 name = "Riposte Bash"
-description = "Passive: your riposte (the next sword hit after a hit lands on your raised shield, which Riposte Window makes stronger) also knocks back the other mobs around you and slows them for a moment. Players and your pets are never pushed."
+description = "The sword hit that spends a Riposte Window also throws back the other mobs around you, as Bulwark Bash does."
 lore1 = "Shove radius"
 
 [mutated.signature.swords.blocking.third]
 name = "Crescent Mend"
-description = "Passive: when your sword hit kills a mob or player while you hold a shield in your off hand, the shield regains some durability, and if an axe has disabled it, you can raise it again sooner."
+description = "Sword kills repair the shield in your off hand and shorten its cooldown."
 lore1 = "Durability repaired"
 lore2 = "Shield cooldown cut"
 
 [mutated.signature.swords.seaborne.third]
 name = "Brine Riposte"
-description = "Passive: your riposte (the next sword hit after a hit lands on your raised shield, which Riposte Window makes stronger) heals you a little while you are in water or rain."
+description = "A riposte hit while you are wet heals you, as Brine Skin would."
 lore1 = "Health restored (half hearts)"
 
 [mutated.signature.swords.architect.second]
 name = "Brick Parry"
-description = "Place a block between you and a mob or player in the moment before its melee hit lands to cancel the hit. Your Riposte Window also arms as if you had blocked with a shield, so your next sword hit deals bonus damage."
+description = "Placing a block between you and an attacker just as it swings takes the hit as a block and arms your Riposte Window."
 lore1 = "Placement window"
 
 [mutated.signature.swords.ranged.second]
 name = "Arrow Riposte"
-description = "Passive: when your raised shield blocks a projectile, your next arrow that hits a target within a few seconds deals Riposte Window's bonus damage (the extra damage your next sword hit gets after a shield block)."
+description = "Blocking a shot with your shield arms a riposte you spend with your bow: the next arrow you land gets Riposte Window's bonus."
 lore1 = "Bow riposte window"
 
 [mutated.signature.swords.rift.third]
 name = "Behind You"
-description = "Passive: your riposte (the next sword hit after a hit lands on your raised shield, which Riposte Window makes stronger) teleports you a few blocks behind the target, facing it. Nothing happens when there is no safe ground there."
+description = "A riposte hit blinks you behind the target."
 lore1 = "Blocks behind"
 [mutated.signature.swords.excavation.first]
 name = "Trench Machete"
-description = "Passive: each Machete swing (left-click with a sword, which cuts plants in front of you) also digs dirt, grass blocks, sand and gravel in its reach, and the blocks go straight into your inventory. Each block dug costs sword durability."
+description = "Machete's sweep also digs grass, dirt, sand and gravel in its reach, and the blocks go to your inventory."
 lore1 = "Soft blocks per swing"
 
 [mutated.signature.swords.axes.second]
 name = "Jungle Path"
-description = "Passive: each Machete swing (left-click with a sword, which cuts plants in front of you) also cuts through the leaves connected to the ones it reaches, and their drops go straight into your inventory."
+description = "Machete swings chain through connected leaves and put them in your inventory, so a sword clears a jungle path as fast as an axe."
 lore1 = "Leaves per swing"
 
 [mutated.signature.swords.herbalism.first]
 name = "Reaping Machete"
-description = "Passive: each Machete swing (left-click with a sword, which cuts plants in front of you) also harvests fully grown wheat, carrots, potatoes, beetroots and nether wart in its reach into your inventory. Some of them are replanted with a seed from the harvest."
+description = "Machete swings also reap fully grown crops in their reach and replant them. The harvest goes to your inventory."
 lore1 = "Replant chance"
 
 [mutated.signature.swords.crafting.second]
 name = "Weaver's Machete"
-description = "Passive: each Machete swing (left-click with a sword, which cuts plants in front of you) also cuts bushes, saplings, vines and cobwebs in its reach. Every few bushes or saplings add a stick to your inventory, every few vines a string, and each cobweb gives a string at once."
+description = "Plants you cut with Machete add up to crafting stock: sticks from bushes and saplings, string from vines, straight into your inventory. Cobwebs always give string."
 lore1 = "Plants per item"
 
 [mutated.signature.swords.seaborne.second]
 name = "Kelp Machete"
-description = "Passive: while you are in water, each Machete swing (left-click with a sword, which cuts plants in front of you) also cuts kelp and seagrass over a wider reach, and the kelp goes straight into your inventory."
+description = "Machete cuts kelp and seagrass underwater at a longer reach, and the kelp goes to your inventory."
 lore1 = "Underwater reach"
 
 [mutated.signature.swords.architect.first]
 name = "Clearing Cut"
-description = "Passive: each Machete swing (left-click with a sword, which cuts plants in front of you) also removes blocks you placed recently within its reach and puts them back in your inventory. Containers such as chests are left alone."
+description = "Machete's swing also cuts down your own recent placements in its reach, scaffolding and glass included, and gives them back."
 lore1 = "Placements per swing"
 
 [mutated.signature.swords.brewing.third]
 name = "Herb Cutter"
-description = "Passive: each Machete swing (left-click with a sword, which cuts plants in front of you) also cuts cobwebs, sugar cane and melon stems in its reach. Each one has a chance to add a spider eye, sugar or a glistering melon slice to your inventory."
+description = "Machete cuts turn up brewing ingredients: cobwebs can give a spider eye, sugar cane sugar, and melon stems glistering slices."
 lore1 = "Ingredient chance per plant"
 
 [mutated.signature.swords.discovery.second]
 name = "Ruin Whetstone"
-description = "Passive: when you do Whetstone Ritual (sneak and right-click a grindstone with a sword to sharpen it for a while) at a grindstone inside a generated structure, such as a village or a ruin, the sharpening is one step stronger and lasts longer."
+description = "Whetstone Ritual at a grindstone inside a generated structure sharpens one step higher than at home and lasts longer."
 lore1 = "Ruin sharpening lasts"
 
 [mutated.signature.swords.herbalism.second]
 name = "Flower Oil"
-description = "Hold a wither rose, lily of the valley or oxeye daisy in your off hand during Whetstone Ritual (sneak and right-click a grindstone with a sword) to use the flower and oil that sword for a while. Oiled hits give Wither (rose) or Poison (lily), and daisy oil gives you Regeneration on each kill."
+description = "Whetstone Ritual with a flower in your off hand oils the edge: a wither rose adds Wither and lily of the valley Poison to your hits, and an oxeye daisy gives you Regeneration on kills."
 lore1 = "Effect lasts"
 lore2 = "Oil lasts on the sword"
 
 [mutated.signature.swords.unarmed.second]
 name = "Honed Knuckles"
-description = "Passive: while your Whetstone Ritual sharpening is running (sneak and right-click a grindstone with a sword), your Titan Fists punches, made with no tool in either hand, deal extra damage."
+description = "Whetstone Ritual also hones your knuckles: Iron Fists hits harder for as long as the sword stays sharp."
 lore1 = "Punch damage"
 
 [mutated.signature.swords.pickaxe.third]
 name = "Whetted Pick"
-description = "Sneak and right-click a grindstone holding a pickaxe to do Whetstone Ritual on it: you break blocks faster for the ritual's usual time, more for each sharpness step the ritual gives. It costs pickaxe durability and experience levels and shares the ritual's cooldown."
+description = "Whetstone Ritual can sharpen a pickaxe too: each sharpness step makes you break blocks faster instead of hitting harder."
 lore1 = "Break speed per step"
 
 [mutated.signature.swords.architect.third]
 name = "Stonecutter Hone"
-description = "Sneak and right-click the air with a sword while you carry a stonecutter to do Whetstone Ritual (a sharpening that adds melee damage for a while) without a grindstone. It costs one more experience level than the ritual, and from level 2 the sharpening lasts longer."
+description = "With a stonecutter in your pack, Whetstone Ritual works anywhere, for one extra level and a longer buff."
 lore1 = "Longer sharpening"
 lore2 = "Experience levels per sharpening"
 
 [mutated.signature.swords.enchanting.second]
 name = "Lapis Hone"
-description = "Hold lapis lazuli in your off hand while you do Whetstone Ritual (sneak and right-click a grindstone with a sword) to pay for the sharpening with lapis instead of experience levels. It still costs sword durability and shares the ritual's cooldown."
+description = "With lapis lazuli in your off hand, Whetstone Ritual is paid in lapis instead of experience levels."
 lore1 = "Lapis per experience level"
 [mutated.signature.swords.agility.first]
 name = "Sky Duel"
-description = "Passive: a sword hit while you are in the air stops your fall for a moment, a few times before you land. A sword kill in the air refills your Skyrunner charges (your mid-air jumps and dashes), so a fight can stay off the ground."
+description = "Sword hits while airborne stop your fall for a moment. A sword kill in the air refills your Skyrunner charges, so a fight can stay off the ground."
 lore1 = "Hover per hit"
 lore2 = "Hovers before landing"
 
 [mutated.signature.swords.agility.second]
 name = "Rising Lunge"
-description = "Passive: a Lunge Strike (a sword hit while sprinting, which pushes you forward) landed while you are in the air lifts both you and the target a few blocks up, ready for a follow-up hit. It works only while you have Skyrunner."
+description = "A Lunge Strike landed in the air while you have Super Jump goes up as well as forward, and the creature you hit is lifted with you for a follow-up."
 lore1 = "Blocks of lift"
 
 [mutated.signature.swords.axes.first]
 name = "Guardbreaker"
-description = "Passive: a Lunge Strike (a sword hit while sprinting, which pushes you forward) on a target raising a shield arms your Riposte Window, so your next sword hit deals bonus damage. Against a player it also disables the shield for a few seconds, as an axe does."
+description = "A Lunge Strike into a raised shield splits it as an axe would, disabling it, and your Riposte Window opens at once for the follow-up."
 lore1 = "Shield disabled"
 
 [mutated.signature.swords.golemancy.third]
 name = "Paired Lunge"
-description = "Passive: when your Lunge Strike (a sword hit while sprinting, which pushes you forward) lands on a target that your golems near it are fighting, those golems strike it at the same moment with their full attack."
+description = "A Lunge Strike at a creature one of your golems is fighting has the golem strike it in the same moment, with its full attack."
 lore1 = "Golem reach in blocks"
 
 [mutated.signature.swords.kinetics.first]
 name = "Plunging Cut"
-description = "Passive: when a sword hit releases Tempest Flow's slash (a critical hit at full stacks that also cuts the mobs around the target) after a fall, the hit deals extra damage for each block you fell, up to a cap."
+description = "A Crimson Cyclone slash at the end of a Moon Jump or a Terminal Toggle dive adds the distance you fell to its damage, as a mace smash does."
 lore1 = "Most damage from the fall"
 
 [mutated.signature.swords.kinetics.third]
 name = "Wind Cutter"
-description = "Swing a sword (left-click) at the top of a jump to throw a gust that pushes the mobs and players around you away and slightly up. It works only while you have Featherweight."
+description = "A sword swing at the top of a Moon Jump throws a gust, a small Windburst that pushes the creatures around you away."
 lore1 = "Blocks pushed"
 
 [mutated.signature.swords.nether.first]
 name = "Cinder Cyclone"
-description = "Passive: when a sword hit releases Tempest Flow's slash (a critical hit at full stacks that also cuts the mobs around the target), the ground around the target catches fire for a moment. That fire never burns you while you stand in it."
+description = "The Crimson Cyclone slash leaves the ground around its target burning for a moment. Your own cinders never burn you."
 lore1 = "Ground burns for"
 
 [mutated.signature.swords.nether.third]
 name = "Lava Lunge"
-description = "Passive: a Lunge Strike (a sword hit while sprinting, which pushes you forward) with a strip of lava just ahead of you launches you across it with a short Fire Resistance, and you land on the far side. The lava must be narrow enough, with ground to stand on beyond it."
+description = "A Lunge Strike over lava carries you across with a long stride and Fire Resistance, and your boots touch down on the far side."
 lore1 = "Widest lava crossed"
 
 [mutated.signature.swords.pickaxe.first]
 name = "Stone Splitter"
-description = "Sprint and left-click natural stone with a sword, with a pickaxe on your hotbar, to break a hole two blocks high in front of you and push forward through it. The pickaxe does the mining and loses the durability."
+description = "A lunge into natural stone breaks a 1 by 2 hole with the pickaxe on your hotbar, and you lunge through it. The pickaxe pays the durability."
 lore1 = "Blocks deep"
 
 [mutated.signature.swords.rift.first]
 name = "Rift Lunge"
-description = "Sprint and left-click the air with a sword at a mob or player a few blocks beyond your reach to teleport right next to it. The swing lands as a hit when you arrive."
+description = "A lunge at a creature beyond your reach blinks you the rest of the way to it, and the swing lands on arrival."
 lore1 = "Blink reach in blocks"
 
 [mutated.signature.swords.seaborne.first]
 name = "Whirlpool Cyclone"
-description = "Passive: when a sword hit releases Tempest Flow's slash (a critical hit at full stacks that also cuts and bleeds the mobs around the target) while you are in water or rain, the mobs and players around you are dragged in toward you. Slashed targets standing in water or rain bleed for longer."
+description = "A Crimson Cyclone slash in water or rain drags nearby creatures in to you, and its bleed runs longer on wet targets."
 lore1 = "Pull radius"
 lore2 = "Bleed length on wet targets"
 
 [mutated.signature.swords.tragoul.first]
 name = "Reaping Cyclone"
-description = "Passive: a mob hit by your Tempest Flow slash (a critical hit at full stacks that also cuts and bleeds the mobs around the target) that dies within a few seconds rises as a skeleton servant that fights for you for a short time. Only a few of these servants stand at once."
+description = "A creature the Crimson Cyclone slash cuts and bleeds that dies soon after rises as a Skeletal Servant for a short time."
 lore1 = "Servant lasts"
 lore2 = "Servants at a time"
 [mutated.signature.swords.excavation.second]
 name = "Graveside Kill"
-description = "Passive: a sword kill on a mob standing on dirt, sand, gravel or similar soft ground may open a grave, shown on the block under it. Dig that block with a shovel before the grave closes for a chance at treasure."
+description = "A sword kill on dirt, sand or gravel can open a small grave where the body fell. Dig it with a shovel in time for a Treasure Hunter roll."
 lore1 = "Chance per kill"
 lore2 = "Grave stays open"
 
 [mutated.signature.swords.tragoul.second]
 name = "Execution Burst"
-description = "Passive: when your sword kills a target that was already at low health (Duelist's Verdict's finishing range), the body bursts a second time, dealing magic damage to the mobs and players around it on top of Plague Nova's blood nova. Your pets are spared."
+description = "Executioner's Edge kills burst a second time, raising Corpse Explosion's share of the dead mob's health."
 lore1 = "Burst strength"
 
 [mutated.signature.swords.axes.third]
 name = "Hewn Guard"
-description = "Passive: each kill with a sword hit adds a stack of Bark Hide (two hearts of absorption per stack, which you normally build by breaking logs with an axe), up to a cap. The stacks fade a while after the last one."
+description = "Sword kills add a Bark Hide stack, as if you had chopped a log. A fight against a group leaves you wrapped in absorption."
 lore1 = "Most Bark Hide stacks from kills"
 
 [mutated.signature.swords.discovery.first]
 name = "Storied Blade"
-description = "Passive: an Heirloom Edge sword (a sword you renamed at an anvil, which banks damage from its kills) remembers each kind of mob it has killed. The first kill of a new kind banks extra damage on it and, with Explorer's Luck, adds extra damage against that kind."
+description = "An Heirloom Edge sword remembers the species it has killed. The first kill of a new one banks extra heirloom damage and a larger Field Notes bonus."
 lore1 = "Bonus for a new kind of mob"
 
 [mutated.signature.swords.golemancy.second]
 name = "Shared Crescent"
-description = "Passive: when your sword hit kills a mob or player, your nearest golem gets Absorption too, a share of the hearts Crescent Guard gives you for the kill."
+description = "A sword kill gives your nearest golem a share of the Crescent Guard absorption you get."
 lore1 = "Golem's share"
 lore2 = "Golem range in blocks"
 
 [mutated.signature.swords.herbalism.third]
 name = "Fed Furrows"
-description = "Passive: a sword kill on a mob standing on grass or farmland makes the crops around the body grow one stage."
+description = "A sword kill on grass or farmland feeds the ground: crops around the body grow a stage, as if bone mealed."
 lore1 = "Radius in blocks"
 
 [mutated.signature.swords.nether.second]
 name = "Blaze Heirloom"
-description = "Passive: an Heirloom Edge sword (a sword you renamed at an anvil, which banks damage from its kills) counts the blazes it kills. Once it has killed enough, its hits set targets on fire for a few seconds."
+description = "An Heirloom Edge sword that has killed enough blazes takes on their fire, and its hits set targets alight."
 lore1 = "Blaze kills needed"
 lore2 = "Burn time"
 
 [mutated.signature.swords.crafting.first]
 name = "Strip the Fallen"
-description = "Passive: a sword kill on a mob wearing armor may break one armor piece down into half of the material it was made from, which goes straight into your inventory. That piece no longer drops."
+description = "A sword kill on a mob in armor can break one of its pieces down into your inventory, at Deconstruction's half return."
 lore1 = "Chance per kill"
 
 [mutated.signature.swords.crafting.third]
 name = "Headsman's Due"
-description = "Passive: when your sword kills a skeleton, zombie or creeper that was already at low health (Duelist's Verdict's finishing range), it may drop its head."
+description = "An Executioner's Edge kill on a skeleton, zombie or creeper can drop its head."
 lore1 = "Head chance"
 
 [mutated.signature.swords.pickaxe.second]
 name = "Deep Kill"
-description = "Passive: a sword kill below sea level adds a stack, and every few stacks raise your Resistance by a level, up to your Eternal Pick level. The stacks fade a few seconds after your last kill, and it works only while you have Eternal Pick."
+description = "Killing with a sword below sea level adds Stone Skin stacks, as stone breaks do."
 lore1 = "Stacks per kill"
 
 [mutated.signature.swords.ranged.third]
 name = "Pulled Shafts"
-description = "Passive: when your sword kills a target that was already at low health (Duelist's Verdict's finishing range), some of the arrows you recently shot into it come back to your inventory."
+description = "An Executioner's Edge kill pulls the arrows you shot into the body back into your inventory."
 lore1 = "Most arrows"
 
 [mutated.signature.swords.rift.second]
 name = "Killing Step"
-description = "Passive: a sword kill readies a free blink (no ender pearl) for a few seconds: press sneak in that time to teleport a short way in the direction you look. It works only while you have Phase Step."
+description = "A sword kill readies a free blink for a few seconds. Sneak to blink where you look."
 lore1 = "Blink ready for"
 [mutated.signature.swords.taming.second]
 name = "Pack Duel"
-description = "Passive: hostile mobs and players busy fighting one of your pets near you do not count against Duelist's Verdict's duel (exactly one hostile mob or player near you). You keep its bonus damage and damage reduction against the one left for you."
+description = "Duelist's Focus does not break when the second foe is busy fighting one of your pets."
 lore1 = "Pet range in blocks"
 
 [mutated.signature.swords.agility.third]
 name = "Focused Plating"
-description = "Passive: while you fight with a sword in a Duelist's Verdict duel (exactly one hostile mob or player near you), the Armor-Up armor you built by sprinting stops draining, up to a cap, until the duel ends."
+description = "While Duelist's Focus holds, your Armor-Up armor stops draining. The armor you ran in with stays until the duel ends."
 lore1 = "Most armor held"
 
 [mutated.signature.swords.discovery.third]
 name = "Duel Notes"
-description = "Passive: in a duel (exactly one hostile mob or player near you, with Duelist's Verdict), each sword hit on that target shows its remaining health. After a few hits in a row on it, your sword hits ignore part of its armor."
+description = "In a duel your sword hits show the foe's health, and after a few hits on it your sword ignores part of its armor."
 lore1 = "Hits before armor is ignored"
 lore2 = "Armor ignored"
 
 [mutated.signature.swords.golemancy.first]
 name = "Second Duel"
-description = "Passive: hostile mobs and players fighting one of your golems close to it do not count against Duelist's Verdict's duel (exactly one hostile mob or player near you), so your sword hits keep its bonus damage on the one left. At level 3 you also keep its damage reduction."
+description = "Mobs fighting one of your golems close by do not count against Duelist's Focus, so your golems hold the crowd while you take one enemy at a time."
 lore1 = "Blocks from the golem"
 lore2 = "Level that adds damage reduction"
 
 [mutated.signature.swords.brewing.second]
 name = "Duelist's Draught"
-description = "Passive: when you fight with a sword in a Duelist's Verdict duel (exactly one hostile mob or player near you), the good potion effects on you stop running down until the duel ends, up to a time limit each duel."
+description = "While Duelist's Focus holds, your beneficial potion effects stop running down."
 lore1 = "Most time held per duel"
 
 [mutated.signature.swords.chronos.third]
 name = "Read the Duel"
-description = "Passive: in a duel (exactly one hostile mob or player near you, with Duelist's Verdict), when that target hits you the same way as its last hit, such as another melee hit or another arrow, the hit deals less damage, and less again for each repeat in a row."
+description = "With Deja Vu, in a duel you remember your foe's attacks twice as long, and the same attack from it hurts less each time."
 lore1 = "Repeat memory"
 lore2 = "Weaker per repeat"
 
 [mutated.signature.swords.kinetics.second]
 name = "Duelist's Space"
-description = "Passive: in a duel (exactly one hostile mob or player near you, with Duelist's Verdict), when that target hits you from close up while you hold a sword, it is shoved back, and your next sword hit on it within a few seconds deals extra damage."
+description = "In a duel, a foe that strikes you from within 2 blocks is shoved back out, and your next sword hit on it lands harder."
 lore1 = "Space in blocks"
 lore2 = "Follow-up hit bonus"
 
 [mutated.signature.swords.tragoul.third]
 name = "Marrow Flow"
-description = "Passive: when Deathless spends a bone from your inventory to absorb part of a hit, you keep some of your Tempest Flow stacks (attack speed built by sword hits, which getting hurt normally ends), and all of them at level 3."
+description = "A hit that Marrow Armor takes does not clear your Blade Flow stacks."
 lore1 = "Stacks kept"
 
 [mutated.signature.swords.unarmed.first]
 name = "Pommel Strike"
-description = "Passive: with your off hand empty, every few sword hits while you hold Tempest Flow stacks (attack speed built by sword hits) add a free punch that deals extra damage and stacks Slowness on the target. With Unbroken Combo, each punch also adds a combo stack."
+description = "With your off hand empty, every few sword hits in Blade Flow add a free punch that applies Pressure Point and starts a Combo Chain."
 lore1 = "Sword hits per punch"
 lore2 = "Share of a punch's damage"
 
 [mutated.signature.swords.enchanting.third]
 name = "Flowing Script"
-description = "Passive: when your Tempest Flow stacks (attack speed built by sword hits) lapse after your last hit and you took no damage meanwhile, they charge the enchanted book in your off hand. Each full charge raises one of the book's enchantments a level, up to the vanilla maximum."
+description = "When a Blade Flow run ends without you being hit, its stacks pour into the enchanted book in your off hand as Echo of Knowledge charge."
 lore1 = "Charge per stack"
 
 [mutated.signature.swords.chronos.first]
 name = "Stolen Second"
-description = "Passive: a critical sword hit (one landed while falling) spends a little time from a chrono bottle you carry (Time Lord's bottle that fills with time), and your next sword swing within a few seconds is fully charged at once."
+description = "A critical sword hit spends stored time from a chrono bottle you carry and winds your next swing up at once, so it lands fully charged."
 lore1 = "Bottle time spent"
 
 [mutated.signature.swords.hunter.second]
 name = "Trophy Edge"
-description = "Passive: a sword kill on a mob you hit several times in a row (big mobs count for more) rolls Stalker's Trail's trophy drops, such as extra leather, bones or a head, as a sneaking kill does, even when you are not sneaking. It needs Apex Predator."
+description = "A sword kill on a creature carrying enough Predator Focus stacks counts as clean for Trophy Skinner, sneaking or not."
 lore1 = "Hits in a row needed"

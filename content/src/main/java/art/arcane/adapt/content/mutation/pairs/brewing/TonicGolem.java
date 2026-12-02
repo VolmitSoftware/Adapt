@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -21,6 +27,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +37,7 @@ import java.util.List;
  * golem passes the effect to you and your other golems close to it.
  */
 public final class TonicGolem extends PairAbility<TonicGolem.Config> {
+  private static final Id AURA = LayerLook.declare(Id.adapt("brewing/tonic_aura"), LayerLook.aura(0x7FD37A));
   public TonicGolem(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
   }
@@ -84,10 +92,23 @@ public final class TonicGolem extends PairAbility<TonicGolem.Config> {
           Brews.give(ally, effect);
         }
       }
-      fx(body.location().add(0D, 1.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-          .particle(Particles.HAPPY_VILLAGER, 10, 0.5D, 0.6D, 0.5D, 0D, 0D);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(body, LayerSpec.of(AURA).tint(Rgb.of(0x7FD37A))
+            .forTicks((int) Math.min(Integer.MAX_VALUE, Math.round(longest(lasting) * multiplier))));
+      }
+      cue(body.location().add(0D, 1.5D, 0D), FxCue.of(BrewingDeclarations.Cues.WARD_RING), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback
+          .particle(Particles.HAPPY_VILLAGER, 10, 0.5D, 0.6D, 0.5D, 0D, 0D));
     }
     return Outcome.INSTANT;
+  }
+
+  private static long longest(List<EffectInstance> effects) {
+    long ticks = 1L;
+    for (EffectInstance effect : effects) {
+      ticks = Math.max(ticks, effect.durationTicks());
+    }
+    return ticks;
   }
 
   @ConfigDescription("Your helpful splash brews last far longer on your golems, and they share the effect around them.")

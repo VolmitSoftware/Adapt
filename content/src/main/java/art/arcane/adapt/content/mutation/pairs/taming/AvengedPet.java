@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -58,10 +65,14 @@ public final class AvengedPet extends PairAbility<AvengedPet.Config> {
       return;
     }
     Long until = chargedUntil.remove(player.uuid());
+    GuardFx.hide(player, TamingDeclarations.LAYER_FISTS);
     int level = getActiveLevel(player);
     if (until != null && until >= System.currentTimeMillis() && level > 0) {
       e.setDamage(e.damage() * byLevel(getConfig().multiplierByLevel, level));
-      fx(e.entity().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 10, 0.4D);
+      cue(e.entity().location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_AVENGE_STRIKE,
+              FxArgs.builder().vector("direction", player.location().direction()).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 10, 0.4D));
     }
   }
 
@@ -73,6 +84,7 @@ public final class AvengedPet extends PairAbility<AvengedPet.Config> {
   @Override
   public Outcome run(BlockUse use) {
     chargedUntil.put(use.player().uuid(), System.currentTimeMillis() + getConfig().windowMillis);
+    GuardFx.layer(use.player(), LayerSpec.of(TamingDeclarations.LAYER_FISTS).forTicks((int) (getConfig().windowMillis / 50L)));
     return Outcome.INSTANT;
   }
 

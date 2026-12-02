@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -69,7 +73,7 @@ public final class HandChisel extends PairAbility<HandChisel.Config> {
     BlockRef block = e.clickedBlock();
     ItemRef hand = player.inventory().mainHand();
     if (e.action() != InteractAction.LEFT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || block == null
-        || (hand != null && !hand.isEmpty()) || player.isSneaking() || getActiveLevel(player) <= 0) {
+        || (hand != null && !hand.isEmpty()) || (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_ERASER) ? BindingRoute.down(player, ArchitectDeclarations.BIND_ERASER) : player.isSneaking()) || getActiveLevel(player) <= 0) {
       return;
     }
     PlacedBlocks.Placement placement = placed.recorded(block);
@@ -107,9 +111,10 @@ public final class HandChisel extends PairAbility<HandChisel.Config> {
       return Outcome.MISSED;
     }
     block.setType(next, true);
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.SHAPE_TWEEN), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
         .burst(Particles.blockCrack(block.state()), 6, 0.4D)
-        .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.4F);
+        .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.4F));
     return Outcome.INSTANT;
   }
 

@@ -1,0 +1,24 @@
+{
+  "en_us": {
+    "key.adapt.ranged.lunge_shot": "Lunge Shot",
+    "key.adapt.ranged.recoil_hop": "Recoil Hop",
+    "key.adapt.ranged.kick_shot": "Kick Shot",
+    "key.adapt.ranged.air_draw": "Air Draw",
+    "key.adapt.ranged.trajectory_sight": "Trajectory Sight",
+    "key.categories.adapt.ranged": "Adapt: Ranged",
+    "effect.adapt.sinking": "Sinking",
+    "entity.adapt.ricochet_bolt": "Ricochet Bolt",
+    "entity.adapt.snare_bolt": "Snare Bolt",
+    "entity.adapt.web_cage": "Web Cage",
+    "entity.adapt.thrown_web": "Web Ball",
+    "entity.adapt.ranged.echo_bolt": "Echo Bolt",
+    "entity.adapt.ranged.bone_bolt": "Bone Bolt",
+    "entity.adapt.ranged.flame_bolt": "Burning Bolt",
+    "subtitles.adapt.ranged.heavy_thunk": "Heavy arrow strikes",
+    "subtitles.adapt.ranged.recover": "Arrow recovered",
+    "item.adapt.ranged.tool.quiver": "Quiver",
+    "item.adapt.ranged.tool.snare_arrow": "Snare Arrow",
+    "item.adapt.ranged.tool.ricochet_arrow": "Ricochet Arrow",
+    "item.adapt.bound_snowball": "Web Snare"
+  }
+}

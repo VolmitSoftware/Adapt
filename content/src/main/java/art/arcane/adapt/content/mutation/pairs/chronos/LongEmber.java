@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -17,6 +18,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.Environment;
 
 /**
@@ -25,6 +27,7 @@ import art.arcane.adapt.platform.world.Environment;
  */
 public final class LongEmber extends PairAbility<LongEmber.Config> {
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
+  private static final Rgb EMBER = new Rgb(255, 122, 38);
 
   public LongEmber(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crimson_fungus"));
@@ -65,6 +68,8 @@ public final class LongEmber extends PairAbility<LongEmber.Config> {
       ChronosEffectStretch.restore(player, EffectInstance.of(FIRE_RESISTANCE, target, effect.amplifier())
           .withAmbient(current.ambient()).withParticles(current.particles()).withIcon(current.icon()));
       ChronosOvertime.stretchFx(this, player, true);
+      ChronosFidelity.effectRing(player, FIRE_RESISTANCE, (target - effect.durationTicks()) / (double) target,
+          EMBER, target);
     }, 2L);
     return Outcome.INSTANT;
   }

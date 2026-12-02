@@ -29,6 +29,10 @@ import art.arcane.adapt.api.content.DeathSaveSlot;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -40,6 +44,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -153,6 +158,8 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     }
     hourglass.save(p, e, new ChronosHourglass.Save(getConfig().survivalHealth, getConfig().invulnerabilityMillis,
         cooldownMillis, getConfig().enemySlowRadius, getConfig().enemySlowTicks, getConfig().enemySlowAmplifier), now);
+    ChronosFidelity.hourglass(p, "guard", 0D, true, ChronosFidelity.CHRONO,
+        (int) Math.min(Integer.MAX_VALUE, cooldownMillis / 50L));
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playRewindFinish(this, p);
@@ -163,12 +170,28 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
     xp(p, p.location(), getConfig().xpOnSave + (level * getConfig().xpPerLevel));
   }
 
+  /** Moves the ready chime and the cooldown glyph to the death-save deadline's new {@code untilMillis}. */
+  public void deadlineMoved(UUID id, long untilMillis) {
+    cooldownReadyNotify.computeIfPresent(id, (UUID key, Long at) -> untilMillis);
+    ChronosHourglass.retime(id, untilMillis);
+  }
+
   /** The flash, bell and closing dome of a save. */
   public static void saveFx(Adaptation<?> owner, PlayerRef p) {
     Loc saveCenter = p.location();
-    Fx.now(owner, saveCenter, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+    FxAttach hourglass = FxAttach.NONE;
+    if (ScreenPort.current().renders(p)) {
+      hourglass = Fx.attach(owner, p, new FxCue(ChronosCues.HOURGLASS,
+          FxArgs.builder().flag("flip", true).build()), FxKind.AESTHETIC, p);
+      AdaptApi.scheduler().runEntity(p, hourglass::end, 40);
+    }
+    ChronosCues.play(owner, saveCenter, ChronosCues.HOURGLASS, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.FLASH, 1, 0, 1.0D, 0, 0, 0)
-        .sound(Sounds.BLOCK_BELL_USE, 0.7F, 0.5F);
+        .sound(Sounds.BLOCK_BELL_USE, 0.7F, 0.5F));
+    if (hourglass.active()) {
+      return;
+    }
     FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(6)
         .priority(FxPriority.GAMEPLAY)
@@ -183,7 +206,8 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
   }
 
   public static void slowFx(Adaptation<?> owner, LivingRef target, PlayerRef cause) {
-    Fx.now(owner, target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, cause).ring(Particles.END_ROD, 0.9D, 3, 0.15D);
+    ChronosCues.play(owner, target.location(), ChronosCues.HOURGLASS, FxPriority.COMBAT, FxKind.AESTHETIC, cause,
+        (FxEmitter cueFx) -> cueFx.ring(Particles.END_ROD, 0.9D, 3, 0.15D));
   }
 
   @Override

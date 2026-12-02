@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -16,6 +17,7 @@ import art.arcane.adapt.content.mutation.pairs.RunningUse;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -33,6 +35,8 @@ import java.util.UUID;
  * top speed lasts longer, and from level 2 a leaping brew drunk mid sprint banks an extra mid-air charge.
  */
 public final class RunningDose extends PairAbility<RunningDose.Config> {
+  private static final int KEEP_SPRINT_TICKS = 40;
+  private static final Id CUE_DOSE = Id.adapt("agility/running_dose");
   private static final Id POTION = Id.minecraft("potion");
   private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
   private final Map<UUID, Long> bankedAt = playerState();
@@ -56,6 +60,9 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0) {
       return;
+    }
+    if (player.isSprinting() && potion(e)) {
+      ClientStatePort.current().keepSprint(player, KEEP_SPRINT_TICKS);
     }
     runs.mark(e, RunningDose::potion);
     InteractAction action = e.action();
@@ -125,7 +132,7 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
     if (lengthened == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WITCH, 6, 0.3D);
+    cue(player, AgilityMoves.cue(CUE_DOSE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.WITCH, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

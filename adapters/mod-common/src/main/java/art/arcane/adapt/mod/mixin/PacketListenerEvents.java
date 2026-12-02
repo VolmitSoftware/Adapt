@@ -120,7 +120,7 @@ public abstract class PacketListenerEvents implements MoveState.Holder {
     @Inject(method = {"handleMovePlayer", "handlePlayerPositionChange"}, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/server/level/ServerPlayer;isPassenger()Z", ordinal = 0))
     private void adapt$movePrepared(CallbackInfo callback) {
-        PlayerHooks.movePrepared(player, adapt$moveState);
+        PlayerHooks.movePrepared((ServerGamePacketListenerImpl) (Object) this, player, adapt$moveState);
     }
 
     /** Vanilla's server-side jump detection; the event itself waits for the accepted move below. */

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,16 +13,21 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.SurfacePort;
+import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -31,6 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * lava without sinking or burning.
  */
 public final class LavaLeash extends PairAbility<LavaLeash.Config> {
+  private static final Id SURFACE = Id.adapt("nether/lava_leash");
   private final Map<UUID, Long> leashed = new ConcurrentHashMap<>();
 
   public LavaLeash(MutationSlot slot) {
@@ -84,6 +93,14 @@ public final class LavaLeash extends PairAbility<LavaLeash.Config> {
       }
       leashed.put(pet.uuid(), until);
       pet.setFireTicks(0);
+      cue(pet.location(), new FxCue(NetherDeclarations.Cues.LAVA_LEASH, FxArgs.builder()
+              .entity("pet", pet.uuid()).entity("owner", player.uuid()).integer("ticks", (int) (getConfig().leashMillis / 50L))
+              .build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          });
+      if (walk(player, pet)) {
+        carried++;
+        continue;
+      }
       Vec3 pull = player.location().position().subtract(pet.location().position());
       if (pull.lengthSquared() > 1.0E-6D) {
         pet.setVelocity(pull.normalize().multiply(getConfig().pull).withY(getConfig().lift));
@@ -93,8 +110,26 @@ public final class LavaLeash extends PairAbility<LavaLeash.Config> {
     if (carried <= 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.FLAME, 2, 0.3D);
+    cue(player.location(), new FxCue(NetherDeclarations.Cues.LEASH_PULL, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 2, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  private boolean walk(PlayerRef player, LivingRef pet) {
+    SurfacePort port = SurfacePort.current();
+    if (!port.available() || !(pet instanceof MobRef mob)) {
+      return false;
+    }
+    int ticks = (int) Math.max(1L, getConfig().leashMillis / 50L);
+    if (port.grantEntity(pet, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, 1.5D, ticks)).isEmpty()) {
+      return false;
+    }
+    Vec3 back = player.location().direction().withY(0D);
+    Loc behind = back.lengthSquared() < 1.0E-6D ? player.location()
+        : player.location().add(back.normalize().multiply(-1.5D));
+    mob.pathTo(behind, getConfig().followSpeed);
+    return true;
   }
 
   @ConfigDescription("Your nearby pets follow you across lava without sinking or burning.")
@@ -105,6 +140,8 @@ public final class LavaLeash extends PairAbility<LavaLeash.Config> {
     double range = 4D;
     @ConfigDoc(value = "How long a carried pet stays safe from the lava after the last step, in milliseconds.", impact = "Higher values cover longer gaps.")
     long leashMillis = 2000L;
+    @ConfigDoc(value = "Walking speed of a pet following you over lava, where pets can walk on it.", impact = "Higher values keep pets on your heels.")
+    double followSpeed = 1.2D;
     @ConfigDoc(value = "Speed pulling a pet toward you.", impact = "Higher values keep pets closer.")
     double pull = 0.4D;
     @ConfigDoc(value = "Upward speed that keeps a pet on the lava surface.", impact = "Higher values lift pets more.")

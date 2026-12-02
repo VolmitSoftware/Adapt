@@ -26,16 +26,21 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -134,13 +139,19 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
 
   public static void mirrorFlash(Adaptation<?> owner, PlayerRef defender) {
     Loc chest = defender.location().add(0, 1.0D, 0);
-    Fx.now(owner, chest, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+    GuardFx.cue(owner, chest, BlockingDeclarations.CUE_DEFLECT, GuardFx.toward(defender.eyeLocation().direction()),
+        FxPriority.COMBAT, defender, (FxEmitter emitter) -> emitter
         .ring(Particles.END_ROD, 0.5D, 8, 0)
         .burst(Particles.CRIT, 10, 0.35D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.8F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.5F);
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.8F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.5F));
   }
 
   public static void reflectTrail(Adaptation<?> owner, ProjectileRef projectile, PlayerRef cause) {
+    FxAttach trail = Fx.attach(owner, projectile,
+        new FxCue(BlockingDeclarations.CUE_DEFLECT, FxArgs.builder().flag("trail", true).build()), FxKind.AESTHETIC, cause);
+    if (trail.active()) {
+      return;
+    }
     FxTimeline.follow(owner, projectile, FxKind.AESTHETIC, cause)
         .duration(40)
         .priority(FxPriority.TRAIL)
@@ -152,8 +163,8 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
   private void onCooldownTell(PlayerRef defender) {
     Vec3 look = defender.eyeLocation().direction();
     Loc front = defender.eyeLocation().add(look.x() * 0.4D, look.y() * 0.4D, look.z() * 0.4D);
-    fx(front, FxPriority.AMBIENT, FxKind.FUNCTIONAL, defender)
-        .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D);
+    cue(front, new FxCue(BlockingDeclarations.CUE_MIRROR_DULL, FxArgs.builder().vector("direction", look).build()), FxPriority.AMBIENT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> fallback
+        .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D));
   }
 
   private void commitReflection(PlayerRef defender, BlockingMirror.Reflection reflection) {
@@ -175,9 +186,9 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     setStorage(defender, "mirrorWindowStart", windowStart);
     setStorage(defender, "mirrorWindowCount", windowCount);
     if (windowCount >= 3 && grantOnce(defender, "challenge_blocking_mirror_3in5")) {
-      fx(defender.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, defender)
+      cue(defender.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_MIRROR_MASTERY, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
           .particle(Particles.REVERSE_PORTAL, 12, 0, 0.3D, 0, 0.4D, 0.02D)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F);
+          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F));
     }
   }
 

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -73,8 +77,11 @@ public final class SkullOpener extends PairAbility<SkullOpener.Config> {
     if (mark != null && mark.opener().equals(hit.attacker().uuid())) {
       marks.remove(hit.target().uuid());
       e.setDamage(e.damage() * getConfig().openedHitMultiplier);
-      fx(hit.target().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker())
-          .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D);
+      cue(hit.target().location().add(0D, 1D, 0D),
+          new FxCue(NetherDeclarations.Cues.SOUL_CRACK,
+          FxArgs.builder().flag("shatter", true).number("height", 1D).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+          hit.attacker(), (FxEmitter fallback) -> fallback
+          .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D));
     }
   }
 
@@ -86,7 +93,9 @@ public final class SkullOpener extends PairAbility<SkullOpener.Config> {
     }
     long millis = byLevel(getConfig().windowMillisByLevel, use.level());
     marks.put(target.uuid(), new Mark(use.player().uuid(), System.currentTimeMillis() + millis));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player()).burst(Particles.SOUL, 6, 0.4D);
+    cue(target.location().add(0D, 1D, 0D),
+        new FxCue(NetherDeclarations.Cues.SOUL_CRACK, FxArgs.builder().number("height", 1D).build()), FxPriority.COMBAT,
+        FxKind.FUNCTIONAL, use.player(), (FxEmitter fallback) -> fallback.burst(Particles.SOUL, 6, 0.4D));
     return Outcome.lasting(target, (int) (millis / 50L));
   }
 

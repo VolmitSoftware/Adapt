@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -67,9 +71,11 @@ public final class TideMending extends PairAbility<TideMending.Config> {
     ItemRef mended = trident.copy();
     mended.setDamage(Math.max(0, trident.damage() - byLevel(getConfig().durabilityByLevel, use.level())));
     projectile.setItem(mended);
-    fx(projectile.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(projectile.location(),
+        new FxCue(SeaborneDeclarations.Cues.TIDE_MEND, FxArgs.builder().entity("source", player.uuid()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.GLOW, 6, 0D, 0D, 0D, 0.3D, 0D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F));
     return Outcome.INSTANT;
   }
 

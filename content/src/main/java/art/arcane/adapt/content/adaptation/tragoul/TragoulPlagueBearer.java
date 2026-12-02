@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -36,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -155,22 +158,41 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
   }
 
   static void exhaustedFx(Adaptation<?> owner, LivingRef victim, PlayerRef cause) {
-    Fx.now(owner, victim.location().add(0, 0.8, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, cause).burst(Particles.SMOKE, 2, 0.2);
+    TragoulCues.play(owner, victim.location().add(0, 0.8, 0), TragOulDeclarations.CUE_PLAGUE_SPENT, FxArgs.EMPTY,
+        FxPriority.AMBIENT, cause, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 2, 0.2));
   }
 
-  static void spreadFx(Adaptation<?> owner, Loc corpse, List<Loc> hosts, double radius, boolean withered, PlayerRef cause) {
-    FxEmitter emitter = Fx.now(owner, corpse.add(0, 0.8, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause);
-    emitter.dustBurst(withered ? PLAGUE_WITHER : PLAGUE_POISON, 8, radius * 0.35, 1.2F);
-    emitter.particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6, 0, radius * 0.3, 0.02);
-    for (Loc host : hosts) {
-      emitter.line(Particles.SPORE_BLOSSOM_AIR, host.x(), host.y() + 1.0, host.z(), 4);
+  static void spreadFx(Adaptation<?> owner, Loc corpse, List<Loc> hosts, double radius, boolean withered, int generation,
+                       PlayerRef cause) {
+    Loc from = corpse.add(0, 0.8, 0);
+    TragoulCues.play(owner, from, TragOulDeclarations.CUE_PLAGUE_JUMP, jumpArgs(hosts, radius, withered, generation),
+        FxPriority.GAMEPLAY, cause, (FxEmitter emitter) -> {
+          emitter.dustBurst(withered ? PLAGUE_WITHER : PLAGUE_POISON, 8, radius * 0.35, 1.2F);
+          emitter.particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6, 0, radius * 0.3, 0.02);
+          for (Loc host : hosts) {
+            emitter.line(Particles.SPORE_BLOSSOM_AIR, host.x(), host.y() + 1.0, host.z(), 4);
+          }
+          emitter.chord(Sounds.ENTITY_ZOMBIE_INFECT, 0.6F, 1.4F, Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 1.0F);
+        });
+  }
+
+  /** The motes leap from the corpse to each new host on an arc; the generation shows as a ring count. */
+  static FxArgs jumpArgs(List<Loc> hosts, double radius, boolean withered, int generation) {
+    int count = Math.min(hosts.size(), FxArgs.MAX_ENTRIES - 4);
+    FxArgs.Builder args = FxArgs.builder()
+        .number("radius", radius)
+        .flag("withered", withered)
+        .integer("generation", generation)
+        .integer("count", count);
+    for (int index = 0; index < count; index++) {
+      args.vector("h" + index, hosts.get(index).add(0, 1.0, 0).position());
     }
-    emitter.chord(Sounds.ENTITY_ZOMBIE_INFECT, 0.6F, 1.4F, Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 1.0F);
+    return args.build();
   }
 
   static void markFx(Adaptation<?> owner, MobRef mob) {
-    Fx.now(owner, mob.location().add(0, 1.0, 0), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)
-        .particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.2, 0.01);
+    Fx.cue(owner, mob.location().add(0, 1.0, 0), FxCue.of(TragOulDeclarations.CUE_PLAGUE_MARK), FxPriority.AMBIENT,
+        FxKind.FUNCTIONAL, null, (FxEmitter fx) -> fx.particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.2, 0.01));
   }
 
   @ConfigDescription("Mobs that die poisoned or withered by you spread an amplified affliction to nearby damageable mobs.")

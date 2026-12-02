@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftInflatedPocketDimension;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
@@ -105,6 +106,7 @@ public final class SeedSupply extends PairAbility<SeedSupply.Config> {
       }
       int amount = RiftItemMoves.total(taken);
       player.inventory().setItem(slot, taken.getFirst().copyWithAmount(amount));
+      RiftFidelity.toPlayer(this, player, taken.getFirst().copyWithAmount(1), player.eyeLocation().add(0D, 0.7D, 0D));
       seeds[slot] = seed;
       refilled += amount;
     }

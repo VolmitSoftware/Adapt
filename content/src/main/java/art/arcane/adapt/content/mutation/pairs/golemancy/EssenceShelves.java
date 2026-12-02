@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,10 +16,15 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Golemancy leading Enchanting, first ability: a Gatherer golem holding essence near your enchanting table counts as bookshelves. */
 public final class EssenceShelves extends PairAbility<EssenceShelves.Config> {
@@ -45,15 +52,33 @@ public final class EssenceShelves extends PairAbility<EssenceShelves.Config> {
       return Outcome.MISSED;
     }
     int essence = 0;
+    List<GolemHandle> shelves = new ArrayList<>();
     for (GolemHandle golem : Golems.near(use.player().uuid(), use.center(), getConfig().radius,
         (GolemHandle h) -> Golems.runs(h, GolemCoreType.GATHERER))) {
-      essence += Math.max(0, golem.state().essencePoints());
+      int points = Math.max(0, golem.state().essencePoints());
+      essence += points;
+      if (points > 0) {
+        shelves.add(golem);
+      }
     }
     int power = Math.min(byLevel(getConfig().maxPowerByLevel, use.level()), essence / Math.max(1, byLevel(getConfig().essencePerPowerByLevel, use.level())));
     if (power <= 0 || !EnchantingOffers.boost(e.offers(), power)) {
       return Outcome.MISSED;
     }
-    fx(use.center().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 8, 0.6D);
+    Loc table = use.center().add(0, 1, 0);
+    boolean first = true;
+    for (GolemHandle golem : shelves) {
+      MobRef body = golem.entity();
+      Loc pack = body.location().add(0, body.height() * 0.6D, 0);
+      boolean fallback = first;
+      cue(table, GolemCues.tether(table, pack, AdaptParticles.GLYPH.type()), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> {
+            if (fallback) {
+              emitter.burst(Particles.ENCHANT, 8, 0.6D);
+            }
+          });
+      first = false;
+    }
     return Outcome.INSTANT;
   }
 

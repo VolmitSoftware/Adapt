@@ -19,4 +19,9 @@ public interface UiWorld {
 
     /** The entity with this network id, interpolated to the partial tick; null when the client does not track it. */
     UiEntityPose entity(int entityId, float partialTick);
+
+    /** {health, maxHealth} of a living entity with this network id; null when it is not one or not tracked. */
+    default float[] health(int entityId) {
+        return null;
+    }
 }

@@ -28,17 +28,23 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -62,6 +68,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.Config> {
+  static final int WAVE_TRAVEL_TICKS = 8;
   public static final Id ID = Id.adapt("excavation/earth_mover");
   public static final PlayerPreference<CommonPreferences.Toggle> IGNORE_PASSIVE = CommonPreferences.toggle("ignore-passive", Text.key("adapt.excavation.preferences.excavationearthmover.ignore-passive"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.excavation.preferences.excavationearthmover.food-reserve"), CommonPreferences.Toggle.OFF);
@@ -73,7 +80,10 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   private static final int BATCH_TIMEOUT_TICKS = 20;
   private static final Id DIRT = Id.minecraft("dirt");
   private static final Id SLOWNESS = Id.minecraft("slowness");
+  /** Earth Mover's pairs, run around a wave sent on the binding. */
+  public static final PressChain PRESSES = new PressChain();
   private final Cooldowns cooldowns = cooldowns();
+  private Subscription waveKey = Subscription.NONE;
 
   public ExcavationEarthMover() {
     super(ID);
@@ -92,7 +102,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, IGNORE_PASSIVE, FOOD_RESERVE, OFFHAND);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, IGNORE_PASSIVE, FOOD_RESERVE, OFFHAND), OFFHAND);
   }
 
   @Override
@@ -103,6 +113,18 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     statLore(v, Format.duration(getSlowTicks(level) * 50D, 1), 4);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(level), 1), 5);
     statLore(v, TextFormat.RED, "- ", getConfig().hungerCost, 6);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    waveKey = BindingRoute.on(ExcavationDeclarations.EARTH_MOVER, (PlayerRef p) -> PRESSES.reaches(p, this),
+        this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    waveKey.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
@@ -117,7 +139,8 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() || preferenceEnabled(p, OFFHAND) && !p.inventory().offHand().type().isAir()) {
+    if (!p.isSneaking() || BindingRoute.inputOn(this, p, OFFHAND) && !p.inventory().offHand().type().isAir()
+        || !BindingRoute.vanilla(p, ExcavationDeclarations.EARTH_MOVER)) {
       return;
     }
 
@@ -128,6 +151,24 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     if (action == InteractAction.RIGHT_CLICK_BLOCK && slamTakesOver(e)) {
       return;
     }
+    wave(p);
+  }
+
+  private void pressed(PlayerRef p) {
+    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
+      return;
+    }
+    PRESSES.run(this, p, (PlayerRef pressed) -> {
+      for (Adaptation<?> upgrade : getSkill().getUpgrades()) {
+        if (upgrade instanceof Landshaper landshaper && landshaper.slam(pressed)) {
+          return;
+        }
+      }
+      wave(pressed);
+    });
+  }
+
+  private void wave(PlayerRef p) {
 
     int hungerCost = getConfig().hungerCost;
     if (p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
@@ -170,8 +211,13 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     EarthMoverBatch batch = new EarthMoverBatch(p, origin, radius, getConfig().verticalRange, force,
         damage, getConfig().liftVelocity, slowTicks, slowAmplifier, getAffectedLimit(), getTargetFxLimit(),
         getConfig().xpPerMobHit, dirtData, candidates.size());
+    boolean ripple = ExcavationFidelity.shocks();
     for (LivingRef enemy : candidates) {
-      if (!AdaptApi.scheduler().runEntity(enemy, () -> inspectCandidateOwned(batch, enemy))) {
+      int delay = ripple ? arrivalTicks(origin, enemy.location(), radius) : 0;
+      boolean queued = delay > 0
+          ? AdaptApi.scheduler().runEntity(enemy, () -> inspectCandidateOwned(batch, enemy), delay)
+          : AdaptApi.scheduler().runEntity(enemy, () -> inspectCandidateOwned(batch, enemy));
+      if (!queued) {
         batch.complete();
       }
     }
@@ -256,8 +302,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
     batch.markAffected();
     if (batch.claimTargetFx() && batch.dirtData != null) {
-      fx(enemy, FxPriority.COMBAT, FxKind.AESTHETIC, batch.player)
-          .particle(Particles.blockCrack(batch.dirtData), 4, 0, 0.1D, 0, 0.2D, 0.05D);
+      ExcavationFidelity.cue(this, enemy.location(), "earth_pillar", FxArgs.builder().vector("push", direction)
+              .id("block", DIRT).build(), FxPriority.COMBAT, FxKind.AESTHETIC, batch.player,
+          (FxEmitter fx) -> fx.particle(Particles.blockCrack(batch.dirtData), 4, 0, 0.1D, 0, 0.2D, 0.05D));
     }
     batch.complete();
   }
@@ -279,7 +326,16 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     return location;
   }
 
+  /** Ticks the ripple takes from {@code origin} to {@code target}. */
+  static int arrivalTicks(Loc origin, Loc target, double radius) {
+    double reach = Math.hypot(target.x() - origin.x(), target.z() - origin.z());
+    return (int) Math.round(WAVE_TRAVEL_TICKS * Math.min(1D, reach / Math.max(0.5D, radius)));
+  }
+
   private void renderWave(PlayerRef p, Loc center, double radius) {
+    if (ExcavationFidelity.shock(center, radius, getForce(getLevel(p)), WAVE_TRAVEL_TICKS, p)) {
+      return;
+    }
     ItemRef dirt = AdaptApi.platform().host().items().create(DIRT);
     timeline(center, FxKind.FUNCTIONAL, p)
         .duration(8)

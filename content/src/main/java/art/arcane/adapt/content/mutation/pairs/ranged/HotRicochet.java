@@ -3,15 +3,23 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -24,6 +32,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -79,6 +88,20 @@ public final class HotRicochet extends PairAbility<HotRicochet.Config> {
     }
     int ticks = byLevel(getConfig().burnTicksByLevel, use.level());
     Loc from = arrow.location().add(normal.multiply(0.2D));
+    arrow.setFireTicks(ticks);
+    Optional<Bolt> bolt = RangedFidelity.seek(arrow, null, BoltSpec.builder(RangedFidelity.STYLE_FLAME_BOLT)
+        .damage(arrow.damage())
+        .pierce(arrow.pierceLevel())
+        .trail(Id.adapt("ember"))
+        .build(), 0.0D);
+    if (bolt.isPresent()) {
+      BURNING.set(arrow, ticks);
+      bolt.get().steer(bounced);
+      e.setCancelled(true);
+      cue(from, new FxCue(RangedPairCues.HOT_RICOCHET, FxArgs.builder().vector("direction", bounced).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.FLAME, 8, 0.2D));
+      return Outcome.INSTANT;
+    }
     ProjectileRef copy = handoff.relaunch(arrow, from, bounced, use.player(), (ProjectileRef next) -> {
       BURNING.set(next, ticks);
       next.setFireTicks(ticks);
@@ -88,7 +111,8 @@ public final class HotRicochet extends PairAbility<HotRicochet.Config> {
     }
     e.setCancelled(true);
     arrow.remove();
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.FLAME, 8, 0.2D);
+    cue(from, new FxCue(RangedPairCues.HOT_RICOCHET, FxArgs.builder().vector("direction", bounced).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.FLAME, 8, 0.2D));
     return Outcome.INSTANT;
   }
 

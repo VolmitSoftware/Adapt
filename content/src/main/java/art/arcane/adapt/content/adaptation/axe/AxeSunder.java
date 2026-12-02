@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -92,10 +96,12 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   }
 
   private void shredFx(LivingRef target) {
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
-        .dustRing(SUNDER_ORANGE, 0.7D, 10, 1.0F)
-        .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D)
-        .sound(Sounds.ITEM_SHIELD_BREAK, 0.5F, 1.2F);
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_SUNDER_SHRED, FxArgs.builder().color("color", SUNDER_ORANGE).number("radius", 0.7D)
+        .flag("sound", true).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
+        (FxEmitter fallback) -> fallback
+            .dustRing(SUNDER_ORANGE, 0.7D, 10, 1.0F)
+            .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D)
+            .sound(Sounds.ITEM_SHIELD_BREAK, 0.5F, 1.2F));
   }
 
   private void rewardApplication(PlayerRef attacker) {

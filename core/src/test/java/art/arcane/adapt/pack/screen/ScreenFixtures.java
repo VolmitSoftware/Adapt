@@ -42,6 +42,7 @@ import java.util.function.IntConsumer;
 
 /** Fixed view models for pack screen tests, and fakes for the server, the clock and prompts. */
 final class ScreenFixtures {
+  static final String SUPER_JUMP_USAGE = "Sneak, then jump";
   static final IconRef AGILITY_ICON = new IconRef("minecraft:feather", 0, null, "adapt:gui/skill/agility");
   static final IconRef RIFT_ICON = new IconRef("minecraft:ender_pearl", 0, null, "adapt:gui/skill/rift");
   static final IconRef JUMP_ICON = new IconRef("minecraft:rabbit_foot", 3, "adapt:jump", null);
@@ -202,6 +203,11 @@ final class ScreenFixtures {
     @Override
     public List<RecipeView> recipes(PlayerRef viewer, String adaptationId) {
       return recipes.stream().filter((RecipeView recipe) -> recipe.adaptationId().equals(adaptationId)).toList();
+    }
+
+    @Override
+    public String usage(PlayerRef viewer, String adaptationId) {
+      return adaptationId.equals("adapt:agility/super_jump") ? SUPER_JUMP_USAGE : "";
     }
 
     @Override

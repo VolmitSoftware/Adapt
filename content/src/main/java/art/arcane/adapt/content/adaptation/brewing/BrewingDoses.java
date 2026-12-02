@@ -3,6 +3,8 @@ package art.arcane.adapt.content.adaptation.brewing;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.AlchemistsBandolier;
+import art.arcane.adapt.content.item.ItemVariants;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -22,7 +24,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-
 
 /**
  * Quarter-bottle doses drawn from a potion the player carries. The potion is the active one of a carried Alchemist's
@@ -98,7 +99,10 @@ public final class BrewingDoses {
         open(bottle, brewed);
       }
       bottle.data().set(USED, used);
-      label(bottle, brewed, used);
+      if (!BrewingDeclarations.DOSES.write(bottle, QUARTERS - used)) {
+        label(bottle, brewed, used);
+      }
+      ItemVariants.apply(bottle, ItemVariants.DOSES.get(Math.max(0, Math.min(ItemVariants.DOSES.size(), QUARTERS - used) - 1)));
       after = bottle;
     } else if (bottle.amount() > 1) {
       after = brewed.copyWithAmount(bottle.amount() - 1);

@@ -12,9 +12,9 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
-import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
-import org.jetbrains.annotations.Nullable;
+import java.util.function.Consumer;
 
 /**
  * Stealth leading Excavation, first ability: with no gunpowder in hand, a Smoke Pellet can throw dirt, sand, gravel or
@@ -35,13 +35,14 @@ public final class DustCloud extends SmokeAbility<DustCloud.Config> {
   }
 
   @Override
-  protected @Nullable SmokeThrow.Cloud claim(PlayerToggleSneakEvent e) {
-    PlayerInventoryRef inventory = e.player().inventory();
+  protected void claim(PlayerRef player, long press, Consumer<SmokeThrow.Cloud> thrown) {
+    PlayerInventoryRef inventory = player.inventory();
     if (SmokeThrow.GUNPOWDER.equals(inventory.mainHand().type()) || SmokeThrow.GUNPOWDER.equals(inventory.offHand().type())) {
-      return throwing.claim(e);
+      throwing.claim(this, player, press, thrown);
+      return;
     }
-    int level = getActiveLevel(e.player());
-    return throwing.claim(e, ExcavationSoftFall::isSoftGround, byLevel(getConfig().sizeByLevel, level));
+    int level = getActiveLevel(player);
+    throwing.claim(this, player, press, ExcavationSoftFall::isSoftGround, byLevel(getConfig().sizeByLevel, level), thrown);
   }
 
   @Override

@@ -3,11 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.content.adaptation.blocking.BlockingCounterGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.blocking.GuardRaise;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +23,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.ToDoubleBiFunction;
 
 /**
@@ -42,6 +49,8 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   /** Perfect Guard's window at its middle level, from raising the shield to the hit, in milliseconds. */
   public static final long PARRY_WINDOW_MILLIS = 300L;
   private static final double FACING = 0.15D;
+  private static final int PARRY_HITSTOP_TICKS = 3;
+  private static final double BASH_SHOCK_RADIUS = 3.0D;
   private static final Set<ShieldAbility<?>> WIDENERS = ConcurrentHashMap.newKeySet();
 
   private final Set<Hook> hooks;
@@ -49,6 +58,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   private final Map<UUID, Before> defenders = playerState();
   private final Map<UUID, Long> strikers = playerState();
   private final Map<UUID, Long> allies = playerState();
+  private final Consumer<PlayerRef> pressed = this::recordRaise;
 
   protected ShieldAbility(MutationSlot slot, Class<C> config, Id icon, Hook hook, Hook... more) {
     super(slot, config, icon);
@@ -125,10 +135,26 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   public void raise(PlayerInteractEvent e) {
     InteractAction action = e.action();
     PlayerRef p = e.player();
-    if ((action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
-        && (hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER))
+    if (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) {
+      if (hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER)) {
+        GuardRaise.listen(this, pressed);
+      }
+      recordRaise(p);
+    }
+  }
+
+  private void recordRaise(PlayerRef p) {
+    if ((hooks.contains(Hook.PARRY) || hooks.contains(Hook.COUNTER))
         && BlockingShields.held(this, p) && getActiveLevel(p) > 0) {
       raised.put(p.uuid(), System.currentTimeMillis());
+    }
+  }
+
+  /** A bash ability rides Bulwark Bash's lunge where kernels run: the sprint that leads into it grants it. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void sprint(PlayerToggleSprintEvent e) {
+    if (e.isSprinting() && hooks.contains(Hook.BASH) && getActiveLevel(e.player()) > 0) {
+      GuardFx.grant(e.player(), BlockingDeclarations.KERNEL_BASH, getActiveLevel(e.player()));
     }
   }
 
@@ -141,7 +167,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       defenders.put(defender.uuid(), new Before(e.dispatchId(), timed(defender, e)));
     }
     if (hooks.contains(Hook.BASH) && e.damager() instanceof PlayerRef striker && e.entity() instanceof LivingRef
-        && getActiveLevel(striker) > 0 && BlockingShields.SHIELD.equals(striker.inventory().offHand().type())
+        && getActiveLevel(striker) > 0 && BlockingShields.isShield(striker.inventory().offHand())
         && !striker.hasCooldown(BlockingShields.SHIELD)) {
       strikers.put(striker.uuid(), e.dispatchId());
     }
@@ -159,6 +185,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     }
     if (e.damager() instanceof PlayerRef striker && strikers.remove(striker.uuid(), e.dispatchId())) {
       if (!e.isCancelled() && striker.hasCooldown(BlockingShields.SHIELD) && e.entity() instanceof LivingRef target) {
+        bashed(striker, target);
         onBash(striker, target, e);
       }
     }
@@ -179,6 +206,8 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     }
     Guard.Cover cover = Guard.covered(e);
     if (cover != null && !e.isCancelled() && getActiveLevel(cover.guard()) > 0) {
+      GuardFx.tether(this, cover.guard(), ally, BlockingDeclarations.CUE_INTERPOSE, null, cover.guard(), (FxEmitter none) -> {
+      });
       onInterpose(cover.guard(), ally, e, cover.redirected());
     }
   }
@@ -188,7 +217,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       return false;
     }
     Long at = raised.get(defender.uuid());
-    return at != null && System.currentTimeMillis() - at <= parryWindow(defender, e)
+    return at != null && System.currentTimeMillis() - at <= parryWindow(defender, e) + GuardRaise.slack()
         && defender.isBlocking() && BlockingShields.held(this, defender) && BlockingParry.faces(defender, e.damager(), FACING);
   }
 
@@ -197,6 +226,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     boolean blocked = !e.isCancelled() && BlockingShields.blocker(this, e) != null;
     if (parry && (e.isCancelled() || blocked)) {
       raised.remove(defender.uuid());
+      parried(defender, attacker);
       if (hooks.contains(Hook.COUNTER) && attacker != null) {
         CounterSpend spend = Guard.counter(this, defender, attacker, e);
         if (spend != null) {
@@ -217,6 +247,22 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     if (hooks.contains(Hook.BLOCK)) {
       onBlocked(defender, attacker, e);
     }
+  }
+
+  /** The parry flash and hit-stop a capable client plays for both players; nothing is drawn elsewhere. */
+  private void parried(PlayerRef defender, @Nullable LivingRef attacker) {
+    FxArgs.Builder args = FxArgs.builder().integer("hitstop", PARRY_HITSTOP_TICKS);
+    if (attacker != null) {
+      args.entity("attacker", attacker.uuid());
+    }
+    GuardFx.accent(this, defender, BlockingDeclarations.CUE_PARRY, args.build(), defender);
+  }
+
+  /** The bash ripple ahead of the striker; nothing is drawn where shockwaves are not. */
+  private void bashed(PlayerRef striker, LivingRef target) {
+    GuardFx.shock(target.location(), BASH_SHOCK_RADIUS, 0.6D, striker);
+    GuardFx.accent(this, striker, BlockingDeclarations.CUE_BASH,
+        GuardFx.toward(target.location().position().subtract(striker.location().position())), striker);
   }
 
   /** A counter: the parried hit, the stacks it spent, and the damage its strike dealt. */
@@ -270,10 +316,11 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
 
     /** Adds {@code amount} stacks, never above {@code cap} nor below what the player holds. */
     public static void add(PlayerRef p, int amount, int cap) {
-      STACKS.compute(p.uuid(), (UUID id, Integer held) -> {
-        int now = held == null ? 0 : held;
-        return Math.max(now, Math.min(cap, now + amount));
+      Integer now = STACKS.compute(p.uuid(), (UUID id, Integer held) -> {
+        int before = held == null ? 0 : held;
+        return Math.max(before, Math.min(cap, before + amount));
       });
+      GuardFx.pips(p, now == null ? 0 : now, Math.max(cap, MAX_STACKS));
     }
 
     /** Spends up to {@code most} stacks and returns how many were spent. */
@@ -284,6 +331,9 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
         int left = held - spent[0];
         return left > 0 ? left : null;
       });
+      if (spent[0] > 0) {
+        GuardFx.pips(p, stacks(p), MAX_STACKS);
+      }
       return spent[0];
     }
 

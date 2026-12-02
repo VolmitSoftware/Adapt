@@ -1,25 +1,31 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.TrackersCompass;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -106,7 +112,9 @@ public final class CalledShot extends Signature<CalledShot.Config> {
       return;
     }
     locks.put(player.uuid(), new Lock(mark.target(), System.currentTimeMillis() + getConfig().lockMillis));
-    fx(mark.target(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).dustRing(CALL_RED, 0.7D, 14, 1.0F);
+    HunterFidelity.reticle(player, mark.target(), 1, 1, getConfig().lockMillis);
+    cue(mark.target(), new FxCue(HunterFidelity.CUE_CALLED_SHOT, FxArgs.builder().number("mid", mark.target().height() * 0.5D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        (FxEmitter emitter) -> emitter.dustRing(CALL_RED, 0.7D, 14, 1.0F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -139,6 +147,13 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     ProjectileRef arrow = shots.get(use.player().uuid());
     if (target == null || arrow == null) {
       return Outcome.MISSED;
+    }
+    if (RangedFidelity.seek(arrow, target, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .damage(arrow.damage())
+        .pierce(arrow.pierceLevel())
+        .trail(Id.adapt("scent"))
+        .build(), getConfig().turnDegreesPerTick).isPresent()) {
+      return Outcome.lasting(target, 20);
     }
     Vec3 launch = arrow.velocity();
     Flight flight = new Flight(arrow, target, HeartseekerGuidance.seekSpeed(arrow), arrow.location().position(),

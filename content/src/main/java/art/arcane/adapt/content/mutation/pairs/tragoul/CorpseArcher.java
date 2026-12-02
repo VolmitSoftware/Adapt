@@ -4,13 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -76,9 +81,11 @@ public final class CorpseArcher extends LanceAbility<CorpseArcher.Config> {
     }
     shot.teleport(from, TeleportCause.PLUGIN);
     shot.setVelocity(velocity);
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SCULK_SOUL, 6, 0.3D)
-        .sound(Sounds.ENTITY_ARROW_SHOOT, 0.8F, 0.8F);
+    TragoulCues.play(this, from, TragOulDeclarations.CUE_GHOST_BOW, TragoulCues.toward(from, to).build(),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .burst(Particles.SCULK_SOUL, 6, 0.3D)
+            .sound(Sounds.ENTITY_ARROW_SHOOT, 0.8F, 0.8F));
+    Fx.attach(this, shot, FxCue.of(TragOulDeclarations.CUE_SOUL_ARROW), FxKind.AESTHETIC, player);
   }
 
   @ConfigDescription("A kill fires one of your arrows out of the corpse at the nearest mob, carrying your Ranged adaptations.")

@@ -1,5 +1,8 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.link.LocalBuild;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.AdaptClient;
 import art.arcane.adapt.client.AdaptKey;
 import art.arcane.adapt.client.net.FeedbackSink;
@@ -50,7 +53,7 @@ public final class ScreenPreview implements ClientFrameSender {
     private long tick;
 
     public ScreenPreview(UiHost host, UiMotion motion, FeedbackSink fallback) {
-        state.negotiated(ClientProtocol.VERSION, new ServerInfo("preview", "preview",
+        state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("preview", LocalBuild.DEV, "preview", "preview", Map.of()),
                 ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.GUIDES | ClientProtocol.RECIPES));
         state.acceptCatalog(RecipeSamples.catalog());
         state.acceptPlayer(RecipeSamples.player());

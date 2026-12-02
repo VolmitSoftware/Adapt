@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -25,6 +29,7 @@ import art.arcane.adapt.platform.value.Id;
  * damage and the golem takes a small part of it.
  */
 public final class GolemCatch extends PairAbility<GolemCatch.Config> {
+  private static final Id CUE = Id.adapt("agility/golem_catch");
   public GolemCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
   }
@@ -61,9 +66,10 @@ public final class GolemCatch extends PairAbility<GolemCatch.Config> {
     if (share > 0D) {
       golem.damage(share, Id.minecraft("generic"));
     }
-    fx(golem.location().add(0D, golem.height(), 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    AccentPort.current().play(golem, AccentPort.Accent.ARMS_RAISED);
+    cue(golem.location().add(0D, golem.height(), 0D), new FxCue(CUE, FxArgs.builder().id("ability", getId()).entity("golem", golem.uuid()).number("weight", Math.min(1D, share / 10D)).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 6, 0.4D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.8F, 0.8F);
+        .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

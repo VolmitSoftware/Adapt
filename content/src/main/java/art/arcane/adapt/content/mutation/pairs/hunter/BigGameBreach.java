@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsShred;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
@@ -61,8 +64,9 @@ public final class BigGameBreach extends PairAbility<BigGameBreach.Config> {
     KineticsShred.Cut cut = new KineticsShred.Cut(comet.getArmorShred(level) * extra,
         comet.getToughnessShred(level) * extra, comet.getShredTicks(level));
     AdaptApi.scheduler().runEntity(target, () -> shred.apply(target, cut));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.CRIT, 8, 0.5D);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), FxCue.of(HunterPairCues.BIG_GAME_BREACH), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter
+        .burst(Particles.CRIT, 8, 0.5D));
     return Outcome.INSTANT;
   }
 

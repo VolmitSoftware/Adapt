@@ -4,8 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.platform.data.DataCodecs;
-import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,9 +11,14 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -103,6 +106,12 @@ public final class MirroredMasonry extends PairAbility<MirroredMasonry.Config> {
     }
     e.setCancelled(true);
     projectile.remove();
+    if (BoltPort.current().available() && BoltPort.current().adopt(sent, BoltSpec.builder(AdaptIds.EntityStyles.RICOCHET_BOLT)
+        .trail(Id.minecraft("end_rod")).build()).isPresent()) {
+      fx(e.hitBlock().center(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, 1.6F);
+      return Outcome.INSTANT;
+    }
     BlockingMirrorBlock.reflectTrail(this, sent, use.player());
     fx(e.hitBlock().center(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
         .burst(Particles.END_ROD, 6, 0.3D)

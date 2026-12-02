@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -66,7 +70,9 @@ public final class BlastCover extends PairAbility<BlastCover.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D - cut));
-    fx(e.entity().location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).dome(Particles.SOUL, 0.9D, 10);
+    cue(e.entity().location().add(0D, 0.8D, 0D), new FxCue(NetherDeclarations.Cues.SOUL_SHELL, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.dome(Particles.SOUL, 0.9D, 10));
     return Outcome.INSTANT;
   }
 

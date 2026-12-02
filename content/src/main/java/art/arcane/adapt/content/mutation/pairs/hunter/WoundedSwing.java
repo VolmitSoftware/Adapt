@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -91,8 +95,10 @@ public final class WoundedSwing extends PairAbility<WoundedSwing.Config> {
         continue;
       }
       arc.strike(target, player, damage, now, (LivingRef hit) ->
-          fx(hit.location().add(0D, hit.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-              .burst(Particles.CRIT, 4, 0.25D));
+          cue(hit.location().add(0D, hit.height() * 0.6D, 0D), new FxCue(HunterPairCues.WOUNDED_SWING, FxArgs.builder().number("cone", 1.2D * widen).number("span", 90D * widen)
+              .vector("direction", hit.location().position().subtract(player.location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+              (FxEmitter emitter) -> emitter
+              .burst(Particles.CRIT, 4, 0.25D)));
       struck++;
     }
     return struck > 0 ? Outcome.INSTANT : Outcome.MISSED;

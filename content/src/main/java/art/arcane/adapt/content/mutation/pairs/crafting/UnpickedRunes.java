@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -27,10 +33,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 
 /** Crafting leading Enchanting, second ability: taking apart enchanted gear can give back one enchantment as a book. */
 public final class UnpickedRunes extends PairAbility<UnpickedRunes.Config> {
   private static final Id BOOK = Id.minecraft("enchanted_book");
+  private Subscription salvageKey = Subscription.NONE;
 
   public UnpickedRunes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
@@ -46,18 +55,35 @@ public final class UnpickedRunes extends PairAbility<UnpickedRunes.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    salvageKey = CraftingDeconstruction.PRESSES.takeover(this, (PlayerRef p) -> salvage(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    salvageKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.hand() == Hand.OFF_HAND || !player.isSneaking() || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
-        || getActiveLevel(player) <= 0) {
+    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
       return;
     }
-    ItemEntityRef drop = Salvage.lookedAt(player);
-    if (drop != null && !drop.item().enchantments().isEmpty() && canSnatchItem(player, drop)
-        && fire(player, null, drop.location(), false, drop)) {
+    if (salvage(e.player(), true)) {
       e.setCancelled(true);
     }
+  }
+
+  private boolean salvage(PlayerRef player, boolean gesture) {
+    if ((gesture && !player.isSneaking()) || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
+        || getActiveLevel(player) <= 0) {
+      return false;
+    }
+    ItemEntityRef drop = Salvage.lookedAt(player);
+    return drop != null && !drop.item().enchantments().isEmpty() && canSnatchItem(player, drop)
+        && fire(player, null, drop.location(), false, drop);
   }
 
   @Override
@@ -78,13 +104,17 @@ public final class UnpickedRunes extends PairAbility<UnpickedRunes.Config> {
         ItemRef book = AdaptApi.platform().host().items().create(BOOK, 1);
         book.setStoredEnchantment(kept.getKey(), kept.getValue());
         materials.add(book);
+        cue(drop.location(), new FxCue(CraftingPairCues.UNPICKED_RUNE, FxArgs.builder()
+                .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter unused) -> {
+            });
       }
     }
     Salvage.replace(drop, materials);
     Salvage.wear(player, player.inventory().mainHand(), 8 * source.amount());
-    fx(drop.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(drop.location(), CraftingDeconstruction.deconstructCue(source, false, false, null), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.ENCHANT, 20, 0, 0.2D, 0, 0.3D, 0.3D)
-        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.9F, 1.2F);
+        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.9F, 1.2F));
     return Outcome.INSTANT;
   }
 

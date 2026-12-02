@@ -8,7 +8,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -43,7 +46,13 @@ public final class LongTouch extends PairAbility<LongTouch.Config> {
       return;
     }
     int added = 1 + byLevel(getConfig().extraStacksByLevel, getActiveLevel(player));
-    if (stacks.add(player.uuid(), target.uuid(), added, getConfig().stackResetMillis) >= getConfig().rootAtStacks) {
+    int count = stacks.add(player.uuid(), target.uuid(), added, getConfig().stackResetMillis);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(ChronosFidelity.STACK_LAYER).value(Math.min(count,
+          getConfig().rootAtStacks)).tint(ChronosFidelity.CHRONO)
+          .forTicks((int) Math.max(1L, getConfig().stackResetMillis / 50L)).onlyFor(player));
+    }
+    if (count >= getConfig().rootAtStacks) {
       fire(player, target, target.location(), Mutations.farmed(player, target));
     }
   }
@@ -55,6 +64,7 @@ public final class LongTouch extends PairAbility<LongTouch.Config> {
       return Outcome.MISSED;
     }
     stacks.clear(use.player().uuid(), target.uuid());
+    ChronosFidelity.hideLayer(target, ChronosFidelity.STACK_LAYER);
     ChronosRoot.root(target, getConfig().rootTicks, getConfig().rootAmplifier);
     ChronosAberrantTouch.rootFx(this, target);
     return Outcome.lasting(target, getConfig().rootTicks);

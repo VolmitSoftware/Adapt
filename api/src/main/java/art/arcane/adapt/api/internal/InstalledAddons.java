@@ -39,6 +39,11 @@ public final class InstalledAddons implements AddonRegistry {
   }
 
   @Override
+  public void declare(AdaptAddon addon) {
+    DeclarationLog.declare(addon);
+  }
+
+  @Override
   public synchronized Optional<AddonInfo> find(String namespace) {
     InstalledAddon addon = byNamespace.get(namespace);
     return addon == null ? Optional.empty() : Optional.of(addon.info());

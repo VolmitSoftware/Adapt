@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Stacks lent from a store into a player's free inventory slots while a crafting grid is open, and handed back to the
@@ -32,6 +33,7 @@ final class Loans {
           continue;
         }
         inventory.setItem(free, stack.copy());
+        FidelityKit.fly(stack, Refunds.bench(player), player);
         source.setItem(slot, AdaptApi.platform().host().items().empty());
         loans.add(new Loan(source, slot, stack.copy()));
       }
@@ -54,6 +56,7 @@ final class Loans {
       if (back <= 0) {
         continue;
       }
+      FidelityKit.fly(loan.stack().copyWithAmount(back), player.location().add(0D, 1D, 0D), Refunds.bench(player));
       ItemRef home = loan.source().item(loan.slot());
       if (home == null || home.isEmpty()) {
         loan.source().setItem(loan.slot(), loan.stack().copyWithAmount(back));

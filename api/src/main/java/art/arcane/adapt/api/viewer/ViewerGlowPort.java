@@ -3,6 +3,7 @@ package art.arcane.adapt.api.viewer;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -23,6 +24,14 @@ public interface ViewerGlowPort {
 
   /** Colours {@code entity} for {@code viewer} in {@code layer}, replacing that layer's earlier colour. */
   boolean set(GlowLayer layer, EntityRef entity, PlayerRef viewer, GlowColor color);
+
+  /**
+   * As {@link #set(GlowLayer, EntityRef, PlayerRef, GlowColor)} with an exact colour, for a viewer whose client draws
+   * its own outlines; other viewers get the nearest of the 16 glow colours.
+   */
+  default boolean set(GlowLayer layer, EntityRef entity, PlayerRef viewer, Rgb color) {
+    return set(layer, entity, viewer, NearestGlow.of(color));
+  }
 
   /** Removes {@code layer}'s colour from {@code entity} for {@code viewer}, revealing the next layer if any. */
   boolean unset(GlowLayer layer, EntityRef entity, PlayerRef viewer);

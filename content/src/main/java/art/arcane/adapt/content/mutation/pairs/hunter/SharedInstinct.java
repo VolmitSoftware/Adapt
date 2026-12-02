@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterResistance;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -76,8 +81,10 @@ public final class SharedInstinct extends PairAbility<SharedInstinct.Config> {
             golem.addEffect(effect);
           }
         }
-        fx(golem.location().add(0D, golem.height(), 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .burst(Particles.ANGRY_VILLAGER, 2, 0.3D);
+        HunterFidelity.layer(golem, HunterFidelity.LAYER_INSTINCT_AURA, 0, HunterFidelity.FOCUS,
+            (int) Math.round(getConfig().frenzyTicks * share));
+        cue(golem.location().add(0D, golem.height(), 0D), new FxCue(HunterPairCues.ROUSE, FxArgs.builder().color("tint", HunterFidelity.FOCUS).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .burst(Particles.ANGRY_VILLAGER, 2, 0.3D));
       });
       given++;
     }

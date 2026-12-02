@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -60,8 +64,8 @@ public final class RiposteFocus extends PairAbility<RiposteFocus.Config> {
       }
       stacks = next;
     }
-    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .particle(Particles.CRIT, 10, 0.3D, 0.3D, 0.3D, 0.2D, 0D);
+    cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(SwordsPairCues.RIPOSTE_FOCUS, FxArgs.builder().vector("to", player.eyeLocation().position()).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.CRIT, 10, 0.3D, 0.3D, 0.3D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

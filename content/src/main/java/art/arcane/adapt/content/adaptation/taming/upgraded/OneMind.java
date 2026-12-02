@@ -1,9 +1,5 @@
 package art.arcane.adapt.content.adaptation.taming.upgraded;
 
-import art.arcane.adapt.platform.menu.MenuClick;
-import art.arcane.adapt.platform.menu.ClickKind;
-import art.arcane.adapt.content.menu.MenuSheet;
-import art.arcane.adapt.content.menu.MenuEntry;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -20,6 +16,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.TameBonds;
 import art.arcane.adapt.content.adaptation.taming.TameFetcher;
 import art.arcane.adapt.content.adaptation.taming.TamePackCommand;
@@ -27,6 +25,8 @@ import art.arcane.adapt.content.adaptation.taming.TamePetRoles;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRecall;
 import art.arcane.adapt.content.adaptation.taming.TamingPreferences;
+import art.arcane.adapt.content.menu.MenuEntry;
+import art.arcane.adapt.content.menu.MenuSheet;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -38,12 +38,15 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -66,6 +69,8 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   private static final double SPOT_TOLERANCE = 2.0D;
   private static final double SPOT_LEASH = 16.0D;
   private static final int MENU_PETS = 18;
+  private static final int ROLE_MARK_TICKS = 30;
+  private static final Rgb SPOT_MARK = Rgb.of(0xE8C468);
   private static final int LEFT_EDGE = -4;
   private static final Id THEME = Id.adapt("taming");
   private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
@@ -182,9 +187,23 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     double reach = getConfig().guardRadius + SPOT_LEASH;
     for (LivingRef pet : TamePets.near(owner, Math.max(reach, getConfig().menuRadius))) {
       TamePetRoles.Role role = TamePetRoles.role(pet);
+      markRole(owner, pet, role);
       if (pet instanceof MobRef mob && (role == TamePetRoles.Role.GUARD_OWNER || role == TamePetRoles.Role.GUARD_SPOT)) {
         AdaptApi.scheduler().runEntity(mob, () -> guard(owner, mob, role));
       }
+    }
+  }
+
+  /** The role marker over a named pet and the post of a spot guard, drawn for the owner alone where they can be. */
+  private static void markRole(PlayerRef owner, LivingRef pet, TamePetRoles.Role role) {
+    if (role == TamePetRoles.Role.NONE || !TamePetRoles.named(pet)) {
+      return;
+    }
+    PetFx.role(pet, owner, role.ordinal(), ROLE_MARK_TICKS);
+    Loc spot = role == TamePetRoles.Role.GUARD_SPOT ? TamePetRoles.spot(pet) : null;
+    if (spot != null) {
+      Loc base = spot.add(0.5D, 0.05D, 0.5D);
+      GuardFx.line("taming-guard-spot", pet.uuid().toString(), owner, base, base.add(0D, 1.2D, 0D), SPOT_MARK, ROLE_MARK_TICKS);
     }
   }
 
@@ -261,6 +280,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     if (mount && !pets) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hunger));
       p.setCooldown(BeastmastersWhistle.MATERIAL, getRecallCooldownTicks(level));
+      HudStatus.cooldown(p, this, getRecallCooldownTicks(level) * 50L);
     }
     if (pets || mount) {
       cue(p, MutationCue.BOON);

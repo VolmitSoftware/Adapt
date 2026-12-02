@@ -5,12 +5,16 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
 import art.arcane.adapt.content.adaptation.discovery.StructureSense;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,6 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * the way to it.
  */
 public final class StillCompass extends MeditationAbility<StillCompass.Config> {
+  private static final double RING_RADIUS = 2.5D;
+  private static final int RING_TICKS = 200;
+  private static final Rgb COMPASS_TINT = new Rgb(232, 196, 92);
   private static final String[] HEADINGS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
   private final StructureSense sense = new StructureSense();
   private final Set<UUID> listed = ConcurrentHashMap.newKeySet();
@@ -48,8 +55,24 @@ public final class StillCompass extends MeditationAbility<StillCompass.Config> {
     }
     Loc origin = player.location();
     sense.begin(player, origin, byLevel(getConfig().rangeByLevel, level), DiscoveryStructures.SENSED,
-        (StructureSense.Sensed found) -> player.sendMessage(line(origin, found)));
+        (StructureSense.Sensed found) -> {
+          if (!bearing(player, origin, found)) {
+            player.sendMessage(line(origin, found));
+          }
+        });
     return true;
+  }
+
+  /** A marker on the ring around the player, on the bearing to {@code found}; false where marks are not drawn. */
+  private boolean bearing(PlayerRef player, Loc origin, StructureSense.Sensed found) {
+    Vec3 flat = new Vec3(found.x() - origin.x(), 0D, found.z() - origin.z());
+    if (!MarkPort.current().renders(player) || flat.lengthSquared() < 1.0E-6D) {
+      return false;
+    }
+    Loc center = origin.add(0D, 1D, 0D);
+    Loc marker = center.add(flat.normalize().multiply(RING_RADIUS));
+    return MarkPort.current().line("unarmed/still_compass", found.name(), player, center, marker,
+        MarkStyle.outline(COMPASS_TINT), RING_TICKS);
   }
 
   @Override

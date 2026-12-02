@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -97,7 +100,8 @@ public final class BracedBlock extends PairAbility<BracedBlock.Config> {
     }
     windows.put(player.uuid(), new Window(window.untilMillis(), window.left() - 1));
     braced.add(block, System.currentTimeMillis() + byLevel(getConfig().bracedMillisByLevel, use.level()));
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WAX_ON, 6, 0.4D);
+    cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.STRAP_FADE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.WAX_ON, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

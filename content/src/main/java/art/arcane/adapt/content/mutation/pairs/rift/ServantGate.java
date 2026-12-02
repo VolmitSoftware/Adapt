@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +27,8 @@ import java.util.UUID;
 
 /** Rift leading Trag'oul, first ability: your Skeletal Servants follow a blink or a pearl and rise around you. */
 public final class ServantGate extends PairAbility<ServantGate.Config> {
+  private static final Id CUE = Id.adapt("rift/servant_gate");
+
   public ServantGate(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
   }
@@ -51,16 +56,21 @@ public final class ServantGate extends PairAbility<ServantGate.Config> {
     }
     PlayerRef player = use.player();
     UUID owner = player.uuid();
-    List<LivingRef> servants = RiftArrivals.nearest(e.from(), byLevel(getConfig().reachByLevel, use.level()),
+    List<LivingRef> servants = RiftArrivals.nearest(RiftMoves.from(e), byLevel(getConfig().reachByLevel, use.level()),
         byLevel(getConfig().servantsByLevel, use.level()), LivingRef.class,
         (LivingRef servant) -> TragoulSkeletalServant.isServant(servant)
             && owner.equals(TragoulSkeletalServant.getServantOwnerId(servant)));
     if (servants.isEmpty()) {
       return Outcome.MISSED;
     }
-    RiftArrivals.bring(player, servants);
+    if (RiftFidelity.registered()) {
+      RiftArrivals.bringThroughTears(this, player, servants, 8, RiftFidelity.SINK_LAYER);
+    } else {
+      RiftArrivals.bring(player, servants);
+    }
     for (LivingRef servant : servants) {
-      fx(servant.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SOUL, 8, 0.3D);
+      cue(servant.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx.burst(Particles.SOUL, 8, 0.3D));
     }
     return Outcome.INSTANT;
   }

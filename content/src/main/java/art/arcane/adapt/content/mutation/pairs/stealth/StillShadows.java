@@ -4,6 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +17,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -38,6 +48,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * them. At level 3 projectiles near you hang in the air until the meld breaks.
  */
 public final class StillShadows extends PairAbility<StillShadows.Config> {
+  private final Map<UUID, Field> domes = new ConcurrentHashMap<>();
   private static final Id SLOWNESS = Id.minecraft("slowness");
 
   private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
@@ -99,6 +110,13 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
 
   private boolean still(PlayerRef player, int level) {
     double radius = byLevel(getConfig().radiusByLevel, level);
+    Field dome = domes.get(player.uuid());
+    if (dome == null || !dome.active()) {
+      FieldPort.current().attach(player, FieldSpec.builder(AdaptIds.EntityStyles.STASIS, radius)
+          .lifetimeTicks(getConfig().slownessTicks).owner(player)
+          .args(FxArgs.builder().id("look", AdaptIds.Cues.STEALTH_STILL_DOME).build()).build())
+          .ifPresent((Field opened) -> domes.put(player.uuid(), opened));
+    }
     int amplifier = byLevel(getConfig().slownessAmplifierByLevel, level);
     boolean freeze = level >= getConfig().projectilesFromLevel;
     int slowed = 0;
@@ -108,7 +126,9 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
         break;
       }
       if (entity instanceof MobRef mob && !mob.isDead()) {
-        mob.addEffect(EffectInstance.of(SLOWNESS, getConfig().slownessTicks, amplifier).withParticles(false));
+        if (!UnarmedFx.timeScale(mob, 1D / (2D + amplifier), getConfig().slownessTicks)) {
+          mob.addEffect(EffectInstance.of(SLOWNESS, getConfig().slownessTicks, amplifier).withParticles(false));
+        }
         slowed++;
       }
     }
@@ -120,8 +140,10 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
           break;
         }
         if (!hanging.contains(entity) && !((ProjectileRef) entity).isInBlock()) {
-          entity.setVelocity(Vec3.ZERO);
-          entity.setGravity(false);
+          if (!UnarmedFx.timeScale(entity, 0D, getConfig().slownessTicks)) {
+            entity.setVelocity(Vec3.ZERO);
+            entity.setGravity(false);
+          }
           hanging.add(entity);
         }
       }
@@ -129,18 +151,24 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     if (slowed == 0 && !held.containsKey(player.uuid())) {
       return false;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player).ring(Particles.END_ROD, radius * 0.5D, 8, 0.1D);
+    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("stasis_dome")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.ring(Particles.END_ROD, radius * 0.5D, 8, 0.1D));
     return true;
   }
 
   private void release(PlayerRef player) {
     stilling.remove(player.uuid());
+    Field dome = domes.remove(player.uuid());
+    if (dome != null) {
+      dome.close();
+    }
     List<EntityRef> hanging = held.remove(player.uuid());
     if (hanging == null) {
       return;
     }
     for (EntityRef projectile : hanging) {
       if (projectile.isValid()) {
+        TimePort.current().clear(projectile);
         projectile.setGravity(true);
       }
     }

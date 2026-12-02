@@ -1,18 +1,21 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -39,7 +42,7 @@ public final class WardingTome extends PairAbility<WardingTome.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !player.isSneaking() || e.damage() <= 0D || getActiveLevel(player) <= 0
-        || EnchantingPairKit.bookHand(player, false, true) == null || ItemKinds.isShield(player.inventory().mainHand())) {
+        || EnchantingPairKit.bookHand(player, false, true) == null || BlockingShields.isShield(player.inventory().mainHand())) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -55,9 +58,10 @@ public final class WardingTome extends PairAbility<WardingTome.Config> {
     int protection = player.inventory().offHand().storedEnchantments().getOrDefault(PROTECTION, 0);
     double reduction = Math.min(getConfig().maximumReduction, getConfig().baseReduction + (protection * getConfig().reductionPerProtection));
     e.setDamage(e.damage() * (1D - reduction));
-    fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.4D, 0.05D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.5F);
+    EnchantingCues.play(this, player.eyeLocation(), EnchantingDeclarations.CUE_PAGE_FLARE,
+        FxArgs.builder().number("reduction", reduction).vector("direction", player.location().direction()).build(), FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.4D, 0.05D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.5F));
     return Outcome.INSTANT;
   }
 

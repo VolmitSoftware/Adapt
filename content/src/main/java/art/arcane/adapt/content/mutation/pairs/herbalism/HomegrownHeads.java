@@ -5,6 +5,10 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +19,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.GolemFrostFrame;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,6 +29,7 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -56,15 +63,30 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
-    if (player != null && PUMPKIN.equals(e.brokenState().type()) && getActiveLevel(player) > 0
-        && !Mutations.farmed(e.block())) {
+    if (player == null || !PUMPKIN.equals(e.brokenState().type()) || getActiveLevel(player) <= 0
+        || Mutations.farmed(e.block())) {
+      return;
+    }
+    if (!Declarations.registered()) {
       grown.add(player, PUMPKIN, 1);
+      return;
+    }
+    for (ItemEntityRef item : e.items()) {
+      ItemRef stack = item.item();
+      if (PUMPKIN.equals(stack.type()) && HerbalismDeclarations.HOMEGROWN.write(stack, player.uuid())) {
+        item.setItem(stack);
+      }
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
+    if (Declarations.registered() && PUMPKIN.equals(e.block().type()) && getActiveLevel(player) > 0
+        && HerbalismDeclarations.HOMEGROWN.read(e.itemInHand()).map(player.uuid()::equals).orElse(false)) {
+      grown.add(player, PUMPKIN, 1);
+      return;
+    }
     if (HEADS.contains(e.block().type()) && getActiveLevel(player) > 0 && grown.of(player, PUMPKIN) > 0) {
       heads.put(player.uuid(), new Head(e.block().center(), System.currentTimeMillis()));
     }
@@ -111,8 +133,9 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
     double health = golem.attributeBase(Attributes.MAX_HEALTH) * (1D + byLevel(getConfig().healthBonusByLevel, use.level()));
     golem.setAttributeBase(Attributes.MAX_HEALTH, health);
     golem.setHealth(health);
-    fx(golem.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.SNOWFLAKE, 12, 0, 0.5D, 0, 0.5D, 0.02D);
+    cue(golem.location().add(0D, 1D, 0D), new FxCue(Id.adapt("herbalism/pumpkin_wake"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.SNOWFLAKE, 12, 0, 0.5D, 0, 0.5D, 0.02D));
     return Outcome.INSTANT;
   }
 

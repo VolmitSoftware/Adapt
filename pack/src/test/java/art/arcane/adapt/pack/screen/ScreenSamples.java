@@ -526,6 +526,11 @@ final class ScreenSamples implements PackViews, PackActions {
   }
 
   @Override
+  public String usage(PlayerRef ignored, String adaptationId) {
+    return "";
+  }
+
+  @Override
   public XpGuideView guide(PlayerRef ignored, String skillId) {
     List<String> parents = skillId.equals(MUTATED) ? List.of(PICKAXE, BREWING) : List.of();
     return new XpGuideView(skillId, parents, List.of(new XpGuideView.Section(skillId, "Earn XP", List.of("Hunt animals"))));

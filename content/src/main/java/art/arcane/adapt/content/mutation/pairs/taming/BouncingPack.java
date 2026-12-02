@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsRubberSoul;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,6 +35,7 @@ import art.arcane.adapt.platform.value.Id;
  * out with it where the bounciness attribute is missing.
  */
 public final class BouncingPack extends PairAbility<BouncingPack.Config> {
+  private static final int SQUASH_TICKS = 6;
   public BouncingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
     needs(PlatformNeed.nativeAttribute(Attributes.BOUNCINESS));
@@ -77,11 +84,17 @@ public final class BouncingPack extends PairAbility<BouncingPack.Config> {
         e.setDamage(left);
       }
       e.entity().setVelocity(e.entity().velocity().withY(getConfig().bounce));
-      fx(e.entity().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.ITEM_SLIME, 6, 0.3D);
+      GuardFx.layer(e.entity(), LayerSpec.of(TamingDeclarations.LAYER_SQUASH).forTicks(SQUASH_TICKS));
+      cue(e.entity().location(), new FxCue(TamingDeclarations.CUE_PACK_BOUNCE, FxArgs.EMPTY),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fallback) -> fallback.burst(Particles.ITEM_SLIME, 6, 0.3D));
       return Outcome.INSTANT;
     }
     e.setDamage(e.damage() + (smash(byLevel(getConfig().pounceBlocksByLevel, level)) * getConfig().smashShare));
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 10, 0.4D);
+    GuardFx.shock(e.entity().location(), 1.5D, 0.4D, use.player());
+    cue(e.entity().location(), new FxCue(TamingDeclarations.CUE_PACK_SMASH, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

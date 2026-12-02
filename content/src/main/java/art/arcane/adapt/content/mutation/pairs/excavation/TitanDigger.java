@@ -58,6 +58,10 @@ public final class TitanDigger extends PairAbility<TitanDigger.Config> {
       cells.add(behind);
       cells.addAll(Faces.around(player, behind));
     }
+    if (Faces.wave(player, cells, cells.size(), (BlockRef cell) -> ExcavationBlocks.isShovelable(cell.type())
+        && !Mutations.farmed(cell), getConfig().durabilityPerBlock)) {
+      return Outcome.INSTANT;
+    }
     int broken = 0;
     for (BlockRef cell : cells) {
       if (ExcavationBlocks.isShovelable(cell.type()) && !Mutations.farmed(cell)

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.crafting.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -38,6 +39,8 @@ import java.util.Map;
  */
 public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
   static final Id ID = Id.adapt("crafting/tool/artisans_ledger");
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(ID, Id.minecraft("written_book"), Data.class, new Data()).build();
   static final String SKIN = "crafting:ledger";
   static final String KIT = "crafting";
 
@@ -45,7 +48,7 @@ public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
   private final LedgerWorkbench bench;
 
   ArtisansLedger(FieldWorkshop workshop) {
-    super(ToolItems.builder(ID, Id.minecraft("written_book"), Data.class, new Data()).build(), workshop, 1);
+    super(ITEM, workshop, 1);
     this.workshop = workshop;
     this.bench = new LedgerWorkbench(workshop);
   }

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +12,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -111,9 +114,11 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
     }
     player.world().spawnExperience(player.location().position(),
         blocks * byLevel(getConfig().experiencePerBlockByLevel, use.level()));
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_BLOCK_MERGE, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.WAX_ON, 6, 0, 0.3D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_ANVIL_USE, 0.3F, 1.6F);
+        .sound(Sounds.BLOCK_ANVIL_USE, 0.3F, 1.6F));
     return Outcome.INSTANT;
   }
 

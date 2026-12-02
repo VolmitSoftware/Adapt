@@ -4,19 +4,31 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedShots;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,6 +40,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Chronos leading Ranged, first ability: sneak and right click air with a clock to freeze the enemy arrows, tridents
@@ -35,6 +48,9 @@ import art.arcane.adapt.platform.value.Vec3;
  * pierce and Hunter's Web snare.
  */
 public final class ArrowStop extends PairAbility<ArrowStop.Config> {
+  private Subscription bound = Subscription.NONE;
+  private static final Id CUE = Id.adapt("chronos/arrow_stop");
+
   private static final long HOLD_TICKS = 2L;
   private static final double MIN_SPEED = 1.2D;
 
@@ -42,7 +58,7 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     super(slot, Config.class, Id.minecraft("fletching_table"));
   }
 
-  private record Frozen(ProjectileRef shot, TemporalFreezeRegistry.Lease lease, EntityRef shooter, double speed) {
+  private record Frozen(ProjectileRef shot, @Nullable TemporalFreezeRegistry.Lease lease, EntityRef shooter, double speed) {
   }
 
   @Override
@@ -51,12 +67,30 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     statLore(v, Format.duration(byLevel(getConfig().frozenTicksByLevel, level) * 50D, 0), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() == InteractAction.RIGHT_CLICK_AIR && player.isSneaking() && RecallKit.holdsClock(player)
+    if (e.action() == InteractAction.RIGHT_CLICK_AIR && BindingRoute.vanilla(player, ChronosDeclarations.CLOCK)
+        && player.isSneaking() && RecallKit.holdsClock(player)
         && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
+    }
+  }
+
+  private void bound(PlayerRef player) {
+    if (getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
     }
   }
 
@@ -66,6 +100,7 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     double radius = byLevel(getConfig().radiusByLevel, use.level());
     int ticks = byLevel(getConfig().frozenTicksByLevel, use.level());
     Loc center = player.location();
+    boolean real = ChronosTime.real();
     int frozen = 0;
     for (EntityRef entity : player.world().nearbyEntities(center.position(), radius, radius, radius)) {
       if (frozen >= getConfig().maxShots) {
@@ -75,8 +110,13 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
           || entity.location().distanceSquared(center) > radius * radius) {
         continue;
       }
-      Frozen hold = new Frozen(shot, TemporalFreezeRegistry.acquire(shot), shot.shooter(),
-          Math.max(MIN_SPEED, Math.sqrt(shot.velocity().lengthSquared())));
+      double speed = Math.max(MIN_SPEED, Math.sqrt(shot.velocity().lengthSquared()));
+      if (real && ChronosFidelity.hang(shot, ticks + 1)) {
+        hangReal(player, shot, speed, ticks);
+        frozen++;
+        continue;
+      }
+      Frozen hold = new Frozen(shot, TemporalFreezeRegistry.acquire(shot), shot.shooter(), speed);
       freeze(shot);
       AdaptApi.scheduler().runEntity(shot, () -> keep(player, hold, ticks), HOLD_TICKS);
       frozen++;
@@ -84,9 +124,40 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     if (frozen <= 0) {
       return Outcome.MISSED;
     }
-    fx(center.add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
-        .ring(Particles.END_ROD, radius * 0.5D, 16, 0.1D);
+    if (real && FieldPort.current().available()) {
+      FieldPort.current().open(center, FieldSpec.builder(AdaptIds.EntityStyles.STASIS, radius)
+          .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(ticks).owner(player)
+          .args(FxArgs.builder().id("look", AdaptIds.Cues.CHRONOS_STOPPED_AIR).number("radius", radius).build()).build());
+    }
+    cue(center.add(0D, 1D, 0D), new FxCue(CUE, FxArgs.builder().number("radius", radius).build()), FxPriority.GAMEPLAY,
+        FxKind.FUNCTIONAL, player,
+        (FxEmitter cueFx) -> cueFx
+        .ring(Particles.END_ROD, radius * 0.5D, 16, 0.1D));
     return Outcome.INSTANT;
+  }
+
+  /**
+   * A shot that really stops: its ticks are zero, so it hangs mid-spin with its momentum kept, under a clock ring
+   * the caster sees pointing back at its shooter. On release it turns and flies at the shooter as the caster's own.
+   */
+  private void hangReal(PlayerRef player, ProjectileRef shot, double speed, int ticks) {
+    EntityRef shooter = shot.shooter();
+    ChronosFidelity.accent(this, shot, CUE, FxArgs.builder().number("radius", 0.4D).build(), player);
+    if (shooter != null && shooter.location().sameWorld(shot.location())) {
+      ChronosFidelity.line(player, "arrow-stop-" + shot.uuid(), shot.location(),
+          shooter.location().add(0D, shooter.height() * 0.6D, 0D), ChronosFidelity.CHRONO, ticks);
+    }
+    Frozen hold = new Frozen(shot, null, shooter, speed);
+    AdaptApi.scheduler().runEntity(shot, () -> {
+      if (!shot.isValid()) {
+        return;
+      }
+      ChronosTime.release(shot);
+      shot.setVelocity(returnVelocity(hold));
+      if (player.isOnline()) {
+        claim(player, shot);
+      }
+    }, Math.max(1, ticks));
   }
 
   private static boolean enemyShot(PlayerRef player, ProjectileRef shot) {
@@ -94,7 +165,7 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
     boolean kind = RangedProjectiles.isArrowLike(shot) || RangedProjectiles.TRIDENT.equals(shot.type())
         || shot.has(EntityTrait.FIREBALL);
     return kind && shooter != null && !shooter.uuid().equals(player.uuid()) && shot.isValid() && !shot.isInBlock()
-        && !TemporalFreezeRegistry.isFrozen(shot);
+        && !TemporalFreezeRegistry.isFrozen(shot) && TimePort.current().factor(shot) > 0D;
   }
 
   private static void freeze(ProjectileRef shot) {
@@ -114,9 +185,12 @@ public final class ArrowStop extends PairAbility<ArrowStop.Config> {
       return;
     }
     TemporalFreezeRegistry.release(shot, hold.lease(), returnVelocity(hold));
-    if (!player.isOnline()) {
-      return;
+    if (player.isOnline()) {
+      claim(player, shot);
     }
+  }
+
+  private void claim(PlayerRef player, ProjectileRef shot) {
     shot.setShooter(player);
     Stormshot stormshot = owned(Stormshot.ID, Stormshot.class);
     int stormLevel = stormshot == null ? 0 : stormshot.getActiveLevel(player);

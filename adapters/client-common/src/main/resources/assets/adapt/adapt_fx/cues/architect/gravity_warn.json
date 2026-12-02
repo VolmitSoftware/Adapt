@@ -1,0 +1,25 @@
+{
+  "lifetime": 20,
+  "steps": [
+    {
+      "at": 0,
+      "every": 10,
+      "until": 19,
+      "shape": {
+        "type": "ring",
+        "particle": "minecraft:electric_spark",
+        "radius": 0.6,
+        "points": 10,
+        "y": 0.1
+      }
+    },
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:block.note_block.bell",
+        "volume": 0.6,
+        "pitch": 0.7
+      }
+    }
+  ]
+}

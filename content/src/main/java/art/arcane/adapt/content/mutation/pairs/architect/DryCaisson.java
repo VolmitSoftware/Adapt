@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -72,9 +75,10 @@ public final class DryCaisson extends PairAbility<DryCaisson.Config> {
     if (use.level() >= 2) {
       player.addEffect(EffectInstance.of(HASTE, getConfig().hasteTicks, 0));
     }
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.DRAIN), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .burst(Particles.BUBBLE_POP, 20, 1.5D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.6F);
+        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.6F));
     return Outcome.INSTANT;
   }
 

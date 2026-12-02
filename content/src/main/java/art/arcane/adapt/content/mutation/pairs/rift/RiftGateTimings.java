@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.content.adaptation.rift.RiftDoorway;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -39,6 +42,14 @@ public final class RiftGateTimings {
    * follows arrival. False when the player is in no channel.
    */
   public static boolean cut(PlayerRef player, double share, boolean clearBlindness) {
+    return cut(player, share, clearBlindness, null);
+  }
+
+  /**
+   * As {@link #cut(PlayerRef, double, boolean)}; where the gate is a standing doorway its ends form on the shorter
+   * clock instead, and {@code rim}, when set, burns their rims in that colour.
+   */
+  public static boolean cut(PlayerRef player, double share, boolean clearBlindness, @Nullable Rgb rim) {
     RiftGate gate = gate();
     RiftGate.GateChannel channel = gate == null ? null : gate.pendingChannels.get(player.uuid());
     if (channel == null) {
@@ -52,6 +63,16 @@ public final class RiftGateTimings {
       plan.clearBlindness |= clearBlindness;
       ticks = channelTicks(plan.share);
       token = ++plan.token;
+    }
+    channel.shorten(ticks);
+    gate.refreshCountdown(player, channel);
+    RiftDoorway doorway = RiftDoorway.of(player).orElse(null);
+    if (doorway != null) {
+      if (rim != null) {
+        doorway.decorate(FxArgs.builder().color("rim", rim).build());
+      }
+      int elapsed = (int) ((System.currentTimeMillis() - channel.startedAtMillis()) / 50L);
+      return RiftDoorway.shorten(player, Math.max(1, ticks - elapsed)) || doorway.standing();
     }
     AdaptApi.scheduler().runEntity(player, () -> finish(player, gate, plan, token), ticks);
     return true;

@@ -2,7 +2,12 @@ package art.arcane.adapt.engine.fx;
 
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxShape;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.client.link.FidelityChannels;
+import art.arcane.adapt.client.protocol.fidelity.FidelityCodec;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
+import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.FxHost;
 import art.arcane.adapt.platform.fx.ParticleData;
@@ -11,14 +16,22 @@ import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
-/** The engine's {@link FxEmitter}: culls to nearby viewers, spends the fx budget and dispatches to the platform. */
-final class WorldEmitter implements FxEmitter {
+/**
+ * The engine's {@link FxEmitter}: culls to nearby viewers, spends the fx budget and dispatches to the platform. A
+ * viewer whose client negotiated shapes gets each shape as one {@link FxFrame.Shape} instead of its particles.
+ */
+public final class WorldEmitter implements FxEmitter {
   static final WorldEmitter NO_OP = new WorldEmitter();
+  /** The viewers a running cue fallback must not reach, since the cue already plays for them; null outside one. */
+  private static final ThreadLocal<Predicate<PlayerRef>> FALLBACK = new ThreadLocal<>();
   private static final double[] CIRCLE_8 = buildCircle(8);
   private static final double[] CIRCLE_12 = buildCircle(12);
   private static final double[] CIRCLE_16 = buildCircle(16);
@@ -50,6 +63,9 @@ final class WorldEmitter implements FxEmitter {
   private int emittedParticles;
   private boolean restrictedAudience;
   private boolean forced;
+  private Id skill;
+  private Id partner;
+  private Predicate<PlayerRef> skipped;
 
   private WorldEmitter() {
     this.host = null;
@@ -83,11 +99,88 @@ final class WorldEmitter implements FxEmitter {
     this.failureHandler = failureHandler;
   }
 
-  static WorldEmitter create(WorldRef world, double x, double y, double z, FxPriority priority, double cullRadius, boolean particles, boolean sounds, Rgb color) {
-    return create(world, x, y, z, priority, cullRadius, particles, sounds, color, null);
+  /** Names the skills whose palette a capable client draws {@code emitter}'s shapes with; other emitters pass through. */
+  public static FxEmitter owned(FxEmitter emitter, Id skill, Id partner) {
+    if (emitter instanceof WorldEmitter world && world != NO_OP) {
+      world.skill = skill;
+      world.partner = partner;
+    }
+    return emitter;
   }
 
-  static WorldEmitter create(WorldRef world, double x, double y, double z, FxPriority priority, double cullRadius, boolean particles, boolean sounds, Rgb color, Consumer<Throwable> failureHandler) {
+  /**
+   * Runs {@code play} for each viewer of {@code emitter} that {@code plays} accepts, and returns an emitter that reaches
+   * only the other viewers, for a cue's fallback. Anything but a live engine emitter comes back unchanged.
+   */
+  public static FxEmitter split(FxEmitter emitter, Predicate<PlayerRef> plays, Consumer<PlayerRef> play) {
+    if (!(emitter instanceof WorldEmitter world) || world == NO_OP) {
+      return emitter;
+    }
+    FxDispatch.Emission cue = world.emission((PlayerRef player) -> {
+      if (plays.test(player)) {
+        play.accept(player);
+      }
+    });
+    for (int position = 0; position < world.viewerCount; position++) {
+      world.viewersSnapshot.dispatch(world.viewerIndices[position], cue);
+    }
+    WorldEmitter rest = new WorldEmitter(world.host, world.world, world.x, world.y, world.z, world.priority,
+        world.particlesOn, world.soundsOn, world.color, world.viewersSnapshot, world.viewerIndices, world.viewerCount,
+        world.failureHandler);
+    rest.emittedParticles = world.emittedParticles;
+    rest.restrictedAudience = world.restrictedAudience;
+    rest.forced = world.forced;
+    rest.skill = world.skill;
+    rest.partner = world.partner;
+    rest.skipped = world.skipped == null ? plays : world.skipped.or(plays);
+    return rest;
+  }
+
+  /**
+   * Runs a cue's {@code fallback} so that every emitter and timeline it starts, not only the one it was handed, skips
+   * the viewers {@code played} accepts. Helpers that open their own emitter then stay off cue-capable clients.
+   */
+  public static void fallback(Predicate<PlayerRef> played, Runnable fallback) {
+    Predicate<PlayerRef> outer = FALLBACK.get();
+    FALLBACK.set(outer == null ? played : outer.or(played));
+    try {
+      fallback.run();
+    } finally {
+      if (outer == null) {
+        FALLBACK.remove();
+      } else {
+        FALLBACK.set(outer);
+      }
+    }
+  }
+
+  /**
+   * {@code open} run as if outside any cue fallback, for a cue started inside another cue's fallback: the inner cue
+   * still reaches the clients that play cues.
+   */
+  public static <T> T unscoped(Supplier<T> open) {
+    Predicate<PlayerRef> outer = FALLBACK.get();
+    if (outer == null) {
+      return open.get();
+    }
+    FALLBACK.remove();
+    try {
+      return open.get();
+    } finally {
+      FALLBACK.set(outer);
+    }
+  }
+
+  /** The viewers the running cue fallback skips, or null outside one. */
+  static Predicate<PlayerRef> fallbackSkip() {
+    return FALLBACK.get();
+  }
+
+  static WorldEmitter create(WorldRef world, double x, double y, double z, FxPriority priority, double cullRadius, boolean particles, boolean sounds, Rgb color) {
+    return create(world, x, y, z, priority, cullRadius, particles, sounds, color, null, FALLBACK.get());
+  }
+
+  static WorldEmitter create(WorldRef world, double x, double y, double z, FxPriority priority, double cullRadius, boolean particles, boolean sounds, Rgb color, Consumer<Throwable> failureHandler, Predicate<PlayerRef> skip) {
     if (world == null || priority == null || (!particles && !sounds)) {
       return NO_OP;
     }
@@ -109,7 +202,9 @@ final class WorldEmitter implements FxEmitter {
       return NO_OP;
     }
 
-    return new WorldEmitter(host, world, x, y, z, priority, particles, sounds, color == null ? Fx.WHITE : color, current, indices, filled, failureHandler);
+    WorldEmitter created = new WorldEmitter(host, world, x, y, z, priority, particles, sounds, color == null ? Fx.WHITE : color, current, indices, filled, failureHandler);
+    created.skipped = skip;
+    return created;
   }
 
   @Override
@@ -132,7 +227,8 @@ final class WorldEmitter implements FxEmitter {
     double py = y + oy;
     double pz = z + oz;
     ParticleSpec spec = resolve(particle, data, color);
-    dispatch(emission(player -> host.particle(player, spec, px, py, pz, allowed, spread, spread, spread, speed, forced)));
+    dispatch(emission(shaped(new FxShape.Point(spec, count, ox, oy, oz, spread, speed),
+        player -> host.particle(player, spec, px, py, pz, allowed, spread, spread, spread, speed, forced))));
     return this;
   }
 
@@ -156,12 +252,12 @@ final class WorldEmitter implements FxEmitter {
 
     double py = y + yOffset;
     ParticleSpec spec = resolve(particle, data, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Ring(spec, radius, points, yOffset), player -> {
       for (int k = 0; k < allowed; k++) {
         int i = (int) (((long) k * total) / allowed);
         host.particle(player, spec, x + (lut[i << 1] * radius), py, z + (lut[(i << 1) + 1] * radius), 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -181,7 +277,7 @@ final class WorldEmitter implements FxEmitter {
     double sinYaw = Math.sin(yawRadians);
     double py = y + yOffset;
     ParticleSpec spec = resolve(particle, null, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Arc(spec, radius, points, yawRadians, spanRadians, yOffset), player -> {
       int last = -1;
       for (int k = 0; k < allowed; k++) {
         double fraction = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
@@ -194,7 +290,7 @@ final class WorldEmitter implements FxEmitter {
         double lz = CIRCLE_32[(i << 1) + 1] * radius;
         host.particle(player, spec, x + ((cosYaw * lx) - (sinYaw * lz)), py, z + ((sinYaw * lx) + (cosYaw * lz)), 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -218,7 +314,7 @@ final class WorldEmitter implements FxEmitter {
     double cosPhase = Math.cos(phaseRadians);
     double sinPhase = Math.sin(phaseRadians);
     ParticleSpec spec = resolve(particle, data, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Helix(spec, radius, height, points, phaseRadians), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
         int i = (int) (((long) k * total * HELIX_REVOLUTIONS) / allowed) % total;
@@ -226,7 +322,7 @@ final class WorldEmitter implements FxEmitter {
         double lz = CIRCLE_32[(i << 1) + 1] * radius;
         host.particle(player, spec, x + ((cosPhase * lx) - (sinPhase * lz)), y + (t * height), z + ((sinPhase * lx) + (cosPhase * lz)), 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -247,7 +343,7 @@ final class WorldEmitter implements FxEmitter {
     double stepSin = Math.sin(TWO_PI / arms);
     double py = y + yOffset;
     ParticleSpec spec = resolve(particle, data, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Orbit(spec, arms, radius, angleRadians, yOffset), player -> {
       double armCos = startCos;
       double armSin = startSin;
       for (int k = 0; k < allowed; k++) {
@@ -256,7 +352,7 @@ final class WorldEmitter implements FxEmitter {
         armSin = (armSin * stepCos) + (armCos * stepSin);
         armCos = nextCos;
       }
-    }));
+    })));
     return this;
   }
 
@@ -275,12 +371,12 @@ final class WorldEmitter implements FxEmitter {
     double dy = ty - y;
     double dz = tz - z;
     ParticleSpec spec = resolve(particle, null, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Line(spec, dx, dy, dz, points), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
         host.particle(player, spec, x + (dx * t), y + (dy * t), z + (dz * t), 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -296,7 +392,8 @@ final class WorldEmitter implements FxEmitter {
     }
 
     ParticleSpec spec = resolve(particle, null, color);
-    dispatch(emission(player -> host.particle(player, spec, x, y, z, allowed, spread, spread, spread, 0, forced)));
+    dispatch(emission(shaped(new FxShape.Burst(spec, count, spread),
+        player -> host.particle(player, spec, x, y, z, allowed, spread, spread, spread, 0, forced))));
     return this;
   }
 
@@ -312,12 +409,12 @@ final class WorldEmitter implements FxEmitter {
     }
 
     ParticleSpec spec = resolve(particle, null, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Column(spec, count, height), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = allowed == 1 ? 0.5D : (double) k / (allowed - 1);
         host.particle(player, spec, x, y + (t * height), z, 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -334,12 +431,12 @@ final class WorldEmitter implements FxEmitter {
     }
 
     ParticleSpec spec = resolve(particle, null, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Dome(spec, radius, points), player -> {
       for (int k = 0; k < allowed; k++) {
         int base = ((int) (((long) k * total) / allowed)) * 3;
         host.particle(player, spec, x + (DOME_48[base] * radius), y + (DOME_48[base + 1] * radius), z + (DOME_48[base + 2] * radius), 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -364,12 +461,12 @@ final class WorldEmitter implements FxEmitter {
     double sy = dirY * scale;
     double sz = dirZ * scale;
     ParticleSpec spec = resolve(particle, null, color);
-    dispatch(emission(player -> {
+    dispatch(emission(shaped(new FxShape.Trail(spec, dirX, dirY, dirZ, length, points), player -> {
       for (int k = 0; k < allowed; k++) {
         double t = (double) (k + 1) / allowed;
         host.particle(player, spec, x + (sx * t), y + (sy * t), z + (sz * t), 1, 0, 0, 0, 0, forced);
       }
-    }));
+    })));
     return this;
   }
 
@@ -509,6 +606,9 @@ final class WorldEmitter implements FxEmitter {
         filtered.emittedParticles = emittedParticles;
         filtered.restrictedAudience = true;
         filtered.forced = forced;
+        filtered.skill = skill;
+        filtered.partner = partner;
+        filtered.skipped = skipped;
         return filtered;
       }
     }
@@ -534,6 +634,9 @@ final class WorldEmitter implements FxEmitter {
       filtered.emittedParticles = emittedParticles;
       filtered.restrictedAudience = true;
       filtered.forced = forced;
+      filtered.skill = skill;
+      filtered.partner = partner;
+      filtered.skipped = skipped;
       return filtered;
     }
     if (viewerCount == 1) {
@@ -547,6 +650,9 @@ final class WorldEmitter implements FxEmitter {
     filtered.emittedParticles = emittedParticles;
     filtered.restrictedAudience = true;
     filtered.forced = forced;
+    filtered.skill = skill;
+    filtered.partner = partner;
+    filtered.skipped = skipped;
     return filtered;
   }
 
@@ -571,7 +677,30 @@ final class WorldEmitter implements FxEmitter {
     return particle;
   }
 
+  /** Sends {@code shape} whole to a viewer whose client expands shapes, and runs {@code flat} for every other viewer. */
+  private FxDispatch.Command shaped(FxShape shape, FxDispatch.Command flat) {
+    if (!FidelityCodec.encodable(shape.particle())) {
+      return flat;
+    }
+    return (PlayerRef player) -> {
+      if (FidelityChannels.has(player.uuid(), FidelityProtocol.FX_SHAPES)) {
+        FidelityChannels.send(player.uuid(), new FxFrame.Shape(skill, partner, new Vec3(x, y, z), shape,
+            color.packed(), forced), priority);
+      } else {
+        flat.emit(player);
+      }
+    };
+  }
+
   private FxDispatch.Emission emission(FxDispatch.Command command) {
+    Predicate<PlayerRef> skip = skipped;
+    if (skip != null) {
+      return FxDispatch.emission((PlayerRef player) -> {
+        if (!skip.test(player)) {
+          command.emit(player);
+        }
+      }, failureHandler);
+    }
     return FxDispatch.emission(command, failureHandler);
   }
 

@@ -12,7 +12,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,7 +22,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.List;
 
 /**
@@ -72,6 +73,7 @@ public final class BarkPlating extends PairAbility<BarkPlating.Config> {
     AdaptAttributeService.get().applyTimed(golem, getId().toString(), SLOT, Attributes.MAX_ABSORPTION, cap,
         AttributeOperation.ADD_VALUE, getConfig().holdTicks);
     golem.setAbsorption(next);
+    AxeFidelity.layer(golem, AxesDeclarations.LAYER_BARK, (int) Math.ceil(next / 4D), (int) getConfig().holdTicks);
     return Outcome.MISSED;
   }
 

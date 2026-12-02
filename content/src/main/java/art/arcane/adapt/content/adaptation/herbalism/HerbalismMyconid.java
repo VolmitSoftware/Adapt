@@ -24,6 +24,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -75,11 +77,12 @@ public class HerbalismMyconid extends SimpleAdaptation<HerbalismMyconid.Config> 
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPELESS && Id.adapt(RECIPE_KEY).equals(e.recipeKey())) {
       addStat(p, "herbalism.myconid.mycelium-crafted", 1);
       if (statOf(p, "herbalism.myconid.mycelium-crafted") == 1) {
-        fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .column(Particles.END_ROD, 6, 1.4D)
-            .particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6D, 0, 0.45D, 0.02D)
-            .particle(Particles.CRIMSON_SPORE, 4, 0, 0.5D, 0, 0.4D, 0.02D)
-            .chord(Sounds.BLOCK_FUNGUS_PLACE, 0.6F, 0.8F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F);
+        HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "first_craft", FxArgs.builder().integer("kind", 2).build(),
+            FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+                .column(Particles.END_ROD, 6, 1.4D)
+                .particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6D, 0, 0.45D, 0.02D)
+                .particle(Particles.CRIMSON_SPORE, 4, 0, 0.5D, 0, 0.4D, 0.02D)
+                .chord(Sounds.BLOCK_FUNGUS_PLACE, 0.6F, 0.8F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F));
       }
     }
   }

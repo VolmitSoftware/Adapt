@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -28,6 +31,8 @@ import java.util.UUID;
 
 /** Rift leading Taming, third ability: a Void Skin save lands you beside your nearest pet. */
 public final class PetAnchor extends PairAbility<PetAnchor.Config> {
+  private static final Id CUE = Id.adapt("rift/pet_anchor");
+
   private static final int MAX_CANDIDATES = 32;
 
   public PetAnchor(MutationSlot slot) {
@@ -45,7 +50,7 @@ public final class PetAnchor extends PairAbility<PetAnchor.Config> {
     if (getActiveLevel(player) <= 0 || !RiftMoves.isVoidSave(e)) {
       return;
     }
-    LivingRef pet = nearestPet(player, e.from(), byLevel(getConfig().radiusByLevel, getActiveLevel(player)));
+    LivingRef pet = nearestPet(player, RiftMoves.from(e), byLevel(getConfig().radiusByLevel, getActiveLevel(player)));
     if (pet != null) {
       fire(player, pet, pet.location(), false, e);
     }
@@ -62,10 +67,12 @@ public final class PetAnchor extends PairAbility<PetAnchor.Config> {
     if (spot == null) {
       return Outcome.MISSED;
     }
+    Loc hit = RiftMoves.from(e).add(0D, 1D, 0D);
     RiftBlinkShifts.redirect(e, spot);
-    fx(pet.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+    RiftFidelity.tether(use.player(), "pet-anchor", hit, pet.location().add(0D, 0.5D, 0D), 20);
+    cue(pet.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
         .ring(Particles.PORTAL, 0.8D, 12, 0.1D)
-        .particle(Particles.HEART, 2, 0, 0.8D, 0, 0.3D, 0D);
+        .particle(Particles.HEART, 2, 0, 0.8D, 0, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

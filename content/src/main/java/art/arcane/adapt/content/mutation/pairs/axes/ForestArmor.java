@@ -5,12 +5,15 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,7 +23,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -78,6 +80,10 @@ public final class ForestArmor extends PairAbility<ForestArmor.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ARMOR, armor,
         AttributeOperation.ADD_VALUE, getConfig().intervalMillis / 50L * 3L);
     applied.put(player.uuid(), armor);
+    if (before == null) {
+      AxesKit.cue(this, player, AxesDeclarations.CUE_FOREST_SHIMMER, FxArgs.EMPTY, FxPriority.GAMEPLAY, player, () -> {
+      });
+    }
     return before == null ? Outcome.INSTANT : Outcome.MISSED;
   }
 

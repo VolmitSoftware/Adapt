@@ -70,6 +70,11 @@ final class WorldBridge implements WorldRuntime {
   }
 
   @Override
+  public boolean attemptEntityInteract(PlayerRef player, EntityRef entity) {
+    return ProtectionProbes.attemptEntityInteract(player, entity);
+  }
+
+  @Override
   public boolean attemptBlockPlaceProbe(PlayerRef player, BlockRef block) {
     return ProtectionProbes.attemptBlockPlaceProbe(player, block);
   }

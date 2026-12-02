@@ -25,6 +25,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -37,6 +39,8 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -287,10 +291,16 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     applyInvisibility(session);
     addStat(player, "stealth.shadowmeld.melds", 1);
     xp(player, getConfig().xpOnMeld);
-    fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    if (UnarmedFx.registered()) {
+      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+          .chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.5F, 0.6F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 0.7F);
+      return;
+    }
+    cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("veil_enter")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .burst(Particles.SMOKE, 10, 0.3D)
         .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D)
-        .chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.5F, 0.6F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 0.7F);
+        .chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.5F, 0.6F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 0.7F));
   }
 
   private void resetSession(PlayerRef player, boolean feedback) {
@@ -310,10 +320,14 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     HudStatus.clear(session.id, this, HudGlyph.TOGGLE);
     removeInvisibility(session);
     PlayerRef player = session.player;
-    if (feedback && player.isOnline()) {
+    if (feedback && player.isOnline() && UnarmedFx.registered()) {
       fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .burst(Particles.SMOKE, 6, 0.25D)
           .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.4F, 1.2F);
+    } else if (feedback && player.isOnline()) {
+      cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("veil_break")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
+          .burst(Particles.SMOKE, 6, 0.25D)
+          .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.4F, 1.2F));
     }
   }
 

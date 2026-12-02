@@ -36,3 +36,4 @@ if (localVolmLibDirectory != null) {
         }
     }
 }
+apply from: new File(adaptRoot, 'gradle/mod-optics.settings.gradle')

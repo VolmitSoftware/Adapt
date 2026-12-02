@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +13,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -48,8 +55,10 @@ public final class ArrowRiposte extends PairAbility<ArrowRiposte.Config> {
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef defender && e.damager() instanceof ProjectileRef && getActiveLevel(defender) > 0
         && Ripostes.riposteLevel(defender) > 0 && Ripostes.shieldUp(defender)) {
-      armedUntil.put(defender.uuid(), System.currentTimeMillis()
-          + byLevel(getConfig().windowMillisByLevel, getActiveLevel(defender)));
+      long window = byLevel(getConfig().windowMillisByLevel, getActiveLevel(defender));
+      armedUntil.put(defender.uuid(), System.currentTimeMillis() + window);
+      FidelityKit.layer(defender, SwordsDeclarations.LAYER_SHIELD_ARROW, null, 0, (int) (window / 50L));
+      ItemVariants.flashShield(defender, ItemVariants.ARROW_RIPOSTE, (int) (window / 50L));
       return;
     }
     if (!(e.damager() instanceof ProjectileRef arrow) || !ARROWS.contains(arrow.type())
@@ -78,8 +87,9 @@ public final class ArrowRiposte extends PairAbility<ArrowRiposte.Config> {
     e.setDamage(e.damage() * (1D + riposte.getDamageBonus(riposteLevel)));
     LivingRef target = use.target();
     if (target != null) {
-      fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 10, 0.2D, 0.3D, 0.2D, 0.3D, 0D);
+      cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(SwordsPairCues.ARROW_RIPOSTE,
+              FxArgs.builder().vector("direction", e.damager().velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+          player, (FxEmitter emitter) -> emitter.particle(Particles.CRIT, 10, 0.2D, 0.3D, 0.2D, 0.3D, 0D));
     }
     return Outcome.INSTANT;
   }

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +13,15 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -38,10 +43,25 @@ import java.util.UUID;
  * punch soon after counts as a Sucker Punch.
  */
 public final class BlinkJab extends PairAbility<BlinkJab.Config> {
+  private static final Id CUE = Id.adapt("rift/blink_jab");
+  private static final Id PUNCH = Id.adapt("rift/blink_jab_punch");
+
   private final Map<UUID, Long> jabReady = playerState();
 
   public BlinkJab(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
+    RiftBlink.targetFacing(getId(), this::aim);
+  }
+
+  /**
+   * Where the predicted blink lands while a mob is faced in range: behind it, turned to face its back, refreshed as
+   * the player moves, so the client lands already looking at the mob.
+   */
+  private @Nullable Loc aim(PlayerRef player) {
+    int level = getActiveLevel(player);
+    LivingRef mob = level <= 0 ? null : facedMob(player, byLevel(getConfig().rangeByLevel, level));
+    Loc behind = mob == null ? null : behind(player, mob);
+    return behind == null ? null : behind.withRotation(yaw(mob.location().position().subtract(behind.position())), 0F);
   }
 
   @Override
@@ -72,14 +92,16 @@ public final class BlinkJab extends PairAbility<BlinkJab.Config> {
       return;
     }
     jabReady.remove(player.uuid());
+    RiftFidelity.clearMark(player, "blink_jab");
     int level = getActiveLevel(player);
     if (level <= 0 || System.currentTimeMillis() > until || !empty(player.inventory().mainHand())) {
       return;
     }
     e.setDamage(e.damage() + (UnarmedStrike.fist(e, player) * byLevel(getConfig().punchBonusByLevel, level)));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(PUNCH), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.CRIT, 12, 0D, 0D, 0D, 0.2D, 0.1D)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F);
+        .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -101,10 +123,14 @@ public final class BlinkJab extends PairAbility<BlinkJab.Config> {
     }
     Vec3 face = mob.location().position().subtract(behind.position());
     RiftBlinkShifts.redirect(e, behind);
-    e.setTo(behind.withRotation(yaw(face), 0F));
+    e.setTo(behind.withRotation(yaw(face), player.location().pitch()));
     jabReady.put(player.uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().punchWindowMillis));
-    fx(mob.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.REVERSE_PORTAL, 10, 0.4D);
+    RiftFidelity.outline(player, "blink_jab", mob, RiftFidelity.RIFT,
+        (int) Math.max(1L, getConfig().punchWindowMillis / 50L), false);
+    cue(mob.location().add(0D, 1D, 0D), new FxCue(CUE, RiftCues.facing(face)), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player,
+        (FxEmitter cueFx) -> cueFx
+        .burst(Particles.REVERSE_PORTAL, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

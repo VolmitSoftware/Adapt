@@ -14,7 +14,9 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
@@ -36,11 +38,10 @@ public final class ExcavationShaft {
   /** The blocks from {@code start} downward that the shaft may dig, at most {@code maxDepth}. */
   public List<BlockRef> plan(PlayerRef p, BlockRef start, int maxDepth, int safeFloorMargin) {
     WorldRef world = start.world();
-    int stopY = world.minHeight() + safeFloorMargin;
     List<BlockRef> plan = new ArrayList<>(maxDepth);
     BlockRef current = start;
     for (int i = 0; i < maxDepth; i++) {
-      if (current.y() <= stopY
+      if (atFloor(current.y(), world.minHeight(), safeFloorMargin)
           || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(current.location()))) {
         break;
       }
@@ -70,12 +71,32 @@ public final class ExcavationShaft {
     return plan;
   }
 
+  /** Whether {@code y} lies within {@code safeFloorMargin} blocks of the world floor, where shafts stop. */
+  static boolean atFloor(int y, int minHeight, int safeFloorMargin) {
+    return y <= minHeight + Math.max(0, safeFloorMargin);
+  }
+
   /** Digs every planned block after the first, one per {@code ticksPerBlock}, then plays the bottom-out burst. */
   public void schedule(PlayerRef player, List<BlockRef> plan, BlockStateRef floorData, int ticksPerBlock,
                        int durabilityCost) {
     int interval = Math.max(1, ticksPerBlock);
     int size = plan.size();
     Loc floor = plan.get(size - 1).location().add(0.5, 0.0, 0.5);
+    if (size > 1) {
+      ExcavationFidelity.charge(player, ExcavationMotion.BURROW_DESCENT, owner.getLevel(player),
+          Map.of("depth", (double) (size - 1), "speed", 1D / interval), 1);
+    }
+    if (ExcavationFidelity.waves() && size > 1) {
+      Map<Integer, Float> pitches = new HashMap<>();
+      for (int i = 1; i < size; i++) {
+        pitches.put(plan.get(i).y(), (float) (1.1D + (0.4D * ((double) i / size))));
+      }
+      if (ExcavationFidelity.breakWave(player, plan.subList(1, size), 1, interval,
+          (BlockRef block) -> dig(player, block, pitches.getOrDefault(block.y(), 1.1F), durabilityCost),
+          () -> AdaptApi.scheduler().runAt(floor, () -> bottomOut(player, floor, floorData)))) {
+        return;
+      }
+    }
     for (int i = 1; i < size; i++) {
       BlockRef block = plan.get(i);
       float pitch = (float) (1.1D + (0.4D * ((double) i / size)));

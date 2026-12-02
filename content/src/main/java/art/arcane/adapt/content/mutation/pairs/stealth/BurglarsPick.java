@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,13 +12,21 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Stealth leading Pickaxe, first ability: mining a trap Trap Sense shows you, sneaking with a pickaxe, takes it as an
@@ -24,6 +34,11 @@ import art.arcane.adapt.platform.world.BlockRef;
  * shriekers.
  */
 public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
+  private static final long SCAN_MILLIS = 600L;
+  private static final int SCAN_RADIUS = 6;
+  private static final int MARK_TICKS = 16;
+  private final Map<UUID, Long> nextScan = new ConcurrentHashMap<>();
+
   public BurglarsPick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tripwire_hook"));
   }
@@ -31,6 +46,35 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, level >= getConfig().sculkFromLevel ? 3 : level >= getConfig().chestsFromLevel ? 2 : 1, 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    int level = getActiveLevel(player);
+    if (level <= 0 || !player.isSneaking() || !ItemKinds.isPickaxe(player.inventory().mainHand())) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Long next = nextScan.get(player.uuid());
+    if (next != null && now < next) {
+      return;
+    }
+    nextScan.put(player.uuid(), now + SCAN_MILLIS);
+    TrapLift.outline(this, getId().toString(), player, SCAN_RADIUS, (BlockRef block) -> liftable(block, level),
+        TrapLift.LIFTABLE, MARK_TICKS);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    if (!e.isSneaking()) {
+      MarkPort.current().clearViewer(getId().toString(), e.player().uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    nextScan.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -52,9 +96,17 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     if (block == null || !liftable(block, use.level())) {
       return Outcome.MISSED;
     }
-    fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.WAX_OFF, 6, 0.3D);
+    cue(block.center(), FxCue.of(StealthDeclarations.cue("pry")), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 6, 0.3D));
     TrapLift.lift(use.player(), block);
     return Outcome.INSTANT;
+  }
+
+  @Override
+  public void unregister() {
+    nextScan.clear();
+    MarkPort.current().clearChannel(getId().toString());
+    super.unregister();
   }
 
   private boolean liftable(BlockRef block, int level) {

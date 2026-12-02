@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +16,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -23,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayDeque;
@@ -36,6 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * grave with a shovel rolls Grave Digger's bone loot again, and at level 3 grants a Bone Harvest globe's boon.
  */
 public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
+  private static final int MARKER_TICKS = 6000;
   private final Map<UUID, Deque<Grave>> graves = playerState();
   private final ExcavationLoot loot = new ExcavationLoot();
 
@@ -73,6 +79,12 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
         dug.removeFirst();
       }
     }
+    BlockRef marker = ground.relative(0, 1, 0);
+    if (TragoulCues.registered() && marker.isAir() && TragOulDeclarations.SHALLOW_GRAVE.place(marker, MARKER_TICKS)) {
+      TragoulCues.play(this, marker.center(), TragOulDeclarations.CUE_GRAVE, FxArgs.EMPTY, FxPriority.TRANSITION, killer,
+          (FxEmitter fx) -> fx.sound(Sounds.BLOCK_GRAVEL_BREAK, 0.6F, 0.6F));
+      return;
+    }
     fx(ground.location().add(0.5D, 1.05D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, killer)
         .burst(Particles.ASH, 8, 0.3D)
         .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.6F, 0.6F);
@@ -86,23 +98,33 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
       return;
     }
     BlockRef block = e.block();
+    if (TragOulDeclarations.SHALLOW_GRAVE.is(block)) {
+      block = block.relative(0, -1, 0);
+    } else {
+      BlockRef above = block.relative(0, 1, 0);
+      if (TragOulDeclarations.SHALLOW_GRAVE.is(above)) {
+        TragOulDeclarations.SHALLOW_GRAVE.remove(above);
+      }
+    }
+    BlockRef dugAt = block;
     boolean found;
     synchronized (dug) {
-      found = dug.removeIf((Grave grave) -> grave.world().equals(block.world().uid()) && grave.at().equals(block.pos()));
+      found = dug.removeIf((Grave grave) -> grave.world().equals(dugAt.world().uid()) && grave.at().equals(dugAt.pos()));
     }
     if (found) {
-      fire(player, null, block.location(), Mutations.farmed(block), e);
+      fire(player, null, dugAt.location(), Mutations.farmed(dugAt), e);
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
     BlockBreakEvent dig = context(BlockBreakEvent.class);
-    if (dig == null) {
+    Loc at = use.at();
+    if (dig == null || at == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    BlockRef block = dig.block();
+    BlockRef block = at.world().blockAt(at);
     int rolls = byLevel(getConfig().rollsByLevel, use.level());
     for (int roll = 0; roll < rolls; roll++) {
       ExcavationLoot.Roll drawn = loot.roll(ExcavationFinds.BONE_TABLE, ThreadLocalRandom.current());

@@ -109,6 +109,7 @@ public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
     }
     ItemRef arrow = AdaptApi.platform().host().items().create(TIPPED_ARROW, 1);
     arrow.setPotionContents(PotionContents.EMPTY.withCustomEffects(tipped));
+    Brews.fly(arrow, use.center(), player);
     for (ItemRef leftover : player.inventory().addItem(arrow)) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }

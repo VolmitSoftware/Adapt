@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.event.CombatHooks;
 import art.arcane.adapt.mod.event.EntityHooks;
 import art.arcane.adapt.mod.event.OwnedBy;
 import art.arcane.adapt.mod.event.PlayerHooks;
+import art.arcane.adapt.mod.fidelity.hold.ModHoldPort;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -43,6 +44,10 @@ public abstract class LivingEntityEvents {
                                 @Local(argsOnly = true) LocalFloatRef damage) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!(self.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (source.getEntity() != null && ModHoldPort.shields(self.getUUID(), source.getEntity().getUUID())) {
+            callback.setReturnValue(false);
             return;
         }
         float result = CombatHooks.damaging(self, level, source, amount);

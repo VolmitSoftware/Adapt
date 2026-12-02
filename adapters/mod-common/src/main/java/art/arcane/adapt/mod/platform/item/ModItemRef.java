@@ -2,6 +2,11 @@ package art.arcane.adapt.mod.platform.item;
 
 import art.arcane.adapt.mod.platform.ModRefs;
 import net.minecraft.core.BlockPos;
+import art.arcane.adapt.platform.item.ToolRule;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.HolderSet;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.EntityBlock;
@@ -503,6 +508,26 @@ public final class ModItemRef implements ItemRef {
         if (kept.size() != current.modifiers().size()) {
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemAttributeModifiers(kept));
         }
+    }
+
+    @Override
+    public boolean setTool(List<ToolRule> rules, float defaultSpeed) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (rules == null || rules.isEmpty()) {
+            restoreDefault(DataComponents.TOOL);
+            return true;
+        }
+        List<Tool.Rule> converted = new ArrayList<>(rules.size());
+        for (ToolRule rule : rules) {
+            HolderSet<Block> blocks = BuiltInRegistries.BLOCK.getOrThrow(TagKey.create(Registries.BLOCK,
+                ModConversions.identifier(rule.blocks())));
+            converted.add(new Tool.Rule(blocks, Optional.ofNullable(rule.speed()),
+                Optional.ofNullable(rule.correctForDrops())));
+        }
+        stack.set(DataComponents.TOOL, new Tool(converted, defaultSpeed, 1, true));
+        return true;
     }
 
     @Override

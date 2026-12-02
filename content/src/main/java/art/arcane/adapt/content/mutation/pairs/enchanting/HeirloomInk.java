@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.AnvilCostPort;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -60,6 +61,10 @@ public final class HeirloomInk extends PairAbility<HeirloomInk.Config> {
     int reduced = Math.max(1, (int) Math.ceil(e.repairCost() * (1D - byLevel(getConfig().discountByLevel, use.level()))));
     if (reduced >= e.repairCost()) {
       return Outcome.MISSED;
+    }
+    AnvilCostPort anvils = AnvilCostPort.current();
+    if (anvils.available()) {
+      anvils.show(use.player(), e.repairCost(), reduced);
     }
     e.setRepairCost(reduced);
     quoted.put(use.player().uuid(), reduced);

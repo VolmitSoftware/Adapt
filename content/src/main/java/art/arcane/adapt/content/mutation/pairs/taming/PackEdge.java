@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeCleave;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -50,7 +56,9 @@ public final class PackEdge extends PairAbility<PackEdge.Config> {
     LivingRef pet = PetEvents.killer(e);
     PlayerRef owner = PetEvents.owner(pet);
     if (owner != null && getActiveLevel(owner) > 0 && PetEvents.level(AxeCleave.ID, owner) > 0) {
-      readyUntil.put(owner.uuid(), System.currentTimeMillis() + byLevel(getConfig().windowMillisByLevel, getActiveLevel(owner)));
+      long window = byLevel(getConfig().windowMillisByLevel, getActiveLevel(owner));
+      readyUntil.put(owner.uuid(), System.currentTimeMillis() + window);
+      GuardFx.layer(owner, LayerSpec.of(TamingDeclarations.LAYER_EDGE).forTicks((int) (window / 50L)));
     }
   }
 
@@ -84,7 +92,11 @@ public final class PackEdge extends PairAbility<PackEdge.Config> {
       return Outcome.MISSED;
     }
     extra.damage(e.damage() * getConfig().cleaveShare, use.player());
-    fx(extra.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SWEEP_ATTACK, 1, 0.1D);
+    cue(extra.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_PACK_CLEAVE,
+            FxArgs.builder().vector("direction",
+                extra.location().position().subtract(use.player().location().position())).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.SWEEP_ATTACK, 1, 0.1D));
     return Outcome.INSTANT;
   }
 

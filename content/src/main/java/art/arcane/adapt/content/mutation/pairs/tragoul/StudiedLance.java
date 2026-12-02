@@ -6,9 +6,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryInsight;
 import art.arcane.adapt.content.adaptation.discovery.InsightLens;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +20,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -27,6 +31,8 @@ import java.util.UUID;
  * Insight, when it is within reach of the corpse, before any other.
  */
 public final class StudiedLance extends LanceAbility<StudiedLance.Config> {
+  private static final MarkStyle RETICLE = MarkStyle.outline(new Rgb(214, 190, 120)).seenThroughWalls();
+
   private final Map<UUID, Studied> studied = playerState();
 
   public StudiedLance(MutationSlot slot) {
@@ -53,6 +59,10 @@ public final class StudiedLance extends LanceAbility<StudiedLance.Config> {
     LivingRef seen = InsightLens.lookTarget(player, player.eyeLocation(), getConfig().lookRange);
     if (seen != null) {
       studied.put(player.uuid(), new Studied(seen.uuid(), now, now));
+      if (last == null || !last.target().equals(seen.uuid())) {
+        TragoulCues.markEntity(TragOulDeclarations.MARK_CHANNEL_STUDIED, player.uuid().toString(), player, seen,
+            RETICLE, (int) (getConfig().memoryMillis / 50L));
+      }
     } else if (last != null) {
       studied.put(player.uuid(), new Studied(last.target(), last.seenAt(), now));
     }

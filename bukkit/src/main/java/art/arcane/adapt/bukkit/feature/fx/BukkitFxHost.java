@@ -2,6 +2,7 @@ package art.arcane.adapt.bukkit.feature.fx;
 
 import art.arcane.adapt.bukkit.platform.BukkitConversions;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.bukkit.platform.BukkitResolve;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.BossBarColor;
 import art.arcane.adapt.platform.fx.BossBarRef;
@@ -28,22 +29,24 @@ public final class BukkitFxHost implements FxHost {
   public void particle(WorldRef world, ParticleSpec particle, double x, double y, double z,
                        int count, double spreadX, double spreadY, double spreadZ, double speed) {
     World target = BukkitRefs.world(world);
-    Particle type = BukkitParticles.particle(particle.type());
+    ParticleSpec resolved = BukkitParticles.resolve(particle);
+    Particle type = BukkitResolve.particle(resolved.type());
     if (target == null || type == null) {
       return;
     }
-    target.spawnParticle(type, x, y, z, count, spreadX, spreadY, spreadZ, speed, BukkitParticles.data(type, particle.data()));
+    target.spawnParticle(type, x, y, z, count, spreadX, spreadY, spreadZ, speed, BukkitParticles.data(type, resolved.data()));
   }
 
   @Override
   public void particle(PlayerRef viewer, ParticleSpec particle, double x, double y, double z,
                        int count, double spreadX, double spreadY, double spreadZ, double speed, boolean force) {
     Player target = BukkitRefs.player(viewer);
-    Particle type = BukkitParticles.particle(particle.type());
+    ParticleSpec resolved = BukkitParticles.resolve(particle);
+    Particle type = BukkitResolve.particle(resolved.type());
     if (target == null || type == null || !target.isOnline()) {
       return;
     }
-    target.spawnParticle(type, x, y, z, count, spreadX, spreadY, spreadZ, speed, BukkitParticles.data(type, particle.data()), force);
+    target.spawnParticle(type, x, y, z, count, spreadX, spreadY, spreadZ, speed, BukkitParticles.data(type, resolved.data()), force);
   }
 
   @Override
@@ -52,7 +55,7 @@ public final class BukkitFxHost implements FxHost {
     if (target == null) {
       return;
     }
-    target.playSound(new Location(target, x, y, z), sound.toString(), BukkitConversions.category(category), volume, pitch);
+    target.playSound(new Location(target, x, y, z), BukkitResolve.soundId(sound).toString(), BukkitConversions.category(category), volume, pitch);
   }
 
   @Override

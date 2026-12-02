@@ -9,11 +9,12 @@ import java.util.Map;
 
 /**
  * Ability glyphs: the adaptation's icon on a faint paper roundel inside a thin ring edged in ink, one family for every
- * kind. A cooldown shades the icon with a clock wipe and pulses once when ready; charges split the ring into one segment
+ * kind. A cooldown shades the icon with a clock wipe, counts its whole seconds over the icon while more than three are
+ * left, and pulses once when ready; charges split the ring into one segment
  * per charge or minion, each lighting as it fills and the whole ring glowing at full; a running effect drains the ring;
  * a toggle is lit or dim. The ring takes the skill's colour; a skill folded into one glyph shows its count on a paper
- * tag. {@link GlyphLayout} decides where glyphs go; they ease to new places rather than jump. No text unless the player
- * turns names on; the editor names a glyph under the pointer.
+ * tag. {@link GlyphLayout} decides where glyphs go; they ease to new places rather than jump. No other text unless the
+ * player turns names on; the editor names a glyph under the pointer.
  */
 final class AbilityWidget implements HudWidget {
     static final int RING_PAD = 3;
@@ -251,6 +252,7 @@ final class AbilityWidget implements HudWidget {
         }
         HudPaint.icon(draw, UiIcons.status(status.purpose(), status.icon()), iconX, iconY, iconSize, opacity);
         boolean count = group > 1 || countShown(status);
+        boolean seconds = shade > 0.0 && !count && status.countsDown(now);
         if (shade > 0.0 || overlay != 0 || count) {
             draw.pushPose();
             draw.depth(OVERLAY_DEPTH);
@@ -259,6 +261,9 @@ final class AbilityWidget implements HudWidget {
             }
             if (overlay != 0) {
                 wipe(draw, frame, x, y, size, thickness + 0.5, 1.0, HudPaint.fade(overlay, opacity));
+            }
+            if (seconds) {
+                countdown(draw, frame, status.secondsLeft(now), x, y, size);
             }
             if (count) {
                 String text = group > 1 ? number(group) : status.countText();
@@ -364,6 +369,18 @@ final class AbilityWidget implements HudWidget {
         draw.translate(x, y);
         draw.scale((float) (1.0 / pixels), (float) (1.0 / pixels));
         HudPaint.wipe(draw, 0, 0, (int) Math.round(size * pixels), inset * pixels, remaining, argb);
+        draw.popPose();
+    }
+
+    /** The whole seconds left, centred over the shaded icon. */
+    private static void countdown(UiDraw draw, Frame frame, int secondsLeft, int x, int y, int size) {
+        String text = number(secondsLeft);
+        int width = draw.textWidth(text);
+        double scale = countScale(width, draw.lineHeight(), size, frame.pixelScale());
+        draw.pushPose();
+        draw.translate((float) (x + (size - width * scale) / 2.0 + scale / 2.0), (float) (y + (size - (draw.lineHeight() - 1) * scale) / 2.0));
+        draw.scale((float) scale, (float) scale);
+        HudPaint.text(draw, text, 0, 0, HudPaint.TEXT, frame.opacity());
         draw.popPose();
     }
 

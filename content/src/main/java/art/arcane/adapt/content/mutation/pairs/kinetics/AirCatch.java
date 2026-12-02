@@ -1,5 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldEnd;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -12,6 +21,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrapple;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHolds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,18 +33,25 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /** Kinetics leading Unarmed, third ability: after a Windburst throws mobs, you can Grapple one out of the air from afar. */
 public final class AirCatch extends PairAbility<AirCatch.Config> {
+  private static final Id CUE_CATCH = Id.adapt("kinetics/air_catch");
+  private static final Rgb MARKED = new Rgb(214, 160, 72);
+  private static final Vec3 HAND_OFFSET = new Vec3(0.0D, 1.1D, 0.9D);
   private final Map<UUID, Thrown> thrown = playerState();
+  private final Map<UUID, Hold> held = playerState();
+  private Subscription catchKey = Subscription.NONE;
 
   public AirCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fishing_rod"));
@@ -54,18 +71,47 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
       return;
     }
     Set<UUID> ids = new HashSet<>();
-    for (LivingRef foe : KineticsKit.foes(this, p, p.location(), getConfig().burstRadius, KineticsKit.MAX_CREATURES)) {
+    List<LivingRef> foes = KineticsKit.foes(this, p, p.location(), getConfig().burstRadius, KineticsKit.MAX_CREATURES);
+    for (LivingRef foe : foes) {
       ids.add(foe.uuid());
     }
     if (!ids.isEmpty()) {
       thrown.put(p.uuid(), new Thrown(Set.copyOf(ids), System.currentTimeMillis() + getConfig().windowMillis));
+      KineticsKit.outline(this, p, foes, MARKED, (int) (getConfig().windowMillis / 50L));
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    catchKey.cancel();
+    catchKey = BindingRoute.on(this, KineticsDeclarations.AIR_CATCH, (PlayerRef p) -> grab(p));
+  }
+
+  @Override
+  public void unregister() {
+    catchKey.cancel();
+    catchKey = Subscription.NONE;
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    PlayerRef p = e.player();
-    if (e.action() != InteractAction.LEFT_CLICK_AIR || thrown.isEmpty()) {
+    if (e.action() == InteractAction.LEFT_CLICK_AIR && BindingRoute.vanilla(e.player(), KineticsDeclarations.AIR_CATCH)) {
+      grab(e.player());
+    }
+  }
+
+  /** Throws a held mob, or grabs one Windburst threw from the air along the look. */
+  private void grab(PlayerRef p) {
+    if (thrown.isEmpty() && held.isEmpty()) {
+      return;
+    }
+    Hold caught = held.get(p.uuid());
+    if (caught != null && caught.active()) {
+      held.remove(p.uuid());
+      caught.release(UnarmedHolds.throwVelocity(p.location().direction(), getConfig().throwForce, getConfig().throwLift,
+          caught.mass()));
       return;
     }
     Thrown window = thrown.get(p.uuid());
@@ -89,13 +135,25 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
       return Outcome.MISSED;
     }
     thrown.remove(p.uuid());
+    MarkPort.current().clearViewer(getId().toString(), p.uuid());
+    if (HoldPort.current().available()) {
+      Optional<Hold> hold = HoldPort.current().begin(p, target, HoldSpec.builder(getConfig().maxHoldMass)
+          .handOffset(HAND_OFFSET).breakFree(HoldSpec.BreakFree.BY_MASS).holderSlow(0.3D)
+          .maxTicks(getConfig().holdTicks)
+          .onEnd((HoldEnd end) -> held.remove(p.uuid(), end.hold())).build());
+      if (hold.isPresent()) {
+        held.put(p.uuid(), hold.get());
+        cue(target, KineticsKit.cue(CUE_CATCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+        return Outcome.INSTANT;
+      }
+    }
     Vec3 pull = p.location().position().subtract(target.location().position());
     if (pull.lengthSquared() < 1.0E-6D) {
       return Outcome.MISSED;
     }
     target.setVelocity(pull.normalize().multiply(getConfig().pull).withY(0.2D));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .line(Particles.CRIT, pull.x(), pull.y() + 1D, pull.z(), 8);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_CATCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .line(Particles.CRIT, pull.x(), pull.y() + 1D, pull.z(), 8));
     return Outcome.INSTANT;
   }
 
@@ -114,5 +172,13 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
     double minFallDistance = 3D;
     @ConfigDoc(value = "Speed the caught mob is pulled to you at, in blocks per tick.", impact = "Higher values yank it in harder.")
     double pull = 0.9D;
+    @ConfigDoc(value = "Heaviest mob the catch can hold, where real holds exist.", impact = "Higher values catch bigger mobs.")
+    double maxHoldMass = 60D;
+    @ConfigDoc(value = "Ticks a caught mob stays in your hand before it drops, where real holds exist.", impact = "Higher values leave longer to aim the throw.")
+    int holdTicks = 60;
+    @ConfigDoc(value = "Force of the throw that the next empty-hand click gives a caught mob.", impact = "Higher values throw it farther.")
+    double throwForce = 1.4D;
+    @ConfigDoc(value = "Upward part of that throw.", impact = "Higher values arc it higher.")
+    double throwLift = 0.35D;
   }
 }

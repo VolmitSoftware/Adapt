@@ -372,7 +372,41 @@ public class ModEntityRef implements EntityRef {
 
     @Override
     public CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause, boolean retainPassengers) {
-        return teleport(destination, cause);
+        if (!retainPassengers || handle().getPassengers().isEmpty()) {
+            return teleport(destination, cause);
+        }
+        MinecraftServer server = ModPlatform.server();
+        if (server == null) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
+        }
+        TeleportCause chosen = cause == null ? TeleportCause.PLUGIN : cause;
+        if (server.isSameThread()) {
+            return CompletableFuture.completedFuture(teleportCarrying(destination, chosen));
+        }
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        server.execute(() -> result.complete(teleportCarrying(destination, chosen)));
+        return result;
+    }
+
+    /** Moves this entity and its riders to {@code destination} within one tick and seats the riders again. */
+    private boolean teleportCarrying(Loc destination, TeleportCause cause) {
+        Entity current = handle();
+        List<Entity> riders = List.copyOf(current.getPassengers());
+        current.ejectPassengers();
+        boolean moved = PlayerHooks.withTeleportCause(cause, () -> teleportNow(destination));
+        ServerLevel target = ModRefs.world(destination.world());
+        Entity vehicle = moved && target != null ? target.getEntity(uuid) : current;
+        if (vehicle == null) {
+            return moved;
+        }
+        for (Entity rider : riders) {
+            if (moved) {
+                ModRefs.entity(rider).teleport(destination, cause);
+            }
+            Entity seated = target != null && target.getEntity(rider.getUUID()) != null ? target.getEntity(rider.getUUID()) : rider;
+            seated.startRiding(vehicle, true);
+        }
+        return moved;
     }
 
     private boolean teleportNow(Loc destination) {

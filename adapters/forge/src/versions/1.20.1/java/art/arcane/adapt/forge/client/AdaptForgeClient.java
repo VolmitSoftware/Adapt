@@ -2,17 +2,15 @@ package art.arcane.adapt.forge.client;
 
 import art.arcane.adapt.client.AdaptClient;
 import art.arcane.adapt.client.ClientPlatform;
+import art.arcane.adapt.client.art.MinecraftArtPack;
 import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.KeyMapping;
+import art.arcane.adapt.mod.registry.ModRegistries;
 import net.minecraft.server.packs.PackType;
-import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -24,19 +22,21 @@ public final class AdaptForgeClient {
     }
 
     public static void initialize() {
-        AdaptClient client = ClientPlatform.start(new ForgeClientChannel(), FMLPaths.CONFIGDIR.get(),
-                (String name, InputConstants.Key key, String category) -> new KeyMapping(name, KeyConflictContext.IN_GAME, KeyModifier.SHIFT, key, category));
+        AdaptClient client = ClientPlatform.start(new ForgeClientChannel(), FMLPaths.CONFIGDIR.get());
+        ModRegistries.declare();
+        ForgeKeyMappings.register();
+        ForgeClientFidelity.register(client);
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modBus.addListener((RegisterKeyMappingsEvent event) -> {
-            for (KeyMapping mapping : ClientPlatform.keyMappings()) {
-                event.register(mapping);
-            }
+        modBus.addListener((RegisterGuiOverlaysEvent event) -> {
+            event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), ClientPlatform.screenEffectsLayer().getPath(),
+                    (gui, graphics, partialTick, screenWidth, screenHeight) -> ClientPlatform.renderScreenEffects(graphics));
+            event.registerAboveAll(ClientPlatform.hudLayer().getPath(),
+                    (gui, graphics, partialTick, screenWidth, screenHeight) -> ClientPlatform.renderHud(graphics, partialTick));
         });
-        modBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAboveAll(ClientPlatform.hudLayer().getPath(),
-                (gui, graphics, partialTick, screenWidth, screenHeight) -> ClientPlatform.renderHud(graphics, partialTick)));
         modBus.addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() == PackType.CLIENT_RESOURCES) {
                 event.addRepositorySource(MinecraftItemLookPack.SOURCE);
+                event.addRepositorySource(MinecraftArtPack.SOURCE);
             }
         });
         IEventBus bus = MinecraftForge.EVENT_BUS;

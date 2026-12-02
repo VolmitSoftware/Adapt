@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BuoyancyPort;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -29,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * a few at a time.
  */
 public final class FireproofBond extends PairAbility<FireproofBond.Config> {
+  private static final Id LAVA = Id.minecraft("lava");
   private static final long WINDOW_MILLIS = 60_000L;
 
   private final Map<UUID, Window> windows = new ConcurrentHashMap<>();
@@ -46,7 +48,7 @@ public final class FireproofBond extends PairAbility<FireproofBond.Config> {
   public void on(ItemSpawnEvent e) {
     ItemEntityRef drop = e.item();
     ItemRef item = drop.item();
-    if (item == null || !item.data().has(EnchantingSoulVault.TOKEN_KEY)) {
+    if (item == null || !EnchantingSoulVault.linked(item)) {
       return;
     }
     PlayerRef owner = nearestHolder(e.location());
@@ -73,6 +75,10 @@ public final class FireproofBond extends PairAbility<FireproofBond.Config> {
     ItemEntityRef drop = e.item();
     drop.setInvulnerable(true);
     drop.setFireTicks(0);
+    BuoyancyPort floats = BuoyancyPort.current();
+    if (floats.available()) {
+      floats.buoyant(drop, LAVA, 0);
+    }
     return Outcome.INSTANT;
   }
 

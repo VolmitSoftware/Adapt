@@ -3,12 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,8 +50,8 @@ public final class HeldKnowledge extends PairAbility<HeldKnowledge.Config> {
     if (context(EntityDamageByEntityEvent.class) == null || !EnchantingPairKit.charge(player, Hand.MAIN_HAND, gain)) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.03D);
+    EnchantingPairKit.feedBook(this, EnchantingCues.handPoint(player, Hand.OFF_HAND), player, Hand.MAIN_HAND, AdaptParticles.STEEL_SPARK, AdaptParticles.GLYPH, null,
+        (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

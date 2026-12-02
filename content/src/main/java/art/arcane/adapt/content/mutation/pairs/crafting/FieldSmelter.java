@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -85,9 +89,10 @@ public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
     if (smelted <= 0) {
       return Outcome.MISSED;
     }
-    fx(use.center().add(0.5D, 1D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.LAVA, 6, 0, 0.2D, 0, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.8F, 1.0F);
+    cue(use.center().add(0.5D, 1D, 0.5D), new FxCue(CraftingPairCues.FIELD_SMELTER, FxArgs.builder().integer("smelted", smelted)
+            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.LAVA, 6, 0, 0.2D, 0, 0.3D, 0.05D)
+            .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.8F, 1.0F));
     return Outcome.INSTANT;
   }
 

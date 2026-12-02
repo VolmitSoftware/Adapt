@@ -6,6 +6,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,13 +20,14 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
-
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Axes leading Hunter, third ability: Cleave's side hits open Blood Trails and bite deeper into trailed mobs. */
 public final class SpreadingWounds extends PairAbility<SpreadingWounds.Config> {
+  private static final Rgb WOUND = new Rgb(150, 20, 25);
   private static final int MAX_TRACKED = 256;
   private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> false);
   private final Map<UUID, Long> trailed = new ConcurrentHashMap<>();
@@ -75,8 +80,12 @@ public final class SpreadingWounds extends PairAbility<SpreadingWounds.Config> {
           && trail.wounds.mark(player, target, trail.getTrailDurationTicks(trailLevel), trail.getTrackingRange(trailLevel),
           MAX_TRACKED)) {
         trailed.put(target.uuid(), now + trail.getTrailDurationTicks(trailLevel) * 50L);
-        fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+        if (!AxesKit.mark(this, player, target, WOUND, false, (int) trail.getTrailDurationTicks(trailLevel))) {
+          fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+              .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+        } else {
+          Fx.attach(this, target, new FxCue(AxesDeclarations.CUE_BLOOD_GROUND_TRAIL, FxArgs.EMPTY), FxKind.AESTHETIC, player);
+        }
         landed++;
       }
     }

@@ -1,0 +1,22 @@
+{
+  "lifetime": 4,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:afterimage",
+        "count": 1
+      }
+    },
+    {
+      "at": 1,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:umbra_wisp",
+        "count": 2,
+        "spread": 0.15
+      }
+    }
+  ]
+}

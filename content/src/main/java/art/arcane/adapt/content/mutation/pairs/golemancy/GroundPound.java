@@ -11,6 +11,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -77,7 +79,9 @@ public final class GroundPound extends PairAbility<GroundPound.Config> {
       Vec3 throwing = push.add(0D, getConfig().lift, 0D);
       AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(throwing));
     }
-    fx(struck.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.GUST, 3, 0.4D);
+    if (!ShockPort.current().shock(struck.location(), new ShockSpec(getConfig().packRadius, speed, 6, owner))) {
+      fx(struck.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.GUST, 3, 0.4D);
+    }
     return Outcome.INSTANT;
   }
 

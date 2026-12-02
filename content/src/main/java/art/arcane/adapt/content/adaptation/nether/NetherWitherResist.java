@@ -41,7 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Config> {
   public static final Id ID = Id.adapt("nether/wither_resist");
-  private final NetherWitherWard ward = new NetherWitherWard(this::fx, cooldowns());
+  private final NetherWitherWard ward = new NetherWitherWard(this, this::fx, cooldowns());
 
   public NetherWitherResist() {
     super(ID);

@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +16,10 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -29,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Notes progress for it as kills would, up to a daily cap per species.
  */
 public final class StudiedParry extends ShieldAbility<StudiedParry.Config> {
+  private static final Id PAGE = Id.minecraft("paper");
   private static final long DAY_MILLIS = 86_400_000L;
   private final Map<UUID, Map<Id, int[]>> daily = playerState();
 
@@ -70,8 +77,9 @@ public final class StudiedParry extends ShieldAbility<StudiedParry.Config> {
     }
     counted[1] += kills;
     SpeciesNotes.record(profile, attacker.type(), kills * getConfig().bankPerKill, getConfig().fieldNotesCap);
-    fx(attacker.location().add(0, attacker.height() + 0.3D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 8, 0, 0.3D, 0.2D, 0.3D, 0.3D);
+    GuardFx.flyIn(AdaptApi.platform().host().items().create(PAGE, 1), attacker.eyeLocation(), use.player());
+    cue(attacker.location().add(0, attacker.height() + 0.3D, 0), new FxCue(BlockingDeclarations.CUE_STUDY_GLYPH, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.ENCHANT, 8, 0, 0.3D, 0.2D, 0.3D, 0.3D));
     return Outcome.INSTANT;
   }
 

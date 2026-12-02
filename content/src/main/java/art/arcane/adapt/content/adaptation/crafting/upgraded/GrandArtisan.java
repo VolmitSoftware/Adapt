@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -31,6 +32,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 
 
 /**
@@ -163,6 +169,10 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
     }
     addStat(p, "crafting.grand-artisan.reforges", 1);
     cue(p, MutationCue.WORK);
+    cue(p.eyeLocation().add(p.location().direction().multiply(1.2D)), new FxCue(CraftingDeclarations.CUE_REFORGE,
+            FxArgs.builder().vector("direction", p.location().direction()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter unused) -> {
+        });
   }
 
   private static boolean spendLevels(PlayerRef p, int levels) {

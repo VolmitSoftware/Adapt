@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,8 +14,10 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -84,9 +87,11 @@ public final class WhetstoneVein extends PairAbility<WhetstoneVein.Config> {
     steps.put(player.uuid(), new Honed(honed, now + (getConfig().edgeTicks * 50L)));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ATTACK_DAMAGE,
         honed * getConfig().damagePerStep, AttributeOperation.ADD_VALUE, getConfig().edgeTicks);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_WHETSTONE, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.SCRAPE, 6, 0, 0.3D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 1.5F);
+        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 1.5F));
     return Outcome.lasting(player, getConfig().edgeTicks);
   }
 

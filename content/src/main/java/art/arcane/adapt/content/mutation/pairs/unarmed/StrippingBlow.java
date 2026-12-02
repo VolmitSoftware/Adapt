@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -72,8 +75,9 @@ public final class StrippingBlow extends DisarmAbility<StrippingBlow.Config> {
     ItemRef book = AdaptApi.platform().host().items().create(BOOK, 1);
     book.setStoredEnchantment(best, bestLevel);
     dropped.world().dropItemNaturally(dropped.location().position(), book);
-    fx(dropped.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 16, 0.3D, 0.3D, 0.3D, 0.5D, 0D);
+    cue(dropped.location(), FxCue.of(UnarmedDeclarations.cue("stripping")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
+        .particle(Particles.ENCHANT, 16, 0.3D, 0.3D, 0.3D, 0.5D, 0D));
     return Outcome.INSTANT;
   }
 

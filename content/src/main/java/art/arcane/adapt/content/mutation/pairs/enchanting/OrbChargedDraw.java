@@ -1,16 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * it adds damage to your next shot.
  */
 public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
+  private static final Id XP_SPRITE = Id.minecraft("experience_bottle");
+  private static final int MAX_SPRITES = 6;
   private static final DataKey<Double> BONUS = DataKey.adapt("enchanting-orb-draw", DataCodecs.DOUBLE);
 
   private final Map<UUID, Integer> charged = new ConcurrentHashMap<>();
@@ -72,9 +80,14 @@ public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
     int cap = byLevel(getConfig().maximumOrbsByLevel, use.level());
     charged.merge(player.uuid(), Math.min(cap, orbs), (Integer old, Integer added) -> Math.min(cap, old + added));
     e.setDroppedExp(0);
+    if (FlyInPort.current().available()) {
+      FlyInPort.current().fly(AdaptApi.platform().host().items().create(XP_SPRITE), e.entity().location().add(0D, 0.5D, 0D),
+          player, new FlyInSpec(Math.min(orbs, MAX_SPRITES), 10, 0.8D, null));
+    }
     player.giveExp(experience);
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.3D, 0.03D);
+    EnchantingCues.play(this, player.eyeLocation(), EnchantingDeclarations.CUE_ORB_BANK, EnchantingCues.facing(player), FxPriority.AMBIENT, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 
@@ -86,6 +99,9 @@ public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
     Integer orbs = charged.remove(player.uuid());
     if (orbs != null && orbs > 0) {
       e.projectile().data().set(BONUS, orbs * getConfig().damagePerOrb);
+      if (HudStatus.capable(player.uuid())) {
+        e.projectile().setGlowing(true);
+      }
     }
   }
 

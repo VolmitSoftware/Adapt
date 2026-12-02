@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -28,7 +31,9 @@ import java.util.List;
  * Magnet would pull them.
  */
 public final class SlipstreamPocket extends PairAbility<SlipstreamPocket.Config> {
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private static final Id CUE_MOUTH = Id.adapt("agility/slipstream_pocket");
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
 
   public SlipstreamPocket(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shulker_shell"));
@@ -41,16 +46,20 @@ public final class SlipstreamPocket extends PairAbility<SlipstreamPocket.Config>
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onSlide(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -69,13 +78,16 @@ public final class SlipstreamPocket extends PairAbility<SlipstreamPocket.Config>
         continue;
       }
       ItemRef stack = drop.item();
+      if (FlyInPort.current().available()) {
+        FlyInPort.current().fly(stack, drop.location(), player, FlyInSpec.SINGLE);
+      }
       List<ItemRef> left = player.enderChest().addItem(stack.copy());
       if (left.isEmpty()) {
         drop.remove();
       } else {
         drop.setItem(left.get(0));
       }
-      fx(drop.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 3, 0.2D);
+      cue(drop.location(), AgilityMoves.cue(CUE_MOUTH, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 3, 0.2D));
     }
     AdaptApi.scheduler().runEntity(player, () -> pull(player, radius, ticksLeft - getConfig().pulseTicks),
         getConfig().pulseTicks);

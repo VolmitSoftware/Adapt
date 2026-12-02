@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
@@ -29,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Discovery, first ability: an Heirloom Edge sword keeps the species it has killed; the first kill of
@@ -74,6 +79,8 @@ public final class StoriedBlade extends PairAbility<StoriedBlade.Config> {
     }
     known.add(species.toString());
     data.set(SPECIES_KEY, String.join(",", known));
+    SwordsDeclarations.HEIRLOOM.read(hand)
+        .ifPresent((SwordsDeclarations.Heirloom stored) -> SwordsDeclarations.HEIRLOOM.write(hand, stored.withSpecies(known)));
 
     double multiplier = byLevel(getConfig().multiplierByLevel, use.level());
     int heirloomLevel = heirloom.getActiveLevel(player);
@@ -87,8 +94,8 @@ public final class StoriedBlade extends PairAbility<StoriedBlade.Config> {
     if (profile != null && SwordsKit.level(player, DiscoveryFieldNotes.ID) > 0) {
       SpeciesNotes.record(profile, species, getConfig().fieldNotesBonus * (multiplier - 1D), Double.MAX_VALUE);
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 14, 0.4D, 0.5D, 0.4D, 0.3D, 0D);
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.STORIED_BLADE, FxArgs.builder().integer("species", known.size()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.ENCHANT, 14, 0.4D, 0.5D, 0.4D, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

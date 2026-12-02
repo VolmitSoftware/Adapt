@@ -3,12 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -97,12 +101,12 @@ public final class ClearingCut extends PairAbility<ClearingCut.Config> {
     List<ItemRef> back = new ArrayList<>();
     for (BlockRef block : cut) {
       Placement placement = mine.remove(Spot.of(block));
-      block.setType(Id.minecraft("air"), true);
       back.add(placement.item().copy());
     }
-    Cuttings.give(player, back);
-    fx(swing.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, Math.min(10, cut.size() * 2), 0, 0, 0, 0.3D, 0.05D);
+    Cuttings.each(player, cut, (BlockRef block) -> block.setType(Id.minecraft("air"), true));
+    Cuttings.give(player, back, swing.center());
+    cue(swing.center(), new FxCue(SwordsPairCues.CLEARING_CUT, FxArgs.builder().vector("to", player.location().add(0, 1, 0).position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.CRIT, Math.min(10, cut.size() * 2), 0, 0, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -18,13 +20,17 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * Crafting leading Kinetics, first ability: a Portable Table opened on the move remembers your speed, and closing it
  * hands that speed back.
  */
 public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
+  private static final KernelGrants PUSH = new KernelGrants(CraftingDeclarations.KERNEL_PUSH);
   private final Map<UUID, Vec3> carried = playerState();
+  private Subscription stationKey = Subscription.NONE;
 
   public RollingWorkshop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("minecart"));
@@ -35,10 +41,27 @@ public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
     statLore(v, Format.pc(byLevel(getConfig().keptByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> opened(p));
+  }
+
+  @Override
+  public void unregister() {
+    stationKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (PortableUse.opens(e) && player.velocity().lengthSquared() > getConfig().minimumSpeed * getConfig().minimumSpeed
+    if (PortableUse.clicks(e)) {
+      opened(e.player());
+    }
+  }
+
+  private void opened(PlayerRef player) {
+    if (PortableUse.opens(player)
+        && player.velocity().lengthSquared() > getConfig().minimumSpeed * getConfig().minimumSpeed
         && getActiveLevel(player) > 0) {
       carried.put(player.uuid(), player.velocity());
     }
@@ -59,7 +82,10 @@ public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
     if (speed == null) {
       return Outcome.MISSED;
     }
-    use.player().setVelocity(speed.multiply(byLevel(getConfig().keptByLevel, use.level())));
+    Vec3 kept = speed.multiply(byLevel(getConfig().keptByLevel, use.level()));
+    if (!PUSH.push(use.player(), kept)) {
+      use.player().setVelocity(kept);
+    }
     return Outcome.INSTANT;
   }
 

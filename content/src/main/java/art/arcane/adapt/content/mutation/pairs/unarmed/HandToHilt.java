@@ -3,6 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -11,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,6 +67,9 @@ public final class HandToHilt extends PairAbility<HandToHilt.Config> {
       flow.flow.build(player, cap, getConfig().flowWindowMillis, now);
     }
     combo.combo.spend(player);
+    cue(player.location().add(0D, 0.9D, 0D), new FxCue(UnarmedDeclarations.cue("hand_to_hilt"), FxArgs.builder()
+            .number("stacks", converted).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+        });
     return Outcome.INSTANT;
   }
 

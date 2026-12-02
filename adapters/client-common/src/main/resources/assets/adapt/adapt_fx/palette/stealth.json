@@ -1,0 +1,34 @@
+{
+  "skill": "adapt:stealth",
+  "color": "#A299BB",
+  "swaps": [
+    {
+      "vanilla": "minecraft:soul",
+      "particle": "adapt:shade"
+    },
+    {
+      "vanilla": "minecraft:smoke",
+      "particle": "adapt:shade"
+    },
+    {
+      "vanilla": "minecraft:squid_ink",
+      "particle": "adapt:ink"
+    },
+    {
+      "vanilla": "minecraft:portal",
+      "particle": "adapt:umbra_wisp"
+    },
+    {
+      "vanilla": "minecraft:reverse_portal",
+      "particle": "adapt:umbra_wisp"
+    },
+    {
+      "vanilla": "minecraft:sculk_soul",
+      "particle": "adapt:umbra_wisp"
+    },
+    {
+      "vanilla": "minecraft:campfire_cosy_smoke",
+      "particle": "adapt:smoke_volume"
+    }
+  ]
+}

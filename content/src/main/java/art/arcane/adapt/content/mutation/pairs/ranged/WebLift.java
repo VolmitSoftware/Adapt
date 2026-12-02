@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.content.adaptation.ranged.RangedWebs;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,8 +22,9 @@ final class WebLift {
   private WebLift() {
   }
 
-  /** Removes the Hunter's Web cobwebs caging {@code target}. */
+  /** Removes the Hunter's Web cobwebs caging {@code target}, and lets go of any web cage holding it. */
   static void free(LivingRef target) {
+    HoldPort.current().holding(target).ifPresent(Hold::drop);
     HuntersWeb web = PairAbility.owned(HuntersWeb.ID, HuntersWeb.class);
     if (web == null) {
       return;

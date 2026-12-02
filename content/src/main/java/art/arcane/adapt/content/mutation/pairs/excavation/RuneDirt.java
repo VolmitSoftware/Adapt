@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -54,8 +58,9 @@ public final class RuneDirt extends PairAbility<RuneDirt.Config> {
     if (rune == null || rune.isEmpty()) {
       return Outcome.MISSED;
     }
-    at.world().dropItemNaturally(at.position(), rune);
-    fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).particle(Particles.END_ROD, 6, 0, 0.2D, 0, 0.2D, 0.03D);
+    ExcavationFinds.surface(use.player(), at, rune, null);
+    cue(at, new FxCue(Id.adapt("excavation/rune_surface"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.particle(Particles.END_ROD, 6, 0, 0.2D, 0, 0.2D, 0.03D));
     return Outcome.INSTANT;
   }
 

@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -90,9 +93,10 @@ public final class CollarBinding extends PairAbility<CollarBinding.Config> {
     pet.data().set(COLLAR, EnchantingPairKit.writeLevels(collar));
     pet.data().set(BOOKS, books + 1);
     player.inventory().setMainHand(AdaptApi.platform().host().items().empty());
-    fx(pet.location().add(0, 0.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 16, 0, 0.4D, 0, 0.5D, 0.05D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.4F);
+    EnchantingCues.play(this, pet.location().add(0, 0.6D, 0), EnchantingDeclarations.CUE_COLLAR_BIND, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 16, 0, 0.4D, 0, 0.5D, 0.05D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.4F));
     return Outcome.INSTANT;
   }
 

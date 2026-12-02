@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -31,10 +36,11 @@ import java.util.List;
  * to throw up a burst of plating at once.
  */
 public final class ShedPlating extends PairAbility<ShedPlating.Config> {
+  private static final Id CUE_SHED = Id.adapt("agility/shed_plating");
   private static final String SLOT = "shed-plating";
   private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.HEAD,
       EquipmentSlot.FEET);
-  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter();
+  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter(this, this::watchesKip, this::onKip);
 
   public ShedPlating(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherite_scrap"));
@@ -47,16 +53,20 @@ public final class ShedPlating extends PairAbility<ShedPlating.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerMoveEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      kips.before(e);
-    }
+    kips.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerMoveEvent e) {
-    if (kips.kipped(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    kips.after(e);
+  }
+
+  private boolean watchesKip(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onKip(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -71,9 +81,12 @@ public final class ShedPlating extends PairAbility<ShedPlating.Config> {
       player.inventory().setArmor(slot, piece);
       AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ARMOR,
           byLevel(getConfig().armorByLevel, use.level()), AttributeOperation.ADD_VALUE, getConfig().armorTicks);
-      fx(player, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(player, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).value(4).forTicks((int) getConfig().armorTicks));
+      }
+      cue(player, new FxCue(CUE_SHED, AgilityMoves.args(this).id("item", piece.type()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
           .dome(Particles.WAX_ON, 1D, 12)
-          .sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.8F, 1.2F);
+          .sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.8F, 1.2F));
       return Outcome.lasting(player, (int) getConfig().armorTicks);
     }
     return Outcome.MISSED;

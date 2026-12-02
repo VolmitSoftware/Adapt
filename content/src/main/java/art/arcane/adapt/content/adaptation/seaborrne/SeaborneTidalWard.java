@@ -9,12 +9,18 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -158,11 +164,12 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     if (Double.compare(target, current) != 0) {
       player.setAbsorption(target);
     }
+    shell(player, ward.points);
     if (before <= 0D && ward.points > 0D) {
-      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.WARD_RAISE, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .ring(Particles.BUBBLE, 0.7D, 12, 0.0D)
           .dustRing(0.7D, 8, 1.0F)
-          .sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F);
+          .sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F));
     }
   }
 
@@ -181,11 +188,25 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
       left = Math.min(left, Math.max(0D, maximum));
     }
     player.setAbsorption(left);
+    shell(player, 0D);
     if (held > 0D) {
-      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.WARD_BURST, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .particle(Particles.SPLASH, 8, 0D, 0.4D, 0D, 0.3D, 0.05D)
-          .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.2F);
+          .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.2F));
     }
+  }
+
+  /** The water shell layer on the player, its thickness in tenths of a point; gone when the ward is empty. */
+  public static void shell(PlayerRef player, double points) {
+    if (!LayerPort.current().available()) {
+      return;
+    }
+    if (points <= 0D) {
+      LayerPort.current().hide(player, SeaborneDeclarations.Layers.WATER_SHELL);
+      return;
+    }
+    LayerPort.current().show(player, LayerSpec.of(SeaborneDeclarations.Layers.WATER_SHELL)
+        .value((int) Math.round(points * 10D)));
   }
 
   /** Absorption points the ward holds for the player right now; 0 when it holds none. */

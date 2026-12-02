@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,21 +38,32 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
 public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config> {
   public static final Id ID = Id.adapt("pickaxe/tunnel_bore");
+  private static final String PREVIEW = "pickaxe/tunnel_bore";
+  private static final Rgb PREVIEW_TINT = new Rgb(190, 190, 200);
+  private static final Vec3 ONE = new Vec3(1D, 1D, 1D);
+  private static final int PREVIEW_TICKS = 30;
   public PickaxeTunnelBore() {
     super(ID);
     registerConfiguration(PickaxeTunnelBore.Config.class);
@@ -84,8 +98,36 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     return level >= 3 ? 3 : 2;
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockDamageEvent e) {
+    PlayerRef p = e.player();
+    BlockRef block = e.block();
+    MarkPort marks = MarkPort.current();
+    if (!stance(p) || !marks.renders(p) || !PickaxeBore.STONE.contains(block.type())
+        || !preference(p, PickaxePreferences.TRIGGER).accepts(true)
+        || !preference(p, PickaxePreferences.MATERIALS).accepts(block.type())
+        || !ItemKinds.isPickaxe(p.inventory().mainHand())) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    PickaxePreferences.Size size = preference(p, PickaxePreferences.SIZE);
+    List<BlockRef> targets = PickaxeBore.plane(this, p, block, size.width(getBoreWidth(level)),
+        size.height(getBoreHeight(level)), PickaxeBore.STONE::contains);
+    marks.clearViewer(PREVIEW, p.uuid());
+    MarkStyle style = MarkStyle.outline(PREVIEW_TINT);
+    marks.box(PREVIEW, "origin", p, block.location(), ONE, style, PREVIEW_TICKS);
+    for (BlockRef target : targets) {
+      marks.box(PREVIEW, target.x() + "," + target.y() + "," + target.z(), p, target.location(), ONE, style,
+          PREVIEW_TICKS);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
+    MarkPort.current().clearViewer(PREVIEW, e.player().uuid());
     if (BonusBreaks.isActive(e.player())) {
       return;
     }
@@ -96,7 +138,7 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     }
 
     PlayerRef p = e.player();
-    if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking())
+    if (!preference(p, PickaxePreferences.TRIGGER).accepts(stance(p))
         || !preference(p, PickaxePreferences.MATERIALS).accepts(originType)
         || !ItemKinds.isPickaxe(p.inventory().mainHand())) {
       return;
@@ -129,21 +171,27 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     }
 
     Loc center = origin.center();
-    fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    Vec3 facing = player.location().direction();
+    cue(center, new FxCue(PickaxesDeclarations.CUE_BORE_START, FxArgs.builder().vector("direction", facing)
+            .number("radius", 0.9D).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .ring(Particles.CRIT, 0.9D, 12, 0.1D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.5f, 0.7f);
+        .sound(Sounds.BLOCK_STONE_BREAK, 0.5f, 0.7f));
     if (boreWidth * boreHeight >= 9) {
-      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+      cue(center, new FxCue(PickaxesDeclarations.CUE_BORE_HEAVE, FxArgs.builder().vector("direction", facing).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .particle(Particles.CLOUD, 12, 0, 0.3, 0, 0.5, 0.02)
-          .chord(Sounds.BLOCK_GRAVEL_BREAK, 0.6f, 0.5f, Sounds.ENTITY_RAVAGER_STEP, 0.4f, 0.6f);
+          .chord(Sounds.BLOCK_GRAVEL_BREAK, 0.6f, 0.5f, Sounds.ENTITY_RAVAGER_STEP, 0.4f, 0.6f));
     }
 
     int broken = PickaxeBore.breakTargets(this, player, targets,
         (Id type) -> PickaxeBore.STONE.contains(type) && preference(player, PickaxePreferences.MATERIALS).accepts(type),
         getConfig().durabilityPerBonusBlock, (BlockRef target, int index) -> {
           if ((index & 1) == 0) {
-            fx(target.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-                .particle(Particles.blockCrack(target.state()), 3, 0, 0, 0, 0.2, 0.0);
+            cue(target.center(), new FxCue(PickaxesDeclarations.CUE_BORE_CRUMB, FxArgs.builder().id("block", target.type())
+                    .vector("direction", facing).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+                (FxEmitter fallback) -> fallback
+                .particle(Particles.blockCrack(target.state()), 3, 0, 0, 0, 0.2, 0.0));
           }
         });
     if (broken > 0) {
@@ -162,5 +210,9 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
       maxLevel = 3;
       initialCost = 3;
     }
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

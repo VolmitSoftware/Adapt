@@ -5,11 +5,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
@@ -17,9 +19,12 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingAscension;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -45,7 +50,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.UUID;
-
 
 /**
  * Soul Link, Echo of Knowledge and Curse Cleansing fused: gear linked at an anvil survives death, collected XP charges
@@ -82,6 +86,9 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   private static final Id ENCHANTING_TABLE = Id.minecraft("enchanting_table");
 
+  private Subscription linkKey = Subscription.NONE;
+  private Subscription ascendKey = Subscription.NONE;
+
   public Soulforged() {
     super(ID);
     registerConfiguration(Config.class);
@@ -102,8 +109,21 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    linkKey.cancel();
+    ascendKey.cancel();
+    linkKey = BindingRoute.on(this, EnchantingDeclarations.SOUL_LINK_ITEM, this::linkPressed);
+    ascendKey = BindingRoute.on(this, EnchantingDeclarations.ASCEND, this::ascendPressed);
+  }
+
+  @Override
   public void unregister() {
+    linkKey.cancel();
+    ascendKey.cancel();
+    linkKey = Subscription.NONE;
+    ascendKey = Subscription.NONE;
     vault.clear();
+    EnchantingAscension.unhook();
     super.unregister();
   }
 
@@ -111,10 +131,13 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     if (e.action() == InteractAction.LEFT_CLICK_BLOCK && e.hand() == Hand.MAIN_HAND) {
-      ascend(e);
+      if (BindingRoute.vanilla(e.player(), EnchantingDeclarations.ASCEND) && e.player().isSneaking() && ascend(e.player(), e.clickedBlock(), getActiveLevel(e.player()))) {
+        e.setCancelled(true);
+      }
       return;
     }
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND) {
+    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND
+        || !BindingRoute.vanilla(e.player(), EnchantingDeclarations.SOUL_LINK_ITEM)) {
       return;
     }
 
@@ -124,14 +147,32 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
       return;
     }
 
-    int level = getActiveLevel(p, PlayerRef::isSneaking);
+    if (link(p, block, getActiveLevel(p))) {
+      e.setCancelled(true);
+    }
+  }
+
+  private void linkPressed(PlayerRef p) {
+    BlockRef block = p.targetBlock(5);
+    if (block != null && block.type().equals(EnchantingSoulVault.ANVIL)) {
+      link(p, block, getActiveInteractLevel(p, block.location()));
+    }
+  }
+
+  private void ascendPressed(PlayerRef p) {
+    BlockRef block = p.targetBlock(5);
+    if (block != null) {
+      ascend(p, block, getActiveInteractLevel(p, block.location()));
+    }
+  }
+
+  private boolean link(PlayerRef p, BlockRef block, int level) {
     if (level <= 0 || !EnchantingSoulVault.isEnchanted(p.inventory().mainHand())) {
-      return;
+      return false;
     }
 
-    e.setCancelled(true);
     if (!vault.link(p, block.location().add(0.5D, 1.0D, 0.5D), getRelinkCooldownMillis(level), () -> true)) {
-      return;
+      return true;
     }
 
     ItemRef linked = p.inventory().mainHand();
@@ -140,6 +181,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
       p.inventory().setMainHand(EnchantingCurseCleansing.stripCurses(linked));
       shed(p, curses);
     }
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -258,31 +300,27 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     }
   }
 
-  private void ascend(PlayerInteractEvent e) {
-    PlayerRef p = e.player();
-    BlockRef block = e.clickedBlock();
-    if (!getConfig().ascension || !p.isSneaking() || block == null || !block.type().equals(ENCHANTING_TABLE)) {
-      return;
+  private boolean ascend(PlayerRef p, BlockRef block, int level) {
+    if (!getConfig().ascension || block == null || !block.type().equals(ENCHANTING_TABLE)) {
+      return false;
     }
-    int level = getActiveLevel(p);
     ItemRef held = p.inventory().mainHand();
     if (level <= 0 || !vault.isLinked(p, held)) {
-      return;
+      return false;
     }
     Id enchant = EnchantingAscension.ascended(held).size() < getAscensions(level)
         ? EnchantingAscension.candidate(held, getConfig().ascendable) : null;
     if (enchant == null) {
-      return;
+      return false;
     }
-    e.setCancelled(true);
     int cost = getAscensionCost(level);
     if (p.level() < cost) {
       HudStatus.show(p, TextFormat.RED + Text.key("adapt.upgrade.enchanting.soulforged.ascend_levels").withMarkup("levels", String.valueOf(cost)).resolve());
       FxPresets.failFizzle(this, block.location().add(0.5D, 1.0D, 0.5D));
-      return;
+      return true;
     }
     if (!payExperienceCost(p, "experience-levels", cost, () -> EnchantingBooks.spendLevels(p, cost))) {
-      return;
+      return true;
     }
     ItemRef ascended = held.copy();
     EnchantingAscension.ascend(ascended, enchant);
@@ -292,6 +330,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
         + enchant.path().replace('_', ' '));
     cue(p, MutationCue.BOON);
     glow(p);
+    return true;
   }
 
   /**
@@ -318,15 +357,17 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   private void shed(PlayerRef p, int curses) {
     addStat(p, "enchanting.soulforged.curses-shed", curses);
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .burst(Particles.SMOKE, 8, 0.35D)
-        .particle(Particles.END_ROD, 4, 0, 0.3D, 0, 0.2D, 0.03D);
+    EnchantingCues.play(this, p.eyeLocation(), EnchantingDeclarations.CUE_SOULFORGED_SHED, EnchantingCues.facing(p), FxPriority.TRANSITION, p,
+        (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 8, 0.35D)
+            .particle(Particles.END_ROD, 4, 0, 0.3D, 0, 0.2D, 0.03D));
   }
 
   private void glow(PlayerRef p) {
-    fx(p.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .ring(Particles.TOTEM, 0.8D, 12, 0.6D)
-        .particle(Particles.ENCHANT, 8, 0, 0.6D, 0, 0.4D, 0.05D);
+    EnchantingCues.play(this, p.location().add(0D, 1.0D, 0D), EnchantingDeclarations.CUE_SOULFORGED_AWAKE, FxArgs.EMPTY,
+        FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
+            .ring(Particles.TOTEM, 0.8D, 12, 0.6D)
+            .particle(Particles.ENCHANT, 8, 0, 0.6D, 0, 0.4D, 0.05D));
   }
 
   int getSaveCost(int level) {

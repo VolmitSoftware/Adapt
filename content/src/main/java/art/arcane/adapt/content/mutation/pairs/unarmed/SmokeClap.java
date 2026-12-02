@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -22,10 +26,12 @@ import art.arcane.adapt.platform.value.Loc;
  * mobs in front of you.
  */
 public final class SmokeClap extends ClapAbility<SmokeClap.Config> {
-  private final StealthSmoke smoke = new StealthSmoke((PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
-      fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
+  private final StealthSmoke smoke = new StealthSmoke(this, (PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
+      cue(center, new FxCue(UnarmedDeclarations.cue("smoke_clap"), FxArgs.builder().number("radius", radius)
+          .number("spread", radius * 0.45D).integer("puffs", Math.max(6, pulsesLeft * 3)).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause,
+          (FxEmitter fx) -> fx
           .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
-          .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D));
+          .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D)));
 
   public SmokeClap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));

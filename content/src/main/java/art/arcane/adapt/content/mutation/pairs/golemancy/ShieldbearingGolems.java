@@ -4,16 +4,24 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -91,10 +99,13 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
         AdaptApi.scheduler().runEntity(shot, () -> {
           shot.setShooter(owner);
           shot.setVelocity(velocity);
+          BoltPort.current().adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.ARROW_WAKE.type()).build());
         });
       }
     });
-    fx(bearer.entity().location().add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 8, 0.4D);
+    cue(bearer.entity().location().add(0, 1.2D, 0), new FxCue(GolemancyDeclarations.CUE_SHIELD_TOSS, FxArgs.builder()
+            .vector("direction", bearer.entity().location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        owner, (FxEmitter fx) -> fx.burst(Particles.CRIT, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

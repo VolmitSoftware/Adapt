@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -93,7 +95,9 @@ public final class GrudgeSeeker extends PairAbility<GrudgeSeeker.Config> {
       return Outcome.MISSED;
     }
     seekers.track(ArrowShots.arrow(shot), attacker, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range);
-    fx(attacker, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).burst(Particles.ANGRY_VILLAGER, 3, 0.3D);
+    if (!RangedFidelity.outline(player, "grudge", attacker, new Rgb(220, 80, 60), getConfig().seekTicks)) {
+      fx(attacker, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).burst(Particles.ANGRY_VILLAGER, 3, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 

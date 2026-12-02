@@ -4,7 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,8 +12,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,8 +83,9 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
     if (ThreadLocalRandom.current().nextInt(Math.max(1, byLevel(getConfig().bookOneInByLevel, level))) == 0) {
       e.drops().add(book(enchants));
     }
-    fx(e.entity().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.ENCHANT, 12, 0.5D);
+    Loc corpse = e.entity().location().add(0, 1, 0);
+    GuardFx.cue(this, corpse, TamingDeclarations.CUE_GLYPH_LIFT, PetFx.span(corpse, e.entity().location().add(0, 0.2D, 0)),
+        FxPriority.COMBAT, use.player(), (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

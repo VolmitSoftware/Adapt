@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -19,6 +23,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -29,6 +34,8 @@ import java.util.UUID;
  * adds armor on top of the plating, and that armor lingers longer once you stop.
  */
 public final class StoneStride extends PairAbility<StoneStride.Config> {
+  private static final Id CUE_STONE = Id.adapt("agility/stone_stride");
+  private static final Rgb STONE = new Rgb(126, 126, 130);
   private static final String SLOT = "stone-stride";
   private static final int[][] SAMPLES = {
       {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1},
@@ -60,7 +67,12 @@ public final class StoneStride extends PairAbility<StoneStride.Config> {
       return;
     }
     sampledAt.put(id, now);
-    double armor = byLevel(getConfig().maxArmorByLevel, level) * hardShare(player);
+    double share = hardShare(player);
+    double armor = byLevel(getConfig().maxArmorByLevel, level) * share;
+    if (armor >= 0.5D && LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).tint(STONE)
+          .value((int) Math.round(share * 100D)).forTicks((int) getConfig().sampleTicks * 2));
+    }
     if (armor < 0.5D) {
       armored.remove(id);
       AdaptAttributeService.get().remove(player, getId().toString(), SLOT, Attributes.ARMOR);
@@ -77,7 +89,7 @@ public final class StoneStride extends PairAbility<StoneStride.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    fx(player, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).dome(Particles.WAX_ON, 0.8D, 8);
+    cue(player, AgilityMoves.cue(CUE_STONE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.dome(Particles.WAX_ON, 0.8D, 8));
     return Outcome.INSTANT;
   }
 

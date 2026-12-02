@@ -26,6 +26,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -37,6 +40,8 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.item.ItemVariants;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -122,7 +127,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     }
 
     applyHeirloomModifier(result, data.getOrDefault(BONUS_KEY, 0D));
-    applyHeirloomLore(result);
+    applyHeirloomLore(result, data.getOrDefault(KILLS_KEY, 0), data.getOrDefault(BONUS_KEY, 0D));
     e.setResult(result);
   }
 
@@ -175,16 +180,18 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     data.set(KILLS_KEY, kills);
     data.set(BONUS_KEY, bonus);
     applyHeirloomModifier(hand, bonus);
-    applyHeirloomLore(hand);
+    applyHeirloomLore(hand, kills, bonus);
     p.inventory().setMainHand(hand);
 
     if (banked) {
       addStat(p, "swords.heirloom-edge.banks", 1);
       xp(p, getConfig().xpPerBank);
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustBurst(HEIRLOOM, 6, 0.3D, 1.0F)
-          .burst(Particles.TOTEM, 4, 0.3D)
-          .chord(Sounds.BLOCK_ANVIL_USE, 0.3F, 1.7F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F);
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_HEIRLOOM,
+          FxArgs.builder().integer("notches", Math.max(1, (int) Math.round(bonus / Math.max(1.0E-6D, getGrowthPerBank(level))))).build()), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+              .dustBurst(HEIRLOOM, 6, 0.3D, 1.0F)
+              .burst(Particles.TOTEM, 4, 0.3D)
+              .chord(Sounds.BLOCK_ANVIL_USE, 0.3F, 1.7F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F));
     }
   }
 
@@ -198,9 +205,30 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
         new AttributeMod(MODIFIER_KEY, bonus, AttributeOperation.ADD_VALUE), EquipmentSlot.MAIN_HAND);
   }
 
-  private static void applyHeirloomLore(ItemRef item) {
+  /**
+   * Writes the heirloom component, whose tooltip section and blade notches the client draws; where components are
+   * not registered the blade gets its lore line as before.
+   */
+  private static void applyHeirloomLore(ItemRef item, int kills, double bonus) {
+    List<String> species = SwordsDeclarations.HEIRLOOM.read(item)
+        .map(SwordsDeclarations.Heirloom::species).orElse(List.of());
+    if (SwordsDeclarations.HEIRLOOM.write(item, new SwordsDeclarations.Heirloom(kills, bonus, species))) {
+      notch(item, bonus);
+      return;
+    }
     SwordBladeLore.replace(item, LORE_KEY, Text.key("adapt.sword.heirloom_edge.name").resolve("en_US"),
         TextFormat.GOLD + Text.key("adapt.sword.heirloom_edge.name").resolve());
+  }
+
+  /** Cuts one to three notches into the blade as the banked bonus grows, unless another variant marks it. */
+  private static void notch(ItemRef item, double bonus) {
+    boolean plain = item.itemModel() == null;
+    for (ItemVariants.Variant notches : ItemVariants.HEIRLOOM) {
+      plain |= ItemVariants.shows(item, notches);
+    }
+    if (plain && bonus > 0D) {
+      ItemVariants.apply(item, ItemVariants.HEIRLOOM.get(bonus >= 2.5D ? 2 : bonus >= 1D ? 1 : 0));
+    }
   }
 
   /** The damage an heirloom has banked into this blade, 0 for any other item. */

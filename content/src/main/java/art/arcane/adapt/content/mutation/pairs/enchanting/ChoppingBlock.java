@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,9 +82,11 @@ public final class ChoppingBlock extends PairAbility<ChoppingBlock.Config> {
     for (ItemRef single : singles) {
       player.inventory().addItem(single).forEach((ItemRef over) -> player.world().dropItemNaturally(player.location().position(), over));
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.05D)
-        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 0.9F);
+    EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_REBIND,
+        FxArgs.builder().integer("books", Math.min(singles.size(), 8)).integer("lost", 0).build(), FxPriority.TRANSITION,
+        player, (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.05D)
+            .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 0.9F));
     return Outcome.INSTANT;
   }
 

@@ -4,13 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -77,6 +82,9 @@ public final class AgedTomes extends PairAbility<AgedTomes.Config> {
       EnchantingEchoes.Charge charge = EnchantingEchoes.charge(aged, gain, EnchantingPairKit.ECHO_THRESHOLD);
       if (charge.changed()) {
         inventory.setItem(slot, aged);
+        EnchantingCues.play(this, player.location(), EnchantingDeclarations.CUE_AGED_TICK, FxArgs.EMPTY,
+            FxPriority.AMBIENT, player, (FxEmitter ignored) -> {
+            });
         if (charge.upgraded() != null) {
           EnchantingEchoes.announce(player, charge.upgraded());
         }

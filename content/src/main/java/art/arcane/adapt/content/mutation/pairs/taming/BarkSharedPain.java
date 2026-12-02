@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,14 +14,18 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Map;
 
 /**
@@ -86,7 +93,9 @@ public final class BarkSharedPain extends PairAbility<BarkSharedPain.Config> {
     }
     int broken = (int) Math.ceil(soaked / soak);
     owner.setAbsorption(Math.max(0D, owner.absorption() - (broken * STACK_ABSORPTION)));
-    fx(owner.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.WAX_OFF, 6, 0.4D);
+    GuardFx.layer(owner, LayerSpec.of(TamingDeclarations.LAYER_BARK).value(Math.max(0, stacks - broken)));
+    cue(owner.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_BARK_SHED, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback.burst(Particles.WAX_OFF, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -68,6 +68,10 @@ import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 
 public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
   public static final Id ID = Id.adapt("crafting");
@@ -220,8 +224,9 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
       addStat(player, "crafting.armor", amount);
     }
     recipe.award(player, value + getConfig().baseCraftingXP, transaction.recipe());
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 3, 0, 0.2D, 0, 0.3D, 0.3D);
+    cue(player.location().add(0, 1, 0), new FxCue(CraftingPairCues.CRAFT_SPARK, FxArgs.builder()
+            .vector("direction", player.location().direction()).integer("amount", amount).build()), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 3, 0, 0.2D, 0, 0.3D, 0.3D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -236,10 +241,10 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     }
     xp(block.location(), getConfig().furnaceBaseXP + (getValue(e.result()) * getConfig().furnaceValueXPMultiplier), getConfig().furnaceXPRadius, getConfig().furnaceXPDuration);
     Loc furnace = block.location().add(0.5D, 0.9D, 0.5D);
-    fx(furnace, FxPriority.AMBIENT, FxKind.AESTHETIC, null)
+    cue(furnace, FxCue.of(CraftingPairCues.FURNACE_PUFF), FxPriority.AMBIENT, FxKind.AESTHETIC, null, (FxEmitter fx) -> fx
         .particle(Particles.SMOKE, 1, 0, 0, 0, 0.04D, 0.02D)
         .particle(Particles.FLAME, 1, 0, 0, 0, 0.03D, 0.01D)
-        .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.3F, 1.0F);
+        .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.3F, 1.0F));
   }
 
   static boolean markFurnaceXp(Map<String, Long> marks, String key, long now, long cooldownMs) {

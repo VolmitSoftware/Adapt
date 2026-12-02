@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,9 +31,10 @@ import art.arcane.adapt.platform.value.Vec3;
  * and the mobs around it are pushed back and slowed.
  */
 public final class SlideTackle extends PairAbility<SlideTackle.Config> {
-  private static final Id SHIELD = Id.minecraft("shield");
+  private static final Id CUE_BASH = Id.adapt("agility/slide_tackle");
   private static final Id SLOWNESS = Id.minecraft("slowness");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
 
   public SlideTackle(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_chestplate"));
@@ -42,19 +47,22 @@ public final class SlideTackle extends PairAbility<SlideTackle.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0 && SHIELD.equals(e.player().inventory().offHand().type())) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (slides.started(e)) {
-      PathSweep.follow(player, getConfig().sweepTicks, getConfig().reach, 1, () -> AgilityMoves.sliding(player),
-          (LivingRef target) -> getActiveDamageLevel(player, target) > 0
-              && fire(player, target, target.location(), false));
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0 && BlockingShields.isShield(player.inventory().offHand());
+  }
+
+  private void onSlide(PlayerRef player) {
+    PathSweep.follow(player, getConfig().sweepTicks, getConfig().reach, 1, () -> AgilityMoves.sliding(player),
+        (LivingRef target) -> getActiveDamageLevel(player, target) > 0
+            && fire(player, target, target.location(), false));
   }
 
   @Override
@@ -75,9 +83,12 @@ public final class SlideTackle extends PairAbility<SlideTackle.Config> {
         living.addEffect(EffectInstance.of(SLOWNESS, (int) getConfig().slowTicks, 0));
       }
     }
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    Vec3 ahead = target.location().position().subtract(player.location().position()).withY(0D);
+    ShockSpec shock = new ShockSpec(radius, getConfig().pushSpeed, 4, player);
+    ShockPort.current().shock(target.location(), ahead.lengthSquared() > 1.0E-4D ? shock.cone(ahead.normalize(), 90D) : shock);
+    cue(target.location(), AgilityMoves.cue(CUE_BASH, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 10, 0.4D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 0.7F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 0.7F));
     return Outcome.INSTANT;
   }
 

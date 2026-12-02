@@ -1,0 +1,30 @@
+{
+  "skill": "adapt:agility",
+  "color": "#4CB06D",
+  "swaps": [
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:gust"
+    },
+    {
+      "vanilla": "minecraft:poof",
+      "particle": "adapt:gust"
+    },
+    {
+      "vanilla": "minecraft:block",
+      "particle": "adapt:scuff"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:speedline"
+    },
+    {
+      "vanilla": "minecraft:sweep_attack",
+      "particle": "adapt:speedline"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:afterimage"
+    }
+  ]
+}

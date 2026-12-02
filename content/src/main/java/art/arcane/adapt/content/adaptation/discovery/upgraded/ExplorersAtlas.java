@@ -13,10 +13,11 @@ import java.util.List;
 /** Omniscience's Atlas: a book that opens the holder's private list of finds, pins and waypoints. */
 public class ExplorersAtlas extends MutationTool<CustomItem.Plain> {
   static final Id ID = Id.adapt("discovery/tool/explorers_atlas");
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM = ToolItems.plain(ID, Id.minecraft("book")).build();
   private final Omniscience omniscience;
 
   public ExplorersAtlas(Omniscience owner) {
-    super(ToolItems.plain(ID, Id.minecraft("book")).build(), owner, 1);
+    super(ITEM, owner, 1);
     omniscience = owner;
   }
 

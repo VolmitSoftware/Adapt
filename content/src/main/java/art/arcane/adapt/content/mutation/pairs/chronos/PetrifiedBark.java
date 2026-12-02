@@ -3,10 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
-import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -29,10 +32,13 @@ import art.arcane.adapt.platform.value.Loc;
  * enough to be slowed by the save takes one Sunder stack.
  */
 public final class PetrifiedBark extends GuardSave<PetrifiedBark.Config> {
+  private static final Id CUE = Id.adapt("chronos/petrified_bark");
+  private static final Id SUNDER_CUE = Id.adapt("chronos/petrified_bark_sunder");
+
   private static final String SLOT = "petrified";
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.adapt("chronos-petrified-bark"),
-      (LivingRef target) -> fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, null)
-          .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D),
+      (LivingRef target) -> cue(target.location().add(0D, 1D, 0D), FxCue.of(SUNDER_CUE), FxPriority.COMBAT,
+          FxKind.AESTHETIC, null, (FxEmitter cueFx) -> cueFx.particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D)),
       (PlayerRef attacker) -> {
       });
 
@@ -53,6 +59,7 @@ public final class PetrifiedBark extends GuardSave<PetrifiedBark.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MAX_ABSORPTION, points,
         AttributeOperation.ADD_VALUE, getConfig().barkTicks);
     player.setAbsorption(Math.max(player.absorption(), points));
+    ChronosFidelity.layer(player, ChronosFidelity.BARK_LAYER, (int) Math.round(points), null, getConfig().barkTicks);
     Loc center = player.location();
     double radius = getConfig().radius;
     int left = getConfig().maxTargets;
@@ -66,13 +73,16 @@ public final class PetrifiedBark extends GuardSave<PetrifiedBark.Config> {
         continue;
       }
       left--;
-      AdaptApi.scheduler().runEntity(living, () -> marks.apply(player, living, 1, getConfig().sunderShred,
-          getConfig().sunderToughnessRatio, getConfig().sunderTicks));
+      AdaptApi.scheduler().runEntity(living, () -> {
+        marks.apply(player, living, 1, getConfig().sunderShred, getConfig().sunderToughnessRatio,
+            getConfig().sunderTicks);
+        ChronosFidelity.layer(living, ChronosFidelity.CRACK_LAYER, 1, ChronosFidelity.CHRONO, getConfig().sunderTicks);
+      });
     }
-    fx(center.add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(center.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("oak_wood"))),
             12, 0.4D, 0.7D, 0.4D, 0.02D, 0D)
-        .sound(Sounds.BLOCK_WOOD_PLACE, 0.7F, 0.6F);
+        .sound(Sounds.BLOCK_WOOD_PLACE, 0.7F, 0.6F));
     return Outcome.INSTANT;
   }
 

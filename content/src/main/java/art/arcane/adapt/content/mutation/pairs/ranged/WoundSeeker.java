@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,6 +20,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
@@ -88,7 +90,9 @@ public final class WoundSeeker extends PairAbility<WoundSeeker.Config> {
       return Outcome.MISSED;
     }
     seekers.track(ArrowShots.arrow(shot), best, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range);
-    fx(best, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
+    if (!RangedFidelity.outline(player, "wound", best, new Rgb(120, 30, 40), getConfig().seekTicks)) {
+      fx(best, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 

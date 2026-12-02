@@ -620,8 +620,10 @@ public final class ModWorldRef implements WorldRef {
             return List.of();
         }
         ModTreeCapture capture = ModTreeCapture.of(level);
-        ModTreeFeatures.place(level, capture.view(), ModConversions.identifier(feature), RandomSource.create(seed),
-            new net.minecraft.core.BlockPos(origin.x(), origin.y(), origin.z()));
+        if (!ModTreeFeatures.place(level, capture.view(), ModConversions.identifier(feature), RandomSource.create(seed),
+            new net.minecraft.core.BlockPos(origin.x(), origin.y(), origin.z()))) {
+            return List.of();
+        }
         List<BlockChange> planned = new ArrayList<>(capture.placed().size());
         for (Map.Entry<net.minecraft.core.BlockPos, BlockState> entry : capture.placed().entrySet()) {
             planned.add(new BlockChange(new ModBlockRef(this, entry.getKey()), ModRefs.state(entry.getValue())));

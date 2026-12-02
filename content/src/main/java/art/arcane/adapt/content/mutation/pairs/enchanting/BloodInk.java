@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -58,8 +58,8 @@ public final class BloodInk extends PairAbility<BloodInk.Config> {
     if (!EnchantingPairKit.charge(player, Hand.OFF_HAND, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.2D, 0.02D);
+    EnchantingPairKit.feedBook(this, e.entity().location().add(0, 1D, 0), player, Hand.OFF_HAND, AdaptParticles.BLOOD_MOTE, AdaptParticles.BLOOD_MOTE, null,
+        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
 

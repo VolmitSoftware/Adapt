@@ -7,10 +7,16 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,6 +27,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -95,14 +103,46 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
         continue;
       }
       spatAt.put(entity.uuid(), now);
-      AdaptApi.scheduler().runEntity(llama, () -> llama.rangedAttack(target));
+      AdaptApi.scheduler().runEntity(llama, () -> spit(llama, target, player));
       spat++;
     }
     return spat > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
+  /**
+   * The llama spits at {@code target}: a styled bolt with a trail where bolts exist, landing through {@link #landed},
+   * otherwise its own vanilla spit.
+   */
+  private void spit(MobRef llama, LivingRef target, PlayerRef owner) {
+    BoltPort bolts = BoltPort.current();
+    if (!bolts.available()) {
+      llama.rangedAttack(target);
+      return;
+    }
+    Loc from = llama.eyeLocation();
+    Vec3 aim = target.location().add(0, target.height() * 0.5D, 0).position().subtract(from.position());
+    double distance = Math.sqrt(aim.lengthSquared());
+    if (distance < 1.0E-3D) {
+      return;
+    }
+    Vec3 velocity = aim.normalize().multiply(getConfig().spitSpeed).withY((aim.y() / distance) * getConfig().spitSpeed
+        + (distance * getConfig().spitGravity * 0.5D / getConfig().spitSpeed));
+    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT).gravity(getConfig().spitGravity).damage(1D)
+        .trail(TamingDeclarations.PAW).lifetimeTicks(60).onHit((BoltHit hit) -> {
+          if (hit.entity() instanceof LivingRef victim && !victim.isDead()) {
+            landed(owner, victim);
+          }
+        }).build();
+    if (bolts.fire(llama, from, velocity, spec).isEmpty()) {
+      llama.rangedAttack(target);
+    }
+  }
+
   private void spitLanded(EntityDamageByEntityEvent e, LivingRef victim) {
-    PlayerRef owner = PetEvents.owner(e.causingEntity());
+    landed(PetEvents.owner(e.causingEntity()), victim);
+  }
+
+  private void landed(@Nullable PlayerRef owner, LivingRef victim) {
     if (owner == null || victim == owner || PetEvents.ownedBy(victim, owner)) {
       return;
     }
@@ -112,6 +152,7 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     }
     if (PetEvents.level(RangedPinningShot.ID, owner) > 0) {
       victim.addEffect(EffectInstance.of(SLOWNESS, getConfig().pinTicks, getConfig().pinAmplifier));
+      GuardFx.accent(this, victim, TamingDeclarations.CUE_SPLAT, GuardFx.args("ticks", getConfig().pinTicks), owner);
     }
     if (level >= getConfig().floatersLevel && PetEvents.level(RangedFloaters.ID, owner) > 0) {
       victim.addEffect(EffectInstance.of(LEVITATION, getConfig().floatTicks, 0));
@@ -137,5 +178,9 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     int floatTicks = 30;
     @ConfigDoc(value = "Ability level from which the spit carries Floaters.", impact = "Lower values add Floaters sooner.")
     int floatersLevel = 3;
+    @ConfigDoc(value = "Launch speed of a llama's spit bolt, in blocks per tick.", impact = "Higher values reach targets sooner.")
+    double spitSpeed = 1.5D;
+    @ConfigDoc(value = "Downward pull on a llama's spit bolt each tick.", impact = "Higher values drop the spit in a steeper arc.")
+    double spitGravity = 0.06D;
   }
 }

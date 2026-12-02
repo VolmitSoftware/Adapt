@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -51,11 +52,22 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import org.jetbrains.annotations.Nullable;
+import java.util.Map;
 
 public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config> {
   public static final Id ID = Id.adapt("sword/lunge_strike");
   private static final Rgb LUNGE = Rgb.of(0xFFF2B0);
   private final Cooldowns lungeCooldown = cooldowns();
+  /** The queued lunge kernel that plays server-decided lunges, shared by every ability that lunges. */
+  public static final KernelGrants PUSH = new KernelGrants(SwordsDeclarations.KERNEL_LUNGE_PUSH);
+  private final KernelGrants lunges = new KernelGrants(SwordsDeclarations.KERNEL_LUNGE, this::lungeTuning)
+      .onAct(this::lunged);
 
   public SwordsLungeStrike() {
     super(ID);
@@ -107,17 +119,69 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
 
     lungeCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
     LivingRef target = combat.target();
-    surge(p, getSurge(combat.level()), getConfig().verticalBoost);
-    applyBonusReach(p, combat.level());
+    if (!lunges.granted(p)) {
+      surge(p, getSurge(combat.level()), getConfig().verticalBoost);
+      applyBonusReach(p, combat.level());
+    }
 
     Loc tip = p.eyeLocation().add(p.location().direction().multiply(1.4D));
-    fx(tip, FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(tip, new FxCue(SwordsDeclarations.CUE_LUNGE, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.25D, 0.05D)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .dustBurst(LUNGE, 4, 0.3D, 1.0F)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 1.3F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.4F, 1.5F);
+        .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 1.3F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.4F, 1.5F));
     xp(p, target.location(), getConfig().xpPerLunge);
     addStat(p, "swords.lunge-strike.lunges", 1);
+  }
+
+  @Override
+  public void onTick() {
+    lunges.sync();
+  }
+
+  @Override
+  public boolean hasTickDemand() {
+    return KernelGrants.available();
+  }
+
+  @Override
+  public void unregister() {
+    lunges.close();
+    super.unregister();
+  }
+
+  private @Nullable MotionTuning lungeTuning(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return null;
+    }
+    return new MotionTuning(level, Map.of(
+        SwordsKernels.SPEED, getSurge(level),
+        SwordsKernels.LIFT, getConfig().verticalBoost,
+        SwordsKernels.COOLDOWN, Math.ceil(getConfig().cooldownMillis / 50D),
+        SwordsKernels.AIRBORNE, preferenceEnabled(p, SwordPreferences.AIRBORNE) ? 1D : 0D));
+  }
+
+  private void lunged(PlayerRef p, MotionResult result) {
+    int level = getActiveLevel(p);
+    if (level > 0) {
+      applyBonusReach(p, level);
+    }
+  }
+
+  /**
+   * As {@link #surge(PlayerRef, double, double)}, played at once on the player's client through the queued kernel
+   * {@code via} where client-predicted movement runs.
+   */
+  public static void surge(PlayerRef p, double surge, double verticalBoost, KernelGrants via) {
+    Vec3 forward = p.location().direction().withY(0);
+    if (forward.lengthSquared() < 1.0E-6D) {
+      forward = new Vec3(0, 0, 1);
+    }
+    Vec3 applied = forward.normalize().multiply(surge).withY(verticalBoost);
+    if (!via.push(p, p.velocity().add(applied))) {
+      surge(p, surge, verticalBoost);
+    }
   }
 
   /** Pushes the player along their horizontal facing by {@code surge}, with a small upward hop. */

@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -26,6 +29,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -114,8 +118,11 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
         getConfig().ignorePassiveMobs || preferenceEnabled(p, AxePreferences.IGNORE_PASSIVE));
     for (LivingRef target : targets) {
       arc.strike(target, p, secondary, now, (LivingRef struck) ->
-          fx(struck.location().add(0D, struck.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-              .burst(Particles.CRIT, 5, 0.25D));
+          cue(struck.location().add(0D, struck.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_CLEAVE_CUT,
+                  FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()),
+              FxPriority.COMBAT, FxKind.AESTHETIC, p,
+              (FxEmitter fallback) -> fallback
+                  .burst(Particles.CRIT, 5, 0.25D)));
     }
 
     if (!targets.isEmpty()) {
@@ -127,9 +134,10 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
       });
       Loc origin = p.eyeLocation();
       Loc tip = origin.add(origin.direction().normalize().multiply(1.6D));
-      fx(tip, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, Math.min(10, total * 3 + 3), 0D, 0D, 0D, 0.35D, 0.08D)
-          .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.8F, Sounds.ITEM_AXE_STRIP, 0.35F, 1.2F);
+      cue(tip, AxeCleaveArc.cue(origin.direction(), getRadius(level), getHalfArcDegrees(level), total),
+          FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.CRIT, Math.min(10, total * 3 + 3), 0D, 0D, 0D, 0.35D, 0.08D)
+              .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.8F, Sounds.ITEM_AXE_STRIP, 0.35F, 1.2F));
     }
   }
 

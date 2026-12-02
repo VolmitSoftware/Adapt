@@ -1,20 +1,29 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -39,7 +48,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * with it as Decoy Swap would with the decoy.
  */
 public final class GolemDouble extends PairAbility<GolemDouble.Config> {
+  private static final Id SHADE_WRAP = LayerLook.declare(Id.adapt("stealth/shade_wrap"), LayerLook.tint(Id.minecraft("black_concrete"), 0xB0202028));
   private final DecoyWatch watch = new DecoyWatch();
+  private Subscription decoyKey = Subscription.NONE;
+  private Subscription swapKey = Subscription.NONE;
   private final Map<UUID, Double> guarded = new ConcurrentHashMap<>();
   private final Map<UUID, Wrap> wraps = new ConcurrentHashMap<>();
 
@@ -55,7 +67,16 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
+    spotted(e.player());
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    decoyKey = DecoyWatch.onKey(this, this::spotted);
+    swapKey = BindingRoute.on(this, StealthDeclarations.DECOY_SWAP, this::swapWithGolem);
+  }
+
+  private void spotted(PlayerRef player) {
     if (getActiveLevel(player) <= 0) {
       return;
     }
@@ -77,18 +98,24 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
-    PlayerRef player = e.player();
+    if (BindingRoute.vanilla(e.player(), StealthDeclarations.DECOY_SWAP) && swapWithGolem(e.player())) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** Trades places with the wrapped golem; true when one was wrapped. */
+  private boolean swapWithGolem(PlayerRef player) {
     Wrap wrap = wraps.get(player.uuid());
     if (wrap == null || System.currentTimeMillis() > wrap.until() || !wrap.golem().isValid()) {
-      return;
+      return false;
     }
-    e.setCancelled(true);
     wraps.remove(player.uuid(), wrap);
     Loc mine = player.location();
     Loc theirs = wrap.golem().location().withRotation(mine.yaw(), mine.pitch());
     player.teleport(theirs, TeleportCause.PLUGIN);
     wrap.golem().teleport(mine, TeleportCause.PLUGIN);
-    fx(theirs.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
+    StealthFx.swapped(this, player, mine, theirs, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -110,6 +137,7 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
     guarded.put(golem.uuid(), byLevel(getConfig().reductionByLevel, use.level()));
     wraps.put(player.uuid(), new Wrap(golem, System.currentTimeMillis() + millis));
     AdaptApi.scheduler().runEntity(golem, () -> guarded.remove(golem.uuid()), (int) (millis / 50L));
+    UnarmedFx.layer(golem, SHADE_WRAP, 1, StealthFx.SHADE, (int) (millis / 50L), null);
     for (EntityRef entity : StealthCore.nearbyEntities(player.location(), getConfig().aggroRadius,
         (EntityRef candidate) -> candidate instanceof MobRef && !candidate.uuid().equals(golem.uuid()))) {
       MobRef mob = (MobRef) entity;
@@ -118,14 +146,18 @@ public final class GolemDouble extends PairAbility<GolemDouble.Config> {
         mob.setTarget(golem);
       }
     }
-    fx(golem.location().add(0, 1.5D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.SQUID_INK, 12, 0.5D)
-        .burst(Particles.SMOKE, 8, 0.5D);
+    cue(golem.location().add(0, 1.5D, 0), new FxCue(StealthDeclarations.cue("golem_wrap"), FxArgs.builder()
+            .number("height", golem.eyeLocation().y() - golem.location().y()).build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .burst(Particles.SQUID_INK, 12, 0.5D)
+            .burst(Particles.SMOKE, 8, 0.5D));
     return Outcome.lasting(golem, (int) (millis / 50L));
   }
 
   @Override
   public void unregister() {
+    decoyKey.cancel();
+    swapKey.cancel();
     watch.clear();
     guarded.clear();
     wraps.clear();

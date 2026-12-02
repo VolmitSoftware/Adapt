@@ -2,6 +2,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -9,7 +12,9 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,9 +62,12 @@ public final class EnderCreel extends PairAbility<EnderCreel.Config> {
       return Outcome.MISSED;
     }
     caught.remove();
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, caught.location(), SeaborneDeclarations.Cues.CATCH_FLY,
+        FxArgs.builder().integer("kind", 3).entity("target", player.uuid()).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.PORTAL, 10, 0D, 0D, 0D, 0.4D, 0.1D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 1.4F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 

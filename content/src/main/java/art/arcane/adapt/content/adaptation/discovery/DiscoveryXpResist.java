@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -144,7 +148,8 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
       }
 
       double startRadius = 0.8D + (getLevelPercent(level) * 1.6D);
-      timeline(p, FxKind.AESTHETIC, p)
+      FxArgs shell = FxArgs.builder().number("radius", startRadius).integer("levels", xpCost).build();
+      CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_XP_SHIELD, shell, FxKind.AESTHETIC, p, 12, () -> timeline(p, FxKind.AESTHETIC, p)
           .duration(12)
           .priority(FxPriority.COMBAT)
           .cullRadius(24)
@@ -162,19 +167,21 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
             }
           })
           .onComplete(() -> fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.TOTEM, 16, 0, 0, 0, 0.2, 0.1))
-          .start();
+          .start());
 
       if (originalDamage >= 30.0 && grantOnce(p, "challenge_discovery_xp_resist_clutch")) {
-        fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-            .dome(Particles.END_ROD, 2.0D, 24)
-            .dustBurst(new Rgb(255, 215, 0), 20, 1.2D, 1.4F)
-            .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.0F);
+        cue(p, new FxCue(DiscoveryDeclarations.CUE_XP_CLUTCH, FxArgs.builder().number("damage", originalDamage).build()),
+            FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+                .dome(Particles.END_ROD, 2.0D, 24)
+                .dustBurst(new Rgb(255, 215, 0), 20, 1.2D, 1.4F)
+                .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.0F));
       }
     } else if (failFxThrottle.isReady(id, FAIL_FX_THROTTLE_MILLIS)) {
       failFxThrottle.mark(id);
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
+              .number("pitch", 0.5D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F));
     }
   }
 

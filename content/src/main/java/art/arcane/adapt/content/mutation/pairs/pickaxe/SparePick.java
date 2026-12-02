@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +14,15 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -66,12 +72,17 @@ public final class SparePick extends PairAbility<SparePick.Config> {
     }
     ItemRef spare = chest.item(slot).copy();
     chest.clear(slot);
+    if (FlyInPort.current().available()) {
+      FlyInPort.current().fly(spare.copy(), golem.entity().location().add(0, 1, 0), player, new FlyInSpec(1, 14, 0.8D, null));
+    }
     for (ItemRef left : player.inventory().addItem(spare)) {
       player.world().dropItem(player.location().position(), left);
     }
-    fx(golem.entity().location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(golem.entity().location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_SPARE_TOSS, FxArgs.builder()
+            .vector("to", player.location().position().add(0D, 1D, 0D)).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback
         .line(Particles.WAX_ON, player.location().x(), player.location().y() + 1D, player.location().z(), 12)
-        .sound(Sounds.ENTITY_COPPER_GOLEM_ITEM_DROP, 0.6F, 1.2F);
+        .sound(Sounds.ENTITY_COPPER_GOLEM_ITEM_DROP, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

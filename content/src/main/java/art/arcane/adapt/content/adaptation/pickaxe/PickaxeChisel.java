@@ -25,10 +25,16 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -36,6 +42,8 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -58,6 +66,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
   public static final Id ID = Id.adapt("pickaxe/chisel");
+  private Subscription chiselKey = Subscription.NONE;
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
   private static final Id MENDING = Id.minecraft("mending");
 
@@ -77,7 +86,8 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, PickaxePreferences.REQUIRE_SNEAK, PickaxePreferences.RESERVE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, PickaxePreferences.REQUIRE_SNEAK, PickaxePreferences.RESERVE),
+        PickaxePreferences.REQUIRE_SNEAK);
   }
 
   @Override
@@ -102,8 +112,43 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     return (int) (getConfig().damagePerBlockBase + (getConfig().damageFactorInverseMultiplier * ((1D - levelPercent))));
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    chiselKey = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef p) -> pressed(p));
+  }
+
+  @Override
+  public void unregister() {
+    chiselKey.cancel();
+    chiselKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void pressed(PlayerRef p) {
+    if (!p.isOnline() || !ready(p)) {
+      return;
+    }
+    BlockRef target = p.targetBlock(5);
+    if (target != null) {
+      chisel(p, target);
+    }
+  }
+
+  private boolean ready(PlayerRef p) {
+    if (!ItemKinds.isPickaxe(p.inventory().mainHand()) || !hasActiveAdaptation(p)
+        || !preference(p, PickaxePreferences.RESERVE).permits(p.inventory().mainHand(), getDamagePerBlock(getLevelPercent(p)))) {
+      return false;
+    }
+    ItemRef hand = p.inventory().mainHand();
+    return !hand.enchantments().containsKey(SILK_TOUCH) && !hand.enchantments().containsKey(MENDING)
+        && p.cooldownTicks(hand.type()) <= 0;
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
+    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL)) {
+      return;
+    }
     InteractAction action = e.action();
     if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
       return;
@@ -118,20 +163,10 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     }
 
     PlayerRef p = e.player();
-    if (!ItemKinds.isPickaxe(p.inventory().mainHand()) || !hasActiveAdaptation(p)
-        || (preferenceEnabled(p, PickaxePreferences.REQUIRE_SNEAK) && !p.isSneaking())
-        || !preference(p, PickaxePreferences.RESERVE).permits(p.inventory().mainHand(), getDamagePerBlock(getLevelPercent(p)))) {
+    if ((BindingRoute.inputOn(this, p, PickaxePreferences.REQUIRE_SNEAK) && !p.isSneaking()) || !ready(p)) {
       return;
     }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
-      return;
-    }
-
-    ItemRef hand = p.inventory().mainHand();
-    if (hand.enchantments().containsKey(SILK_TOUCH) || hand.enchantments().containsKey(MENDING)) {
-      return;
-    }
-    if (p.cooldownTicks(hand.type()) > 0) {
       return;
     }
 
@@ -139,7 +174,11 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     if (target == null) {
       return;
     }
+    chisel(p, target);
+  }
 
+  private void chisel(PlayerRef p, BlockRef target) {
+    ItemRef hand = p.inventory().mainHand();
     if (AdaptApi.scheduler().isRegionized()
         && (!AdaptApi.scheduler().owns(p) || !AdaptApi.scheduler().owns(target.location()))) {
       return;
@@ -161,10 +200,12 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       Vec3 hit = AdaptApi.scheduler().isRegionized() ? null : rayHit(p, 8);
       Loc c = hit != null ? Loc.of(p.world(), hit) : target.center();
 
-      fx(c, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, 6, 0, 0, 0, 0.08, 0.1)
-          .particle(Particles.ELECTRIC_SPARK, 4, 0, 0, 0, 0.06, 0.05)
-          .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 1.4f, Sounds.BLOCK_METAL_HIT, 1.25f, 1.7f, Sounds.BLOCK_STONE_HIT, 0.6f, 1.9f);
+      cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL, FxArgs.builder().id("block", b.type())
+              .vector("toward", p.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .particle(Particles.CRIT, 6, 0, 0, 0, 0.08, 0.1)
+              .particle(Particles.ELECTRIC_SPARK, 4, 0, 0, 0, 0.06, 0.05)
+              .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 1.4f, Sounds.BLOCK_METAL_HIT, 1.25f, 1.7f, Sounds.BLOCK_STONE_HIT, 0.6f, 1.9f));
 
       int cooldownTicks = getCooldownTime(getLevelPercent(p));
       p.setCooldown(hand.type(), cooldownTicks);
@@ -172,33 +213,45 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       damageHand(p, getDamagePerBlock(getLevelPercent(p)));
 
       if (ThreadLocalRandom.current().nextDouble() < getDropChance(getLevelPercent(p))) {
-        fx(c, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+        cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_POP, FxArgs.builder().id("block", b.type())
+                .vector("toward", p.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+            (FxEmitter fallback) -> fallback
             .particle(Particles.itemCrack(is), 14, 0, 0, 0, 0.08, 0.1)
-            .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.787f, Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.55f, 1.89f);
-        timeline(c, FxKind.AESTHETIC, p)
-            .duration(6)
-            .priority(FxPriority.TRANSITION)
-            .frame((fxE, tick, progress) -> {
-              fxE.ring(Particles.END_ROD, 0.6D - (0.5D * progress), 6, 0.1D);
-              if (tick == 0 || tick == 3 || tick == 5) {
-                fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, (float) (1.2D + (progress * 0.7D)));
-              }
-            })
-            .start();
+            .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.787f, Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.55f, 1.89f));
+        FxAttach seal = Fx.attach(this, p, new FxCue(PickaxesDeclarations.CUE_CHISEL_SEAL, FxArgs.builder()
+            .vector("at", c.position()).build()), FxKind.AESTHETIC, p);
+        if (seal.active()) {
+          AdaptApi.scheduler().runEntity(p, seal::end, 6L);
+        } else {
+          timeline(c, FxKind.AESTHETIC, p)
+              .duration(6)
+              .priority(FxPriority.TRANSITION)
+              .frame((fxE, tick, progress) -> {
+                fxE.ring(Particles.END_ROD, 0.6D - (0.5D * progress), 6, 0.1D);
+                if (tick == 0 || tick == 3 || tick == 5) {
+                  fxE.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, (float) (1.2D + (progress * 0.7D)));
+                }
+              })
+              .start();
+        }
         target.world().dropItemNaturally(c.position().subtract(p.location().direction().multiply(0.1)), is);
         addStat(p, "pickaxe.chisel.extra-ores", 1);
       } else {
-        fx(c, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+        cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_SCUFF, FxArgs.builder().id("block", b.type())
+                .vector("direction", p.location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+            (FxEmitter fallback) -> fallback
             .particle(Particles.itemCrack(is), 3, 0, 0, 0, 0.02, 0.1)
             .particle(Particles.blockCrack(b), 9, 0, 0, 0, 0.1, 0.0)
-            .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01);
+            .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01));
       }
 
       if (ThreadLocalRandom.current().nextDouble() < getBreakChance(getLevelPercent(p))) {
-        fx(c, FxPriority.COMBAT, FxKind.AESTHETIC, p)
+        cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_SHATTER, FxArgs.builder().id("block", b.type())
+                .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+            (FxEmitter fallback) -> fallback
             .particle(Particles.blockCrack(b), 18, 0, 0, 0, 0.12, 0.05)
             .ring(Particles.CRIT, 0.7D, 12, 0.1D)
-            .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f);
+            .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f));
         target.breakNaturally(p.inventory().mainHand());
       }
     }

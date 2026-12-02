@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -87,9 +90,9 @@ import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.List;
-import java.util.Set;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
@@ -389,6 +392,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private void celebrateDiscovery(PlayerRef cause, Loc loc, double value) {
     boolean force = getConfig().forceDiscoveryParticles;
     FxPriority priority = force ? FxPriority.GAMEPLAY : FxPriority.AMBIENT;
+    if (Declarations.registered()) {
+      cue(loc, new FxCue(DiscoveryDeclarations.CUE_DISCOVERY_FIND, FxArgs.builder().flag("rare", value >= DISCOVERY_RARE_VALUE)
+          .flag("force", force).build()), priority, FxKind.AESTHETIC, cause, (FxEmitter fallback) -> {
+      });
+      return;
+    }
     if (value >= DISCOVERY_RARE_VALUE) {
       timeline(loc, FxKind.AESTHETIC, cause)
           .duration(8)

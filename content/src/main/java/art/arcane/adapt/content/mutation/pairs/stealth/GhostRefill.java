@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -9,6 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -96,8 +99,9 @@ abstract class GhostRefill<C extends PairAbility.Config> extends PairAbility<C> 
 
   @Override
   public Outcome run(BlockUse use) {
-    fx(use.player().location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
-        .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D);
+    cue(use.player().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("plate_lock")), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
+        .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D));
     return Outcome.INSTANT;
   }
 

@@ -199,7 +199,7 @@ export const golemancyBehaviorCases = new Map([
     }],
     ['adapt:golem/frost_frame', {
         stage: 'golemancy-binding', trigger: bind, prerequisites: [{ name: 'adapt:golem/animus_binding', level: 5 }],
-        prepare: ({ equip }) => equip('firework_star'),
+        prepare: ({ equip }) => equip('firework_star'), particle: 'snowflake',
         description: 'binding a snow golem with Frost Frame learned raises its maximum health and heals it by the bonus',
         async verify({ context, unlearned, active }) {
             context.expect(unlearned.bound && unlearned.boundToPlayer, 'The snow golem binds while Frost Frame is unlearned')
@@ -210,6 +210,7 @@ export const golemancyBehaviorCases = new Map([
             return {
                 assertions: ['unlearned binding leaves the snow golem at 4 maximum health', 'learned binding raises the snow golem to 24 maximum health and heals it to full'],
                 measurements: { unlearned, active },
+                feedbackAbsent: 'binding fires no snowball, so no frost shard trail or shatter plays',
             }
         },
     }],

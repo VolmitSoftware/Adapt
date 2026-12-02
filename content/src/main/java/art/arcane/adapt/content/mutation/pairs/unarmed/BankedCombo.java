@@ -3,12 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -68,6 +72,9 @@ public final class BankedCombo extends PairAbility<BankedCombo.Config> {
       arrows.clear();
     }
     arrows.put(shot.arrow(), 1D + (shot.stacks() * byLevel(getConfig().perStackByLevel, use.level())));
+    UnarmedFx.cue(this, use.player(), UnarmedDeclarations.cue("banked"), FxArgs.builder().integer("stacks", shot.stacks())
+        .entity("arrow", shot.arrow()).build(), use.player(), (FxEmitter fx) -> {
+        });
     return Outcome.INSTANT;
   }
 

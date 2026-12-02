@@ -8,10 +8,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -35,6 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * higher up. From level 2 each lands with a Windburst that throws the mobs around it.
  */
 public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
+  private Subscription waveHook = Subscription.NONE;
+
   private static final int MAX_TRACKED = 256;
   private final Launches launches = new Launches();
   private final Map<UUID, Fall> falling = new ConcurrentHashMap<>();
@@ -50,6 +54,17 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, "x" + Format.f(byLevel(getConfig().fallMultiplierByLevel, level), 2), 1);
     statLore(v, level >= getConfig().burstLevel ? Format.f(getConfig().burstRadius, 1) : "0", 2);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    waveHook = launches.follow(this);
+  }
+
+  @Override
+  public void unregister() {
+    waveHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -118,9 +133,11 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
           : away.normalize().multiply(getConfig().burstForce).withY(getConfig().burstLift);
       other.setVelocity(push);
     }
-    fx(landed.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-        .ring(Particles.GUST, radius, 12, 0.1D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.4F);
+    if (!ExcavationFidelity.shock(landed.location(), radius, getConfig().burstForce, 6, owner)) {
+      fx(landed.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
+          .ring(Particles.GUST, radius, 12, 0.1D)
+          .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.4F);
+    }
   }
 
   @ConfigDescription("Mobs Earth Mover launches take heavier fall damage, and land with a burst from level 2.")

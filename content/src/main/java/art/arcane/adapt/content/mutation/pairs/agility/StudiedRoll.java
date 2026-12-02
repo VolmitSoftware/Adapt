@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
  * worked back into the runes.
  */
 public final class StudiedRoll extends PairAbility<StudiedRoll.Config> {
+  private static final Id CUE_MEND = Id.adapt("agility/studied_roll");
   private final AgilityMoves.RollSpotter rolls = new AgilityMoves.RollSpotter();
 
   public StudiedRoll(MutationSlot slot) {
@@ -67,9 +69,9 @@ public final class StudiedRoll extends PairAbility<StudiedRoll.Config> {
     }
     boots.setDamage(Math.max(0, boots.damage() - byLevel(getConfig().mendByLevel, use.level())));
     player.inventory().setArmor(EquipmentSlot.FEET, boots);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), AgilityMoves.cue(CUE_MEND, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.ENCHANT, 0.8D, 12, 0.1D)
-        .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
+        .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

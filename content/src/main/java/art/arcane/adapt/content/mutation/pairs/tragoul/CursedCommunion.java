@@ -3,7 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -11,7 +11,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
@@ -71,8 +74,11 @@ public final class CursedCommunion extends PairAbility<CursedCommunion.Config> {
     double thorns = byLevel(getConfig().thornsPerCurseByLevel, use.level()) * curses;
     ThornsHits.drain(this, player, attacker, drain);
     ThornsHits.strike(this, player, attacker, thorns);
-    fx(attacker.location().add(0, attacker.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SOUL, 4 + (curses * 2), 0.3D);
+    Loc hit = attacker.location().add(0, attacker.height() * 0.6D, 0);
+    TragoulCues.play(this, hit, TragOulDeclarations.CUE_CURSE_GLYPHS,
+        TragoulCues.toward(hit, player.location().add(0, 0.1D, 0)).integer("curses", curses)
+            .build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.SOUL, 4 + (curses * 2), 0.3D));
     return Outcome.INSTANT;
   }
 

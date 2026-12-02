@@ -24,19 +24,27 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
+import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
+import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -48,16 +56,16 @@ public class BrewingBlindness extends SimpleAdaptation<BrewingBlindness.Config> 
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("ink_sac"));
     setInterval(1333);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-blindness-1"), Id.minecraft("ink_sac"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-blindness-1"), Id.minecraft("ink_sac"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), BrewResults.result(AdaptIds.Potions.BLINDNESS, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.blindness.name").resolve())
             .setColor(Rgb.of(0x808000))
             .addEffect(Id.minecraft("blindness"), 600, 0, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-blindness-2"), Id.minecraft("glow_ink_sac"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-blindness-2"), Id.minecraft("glow_ink_sac"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.BLINDNESS), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.blindness.strong_name").resolve())
             .setColor(Rgb.of(0x808000))
             .addEffect(Id.minecraft("blindness"), 300, 1, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("ink_sac"))
         .key("challenge_brewing_blindness_25")
@@ -78,10 +86,23 @@ public class BrewingBlindness extends SimpleAdaptation<BrewingBlindness.Config> 
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.blindness.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.BLINDNESS_BREW), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        AdaptApi.platform().host().player(e.brewerId()), (FxEmitter fallback) -> fallback
         .particle(Particles.SMOKE, 10, 0, 0.2D, 0, 0.25D, 0.01D)
         .particle(Particles.SOUL, 4, 0, 0.1D, 0, 0.2D, 0.02D)
-        .chord(Sounds.BLOCK_BREWING_STAND_BREW, 0.7F, 0.6F, Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.25F, 1.8F);
+        .chord(Sounds.BLOCK_BREWING_STAND_BREW, 0.7F, 0.6F, Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.25F, 1.8F));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PotionSplashEvent e) {
+    Id potion = e.isCancelled() ? null : e.item().potionContents().map(PotionContents::potion).orElse(null);
+    if (potion == null || (!AdaptIds.Potions.BLINDNESS.equals(potion)
+        && !BrewingDeclarations.strong(AdaptIds.Potions.BLINDNESS).equals(potion))) {
+      return;
+    }
+    cue(e.potion().location(), FxCue.of(BrewingDeclarations.Cues.BLINDNESS_INK), FxPriority.COMBAT, FxKind.AESTHETIC,
+        e.potion().shooter() instanceof PlayerRef thrower ? thrower : null, (FxEmitter fallback) -> {
+        });
   }
 
   @ConfigDescription("Brew a Potion of Blindness from Awkward Potion and Ink Sack.")

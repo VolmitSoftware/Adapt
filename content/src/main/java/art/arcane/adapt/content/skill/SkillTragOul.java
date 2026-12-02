@@ -25,6 +25,8 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -38,6 +40,7 @@ import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBloodPact;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCurseOfFrailty;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDeathSense;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
@@ -174,7 +177,9 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
       a.addStat("trag.damage", damage);
       cooldowns.mark(p.uuid());
       damageReceived.award(a.player(), getConfig().damageReceivedXpMultiplier * damage);
-      fx(p.location().add(0, 1.0, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.SOUL, 2, 0, 0, 0, 0.2, 0.03);
+      TragoulCues.play(this, p.location().add(0, 1.0, 0), TragOulDeclarations.CUE_HURT_SOUL,
+          FxArgs.builder().vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, p,
+          (FxEmitter fx) -> fx.particle(Particles.SOUL, 2, 0, 0, 0, 0.2, 0.03));
       if (p.health() - e.finalDamage() > 0 && p.health() - e.finalDamage() <= 8) {
         lowHealth.award(a.player(), getConfig().lowHealthSurvivalXP);
         playSecondWind(p);
@@ -211,6 +216,12 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
   }
 
   private void playSecondWind(PlayerRef p) {
+    if (TragoulCues.registered()) {
+      TragoulCues.play(this, p, TragOulDeclarations.CUE_SECOND_WIND, FxArgs.EMPTY, FxPriority.COMBAT, p,
+          (FxEmitter ignored) -> {
+          });
+      return;
+    }
     ParticleData.DustTransition trans = new ParticleData.DustTransition(new Rgb(120, 0, 0), new Rgb(0, 190, 200), 1.2F);
     timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
@@ -227,6 +238,12 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
   }
 
   private void playDeathDrain(PlayerRef p) {
+    if (TragoulCues.registered()) {
+      TragoulCues.play(this, p.location(), TragOulDeclarations.CUE_DEATH_DRAIN, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+          (FxEmitter ignored) -> {
+          });
+      return;
+    }
     timeline(p, FxKind.AESTHETIC, p)
         .duration(20)
         .priority(FxPriority.TRANSITION)

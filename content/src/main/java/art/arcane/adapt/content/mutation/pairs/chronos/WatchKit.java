@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosDriftKernel;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,6 +34,12 @@ final class WatchKit {
   static boolean drifting(PlayerRef player) {
     if (player.isOnGround()) {
       return false;
+    }
+    ChronosPocketWatch watch = pocketWatch();
+    MotionPort motion = MotionLedger.port();
+    if (motion.available()) {
+      return watch != null && watch.getActiveLevel(player) > 0
+          && motion.state(player, ChronosDriftKernel.ID).phase() == ChronosDriftKernel.DRIFTING;
     }
     EffectInstance slow = player.effect(SLOW_FALLING);
     return slow != null && pulse(player, slow);

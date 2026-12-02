@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -14,7 +15,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -85,9 +88,10 @@ public final class FertileDeath extends PairAbility<FertileDeath.Config> {
     if (grown == 0 && !podzol) {
       return Outcome.MISSED;
     }
-    fx(corpse.add(0, 0.4D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.HAPPY_VILLAGER, 10, radius * 0.4D)
-        .sound(Sounds.ITEM_BONE_MEAL_USE, 0.8F, 0.8F);
+    TragoulCues.play(this, corpse.add(0, 0.4D, 0), TragOulDeclarations.CUE_GROWTH_WAVE,
+        FxArgs.builder().number("radius", radius).build(), FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .burst(Particles.HAPPY_VILLAGER, 10, radius * 0.4D)
+            .sound(Sounds.ITEM_BONE_MEAL_USE, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

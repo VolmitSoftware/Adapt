@@ -26,14 +26,24 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.item.ItemArt;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -65,7 +75,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
-import art.arcane.adapt.api.item.ItemArt;
 
 import java.util.List;
 import java.util.Map;
@@ -90,10 +99,14 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
   private static volatile ArchitectElevator active;
 
   private final Map<UUID, Boolean> players = playerState();
+  private final Map<UUID, Boolean> riders = playerState();
+  private Subscription upKey = Subscription.NONE;
+  private Subscription downKey = Subscription.NONE;
   private final Map<Long, BrokenElevator> pendingBreaks = new ConcurrentHashMap<>();
 
   public ArchitectElevator() {
     super(ID);
+    MotionLedger.onReset(this, (ArchitectElevator self, PlayerRef player) -> self.riders.remove(player.uuid()));
     registerConfiguration(ArchitectElevator.Config.class);
     setIcon(Id.minecraft("heavy_weighted_pressure_plate"));
     setInterval(988);
@@ -117,13 +130,15 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, ASCENT, DESCENT, SNEAK_ASCENT);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, ASCENT, DESCENT, SNEAK_ASCENT), SNEAK_ASCENT);
   }
 
 
   @Override
   protected void onRuntimeActivated() {
     active = this;
+    upKey = BindingRoute.on(this, ArchitectDeclarations.BIND_ELEVATOR_UP, (PlayerRef player) -> pressed(player, false));
+    downKey = BindingRoute.on(this, ArchitectDeclarations.BIND_ELEVATOR_DOWN, (PlayerRef player) -> pressed(player, true));
   }
 
   @Override
@@ -133,6 +148,10 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
   @Override
   public void unregister() {
+    upKey.cancel();
+    downKey.cancel();
+    upKey = Subscription.NONE;
+    downKey = Subscription.NONE;
     if (active == this) {
       active = null;
     }
@@ -140,7 +159,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
   }
 
   private static boolean isElevator(BlockRef b) {
-    return NOTE_BLOCK.equals(b.type())
+    return (NOTE_BLOCK.equals(b.type()) || ArchitectDeclarations.ELEVATOR.is(b))
         && b.hasData()
         && b.data().has(ELEVATOR_KEY);
   }
@@ -182,7 +201,9 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
   }
 
   public ItemRef getElevatorItem() {
-    ItemRef elevatorItem = ItemArt.modelledWithLook("architect-elevator", NOTE_BLOCK, "architect", "elevator", "item");
+    ItemRef elevatorItem = ArchitectDeclarations.registered()
+        ? AdaptApi.platform().host().items().create(ArchitectDeclarations.ELEVATOR.id(), 1)
+        : ItemArt.modelledWithLook("architect-elevator", NOTE_BLOCK, "architect", "elevator", "item");
     elevatorItem.data().set(ELEVATOR_ITEM_KEY, (byte) 0);
     elevatorItem.setDisplayName(Text.key("adapt.items.elevator_block.name").resolve());
     elevatorItem.setLore(List.of(Text.key("adapt.items.elevator_block.usage1").resolve(),
@@ -193,7 +214,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerMoveEvent e) {
-    if (e.to() == null) return;
+    if (e.to() == null || !BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_ELEVATOR_UP)) return;
     PlayerRef player = e.player();
 
     if (!players.isEmpty()) {
@@ -216,11 +237,15 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent event) {
-    if (!event.isSneaking() || event.player().vehicle() != null) return;
-    PlayerRef player = event.player();
+    if (!event.isSneaking() || !BindingRoute.vanilla(event.player(), ArchitectDeclarations.BIND_ELEVATOR_DOWN)) return;
+    pressed(event.player(), true);
+  }
+
+  void pressed(PlayerRef player, boolean down) {
+    if (player.vehicle() != null) return;
     BlockRef block = findElevator(player);
     if (block == null) return;
-    handleElevatorMovement(block, player, true);
+    handleElevatorMovement(block, player, down);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -238,6 +263,13 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     WorldRef world = block.world();
     DataHolder data = block.data();
     data.set(ELEVATOR_KEY, maxDistance);
+    if (ArchitectDeclarations.registered()) {
+      AdaptApi.scheduler().runAt(block.location(), () -> {
+        if (NOTE_BLOCK.equals(block.type())) {
+          ArchitectDeclarations.ELEVATOR.place(block, 0);
+        }
+      }, 1);
+    }
 
     int lowerDist = Math.min(block.y() - world.minHeight(), maxDistance);
     for (int d = 1; d <= lowerDist; d++) {
@@ -394,7 +426,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
   private void handleElevatorMovement(BlockRef block, PlayerRef player, boolean down) {
     if (!hasActiveAdaptation(player) || !preferenceEnabled(player, down ? DESCENT : ASCENT)
-        || (!down && preferenceEnabled(player, SNEAK_ASCENT) && !player.isSneaking())
+        || (!down && BindingRoute.inputOn(this, player, SNEAK_ASCENT) && !player.isSneaking())
         || !isElevator(block) || player.vehicle() != null)
       return;
 
@@ -418,13 +450,53 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     if (!hasEnoughSpace(player, loc.blockY()))
       return;
 
+    if (ride(player, block, target, distance)) {
+      return;
+    }
     teleportPlayer(player, loc, distance);
   }
 
+  /**
+   * The predicted ride: the client's kernel already carries the player up or down an open column between registered
+   * elevators, so the server keeps the reward and the light shaft. The first use only grants the kernel.
+   */
+  private boolean ride(PlayerRef player, BlockRef from, BlockRef to, int distance) {
+    MotionPort motion = MotionLedger.port();
+    if (!motion.available()) {
+      return false;
+    }
+    if (riders.putIfAbsent(player.uuid(), Boolean.TRUE) == null) {
+      motion.grant(player, ArchitectDeclarations.ELEVATOR_RIDE,
+          new MotionTuning(1, Map.of("range", (double) Math.max(2, getMaxDistance(player)))));
+      return false;
+    }
+    if (!ArchitectDeclarations.ELEVATOR.is(from) || !ArchitectDeclarations.ELEVATOR.is(to) || !openColumn(from, to)) {
+      return false;
+    }
+    cue(from.location().add(0.5D, 1.0D, 0.5D), new FxCue(ArchitectDeclarations.Cues.LIFT,
+            FxArgs.builder().integer("height", to.y() - from.y()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback.column(Particles.END_ROD, 8, 2.0D));
+    int travelTicks = (int) Math.ceil(distance / 0.9D) + 1;
+    AdaptApi.scheduler().runEntity(player, () -> finishElevatorTeleport(player, distance, Boolean.TRUE, null), travelTicks);
+    return true;
+  }
+
+  static boolean openColumn(BlockRef from, BlockRef to) {
+    int step = to.y() > from.y() ? 1 : -1;
+    for (int y = from.y() + step; y != to.y(); y += step) {
+      if (!from.world().blockAt(from.x(), y, from.z()).isAir()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   private void teleportPlayer(PlayerRef p, Loc l, int distance) {
-    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .column(Particles.PORTAL, 12, 2.0D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.0f);
+    cue(p.location(), new FxCue(ArchitectDeclarations.Cues.LIFT_DEPART,
+            FxArgs.builder().number("dy", l.y() - p.location().y()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .column(Particles.PORTAL, 12, 2.0D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.0f));
 
     CompletableFuture<Boolean> teleport;
     try {
@@ -454,10 +526,10 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
       awardUsageBaselineXp(p, getLevel(p));
       Loc arrival = p.location();
-      fx(arrival, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+      cue(arrival, FxCue.of(ArchitectDeclarations.Cues.LIFT_ARRIVE), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .helix(Particles.PORTAL, 0.8D, 2.5D, 16, 0)
           .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.2f,
-              Sounds.BLOCK_BEACON_POWER_SELECT, 0.3f, 1.5f);
+              Sounds.BLOCK_BEACON_POWER_SELECT, 0.3f, 1.5f));
       addStat(p, "architect.elevator.trips", 1);
       if (distance >= 50 && grantOnce(p, "challenge_architect_elevator_penthouse")) {
         FxPresets.learnCelebration(this, p);

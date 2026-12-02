@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,6 +35,8 @@ import java.util.UUID;
  * the grown crops along your path, the drops going to your inventory, without breaking your stride.
  */
 public final class RunningHarvest extends PairAbility<RunningHarvest.Config> {
+  private static final Id CUE_SPROUT = Id.adapt("agility/harvest_sprout");
+  private static final Id CUE_SWEEP = Id.adapt("agility/harvest_sweep");
   private final Map<UUID, Integer> harvested = playerState();
 
   public RunningHarvest(MutationSlot slot) {
@@ -88,6 +93,9 @@ public final class RunningHarvest extends PairAbility<RunningHarvest.Config> {
         continue;
       }
       for (ItemRef drop : crop.drops(hoe, player)) {
+        if (FlyInPort.current().available()) {
+          FlyInPort.current().fly(drop, crop.center(), player, FlyInSpec.SINGLE);
+        }
         for (ItemRef left : player.inventory().addItem(drop)) {
           player.world().dropItem(player.location().position(), left);
         }
@@ -95,12 +103,12 @@ public final class RunningHarvest extends PairAbility<RunningHarvest.Config> {
       crop.setState(crop.state().with("age", "0"), false);
       harvested.merge(player.uuid(), 1, Integer::sum);
       reaped++;
-      fx(crop.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 2, 0.3D);
+      cue(crop.center(), AgilityMoves.cue(CUE_SPROUT, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 2, 0.3D));
     }
     if (reaped == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_CROP_BREAK, 0.6F, 1.2F);
+    cue(player.location(), AgilityMoves.cue(CUE_SWEEP, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.sound(Sounds.BLOCK_CROP_BREAK, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

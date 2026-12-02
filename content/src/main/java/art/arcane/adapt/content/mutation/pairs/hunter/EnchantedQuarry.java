@@ -4,12 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -68,6 +74,9 @@ public final class EnchantedQuarry extends PairAbility<EnchantedQuarry.Config> {
     ItemRef book = AdaptApi.platform().host().items().create(Id.minecraft("enchanted_book"));
     book.setStoredEnchantment(rune.getKey(), rune.getValue());
     e.drops().add(book);
+    cue(e.entity().location().add(0D, e.entity().height() * 0.5D, 0D), new FxCue(HunterPairCues.ENCHANTED_QUARRY, FxArgs.builder().vector("to", use.player().eyeLocation().add(0D, -0.5D, 0D).position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

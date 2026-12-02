@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,6 +34,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -43,6 +48,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * each one's first hit on it carries part of your speed bonus.
  */
 public final class LanceRally extends PairAbility<LanceRally.Config> {
+  private static final Id CUE_RALLY = Id.adapt("kinetics/lance_rally");
+  private static final Id CUE_CHARGE = Id.adapt("kinetics/golem_charge");
+  private static final Rgb COMMAND = new Rgb(230, 190, 80);
   private static final int MAX_RALLIES = 64;
   private final Map<UUID, KineticsKit.Run> runs = playerState();
   private final Map<UUID, Rally> rallies = new ConcurrentHashMap<>();
@@ -106,14 +114,21 @@ public final class LanceRally extends PairAbility<LanceRally.Config> {
     double bonus = byLevel(getConfig().shareByLevel, use.level())
         * KineticsChargeLance.chargeBonus(speed, 0D, getConfig().speedFactor, getConfig().bonusCap);
     long until = System.currentTimeMillis() + getConfig().commandMillis;
+    boolean marks = MarkPort.current().renders(p);
     for (MobRef golem : golems) {
+      if (marks) {
+        MarkPort.current().line(getId().toString(), golem.uuid().toString(), p, golem.location().add(0D, 0.5D, 0D),
+            target.location().add(0D, target.height() * 0.5D, 0D), MarkStyle.outline(COMMAND), 20);
+      }
+      AccentPort.current().play(golem, AccentPort.Accent.SWING);
+      cue(golem, KineticsKit.cue(CUE_CHARGE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
       if (rallies.size() < MAX_RALLIES) {
         rallies.put(golem.uuid(), new Rally(target.uuid(), bonus, until));
       }
       AdaptApi.scheduler().runEntity(golem, () -> GolemancyRuntime.brain(golem)
           .ifPresent((GolemBrain brain) -> brain.command(target, until)));
     }
-    fx(target.location().add(0D, target.height(), 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).burst(Particles.CRIT, 8, 0.4D);
+    cue(target.location().add(0D, target.height(), 0D), KineticsKit.cue(CUE_RALLY, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.burst(Particles.CRIT, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -1,6 +1,9 @@
 package art.arcane.adapt.api.client;
 
+import art.arcane.adapt.api.internal.ClientFeatures;
+import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.FrameRegistry;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -13,6 +16,14 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.Experimental
 public final class AdaptClientApi {
   private AdaptClientApi() {
+  }
+
+  /**
+   * Whether {@code viewer}'s client mod negotiated {@code feature} with this server. Server-side, and false for a
+   * player without the mod. Content rarely needs it: a cue carries its own fallback.
+   */
+  public static boolean renders(PlayerRef viewer, ClientFeature feature) {
+    return Engine.port(ClientFeatures.class, ClientFeatures.NONE).renders(viewer, feature);
   }
 
   /** Where skills register hover frames drawn in code. */

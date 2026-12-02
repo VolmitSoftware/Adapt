@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -80,6 +81,9 @@ public final class VoidRefill extends PairAbility<VoidRefill.Config> {
       }
       for (EffectInstance drunk : effects) {
         player.addEffect(drunk);
+      }
+      if (RiftFidelity.outOfTear(this, player, stack.copyWithAmount(1))) {
+        RiftFidelity.fromPlayer(this, player, bottle, RiftFidelity.hand(player));
       }
       RiftVoidMagnet.pullFx(this, player, 1);
       return Outcome.INSTANT;

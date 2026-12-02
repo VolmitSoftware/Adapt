@@ -1,0 +1,13 @@
+{
+  "lifetime": 2,
+  "steps": [
+    {
+      "at": 0,
+      "sound": {
+        "id": "adapt:crafting.backpack_insert",
+        "volume": 0.6,
+        "pitch": "$pitch|1.0"
+      }
+    }
+  ]
+}

@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.sword;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -28,7 +30,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -43,12 +44,21 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Config> {
   public static final Id ID = Id.adapt("sword/riposte_window");
   private static final Rgb GOLD = Rgb.of(0xFFC94A);
-  private static final Id SHIELD = Id.minecraft("shield");
   public final Map<UUID, Long> riposteUntil = playerState();
+  private static final long CLIENT_GRACE_MILLIS = 100L;
+  private static final Id EDGE_TINT = Id.adapt("screen/edge_tint");
+  private final Map<UUID, FxAttach> rings = playerState();
 
   public SwordsRiposteWindow() {
     super(ID);
@@ -108,11 +118,14 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     e.setDamage(e.damage() * (1D + getDamageBonus(combat.level())));
     riposteUntil.remove(attacker.uuid());
     HudStatus.clear(attacker.uuid(), this, HudGlyph.DURATION);
-    fx(attacker.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
-        .particle(Particles.SWEEP_ATTACK, 2, 0, 0, 0, 0.1D, 0.02D)
-        .particle(Particles.CRIT, 10, 0, 0, 0, 0.3D, 0.1D)
-        .dustBurst(GOLD, 3, 0.3D, 1.0F)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.6F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.2F, Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.8F);
+    ringOf(attacker).end();
+    cue(attacker.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_RIPOSTE_LANDED,
+            FxArgs.builder().vector("direction", attacker.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
+        (FxEmitter fx) -> fx
+            .particle(Particles.SWEEP_ATTACK, 2, 0, 0, 0, 0.1D, 0.02D)
+            .particle(Particles.CRIT, 10, 0, 0, 0, 0.3D, 0.1D)
+            .dustBurst(GOLD, 3, 0.3D, 1.0F)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.6F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.2F, Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.8F));
     xp(attacker, e.damage() * getConfig().xpPerBuffedDamage);
     addStat(attacker, "swords.riposte.ripostes-landed", 1);
 
@@ -127,17 +140,18 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     setStorage(attacker, "riposteWindowStart", riposteWindowStart);
     setStorage(attacker, "riposteWindowCount", riposteWindowCount);
     if (riposteWindowCount >= 3 && grantOnce(attacker, "challenge_swords_riposte_3in5")) {
-      fx(attacker.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, attacker)
-          .burst(Particles.TOTEM, 10, 0.4D)
-          .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F);
+      cue(attacker.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_CHALLENGE, FxArgs.builder().integer("variant", 3).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, attacker, (FxEmitter emitter) -> emitter
+              .burst(Particles.TOTEM, 10, 0.4D)
+              .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
+              .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F));
     }
   }
 
   /** Whether the defender is blocking with a shield in either hand. */
   public static boolean shieldBlocking(PlayerRef defender) {
-    return defender.isBlocking() && (SHIELD.equals(defender.inventory().offHand().type())
-        || SHIELD.equals(defender.inventory().mainHand().type()));
+    return defender.isBlocking() && (BlockingShields.isShield(defender.inventory().offHand())
+        || BlockingShields.isShield(defender.inventory().mainHand()));
   }
 
   /** Whether a blocked hit on {@code defender} arms this riposte, so no other riposte arms on the same block. */
@@ -152,9 +166,17 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     int level = getActiveLevel(defender);
 
     long now = System.currentTimeMillis();
-    riposteUntil.put(defender.uuid(), now + getWindowMillis(level));
     HudStatus.duration(defender.uuid(), this, now, getWindowMillis(level));
     int windowTicks = Math.max(4, (int) (getWindowMillis(level) / 50L));
+    ringOf(defender).end();
+    FxAttach ring = Fx.attach(this, defender, new FxCue(SwordsDeclarations.CUE_RIPOSTE,
+        FxArgs.builder().integer("window_ticks", windowTicks).build()), FxKind.FUNCTIONAL, defender);
+    riposteUntil.put(defender.uuid(), now + getWindowMillis(level) + (ring.active() ? CLIENT_GRACE_MILLIS : 0L));
+    if (ring.active()) {
+      rings.put(defender.uuid(), ring);
+      FidelityKit.screen(defender, new ScreenFx(EDGE_TINT, 0.35F, 3, Math.max(0, windowTicks - 3), 3, GOLD));
+      return;
+    }
     timeline(defender, FxKind.FUNCTIONAL, defender)
         .duration(windowTicks)
         .priority(FxPriority.TRANSITION)
@@ -166,6 +188,11 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
           }
         })
         .start();
+  }
+
+  private FxAttach ringOf(PlayerRef player) {
+    FxAttach ring = rings.remove(player.uuid());
+    return ring == null ? FxAttach.NONE : ring;
   }
 
   public long getWindowMillis(int level) {

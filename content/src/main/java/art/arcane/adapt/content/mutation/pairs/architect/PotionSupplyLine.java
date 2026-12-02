@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -101,9 +104,9 @@ public final class PotionSupplyLine extends PairAbility<PotionSupplyLine.Config>
       Erasing.give(player, bottle, player.world().blockAt(player.location()));
     }
     budget.spend(player.uuid(), 1);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.SUPPLY_FLICK), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.WAX_ON, 6, 0, 0, 0, 0.3D, 0)
-        .sound(Sounds.ITEM_BUNDLE_REMOVE_ONE, 0.5F, 1.3F);
+        .sound(Sounds.ITEM_BUNDLE_REMOVE_ONE, 0.5F, 1.3F));
     return Outcome.INSTANT;
   }
 

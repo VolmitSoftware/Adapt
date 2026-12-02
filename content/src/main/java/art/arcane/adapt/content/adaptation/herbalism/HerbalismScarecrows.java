@@ -3,6 +3,9 @@ package art.arcane.adapt.content.adaptation.herbalism;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,19 +16,22 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.BuiltinData;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.BuiltinData;
 import art.arcane.adapt.content.data.Json;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
@@ -103,12 +109,16 @@ public final class HerbalismScarecrows {
       if (result.placed() != 1 || !at.type().equals(HAY)) {
         return;
       }
+      if (HerbalismDeclarations.SCARECROW.place(at, 0)) {
+        HerbalismDeclarations.SCARECROW.write(at, new HerbalismDeclarations.ScarecrowData(harvests, harvests));
+      }
       at.data().set(OWNER, p.uuid().toString());
       mine.add(new Post(at.world().uid(), at.pos().x(), at.pos().y(), at.pos().z(), harvests));
       HudStatus.show(p, TextFormat.GREEN + count(mine.size(), rules.count()));
-      Fx.now(owner, at.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.COMPOSTER, 10, 0, 0.6D, 0, 0.4D, 0.02D)
-          .sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 0.8F);
+      Fx.cue(owner, at.center(), new FxCue(Id.adapt("herbalism/scarecrow"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
+              .particle(Particles.COMPOSTER, 10, 0, 0.6D, 0, 0.4D, 0.02D)
+              .sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 0.8F));
     });
     batch.place(at, AdaptApi.platform().host().items().blockState(HAY), unit);
     BuildBatches.start(batch.build());
@@ -171,7 +181,9 @@ public final class HerbalismScarecrows {
         post.harvests += done;
         changed = true;
         onHarvested.accept(p, done);
+        record(block, post, done);
       }
+      watch(block, rules.half());
     }
     if (changed) {
       AdaptApi.scheduler().runAsync(mine::save);
@@ -201,17 +213,19 @@ public final class HerbalismScarecrows {
       return true;
     }
     post.harvests = Math.max(0, post.harvests - rules.repairPerHay());
+    record(block, post, 0);
     posts(p.uuid()).save();
     HudStatus.show(p, TextFormat.GREEN + wear(rules.wearLimit() - post.harvests, rules.wearLimit()));
-    Fx.now(owner, block.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.6D, 0, 0.4D, 0.02D)
-        .sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 1.2F);
+    Fx.cue(owner, block.center(), new FxCue(Id.adapt("herbalism/scarecrow"), FxArgs.builder().flag("repair", true).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.6D, 0, 0.4D, 0.02D)
+            .sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 1.2F));
     return true;
   }
 
   /** A broken scarecrow drops its tool, with its wear, instead of the hay bale. */
   public void broken(BlockRef block, Runnable suppressDrops) {
-    if (!block.type().equals(HAY)) {
+    if (!isPost(block)) {
       return;
     }
     UUID ownerId = ownerAt(block);
@@ -231,7 +245,7 @@ public final class HerbalismScarecrows {
 
   /** Whether {@code block} is a scarecrow; explosions and fire skip those. */
   public boolean guards(BlockRef block) {
-    if (!block.type().equals(HAY)) {
+    if (!isPost(block)) {
       return false;
     }
     UUID ownerId = ownerAt(block);
@@ -319,8 +333,48 @@ public final class HerbalismScarecrows {
     }
   }
 
+  /** A scarecrow block: the registered one where blocks are registered, else the hay bale. */
+  private static boolean isPost(BlockRef block) {
+    return block.type().equals(HAY) || HerbalismDeclarations.SCARECROW.is(block);
+  }
+
+  /** Keeps the registered scarecrow's own harvest count and wear in step with its post. */
+  private static void record(BlockRef block, Post post, int done) {
+    HerbalismDeclarations.ScarecrowData data = HerbalismDeclarations.SCARECROW.read(block).orElse(null);
+    if (data != null) {
+      HerbalismDeclarations.SCARECROW.write(block,
+          new HerbalismDeclarations.ScarecrowData(data.harvests() + done, post.harvests));
+    }
+  }
+
+  /** Turns the registered scarecrow's head toward the nearest monster in its square. */
+  private static void watch(BlockRef block, int half) {
+    if (!HerbalismDeclarations.SCARECROW.is(block)) {
+      return;
+    }
+    Loc at = block.center();
+    EntityRef nearest = null;
+    double best = Double.MAX_VALUE;
+    for (EntityRef entity : at.world().nearbyEntities(at.position(), half, 3D, half)) {
+      if (entity.has(EntityTrait.MONSTER)) {
+        double distance = entity.location().distanceSquared(at);
+        if (distance < best) {
+          best = distance;
+          nearest = entity;
+        }
+      }
+    }
+    if (nearest == null) {
+      return;
+    }
+    double dx = nearest.location().x() - at.x();
+    double dz = nearest.location().z() - at.z();
+    int facing = Math.abs(dx) > Math.abs(dz) ? (dx > 0D ? 1 : 3) : (dz > 0D ? 2 : 0);
+    HerbalismDeclarations.SCARECROW.setState(block, "facing", facing);
+  }
+
   private static boolean isScarecrow(BlockRef block, UUID player) {
-    return block.type().equals(HAY) && player.equals(ownerOf(block));
+    return isPost(block) && player.equals(ownerOf(block));
   }
 
   /**
@@ -468,7 +522,7 @@ public final class HerbalismScarecrows {
             return false;
           }
           BlockRef block = world.blockAt(post.x, post.y, post.z);
-          return !block.type().equals(HAY) || ownerOf(block) == null;
+          return !isPost(block) || ownerOf(block) == null;
         });
       }
       if (changed) {

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -114,9 +118,11 @@ public final class SeepingSplash extends PairAbility<SeepingSplash.Config> {
       }
       Brews.apply(living, effects);
     }
-    for (BlockRef block : seeped) {
-      fx(block.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-          .particle(Particles.WITCH, 3, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    for (int index = 0; index < seeped.size(); index++) {
+      BlockRef block = seeped.get(index);
+      cue(block.center(), new FxCue(BrewingDeclarations.Cues.SEEP_STAIN, FxArgs.builder().integer("delay", index * 2).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+              .particle(Particles.WITCH, 3, 0.3D, 0.3D, 0.3D, 0D, 0D));
     }
     return Outcome.INSTANT;
   }

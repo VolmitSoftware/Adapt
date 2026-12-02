@@ -5,16 +5,19 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -66,8 +69,9 @@ public final class HammerAndAnvil extends ShieldAbility<HammerAndAnvil.Config> {
       AbilityDamage.deal(target, damage, p);
       target.setVelocity(target.velocity().withY(getConfig().launch));
     }, 4);
-    fx(body.location().add(0, 1.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 1F, 0.8F);
+    GuardFx.shock(body.location(), 1.2D, 0.5D, p);
+    GuardFx.cue(this, body, BlockingDeclarations.CUE_PUNCH, FxArgs.builder().entity("target", target.uuid()).flag("uppercut", true)
+        .build(), FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter.sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 1F, 0.8F));
     return Outcome.INSTANT;
   }
 

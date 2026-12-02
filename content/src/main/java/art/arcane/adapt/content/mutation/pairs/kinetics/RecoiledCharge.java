@@ -1,5 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.field.Anchor;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
@@ -22,15 +33,19 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 
 /** Kinetics leading Chronos, third ability: after a Charge Lance hit, a clock click takes you back to where the charge began. */
 public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
+  private static final Id CUE_ECHO = Id.adapt("kinetics/charge_echo");
+  private static final Id CUE_REWIND = Id.adapt("kinetics/charge_rewind");
   private static final Id CLOCK = Id.minecraft("clock");
   private final Map<UUID, KineticsKit.Run> runs = playerState();
   private final Map<UUID, Loc> starts = playerState();
   private final Map<UUID, Mark> marks = playerState();
+  private Subscription recoilKey = Subscription.NONE;
 
   public RecoiledCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
@@ -74,15 +89,40 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
     }
     Loc start = starts.get(combat.attacker().uuid());
     if (start != null) {
-      marks.put(combat.attacker().uuid(), new Mark(start, System.currentTimeMillis()
-          + byLevel(getConfig().windowMillisByLevel, getActiveLevel(combat.attacker()))));
+      long window = byLevel(getConfig().windowMillisByLevel, getActiveLevel(combat.attacker()));
+      marks.put(combat.attacker().uuid(), new Mark(start, System.currentTimeMillis() + window));
+      if (AnchorPort.current().available()) {
+        AnchorPort.current().place(start, new AnchorSpec(getId(), combat.attacker().uuid().toString(),
+            KineticsKit.cue(CUE_ECHO, this), (int) (window / 50L), false));
+      }
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    recoilKey.cancel();
+    recoilKey = BindingRoute.on(this, KineticsDeclarations.RECOILED_CHARGE, (PlayerRef p) -> recoil(p));
+  }
+
+  @Override
+  public void unregister() {
+    recoilKey.cancel();
+    recoilKey = Subscription.NONE;
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!e.action().isRightClick() || e.item() == null || !CLOCK.equals(e.item().type()) || marks.isEmpty()) {
+    if (e.action().isRightClick() && e.item() != null && CLOCK.equals(e.item().type()) && BindingRoute.vanilla(p, KineticsDeclarations.RECOILED_CHARGE)) {
+      recoil(p);
+    }
+  }
+
+  /** Takes the player back to where a marked charge began, inside its window. */
+  private void recoil(PlayerRef p) {
+    if (marks.isEmpty()) {
       return;
     }
     Mark mark = marks.get(p.uuid());
@@ -99,7 +139,14 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
       return Outcome.MISSED;
     }
     Loc back = mark.start().withRotation(p.location().yaw(), p.location().pitch());
-    p.teleport(back, TeleportCause.PLUGIN);
+    Vec3 offset = back.position().subtract(p.location().position());
+    cue(p.location(), new FxCue(CUE_REWIND, KineticsKit.args(this).number("dx", offset.x()).number("dy", offset.y())
+        .number("dz", offset.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+        });
+    AnchorPort.current().find(getId(), p.uuid().toString()).ifPresent((Anchor anchor) -> anchor.remove());
+    if (!MotionPush.blink(p, offset)) {
+      p.teleport(back, TeleportCause.PLUGIN);
+    }
     return Outcome.INSTANT;
   }
 

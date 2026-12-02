@@ -3,11 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -65,6 +70,10 @@ public final class AtlasRecall extends PairAbility<AtlasRecall.Config> {
       return Outcome.MISSED;
     }
     e.setTo(refuge.withRotation(e.to().yaw(), e.to().pitch()));
+    cue(e.from(), FxCue.of(DiscoveryDeclarations.CUE_FOLD_OUT), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+    });
+    cue(refuge, FxCue.of(DiscoveryDeclarations.CUE_PAGE_FLUTTER), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+    });
     return Outcome.INSTANT;
   }
 

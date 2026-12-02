@@ -39,7 +39,7 @@ public final class RiftBlinkShifts {
    * landing, or null when there is none.
    */
   public static @Nullable Loc stretched(PlayerTeleportEvent e, double extra) {
-    Loc from = e.from();
+    Loc from = RiftMoves.from(e);
     Loc to = e.to();
     if (!(extra >= 0.5D) || !from.sameWorld(to)) {
       return null;
@@ -64,7 +64,7 @@ public final class RiftBlinkShifts {
 
   /** The level direction the blink travelled, or the player's level look when it went straight up or down. */
   public static Vec3 heading(PlayerTeleportEvent e) {
-    Vec3 travel = e.to().position().subtract(e.from().position()).withY(0D);
+    Vec3 travel = e.to().position().subtract(RiftMoves.from(e).position()).withY(0D);
     if (travel.lengthSquared() > 0.0001D) {
       return travel.normalize();
     }

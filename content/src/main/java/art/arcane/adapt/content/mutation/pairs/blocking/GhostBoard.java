@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,9 +15,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairAbsorption;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -67,8 +73,10 @@ public final class GhostBoard extends PairAbility<GhostBoard.Config> {
     double next = Math.min(getConfig().maxBuffer, p.absorption() + byLevel(getConfig().refillPerSecondByLevel, level));
     if (next > p.absorption()) {
       PairAbsorption.set(this, p, next);
-      fx(p.location().add(0, 1D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .particle(Particles.WHITE_ASH, 4, 0, 0.3D, 0.5D, 0.3D, 0.01D);
+      GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_GHOST_BOARD)
+          .value((int) Math.round(100D * next / getConfig().maxBuffer)));
+      cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_GHOST_FILL, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+          .particle(Particles.WHITE_ASH, 4, 0, 0.3D, 0.5D, 0.3D, 0.01D));
     }
   }
 
@@ -82,6 +90,7 @@ public final class GhostBoard extends PairAbility<GhostBoard.Config> {
     if (e.entity() instanceof PlayerRef p && e.finalDamage() > 0D && getActiveLevel(p) > 0
         && !(e instanceof EntityDamageByEntityEvent byEntity && BlockingShields.blocker(this, byEntity) != null)) {
       paused.put(p.uuid(), System.currentTimeMillis() + getConfig().pauseMillis);
+      GuardFx.hide(p, BlockingDeclarations.LAYER_GHOST_BOARD);
     }
   }
 

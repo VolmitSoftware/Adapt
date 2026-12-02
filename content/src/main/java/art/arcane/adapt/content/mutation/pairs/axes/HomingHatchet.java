@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,9 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class HomingHatchet extends PairAbility<HomingHatchet.Config> {
   public HomingHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_rod"));
+    AxesKit.onImpact(Id.adapt("axes/pair/homing_hatchet"), this::impact);
   }
 
   @Override
@@ -37,35 +39,45 @@ public final class HomingHatchet extends PairAbility<HomingHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || getActiveLevel(player) <= 0 || !player.world().uid().equals(ball.world().uid())) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (getActiveLevel(player) <= 0 || !player.world().uid().equals(impact.at().world().uid())) {
       return;
     }
-    LivingRef struck = e.hitEntity() instanceof LivingRef living && canDamageTarget(player, living) ? living : null;
-    fire(player, struck, ball.location(), false, e);
+    LivingRef struck = impact.hitEntity() instanceof LivingRef living && canDamageTarget(player, living) ? living : null;
+    fire(player, struck, impact.at(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    AxesKit.Impact e = context(AxesKit.Impact.class);
     PlayerRef player = use.player();
     Loc impact = use.at();
     double range = byLevel(getConfig().returnRangeByLevel, use.level());
     if (e == null || impact == null || impact.distanceSquared(player.location()) > range * range
-        || !AxesKit.recall(player, e.projectile().uuid())) {
+        || !AxesKit.recall(player, e.axe())) {
       return Outcome.MISSED;
     }
     LivingRef target = use.target();
     if (target != null) {
       double speed = byLevel(getConfig().dragBlocksByLevel, use.level()) * getConfig().velocityPerBlock;
       AdaptApi.scheduler().runEntity(target, () -> drag(player, target, speed), 1L);
-      fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .burst(Particles.PORTAL, 16, 0.4D);
+      AxesKit.cue(this, target, AxesDeclarations.CUE_VOID_TRAIL, FxArgs.EMPTY, FxPriority.COMBAT, player,
+          () -> fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+              .burst(Particles.PORTAL, 16, 0.4D));
     }
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.PORTAL, 10, 0.3D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.4F);
+    Loc eye = player.eyeLocation();
+    AxesKit.cue(this, impact, AxesDeclarations.CUE_HOMING_TEAR, FxArgs.builder()
+            .number("x", eye.x() - impact.x()).number("y", eye.y() - impact.y()).number("z", eye.z() - impact.z()).build(),
+        FxPriority.TRANSITION, player, () -> fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            .burst(Particles.PORTAL, 10, 0.3D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 

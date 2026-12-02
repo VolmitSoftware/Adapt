@@ -3,13 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -37,11 +41,15 @@ public final class PairFinds {
   private PairFinds() {
   }
 
-  /** Whether this is the sneaking right click with a compass in the main hand that sends a Cartographer Pulse. */
+  /**
+   * Whether this is the sneaking right click with a compass in the main hand that sends a Cartographer Pulse while the
+   * pulse binding shares its vanilla key.
+   */
   public static boolean pulseClick(PlayerInteractEvent e) {
     InteractAction action = e.action();
     return e.hand() == Hand.MAIN_HAND && (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
-        && e.player().isSneaking() && COMPASS.equals(e.player().inventory().mainHand().type());
+        && e.player().isSneaking() && COMPASS.equals(e.player().inventory().mainHand().type())
+        && BindingRoute.vanilla(e.player(), DiscoveryDeclarations.CARTOGRAPHER_PULSE);
   }
 
   /** Air blocks below the player's feet down to the first solid one, counting at most {@code max}. */
@@ -63,6 +71,12 @@ public final class PairFinds {
 
   /** Puts the stack in the player's inventory and drops what does not fit at their feet. */
   public static void give(PlayerRef player, ItemRef item) {
+    give(player, item, player.eyeLocation().add(player.eyeLocation().direction().multiply(1.2D)));
+  }
+
+  /** As {@link #give(PlayerRef, ItemRef)}, with the stack flying in from {@code from} where clients draw it. */
+  public static void give(PlayerRef player, ItemRef item, Loc from) {
+    FlyInPort.current().fly(item.copy(), from, player, FlyInSpec.SINGLE);
     List<ItemRef> overflow = player.inventory().addItem(item);
     for (ItemRef left : overflow) {
       player.world().dropItemNaturally(player.location().position(), left);

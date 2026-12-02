@@ -6,8 +6,11 @@ import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSpelunker;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -47,8 +50,31 @@ final class Ores {
     return found.size() > limit ? new ArrayList<>(found.subList(0, limit)) : found;
   }
 
+  /**
+   * Through-wall outlines in each ore's own colour, lit as a ripple from the player reaches them; false where the
+   * client draws no marks.
+   */
+  static boolean outline(Adaptation<?> owner, PlayerRef player, List<BlockRef> ores, int ticks) {
+    if (!ExcavationFidelity.marks(player) || ores.isEmpty()) {
+      return false;
+    }
+    Loc origin = player.location();
+    for (BlockRef ore : ores) {
+      int delay = ExcavationMotion.shellDelay(origin.distance(ore.center()), ExcavationFidelity.SONAR_BLOCKS_PER_TICK);
+      Runnable mark = () -> ExcavationFidelity.outline(owner.getId().toString(), "ore-" + ore.x() + ":" + ore.y()
+          + ":" + ore.z(), player, ore.location(), ExcavationSpelunker.markerColor(ore.type()), ticks);
+      if (delay <= 0 || !AdaptApi.scheduler().runEntity(player, mark, delay)) {
+        mark.run();
+      }
+    }
+    return true;
+  }
+
   /** Outlines {@code ores} in their Spelunker colors for {@code player} only, {@code pulses} times, {@code period} ticks apart. */
   static void show(Adaptation<?> owner, PlayerRef player, List<BlockRef> ores, int pulses, int period) {
+    if (outline(owner, player, ores, Math.max(1, pulses) * Math.max(1, period))) {
+      return;
+    }
     for (int pulse = 0; pulse < Math.max(1, pulses); pulse++) {
       AdaptApi.scheduler().runEntity(player, () -> {
         for (BlockRef ore : ores) {

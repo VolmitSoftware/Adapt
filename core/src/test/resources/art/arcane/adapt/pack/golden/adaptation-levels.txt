@@ -52,7 +52,7 @@ run adapt:ui/space ffffff <e011><e010><e00f><e00e><e00c>
 run adapt:ui/text/m1 f6edd8 Agility
 run adapt:ui/text/m1 b79c6e  / 
 run adapt:ui/text/m1 f2d98a Super Jump
-top:0 minecraft:bookx1 "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eSuper Jump" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump higher. @adapt:jump adapt:agility
+top:0 minecraft:bookx1 "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eSuper Jump" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump higher. | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0• Sneak, then jump @adapt:jump adapt:agility
 top:9 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel I" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+1 block | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eRefund 2 Knowledge @adapt:adapt_ui/art/pip/learned_1 adapt:agility
 top:10 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel II" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge @adapt:adapt_ui/art/pip/target_2_ring adapt:agility
 top:11 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eLevel III" | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+3 blocks | <00a7>x<00a7>8<00a7>d<00a7>2<00a7>6<00a7>1<00a7>dNeeds 4 more Knowledge @adapt:adapt_ui/art/pip/empty_3 adapt:agility

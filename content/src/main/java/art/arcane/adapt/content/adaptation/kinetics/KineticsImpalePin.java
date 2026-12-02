@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -122,10 +125,10 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
   }
 
   static void pinFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    Fx.now(owner, at, FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
+    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_IMPACT), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
         .ring(Particles.CRIT, 0.45D, 8, 0D)
         .dustBurst(PIN, 4, 0.3D, 1F)
-        .sound(Sounds.BLOCK_CHAIN_PLACE, 0.45F, 0.65F);
+        .sound(Sounds.BLOCK_CHAIN_PLACE, 0.45F, 0.65F));
   }
 
   @ConfigDescription("Spear hits at sweet range pin the target with heavy slowness.")

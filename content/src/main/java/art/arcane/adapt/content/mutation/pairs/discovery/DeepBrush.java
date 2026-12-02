@@ -3,12 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
@@ -61,14 +64,15 @@ public final class DeepBrush extends PairAbility<DeepBrush.Config> {
       }
       ExcavationLoot.Roll drawn = loot.roll(ExcavationFinds.TREASURE_TABLE, random);
       if (drawn != null) {
-        PairFinds.give(player, PairFinds.item(drawn.material().path(), drawn.amount()));
+        PairFinds.give(player, PairFinds.item(drawn.material().path(), drawn.amount()), use.center());
         found++;
       }
     }
     if (found <= 0) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WAX_ON, 8, 0.4D);
+    cue(use.center(), new FxCue(Id.adapt("discovery/brushed_find"), FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WAX_ON, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

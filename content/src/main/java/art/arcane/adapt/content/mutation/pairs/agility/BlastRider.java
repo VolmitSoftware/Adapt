@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,6 +32,8 @@ import java.util.UUID;
  * you land without fall damage.
  */
 public final class BlastRider extends PairAbility<BlastRider.Config> {
+  private static final Id CUE = Id.adapt("agility/blast_rider");
+  private static final Id CUE_LAND = Id.adapt("agility/blast_rider_land");
   private final Map<UUID, Long> blastAt = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   private final Map<UUID, Boolean> riding = playerState();
@@ -49,6 +55,7 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
     if (e.cause() == DamageCause.FALL) {
       if (riding.remove(player.uuid()) != null) {
         e.setCancelled(true);
+        land(player);
       }
       return;
     }
@@ -64,8 +71,8 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
     UUID id = player.uuid();
     boolean ground = player.isOnGround();
     Boolean before = wasOnGround.put(id, ground);
-    if (ground && before != null && !before && !riding.isEmpty()) {
-      riding.remove(id);
+    if (ground && before != null && !before && !riding.isEmpty() && riding.remove(id) != null) {
+      land(player);
     }
     Long at = blastAt.get(id);
     if (at == null || before == null || !before || ground || player.velocity().y() <= getConfig().jumpVelocity) {
@@ -80,12 +87,18 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    player.setVelocity(player.velocity().multiply(byLevel(getConfig().throwByLevel, use.level())));
+    MotionPush.velocity(player, player.velocity().multiply(byLevel(getConfig().throwByLevel, use.level())));
     riding.put(player.uuid(), true);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.EXPLOSION, 1, 0.1D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.3F, 1.6F);
+        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.3F, 1.6F));
     return Outcome.INSTANT;
+  }
+
+  private void land(PlayerRef player) {
+    cue(player.location(), FxCue.of(CUE_LAND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .ring(Particles.SMOKE, 1.0D, 10, 0.1D)
+        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.4F));
   }
 
   @ConfigDescription("A jump soon after an explosion throws you rides the blast further, and the landing does not hurt.")

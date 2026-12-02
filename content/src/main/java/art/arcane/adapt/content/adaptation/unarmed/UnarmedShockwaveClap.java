@@ -27,17 +27,25 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -59,8 +67,10 @@ import java.util.UUID;
 public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.Config> {
   public static final Id ID = Id.adapt("unarmed/shockwave_clap");
   private static final Rgb WAVE_COLOR = new Rgb(255, 255, 255);
+  private static final int SHOCK_TRAVEL_TICKS = 8;
   private final Map<UUID, Long> nextClapAt = playerState();
   private final Cooldowns failCue = cooldowns();
+  private Subscription clapKey = Subscription.NONE;
   private final UnarmedShockwave shockwave = new UnarmedShockwave(this, (PlayerRef player, List<LivingRef> hits) -> {
     xp(player, getConfig().xpPerTargetHit * hits.size());
     addStat(player, "unarmed.shockwave-clap.mobs-clapped", hits.size());
@@ -108,7 +118,24 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() || (preferenceEnabled(p, UnarmedPreferences.AIRBORNE) && p.isOnGround())) {
+    if (p.isSneaking() && BindingRoute.vanilla(p, UnarmedDeclarations.CLAP)) {
+      clap(p);
+    }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    clapKey = BindingRoute.on(this, UnarmedDeclarations.CLAP, this::clap);
+  }
+
+  @Override
+  public void unregister() {
+    clapKey.cancel();
+    super.unregister();
+  }
+
+  private void clap(PlayerRef p) {
+    if (preferenceEnabled(p, UnarmedPreferences.AIRBORNE) && p.isOnGround()) {
       return;
     }
 
@@ -150,13 +177,29 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     addStat(p, "unarmed.shockwave-clap.claps", 1);
   }
 
-  static void waveFx(Adaptation<?> owner, PlayerRef cause, Loc origin, Vec3 look, double range) {
-    Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.6F, Sounds.BLOCK_BELL_RESONATE, 0.7F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.7F);
+  static void waveFx(Adaptation<?> owner, PlayerRef cause, Loc origin, Vec3 look, double range, double coneDot) {
+    boolean ring = look.lengthSquared() < 1.0E-6D;
+    if (ring && ShockPort.current().shock(origin, new ShockSpec(range, 1.0D, SHOCK_TRAVEL_TICKS, cause))) {
+      Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
+          .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.6F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.7F);
+      return;
+    }
     Loc center = origin.add(look.multiply(0.6)).add(0, 1.0D, 0);
-    Fx.now(owner, center, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0.1D, 0.02D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0);
+    FxArgs args = FxArgs.builder().vector("look", look).number("range", range).flag("ring", ring).build();
+    Fx.cue(owner, origin, new FxCue(UnarmedDeclarations.cue("clap"), args), FxPriority.COMBAT, FxKind.AESTHETIC, cause,
+        (FxEmitter fx) -> fx.chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.6F, Sounds.BLOCK_BELL_RESONATE, 0.7F, 1.4F,
+                Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.7F)
+            .particle(Particles.EXPLOSION, 1, look.x() * 0.6D, 1.0D, look.z() * 0.6D, 0.1D, 0.02D)
+            .particle(Particles.SWEEP_ATTACK, 1, look.x() * 0.6D, 1.0D, look.z() * 0.6D, 0, 0));
+    Vec3 flat = new Vec3(look.x(), 0D, look.z());
+    double coneDegrees = 2.0D * Math.toDegrees(Math.acos(Math.max(-1.0D, Math.min(1.0D, coneDot))));
+    if (!ring && flat.lengthSquared() > 1.0E-6D && ShockPort.current().shock(origin,
+        new ShockSpec(range, 1.0D, SHOCK_TRAVEL_TICKS, cause).cone(flat.normalize(), coneDegrees))) {
+      return;
+    }
+    if (ShockPort.current().available()) {
+      return;
+    }
     int ringPoints = Math.min(28, 12 + (int) (range * 2));
     FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
         .duration(5)
@@ -167,8 +210,9 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
   }
 
   static void impactFx(Adaptation<?> owner, PlayerRef cause, Loc targetLocation) {
-    Fx.now(owner, targetLocation.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.CLOUD, 3, 0, 0, 0, 0.15D, 0.03D);
+    FxArgs push = FxArgs.builder().vector("direction", targetLocation.position().subtract(cause.location().position())).build();
+    Fx.cue(owner, targetLocation.add(0, 1, 0), new FxCue(UnarmedDeclarations.cue("clap_impact"), push), FxPriority.COMBAT,
+        FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx.particle(Particles.CLOUD, 3, 0, 0, 0, 0.15D, 0.03D));
   }
 
   private void playBlocked(PlayerRef p) {
@@ -177,9 +221,11 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     }
 
     failCue.mark(p.uuid());
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.25F, 0.5F);
+    cue(p.eyeLocation(), new FxCue(UnarmedDeclarations.cue("clap_fizzle"), FxArgs.builder()
+        .vector("direction", p.eyeLocation().direction()).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.25F, 0.5F));
   }
 
   private double getRange(int level) {

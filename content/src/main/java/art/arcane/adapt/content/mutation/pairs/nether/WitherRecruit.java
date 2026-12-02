@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -125,22 +129,25 @@ public final class WitherRecruit extends PairAbility<WitherRecruit.Config> {
       return Outcome.MISSED;
     }
     recruits.put(player.uuid(), recruit);
+    NetherKit.layer(recruit, NetherDeclarations.Layers.SOUL_BOUND, 0, 0);
     masters.put(recruit.uuid(), player.uuid());
     AdaptApi.scheduler().runEntity(recruit, () -> {
       if (recruits.remove(player.uuid(), recruit)) {
         dismiss(recruit);
       }
     }, getConfig().servantTicks);
-    fx(at.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .column(Particles.SOUL, 12, 2D)
-        .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.7F, 0.6F);
+    cue(at.add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.RECRUIT_RISE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .column(Particles.SOUL, 12, 2D)
+            .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.7F, 0.6F));
     return Outcome.lasting(recruit, getConfig().servantTicks);
   }
 
   private void dismiss(MobRef recruit) {
     masters.remove(recruit.uuid());
     if (recruit.isValid()) {
-      fx(recruit.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, null).burst(Particles.SOUL, 10, 0.4D);
+      cue(recruit.location().add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.RECRUIT_FADE), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, null, (FxEmitter fallback) -> fallback.burst(Particles.SOUL, 10, 0.4D));
       recruit.remove();
     }
   }

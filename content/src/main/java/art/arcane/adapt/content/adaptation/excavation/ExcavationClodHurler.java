@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -10,17 +11,25 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.BlockFling;
-import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -106,7 +115,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     }
 
     @Override
-    public void flingFx(PlayerRef owner, Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
+    public void flingFx(PlayerRef owner, Loc spawn, EntityRef ball, BlockStateRef block, int flightTicks) {
       BlockFling.launchFx(ExcavationClodHurler.this, owner, spawn, ball, block, flightTicks);
     }
 
@@ -229,6 +238,12 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     double distance = spawn.position().distance(BlockFling.aimPoint(target, 0));
     int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
     Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
+    if (throwReal(p, aim, spawn, velocity, carried, ticks)) {
+      e.items().remove(drop);
+      cooldowns.mark(p.uuid(), cooldownMillis(getActiveLevel(p)));
+      addStat(p, "excavation.clod-hurler.thrown", 1);
+      return;
+    }
     ItemRef look = lookOf(aim.state(), carried);
     AxeThrow.Fling fling = new AxeThrow.Fling(carried, aim.state(), look, velocity, aim.damage(), true, true,
         ticks + getConfig().flightGraceTicks);
@@ -236,8 +251,50 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
       return;
     }
     e.items().remove(drop);
-    cooldowns.mark(p.uuid());
+    cooldowns.mark(p.uuid(), cooldownMillis(getActiveLevel(p)));
     addStat(p, "excavation.clod-hurler.thrown", 1);
+  }
+
+  /** Throws the dug block as a registered thrown block; false where thrown entities are unavailable. */
+  private boolean throwReal(PlayerRef p, Aim aim, Loc spawn, Vec3 velocity, ItemRef carried, int ticks) {
+    ThrownPort port = ThrownPort.current();
+    if (!port.available()) {
+      return false;
+    }
+    Id block = carried.type();
+    ExcavationClods.Flight flight = new ExcavationClods.Flight(aim.damage());
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK)
+        .spin(14D / heft(block))
+        .lifetimeTicks(ticks + getConfig().flightGraceTicks)
+        .onHit((ThrownHit hit) -> landed(p, hit, aim, carried, flight))
+        .build();
+    return port.throwBlock(p, aim.state(), spawn, velocity, spec).isPresent();
+  }
+
+  private void landed(PlayerRef owner, ThrownHit hit, Aim aim, ItemRef carried, ExcavationClods.Flight flight) {
+    Loc impact = hit.at();
+    flight.current(hit.thrown());
+    if (hit.entity() instanceof LivingRef target && isQuarry(target) && owner.isOnline()) {
+      ExcavationClods.publish(new ExcavationClods.Strike(owner, target, carried.type(), impact, flight));
+      AbilityDamage.deal(target, flight.damage(), owner);
+      addStat(owner, "excavation.clod-hurler.hits", 1);
+      if (MobOrigin.paysKillReward(getSkill(), owner, target)) {
+        xp(owner, target.location(), getConfig().xpPerHit, "excavation:clod-hurler");
+      }
+      BlockFling.hitFx(this, owner, target);
+    }
+    ExcavationFidelity.cue(this, impact, "clod_impact", FxArgs.builder().id("block", carried.type()).build(),
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter ignored) -> BlockFling.impactFx(this, owner, impact, aim.state()));
+    if (flight.takeRedirect()) {
+      return;
+    }
+    hit.thrown().remove();
+    if (owner.isOnline()) {
+      ExcavationFinds.surface(owner, impact, carried, null);
+    } else {
+      impact.world().dropItemNaturally(impact.position(), carried);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

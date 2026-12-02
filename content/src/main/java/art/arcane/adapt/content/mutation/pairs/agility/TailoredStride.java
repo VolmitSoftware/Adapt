@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -31,6 +35,8 @@ import java.util.UUID;
  * sprint, and that extra plating lingers longer once you stop.
  */
 public final class TailoredStride extends PairAbility<TailoredStride.Config> {
+  private static final Id CUE_TAILOR = Id.adapt("agility/tailored_stride");
+  private static final Id LAYER_GLOW = LayerLook.declare(Id.adapt("agility/masterwork_glow"), LayerLook.pips(0xC9A8FF));
   private static final String SLOT = "tailored-stride";
   private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET);
@@ -69,6 +75,9 @@ public final class TailoredStride extends PairAbility<TailoredStride.Config> {
     long linger = getConfig().sampleTicks * 2L + (pieces * byLevel(getConfig().lingerTicksPerPieceByLevel, level));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ARMOR, extra,
         AttributeOperation.ADD_VALUE, linger);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(LAYER_GLOW).value(pieces).forTicks((int) linger));
+    }
     if (tailored.put(player.uuid(), true) == null) {
       fire(player, null, player.location(), false);
     }
@@ -77,7 +86,7 @@ public final class TailoredStride extends PairAbility<TailoredStride.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    fx(player, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).dome(Particles.WAX_ON, 0.8D, 8);
+    cue(player, AgilityMoves.cue(CUE_TAILOR, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.dome(Particles.WAX_ON, 0.8D, 8));
     return Outcome.INSTANT;
   }
 

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,22 +13,31 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.Environment;
 
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 
 /** Hunter leading Nether, third ability: your snares in the Nether set fire to whatever trips them. */
 public final class EmberSnare extends PairAbility<EmberSnare.Config> {
   private final BiConsumer<PlayerRef, LivingRef> listener = this::caught;
+  private final BiPredicate<PlayerRef, Loc> ember = this::lit;
 
   public EmberSnare(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
     HunterSnares.CATCH_LISTENERS.add(listener);
+    HunterSnares.EMBER.add(ember);
+  }
+
+  private boolean lit(PlayerRef owner, Loc at) {
+    return getActiveLevel(owner) > 0 && at.world() != null && at.world().environment() == Environment.NETHER;
   }
 
   @Override
@@ -49,7 +60,8 @@ public final class EmberSnare extends PairAbility<EmberSnare.Config> {
     int ticks = byLevel(getConfig().fireTicksByLevel, use.level());
     AdaptApi.scheduler().runEntity(caught, () -> {
       caught.setFireTicks(Math.max(caught.fireTicks(), ticks));
-      fx(caught.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.FLAME, 8, 0.3D);
+      cue(caught.location(), FxCue.of(HunterPairCues.EMBER_SNARE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.FLAME, 8, 0.3D));
     });
     return Outcome.INSTANT;
   }
@@ -57,6 +69,7 @@ public final class EmberSnare extends PairAbility<EmberSnare.Config> {
   @Override
   public void unregister() {
     HunterSnares.CATCH_LISTENERS.remove(listener);
+    HunterSnares.EMBER.remove(ember);
     super.unregister();
   }
 

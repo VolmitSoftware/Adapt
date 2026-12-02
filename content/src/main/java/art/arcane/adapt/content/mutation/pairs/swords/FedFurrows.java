@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -26,6 +27,9 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /** Swords leading Herbalism, third ability: a sword kill on grass or farmland grows the crops around the body a stage. */
 public final class FedFurrows extends PairAbility<FedFurrows.Config> {
@@ -88,8 +92,9 @@ public final class FedFurrows extends PairAbility<FedFurrows.Config> {
     if (grown <= 0) {
       return Outcome.MISSED;
     }
-    fx(center.add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, Math.min(24, grown * 2), radius * 0.5D, 0.3D, radius * 0.5D, 0D, 0D);
+    int sprouted = grown;
+    cue(center.add(0, 0.5D, 0), new FxCue(SwordsDeclarations.CUE_FED_FURROWS, FxArgs.builder().number("radius", radius).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.HAPPY_VILLAGER, Math.min(24, sprouted * 2), radius * 0.5D, 0.3D, radius * 0.5D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

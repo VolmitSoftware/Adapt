@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -33,6 +38,7 @@ import java.util.Set;
 
 /** Kinetics leading Axes, second ability: a smash beside a tree shakes its logs loose into your inventory. */
 public final class TimberQuake extends PairAbility<TimberQuake.Config> {
+  private static final Id CUE_QUAKE = Id.adapt("kinetics/timber_quake");
   private static final int REACH = 2;
   private static final int MAX_VISITED = 512;
   private static final BlockFace[] FACES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH,
@@ -74,6 +80,30 @@ public final class TimberQuake extends PairAbility<TimberQuake.Config> {
     PlayerRef p = use.player();
     List<BlockRef> logs = connectedLogs(start, byLevel(getConfig().logsByLevel, use.level()));
     ItemRef tool = ItemKinds.isAxe(p.inventory().offHand()) ? p.inventory().offHand() : p.inventory().mainHand();
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> allowed = new ArrayList<>();
+      for (BlockRef log : logs) {
+        if (canBlockBreak(p, log.location())) {
+          allowed.add(log);
+        }
+      }
+      if (allowed.isEmpty()) {
+        return Outcome.MISSED;
+      }
+      BreakWaveSpec wave = new BreakWaveSpec(1, 2, (BlockRef log) -> {
+        for (ItemRef drop : log.drops(tool, p)) {
+          FlyInPort.current().fly(drop, log.center(), p, FlyInSpec.SINGLE);
+          for (ItemRef left : p.inventory().addItem(drop)) {
+            p.world().dropItem(p.location().position(), left);
+          }
+        }
+        log.setType(AIR, true);
+      }, () -> shakeLeaves(p, allowed, tool, allowed.size() * getConfig().leavesPerLog));
+      if (BreakWavePort.current().start(p, allowed, wave)) {
+        cue(start.center(), KineticsKit.cue(CUE_QUAKE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+        return Outcome.INSTANT;
+      }
+    }
     List<BlockRef> felledLogs = new ArrayList<>();
     for (BlockRef log : logs) {
       if (!canBlockBreak(p, log.location())) {
@@ -91,9 +121,9 @@ public final class TimberQuake extends PairAbility<TimberQuake.Config> {
       return Outcome.MISSED;
     }
     shakeLeaves(p, felledLogs, tool, felledLogs.size() * getConfig().leavesPerLog);
-    fx(start.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+    cue(start.center(), KineticsKit.cue(CUE_QUAKE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CLOUD, 8, 0, 0.5D, 0, 0.5D, 0.03D)
-        .sound(Sounds.BLOCK_WOOD_BREAK, 1F, 0.7F);
+        .sound(Sounds.BLOCK_WOOD_BREAK, 1F, 0.7F));
     return Outcome.INSTANT;
   }
 

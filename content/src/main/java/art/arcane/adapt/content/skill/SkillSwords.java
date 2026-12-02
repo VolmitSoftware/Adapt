@@ -67,6 +67,8 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Set;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
 
 public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   public static final Id ID = Id.adapt("swords");
@@ -224,12 +226,15 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
       }
       setCooldown(p);
       combat.award(p, e.entity().location(), getConfig().damageXPMultiplier * creditedDamage);
-      FxEmitter pulse = fx(e.entity().location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, heavy ? 8 : (crit ? 5 : 3), 0, 0, 0, 0.25D, 0.05D)
-          .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.2F, 1.4F);
-      if (heavy) {
-        pulse.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.35F, 0.9F);
-      }
+      cue(e.entity().location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_HIT_PULSE, FxArgs.builder()
+              .vector("direction", p.location().direction()).integer("weight", heavy ? 2 : (crit ? 1 : 0)).build()),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter pulse) -> {
+            pulse.particle(Particles.CRIT, heavy ? 8 : (crit ? 5 : 3), 0, 0, 0, 0.25D, 0.05D)
+                .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.2F, 1.4F);
+            if (heavy) {
+              pulse.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.35F, 0.9F);
+            }
+          });
     });
   }
 

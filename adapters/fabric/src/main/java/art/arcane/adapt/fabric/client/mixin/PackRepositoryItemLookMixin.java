@@ -1,5 +1,6 @@
 package art.arcane.adapt.fabric.client.mixin;
 
+import art.arcane.adapt.client.art.MinecraftArtPack;
 import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
 import net.minecraft.client.resources.ClientPackSource;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Adds the item look pack to the client's resource pack repository, the one built over {@link ClientPackSource}. */
+/** Adds the item look and art override packs to the client's resource pack repository, the one built over {@link ClientPackSource}. */
 @Mixin(PackRepository.class)
 public abstract class PackRepositoryItemLookMixin {
     @Shadow
@@ -29,6 +30,7 @@ public abstract class PackRepositoryItemLookMixin {
             if (source instanceof ClientPackSource) {
                 Set<RepositorySource> all = new LinkedHashSet<>(sources);
                 all.add(MinecraftItemLookPack.SOURCE);
+                all.add(MinecraftArtPack.SOURCE);
                 sources = all;
                 return;
             }

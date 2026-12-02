@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -99,8 +102,9 @@ public final class DiggersDraught extends PairAbility<DiggersDraught.Config> {
     long now = System.currentTimeMillis();
     until.put(use.player().uuid(), now + millis);
     HudStatus.duration(use.player().uuid(), this, now, millis);
-    fx(use.player().location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CRIT, 8, 0.3D, 0.4D, 0.3D, 0.1D, 0D);
+    cue(use.player().location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.DIGGERS_DRILL), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.CRIT, 8, 0.3D, 0.4D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

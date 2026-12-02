@@ -5,6 +5,9 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,12 +17,17 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Unarmed leading Pickaxe, second ability: a creature thrown with Grapple into stone breaks a hole in it. */
 public final class WallDriver extends HurlAbility<WallDriver.Config> {
@@ -61,19 +69,28 @@ public final class WallDriver extends HurlAbility<WallDriver.Config> {
     Vec3 travel = new Vec3(impact.velocity().x(), 0D, impact.velocity().z());
     Vec3 step = travel.lengthSquared() < 1.0E-6D ? Vec3.ZERO : travel.normalize();
     int depth = byLevel(getConfig().depthByLevel, use.level());
+    List<BlockRef> hole = new ArrayList<>();
     for (int distance = 0; distance < depth; distance++) {
       for (int height = 0; height <= 1; height++) {
         BlockRef block = impact.wall().relative((int) Math.round(step.x() * distance), height,
             (int) Math.round(step.z() * distance));
         if (stone(block.type()) && !Mutations.farmed(block) && canBlockBreak(player, block.location())) {
-          block.breakNaturally(AdaptApi.platform().host().items().empty());
+          hole.add(block);
         }
       }
     }
+    UnarmedFx.shock(impact.wall().center(), 1.5D, 0.6D, player);
+    if (!UnarmedFx.breakWave(player, hole, (BlockRef block) -> block.breakNaturally(AdaptApi.platform().host().items().empty()))) {
+      for (BlockRef block : hole) {
+        block.breakNaturally(AdaptApi.platform().host().items().empty());
+      }
+    }
     AbilityDamage.deal(target, byLevel(getConfig().damageByLevel, use.level()), player);
-    fx(impact.wall().center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.blockCrack(impact.wall().state()), 16, 0.4D, 0.4D, 0.4D, 0.1D, 0D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 1F, 0.6F);
+    cue(impact.wall().center(), new FxCue(UnarmedDeclarations.cue("wall_crack"), FxArgs.builder()
+        .id("block", impact.wall().type()).vector("direction", player.location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .particle(Particles.blockCrack(impact.wall().state()), 16, 0.4D, 0.4D, 0.4D, 0.1D, 0D)
+            .sound(Sounds.BLOCK_STONE_BREAK, 1F, 0.6F));
     return Outcome.INSTANT;
   }
 

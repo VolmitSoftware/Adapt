@@ -34,7 +34,8 @@ function string(text) {
   return Buffer.concat([varint(bytes.length), bytes])
 }
 
-const hello = (version, mask) => Buffer.concat([Buffer.from([32]), varint(version), varint(mask)])
+const build = () => Buffer.concat([string('3.0.0'), string('bot'), string('mineflayer'), string('26.1'), varint(0)])
+const hello = (version, mask) => Buffer.concat([Buffer.from([32]), varint(version), varint(mask), build()])
 const learn = (id, level, revision) => Buffer.concat([Buffer.from([33]), string(id), varint(level), varint(revision)])
 
 /**
@@ -67,7 +68,7 @@ export default {
       () => frames.slice(after).some(frame => frame[0] === opcode), { label, timeoutMs: 15000, intervalMs: 50 })
 
     await context.command(`/adaptqa afford ${actor.bot.username} rift`, /^ADAPT_QA AFFORD rift/, 15000)
-    client.writeChannel(CHANNEL, hello(1, 31))
+    client.writeChannel(CHANNEL, hello(4, 31))
     await waitFor(S2C.accept, 'Accept arrives')
     await waitFor(S2C.catalog, 'Catalog arrives')
     await waitFor(S2C.player, 'Player view arrives')

@@ -13,6 +13,10 @@ public interface UiHost {
     /** Plays the button click through the client's sound settings. */
     void playClick();
 
+    /** Plays the quiet chime of an ability coming off cooldown. */
+    default void playReady() {
+    }
+
     String clipboard();
 
     void setClipboard(String text);

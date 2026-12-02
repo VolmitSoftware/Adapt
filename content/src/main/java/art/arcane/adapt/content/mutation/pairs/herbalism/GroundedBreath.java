@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,6 +25,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class GroundedBreath extends PairAbility<GroundedBreath.Config> {
   private static final int FULL = 20;
+  private static final Rgb SHANK_REFILL = new Rgb(230, 170, 70);
   private static final double STILL_SQUARED = 0.01D;
   private final Map<UUID, Breath> breaths = new ConcurrentHashMap<>();
 
@@ -94,9 +101,19 @@ public final class GroundedBreath extends PairAbility<GroundedBreath.Config> {
     if (player.foodLevel() >= FULL) {
       return Outcome.MISSED;
     }
-    player.setFoodLevel(Math.min(FULL, player.foodLevel() + getConfig().foodPerRefill));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.COMPOSTER, 4, 0, 0.3D, 0, 0.3D, 0.02D);
+    int before = player.foodLevel();
+    player.setFoodLevel(Math.min(FULL, before + getConfig().foodPerRefill));
+    ScreenPort screen = ScreenPort.current();
+    if (!screen.renders(player) || !screen.hud(player, HudWidgets.FOOD_POUR, FxArgs.builder()
+        .number(HudWidgets.FROM, before / (double) FULL)
+        .number(HudWidgets.VALUE, player.foodLevel() / (double) FULL)
+        .integer(HudWidgets.TICKS, 16)
+        .build())) {
+      HerbalismHungryShield.hudFlash(player, SHANK_REFILL);
+    }
+    HerbalismFidelity.cue(this, player.location().add(0D, 1D, 0D), "breath_refill", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.COMPOSTER, 4, 0, 0.3D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

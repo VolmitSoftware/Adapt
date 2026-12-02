@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -75,11 +76,13 @@ public final class TameLastStand {
     }
 
     UUID petId = living.uuid();
-    if (!saveCd.isReady(petId, cooldownMillis.applyAsLong(level))) {
+    long saveCooldownMillis = cooldownMillis.applyAsLong(level);
+    if (!saveCd.isReady(petId, saveCooldownMillis)) {
       return null;
     }
 
     saveCd.mark(petId);
+    HudStatus.cooldown(player, owner, saveCooldownMillis);
     e.setDamage(0);
     e.setCancelled(true);
     living.setHealth(1.0);

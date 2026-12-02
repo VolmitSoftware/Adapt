@@ -18,6 +18,11 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -71,6 +76,8 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
   static final int ROTATION_STEPS = 16;
   private static final int NORTH_ROTATION = 8;
 
+  private Subscription rotateKey = Subscription.NONE;
+
   public ArchitectSmartShape() {
     super(ID);
     registerConfiguration(Config.class);
@@ -116,54 +123,84 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
     }
 
     PlayerRef p = e.player();
+    if (!BindingRoute.vanilla(p, ArchitectDeclarations.BIND_ROTATE)) {
+      if (action == InteractAction.LEFT_CLICK_BLOCK && emptyHand(p)
+          && BindingRoute.down(p, ArchitectDeclarations.BIND_ROTATE)) {
+        e.setCancelled(true);
+      }
+      return;
+    }
     withAdaptedPlayer(p, () -> {
-      if (!p.isSneaking()) {
+      if (!p.isSneaking() || !emptyHand(p)) {
         return;
       }
-
-      ItemRef hand = p.inventory().mainHand();
-      if (ItemKinds.isItem(hand) && !hand.isEmpty()) {
-        return;
-      }
-
       BlockRef target = action == InteractAction.LEFT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
-      if (target == null) {
-        return;
+      if (target != null && rotate(p, target)) {
+        e.setCancelled(true);
       }
-
-      if (!canBlockPlace(p, target.location())) {
-        return;
-      }
-
-      BlockStateRef data = target.state();
-      Families family = preference(p, FAMILIES);
-      if ((family == Families.DIRECTIONAL && data.property(FACING) == null)
-          || (family == Families.ROTATABLE && data.property(ROTATION) == null)
-          || (family == Families.PILLARS && data.property(AXIS) == null)) {
-        return;
-      }
-      Rotation rotation = rotateData(data);
-      int options = rotation.options();
-      if (options > 1 && preferenceEnabled(p, REVERSE)) {
-        for (int index = 1; index < options - 1; index++) {
-          rotation = rotateData(rotation.state());
-        }
-      }
-      if (options <= 0) {
-        fx(target.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-            .sound(Sounds.BLOCK_WOODEN_BUTTON_CLICK_OFF, 0.25f, 0.9f);
-        return;
-      }
-
-      target.setState(rotation.state(), true);
-      e.setCancelled(true);
-      fx(target.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .ring(Particles.CRIT, 0.55D, 8, 0.3D)
-          .chord(Sounds.ITEM_AXE_STRIP, 0.45f, 1.8f, Sounds.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 1.6f);
-      xp(p, Math.max(getConfig().minXpPerRotate, options * getConfig().xpPerOrientationOption));
-      addStat(p, "architect.smart-shape.rotations", 1);
-      Mutations.landed(this, p);
     });
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    rotateKey = BindingRoute.on(this, ArchitectDeclarations.BIND_ROTATE, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    rotateKey.cancel();
+    rotateKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void pressed(PlayerRef p) {
+    withAdaptedPlayer(p, () -> {
+      BlockRef target = p.targetBlock(5);
+      if (target != null) {
+        rotate(p, target);
+      }
+    });
+  }
+
+  private static boolean emptyHand(PlayerRef p) {
+    ItemRef hand = p.inventory().mainHand();
+    return !ItemKinds.isItem(hand) || hand.isEmpty();
+  }
+
+  private boolean rotate(PlayerRef p, BlockRef target) {
+    if (!canBlockPlace(p, target.location())) {
+      return false;
+    }
+
+    BlockStateRef data = target.state();
+    Families family = preference(p, FAMILIES);
+    if ((family == Families.DIRECTIONAL && data.property(FACING) == null)
+        || (family == Families.ROTATABLE && data.property(ROTATION) == null)
+        || (family == Families.PILLARS && data.property(AXIS) == null)) {
+      return false;
+    }
+    Rotation rotation = rotateData(data);
+    int options = rotation.options();
+    if (options > 1 && preferenceEnabled(p, REVERSE)) {
+      for (int index = 1; index < options - 1; index++) {
+        rotation = rotateData(rotation.state());
+      }
+    }
+    if (options <= 0) {
+      fx(target.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+          .sound(Sounds.BLOCK_WOODEN_BUTTON_CLICK_OFF, 0.25f, 0.9f);
+      return false;
+    }
+
+    target.setState(rotation.state(), true);
+    cue(target.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.ROTATE), FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+            .ring(Particles.CRIT, 0.55D, 8, 0.3D)
+            .chord(Sounds.ITEM_AXE_STRIP, 0.45f, 1.8f, Sounds.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 1.6f));
+    xp(p, Math.max(getConfig().minXpPerRotate, options * getConfig().xpPerOrientationOption));
+    addStat(p, "architect.smart-shape.rotations", 1);
+    Mutations.landed(this, p);
+    return true;
   }
 
   /**

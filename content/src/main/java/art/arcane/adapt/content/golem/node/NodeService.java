@@ -864,7 +864,7 @@ public final class NodeService extends GolemService {
       if (scanHook != null) {
         scanHook.invalidated(key);
       }
-      renderer.despawn(key);
+      renderer.release(key);
       GolemancyRuntime.reveal().ifPresent(reveal -> reveal.nodeGone(key));
     }
   }

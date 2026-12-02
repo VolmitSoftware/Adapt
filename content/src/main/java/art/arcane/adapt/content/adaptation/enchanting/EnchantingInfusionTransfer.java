@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -37,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -51,7 +55,6 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-
 
 public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfusionTransfer.Config> {
   public static final Id ID = Id.adapt("enchanting/infusion_transfer");
@@ -160,7 +163,13 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
     addStat(p, "enchanting.infusion-transfer.transfers", 1);
     xp(p, getConfig().skillXpOnTransfer);
     HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.infusion_transfer.message").withMarkup("enchantment", transfer.path().replace('_', ' ')).withMarkup("level", String.valueOf(enchantLevel)).resolve());
-    transferFx(p);
+    EnchantingCues.play(this, EnchantingCues.menuTop(p), EnchantingDeclarations.CUE_INFUSION,
+        FxArgs.builder().id("p", AdaptParticles.GLYPH.type()).integer("kept", survives ? 4 : 0).build(), FxPriority.TRANSITION, p,
+        (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            transferFx(p);
+          }
+        });
     AdaptApi.scheduler().runEntity(p, p::updateInventory, 1);
   }
 

@@ -2,8 +2,11 @@ package art.arcane.adapt.bukkit.port;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.client.link.ClientLink;
+import art.arcane.adapt.client.link.FidelityChannels;
+import art.arcane.adapt.client.link.FidelityLinkTransport;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.FrameCodec;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.server.ClientUiService;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,13 +27,15 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * {@link ClientLink} over the {@code adapt:ui} plugin messaging channel. A client may send its hello before the server
  * sees the channel registration; the accept is then held until {@link PlayerRegisterChannelEvent}. Inbound payloads go
- * to the running {@link ClientUiService}.
+ * to the running {@link ClientUiService}. It also carries {@code adapt:fx} for the shapes, cues and marks a Bukkit
+ * server serves; it never opens {@code adapt:motion}.
  */
 public final class BukkitClientLink implements ClientLink, PluginMessageListener, Listener {
   private static volatile BukkitClientLink installed;
 
   private final Plugin plugin;
   private final Map<UUID, byte[]> heldAccepts = new ConcurrentHashMap<>();
+  private final FxTransport fx = new FxTransport();
 
   private BukkitClientLink(Plugin plugin) {
     this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -41,8 +46,10 @@ public final class BukkitClientLink implements ClientLink, PluginMessageListener
     Messenger messenger = plugin.getServer().getMessenger();
     messenger.registerOutgoingPluginChannel(plugin, ClientProtocol.CHANNEL);
     messenger.registerIncomingPluginChannel(plugin, ClientProtocol.CHANNEL, link);
+    messenger.registerOutgoingPluginChannel(plugin, FidelityProtocol.FX_CHANNEL);
     plugin.getServer().getPluginManager().registerEvents(link, plugin);
     AdaptPorts.install(ClientLink.class, link);
+    AdaptPorts.install(FidelityChannels.Transport.class, link.fx);
     installed = link;
   }
 
@@ -53,10 +60,12 @@ public final class BukkitClientLink implements ClientLink, PluginMessageListener
       return;
     }
     AdaptPorts.uninstall(ClientLink.class);
+    AdaptPorts.uninstall(FidelityChannels.Transport.class);
     HandlerList.unregisterAll(link);
     Messenger messenger = link.plugin.getServer().getMessenger();
     messenger.unregisterIncomingPluginChannel(link.plugin, ClientProtocol.CHANNEL, link);
     messenger.unregisterOutgoingPluginChannel(link.plugin, ClientProtocol.CHANNEL);
+    messenger.unregisterOutgoingPluginChannel(link.plugin, FidelityProtocol.FX_CHANNEL);
     link.heldAccepts.clear();
   }
 
@@ -107,5 +116,27 @@ public final class BukkitClientLink implements ClientLink, PluginMessageListener
   @EventHandler(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
     heldAccepts.remove(event.getPlayer().getUniqueId());
+    fx.quit(event.getPlayer().getUniqueId());
+  }
+
+  /** {@code adapt:fx} as a plugin message channel, serving only the Bukkit tier's capabilities. */
+  private final class FxTransport extends FidelityLinkTransport {
+    private FxTransport() {
+      super(FidelityProtocol.BUKKIT_TIER, System::currentTimeMillis);
+    }
+
+    @Override
+    protected boolean open(UUID playerId, String channel) {
+      Player player = plugin.getServer().getPlayer(playerId);
+      return player != null && player.isOnline() && player.getListeningPluginChannels().contains(channel);
+    }
+
+    @Override
+    protected void deliver(UUID playerId, String channel, byte[] frame) {
+      Player player = plugin.getServer().getPlayer(playerId);
+      if (player != null && player.isOnline() && frame.length <= Messenger.MAX_MESSAGE_SIZE) {
+        player.sendPluginMessage(plugin, channel, frame);
+      }
+    }
   }
 }

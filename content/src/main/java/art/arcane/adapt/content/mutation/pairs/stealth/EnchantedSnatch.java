@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +27,8 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,6 +38,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * first, and from farther away than other drops.
  */
 public final class EnchantedSnatch extends PairAbility<EnchantedSnatch.Config> {
+  private static final Rgb GLINT = new Rgb(196, 120, 255);
+  private static final double SIGHT_PAST_REACH = 3D;
+  private static final int MARK_TICKS = 6;
   private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
 
   public EnchantedSnatch(MutationSlot slot) {
@@ -52,6 +64,7 @@ public final class EnchantedSnatch extends PairAbility<EnchantedSnatch.Config> {
       return;
     }
     nextPulse.put(player.uuid(), now + getConfig().pulseMillis);
+    markDrops(player);
     fire(player, null, player.location(), false);
   }
 
@@ -67,6 +80,12 @@ public final class EnchantedSnatch extends PairAbility<EnchantedSnatch.Config> {
     int pulled = 0;
     for (ItemEntityRef drop : StealthKit.drops(player, reach, getConfig().maxItems,
         (ItemEntityRef item) -> enchanted(item.item()) && canSnatchItem(player, item))) {
+      Loc at = drop.location();
+      if (UnarmedFx.flyIn(drop.item(), at, player)) {
+        cue(at, new FxCue(StealthDeclarations.cue("glint_trail"), StealthFx.toward(at, player.location().add(0, 1, 0))
+            .build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+        });
+      }
       if (safeGiveItem(player, drop, drop.item().copy())) {
         pulled++;
       }
@@ -74,8 +93,22 @@ public final class EnchantedSnatch extends PairAbility<EnchantedSnatch.Config> {
     if (pulled == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 8, 0.3D);
+    cue(player.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("snatch_glint"), FxArgs.builder()
+            .integer("count", pulled).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 8, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  private void markDrops(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (!MarkPort.current().renders(player) || level <= 0) {
+      return;
+    }
+    double sight = getConfig().snatchReach + byLevel(getConfig().extraReachByLevel, level) + SIGHT_PAST_REACH;
+    for (ItemEntityRef drop : StealthKit.drops(player, sight, getConfig().maxItems,
+        (ItemEntityRef item) -> enchanted(item.item()))) {
+      UnarmedFx.outline(getId().toString(), player, drop, GLINT, MARK_TICKS);
+    }
   }
 
   private static boolean enchanted(ItemRef item) {

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -22,6 +25,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 /** Rift leading Excavation, third ability: an ender pearl landing on soft ground hurts less. */
 public final class EarthboundPearl extends PairAbility<EarthboundPearl.Config> {
+  private static final Id CUE = Id.adapt("rift/earthbound_pearl");
+
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
 
   public EarthboundPearl(MutationSlot slot) {
@@ -55,8 +60,11 @@ public final class EarthboundPearl extends PairAbility<EarthboundPearl.Config> {
       e.setDamage(left);
     }
     PlayerRef player = use.player();
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.02D);
+    BlockRef ground = player.world().blockAt(player.location()).relative(BlockFace.DOWN);
+    FxCue landing = ground.type().isAir() ? FxCue.of(CUE)
+        : new FxCue(CUE, FxArgs.builder().id("block", ground.type()).build());
+    cue(player.location(), landing, FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

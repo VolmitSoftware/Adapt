@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilitySuperJump;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -57,11 +60,13 @@ public final class RisingLunge extends PairAbility<RisingLunge.Config> {
     }
     PlayerRef player = use.player();
     double speed = LungeHelpers.liftSpeed(byLevel(getConfig().liftBlocksByLevel, use.level()));
-    lift(player, speed);
+    if (!LungeHelpers.LUNGE_PUSH.push(player, player.velocity().withY(Math.max(player.velocity().y(), speed)))) {
+      lift(player, speed);
+    }
     lift(target, speed);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location(), FxCue.of(SwordsPairCues.RISING_LUNGE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .burst(Particles.CLOUD, 10, 0.4D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 1D, 0, 0D, 0D);
+        .particle(Particles.SWEEP_ATTACK, 1, 0, 1D, 0, 0D, 0D));
     return Outcome.INSTANT;
   }
 

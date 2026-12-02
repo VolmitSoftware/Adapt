@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * runs out or you strike.
  */
 public final class VoidFade extends PairAbility<VoidFade.Config> {
+  private static final Id CUE = Id.adapt("rift/void_fade");
+
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private final Map<UUID, Long> fadedUntil = new ConcurrentHashMap<>();
 
@@ -54,11 +60,13 @@ public final class VoidFade extends PairAbility<VoidFade.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int ticks = fadeTicks(use.level());
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
+    if (!RiftFidelity.layer(player, RiftFidelity.FADE_LAYER, 0, RiftFidelity.RIFT, ticks)) {
+      player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
+    }
     fadedUntil.put(player.uuid(), System.currentTimeMillis() + (ticks * 50L));
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 10, 0.3D)
-        .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D);
+        .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D));
     return Outcome.INSTANT;
   }
 
@@ -72,6 +80,10 @@ public final class VoidFade extends PairAbility<VoidFade.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && fadedUntil.remove(player.uuid()) != null) {
+      if (LayerPort.current().showing(player, RiftFidelity.FADE_LAYER)) {
+        RiftFidelity.hideLayer(player, RiftFidelity.FADE_LAYER);
+        RiftFidelity.tear(this, player.location().add(0D, 1D, 0D), player);
+      }
       EffectInstance current = player.effect(INVISIBILITY);
       if (current != null && current.amplifier() == 0 && current.durationTicks() <= fadeTicks(3)) {
         player.removeEffect(INVISIBILITY);

@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,9 +66,10 @@ public final class FishBones extends PairAbility<FishBones.Config> {
       player.inventory().removeSimilar(AdaptApi.platform().host().items().create(fish), 1);
     }
     MarrowSpends.soften(e, share);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SPLASH, 10, 0D, 0D, 0D, 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.7F, 1.4F);
+    TragoulCues.play(this, player.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_FISH_SCALES, FxArgs.EMPTY,
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .particle(Particles.SPLASH, 10, 0D, 0D, 0D, 0.4D, 0.05D)
+            .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.7F, 1.4F));
     return Outcome.INSTANT;
   }
 

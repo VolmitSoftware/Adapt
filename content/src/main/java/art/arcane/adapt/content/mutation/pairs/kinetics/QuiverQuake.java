@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -29,6 +37,7 @@ import java.util.List;
 
 /** Kinetics leading Ranged, first ability: a smash throws arrows stuck in the ground back out at the nearest mobs. */
 public final class QuiverQuake extends PairAbility<QuiverQuake.Config> {
+  private static final Id CUE_QUAKE = Id.adapt("kinetics/quiver_quake");
   public QuiverQuake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bamboo"));
   }
@@ -81,13 +90,17 @@ public final class QuiverQuake extends PairAbility<QuiverQuake.Config> {
       snapshot.spawn(from, aim.normalize().multiply(getConfig().speed), p, (ProjectileRef relaunched) -> {
         relaunched.setPickupRule(pickup);
         relaunched.setDamage(getConfig().damage);
+        BoltPort.current().adopt(relaunched, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+            .trail(Id.adapt("fletch")).damage(getConfig().damage).build())
+            .ifPresent((Bolt bolt) -> bolt.home(foe, 12.0D));
       });
       thrown++;
     }
     if (thrown <= 0) {
       return Outcome.MISSED;
     }
-    fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, p).ring(Particles.CRIT, radius * 0.5D, 12, 0.2D);
+    ShockPort.current().shock(origin, new ShockSpec(radius, 0.6D, 5, p));
+    cue(origin, new FxCue(CUE_QUAKE, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.CRIT, radius * 0.5D, 12, 0.2D));
     return Outcome.INSTANT;
   }
 

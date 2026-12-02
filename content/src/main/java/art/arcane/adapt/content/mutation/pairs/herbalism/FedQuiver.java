@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -77,11 +78,14 @@ public final class FedQuiver extends PairAbility<FedQuiver.Config> {
     }
     ItemRef item = arrow.item();
     ItemRef caught = item == null || item.isEmpty() ? AdaptApi.platform().host().items().create(arrow.type(), 1) : item.copyWithAmount(1);
+    boolean flown = ExcavationFidelity.flyIn(caught, arrow.location(), player, Sounds.ENTITY_ITEM_PICKUP);
     for (ItemRef rest : player.inventory().addItem(caught)) {
       player.world().dropItem(player.location().position(), rest);
     }
     arrow.remove();
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F);
+    if (!flown) {
+      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F);
+    }
     return Outcome.INSTANT;
   }
 

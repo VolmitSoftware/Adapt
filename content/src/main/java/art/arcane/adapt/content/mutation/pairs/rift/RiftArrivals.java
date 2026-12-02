@@ -1,14 +1,18 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Box;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,7 +46,7 @@ public final class RiftArrivals {
    */
   public static void afterArrival(PlayerTeleportEvent e, Consumer<Arrival> landed) {
     PlayerRef player = e.player();
-    Arrival arrival = new Arrival(e.from(), e.to());
+    Arrival arrival = new Arrival(RiftMoves.from(e), e.to());
     AdaptApi.scheduler().runEntity(player, () -> {
       Loc at = player.location();
       if (player.isOnline() && at.sameWorld(arrival.to()) && at.distanceSquared(arrival.to()) <= ARRIVED_SQUARED) {
@@ -100,6 +104,45 @@ public final class RiftArrivals {
             companion.setFallDistance(0F);
             companion.teleport(spot, TeleportCause.PLUGIN);
           }
+        });
+      }
+    }, 1L);
+  }
+
+  /**
+   * As {@link #bring}, but each companion drops into a small tear where it stood, with {@code layer} on it for the
+   * {@code delayTicks} before it goes when one is given, and steps out of a matching tear beside the player.
+   */
+  public static void bringThroughTears(ContentComponent owner, PlayerRef player, List<? extends EntityRef> companions,
+                                       int delayTicks, @Nullable Id layer) {
+    if (companions.isEmpty()) {
+      return;
+    }
+    List<EntityRef> group = List.copyOf(companions);
+    int delay = Math.max(1, delayTicks);
+    AdaptApi.scheduler().runEntity(player, () -> {
+      if (!player.isOnline()) {
+        return;
+      }
+      List<Loc> spots = safeSpots(player.location(), group.size());
+      for (int index = 0; index < spots.size(); index++) {
+        EntityRef companion = group.get(index);
+        Loc spot = spots.get(index);
+        AdaptApi.scheduler().runEntity(companion, () -> {
+          if (!companion.isValid() || companion.isDead()) {
+            return;
+          }
+          RiftFidelity.tear(owner, companion.location(), player);
+          if (layer != null) {
+            RiftFidelity.layer(companion, layer, 0, null, delay);
+          }
+          AdaptApi.scheduler().runEntity(companion, () -> {
+            if (companion.isValid() && !companion.isDead()) {
+              companion.setFallDistance(0F);
+              companion.teleport(spot, TeleportCause.PLUGIN);
+              RiftFidelity.tear(owner, spot, player);
+            }
+          }, delay);
         });
       }
     }, 1L);

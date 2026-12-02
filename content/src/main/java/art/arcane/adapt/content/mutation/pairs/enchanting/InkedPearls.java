@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +15,11 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,6 +30,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -100,9 +109,10 @@ public final class InkedPearls extends PairAbility<InkedPearls.Config> {
     e.setCancelled(true);
     e.setCurrentItem(inked);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    fx(use.player().eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.PORTAL, 10, 0, 0, 0, 0.4D, 0.1D)
-        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.1F);
+    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_PEARL_INK, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx
+            .particle(Particles.PORTAL, 10, 0, 0, 0, 0.4D, 0.1D)
+            .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 
@@ -131,9 +141,23 @@ public final class InkedPearls extends PairAbility<InkedPearls.Config> {
       knocked = true;
     }
     if (knocked) {
-      fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player).particle(Particles.GUST, 1, 0, 0.5D, 0, 0, 0);
+      ShockPort shocks = ShockPort.current();
+      if (!shocks.available() || !shocks.shock(at, new ShockSpec(r, getConfig().knockSpeed, 4, player))) {
+        fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player).particle(Particles.GUST, 1, 0, 0.5D, 0, 0, 0);
+      }
     }
     return knocked ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** An inked pearl in flight carries a glyph trail in its ink's colour. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileLaunchEvent e) {
+    ProjectileRef pearl = e.projectile();
+    String ink = pearl.item() == null ? null : pearl.item().data().get(INK);
+    if (ink != null && pearl.shooter() instanceof PlayerRef player) {
+      Fx.attach(this, pearl, new FxCue(EnchantingDeclarations.CUE_GLYPH_TRAIL,
+          FxArgs.builder().text("ink", ink).build()), FxKind.AESTHETIC, player);
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)

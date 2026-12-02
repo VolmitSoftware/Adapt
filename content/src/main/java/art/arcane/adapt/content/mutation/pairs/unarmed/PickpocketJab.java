@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,7 +13,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -83,6 +87,7 @@ public final class PickpocketJab extends DisarmAbility<PickpocketJab.Config> {
     }
     PlayerRef player = use.player();
     int amount = dropped.item().amount();
+    UnarmedFx.flyIn(dropped.item(), dropped.location(), player);
     List<ItemRef> left = player.inventory().addItem(dropped.item().copy());
     if (!left.isEmpty() && left.get(0).amount() >= amount) {
       return Outcome.MISSED;
@@ -92,7 +97,8 @@ public final class PickpocketJab extends DisarmAbility<PickpocketJab.Config> {
     } else {
       dropped.setItem(left.get(0));
     }
-    fx(player, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.3F);
+    cue(player, FxCue.of(UnarmedDeclarations.cue("pickpocket")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.sound(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.3F));
     return Outcome.INSTANT;
   }
 

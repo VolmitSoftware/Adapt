@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,6 +45,7 @@ public final class FeltLining extends PairAbility<FeltLining.Config> {
     if (e.result() != null && Armor.is(e.result()) && getActiveLevel(e.player()) > 0) {
       ItemRef lined = e.result().copy();
       Forging.stamp(lined, e.player());
+      ItemVariants.apply(lined, ItemVariants.FELT_LINING);
       e.setResult(lined);
     }
   }

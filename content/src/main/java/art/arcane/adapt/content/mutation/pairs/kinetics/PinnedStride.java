@@ -6,11 +6,17 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Kinetics leading Swords, third ability: a target hit by Impale Pin is hamstrung and cannot sprint for a while. */
 public final class PinnedStride extends PairAbility<PinnedStride.Config> {
+  private static final Id CUE_DRAG = Id.adapt("kinetics/pinned_stride");
   private static final String SLOT = "pinned-stride";
   private static final int MAX_TRACKED = 64;
   private final Map<UUID, Long> hamstrung = new ConcurrentHashMap<>();
@@ -87,6 +94,11 @@ public final class PinnedStride extends PairAbility<PinnedStride.Config> {
       AdaptAttributeService.get().applyTimed(target, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED,
           -getConfig().mobSlow, AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     }
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(KineticsMotionIds.LAYER_PIN).forTicks(ticks));
+    }
+    cue(target.location().add(0D, 0.2D, 0D), KineticsKit.cue(CUE_DRAG, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> { });
     return Outcome.lasting(target, ticks);
   }
 

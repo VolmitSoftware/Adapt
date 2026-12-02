@@ -3,15 +3,21 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -80,13 +86,24 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
     double fall = Math.max(player.fallDistance(), e.damage() + 3D);
     double height = Math.min(getConfig().maxBounceHeight, fall * byLevel(getConfig().bounceByLevel, use.level()));
     e.setCancelled(true);
+    MotionPort motion = MotionLedger.port();
+    if (motion.available()) {
+      player.setFallDistance(0F);
+      motion.grant(player, GolemancyDeclarations.KERNEL_SPRINGBOARD, new MotionTuning(use.level(), Map.of("bounce",
+          Math.min(getConfig().maxBounceSpeed, Math.sqrt(2D * getConfig().gravity * height)))));
+      motion.charge(player, GolemancyDeclarations.KERNEL_SPRINGBOARD, 1, 0);
+      cue(golem.entity(), FxCue.of(GolemancyDeclarations.CUE_SQUASH), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> emitter.burst(Particles.ITEM_SLIME, 8, 0.5D));
+      return Outcome.INSTANT;
+    }
     Vec3 velocity = player.velocity();
     player.setVelocity(new Vec3(velocity.x(), Math.min(getConfig().maxBounceSpeed, Math.sqrt(2D * getConfig().gravity * height)),
         velocity.z()));
     player.setFallDistance(0F);
     arcs.put(player.uuid(), new Arc(height * byLevel(getConfig().arcByLevel, use.level()),
         System.currentTimeMillis() + getConfig().arcMillis));
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.ITEM_SLIME, 8, 0.5D);
+    cue(player.location(), FxCue.of(GolemancyDeclarations.CUE_SPRINGBOARD), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.ITEM_SLIME, 8, 0.5D));
     return Outcome.INSTANT;
   }
 

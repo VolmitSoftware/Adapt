@@ -24,6 +24,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -71,10 +74,10 @@ public class CraftingLeather extends SimpleAdaptation<CraftingLeather.Config> {
       Loc smolder = e.clickedBlock().location().add(0.5D, 0.6D, 0.5D);
       if (getActiveLevel(p) <= 0) {
         e.setCancelled(true);
-        fx(smolder, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+        cue(smolder, FxCue.of(CraftingPairCues.LEATHER_REFUSED), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
             .burst(Particles.SMOKE, 2, 0.1D)
             .particle(Particles.WAX_ON, 1, 0, 0.2D, 0, 0.05D, 0.02D)
-            .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F);
+            .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F));
       } else {
         addStat(p, "crafting.leather.leather-crafted", 1);
         cureSmolder(p, smolder);
@@ -83,21 +86,27 @@ public class CraftingLeather extends SimpleAdaptation<CraftingLeather.Config> {
   }
 
   private void cureSmolder(PlayerRef p, Loc center) {
-    timeline(center, FxKind.AESTHETIC, p)
-        .duration(12)
-        .priority(FxPriority.AMBIENT)
-        .cullRadius(20)
-        .frame((fx, tick, progress) -> {
-          double rise = 0.2D + (progress * 1.0D);
-          fx.particle(Particles.SMOKE, 2, 0, rise, 0, 0.12D, 0.01D);
-          if ((tick & 3) == 0) {
-            fx.particle(Particles.FLAME, 1, 0, rise * 0.5D, 0, 0.06D, 0.01D);
+    cue(center, FxCue.of(CraftingPairCues.LEATHER_SMOULDER), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> {
+          if (Declarations.registered()) {
+            return;
           }
-          if (tick == 0) {
-            fx.chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 0.9F, Sounds.BLOCK_FIRE_AMBIENT, 0.4F, 1.0F);
-          }
-        })
-        .start();
+          timeline(center, FxKind.AESTHETIC, p)
+              .duration(12)
+              .priority(FxPriority.AMBIENT)
+              .cullRadius(20)
+              .frame((fx, tick, progress) -> {
+                double rise = 0.2D + (progress * 1.0D);
+                fx.particle(Particles.SMOKE, 2, 0, rise, 0, 0.12D, 0.01D);
+                if ((tick & 3) == 0) {
+                  fx.particle(Particles.FLAME, 1, 0, rise * 0.5D, 0, 0.06D, 0.01D);
+                }
+                if (tick == 0) {
+                  fx.chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 0.9F, Sounds.BLOCK_FIRE_AMBIENT, 0.4F, 1.0F);
+                }
+              })
+              .start();
+        });
   }
 
 

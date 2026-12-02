@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.adaptation.kinetics.upgraded;
 
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import java.util.Map;
+import java.util.UUID;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -35,6 +40,7 @@ public class Featherweight extends SkillUpgrade<Featherweight.Config> {
   private final KineticsJumpBoost boost = new KineticsJumpBoost(this, cooldowns());
   private final KineticsLandingWatch landings = new KineticsLandingWatch(playerState(), playerState());
   private final KineticsSprings springs = new KineticsSprings(this);
+  private final MotionGrant kernel = MotionGrant.of(KineticsMotionIds.KERNEL_MOON_HOP);
   private final KineticsCushion cushion = new KineticsCushion(this, "kinetics:featherweight");
 
   public Featherweight() {
@@ -44,6 +50,16 @@ public class Featherweight extends SkillUpgrade<Featherweight.Config> {
     setIcon(Id.minecraft("white_wool"));
     setInterval(1000);
     pulseOwners(this::getInterval, this::maintain);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = jumpsSupported() ? getActiveLevel(p) : 0;
+    kernel.sync(p, ID, new MotionTuning(level, Map.of(
+        "jump", 0.42D + KineticsJumpBoost.strengthBonusForExtraHeight(getExtraJumpHeight(level)),
+        "hop", getConfig().hopBonus,
+        "gravity", 1.0D - getGravityReduction(level),
+        "floatTicks", (double) getConfig().floatWindowTicks)));
   }
 
   @Override
@@ -55,6 +71,7 @@ public class Featherweight extends SkillUpgrade<Featherweight.Config> {
   @Override
   public void unregister() {
     landings.clear();
+    kernel.clear(ID);
     super.unregister();
   }
 
@@ -75,6 +92,9 @@ public class Featherweight extends SkillUpgrade<Featherweight.Config> {
       }
 
       applyBaseJump(p, level);
+      if (MotionGrant.live()) {
+        return;
+      }
       boost.hop(p, new KineticsJumpBoost.Hop(getConfig().hopBonus, getGravityReduction(level),
           getConfig().floatWindowTicks));
     });

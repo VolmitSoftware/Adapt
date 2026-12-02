@@ -4,14 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.api.world.DestroySpeedPort;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -26,14 +33,21 @@ import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Enchanting leading Architect, first ability: a Blast Protection or Unbreaking book clicked onto a stack of building
  * blocks wards the blocks you place from it, against explosions or against anyone else mining them quickly.
  */
 public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
+  private static final Rgb BLAST_RUNE = new Rgb(255, 150, 80);
+  private static final Rgb STURDY_RUNE = new Rgb(140, 180, 255);
   private static final Id BLAST_PROTECTION = Id.minecraft("blast_protection");
   private static final Id UNBREAKING = Id.minecraft("unbreaking");
   private static final Id MINING_FATIGUE = Id.minecraft("mining_fatigue");
@@ -41,6 +55,8 @@ public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
   private static final String STURDY = "sturdy";
   private static final DataKey<String> WARD = DataKey.adapt("enchanting-ward", DataCodecs.STRING);
   private static final DataKey<String> OWNER = DataKey.adapt("enchanting-ward-owner", DataCodecs.STRING);
+  private static final AtomicReference<Subscription> SPEED_HOOK = new AtomicReference<>();
+  private static volatile float sturdySpeed = 0.3F;
 
   public WardedMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_bricks"));
@@ -74,9 +90,10 @@ public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
     e.setCancelled(true);
     e.setCurrentItem(warded);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    fx(use.player().eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 0.9F);
+    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_WARD_INSCRIBE, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 0.9F));
     return Outcome.INSTANT;
   }
 
@@ -87,14 +104,19 @@ public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
     if (ward != null) {
       e.block().data().set(WARD, ward);
       e.block().data().set(OWNER, e.player().uuid().toString());
+      showWard(e.player(), e.block(), ward);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.block().data().has(WARD)) {
+      String owner = e.block().data().get(OWNER);
       e.block().data().remove(WARD);
       e.block().data().remove(OWNER);
+      if (owner != null) {
+        MarkPort.current().clearViewerKey(EnchantingDeclarations.MARK_CHANNEL_WARDS, key(e.block()), UUID.fromString(owner));
+      }
     }
   }
 
@@ -115,7 +137,50 @@ public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
       return;
     }
     e.setInstaBreak(false);
+    if (speedHooked()) {
+      return;
+    }
     e.player().addEffect(EffectInstance.of(MINING_FATIGUE, getConfig().fatigueTicks, getConfig().fatigueAmplifier));
+  }
+
+  /**
+   * Whether a sturdy ward slows other miners through the destroy-speed hook, so the crack speed is the same on client
+   * and server and no Mining Fatigue is given.
+   */
+  private boolean speedHooked() {
+    DestroySpeedPort port = DestroySpeedPort.current();
+    if (!port.available()) {
+      return false;
+    }
+    sturdySpeed = (float) Math.max(0D, getConfig().sturdySpeedFactor);
+    if (SPEED_HOOK.get() == null) {
+      Subscription subscription = port.onDestroySpeed(WardedMasonry::wardedSpeed);
+      if (!SPEED_HOOK.compareAndSet(null, subscription)) {
+        subscription.cancel();
+      }
+    }
+    return true;
+  }
+
+  private static float wardedSpeed(PlayerRef breaker, BlockRef block, float speed) {
+    if (!block.hasData() || !STURDY.equals(block.data().get(WARD))
+        || breaker.uuid().toString().equals(block.data().get(OWNER))) {
+      return speed;
+    }
+    return speed * sturdySpeed;
+  }
+
+  /** A faint rune overlay on the warded block, drawn for its owner alone. */
+  private static void showWard(PlayerRef owner, BlockRef block, String ward) {
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(owner)) {
+      marks.box(EnchantingDeclarations.MARK_CHANNEL_WARDS, key(block), owner, block.location(), new Vec3(1D, 1D, 1D),
+          MarkStyle.outline(BLAST.equals(ward) ? BLAST_RUNE : STURDY_RUNE).filled(0.08F), 0);
+    }
+  }
+
+  private static String key(BlockRef block) {
+    return block.world().name() + ":" + block.x() + "," + block.y() + "," + block.z();
   }
 
   private static boolean blastWarded(BlockRef block) {
@@ -137,5 +202,7 @@ public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
     int fatigueTicks = 60;
     @ConfigDoc(value = "Mining Fatigue amplifier an Unbreaking ward gives; 0 is Mining Fatigue I, about three times slower.", impact = "Higher values slow them more.")
     int fatigueAmplifier = 0;
+    @ConfigDoc(value = "Share of normal mining speed anyone else gets on an Unbreaking-warded block where the game can slow the break directly.", impact = "Lower values make warded blocks slower to mine.")
+    double sturdySpeedFactor = 0.3D;
   }
 }

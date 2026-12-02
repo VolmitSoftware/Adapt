@@ -4,6 +4,10 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,9 +22,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Kinetics leading Brewing, first ability: Swiftness counts toward Charge Lance, and Jump Boost adds height to smashes. */
 public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
+  private static final Id CUE_BURST = Id.adapt("kinetics/brewed_burst");
+  private static final Rgb SWIFT = new Rgb(51, 235, 255);
+  private static final Rgb LEAPING = new Rgb(253, 255, 132);
   private static final Id SPEED = Id.minecraft("speed");
   private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
 
@@ -66,6 +75,7 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
           * byLevel(getConfig().swiftnessShareByLevel, use.level());
       double bonus = KineticsChargeLance.chargeBonus(extraSpeed, 0D, getConfig().speedFactor, getConfig().bonusCap);
       hit.setDamage(hit.damage() * (1D + bonus));
+      burst(p, hit.entity().location().add(0D, hit.entity().height() * 0.5D, 0D), SWIFT);
       return Outcome.INSTANT;
     }
     EffectInstance jump = p.effect(JUMP_BOOST);
@@ -73,7 +83,13 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
       return Outcome.MISSED;
     }
     p.setFallDistance((float) (p.fallDistance() + ((jump.amplifier() + 1) * byLevel(getConfig().blocksPerJumpLevelByLevel, use.level()))));
+    burst(p, p.location().add(0D, 0.2D, 0D), LEAPING);
     return Outcome.INSTANT;
+  }
+
+  private void burst(PlayerRef p, Loc at, Rgb tint) {
+    cue(at, new FxCue(CUE_BURST, KineticsKit.args(this).color("tint", tint).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> { });
   }
 
   @ConfigDescription("Swiftness counts toward Charge Lance's spear bonus, and Jump Boost adds height to your mace smashes.")

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -7,6 +8,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeSunder;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -16,9 +19,11 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -27,6 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * a share of Sunder's cap, while they stay inside.
  */
 public final class CorrodingMist extends PairAbility<CorrodingMist.Config> {
+  private static final Id FLECKS = LayerLook.declare(Id.adapt("brewing/corroded"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  private final CloudFields clouds = new CloudFields();
+  private final Set<UUID> fields = ConcurrentHashMap.newKeySet();
   private final AxeSunderMarks corrosion = new AxeSunderMarks(this, Id.adapt("corroding-mist-sunder"),
       (LivingRef target) -> {
       }, (PlayerRef player) -> {
@@ -65,6 +73,9 @@ public final class CorrodingMist extends PairAbility<CorrodingMist.Config> {
     lastStack.values().removeIf((Long at) -> now - at > every * 10L);
     int stacked = 0;
     List<LivingRef> affected = e.affected();
+    if (fields.add(e.cloud().uuid())) {
+      clouds.open(e.cloud().location(), 3.0D, 600, Rgb.of(0x7A9A3A), false);
+    }
     for (LivingRef target : affected) {
       if (target.uuid().equals(player.uuid()) || now - lastStack.getOrDefault(target.uuid(), 0L) < every) {
         continue;
@@ -72,6 +83,9 @@ public final class CorrodingMist extends PairAbility<CorrodingMist.Config> {
       lastStack.put(target.uuid(), now);
       corrosion.apply(player, target, cap, sunder.getShredPerStack(sunderLevel), getConfig().toughnessRatio,
           (int) (every / 50L) * 3);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(target, LayerSpec.of(FLECKS).tint(Rgb.of(0x7A9A3A)).forTicks((int) (every / 50L) * 3));
+      }
       stacked++;
     }
     return stacked > 0 ? Outcome.INSTANT : Outcome.MISSED;

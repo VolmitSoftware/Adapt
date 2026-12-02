@@ -5,6 +5,10 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -84,7 +89,11 @@ public final class HellfireVolley extends PairAbility<HellfireVolley.Config> {
     double speed = byLevel(getConfig().speedByLevel, use.level());
     volleys.put(fireball.uuid(), new Volley(use.player(), byLevel(getConfig().blastByLevel, use.level())));
     AdaptApi.scheduler().runEntity(fireball, () -> fireball.setVelocity(fireball.velocity().multiply(speed)), 1);
-    fx(fireball.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.FLAME, 10, 0.4D);
+    FxAttach trail = Fx.attach(this, fireball, new FxCue(NetherDeclarations.Cues.HELLFIRE_VOLLEY, FxArgs.builder()
+        .number("speed", speed).build()), FxKind.AESTHETIC, use.player());
+    if (!trail.active()) {
+      fx(fireball.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.FLAME, 10, 0.4D);
+    }
     return Outcome.INSTANT;
   }
 

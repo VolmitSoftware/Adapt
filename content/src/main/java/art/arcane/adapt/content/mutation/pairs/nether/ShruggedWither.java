@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -73,6 +80,21 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
       charges.put(shooter.uuid(), left - 1);
     }
     withering.add(arrow.uuid());
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(shooter)) {
+      if (left == 1) {
+        screen.clearHud(shooter, HudWidgets.PIPS);
+      } else {
+        screen.hud(shooter, HudWidgets.PIPS, FxArgs.builder().integer(HudWidgets.COUNT, left - 1)
+            .integer(HudWidgets.MAX, byLevel(getConfig().arrowsByLevel, getActiveLevel(shooter)))
+            .text(HudWidgets.KEY, getId().toString()).integer(HudWidgets.TICKS, 0).build());
+      }
+    }
+    cue(arrow,
+        new FxCue(NetherDeclarations.Cues.SKULL,
+        FxArgs.builder().id("sound", Id.minecraft("entity.wither_skeleton.step")).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, shooter, (FxEmitter fallback) -> {
+        });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -105,7 +127,16 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
       return Outcome.MISSED;
     }
     charges.put(player.uuid(), arrows);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.SOUL, 6, 0.4D);
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      screen.hud(player, HudWidgets.PIPS,
+          FxArgs.builder().integer(HudWidgets.COUNT, arrows).integer(HudWidgets.MAX, arrows)
+          .text(HudWidgets.KEY, getId().toString()).integer(HudWidgets.TICKS, 0).build());
+    }
+    AxeFidelity.cue(this, player, NetherDeclarations.Cues.WITHER_TIP, FxArgs.EMPTY, FxPriority.COMBAT,
+        FxKind.FUNCTIONAL, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.SOUL,
+        6, 0.4D));
     return Outcome.INSTANT;
   }
 

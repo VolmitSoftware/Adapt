@@ -1,0 +1,29 @@
+{
+  "skill": "adapt:taming",
+  "color": "#6CAE56",
+  "swaps": [
+    {
+      "vanilla": "minecraft:heart",
+      "particle": "adapt:bond"
+    },
+    {
+      "vanilla": "minecraft:happy_villager",
+      "particle": "adapt:paw"
+    },
+    {
+      "vanilla": "minecraft:composter",
+      "particle": "adapt:paw",
+      "tint": "#8FD16A"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:bond",
+      "tint": "#FFD27A"
+    },
+    {
+      "vanilla": "minecraft:totem_of_undying",
+      "particle": "adapt:bond",
+      "tint": "#F5E663"
+    }
+  ]
+}

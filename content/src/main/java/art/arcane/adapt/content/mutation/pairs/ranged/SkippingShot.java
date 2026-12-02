@@ -4,12 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -60,6 +66,10 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
     if (aim.lengthSquared() < 1.0E-6D || Math.abs(aim.normalize().y()) > getConfig().shallowness) {
       return;
     }
+    int skips = byLevel(getConfig().skipsByLevel, getActiveLevel(player));
+    if (RangedFidelity.adoptArrow(ArrowShots.arrow(e), (BoltSpec.Builder spec) -> spec.skipsOnWater(skips)).isPresent()) {
+      return;
+    }
     skims.put(ArrowShots.arrow(e).uuid(), new Skim(ArrowShots.arrow(e), player, byLevel(getConfig().skipsByLevel, getActiveLevel(player)),
         AdaptApi.clock().tick() + getConfig().flightTicks));
   }
@@ -101,7 +111,8 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
     arrow.teleport(new Loc(at.world(), at.x(), Math.floor(at.y()) + 1.05D, at.z(), at.yaw(), at.pitch()),
         TeleportCause.PLUGIN);
     skims.put(arrow.uuid(), new Skim(arrow, skim.owner(), skim.left() - 1, skim.untilTick()));
-    fx(at, FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.SPLASH, 8, 0.3D);
+    cue(at, new FxCue(RangedPairCues.SKIPPING_SHOT, FxArgs.builder().vector("direction", skipped).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

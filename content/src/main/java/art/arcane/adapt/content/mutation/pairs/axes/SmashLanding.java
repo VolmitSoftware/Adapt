@@ -1,23 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeGroundSmash;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
 import art.arcane.adapt.content.adaptation.axe.AxeSmash;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.UnaryOperator;
 
 /**
  * The Axe Ground Smash an Axes smash ability brings with it. Mutating Axes hands Ground Smash's code to Worldsplitter,
@@ -30,6 +35,7 @@ public final class SmashLanding {
   private final Map<UUID, Long> readyAt = new ConcurrentHashMap<>();
   private final Adaptation<?> owner;
   private final AxeSmash smasher;
+  private Subscription keys = Subscription.NONE;
 
   public SmashLanding(Adaptation<?> owner) {
     this(owner, (PlayerRef player, List<LivingRef> hits) -> {
@@ -70,19 +76,47 @@ public final class SmashLanding {
 
   /** Arms the smash when a player who has the ability crouches in the air holding an axe. */
   public void sneak(PlayerToggleSneakEvent e, int level) {
-    PlayerRef player = e.player();
-    if (!e.isSneaking()) {
+    if (!BindingRoute.vanilla(e.player(), AxesDeclarations.Bindings.GROUND_SMASH)) {
+      return;
+    }
+    arm(e.player(), e.isSneaking(), level);
+  }
+
+  /** Arms the smash on a press of the Ground Smash key in the air holding an axe, and disarms it on release. */
+  public void arm(PlayerRef player, boolean down, int level) {
+    if (!down) {
       armed.remove(player.uuid());
     } else if (level > 0 && !player.isOnGround() && ItemKinds.isAxe(player.inventory().mainHand())) {
       armed.put(player.uuid(), Boolean.TRUE);
     }
   }
 
+  /** Whether the player holds the Ground Smash key: its binding where key edges reach the server, else Sneak. */
+  public static boolean held(PlayerRef player) {
+    return BindingRoute.vanilla(player, AxesDeclarations.Bindings.GROUND_SMASH) ? player.isSneaking() : BindingRoute.down(player, AxesDeclarations.Bindings.GROUND_SMASH);
+  }
+
+  /** Starts arming from the Ground Smash binding where key edges reach the server. */
+  public synchronized void listen() {
+    if (keys != Subscription.NONE) {
+      return;
+    }
+    keys = BindingRoute.hold(owner, AxesDeclarations.Bindings.GROUND_SMASH,
+        (PlayerRef player) -> arm(player, true, owner.getActiveLevel(player)), (PlayerRef player) -> arm(player, false, 0));
+  }
+
+  /** Stops listening to the binding and forgets every armed player. */
+  public synchronized void close() {
+    keys.cancel();
+    keys = Subscription.NONE;
+    armed.clear();
+  }
+
   /** The smash this move lands, starting its cooldown, or null when it lands none. */
   public @Nullable Smash lands(PlayerMoveEvent e, int level) {
     PlayerRef player = e.player();
     UUID id = player.uuid();
-    if (!player.isSneaking()) {
+    if (!held(player)) {
       armed.remove(id);
       return null;
     }
@@ -97,6 +131,7 @@ public final class SmashLanding {
       return null;
     }
     readyAt.put(id, now + smash.cooldownMillis());
+    HudStatus.cooldown(player, owner, smash.cooldownMillis());
     return smash;
   }
 
@@ -104,6 +139,12 @@ public final class SmashLanding {
   public void smash(PlayerRef player, Loc center, Smash smash) {
     smasher.smash(player, center, smash.radius(), smash.damage(), smash.edgeDamage(), smash.force(),
         owner.preferenceEnabled(player, AxePreferences.IGNORE_PASSIVE));
+  }
+
+  /** As {@link #smash(PlayerRef, Loc, Smash)}, with the ripple reshaped by {@code shape}. */
+  public void smash(PlayerRef player, Loc center, Smash smash, UnaryOperator<ShockSpec> shape) {
+    smasher.smash(player, center, smash.radius(), smash.damage(), smash.edgeDamage(), smash.force(),
+        owner.preferenceEnabled(player, AxePreferences.IGNORE_PASSIVE), shape);
   }
 
   /** Forgets a player who left. */

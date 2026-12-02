@@ -1,0 +1,14 @@
+{
+  "lifetime": 40,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:blood_drop",
+        "count": 3,
+        "spread": 0.3
+      }
+    }
+  ]
+}

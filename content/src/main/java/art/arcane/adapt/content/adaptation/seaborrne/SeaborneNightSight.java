@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -23,7 +25,7 @@ final class SeaborneNightSight {
 
   void refresh(PlayerRef player) {
     UUID id = player.uuid();
-    EffectInstance current = player.effect(NIGHT_VISION);
+    EffectInstance current = player.effect(sight());
     if (!applied.contains(id) || current == null) {
       applied.remove(id);
       if (current == null && add(player)) {
@@ -43,13 +45,13 @@ final class SeaborneNightSight {
   void clear(PlayerRef player) {
     UUID id = player.uuid();
     boolean owned = applied.remove(id);
-    EffectInstance current = player.effect(NIGHT_VISION);
+    EffectInstance current = player.effect(sight());
     if (!mayRemove(owned, current)) {
       return;
     }
     mutating.put(id, true);
     try {
-      player.removeEffect(NIGHT_VISION);
+      player.removeEffect(sight());
     } finally {
       mutating.remove(id);
     }
@@ -57,7 +59,7 @@ final class SeaborneNightSight {
 
   /** A Night Vision change this helper did not make means the effect is no longer its own. */
   void changed(PlayerRef player, Id effect) {
-    if (NIGHT_VISION.equals(effect) && !mutating.containsKey(player.uuid())) {
+    if (sight().equals(effect) && !mutating.containsKey(player.uuid())) {
       applied.remove(player.uuid());
     }
   }
@@ -77,10 +79,22 @@ final class SeaborneNightSight {
   private boolean add(PlayerRef player) {
     mutating.put(player.uuid(), true);
     try {
-      return player.addEffect(EffectInstance.of(NIGHT_VISION, DURATION_TICKS, 0).withParticles(false).withIcon(false));
+      return player.addEffect(EffectInstance.of(sight(), DURATION_TICKS, 0).withParticles(false).withIcon(false));
     } finally {
       mutating.remove(player.uuid());
     }
+  }
+
+  /**
+   * The effect underwater sight is: the registered tide sight, which lifts light only inside water, where content is
+   * registered; hidden Night Vision elsewhere.
+   */
+  static Id sight() {
+    return registered() ? SeaborneDeclarations.TIDE_SIGHT.id() : NIGHT_VISION;
+  }
+
+  private static boolean registered() {
+    return Declarations.registered();
   }
 
   static boolean mayRemove(boolean owned, EffectInstance current) {

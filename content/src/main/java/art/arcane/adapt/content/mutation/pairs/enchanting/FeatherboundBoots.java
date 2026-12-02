@@ -3,7 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -11,7 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -55,8 +61,14 @@ public final class FeatherboundBoots extends PairAbility<FeatherboundBoots.Confi
     }
     double extra = feather * getConfig().cutPerLevel * (byLevel(getConfig().weightByLevel, use.level()) - 1D);
     e.setDamage(e.damage() * Math.max(0D, 1D - Math.min(getConfig().maximumCut, extra)));
-    fx(use.player().location(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.3D, 0.02D);
+    ShockPort shocks = ShockPort.current();
+    if (shocks.available()) {
+      shocks.shock(use.player().location(), new ShockSpec(1.5D + feather * 0.25D, 0.15D, 4, use.player()));
+    }
+    EnchantingCues.play(this, use.player().location(), EnchantingDeclarations.CUE_FEATHER_LAND,
+        FxArgs.builder().id("p", AdaptParticles.GUST.type()).integer("count", 4 + feather * 2).build(),
+        FxPriority.TRANSITION, use.player(), (FxEmitter fx) -> fx
+            .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

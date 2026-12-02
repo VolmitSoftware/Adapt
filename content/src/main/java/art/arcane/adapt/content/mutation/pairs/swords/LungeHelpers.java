@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,12 +23,27 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.entity.TeleportCause;
 
 /** Movement, footing and golem lookups the lunge and cyclone abilities share. */
 final class LungeHelpers {
   private static final double GRAVITY = 0.08D;
+  /** Server-decided pushes of the acting player, played at once on their client where movement is predicted. */
+  static final KernelGrants LUNGE_PUSH = SwordsLungeStrike.PUSH;
+  static final KernelGrants BLINK = new KernelGrants(SwordsDeclarations.KERNEL_BLINK);
+  static final KernelGrants RIFT_LUNGE = new KernelGrants(SwordsDeclarations.KERNEL_RIFT_LUNGE);
+  static final KernelGrants SKY_HOLD = new KernelGrants(SwordsDeclarations.KERNEL_SKY_DUEL);
 
   private LungeHelpers() {
+  }
+
+  /** Puts the player at {@code destination}: a predicted rift dash where movement is predicted, else a teleport. */
+  static void blink(KernelGrants via, PlayerRef player, Loc destination) {
+    if (!via.moveTo(player, destination, 2)) {
+      player.teleport(destination, TeleportCause.PLUGIN);
+    }
   }
 
   /** The player's horizontal facing as a unit vector; +z when they look straight up or down. */
@@ -54,7 +70,7 @@ final class LungeHelpers {
     if (target instanceof PlayerRef player) {
       return player.isBlocking();
     }
-    return target.isHandRaised() && target.activeItem() != null && ItemKinds.isShield(target.activeItem());
+    return target.isHandRaised() && target.activeItem() != null && BlockingShields.isShield(target.activeItem());
   }
 
   /** Whether the player stands in water or under falling rain. */

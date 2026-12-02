@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -20,6 +21,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /** Swords leading Golemancy, second ability: a sword kill gives your nearest golem a share of Crescent Guard's absorption. */
 public final class SharedCrescent extends PairAbility<SharedCrescent.Config> {
@@ -64,8 +68,9 @@ public final class SharedCrescent extends PairAbility<SharedCrescent.Config> {
     int amplifier = Math.max(0, (int) Math.ceil(points / 4D) - 1);
     golem.addEffect(EffectInstance.of(ABSORPTION, guard.getDurationTicks(guardLevel), amplifier).withAmbient(true));
     golem.setAbsorption(Math.max(golem.absorption(), points));
-    fx(golem.location().add(0, 1.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.HEART, 3, 0.4D, 0.4D, 0.4D, 0.1D, 0D);
+    cue(golem.location().add(0, 1.5D, 0), new FxCue(SwordsDeclarations.CUE_SHARED_CRESCENT, FxArgs.builder()
+        .vector("from", player.location().add(0, 1, 0).position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.HEART, 3, 0.4D, 0.4D, 0.4D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

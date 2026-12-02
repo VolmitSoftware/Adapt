@@ -98,7 +98,7 @@ final class HarvestActions {
     }
     stow(golem, block, drops);
     boolean picked = kind == HarvestCrops.Kind.BERRY_BUSH || kind == HarvestCrops.Kind.CAVE_VINES;
-    HarvestFeedback.play(core, golem.owner(), center(block), picked ? HarvestFeedback.Kind.PICK : HarvestFeedback.Kind.HARVEST);
+    HarvestFeedback.play(core, golem, center(block), picked ? HarvestFeedback.Kind.PICK : HarvestFeedback.Kind.HARVEST);
   }
 
   boolean plant(GolemContext golem, BlockRef farmland, HarvesterRules.Plan plan) {
@@ -150,7 +150,7 @@ final class HarvestActions {
     if (chest != null) {
       GolemancySupport.visitHomeChest(golem);
     }
-    HarvestFeedback.play(core, golem.owner(), center(spot), HarvestFeedback.Kind.PLANT);
+    HarvestFeedback.play(core, golem, center(spot), HarvestFeedback.Kind.PLANT);
     return true;
   }
 

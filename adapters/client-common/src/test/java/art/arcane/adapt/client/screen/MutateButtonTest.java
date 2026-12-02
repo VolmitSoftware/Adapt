@@ -1,5 +1,8 @@
 package art.arcane.adapt.client.screen;
 
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
@@ -19,8 +22,7 @@ class MutateButtonTest {
 
     @Test
     void anOfferedSkillPageShowsMutateAndPressingItAsksTheServer() {
-        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo("test", "26.3",
-                ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.MUTATE));
+        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.MUTATE));
         fixture.state.acceptMutateOffers(List.of("agility"));
         fixture.open(new Route.Skill("agility"));
         fixture.render();
@@ -39,8 +41,7 @@ class MutateButtonTest {
         fixture.render();
         assertHidden(fixture.find(SkillScreen.MUTATE));
 
-        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo("test", "26.3",
-                ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.MUTATE));
+        fixture.state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "test", "26.3", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.MUTATE));
         fixture.open(new Route.Skill("rift"));
         fixture.render();
         assertHidden(fixture.find(SkillScreen.MUTATE));

@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -29,6 +36,7 @@ import art.arcane.adapt.platform.value.Id;
  * with Resistance and knockback resistance for a few seconds.
  */
 public final class DiveRoll extends PairAbility<DiveRoll.Config> {
+  private static final Id CUE = Id.adapt("agility/dive_roll");
   private static final Id RESISTANCE = Id.minecraft("resistance");
   private static final String SLOT = "dive-roll";
   private final AgilityMoves.RollSpotter rolls = new AgilityMoves.RollSpotter();
@@ -65,14 +73,22 @@ public final class DiveRoll extends PairAbility<DiveRoll.Config> {
     player.addEffect(EffectInstance.of(RESISTANCE, ticks, 0));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE,
         getConfig().knockbackResistance, AttributeOperation.ADD_VALUE, ticks);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    Vec3 side = player.location().direction().withY(0D);
+    Loc impact = side.lengthSquared() <= 1.0E-4D ? player.location()
+        : player.location().add(new Vec3(-side.z(), 0D, side.x()).normalize().multiply(0.6D));
+    if (ShockPort.current().available()) {
+      ShockPort.current().shock(impact, new ShockSpec(getConfig().shockRadius, 0D, 4, player));
+    }
+    cue(impact, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.CRIT, 1.2D, 12, 0.1D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.6F);
+        .sound(Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.6F));
     return Outcome.lasting(player, ticks);
   }
 
   @ConfigDescription("Rolling out of a mace dive braces you with Resistance and knockback resistance.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Radius of the small shock ring the landing throws beside the mace, in blocks.", impact = "Higher values draw a wider ring.")
+    double shockRadius = 1.5D;
     @ConfigDoc(value = "Ticks the brace lasts at levels 1, 2 and 3.", impact = "Higher values keep you braced longer.")
     long[] braceTicksByLevel = {40L, 60L, 80L};
     @ConfigDoc(value = "Least fall, in blocks, that counts as a dive.", impact = "Higher values need a deeper dive.")

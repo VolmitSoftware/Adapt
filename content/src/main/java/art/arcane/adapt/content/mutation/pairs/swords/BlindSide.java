@@ -21,6 +21,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Stealth, third ability: Executioner's Edge, which Duelist's Verdict carries on a mutated line, takes
@@ -71,9 +73,9 @@ public final class BlindSide extends PairAbility<BlindSide.Config> {
       return Outcome.MISSED;
     }
     hit.setDamage(hit.damage() * (1D + verdict.getFinishingBonus(verdictLevel)));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(target.location().add(0, 1, 0), SwordsExecutionersEdge.executeCue(false, Rgb.of(0x2A2A35), use.player().location().direction()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 10, 0.2D, 0.3D, 0.2D, 0.2D, 0D)
-        .particle(Particles.SMOKE, 4, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+        .particle(Particles.SMOKE, 4, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

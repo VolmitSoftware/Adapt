@@ -1,13 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,6 +43,7 @@ final class Quarrying {
     block.setType(AIR, true);
     for (ItemRef drop : drops) {
       ItemRef given = ingot != null && drop.type().path().startsWith("raw_") ? items.create(ingot, drop.amount()) : drop;
+      AxeFidelity.flyIn(given, block.center(), player);
       for (ItemRef left : player.inventory().addItem(given)) {
         player.world().dropItem(player.location().position(), left);
       }

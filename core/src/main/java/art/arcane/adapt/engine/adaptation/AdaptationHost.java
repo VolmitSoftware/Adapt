@@ -614,6 +614,11 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
     return resolved.isEmpty() ? AdaptLanguage.text(RuntimeMessages.NO_DESCRIPTION_PROVIDED) : resolved;
   }
 
+  @Override
+  public String usage() {
+    return adaptation instanceof FuelBlock<?> ? "" : SkillHost.optionalText(adaptation.getLocalizationKey() + ".usage");
+  }
+
   /** The name the hooks give, in the skill colour, before any level suffix. */
   private String baseName() {
     String shown = hooks().localizedName();

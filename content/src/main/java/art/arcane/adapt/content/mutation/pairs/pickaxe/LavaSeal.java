@@ -5,6 +5,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +17,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.SurfacePort;
+import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +35,7 @@ import art.arcane.adapt.platform.value.Loc;
  * off the burn completely for a few seconds and Lava Walker speeds you out of the flow.
  */
 public final class LavaSeal extends PairAbility<LavaSeal.Config> {
+  private static final Id SURFACE = Id.adapt("pickaxe/lava_seal");
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
   private static final String SLOT = "lava-seal";
 
@@ -64,6 +71,14 @@ public final class LavaSeal extends PairAbility<LavaSeal.Config> {
     int ticks = byLevel(getConfig().immunityTicksByLevel, use.level());
     player.addEffect(EffectInstance.of(FIRE_RESISTANCE, ticks, 0));
     player.setFireTicks(0);
+    if (SurfacePort.current().available()
+        && SurfacePort.current().grant(player, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, 1.5D, ticks)).isPresent()) {
+      cue(player.location(), new FxCue(PickaxesDeclarations.CUE_LAVA_SEAL, FxArgs.builder().number("radius", 1.2D).build()),
+          FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
+          .ring(Particles.SMOKE, 1.2D, 12, 0.1D)
+          .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.8F));
+      return Outcome.lasting(player, ticks);
+    }
     if (player.hasAttribute(Attributes.MOVEMENT_SPEED)) {
       AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED,
           getConfig().escapeSpeed, AttributeOperation.ADD_MULTIPLIED_BASE, ticks);

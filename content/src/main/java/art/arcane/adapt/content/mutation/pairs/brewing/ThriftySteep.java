@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -73,8 +76,9 @@ public final class ThriftySteep extends PairAbility<ThriftySteep.Config> {
         stand.get().setIngredient(now);
       }
     }, 1L);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.INGREDIENT_BOUNCE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

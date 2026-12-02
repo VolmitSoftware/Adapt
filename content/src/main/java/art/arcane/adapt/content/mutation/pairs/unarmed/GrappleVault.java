@@ -3,14 +3,22 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHolds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -41,10 +49,17 @@ public final class GrappleVault extends HurlAbility<GrappleVault.Config> {
       return Outcome.MISSED;
     }
     double share = byLevel(getConfig().launchShareByLevel, use.level());
-    Vec3 away = UnarmedKit.flatLook(player).multiply(-getConfig().wallJumpPush * share);
-    player.setVelocity(new Vec3(away.x(), getConfig().wallJumpLift * share, away.z()));
+    double heft = use.target() == null ? 1D : HoldPort.current().holding(use.target())
+        .map((Hold hold) -> Math.min(2D, 1D / UnarmedHolds.throwScale(hold.mass()))).orElse(1D);
+    if (!UnarmedFx.impulse(player, UnarmedDeclarations.VAULT, getConfig().wallJumpPush * share * heft,
+        getConfig().wallJumpLift * share)) {
+      Vec3 away = UnarmedKit.flatLook(player).multiply(-getConfig().wallJumpPush * share);
+      player.setVelocity(new Vec3(away.x(), getConfig().wallJumpLift * share, away.z()));
+    }
     player.setFallDistance(0F);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).particle(Particles.CLOUD, 6, 0.2D, 0.1D, 0.2D, 0.05D, 0D);
+    cue(player.location(), new FxCue(UnarmedDeclarations.cue("vault_push"), FxArgs.builder()
+        .vector("direction", UnarmedKit.flatLook(player).multiply(-1D)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.CLOUD, 6, 0.2D, 0.1D, 0.2D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

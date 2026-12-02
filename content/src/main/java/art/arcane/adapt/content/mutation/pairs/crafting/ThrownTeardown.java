@@ -25,6 +25,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 
 /** Crafting leading Axes, third ability: a Throwing Axe that lands among drops takes them apart where they lie. */
 public final class ThrownTeardown extends PairAbility<ThrownTeardown.Config> {
@@ -79,8 +81,8 @@ public final class ThrownTeardown extends PairAbility<ThrownTeardown.Config> {
         continue;
       }
       Salvage.replace(drop, materials);
-      fx(drop.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.itemCrack(source), 12, 0, 0, 0, 0.15D, 0.15D);
+      cue(drop.location(), CraftingDeconstruction.deconstructCue(source, false, false, null), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+          .particle(Particles.itemCrack(source), 12, 0, 0, 0, 0.15D, 0.15D));
       taken++;
     }
     if (taken == 0) {

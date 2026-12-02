@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -48,10 +49,15 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Config> {
   public static final Id ID = Id.adapt("sword/duelists_focus");
   private static final Rgb FOCUS = Rgb.of(0x59C0FF);
+  /** The channel of the private outline on the threat; Pack Duel and Second Duel clear their own foes from it. */
+  public static final String OUTLINE_CHANNEL = "adapt:swords/duel";
   private static final Id GLOWING = Id.minecraft("glowing");
   private final Cooldowns fxThrottle = cooldowns();
 
@@ -103,7 +109,7 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
         e.setDamage(Math.max(0D, e.damage() * (1D - getDamageReduction(level))));
         focusFx(victim, false);
         if (preferenceEnabled(victim, SwordPreferences.GLOW)) {
-          showThreatGlow(resolveThreat(e.damager()));
+          showThreatGlow(victim, resolveThreat(e.damager()));
         }
       }
     }
@@ -120,14 +126,14 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
 
     fxThrottle.mark(p.uuid());
     if (offensive) {
-      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .dustBurst(FOCUS, 3, 0.25D, 0.9F)
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_FOCUS, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx.dustBurst(FOCUS, 3, 0.25D, 0.9F)
           .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.05D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.6F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.6F));
     } else {
-      fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_FOCUS_GUARD, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
           .dustRing(FOCUS, 0.9D, 8, 0.9F)
-          .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.4F);
+          .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.4F));
     }
   }
 
@@ -141,8 +147,12 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
     return damager instanceof LivingRef living ? living : null;
   }
 
-  private void showThreatGlow(LivingRef threat) {
+  private void showThreatGlow(PlayerRef duelist, LivingRef threat) {
     if (threat == null) {
+      return;
+    }
+    if (FidelityKit.outline(OUTLINE_CHANNEL, duelist, threat, FOCUS,
+        Math.max(1, Math.min(getConfig().threatGlowTicks, 100)))) {
       return;
     }
     AdaptApi.scheduler().runEntity(threat, () -> {

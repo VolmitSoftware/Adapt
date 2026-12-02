@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Crafting leading Trag'oul, first ability: sneaking over a Bone Harvest blood globe keeps it as an item, and a kept
@@ -102,6 +103,7 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
       }
     }
     ItemRef globe = player.inventory().offHand();
+    FidelityKit.fly(globe.copyWithAmount(1), player.location().add(0D, 1D, 0D), Refunds.bench(player));
     player.inventory().setOffHand(globe.amount() > 1 ? globe.copyWithAmount(globe.amount() - 1)
         : AdaptApi.platform().host().items().empty());
     return Outcome.INSTANT;

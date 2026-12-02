@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -13,13 +14,13 @@ import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.List;
 
 /** Axes leading Swords, first ability: mobs caught in your axe's cleave start a Bloody Blade bleed. */
@@ -67,6 +68,11 @@ public final class RedArc extends PairAbility<RedArc.Config> {
       if (bleed.start(target, player, damage, pulses)) {
         started++;
       }
+    }
+    if (started > 0) {
+      AxesKit.cue(this, player.location().add(0D, 1D, 0D), AxesDeclarations.CUE_RED_ARC,
+          AxesKit.arcArgs(player, AxesKit.cleaveRadius(player)), FxPriority.COMBAT, player, () -> {
+          });
     }
     return started > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

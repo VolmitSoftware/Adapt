@@ -27,12 +27,16 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -112,9 +116,12 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
         && !ItemKinds.isTool(p.inventory().offHand())
         && getArmorValue(p) == 0) {
       addStat(p, "unarmed.glass-cannon.naked-kills", 1);
-      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .particle(glassCrack(), 10, 0, 1.0D, 0, 0.35D, 0.05D)
-          .chord(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.9F, Sounds.ENTITY_ITEM_BREAK, 0.5F, 1.6F);
+      cue(victim.location(), FxCue.of(UnarmedDeclarations.cue("shard_ring")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx.particle(glassCrack(), 10, 0, 1.0D, 0, 0.35D, 0.05D)
+              .chord(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.9F, Sounds.ENTITY_ITEM_BREAK, 0.5F, 1.6F));
+      if (UnarmedFx.registered()) {
+        return;
+      }
       timeline(victim.location(), FxKind.AESTHETIC, p)
           .duration(5)
           .priority(FxPriority.TRANSITION)
@@ -132,12 +139,14 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
   public static double hit(Adaptation<?> owner, PlayerRef cause, EntityRef target, double damage, double armor, double nakedFactor,
                            double flatBonus) {
     if (armor == 0) {
-      Fx.now(owner, target, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-          .particle(glassCrack(), 14, 0, 1.0D, 0, 0.3D, 0.05D)
-          .chord(Sounds.BLOCK_GLASS_BREAK, 0.8F, 1.2F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.5F);
+      Fx.cue(owner, target.location().add(0, 1.0D, 0), FxCue.of(UnarmedDeclarations.cue("glass_shards")), FxPriority.COMBAT,
+          FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx.particle(glassCrack(), 14, 0, 0, 0, 0.3D, 0.05D)
+              .chord(Sounds.BLOCK_GLASS_BREAK, 0.8F, 1.2F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.5F));
     } else {
-      Fx.now(owner, target, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-          .particle(Particles.CRIT, 2, 0, 1.0D, 0, 0.15D, 0.0D);
+      FxArgs glance = FxArgs.builder().vector("direction", target.location().position().subtract(cause.location().position()))
+          .build();
+      Fx.cue(owner, target, new FxCue(UnarmedDeclarations.cue("armored_glance"), glance), FxPriority.COMBAT, FxKind.AESTHETIC,
+          cause, (FxEmitter fx) -> fx.particle(Particles.CRIT, 2, 0, 1.0D, 0, 0.15D, 0.0D));
     }
     return damage(damage, armor, nakedFactor, flatBonus);
   }

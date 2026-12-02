@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,13 +13,16 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Stealth leading Taming, third ability: a crouched kill heals your pets near you. */
 public final class DenMeal extends PairAbility<DenMeal.Config> {
@@ -42,7 +47,7 @@ public final class DenMeal extends PairAbility<DenMeal.Config> {
     if (killer == null || getActiveLevel(killer) <= 0) {
       return;
     }
-    fire(killer, null, killer.location(), Mutations.farmed(killer, e.entity()));
+    fire(killer, null, e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()));
   }
 
   @Override
@@ -56,7 +61,10 @@ public final class DenMeal extends PairAbility<DenMeal.Config> {
       }
       pet.heal(heal);
       healed++;
-      fx(pet.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.HEART, 2, 0.3D);
+      Loc chest = pet.location().add(0, 1, 0);
+      cue(chest, new FxCue(StealthDeclarations.cue("den_meal"), StealthFx.toward(chest, use.at() == null ? chest : use.at())
+              .build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.burst(Particles.HEART, 2, 0.3D));
     }
     return healed > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

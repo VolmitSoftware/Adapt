@@ -18,6 +18,13 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import java.util.Map;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -33,12 +40,15 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -66,6 +76,8 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
 
   private final Cooldowns rollInputs = cooldowns();
   private final AgilityRoll roll = new AgilityRoll(this, playerState());
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_ROLL);
+  private Subscription rollPress = Subscription.NONE;
 
   public AgilityRollLanding() {
     super(ID);
@@ -92,6 +104,22 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
         .build());
     registerMilestone("challenge_agility_roll_100", "agility.roll-landing.damage-prevented", 100, 300);
     registerMilestone("challenge_agility_roll_1000", "agility.roll-landing.damage-prevented", 1000, 1000);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(),
+        (PlayerRef p) -> kernel.sync(p, ID, new MotionTuning(getActiveLevel(p), Map.of(
+            "minFall", Math.abs(getConfig().maxVerticalVelocityForRollInput)))));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    rollPress = BindingRoute.on(this, AgilityDeclarations.ROLL,
+        (PlayerRef p) -> withAdaptedPlayer(p, () -> recordRollInput(p, true, null, null)));
+  }
+
+  @Override
+  public void unregister() {
+    rollPress.cancel();
+    super.unregister();
+    kernel.clear(ID);
   }
 
   @Override
@@ -108,18 +136,18 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking()) {
+    PlayerRef p = e.player();
+    if (!e.isSneaking() || !BindingRoute.vanilla(p, AgilityDeclarations.ROLL)) {
       return;
     }
 
-    PlayerRef p = e.player();
     withAdaptedPlayer(p, e, () -> recordRollInput(p, true, null, null));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || p.isOnGround()) {
+    if (!rolling(p) || p.isOnGround()) {
       return;
     }
 
@@ -157,18 +185,30 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
       int cooldownTicks = getCooldownTicks(level);
       p.setCooldown(HAY_BLOCK, cooldownTicks);
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
-      roll.roll(p, getProneTicks(level), absorbed);
+      if (!MotionGrant.live()) {
+        roll.roll(p, getProneTicks(level), absorbed);
+      }
       addStat(p, "agility.roll-landing.damage-prevented", absorbed);
       if (p.fallDistance() >= 30) {
-        fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .ring(Particles.CRIT, 1.0D, 10, 0.1D)
-            .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F);
+        Loc landed = p.location();
+        cue(landed, new FxCue(AgilityMotionIds.CUE_FEARLESS_ROLL, FxArgs.builder()
+                .id("floor", landed.world().blockAt(landed).relative(BlockFace.DOWN).state().type())
+                .vector("direction", p.movement()).number("fall", p.fallDistance()).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+                .ring(Particles.CRIT, 1.0D, 10, 0.1D)
+                .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F));
         if (AdaptApi.settings().advancements() && !getPlayer(p).isGranted(getId(), "challenge_agility_fearless")) {
           getPlayer(p).grant(getId(), "challenge_agility_fearless");
         }
       }
       xp(p, absorbed * getConfig().xpPerDamagePrevented);
     });
+  }
+
+  /** Whether the player holds the roll: sneak, or the Roll Landing binding once it has a key of its own. */
+  private static boolean rolling(PlayerRef p) {
+    return BindingRoute.vanilla(p, AgilityDeclarations.ROLL) ? p.isSneaking()
+        : BindingRoute.down(p, AgilityDeclarations.ROLL);
   }
 
   private void recordRollInput(PlayerRef p, boolean sneaking, Double fromY, Double toY) {

@@ -30,12 +30,15 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -59,6 +62,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Config> {
+  private static final Id GUNPOWDER_ITEM = Id.minecraft("gunpowder");
   public static final Id ID = Id.adapt("stealth/smoke_pellet");
   public static final PlayerPreference<Hand> HAND = PlayerPreference.of("hand", Hand.class, Hand.EITHER, List.of(
           new PlayerPreference.Choice<>(Hand.EITHER, Text.key("adapt.stealthsmokepellet.preferences.preference_hand_either"), Id.minecraft("gunpowder"), 1),
@@ -77,7 +81,8 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
   private static final Id AIR = Id.minecraft("air");
 
   private final Cooldowns cooldowns = cooldowns();
-  private final StealthSmoke smoke = new StealthSmoke(this::cloudFx);
+  private Subscription pelletKey = Subscription.NONE;
+  private final StealthSmoke smoke = new StealthSmoke(this, this::cloudFx);
 
   public StealthSmokePellet() {
     super(ID);
@@ -127,7 +132,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, HAND, GESTURE, RESERVE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, HAND, GESTURE, RESERVE), GESTURE);
   }
 
   @Override
@@ -143,10 +148,21 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
 
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), StealthDeclarations.SMOKE_PELLET)) {
+      pellet(e.player(), true);
+    }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    pelletKey = BindingRoute.on(this, StealthDeclarations.SMOKE_PELLET, (PlayerRef p) -> pellet(p, false));
+  }
+
+  /** Throws a pellet; {@code gesture} applies the double-sneak preference of the vanilla gesture. */
+  private void pellet(PlayerRef p, boolean gesture) {
     PlayerInventoryRef inventory = p.inventory();
     EquipmentSlot hand = gunpowderHand(
-        e.isSneaking(),
+        true,
         preference(p, HAND) == Hand.OFF ? AIR : inventory.mainHand().type(),
         preference(p, HAND) == Hand.MAIN ? AIR : inventory.offHand().type()
     );
@@ -163,7 +179,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
       return;
     }
 
-    if (preference(p, GESTURE) == Gesture.DOUBLE) {
+    if (gesture && BindingRoute.input(this, p, GESTURE) == Gesture.DOUBLE) {
       long now = System.currentTimeMillis();
       Long last = lastPress.put(p.uuid(), now);
       if (last == null || now - last > 350L) {
@@ -239,6 +255,14 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
 
     addStat(p, "stealth.smoke-pellet.thrown", 1);
     xp(p, getConfig().xpOnThrow);
+    ItemRef pellet = AdaptApi.platform().host().items().create(GUNPOWDER_ITEM, 1);
+    if (StealthSmoke.lob(p, pellet, direction, (Loc landed) -> {
+      smoke.release(p, landed, radius, pulses);
+      HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
+    })) {
+      fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_WITCH_THROW, 0.4F, 1.4F);
+      return;
+    }
     fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .line(Particles.SMOKE, impact.x(), impact.y(), impact.z(), trailPoints)
         .burst(Particles.SMOKE, 4, 0.15D)
@@ -258,6 +282,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
 
   @Override
   public void unregister() {
+    pelletKey.cancel();
     smoke.close();
     super.unregister();
   }
@@ -273,15 +298,15 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
   @ConfigDescription("Sneak while holding gunpowder in either hand to cast a smoke cloud that conceals players, blinds living entities, and clears mob aggression.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Base cloud radius of the smoke pellet.", impact = "Higher values blind living entities across a wider area.")
-    double radiusBase = 2.5;
+    double radiusBase = 5.0;
     @ConfigDoc(value = "Extra cloud radius gained across levels.", impact = "Higher values expand the cloud more per level.")
-    double radiusFactor = 2.5;
+    double radiusFactor = 5.0;
     @ConfigDoc(value = "Maximum cloud radius after scaling.", impact = "Caps how large the smoke cloud can get.")
-    double radiusMax = 6.0;
+    double radiusMax = 12.0;
     @ConfigDoc(value = "Base number of blinding pulses in the cloud.", impact = "Higher values make the cloud last longer.")
-    double pulsesBase = 8;
+    double pulsesBase = 16;
     @ConfigDoc(value = "Extra pulses gained across levels.", impact = "Higher values extend cloud duration more per level.")
-    double pulsesFactor = 10;
+    double pulsesFactor = 20;
     @ConfigDoc(value = "Maximum smoke ray distance in blocks.", impact = "Higher values place the smoke cloud farther along the player's aim.")
     double raycastRange = 24.0;
     @ConfigDoc(value = "Cooldown between pellet throws, in milliseconds.", impact = "Higher values mean longer waits between throws.")

@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.taming.TamingDamage;
 import art.arcane.adapt.content.adaptation.taming.TamingHealthBoost;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -115,9 +119,10 @@ public final class PodLeader extends PairAbility<PodLeader.Config> {
           AttributeOperation.ADD_VALUE, ticks);
     }
     follow(player, dolphin, stamp);
-    fx(dolphin.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    SeaborneKit.layer(dolphin, SeaborneDeclarations.Layers.POD, 0, (int) ticks);
+    cue(dolphin.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.POD_BOND, FxArgs.builder().entity("target", player.uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.HEART, 4, 0D, 0.3D, 0D, 0.4D, 0D)
-        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.7F, 1.4F);
+        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.7F, 1.4F));
     return Outcome.INSTANT;
   }
 

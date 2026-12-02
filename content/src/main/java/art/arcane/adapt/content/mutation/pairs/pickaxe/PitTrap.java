@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -69,8 +73,9 @@ public final class PitTrap extends PairAbility<PitTrap.Config> {
     if (trail != null && PickaxeSignals.active(HunterBloodTrail.ID, player) != null) {
       trail.wounds.mark(player, target, getConfig().trailTicks, getConfig().trailRange, getConfig().maxTrails);
     }
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 4, 0, 0.3D, 0, 0.3D, 0.02D);
+    cue(target.location(), new FxCue(PickaxesDeclarations.CUE_PIT_SNAP, FxArgs.EMPTY), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.DAMAGE_INDICATOR, 4, 0, 0.3D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

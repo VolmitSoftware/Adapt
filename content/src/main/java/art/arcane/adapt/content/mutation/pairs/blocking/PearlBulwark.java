@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -25,6 +30,7 @@ import art.arcane.adapt.platform.value.Id;
  * as Void Skin would save you, without spending an ender pearl. The shield pays with part of its durability.
  */
 public final class PearlBulwark extends PairAbility<PearlBulwark.Config> {
+  private static final int CRACK_TICKS = 200;
   public PearlBulwark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
   }
@@ -47,7 +53,7 @@ public final class PearlBulwark extends PairAbility<PearlBulwark.Config> {
     EntityDamageEvent e = context(EntityDamageEvent.class);
     PlayerRef p = use.player();
     ItemRef shield = BlockingShields.preferred(p);
-    if (e == null || !BlockingShields.SHIELD.equals(shield.type()) || shield.maxDamage() <= 1) {
+    if (e == null || !BlockingShields.isShield(shield) || shield.maxDamage() <= 1) {
       return Outcome.MISSED;
     }
     int cost = (int) Math.ceil(shield.maxDamage() * byLevel(getConfig().durabilityShareByLevel, use.level()));
@@ -56,9 +62,12 @@ public final class PearlBulwark extends PairAbility<PearlBulwark.Config> {
     }
     e.setCancelled(true);
     BlockingShields.wear(this, p, cost);
-    fx(p.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
-        .particle(Particles.PORTAL, 30, 0, 0.4D, 0.8D, 0.4D, 0.3D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 0.7F);
+    GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_PEARL_CRACK)
+        .value((int) Math.round(100D * (shield.damage() + cost) / shield.maxDamage())).forTicks(CRACK_TICKS));
+    GuardFx.cue(this, p.location().add(0, 1D, 0), BlockingDeclarations.CUE_RIFT_TEAR, FxArgs.builder().flag("burst", true).build(),
+        FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter emitter) -> emitter
+            .particle(Particles.PORTAL, 30, 0, 0.4D, 0.8D, 0.4D, 0.3D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

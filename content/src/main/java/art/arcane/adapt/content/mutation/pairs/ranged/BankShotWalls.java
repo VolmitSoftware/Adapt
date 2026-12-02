@@ -3,16 +3,24 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,12 +28,16 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.UUID;
 
 /**
  * Ranged leading Architect, first ability: your arrows bounce off blocks you placed without losing speed and gain
@@ -63,6 +75,35 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     placed.forget(e.player().uuid());
+  }
+
+  /** Where bolts exist, an archer who has placed blocks shoots a bolt that bounces off only those blocks. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityShootBowEvent e) {
+    PlayerRef player = ArrowShots.archer(e);
+    int level = player == null ? 0 : getActiveLevel(player);
+    if (level <= 0 || !placed.any(player.uuid())) {
+      return;
+    }
+    UUID owner = player.uuid();
+    double perBounce = byLevel(getConfig().damagePerBounceByLevel, level);
+    RangedFidelity.adoptArrow(ArrowShots.arrow(e), (BoltSpec.Builder spec) -> spec
+        .bounces(byLevel(getConfig().bouncesByLevel, level))
+        .bounceOn((BlockRef block) -> placed.placedBy(owner, block))
+        .onHit((BoltHit hit) -> boltHit(player, hit, perBounce)));
+  }
+
+  private void boltHit(PlayerRef player, BoltHit hit, double perBounce) {
+    if (hit.entity() instanceof LivingRef target && hit.bounce() > 0 && canDamageTarget(player, target)) {
+      target.damage(hit.bounce() * perBounce, player);
+      return;
+    }
+    if (hit.block() != null && !hit.last()) {
+      cue(hit.at(), new FxCue(RangedPairCues.BANK_SHOT_WALLS, FxArgs.builder().vector("direction", hit.velocity())
+              .integer("bounces", hit.bounce() + 1).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> {
+          });
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -112,7 +153,8 @@ public final class BankShotWalls extends PairAbility<BankShotWalls.Config> {
     }
     e.setCancelled(true);
     arrow.remove();
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.2D);
+    cue(from, new FxCue(RangedPairCues.BANK_SHOT_WALLS, FxArgs.builder().vector("direction", bounced).integer("bounces", count).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.2D));
     return Outcome.INSTANT;
   }
 

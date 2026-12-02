@@ -1,5 +1,9 @@
 package art.arcane.adapt.client.net;
 
+import art.arcane.adapt.client.link.ClientRefusal;
+import art.arcane.adapt.client.ClientTestBuilds;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.client.config.ClientConfig;
 import art.arcane.adapt.client.hud.HudClock;
@@ -43,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClientNetTest {
-    private static final ServerInfo SERVER = new ServerInfo("fabric", "26.3", ClientProtocol.PANEL);
+    private static final ServerInfo SERVER = new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "fabric", "26.3", Map.of()), ClientProtocol.PANEL);
     /** What a 3.0.0 Paper 26.3 server answers a hello with: protocol 4. */
     private static final String ACCEPT_3_0_0 = "01040570617065720432362e33ffffff01";
     private static final String HASH = "0123456789abcdef0123456789abcdef01234567";
@@ -96,7 +100,7 @@ class ClientNetTest {
     }
 
     private final FakeTransport transport = new FakeTransport();
-    private final ClientNet net = new ClientNet(transport, ClientConfig.memory());
+    private final ClientNet net = new ClientNet(transport, ClientConfig.memory(), () -> ClientTestBuilds.BUILD, (ClientRefusal refusal) -> { });
 
     private static byte[] encode(ServerFrame frame) {
         try {
@@ -118,10 +122,10 @@ class ClientNetTest {
         net.offer(ClientProtocol.JUMPS);
         assertFalse(net.jumpKey(true));
         negotiate();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.JUMPS), transport.sent.get(0));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.JUMPS, ClientTestBuilds.BUILD), transport.sent.get(0));
         assertFalse(net.jumpKey(true));
 
-        net.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo("forge", "1.20.1", ClientProtocol.JUMPS))));
+        net.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "forge", "1.20.1", Map.of()), ClientProtocol.JUMPS))));
         assertTrue(net.jumpKey(true));
         assertEquals(new ClientFrame.JumpKey(true), transport.sent.get(transport.sent.size() - 1));
     }
@@ -135,7 +139,7 @@ class ClientNetTest {
         transport.ready = true;
         net.tick();
         net.tick();
-        assertEquals(List.of(new ClientFrame.Hello(ClientProtocol.VERSION, 0)), transport.sent);
+        assertEquals(List.of(new ClientFrame.Hello(ClientProtocol.VERSION, 0, ClientTestBuilds.BUILD)), transport.sent);
 
         net.disconnected();
         net.connected();
@@ -202,7 +206,7 @@ class ClientNetTest {
         net.nativeUi(false);
         net.tick();
 
-        assertEquals(new ClientFrame.Hello(0, 0), transport.sent.get(1));
+        assertEquals(new ClientFrame.Hello(0, 0, ClientTestBuilds.BUILD), transport.sent.get(1));
         assertEquals(2, transport.sent.size());
         assertFalse(net.state().negotiated());
         assertEquals(List.of("ended"), ended);
@@ -210,16 +214,47 @@ class ClientNetTest {
 
         net.nativeUi(true);
         net.tick();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, 0), transport.sent.get(2));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, 0, ClientTestBuilds.BUILD), transport.sent.get(2));
     }
 
     @Test
-    void disabledNativeUiNeverSaysHello() {
+    void disabledNativeUiWithdrawsFromABukkitServerOnceItAnswers() {
+        net.nativeUi(false);
+        negotiate();
+        net.tick();
+
+        assertEquals(List.of(new ClientFrame.Hello(ClientProtocol.VERSION, 0, ClientTestBuilds.BUILD),
+                new ClientFrame.Hello(0, 0, ClientTestBuilds.BUILD)), transport.sent);
+        assertFalse(net.state().negotiated());
+    }
+
+    @Test
+    void aModdedServerKeepsTheNativeUiWhateverTheSetting() {
         net.nativeUi(false);
         net.connected();
         transport.ready = true;
         net.tick();
-        assertTrue(transport.sent.isEmpty());
+        net.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo(ServerTier.MODDED, ClientTestBuilds.BUILD, ClientProtocol.PANEL))));
+        net.nativeUi(true);
+        net.nativeUi(false);
+
+        assertTrue(net.state().negotiated());
+        assertEquals(List.of(new ClientFrame.Hello(ClientProtocol.VERSION, 0, ClientTestBuilds.BUILD)), transport.sent);
+    }
+
+    @Test
+    void aModdedServerOfAnotherBuildIsRefused() {
+        List<ClientRefusal> refusals = new ArrayList<>();
+        ClientNet refusing = new ClientNet(transport, ClientConfig.memory(), () -> ClientTestBuilds.BUILD, refusals::add);
+        BuildStamp other = new BuildStamp("3.0.0", "other", "Fabric", "26.3", Map.of());
+        refusing.connected();
+        transport.ready = true;
+        refusing.tick();
+
+        refusing.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo(ServerTier.MODDED, other, ClientProtocol.PANEL))));
+
+        assertEquals(List.of(ClientRefusal.mismatch(other, ClientTestBuilds.BUILD)), refusals);
+        assertFalse(refusing.state().negotiated());
     }
 
     private static List<byte[]> fragments(ServerFrame frame, int maxPayload) {
@@ -293,7 +328,7 @@ class ClientNetTest {
         net.receive(new byte[]{(byte) 0x7F, 1, 2});
 
         assertFalse(net.state().negotiated());
-        assertEquals(new ClientFrame.Hello(0, 0), transport.sent.get(transport.sent.size() - 1));
+        assertEquals(new ClientFrame.Hello(0, 0, ClientTestBuilds.BUILD), transport.sent.get(transport.sent.size() - 1));
         int sent = transport.sent.size();
         net.tick();
         net.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION, SERVER)));
@@ -303,7 +338,7 @@ class ClientNetTest {
         net.disconnected();
         net.connected();
         net.tick();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, 0), transport.sent.get(transport.sent.size() - 1));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, 0, ClientTestBuilds.BUILD), transport.sent.get(transport.sent.size() - 1));
     }
 
     @Test
@@ -313,7 +348,7 @@ class ClientNetTest {
         net.tick();
         net.receive(encode(new ServerFrame.Accept(ClientProtocol.VERSION + 1, SERVER)));
         assertFalse(net.state().negotiated());
-        assertEquals(new ClientFrame.Hello(0, 0), transport.sent.get(1));
+        assertEquals(new ClientFrame.Hello(0, 0, ClientTestBuilds.BUILD), transport.sent.get(1));
     }
 
     @Test
@@ -323,7 +358,7 @@ class ClientNetTest {
         net.tick();
         net.receive(HexFormat.of().parseHex(ACCEPT_3_0_0));
         assertFalse(net.state().negotiated());
-        assertEquals(new ClientFrame.Hello(0, 0), transport.sent.get(1));
+        assertEquals(new ClientFrame.Hello(0, 0, ClientTestBuilds.BUILD), transport.sent.get(1));
     }
 
     @Test
@@ -344,7 +379,7 @@ class ClientNetTest {
         assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL | ClientProtocol.SCREENS
                 | ClientProtocol.MUTATE | ClientProtocol.KEPT | ClientProtocol.TOOLS | ClientProtocol.MUTATE_SPREAD
                 | ClientProtocol.XP_GUIDE | ClientProtocol.SPENDING | ClientProtocol.UNMUTATE | ClientProtocol.GROUP_LABELS
-                | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES | ClientProtocol.GUIDES), transport.sent.get(0));
+                | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES | ClientProtocol.GUIDES, ClientTestBuilds.BUILD), transport.sent.get(0));
         assertEquals(List.of("reset", "open 7", "update 7", "close 7"), panels.calls);
         assertEquals(List.of(new Route.Skill("rift")), routes);
         assertEquals(List.of("FAILURE Not enough knowledge"), feedback);
@@ -423,7 +458,7 @@ class ClientNetTest {
             }
         }));
         negotiate();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ASSETS), transport.sent.get(0));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ASSETS, ClientTestBuilds.BUILD), transport.sent.get(0));
 
         net.receive(encode(new ServerFrame.AssetManifest(List.of())));
         net.receive(encode(new ServerFrame.Asset("alchemist:textures/gui/adaptation/a0.png", HASH, new byte[] {1})));
@@ -439,7 +474,7 @@ class ClientNetTest {
         negotiate();
         net.install(ClientSinks.NONE.withPanels(new RecordingPanels()));
         net.tick();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL), transport.sent.get(1));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL, ClientTestBuilds.BUILD), transport.sent.get(1));
     }
 
     @Test
@@ -479,7 +514,7 @@ class ClientNetTest {
             }
         }));
         negotiate();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.SKINS), transport.sent.get(0));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.SKINS, ClientTestBuilds.BUILD), transport.sent.get(0));
 
         net.receive(encode(new ServerFrame.SkinOpen(skin)));
         net.receive(encode(new ServerFrame.SkinUpdate(skin)));

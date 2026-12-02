@@ -28,16 +28,21 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -87,6 +92,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
   static final double HARD_MAX_RADIUS = 16D;
 
   private final Cooldowns engageThrottle;
+  private Subscription bound = Subscription.NONE;
   private final RiftMagnet magnet;
 
   public RiftVoidMagnet() {
@@ -182,13 +188,36 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getPulseTicks(level) * 50D, 1), 3);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.hold(this, RiftDeclarations.MAGNET, this::engage, this::release);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking() && preference(e.player(), CONTROL) == Control.SNEAK) {
-      magnet.stop(e.player().uuid());
+    if (!BindingRoute.vanilla(e.player(), RiftDeclarations.MAGNET)) {
       return;
     }
-    PlayerRef p = e.player();
+    if (e.isSneaking()) {
+      engage(e.player());
+    } else {
+      release(e.player());
+    }
+  }
+
+  /** The magnet key: sneak on Bukkit and while the binding shares it, the binding once it has a key of its own. */
+  public static boolean held(PlayerRef player) {
+    return BindingRoute.vanilla(player, RiftDeclarations.MAGNET) ? player.isSneaking()
+        : BindingRoute.down(player, RiftDeclarations.MAGNET);
+  }
+
+  private void release(PlayerRef p) {
+    if (preference(p, CONTROL) == Control.SNEAK) {
+      magnet.stop(p.uuid());
+    }
+  }
+
+  private void engage(PlayerRef p) {
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;
@@ -202,9 +231,10 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     }
 
     engageThrottle.mark(p.uuid());
-    fx(p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    cue(p, new FxCue(RiftCues.MAGNET, RiftCues.radius(getRadius(level))), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.END_ROD, getRadius(level), 24, 0.1)
-        .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.5f);
+        .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.5f));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -226,12 +256,13 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
 
   @Override
   public void unregister() {
+    bound.cancel();
     magnet.clear();
     super.unregister();
   }
 
   private boolean collectionArmed(PlayerRef player) {
-    return player.isSneaking() || preference(player, CONTROL) == Control.ARMED;
+    return held(player) || preference(player, CONTROL) == Control.ARMED;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -276,9 +307,9 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
   }
 
   public static void pullFx(Adaptation<?> owner, PlayerRef player, int moved) {
-    Fx.now(owner, player, FxPriority.TRAIL, FxKind.AESTHETIC, player)
+    RiftCues.play(owner, player, RiftCues.MAGNET, FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.PORTAL, 8, 0, 1.0, 0, 0.3, 0.05)
-        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.45f, Math.min(1.9f, 1.4f + (moved * 0.02f)));
+        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.45f, Math.min(1.9f, 1.4f + (moved * 0.02f))));
   }
 
   @ConfigDescription("Sneak to periodically pull nearby dropped items into your ender chest first.")

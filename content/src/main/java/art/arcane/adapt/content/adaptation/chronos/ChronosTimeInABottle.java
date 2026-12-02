@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -55,6 +56,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import art.arcane.adapt.api.declare.Declarations;
 
 public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.Config> {
   public static final Id ID = Id.adapt("chronos/time_bottle");
@@ -169,45 +171,57 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
 
   public static void blockUseFx(Adaptation<?> owner, BlockRef clicked, Loc at, PlayerRef cause) {
     if (clicked.furnace().isPresent()) {
-      Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+      ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+          (FxEmitter cueFx) -> cueFx
           .particle(Particles.FLAME, 6, 0, 0.2D, 0, 0.2D, 0.01D)
           .particle(Particles.SMOKE, 4, 0, 0.3D, 0, 0.15D, 0.02D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.4F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.4F));
       return;
     }
 
     if (clicked.brewingStand().isPresent()) {
-      Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+      ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+          (FxEmitter cueFx) -> cueFx
           .particle(Particles.WITCH, 6, 0, 0.3D, 0, 0.2D, 0.02D)
           .particle(Particles.ENCHANT, 8, 0, 0.3D, 0, 0.25D, 0.03D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
       return;
     }
 
     if (clicked.campfire().isPresent()) {
-      Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+      ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+          (FxEmitter cueFx) -> cueFx
           .particle(Particles.FLAME, 8, 0, 0.2D, 0, 0.25D, 0.02D)
           .particle(Particles.SMOKE, 3, 0, 0.4D, 0, 0.1D, 0.02D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.3F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.3F));
       return;
     }
 
-    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+    ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.VILLAGER_HAPPY, 10, 0, 0.3D, 0, 0.3D, 0.01D)
         .particle(Particles.COMPOSTER, 6, 0, 0.3D, 0, 0.2D, 0.02D)
-        .column(Particles.END_ROD, 4, 1.0D);
+        .column(Particles.END_ROD, 4, 1.0D));
   }
 
   public static void bottleEmptyFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
+    ChronosCues.play(owner, at, ChronosCues.BOTTLE_EMPTY, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null,
+        (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 3, 0.2D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.7F);
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.7F));
   }
 
   public static void treeFlourishFx(Adaptation<?> owner, Loc base, PlayerRef cause) {
     Loc at = base.add(0.5, 0, 0.5);
-    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .chord(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.7F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F);
+    if (Declarations.registered()) {
+      ChronosCues.play(owner, at, ChronosCues.TREE_FLOURISH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+          (FxEmitter cueFx) -> {
+          });
+      return;
+    }
+    ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter cueFx) -> cueFx
+        .chord(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.7F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F));
     FxTimeline.at(owner, at, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRANSITION)
@@ -221,16 +235,18 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
   }
 
   public static void entityUseFx(Adaptation<?> owner, Loc at, PlayerRef cause) {
-    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+    ChronosCues.play(owner, at, ChronosCues.GROWTH, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.WAX_ON, 6, 0, 0.4D, 0, 0.3D, 0.02D)
         .particle(Particles.HEART, 2, 0, 0.5D, 0, 0.2D, 0.0D)
-        .particle(Particles.ENCHANT, 8, 0, 0.4D, 0, 0.25D, 0.03D);
+        .particle(Particles.ENCHANT, 8, 0, 0.4D, 0, 0.25D, 0.03D));
   }
 
   public static void bottleFullFx(Adaptation<?> owner, PlayerRef player) {
-    Fx.now(owner, player.location(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)
+    ChronosCues.play(owner, player.location(), ChronosCues.BOTTLE_FULL, FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.WAX_ON, 1, 0, 1.0D, 0, 0.1D, 0.0D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.9F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.9F));
   }
 
   @ConfigDescription("Carry a temporal bottle that stores time to accelerate timed blocks and baby animals.")
@@ -367,6 +383,18 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     double xpPerGrowthStep = 2;
     @ConfigDoc(value = "Controls Max XPPer Use for the Chronos Time In ABottle adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double maxXPPerUse = 55;
+    @ConfigDoc(value = "Highest tick factor a bottle reaches at level 1 where blocks tick for real.", impact = "Higher values let repeat uses speed a block up further at low levels.")
+    double baseFactorCap = 4;
+    @ConfigDoc(value = "Extra tick factor cap per level beyond the first where blocks tick for real.", impact = "Higher values make leveling raise the cap faster.")
+    double factorCapPerLevel = 2;
+    @ConfigDoc(value = "Server-wide ceiling on the tick factor any bottle can set.", impact = "Lower values protect busy servers from heavy acceleration.")
+    double maxAccelerationFactor = 16;
+    @ConfigDoc(value = "Longest single acceleration in ticks where blocks tick for real.", impact = "Higher values make one use last longer and cost more.")
+    int accelerationTicks = 600;
+    @ConfigDoc(value = "Stored seconds paid for each extra second of game time an accelerated block runs.", impact = "Higher values drain the bottle faster at high factors.")
+    double secondsPerExtraSecond = 0.5;
+    @ConfigDoc(value = "Experience per extra tick an accelerated block runs.", impact = "Higher values reward real acceleration with more XP.")
+    double xpPerAcceleratedTick = 0.02;
 
     public Config() {
       baseCost = 5;

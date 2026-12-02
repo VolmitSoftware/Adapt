@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationGroup;
 import art.arcane.adapt.api.content.Skill;
@@ -22,12 +23,15 @@ import art.arcane.adapt.engine.asset.AssetCatalog;
 import art.arcane.adapt.engine.asset.AssetSubscription;
 import art.arcane.adapt.client.link.ClientFrameHandler;
 import art.arcane.adapt.client.link.ClientSessions;
+import art.arcane.adapt.client.link.LocalBuild;
 import art.arcane.adapt.client.protocol.ClientCapability;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.FeedbackKind;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ServerInfo;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.server.panel.PanelFrameHandler;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.CatalogViews;
@@ -53,6 +57,7 @@ import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.util.common.input.ReportedJumps;
 import art.arcane.adapt.util.common.scheduling.Tasks;
@@ -104,6 +109,8 @@ public final class ClientUiService implements ClientFrameHandler {
     }
   };
 
+  /** How long a joining player's client has to negotiate on a modded server before the player is disconnected. */
+  static final int CLIENT_WINDOW_TICKS = 100;
   /** How long permissions, config and region bonuses may go unchecked while the player's own numbers stand still. */
   private static final long ACCESS_REFRESH_MS = 5_000L;
 
@@ -118,15 +125,26 @@ public final class ClientUiService implements ClientFrameHandler {
   public ClientUiService(AdaptCore core) {
     this.core = Objects.requireNonNull(core, "core");
     PlatformHost host = core.getPlatform().host();
-    sessions = new ClientSessions(new ServerInfo(host.platformName(), host.minecraftVersion(),
-        servedCapabilities(host)), this);
+    sessions = new ClientSessions(new ServerInfo(tier(), LocalBuild.stamp(host.adaptVersion(), host.platformName(),
+        host.minecraftVersion()), servedCapabilities(host)), this);
     assets = new ClientAssets(core.assets(), core.assetInstaller());
     assetChanges = core.assets().subscribe((AssetCatalog catalog) -> assetsChanged());
   }
 
-  /** Every capability this server answers; jump reports only where the server receives no player input packet. */
+  /** Every capability this server answers, fidelity bits by tier; jump reports only where the server receives no player input packet. */
   static int servedCapabilities(PlatformHost host) {
-    return host.supports(EngineFeature.PLAYER_INPUT) ? ClientProtocol.ALL & ~ClientProtocol.JUMPS : ClientProtocol.ALL;
+    int served = tier() == ServerTier.MODDED ? ClientProtocol.ALL
+        : ClientProtocol.ALL & ~(FidelityProtocol.MODDED_TIER & ~FidelityProtocol.BUKKIT_TIER);
+    return host.supports(EngineFeature.PLAYER_INPUT) ? served & ~ClientProtocol.JUMPS : served;
+  }
+
+  /** {@link ServerTier#MODDED} once the mod bootstrap installed it: every player then has the matching Adapt client. */
+  public static ServerTier tier() {
+    return AdaptPorts.get(ServerTier.class, ServerTier.BUKKIT);
+  }
+
+  public static boolean modded() {
+    return tier() == ServerTier.MODDED;
   }
 
   /** The service of the running core, or null when Adapt is not running. */
@@ -229,6 +247,19 @@ public final class ClientUiService implements ClientFrameHandler {
     }
     viewers.clear();
     panels = NO_PANELS;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent event) {
+    if (!modded()) {
+      return;
+    }
+    PlayerRef player = event.player();
+    Tasks.runEntity(player, () -> {
+      if (player.isOnline()) {
+        sessions.requireClient(player.uuid());
+      }
+    }, CLIENT_WINDOW_TICKS);
   }
 
   @Handle(priority = EventPriority.MONITOR)

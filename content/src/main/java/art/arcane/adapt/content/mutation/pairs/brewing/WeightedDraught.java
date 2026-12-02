@@ -13,7 +13,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -56,11 +58,15 @@ public final class WeightedDraught extends PairAbility<WeightedDraught.Config> {
     double blast = frame == null || !frame.isEnabled() ? getConfig().fallbackResistance : frame.getExplosionResist(level);
     long millis = byLevel(getConfig().braceMillisByLevel, use.level());
     AdaptAttributeService attributes = AdaptAttributeService.get();
-    attributes.applyTimed(player, getId().toString(), "brace", Attributes.KNOCKBACK_RESISTANCE, knockback,
-        AttributeOperation.ADD_VALUE, millis / 50L);
+    int weight = (int) Math.round(knockback / BrewingDeclarations.WEIGHT_STEP);
+    if (!BrewingDeclarations.registered() || weight <= 0) {
+      attributes.applyTimed(player, getId().toString(), "brace", Attributes.KNOCKBACK_RESISTANCE, knockback,
+          AttributeOperation.ADD_VALUE, millis / 50L);
+    }
     attributes.applyTimed(player, getId().toString(), "blast", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, blast,
         AttributeOperation.ADD_VALUE, millis / 50L);
     HudStatus.duration(player.uuid(), this, System.currentTimeMillis(), millis);
+    Brews.mark(player, AdaptIds.Effects.WEIGHTED, (int) (millis / 50L), Math.max(1, weight));
     return Outcome.INSTANT;
   }
 

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.adaptation.brewing.BrewingSuperHeated;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -106,11 +109,13 @@ public final class WoodfireStand extends PairAbility<WoodfireStand.Config> {
       return Outcome.MISSED;
     }
     logs.put(block, fed + 1);
+    Brews.fly(held, player.location().add(0D, 1D, 0D), use.center().add(0D, -0.8D, 0D));
     held.setAmount(held.amount() - 1);
     player.inventory().setMainHand(held);
     warp.watch(block);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.FLAME, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.CAMPFIRE_CLIMB), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.FLAME, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

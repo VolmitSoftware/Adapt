@@ -4,7 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,8 +13,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -83,8 +86,9 @@ public final class SharedWound extends PairAbility<SharedWound.Config> {
         continue;
       }
       if (bleed.start(target, player, damage, pulses)) {
-        fx(target.location().add(0, target.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .dustBurst(BLOOD, 6, 0.3D, 1F);
+        TragoulCues.play(this, target, TragOulDeclarations.CUE_BLEED_DRIPS,
+            FxArgs.builder().number("h", target.height() * 0.6D).build(), FxPriority.COMBAT, player,
+            (FxEmitter fx) -> fx.dustBurst(BLOOD, 6, 0.3D, 1F));
         bled++;
       }
     }

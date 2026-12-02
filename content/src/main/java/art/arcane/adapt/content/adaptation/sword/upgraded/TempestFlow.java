@@ -25,6 +25,9 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
 import java.util.UUID;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.adaptation.sword.SwordsBladeFlow;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Blade Flow and Crimson Cyclone fused: hits build attack-speed stacks, and at full stacks a critical hit releases the
@@ -90,6 +93,7 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
     }
 
     SwordFlow.Step step = flow.build(player, cap, (long) getConfig().windowMillis, now);
+    SwordsBladeFlow.showTrail(player, step.stacks(), (long) getConfig().windowMillis);
     xpOn(player, combat.target(), getConfig().xpPerStack);
     if (step.stacks() >= cap && step.previous() < cap) {
       cue(player, MutationCue.BOON);
@@ -100,6 +104,7 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
   public void on(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && e.finalDamage() > 0 && flow.holds(player.uuid())) {
       flow.clear(player);
+      FidelityKit.hide(player, SwordsDeclarations.LAYER_BLADE_TRAIL);
     }
   }
 

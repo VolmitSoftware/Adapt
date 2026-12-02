@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -20,6 +23,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -28,6 +33,9 @@ import java.util.UUID;
  * on it, and your next hit on it carries several Predator Focus stacks at once.
  */
 public final class QuarryPounce extends PairAbility<QuarryPounce.Config> {
+  private static final Id CUE_MARK = Id.adapt("agility/quarry_mark");
+  private static final Id CUE_LAND = Id.adapt("agility/quarry_land");
+  private static final Rgb HUNT = new Rgb(200, 60, 40);
   private final Map<UUID, Quarry> quarries = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   private final Map<UUID, Boolean> sprintJumping = playerState();
@@ -84,9 +92,17 @@ public final class QuarryPounce extends PairAbility<QuarryPounce.Config> {
       return Outcome.MISSED;
     }
     pounced.put(use.player().uuid(), target.uuid());
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    PlayerRef player = use.player();
+    if (MarkPort.current().renders(player)) {
+      int ticks = (int) getConfig().memoryTicks;
+      MarkPort.current().entity(getId().toString(), target.uuid().toString(), player, target, MarkStyle.outline(HUNT), ticks);
+      MarkPort.current().entityText(getId().toString(), target.uuid() + ":stacks", player, target,
+          List.of("x" + byLevel(getConfig().stacksByLevel, use.level())), MarkStyle.outline(HUNT), ticks);
+    }
+    cue(player.location(), AgilityMoves.cue(CUE_LAND, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+    cue(target.location(), AgilityMoves.cue(CUE_MARK, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 8, 0.4D)
-        .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F);
+        .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

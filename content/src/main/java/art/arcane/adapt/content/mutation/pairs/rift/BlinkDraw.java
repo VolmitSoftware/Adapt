@@ -4,17 +4,25 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +38,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -37,6 +46,8 @@ import java.util.UUID;
  * landing seeks the creature in your sights like a Heartseeker shot.
  */
 public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
+  private static final Id CUE = Id.adapt("rift/blink_draw");
+
   private static final Id BOW = Id.minecraft("bow");
   private final Map<UUID, Long> drawnUntil = playerState();
 
@@ -88,10 +99,32 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
     if (arrow == null || target == null) {
       return Outcome.MISSED;
     }
-    seek(arrow, target, HeartseekerGuidance.seekSpeed(arrow), Math.max(1, getConfig().seekTicks));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .ring(Particles.CRIT, 0.7D, 10, 0D);
+    int seekTicks = Math.max(1, getConfig().seekTicks);
+    RiftFidelity.outline(use.player(), "blink_draw:" + target.uuid(), target, RiftFidelity.TEAR, seekTicks + 20, true);
+    if (!homingBolt(arrow, target, seekTicks)) {
+      seek(arrow, target, HeartseekerGuidance.seekSpeed(arrow), seekTicks);
+    }
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
+        (FxEmitter cueFx) -> cueFx
+        .ring(Particles.CRIT, 0.7D, 10, 0D));
     return Outcome.INSTANT;
+  }
+
+  /** Where bolts are real the arrow becomes one homing bolt with a shard trail, flying the same path for everyone. */
+  private boolean homingBolt(ProjectileRef arrow, LivingRef target, int seekTicks) {
+    if (!BoltPort.current().available()) {
+      return false;
+    }
+    double base = arrow.damage();
+    double damage = Double.isFinite(base) ? base * Math.max(1D, arrow.velocity().length()) : 0D;
+    Optional<Bolt> bolt = BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .gravity(0.05D)
+        .damage(damage)
+        .lifetimeTicks(Math.max(40, seekTicks + 40))
+        .trail(RiftCues.RIFT_SHARD.type())
+        .build());
+    bolt.ifPresent((Bolt flying) -> flying.home(target, 12D));
+    return bolt.isPresent();
   }
 
   private void seek(ProjectileRef arrow, LivingRef target, double speed, int ticksLeft) {

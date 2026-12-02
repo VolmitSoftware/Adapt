@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -52,6 +57,13 @@ public final class CaughtFireball extends PairAbility<CaughtFireball.Config> {
     }
     ProjectileRef fireball = e.projectile();
     e.setCancelled(true);
+    int frozen = byLevel(getConfig().frozenTicksByLevel, use.level());
+    if (TimePort.current().entitiesAvailable() && TimePort.current().scale(fireball, 0D, frozen)) {
+      cue(fireball.location(), new FxCue(NetherDeclarations.Cues.CAUGHT_FIREBALL, FxArgs.builder()
+              .integer("ticks", frozen).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
+          (FxEmitter fx) -> fx.ring(Particles.END_ROD, 0.8D, 12, 0D));
+      return Outcome.lasting(fireball, frozen);
+    }
     Vec3 flight = fireball.velocity();
     boolean gravity = fireball.hasGravity();
     fireball.setVelocity(Vec3.ZERO);

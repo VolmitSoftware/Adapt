@@ -7,6 +7,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -15,6 +16,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.ListIterator;
@@ -24,6 +26,8 @@ import java.util.ListIterator;
  * into your ender chest.
  */
 public final class KnuckleStash extends PairAbility<KnuckleStash.Config> {
+  private static final int MAX_SPRITES = 6;
+
   public KnuckleStash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
   }
@@ -54,6 +58,9 @@ public final class KnuckleStash extends PairAbility<KnuckleStash.Config> {
     PlayerRef player = use.player();
     int budget = byLevel(getConfig().itemsByLevel, use.level());
     int moved = 0;
+    int flown = 0;
+    Loc corpse = e.entity().location().add(0D, e.entity().height() * 0.5D, 0D);
+    Loc fist = RiftFidelity.hand(player);
     List<ItemRef> drops = e.drops();
     for (ListIterator<ItemRef> it = drops.listIterator(); it.hasNext() && moved < budget; ) {
       ItemRef drop = it.next();
@@ -69,6 +76,11 @@ public final class KnuckleStash extends PairAbility<KnuckleStash.Config> {
       if (stored <= 0) {
         break;
       }
+      if (flown < MAX_SPRITES) {
+        if (RiftFidelity.intoTear(this, drop.copyWithAmount(stored), corpse, fist, player)) {
+          flown++;
+        }
+      }
       moved += stored;
       if (stored >= drop.amount()) {
         it.remove();
@@ -79,7 +91,9 @@ public final class KnuckleStash extends PairAbility<KnuckleStash.Config> {
     if (moved <= 0) {
       return Outcome.MISSED;
     }
-    RiftVoidMagnet.pullFx(this, player, moved);
+    if (flown == 0) {
+      RiftVoidMagnet.pullFx(this, player, moved);
+    }
     return Outcome.INSTANT;
   }
 

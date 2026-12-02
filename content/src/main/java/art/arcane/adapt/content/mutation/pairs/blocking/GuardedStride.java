@@ -13,7 +13,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -67,6 +69,9 @@ public final class GuardedStride extends PairAbility<GuardedStride.Config> {
   private void pace(PlayerRef p) {
     int level = getActiveLevel(p);
     String name = getId().toString();
+    if (GuardFx.grant(p, BlockingDeclarations.KERNEL_STRIDE, usable() ? level : 0)) {
+      return;
+    }
     if (level > 0 && usable() && p.isBlocking() && BlockingShields.held(this, p)) {
       double boost = (byLevel(getConfig().paceByLevel, level) / BLOCKING_PACE) - 1D;
       AdaptAttributeService.get().apply(p, name, SPEED_SLOT, Attributes.MOVEMENT_SPEED, boost, AttributeOperation.ADD_MULTIPLIED_TOTAL);

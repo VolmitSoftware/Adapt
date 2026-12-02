@@ -38,6 +38,7 @@ public final class BoundSnowBall {
       .storedUnder(Id.adapt("669102293"))
       .recognisedBy(BoundSnowBall::isBindableItem)
       .allow(VanillaUse.USE)
+      .projectile()
       .build();
   private static final StoredItem<Data> STORED = new StoredItem<>(ITEM, BoundSnowBall::applyMeta,
       BoundSnowBall::applyLore);

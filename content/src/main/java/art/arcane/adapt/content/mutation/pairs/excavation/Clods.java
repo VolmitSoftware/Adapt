@@ -4,6 +4,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationClodHurler;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationClods;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * Clod Hurler's thrown blocks seen from outside: a flung snowball shot by a player who has Clod Hurler, carrying the
@@ -31,7 +33,7 @@ final class Clods {
   }
 
   /** One clod landing on a mob: who threw it, what it hit, the block it was made of and where it struck. */
-  record Hit(PlayerRef owner, LivingRef target, Id block, Loc impact) {
+  record Hit(PlayerRef owner, LivingRef target, Id block, Loc impact, @Nullable ExcavationClods.Flight flight) {
   }
 
   /** The clod hit {@code e} reports, or null when it is not a Clod Hurler clod landing on a hostile. */
@@ -48,7 +50,24 @@ final class Clods {
     if (!ExcavationBlocks.isShovelable(block)) {
       return null;
     }
-    return new Hit(owner, target, block, ball.location());
+    return new Hit(owner, target, block, ball.location(), null);
+  }
+
+  /** Routes clods thrown as registered blocks to {@code owner}'s handler as hits {@link #of(ProjectileHitEvent)} would give. */
+  static void route(Object owner, Consumer<Hit> handler) {
+    ExcavationClods.route(owner.getClass().getName(), (ExcavationClods.Strike strike) -> {
+      Hit hit = of(strike);
+      if (hit != null) {
+        handler.accept(hit);
+      }
+    });
+  }
+
+  static @Nullable Hit of(ExcavationClods.Strike strike) {
+    if (!Digging.hostile(strike.target()) || !ExcavationBlocks.isShovelable(strike.block())) {
+      return null;
+    }
+    return new Hit(strike.owner(), strike.target(), strike.block(), strike.impact(), strike.flight());
   }
 
   /**

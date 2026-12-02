@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +16,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +30,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -41,6 +47,9 @@ public final class RelicPilfer extends PairAbility<RelicPilfer.Config> {
       Id.minecraft("sentry_armor_trim_smithing_template"), Id.minecraft("wild_armor_trim_smithing_template"),
       Id.minecraft("coast_armor_trim_smithing_template"), Id.minecraft("zombie_head"), Id.minecraft("skeleton_skull"),
       Id.minecraft("creeper_head"));
+
+  private static final Rgb PILFERED_MARK = new Rgb(214, 176, 82);
+  private static final int MARK_TICKS = 60;
 
   public RelicPilfer(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("decorated_pot"));
@@ -79,10 +88,14 @@ public final class RelicPilfer extends PairAbility<RelicPilfer.Config> {
       return Outcome.MISSED;
     }
     ItemRef relic = AdaptApi.platform().host().items().create(RELICS.get(random.nextInt(RELICS.size())));
+    Loc belt = mob.location().add(0, 1, 0);
+    UnarmedFx.flyIn(relic, belt, player);
+    UnarmedFx.outline(getId().toString(), player, mob, PILFERED_MARK, MARK_TICKS);
     for (ItemRef left : player.inventory().addItem(relic)) {
       player.world().dropItem(mob.location().position(), left);
     }
-    fx(mob.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.WAX_OFF, 8, 0.3D);
+    cue(belt, FxCue.of(StealthDeclarations.cue("relic_pilfer")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

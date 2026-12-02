@@ -4,11 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -35,6 +40,8 @@ public final class GolemHourglass extends PairAbility<GolemHourglass.Config> {
   public GolemHourglass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("totem_of_undying"));
   }
+
+  private static final Id ANCHORS = Id.adapt("chronos/golem_hourglass");
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
@@ -71,12 +78,18 @@ public final class GolemHourglass extends PairAbility<GolemHourglass.Config> {
     LivingRef attacker = GuardKit.attacker(e);
     if (attacker != null && !(attacker instanceof PlayerRef)) {
       AdaptApi.scheduler().runEntity(attacker, () -> {
-        attacker.addEffect(EffectInstance.of(ChronosHourglassGuard.SLOWNESS, getConfig().slowTicks,
-            getConfig().slowAmplifier).withAmbient(true).withParticles(false).withIcon(false));
+        if (!ChronosTime.slow(attacker, getConfig().slowTicks, getConfig().slowAmplifier)) {
+          attacker.addEffect(EffectInstance.of(ChronosHourglassGuard.SLOWNESS, getConfig().slowTicks,
+              getConfig().slowAmplifier).withAmbient(true).withParticles(false).withIcon(false));
+        }
         ChronosHourglassGuard.slowFx(this, attacker, use.player());
       });
     }
     ChronosHourglassGuard.saveFx(this, use.player());
+    if (AnchorPort.current().available()) {
+      AnchorPort.current().place(golem.location().add(0D, golem.height() + 0.6D, 0D), new AnchorSpec(ANCHORS,
+          golem.uuid().toString(), FxCue.of(ChronosCues.HOURGLASS), Math.max(1, getConfig().invulnerabilityTicks), false));
+    }
     return Outcome.INSTANT;
   }
 

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ember=0": {
+      "model": "adapt:block/snare"
+    },
+    "ember=1": {
+      "model": "adapt:block/snare_ember"
+    }
+  }
+}

@@ -11,6 +11,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SoundPalette;
+import art.arcane.adapt.client.protocol.HudGlyph;
+import art.arcane.adapt.client.server.hud.AbilityGlyphs;
 import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.kit.Kits;
@@ -153,6 +155,17 @@ public final class MutationEngine extends TickedObject {
     return skill == null ? null : skill.getMutationAdaptation(slot.ability());
   }
 
+  /** The mutated adaptation whose slot {@code signature} fills, or null before the registry is up. */
+  public static @Nullable MutationAdaptation holder(Signature<?> signature) {
+    AdaptCore core = AdaptCore.current();
+    AdaptServer server = core == null ? null : core.getAdaptServer();
+    if (server == null) {
+      return null;
+    }
+    MutationAdaptation adaptation = adaptation(signature.getSlot());
+    return adaptation != null && adaptation.getSignature() == signature ? adaptation : null;
+  }
+
   private static SkillRegistry registry() {
     return AdaptCore.get().getAdaptServer().getSkillRegistry();
   }
@@ -171,8 +184,10 @@ public final class MutationEngine extends TickedObject {
 
   private void mark(PlayerRef player, MutationAdaptation adaptation, long millis) {
     if (millis > 0L) {
+      long now = System.currentTimeMillis();
       readyAt.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>())
-          .put(adaptation.getId().toString(), System.currentTimeMillis() + millis);
+          .put(adaptation.getId().toString(), now + millis);
+      AbilityGlyphs.cooldown(player.uuid(), adaptation, now, millis);
     }
   }
 
@@ -185,6 +200,10 @@ public final class MutationEngine extends TickedObject {
     }
     for (AbilitySlot ability : AbilitySlot.values()) {
       times.remove(MutationAdaptation.id(e.pair(), ability).toString());
+      MutationAdaptation adaptation = adaptation(new MutationSlot(e.pair(), ability));
+      if (adaptation != null) {
+        AbilityGlyphs.clear(e.player().uuid(), adaptation, HudGlyph.COOLDOWN);
+      }
     }
   }
 

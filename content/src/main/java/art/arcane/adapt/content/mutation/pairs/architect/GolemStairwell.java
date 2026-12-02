@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -95,7 +98,8 @@ public final class GolemStairwell extends PairAbility<GolemStairwell.Config> {
         Loc arrive = new Loc(golem.world(), to.x() + 0.5D, to.y() + 1D, to.z() + 0.5D,
             golem.location().yaw(), golem.location().pitch());
         AdaptApi.scheduler().runEntity(golem, () -> golem.teleport(arrive, TeleportCause.PLUGIN));
-        fx(arrive, FxPriority.AMBIENT, FxKind.AESTHETIC, owner).burst(Particles.PORTAL, 8, 0.4D);
+        cue(arrive, FxCue.of(ArchitectDeclarations.Cues.GOLEM_LIFT), FxPriority.AMBIENT, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> fallback.burst(Particles.PORTAL, 8, 0.4D));
         rides--;
       }
     }

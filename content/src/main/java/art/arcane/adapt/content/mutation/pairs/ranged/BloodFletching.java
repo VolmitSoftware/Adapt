@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -34,6 +37,7 @@ import java.util.UUID;
  */
 public final class BloodFletching extends PairAbility<BloodFletching.Config> {
   private static final Rgb BLOOD = new Rgb(150, 20, 20);
+  private static final Id BLOOD_FLETCH = Id.adapt("blood_drop");
   private final Map<UUID, Trail> trails = playerState();
   private final SeekingArrows seekers = new SeekingArrows();
 
@@ -69,7 +73,8 @@ public final class BloodFletching extends PairAbility<BloodFletching.Config> {
       if (level > 0 && target.isValid() && !target.isDead() && target.maxHealth() > 0D
           && target.health() / target.maxHealth() <= byLevel(getConfig().woundedShareByLevel, level)) {
         trails.put(player.uuid(), new Trail(target, AdaptApi.clock().tick() + getConfig().trailTicks));
-        fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).dustBurst(BLOOD, 8, 0.3D, 1.2F);
+        cue(target.location(), FxCue.of(HunterFidelity.CUE_BLOOD_DECAL), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter emitter) -> emitter.only(player).dustBurst(BLOOD, 8, 0.3D, 1.2F));
       }
     }, 1L);
   }
@@ -109,7 +114,8 @@ public final class BloodFletching extends PairAbility<BloodFletching.Config> {
         || to.lengthSquared() < 1.0E-4D || to.normalize().dot(aim.normalize()) < getConfig().aimCone) {
       return Outcome.MISSED;
     }
-    seekers.track(ArrowShots.arrow(shot), prey, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range);
+    seekers.track(ArrowShots.arrow(shot), prey, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range,
+        BLOOD_FLETCH);
     return Outcome.INSTANT;
   }
 

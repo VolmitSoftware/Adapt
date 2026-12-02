@@ -43915,3 +43915,24 @@ lore1 = "Gezondheid per seconde"
 name = "Golemworp"
 description = "Sluip en klik met rechts op je eigen koper- of frostgolem met beide handen leeg om hem te gooien waar je kijkt. Hij richt schade aan de eerste mob of speler die hij raakt en geeft hem Traagheid, en hij krijgt geen valschade als hij landt."
 lore1 = "Schade"
+
+[adapt.client.required]
+missing = "Deze server vereist de Adapt-mod. Installeer Adapt {version} voor {loader} {minecraft}. {url}"
+mismatch = "Adapt-versies komen niet overeen. Server: {server_version} build {server_build}. Jij: {client_version} build {client_build}. {url}"
+content = "Adapt-inhoud komt niet overeen. Ontbreekt of verschilt bij jou: {namespaces}."
+lost = "De Adapt-mod reageert niet meer: {reason}. Maak opnieuw verbinding om verder te spelen."
+
+[adapt.architect.gravity_shift]
+name = "Zwaartekrachtwissel"
+description = "Richt je eigen zwaartekracht met de pijltjestoetsen op een muur of het plafond. Shift en een pijl draaien je naar die muur, Omhoog kantelt naar het plafond, Omlaag keert terug, Links stapt terug."
+lore1 = "Seconden zonder wereldzwaartekracht"
+lore2 = "Vergeven valblokken na een wissel"
+lore3 = "Draait naar een muur binnen 3 blokken"
+lore4 = "Voegt de plafondwissel toe, vlakken binnen 8 blokken"
+lore5 = "Geen vlak nodig; vlak kiezen tot 16 blokken"
+lore = ["Seconden zonder wereldzwaartekracht", "Vergeven valblokken na een wissel", "Draait naar een muur binnen 3 blokken", "Voegt de plafondwissel toe, vlakken binnen 8 blokken", "Geen vlak nodig; vlak kiezen tot 16 blokken"]
+
+[adapt.skill.architect.group]
+building = "Bouwen"
+working = "Vormen"
+moving = "Bewegen"

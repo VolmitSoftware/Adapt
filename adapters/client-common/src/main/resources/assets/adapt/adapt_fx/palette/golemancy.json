@@ -1,0 +1,34 @@
+{
+  "skill": "adapt:golemancy",
+  "color": "#68AD68",
+  "swaps": [
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:animus"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:animus"
+    },
+    {
+      "vanilla": "minecraft:reverse_portal",
+      "particle": "adapt:animus"
+    },
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:rune_glyph"
+    },
+    {
+      "vanilla": "minecraft:witch",
+      "particle": "adapt:rune_glyph"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:gear_spark"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:gear_spark"
+    }
+  ]
+}

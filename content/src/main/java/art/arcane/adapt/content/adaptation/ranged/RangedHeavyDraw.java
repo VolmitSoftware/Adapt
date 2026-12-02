@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -101,9 +104,9 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     Vec3 velocity = projectile.velocity().multiply(getVelocityFactor(level));
     projectile.setVelocity(velocity);
     HEAVY_LEVEL.set(projectile, level);
-    fx(projectile.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-        .dustBurst(new Rgb(120, 90, 60), 4, 0.15D, 1.1F)
-        .chord(Sounds.ITEM_CROSSBOW_SHOOT, 0.4F, 0.6F, Sounds.BLOCK_ANVIL_STEP, 0.25F, 0.7F);
+    cue(projectile.location(), new FxCue(RangedFidelity.CUE_HEAVY_RELEASE, FxArgs.builder().vector("direction", velocity).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter.dustBurst(new Rgb(120, 90, 60), 4, 0.15D, 1.1F)
+        .chord(Sounds.ITEM_CROSSBOW_SHOOT, 0.4F, 0.6F, Sounds.BLOCK_ANVIL_STEP, 0.25F, 0.7F));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -126,9 +129,9 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
 
     RangedShots.strikeHeavy(e, multiplier);
     AdaptApi.scheduler().runEntity(p, () -> rewardHeavyHitOwned(p));
-    fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 8, 0.3D)
-        .chord(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F, Sounds.ENTITY_ARROW_HIT, 0.6F, 0.7F);
+    cue(e.entity(), new FxCue(RangedFidelity.CUE_HEAVY_THUNK, FxArgs.builder().vector("direction", projectile.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.3D)
+        .chord(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F, Sounds.ENTITY_ARROW_HIT, 0.6F, 0.7F));
   }
 
   public static int readHeavyLevel(ProjectileRef projectile) {

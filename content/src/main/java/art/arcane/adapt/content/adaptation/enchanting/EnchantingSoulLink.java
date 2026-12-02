@@ -26,16 +26,21 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -56,7 +61,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
-
 public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Config> {
   public static final Id ID = Id.adapt("enchanting/soul_link");
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.enchanting.preferences.enchantingsoullink.confirmation"), CommonPreferences.Toggle.OFF);
@@ -71,7 +75,12 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
 
     @Override
     public void linked(PlayerRef p) {
-      markFx(p);
+      EnchantingCues.play(EnchantingSoulLink.this, p, EnchantingDeclarations.CUE_SOUL_MARK, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+          (FxEmitter ignored) -> {
+            if (!EnchantingCues.registered()) {
+              markFx(p);
+            }
+          });
     }
 
     @Override
@@ -82,9 +91,16 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
     @Override
     public void returned(PlayerRef p) {
       xp(p, getConfig().skillXpOnSave);
-      savedFx(p);
+      EnchantingCues.play(EnchantingSoulLink.this, p, EnchantingDeclarations.CUE_SOUL_SAVED, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+          (FxEmitter ignored) -> {
+            if (!EnchantingCues.registered()) {
+              savedFx(p);
+            }
+          });
     }
   });
+
+  private Subscription linkKey = Subscription.NONE;
 
   public EnchantingSoulLink() {
     super(ID);
@@ -138,6 +154,9 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
+    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.SOUL_LINK_ITEM)) {
+      return;
+    }
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND) {
       return;
     }
@@ -156,20 +175,32 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
       return;
     }
 
-    int level = getActiveLevel(p, PlayerRef::isSneaking);
+    if (link(p, block, getActiveLevel(p))) {
+      e.setCancelled(true);
+    }
+  }
+
+  private void pressed(PlayerRef p) {
+    BlockRef block = p.targetBlock(5);
+    if (block != null && block.type().equals(EnchantingSoulVault.ANVIL)) {
+      link(p, block, getActiveInteractLevel(p, block.location()));
+    }
+  }
+
+  private boolean link(PlayerRef p, BlockRef block, int level) {
     if (level <= 0) {
-      return;
+      return false;
     }
 
     ItemRef hand = p.inventory().mainHand();
     if (!EnchantingSoulVault.isEnchanted(hand)) {
-      return;
+      return false;
     }
 
-    e.setCancelled(true);
     vault.link(p, block.location().add(0.5D, 1.0D, 0.5D), getRemarkCooldownMs(level),
         () -> !(preference(p, XP_RESERVE).amount() > 0 && p.level() - getSaveCost(level) < preference(p, XP_RESERVE).amount()
             || preferenceEnabled(p, CONFIRM) && !confirm(p, "link", hand)));
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -204,7 +235,15 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    linkKey.cancel();
+    linkKey = BindingRoute.on(this, EnchantingDeclarations.SOUL_LINK_ITEM, this::pressed);
+  }
+
+  @Override
   public void unregister() {
+    linkKey.cancel();
+    linkKey = Subscription.NONE;
     vault.clear();
     super.unregister();
   }

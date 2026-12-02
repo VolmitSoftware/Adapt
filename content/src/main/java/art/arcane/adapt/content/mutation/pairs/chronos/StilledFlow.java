@@ -8,12 +8,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockFromToEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class StilledFlow extends PairAbility<StilledFlow.Config> {
   private static final Set<Id> FLUIDS = Set.of(Id.minecraft("lava"), Id.minecraft("water"));
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
   private final Set<StasisKit.Field> announced = ConcurrentHashMap.newKeySet();
 
   public StilledFlow(MutationSlot slot) {
@@ -37,16 +37,27 @@ public final class StilledFlow extends PairAbility<StilledFlow.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    StasisKit.Field field = fields.landed(e);
+  private void opened(StasisKit.Field field) {
     if (field != null) {
       field.onEnd(() -> announced.remove(field));
+      still(field);
+    }
+  }
+
+  /**
+   * Where fluid ticks scale, the water and lava inside stop for every client too, surface and drips included, until
+   * the field ends; the cancelled flow below still holds the blocks either way.
+   */
+  private void still(StasisKit.Field field) {
+    PlayerRef owner = AdaptApi.platform().host().player(field.owner());
+    int level = owner == null ? 0 : getActiveLevel(owner);
+    if (level <= 0) {
+      return;
+    }
+    Loc center = field.center();
+    double radius = Math.min(field.radius(), byLevel(getConfig().radiusByLevel, level));
+    if (TimePort.current().scaleFluids(center, radius, 0D, Math.max(1, field.ticks()))) {
+      field.onEnd(() -> TimePort.current().scaleFluids(center, radius, 1D, 1));
     }
   }
 

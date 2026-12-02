@@ -1,11 +1,12 @@
 package art.arcane.adapt.mod.platform.entity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import art.arcane.adapt.mod.event.CombatHooks;
+import art.arcane.adapt.mod.mixin.fidelity.EffectDurationAccess;
+import art.arcane.adapt.mod.mixin.fidelity.EffectUpdateAccess;
 import art.arcane.adapt.mod.platform.Compat;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
+import art.arcane.adapt.mod.platform.mixin.AttributeMapAccess;
 import art.arcane.adapt.mod.platform.mixin.LivingEntityAccess;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -22,11 +23,13 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -34,7 +37,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import art.arcane.adapt.mod.platform.mixin.AttributeMapAccess;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -322,6 +324,18 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
         }
         MobEffectInstance instance = living().getEffect(holder);
         return instance == null ? null : effect(instance);
+    }
+
+    @Override
+    public boolean setEffectDuration(Id type, int ticks) {
+        Holder<MobEffect> holder = ModConversions.effect(type);
+        MobEffectInstance instance = holder == null ? null : living().getEffect(holder);
+        if (instance == null) {
+            return false;
+        }
+        ((EffectDurationAccess) instance).adapt$setDuration(Math.max(1, ticks));
+        ((EffectUpdateAccess) living()).adapt$onEffectUpdated(instance, false, null);
+        return true;
     }
 
     @Override

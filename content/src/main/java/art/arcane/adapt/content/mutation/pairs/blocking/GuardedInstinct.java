@@ -9,12 +9,14 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -27,6 +29,7 @@ public final class GuardedInstinct extends ShieldAbility<GuardedInstinct.Config>
   private static final List<Id> INSTINCTS = List.of(Id.minecraft("regeneration"), Id.minecraft("speed"),
       Id.minecraft("strength"), Id.minecraft("resistance"));
   private static final Id GLOWING = Id.minecraft("glowing");
+  private static final Rgb TRAIL = Rgb.of(0xB3202A);
 
   public GuardedInstinct(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"), Hook.BLOCK);
@@ -60,7 +63,8 @@ public final class GuardedInstinct extends ShieldAbility<GuardedInstinct.Config>
         p.addEffect(EffectInstance.of(instinct, ticks, 0).withParticles(false));
       }
     }
-    if (attacker != null && attacker.isValid()) {
+    if (attacker != null && attacker.isValid()
+        && !GuardFx.outline("blocking-guarded-instinct", p, attacker, TRAIL, getConfig().trailTicks)) {
       AdaptApi.scheduler().runEntity(attacker, () -> attacker.addEffect(EffectInstance.of(GLOWING, getConfig().trailTicks, 0)));
     }
     return Outcome.lasting(p, ticks);

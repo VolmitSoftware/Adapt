@@ -3,14 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,6 +38,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * structure's treasure enchantment.
  */
 public final class RuinTable extends PairAbility<RuinTable.Config> {
+  private static final Id TREASURE_ICON = Id.minecraft("filled_map");
   private static final Map<Id, Id> TREASURES = Map.of(
       Id.minecraft("ancient_city"), Id.minecraft("swift_sneak"),
       Id.minecraft("bastion_remnant"), Id.minecraft("soul_speed"),
@@ -82,8 +86,10 @@ public final class RuinTable extends PairAbility<RuinTable.Config> {
       }
     }
     if (offered) {
-      fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-          .particle(Particles.ENCHANT, 10, 0, 0.4D, 0, 0.5D, 0.05D);
+      picks.commit(e, TREASURE_ICON);
+      EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_RUIN_OFFER, FxArgs.EMPTY, FxPriority.AMBIENT, use.player(),
+          (FxEmitter fx) -> fx
+              .particle(Particles.ENCHANT, 10, 0, 0.4D, 0, 0.5D, 0.05D));
     }
     return offered ? Outcome.INSTANT : Outcome.MISSED;
   }

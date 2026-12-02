@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -10,6 +11,11 @@ import art.arcane.adapt.platform.value.Id;
 public final class TimberReroll extends PaidReroll<TimberReroll.Config> {
   public TimberReroll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spruce_log"));
+  }
+
+  @Override
+  protected Id feed() {
+    return AdaptParticles.WOODCHIP.type();
   }
 
   @Override

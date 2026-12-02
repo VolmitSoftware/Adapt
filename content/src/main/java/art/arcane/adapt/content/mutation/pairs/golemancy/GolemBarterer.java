@@ -12,11 +12,13 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /**
@@ -85,9 +87,13 @@ public final class GolemBarterer extends PairAbility<GolemBarterer.Config> {
         }
         if (near instanceof LivingRef piglin && PIGLIN.equals(piglin.type()) && !piglin.isDead()) {
           chest.removeItem(GOLD, 1);
-          ItemEntityRef gold = piglin.world().dropItemNaturally(piglin.location().position(), AdaptApi.platform().host().items().create(GOLD));
-          if (gold != null) {
-            gold.setThrower(owner.uuid());
+          ItemRef ingot = AdaptApi.platform().host().items().create(GOLD);
+          if (Golems.toss(body, piglin.location().add(0, piglin.height() * 0.5D, 0), ingot.copy())) {
+            body.lookAt(piglin.location());
+            body.swingHand(Hand.MAIN_HAND);
+            AdaptApi.scheduler().runEntity(piglin, () -> hand(owner, piglin, ingot), Golems.TOSS_TICKS, () -> hand(owner, body, ingot));
+          } else {
+            hand(owner, piglin, ingot);
           }
           left--;
           tossed++;
@@ -98,6 +104,17 @@ public final class GolemBarterer extends PairAbility<GolemBarterer.Config> {
       }
     }
     return tossed > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** Drops the ingot at {@code at} thrown by the owner, so a piglin picks it up and barters. */
+  private static void hand(PlayerRef owner, EntityRef at, ItemRef ingot) {
+    if (at.world() == null) {
+      return;
+    }
+    ItemEntityRef gold = at.world().dropItemNaturally(at.location().position(), ingot);
+    if (gold != null) {
+      gold.setThrower(owner.uuid());
+    }
   }
 
   @ConfigDescription("Golems with gold at home toss ingots to piglins near them to barter for you.")

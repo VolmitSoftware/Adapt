@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -59,8 +62,8 @@ public final class RuinWhetstone extends PairAbility<RuinWhetstone.Config> {
     int ritualTicks = ritual.getBuffDurationTicks(Honing.ritualLevel(player));
     int ticks = (int) Math.max(ritualTicks, byLevel(getConfig().durationMillisByLevel, use.level()) / 50L);
     Honing.sharpen(ritual, player, Honing.steps(ritual, player) + 1, ticks, 0L);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 16, 0, 0, 0, 0.6D, 0.2D);
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsPairCues.RUIN_WHETSTONE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.ENCHANT, 16, 0, 0, 0, 0.6D, 0.2D));
     return Outcome.INSTANT;
   }
 

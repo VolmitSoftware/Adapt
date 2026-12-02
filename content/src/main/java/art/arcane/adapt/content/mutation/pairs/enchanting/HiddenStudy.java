@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -55,8 +55,8 @@ public final class HiddenStudy extends PairAbility<HiddenStudy.Config> {
     if (!EnchantingPairKit.charge(player, Hand.OFF_HAND, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.SMOKE, 3, 0, 0, 0, 0.2D, 0.01D);
+    EnchantingPairKit.feedBook(this, player.location().add(0, 0.3D, 0), player, Hand.OFF_HAND, AdaptParticles.SHADE, AdaptParticles.SHADE, null,
+        (FxEmitter fx) -> fx.particle(Particles.SMOKE, 3, 0, 0, 0, 0.2D, 0.01D));
     return Outcome.INSTANT;
   }
 

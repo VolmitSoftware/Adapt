@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -13,6 +16,7 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaSkin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -25,6 +29,8 @@ import java.util.UUID;
 
 /** Kinetics leading Nether, second ability: a Charge Lance hit while you burn passes your flames on, with Magma Skin's bonus. */
 public final class BurningLance extends PairAbility<BurningLance.Config> {
+  private static final Id CUE_TRAIL = Id.adapt("kinetics/burning_lance");
+  private static final Id CUE_FLARE = Id.adapt("kinetics/fire_transfer");
   private final Map<UUID, KineticsKit.Run> runs = playerState();
 
   public BurningLance(MutationSlot slot) {
@@ -39,8 +45,14 @@ public final class BurningLance extends PairAbility<BurningLance.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
+    PlayerRef p = e.player();
+    if (getActiveLevel(p) > 0) {
       KineticsKit.track(runs, e);
+      if (p.fireTicks() > 0 && p.ticksLived() % 3 == 0 && ItemKinds.isSpear(p.inventory().mainHand())
+          && KineticsKit.speed(runs, p) >= getConfig().minSpeed) {
+        cue(p.eyeLocation().add(p.location().direction().multiply(1.2D)), KineticsKit.cue(CUE_TRAIL, this), FxPriority.TRAIL,
+            FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+      }
     }
   }
 
@@ -69,6 +81,8 @@ public final class BurningLance extends PairAbility<BurningLance.Config> {
       return Outcome.MISSED;
     }
     target.setFireTicks(Math.max(target.fireTicks(), byLevel(getConfig().burnTicksByLevel, use.level())));
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_FLARE, this), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     if (KineticsKit.learned(NetherMagmaSkin.ID, use.player()) > 0) {
       e.setDamage(e.damage() * (1D + getConfig().magmaBonus));
     }

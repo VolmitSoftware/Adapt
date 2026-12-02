@@ -79,6 +79,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 
 public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   public static final Id ID = Id.adapt("chronos");
@@ -391,10 +395,11 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     double amount = sleepThroughNightXp(getConfig().sleepThroughNightXp, getConfig().sleepStreakBonusXp,
         getConfig().sleepStreakBonusCap, streak);
     sleep.award(p, location, amount * getClockXpMultiplier(p));
-    fx(location.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .arc(Particles.END_ROD, 1.4D, 10, 0, Math.PI, 0.4D)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.1F,
-            Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+    cue(location.add(0, 1, 0), new FxCue(ChronosCues.SLEEP_DAWN, FxArgs.builder().vector("direction", location.direction()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .arc(Particles.END_ROD, 1.4D, 10, 0, Math.PI, 0.4D)
+            .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.1F,
+                Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
   }
 
   static long sleepDay(long fullTime) {
@@ -581,9 +586,10 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
       if (!p.isOnline()) {
         return;
       }
-      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .particle(Particles.WAX_ON, 4, 0, 0.5D, 0, 0.3D, 0.02D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
+      cue(p.location().add(0, 1, 0), FxCue.of(ChronosCues.SURVIVAL_MARK), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.WAX_ON, 4, 0, 0.5D, 0, 0.3D, 0.02D)
+              .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
     };
     if (AdaptApi.scheduler().isRegionized()) {
       AdaptApi.scheduler().runEntity(p, pulse);

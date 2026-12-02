@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -21,6 +24,8 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeSilkSpawner;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -152,7 +157,8 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     });
     addStat(player, "pickaxe.motherlode.spawners-kept", 1);
     cue(player, MutationCue.WORK);
-    fx(e.block().center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.SOUL, 1.2D, 14, 0.4D);
+    cue(e.block().center(), new FxCue(PickaxesDeclarations.CUE_SPAWNER_SOUL, FxArgs.EMPTY), FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.ring(Particles.SOUL, 1.2D, 14, 0.4D));
   }
 
   @ReceiveCancelledEvents
@@ -205,7 +211,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
    */
   private int spawnerLevel(PlayerRef player, BlockRef block, BlockStateRef state) {
     ItemRef tool = player.inventory().mainHand();
-    if (!player.isSneaking() || BonusBreaks.isActive(player) || !ItemKinds.isPickaxe(tool) || !state.isPreferredTool(tool)
+    if (!stance(player) || BonusBreaks.isActive(player) || !ItemKinds.isPickaxe(tool) || !state.isPreferredTool(tool)
         || tool.enchantments().containsKey(SILK_TOUCH)) {
       return 0;
     }
@@ -216,11 +222,17 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
   private void mineVein(PlayerRef player, BlockRef origin, Id ore, Id family, List<BlockRef> siblings,
                         List<BlockRef> natural) {
     List<BlockRef> mined = new ArrayList<>(siblings.size());
-    int broken = PickaxeVein.breakSiblings(this, player, origin, family, siblings, (Id type) -> true,
+    PickaxeVein.breakSiblings(this, player, origin, family, siblings, (Id type) -> true,
         (BlockRef block, BlockStateRef state, int count) -> {
           mined.add(block);
-          fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.blockCrack(state), 4, 0, 0, 0, 0.3, 0.0);
-        });
+          cue(block.center(), new FxCue(PickaxesDeclarations.CUE_VEIN_CRUMB, FxArgs.builder().id("block", state.type())
+                  .vector("to", origin.center().position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+              (FxEmitter fallback) -> fallback.particle(Particles.blockCrack(state), 4, 0, 0, 0, 0.3, 0.0));
+        }, (int broken) -> veinMined(player, origin, ore, family, natural, mined, broken));
+  }
+
+  private void veinMined(PlayerRef player, BlockRef origin, Id ore, Id family, List<BlockRef> natural,
+                         List<BlockRef> mined, int broken) {
     if (broken <= 0) {
       return;
     }
@@ -232,8 +244,11 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     xpOnBlocks(player, mined, getConfig().xpPerOre);
     addStat(player, "pickaxe.motherlode.ores-mined", broken);
     cue(player, MutationCue.WORK);
-    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.WAX_ON, Math.min(3.0D, 0.8D + (broken * 0.05D)), Math.min(24, 8 + broken), 0.2D);
+    double radius = Math.min(3.0D, 0.8D + (broken * 0.05D));
+    int points = Math.min(24, 8 + broken);
+    cue(origin.center(), new FxCue(PickaxesDeclarations.CUE_LODE_RING, FxArgs.builder().number("radius", radius)
+            .integer("count", points).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.ring(Particles.WAX_ON, radius, points, 0.2D));
   }
 
   /** The siblings that may count toward the bonus, or null when the origin was placed or the tool has silk touch. */
@@ -304,5 +319,9 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     int spawnerDurability = 200;
     @ConfigDoc(value = "Level from which a kept spawner names its mob and can be placed only where the placer may build.", impact = "Higher values keep the label and placement rule for higher levels.")
     int spawnerDisplayLevel = 3;
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

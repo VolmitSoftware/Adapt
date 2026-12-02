@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** The 3 by 3 face a dig belongs to, oriented by where the player looks, with the cells nearest the dig first. */
 final class Faces {
@@ -22,6 +25,31 @@ final class Faces {
       cells.add(dug.relative(offset[0], offset[1], offset[2]));
     }
     return cells;
+  }
+
+  /**
+   * Breaks the first {@code limit} cells {@code qualifies} accepts as a staged wave, nearest first, each checked again as
+   * it goes; false, with nothing broken, where waves are not drawn or no cell qualifies.
+   */
+  static boolean wave(PlayerRef player, List<BlockRef> cells, int limit, Predicate<BlockRef> qualifies,
+                      int durability) {
+    if (!ExcavationFidelity.waves()) {
+      return false;
+    }
+    List<BlockRef> chosen = new ArrayList<>();
+    for (BlockRef cell : cells) {
+      if (chosen.size() >= limit) {
+        break;
+      }
+      if (qualifies.test(cell)) {
+        chosen.add(cell);
+      }
+    }
+    return ExcavationFidelity.breakWave(player, chosen, 2, 3, (BlockRef cell) -> {
+      if (qualifies.test(cell)) {
+        BonusBreaks.breakBlock(player, cell, durability);
+      }
+    }, null);
   }
 
   /** One step deeper along the look, from {@code dug}. */

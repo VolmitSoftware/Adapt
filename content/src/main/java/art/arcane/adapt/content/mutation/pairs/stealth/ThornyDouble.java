@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +22,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * Stealth leading Enchanting, second ability: a mob striking your Shadow Decoy takes the Thorns on your armor, and from
@@ -67,11 +72,15 @@ public final class ThornyDouble extends PairAbility<ThornyDouble.Config> {
       double damage = Math.min(getConfig().maxThornsDamage,
           thorns * getConfig().thornsDamagePerLevel * byLevel(getConfig().thornsScaleByLevel, use.level()));
       attacker.damage(damage, owner);
-      fx(attacker.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 6, 0.3D);
+      cue(attacker.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_thorns")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter fx) -> fx.burst(Particles.CRIT, 6, 0.3D));
     }
     if (fireAspect > 0) {
       attacker.setFireTicks(Math.max(attacker.fireTicks(), fireAspect * getConfig().fireTicksPerLevel));
-      fx(attacker.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.FLAME, 6, 0.3D);
+      Loc struck = attacker.location().add(0, 1, 0);
+      cue(struck, new FxCue(StealthDeclarations.cue("decoy_scorch"), FxArgs.builder()
+              .vector("direction", attacker.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter fx) -> fx.burst(Particles.FLAME, 6, 0.3D));
     }
     return Outcome.INSTANT;
   }

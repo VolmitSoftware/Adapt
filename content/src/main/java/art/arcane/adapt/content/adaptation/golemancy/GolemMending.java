@@ -26,21 +26,26 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.Aim;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
-import art.arcane.adapt.content.skill.SkillGolemancy;
-import art.arcane.adapt.content.skill.golemancy.CopperCare;
-import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemBody;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMend;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -52,6 +57,10 @@ import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.PackedGolem;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.content.skill.SkillGolemancy;
+import art.arcane.adapt.content.skill.golemancy.CopperCare;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
@@ -68,17 +77,20 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
-import java.util.Set;
-import java.util.EnumSet;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 
 public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
+  private Subscription rebuildKey = Subscription.NONE;
+
+  private static final int PATCH_TICKS = 100;
   public static final Id ID = Id.adapt("golem/mending");
   private static final Id IRON_GOLEM = Id.minecraft("iron_golem");
   private static final Id IRON_INGOT = Id.minecraft("iron_ingot");
@@ -101,6 +113,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
   @Override
   public void unregister() {
+    rebuildKey.cancel();
     GolemMend.Mender registered = mender;
     mender = null;
     if (registered != null) {
@@ -159,8 +172,8 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     if (held.isEmpty()) {
       return;
     }
-    if (hand == Hand.MAIN_HAND && player.isSneaking() && target instanceof MobRef golem && rebuildable(golem)
-        && GolemItems.kindOf(held).filter(kind -> kind == GolemItemKind.SHATTERED_CORE).isPresent()) {
+    if (hand == Hand.MAIN_HAND && player.isSneaking() && target instanceof MobRef golem && rebuilds(golem, held)
+        && BindingRoute.vanilla(player, GolemancyDeclarations.REBUILD)) {
       e.setCancelled(true);
       rebuild(player, golem, held);
       return;
@@ -171,6 +184,17 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     MendingRules.Remedy.of(held.type())
         .filter(remedy -> mendable(player, target, remedy))
         .ifPresent(remedy -> mend(e, player, target, remedy));
+  }
+
+  private void pressed(PlayerRef player) {
+    ItemRef held = player.inventory().mainHand();
+    if (Aim.entity(player) instanceof MobRef golem && AdaptApi.scheduler().owns(golem) && rebuilds(golem, held)) {
+      rebuild(player, golem, held);
+    }
+  }
+
+  private boolean rebuilds(MobRef golem, ItemRef held) {
+    return rebuildable(golem) && GolemItems.kindOf(held).filter(kind -> kind == GolemItemKind.SHATTERED_CORE).isPresent();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -207,6 +231,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
   @Override
   protected void onRuntimeActivated() {
+    rebuildKey = BindingRoute.on(this, GolemancyDeclarations.REBUILD, this::pressed);
     GolemMend.Mender next = new Mender();
     mender = next;
     GolemMend.register(next);
@@ -263,32 +288,38 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
   }
 
   void mendFx(PlayerRef player, LivingRef target, MendingRules.Remedy remedy) {
-    fx(target, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    LayerPort.current().show(target, LayerSpec.of(GolemancyDeclarations.LAYER_PATCH).value(remedy.ordinal())
+        .forTicks(PATCH_TICKS));
+    cue(target, new FxCue(GolemancyDeclarations.CUE_MEND, FxArgs.builder().integer("remedy", remedy.ordinal()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .particle(Particles.HEART, 3, 0D, target.height() * 0.6D, 0D, 0.35D, 0D)
         .burst(remedyParticle(remedy), 8, 0.35D)
         .sound(remedySound(remedy), 0.8F, 1.1F)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.6F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.6F));
   }
 
   void rebornFx(PlayerRef player, MobRef golem) {
-    fx(golem, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.END_ROD, 24, 0.5D)
-        .burst(Particles.TOTEM, 16, 0.4D)
-        .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.6F, 1.4F)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8F, 1.2F);
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_REBORN, FxArgs.builder().number("height", golem.height()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .burst(Particles.END_ROD, 24, 0.5D)
+            .burst(Particles.TOTEM, 16, 0.4D)
+            .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.6F, 1.4F)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8F, 1.2F));
   }
 
   void crumbleFx(PlayerRef player) {
-    fx(player, FxPriority.AMBIENT, FxKind.FUNCTIONAL, player)
-        .burst(Particles.SMOKE, 10, 0.3D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.4F);
+    cue(player, new FxCue(GolemancyDeclarations.CUE_CORE_CRUMBLE, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.FUNCTIONAL, player,
+        (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 10, 0.3D)
+            .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.4F));
   }
 
   void shatterFx(PlayerRef owner, Loc at) {
-    fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-        .burst(Particles.SMOKE, 16, 0.5D)
-        .burst(Particles.ASH, 12, 0.5D)
-        .sound(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.6F);
+    cue(at, FxCue.of(GolemancyDeclarations.CUE_SHATTER), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+        (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 16, 0.5D)
+            .burst(Particles.ASH, 12, 0.5D)
+            .sound(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.6F));
   }
 
   private boolean mendable(PlayerRef player, LivingRef target, MendingRules.Remedy remedy) {

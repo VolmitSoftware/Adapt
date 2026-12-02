@@ -6,8 +6,6 @@ import art.arcane.adapt.TestClocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.content.adaptation.GlowLayers;
-import art.arcane.adapt.content.golem.HiddenDisplays;
-import art.arcane.adapt.engine.fx.ViewerGlowPort;
 import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -17,9 +15,11 @@ import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemVitals;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.HiddenDisplays;
 import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
+import art.arcane.adapt.engine.fx.ViewerGlowPort;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -119,7 +119,7 @@ class RevealServiceServantsTest extends AdaptTestBase {
     lenient().when(viewer.world()).thenReturn(world);
     AdaptPorts.install(ViewerGlowPort.class, glow);
     lenient().when(glow.isAvailable()).thenReturn(true);
-    lenient().when(glow.set(any(GlowLayer.class), any(), any(), any())).thenReturn(true);
+    lenient().when(glow.set(any(GlowLayer.class), any(), any(), any(GlowColor.class))).thenReturn(true);
     lenient().when(frame.level(OWNER)).thenAnswer(invocation -> frameLevel.get());
     lenient().when(frame.channels(OWNER)).thenAnswer(invocation -> channels.get());
     lenient().when(frame.labelRange()).thenReturn(8D);
@@ -238,7 +238,7 @@ class RevealServiceServantsTest extends AdaptTestBase {
     service.update(viewer);
 
     assertThat(spawned).isEmpty();
-    verify(glow, never()).set(any(GlowLayer.class), any(), any(), any());
+    verify(glow, never()).set(any(GlowLayer.class), any(), any(), any(GlowColor.class));
   }
 
   @Test

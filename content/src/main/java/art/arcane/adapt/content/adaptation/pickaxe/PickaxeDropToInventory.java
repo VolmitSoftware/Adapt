@@ -23,6 +23,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +36,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -88,6 +93,7 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
     List<ItemEntityRef> items = new ArrayList<>(e.items());
     int caught = 0;
     boolean overflow = false;
+    boolean flown = false;
     for (ItemEntityRef i : items) {
       ItemRef stack = i.item().copy();
       if (!preference(p, PickaxePreferences.MATERIALS).accepts(stack.type())) {
@@ -101,6 +107,7 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
       if (!e.items().remove(i)) {
         continue;
       }
+      flown |= AxeFidelity.flyIn(stack, e.block().center(), p);
       List<ItemRef> leftovers = p.inventory().addItem(stack);
       if (leftovers != null && !leftovers.isEmpty()) {
         for (ItemRef leftover : leftovers) {
@@ -110,7 +117,9 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
       }
       caught++;
     }
-    if (caught > 0) {
+    if (caught > 0 && flown) {
+      addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
+    } else if (caught > 0) {
       Loc target = p.location().add(0, 1.1D, 0);
       fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .line(Particles.WAX_ON, target.x(), target.y(), target.z(), 8)
@@ -118,9 +127,11 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
       addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
     }
     if (overflow) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.location(), new FxCue(PickaxesDeclarations.CUE_PACK_FULL, FxArgs.builder()
+              .vector("direction", p.location().direction()).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+          (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4f, 0.6f);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4f, 0.6f));
     }
   }
 

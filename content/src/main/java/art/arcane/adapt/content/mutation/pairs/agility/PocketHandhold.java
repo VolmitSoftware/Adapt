@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,12 +11,18 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.adaptation.architect.ArchitectSurfaces;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -29,13 +38,15 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Agility leading Architect, second ability: sneaking in the air with no wall in reach sets a block from your hotbar
- * beside you for Skyrunner to latch onto; it returns to your inventory when it expires.
+ * Agility leading Architect, second ability: holding the latch in the air with no wall in reach sets a block from your
+ * hotbar beside you for Skyrunner to latch onto; it returns to your inventory when it expires.
  */
 public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
+  private static final Id CUE_HOLD = Id.adapt("agility/pocket_handhold");
   private static final Id AIR = Id.minecraft("air");
   private final Map<UUID, Integer> used = playerState();
   private final Map<UUID, Long> restUntil = playerState();
+  private Subscription latchKey = Subscription.NONE;
 
   public PocketHandhold(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
@@ -47,11 +58,28 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
     statLore(v, Format.duration(byLevel(getConfig().restTicksByLevel, level) * 50L, 1), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    latchKey = BindingRoute.hold(this, AgilityDeclarations.WALL_JUMP, (PlayerRef player) -> latch(player, true),
+        (PlayerRef player) -> latch(player, false));
+  }
+
+  @Override
+  public void unregister() {
+    latchKey.cancel();
+    super.unregister();
+  }
+
   /** Runs before Skyrunner's HIGHEST handler, so the block is there for its latch to find. */
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (!e.isSneaking() || player.isOnGround() || getActiveLevel(player) <= 0) {
+    if (BindingRoute.vanilla(e.player(), AgilityDeclarations.WALL_JUMP)) {
+      latch(e.player(), e.isSneaking());
+    }
+  }
+
+  private void latch(PlayerRef player, boolean down) {
+    if (!down || player.isOnGround() || getActiveLevel(player) <= 0) {
       return;
     }
     Skyrunner sky = AgilityMoves.skyrunner();
@@ -70,7 +98,9 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
       return;
     }
     int level = Math.max(1, getActiveLevel(player));
-    restUntil.put(player.uuid(), AgilityMoves.now() + byLevel(getConfig().restTicksByLevel, level));
+    long rest = byLevel(getConfig().restTicksByLevel, level);
+    restUntil.put(player.uuid(), AgilityMoves.now() + rest);
+    HudStatus.cooldown(player, this, rest * 50L);
   }
 
   @Override
@@ -89,6 +119,12 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
     }
     ItemRef stack = player.inventory().item(slot);
     Id type = stack.type();
+    if (Declarations.registered() && foundation(player, spot)) {
+      used.merge(player.uuid(), 1, Integer::sum);
+      cue(spot.center(), new FxCue(CUE_HOLD, AgilityMoves.args(this).id("block", type).build()), FxPriority.GAMEPLAY,
+          FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+      return Outcome.INSTANT;
+    }
     spot.setType(type, false);
     if (stack.amount() <= 1) {
       player.inventory().clear(slot);
@@ -97,11 +133,32 @@ public final class PocketHandhold extends PairAbility<PocketHandhold.Config> {
       player.inventory().setItem(slot, stack);
     }
     used.merge(player.uuid(), 1, Integer::sum);
-    fx(spot.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(spot.center(), new FxCue(CUE_HOLD, AgilityMoves.args(this).id("block", type).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 4, 0.3D)
-        .sound(Sounds.BLOCK_STONE_PLACE, 0.7F, 1.2F);
+        .sound(Sounds.BLOCK_STONE_PLACE, 0.7F, 1.2F));
     AdaptApi.scheduler().runAt(spot.location(), () -> expire(player, spot, type), Math.max(1L, getConfig().handholdTicks));
     return Outcome.INSTANT;
+  }
+
+  /** A registered foundation handhold that removes itself, so nothing is borrowed or returned. */
+  private boolean foundation(PlayerRef player, BlockRef spot) {
+    int life = (int) Math.max(1L, getConfig().handholdTicks);
+    if (!ArchitectDeclarations.FOUNDATION.place(spot, life)) {
+      return false;
+    }
+    ArchitectDeclarations.FOUNDATION.setState(spot, ArchitectDeclarations.VARIANT, ArchitectDeclarations.PLAIN);
+    ArchitectDeclarations.FOUNDATION.setState(spot, ArchitectDeclarations.PHASE, ArchitectDeclarations.SOLID);
+    ArchitectSurfaces.add(player, spot.pos());
+    AdaptApi.scheduler().runAt(spot.location(), () -> phase(spot, ArchitectDeclarations.FLICKERING), Math.max(1, life - 20));
+    AdaptApi.scheduler().runAt(spot.location(), () -> phase(spot, ArchitectDeclarations.FADING), Math.max(1, life - 5));
+    AdaptApi.scheduler().runAt(spot.location(), () -> ArchitectSurfaces.remove(player, spot.pos()), life);
+    return true;
+  }
+
+  private static void phase(BlockRef block, int value) {
+    if (ArchitectDeclarations.FOUNDATION.is(block)) {
+      ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, value);
+    }
   }
 
   private void expire(PlayerRef player, BlockRef spot, Id type) {

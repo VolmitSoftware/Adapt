@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -117,6 +122,9 @@ public final class PetTonic extends PairAbility<PetTonic.Config> {
     for (LivingRef living : reached) {
       if (TamePets.isOwnedPet(living, owner.uuid())) {
         doses.put(living.uuid(), new Dose(level, now + WINDOW_MILLIS));
+        cue(living, FxCue.of(BrewingDeclarations.Cues.WARD_RING), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> {
+            });
         marked++;
       }
     }

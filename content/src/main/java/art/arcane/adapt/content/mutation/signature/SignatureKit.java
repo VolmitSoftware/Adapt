@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -16,10 +18,10 @@ final class SignatureKit {
   private SignatureKit() {
   }
 
-  /** Sneak and swap hands with a clock in either hand, the Chronos Trigger's gesture. */
+  /** Sneak and swap hands with a clock in either hand, the Chronos Trigger's gesture, until the trigger is rebound. */
   static boolean clockSwap(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
-    return player.isSneaking()
+    return BindingRoute.vanilla(player, ChronosDeclarations.TRIGGER) && player.isSneaking()
         && (CLOCK.equals(player.inventory().mainHand().type()) || CLOCK.equals(player.inventory().offHand().type()));
   }
 
@@ -30,8 +32,13 @@ final class SignatureKit {
 
   /** Takes the swap when the signature used or refused it, so Rewind and Second Chance leave it. */
   static void settle(PlayerSwapHandItemsEvent e, boolean used) {
-    if (REFUSED.remove(e.player().uuid()) || used) {
+    if (taken(e.player(), used)) {
       e.setCancelled(true);
     }
+  }
+
+  /** Whether the signature used or refused the gesture, so the Chronos Trigger goes no further. */
+  static boolean taken(PlayerRef player, boolean used) {
+    return REFUSED.remove(player.uuid()) || used;
   }
 }

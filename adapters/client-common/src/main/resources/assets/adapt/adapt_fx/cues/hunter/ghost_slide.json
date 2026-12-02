@@ -1,0 +1,25 @@
+{
+  "lifetime": 12,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "column",
+        "particle": "adapt:afterimage",
+        "count": 6,
+        "height": 1.8
+      }
+    },
+    {
+      "at": 0,
+      "every": 3,
+      "until": 9,
+      "shape": {
+        "type": "burst",
+        "particle": "minecraft:white_ash",
+        "count": 3,
+        "spread": 0.3
+      }
+    }
+  ]
+}

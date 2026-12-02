@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -33,6 +36,7 @@ import java.util.UUID;
  * landing on soft ground while you sprint is cushioned as Soft Fall cushions it.
  */
 public final class DuneRunner extends PairAbility<DuneRunner.Config> {
+  private static final Id CUE = Id.adapt("agility/dune_plume");
   private static final String SLOT = "dune-runner";
   private final Map<UUID, Long> sampledAt = playerState();
   private final Map<UUID, Boolean> running = playerState();
@@ -75,6 +79,8 @@ public final class DuneRunner extends PairAbility<DuneRunner.Config> {
         AttributeOperation.ADD_MULTIPLIED_TOTAL, getConfig().sampleTicks * 2L);
     if (running.put(player.uuid(), true) == null) {
       fire(player, null, player.location(), false);
+    } else {
+      plume(player, false);
     }
   }
 
@@ -89,9 +95,19 @@ public final class DuneRunner extends PairAbility<DuneRunner.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    PlayerRef player = use.player();
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 4, 0.3D);
+    plume(use.player(), true);
     return Outcome.INSTANT;
+  }
+
+  private void plume(PlayerRef player, boolean first) {
+    Id ground = player.world().blockAt(player.location()).relative(BlockFace.DOWN).type();
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).id("block", ground)
+        .number("dx", -player.velocity().x()).number("dz", -player.velocity().z()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          if (first) {
+            fx.burst(Particles.CLOUD, 4, 0.3D);
+          }
+        });
   }
 
   private static boolean onSoftGround(PlayerRef player) {

@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Kinetics, third ability: a sword swing at the top of a Moon Jump throws a gust, a small Windburst that
@@ -80,9 +81,11 @@ public final class WindCutter extends PairAbility<WindCutter.Config> {
     if (pushed == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.GUST, getConfig().radius, 12, 0.5D)
-        .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.2F);
+    if (!FidelityKit.shock(player.location(), getConfig().radius, 0.5D, 6, player)) {
+      fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .ring(Particles.GUST, getConfig().radius, 12, 0.5D)
+          .sound(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.2F);
+    }
     return Outcome.INSTANT;
   }
 

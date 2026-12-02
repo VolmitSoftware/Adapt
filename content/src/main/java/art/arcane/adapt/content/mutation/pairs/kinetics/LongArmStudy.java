@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -18,12 +22,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Set;
 
 /** Kinetics leading Enchanting, second ability: with a spear held, you use enchanting tables and anvils from farther away. */
 public final class LongArmStudy extends PairAbility<LongArmStudy.Config> {
+  private static final Id CUE_TOUCH = Id.adapt("kinetics/long_arm");
   private static final Id TABLE = Id.minecraft("enchanting_table");
   private static final Set<String> ANVILS = Set.of("anvil", "chipped_anvil", "damaged_anvil");
   private static final double HAND_REACH = 4.5D;
@@ -58,6 +64,9 @@ public final class LongArmStudy extends PairAbility<LongArmStudy.Config> {
     if (station == null) {
       return Outcome.MISSED;
     }
+    Vec3 reach = station.center().position().subtract(p.eyeLocation().position());
+    cue(p.eyeLocation(), new FxCue(CUE_TOUCH, KineticsKit.args(this).number("dx", reach.x()).number("dy", reach.y())
+        .number("dz", reach.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     if (TABLE.equals(station.type())) {
       InventoryRef opened = p.openBlockInventory(station);
       return opened == null ? Outcome.MISSED : Outcome.INSTANT;

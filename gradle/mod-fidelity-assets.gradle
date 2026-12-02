@@ -1,0 +1,87 @@
+// Fidelity assets: particle sprites, palettes, sound events, placeholder models and the merged language files, built by
+// adapters/tools/assetgen in a source set of its own that never enters the jar. Output is deterministic.
+File adaptRootDirectory = (File) project.ext.adaptRoot
+File assetgenDirectory = new File(adaptRootDirectory, 'adapters/tools/assetgen')
+File clientResources = new File(adaptRootDirectory, 'adapters/client-common/src/main/resources')
+String modelFamily = targetProperties.sourceFamily == 'mapped' ? 'legacy' : 'modern'
+String rootPath = adaptRootDirectory.canonicalPath
+List<File> canonSources = ['content/src/main/java/art/arcane/adapt/content/declare/AdaptIds.java',
+    'api/src/main/java/art/arcane/adapt/api/fx/AdaptParticles.java',
+    'api/src/main/java/art/arcane/adapt/api/fx/Particles.java'].collect { String path -> new File(adaptRootDirectory, path) }
+
+sourceSets {
+    assetgen {
+        java.srcDir(new File(assetgenDirectory, 'src/main/java'))
+        compileClasspath += sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath +
+            files(new File(adaptRootDirectory, 'content/src/main/resources'), new File(adaptRootDirectory, 'core/src/main/resources'))
+    }
+}
+tasks.named('compileAssetgenJava', JavaCompile).configure {
+    options.fork = false
+}
+
+Closure<Void> assetgenTask = { JavaExec task, String mode, Provider<Directory> output ->
+    task.classpath = sourceSets.assetgen.runtimeClasspath
+    task.mainClass.set('art.arcane.adapt.assetgen.AssetGen')
+    task.jvmArgs('-Djava.awt.headless=true')
+    task.args(mode, modelFamily, rootPath, output.get().asFile.absolutePath)
+    task.inputs.files(fileTree(assetgenDirectory) { exclude('src/**') }).withPathSensitivity(PathSensitivity.RELATIVE)
+    task.inputs.files(fileTree(clientResources) { include('assets/adapt/**') }).withPathSensitivity(PathSensitivity.RELATIVE)
+    task.inputs.files(canonSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    null
+}
+
+Provider<Directory> fidelityDirectory = layout.buildDirectory.dir('generated/resources/fidelity')
+TaskProvider<JavaExec> generateFidelity = tasks.register('generateFidelityAssets', JavaExec) { JavaExec task ->
+    group = 'build'
+    description = 'Generates the fidelity sprites, palettes, sounds, placeholder models and language files.'
+    assetgenTask(task, 'generate', fidelityDirectory)
+    outputs.dir(fidelityDirectory)
+    doFirst {
+        delete(fidelityDirectory)
+    }
+}
+
+Provider<RegularFile> verifiedMarker = layout.buildDirectory.file('fidelity-verified.txt')
+TaskProvider<JavaExec> verifyFidelity = tasks.register('verifyFidelityAssets', JavaExec) { JavaExec task ->
+    group = 'verification'
+    description = 'Checks that every declared id has its fidelity files and every fidelity file is used.'
+    assetgenTask(task, 'verify', fidelityDirectory)
+    inputs.files(generateFidelity).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(verifiedMarker)
+    doLast {
+        verifiedMarker.get().asFile.text = 'verified\n'
+    }
+}
+tasks.named('check').configure { dependsOn(verifyFidelity) }
+
+Provider<Directory> sheetDirectory = layout.buildDirectory.dir('fidelity-sheets')
+tasks.register('fidelityContactSheets', JavaExec) { JavaExec task ->
+    group = 'build'
+    description = 'Renders every sprite and placeholder texture into one contact sheet per skill.'
+    assetgenTask(task, 'sheets', sheetDirectory)
+    outputs.dir(sheetDirectory)
+    doFirst {
+        delete(sheetDirectory)
+    }
+}
+
+// Copies the generated art into an override folder (-PartDir=<game>/config/adapt-art) for F3+T iteration.
+String artDirectory = providers.gradleProperty('artDir').orNull
+tasks.register('exportFidelityArt', Sync) {
+    group = 'build'
+    description = 'Copies the generated fidelity art into the folder given by -PartDir.'
+    onlyIf { artDirectory != null }
+    dependsOn(generateFidelity)
+    from(fidelityDirectory.map { Directory directory -> directory.dir('assets/adapt') })
+    into(artDirectory ?: layout.buildDirectory.dir('fidelity-art').get().asFile.absolutePath)
+}
+
+sourceSets.main.resources.exclude('assets/adapt/lang/**')
+// An item with authored look art keeps it: the item-look pack is added first and a placeholder model of the same path is dropped.
+tasks.named('processResources').configure {
+    from(generateFidelity) {
+        filesMatching('assets/adapt/models/item/**') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+    }
+}

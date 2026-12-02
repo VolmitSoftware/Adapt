@@ -43915,3 +43915,24 @@ lore1 = "Zdrowie na sekundę"
 name = "Rzut golemem"
 description = "Skradaj się i kliknij prawym swojego miedzianego lub lodowego golema z pustymi obiema rękami, aby rzucić nim tam, gdzie patrzysz. Rani pierwszego moba lub gracza, w którego trafi, i daje mu Spowolnienie, a przy lądowaniu nie otrzymuje obrażeń od upadku."
 lore1 = "Obrażenia"
+
+[adapt.client.required]
+missing = "Ten serwer wymaga moda Adapt. Zainstaluj Adapt {version} dla {loader} {minecraft}. {url}"
+mismatch = "Wersje Adapt się nie zgadzają. Serwer: {server_version} kompilacja {server_build}. Ty: {client_version} kompilacja {client_build}. {url}"
+content = "Zawartość Adapt się nie zgadza. U ciebie brakuje lub różni się: {namespaces}."
+lost = "Mod Adapt przestał odpowiadać: {reason}. Połącz się ponownie, aby grać dalej."
+
+[adapt.architect.gravity_shift]
+name = "Zmiana grawitacji"
+description = "Skieruj własną grawitację na ścianę lub sufit strzałkami. Shift i strzałka obracają cię na tę ścianę, Góra przenosi na sufit, Dół wraca, Lewo cofa o krok."
+lore1 = "Sekundy bez grawitacji świata"
+lore2 = "Wybaczone bloki upadku po zmianie"
+lore3 = "Obraca na ścianę w zasięgu 3 bloków"
+lore4 = "Dodaje obrót na sufit, powierzchnie w zasięgu 8 bloków"
+lore5 = "Powierzchnia niepotrzebna; wybór powierzchni do 16 bloków"
+lore = ["Sekundy bez grawitacji świata", "Wybaczone bloki upadku po zmianie", "Obraca na ścianę w zasięgu 3 bloków", "Dodaje obrót na sufit, powierzchnie w zasięgu 8 bloków", "Powierzchnia niepotrzebna; wybór powierzchni do 16 bloków"]
+
+[adapt.skill.architect.group]
+building = "Budowanie"
+working = "Kształtowanie"
+moving = "Ruch"

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,11 +14,14 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingProvisioner;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -41,6 +46,7 @@ public final class FieldBaker extends PairAbility<FieldBaker.Config> implements 
       new Recipe(WHEAT, 3, Id.minecraft("bread"), null),
       new Recipe(POTATO, 1, Id.minecraft("baked_potato"), null),
       new Recipe(BEETROOT, 6, Id.minecraft("beetroot_soup"), BOWL));
+  private static final long OVEN_TICKS = 10L;
   private final Map<UUID, Sweep> sweeps = new ConcurrentHashMap<>();
 
   public FieldBaker(MutationSlot slot) {
@@ -102,6 +108,7 @@ public final class FieldBaker extends PairAbility<FieldBaker.Config> implements 
       if (batches > 0) {
         rest.add(items(recipe.output(), batches + extra));
         baked += batches;
+        bakeInFlight(player, use.center(), recipe, batches);
       }
       if (left > 0) {
         rest.add(items(recipe.input(), left));
@@ -112,8 +119,30 @@ public final class FieldBaker extends PairAbility<FieldBaker.Config> implements 
     }
     sweep.left().clear();
     sweep.left().addAll(rest);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.3D);
+    if (!ExcavationFidelity.flies()) {
+      fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.3D);
+    }
     return Outcome.INSTANT;
+  }
+
+  /** Raw produce flies up from the field, puffs through an oven halfway and lands with the player as the baked food. */
+  private void bakeInFlight(PlayerRef player, Loc field, Recipe recipe, int batches) {
+    if (!ExcavationFidelity.flies()) {
+      return;
+    }
+    Loc to = player.location();
+    Loc oven = new Loc(field.world(), (field.x() + to.x()) / 2D, Math.max(field.y(), to.y()) + 2D,
+        (field.z() + to.z()) / 2D, 0F, 0F);
+    ExcavationFidelity.flyTo(items(recipe.input(), Math.min(8, batches * recipe.inputs())), field, oven, null);
+    Runnable landing = () -> {
+      HerbalismFidelity.cue(this, oven, "oven_puff", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter ignored) -> {
+          });
+      ExcavationFidelity.flyIn(items(recipe.output(), Math.min(8, batches)), oven, player, null);
+    };
+    if (!AdaptApi.scheduler().runAt(oven, landing, OVEN_TICKS)) {
+      landing.run();
+    }
   }
 
   private static void sort(List<ItemRef> items, Map<Id, Integer> produce, List<ItemRef> rest) {

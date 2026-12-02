@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +14,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -25,6 +30,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -113,9 +119,11 @@ public final class GrownFootholds extends PairAbility<GrownFootholds.Config> {
     if (placed <= 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, 6, 0, 1D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.6F, 1.1F);
+    ExcavationFidelity.charge(player, HerbalismMotion.GROWN_FOOTHOLDS, use.level(), Map.of("slide", 0.15D), placed);
+    HerbalismFidelity.cue(this, player.location(), "vine_drape", FxArgs.builder().integer("blocks", placed).vector("direction", player.location().direction()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.HAPPY_VILLAGER, 6, 0, 1D, 0, 0.3D, 0.02D)
+            .sound(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 

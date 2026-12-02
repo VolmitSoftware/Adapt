@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -108,6 +113,8 @@ public final class TippedTrident extends PairAbility<TippedTrident.Config> {
       }
     }
     ProjectileRef trident = e.projectile();
+    Fx.attach(this, trident, new FxCue(SeaborneDeclarations.Cues.TIPPED_TRIDENT, FxArgs.builder()
+        .id("effect", effects.get(0).type()).build()), FxKind.AESTHETIC, player);
     trident.data().set(COATING, coating);
     trident.data().set(HITS, byLevel(getConfig().hitsByLevel, use.level()));
     trident.data().set(DOSE, byLevel(getConfig().doseTicksByLevel, use.level()));
@@ -117,9 +124,9 @@ public final class TippedTrident extends PairAbility<TippedTrident.Config> {
       potion.setAmount(potion.amount() - 1);
       player.inventory().setOffHand(potion);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.POTION_COAT, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.WITCH, 8, 0D, 0D, 0D, 0.3D, 0D)
-        .sound(Sounds.ENTITY_WITCH_THROW, 0.5F, 1.3F);
+        .sound(Sounds.ENTITY_WITCH_THROW, 0.5F, 1.3F));
     return Outcome.INSTANT;
   }
 

@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.world.BuoyancyPort;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -60,6 +63,25 @@ public final class NetherLavaSwim {
     return grantShorter(p, NIGHT_VISION, SIGHT_TICKS);
   }
 
+  /** Whether lava sight is the registered effect with its fog override rather than hidden Night Vision. */
+  public static boolean registeredSight() {
+    return Declarations.registered();
+  }
+
+  /** Fire Resistance and the registered lava sight; returns whether sight was granted. */
+  public static boolean shieldRegistered(PlayerRef p) {
+    grantShorter(p, FIRE_RESISTANCE, FIRE_RESISTANCE_TICKS);
+    return grantShorter(p, NetherDeclarations.LAVA_SIGHT.id(), SIGHT_TICKS);
+  }
+
+  /** Removes the lava sight {@link #shieldRegistered} granted. */
+  public static void clearRegisteredSight(PlayerRef p) {
+    EffectInstance sight = p.effect(NetherDeclarations.LAVA_SIGHT.id());
+    if (sight != null && shielding(sight)) {
+      p.removeEffect(NetherDeclarations.LAVA_SIGHT.id());
+    }
+  }
+
   /** Removes the Night Vision {@link #shield} granted, never one the player got elsewhere. */
   public static void clearSight(PlayerRef p) {
     EffectInstance sight = p.effect(NIGHT_VISION);
@@ -89,6 +111,17 @@ public final class NetherLavaSwim {
    * is gone first. Keeping it from burning is the caller's: nothing is stored on the item, so nothing outlives a restart.
    */
   public static void buoy(EntityRef item, int ticks, Runnable done) {
+    BuoyancyPort buoyancy = BuoyancyPort.current();
+    if (ticks > 0 && buoyancy.available() && buoyancy.buoyant(item, LAVA, ticks)) {
+      if (!AdaptApi.scheduler().runEntity(item, done, ticks)) {
+        done.run();
+      }
+      return;
+    }
+    drift(item, ticks, done);
+  }
+
+  private static void drift(EntityRef item, int ticks, Runnable done) {
     if (!item.isValid() || ticks <= 0) {
       done.run();
       return;
@@ -97,7 +130,7 @@ public final class NetherLavaSwim {
       Vec3 velocity = item.velocity();
       item.setVelocity(new Vec3(velocity.x() * 0.5D, Math.max(velocity.y(), FLOAT_LIFT), velocity.z() * 0.5D));
     }
-    if (!AdaptApi.scheduler().runEntity(item, () -> buoy(item, ticks - FLOAT_STEP_TICKS, done), FLOAT_STEP_TICKS)) {
+    if (!AdaptApi.scheduler().runEntity(item, () -> drift(item, ticks - FLOAT_STEP_TICKS, done), FLOAT_STEP_TICKS)) {
       done.run();
     }
   }

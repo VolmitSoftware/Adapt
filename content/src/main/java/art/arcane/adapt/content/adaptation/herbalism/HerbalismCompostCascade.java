@@ -25,11 +25,15 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -39,7 +43,11 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.adaptation.Aim;
+import art.arcane.adapt.content.adaptation.PressChain;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -58,9 +66,11 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +78,12 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCascade.Config> {
+
+  private static final int CASCADE_TICKS_PER_RING = 2;
   public static final Id ID = Id.adapt("herbalism/compost_cascade");
+  /** Compost Cascade's pairs, run around a cascade sent on the binding. */
+  public static final PressChain PRESSES = new PressChain();
+  private Subscription cascadeKey = Subscription.NONE;
   public static final PlayerPreference<HerbalismPreferences.Materials> MATERIALS = HerbalismPreferences.materials("materials", Text.key("adapt.herbalism.preferences.herbalismcompostcascade.materials"));
   public static final PlayerPreference<CommonPreferences.Toggle> LEAVES = CommonPreferences.toggle("leaves", Text.key("adapt.herbalism.preferences.herbalismcompostcascade.leaves"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> DROPS = CommonPreferences.toggle("dropped-items", Text.key("adapt.herbalism.preferences.herbalismcompostcascade.dropped-items"), CommonPreferences.Toggle.ON);
@@ -134,6 +149,18 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 4);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeKey = BindingRoute.on(HerbalismDeclarations.COMPOST_CASCADE, (PlayerRef p) -> PRESSES.reaches(p, this),
+        this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    cascadeKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
@@ -146,23 +173,36 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
 
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p) || !p.isSneaking() || p.hasCooldown(COMPOSTER)) {
+    if (!p.isSneaking() || !BindingRoute.vanilla(p, HerbalismDeclarations.COMPOST_CASCADE)) {
       return;
     }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
       return;
     }
+    BlockRef clicked = e.clickedBlock();
+    cascade(p, clicked == null ? p.targetBlock(5) : clicked, clicked == null, e);
+  }
 
-    BlockRef composter = e.clickedBlock();
-    if (composter == null) {
-      composter = p.targetBlock(5);
+  /** The composter a press of the Compost Cascade binding works on: the one the player looks at, or null. */
+  public static @Nullable BlockRef aimedComposter(PlayerRef player) {
+    BlockHit hit = Aim.block(player);
+    return hit != null && COMPOSTER.equals(hit.block().type()) ? hit.block() : null;
+  }
+
+  private void pressed(PlayerRef p) {
+    PRESSES.run(this, p, (PlayerRef pressed) -> cascade(pressed, aimedComposter(pressed), true, null));
+  }
+
+  private void cascade(PlayerRef p, @Nullable BlockRef composter, boolean probe, @Nullable PlayerInteractEvent e) {
+    if (!hasActiveAdaptation(p) || p.hasCooldown(COMPOSTER)) {
+      return;
     }
 
     if (composter == null || !composter.type().equals(COMPOSTER)) {
       return;
     }
 
-    if (e.clickedBlock() == null && !ProtectionProbes.attemptBlockUse(p, composter)) {
+    if (probe && !ProtectionProbes.attemptBlockUse(p, composter)) {
       return;
     }
 
@@ -198,14 +238,14 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     scanGrowth(p, world, center, radius, level, state, fillChance, immatureCrops);
     state.beginPhase(budget.inventory());
     if (preferenceEnabled(p, INVENTORY)) {
-      processInventoryItems(p, state, fillChance, lent);
+      processInventoryItems(p, center, state, fillChance, lent);
     }
 
     if (state.consumed <= 0) {
       return;
     }
 
-    int matured = matureCrops(p, immatureCrops, maturationAttempts(getMaturationAttempts(level), state.totalFills()));
+    int matured = matureCrops(p, center, immatureCrops, maturationAttempts(getMaturationAttempts(level), state.totalFills()));
 
     int updatedLevel = Math.min(MAX_COMPOST_LEVEL, Math.max(oldLevel, state.compostLevel));
     composter.setState(composter.state().with("level", Integer.toString(updatedLevel)), true);
@@ -213,7 +253,9 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     int cooldownTicks = getCooldownTicks(level);
     p.setCooldown(COMPOSTER, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
-    e.setCancelled(true);
+    if (e != null) {
+      e.setCancelled(true);
+    }
 
     addStat(p, "harvest.composted", state.consumed);
     addStat(p, "herbalism.compost-cascade.items-composted", state.consumed);
@@ -226,29 +268,36 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
 
     double visualRadius = Math.min(8.0D, radius);
-    timeline(center, FxKind.AESTHETIC, p)
-        .duration(8)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(20)
-        .frame((fx, tick, progress) -> {
-          double r = 0.4D + ((visualRadius - 0.4D) * (1.0D - progress));
-          fx.dome(Particles.SPORE_BLOSSOM_AIR, r, 8);
-          fx.ring(Particles.COMPOSTER, r * 0.85D, 8, 0.2D);
-          if (tick == 0) {
-            fx.sound(Sounds.BLOCK_COMPOSTER_FILL, 0.8F, 1.25F);
-          } else if (tick == 1) {
-            fx.sound(Sounds.BLOCK_COMPOSTER_FILL, 0.5F, 0.9F);
-          } else if ((tick & 1) == 0) {
-            fx.sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, (float) (1.1D + (progress * 0.6D)));
-          }
-        })
-        .start();
+    if (Declarations.registered()) {
+      HerbalismFidelity.cue(this, center, "cascade_ring", FxArgs.builder().number("radius", visualRadius).build(),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          });
+    } else {
+      timeline(center, FxKind.AESTHETIC, p)
+          .duration(8)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(20)
+          .frame((fx, tick, progress) -> {
+            double r = 0.4D + ((visualRadius - 0.4D) * (1.0D - progress));
+            fx.dome(Particles.SPORE_BLOSSOM_AIR, r, 8);
+            fx.ring(Particles.COMPOSTER, r * 0.85D, 8, 0.2D);
+            if (tick == 0) {
+              fx.sound(Sounds.BLOCK_COMPOSTER_FILL, 0.8F, 1.25F);
+            } else if (tick == 1) {
+              fx.sound(Sounds.BLOCK_COMPOSTER_FILL, 0.5F, 0.9F);
+            } else if ((tick & 1) == 0) {
+              fx.sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, (float) (1.1D + (progress * 0.6D)));
+            }
+          })
+          .start();
+    }
 
     if (updatedLevel >= MAX_COMPOST_LEVEL) {
-      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustRing(new Rgb(120, 230, 120), 1.2D, 16, 1.1F)
-          .column(Particles.VILLAGER_HAPPY, 10, 1.4D)
-          .chord(Sounds.BLOCK_COMPOSTER_READY, 1.0F, 1.12F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F);
+      HerbalismFidelity.cue(this, center, "compost_ready", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx
+              .dustRing(new Rgb(120, 230, 120), 1.2D, 16, 1.1F)
+              .column(Particles.VILLAGER_HAPPY, 10, 1.4D)
+              .chord(Sounds.BLOCK_COMPOSTER_READY, 1.0F, 1.12F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F));
     }
 
     dropRewards(p, world, center, level, oldLevel, updatedLevel, state, lent ? valuableShare(state) : 1D);
@@ -292,9 +341,12 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         continue;
       }
 
+      int before = stack.amount();
       if (compostStack(p, stack, state, fillChance, forced) <= 0) {
         continue;
       }
+      ExcavationFidelity.flyTo(stack.copyWithAmount(Math.max(1, before - stack.amount())), item.location(), center,
+          null);
       if (stack.amount() <= 0) {
         item.remove();
       } else {
@@ -348,9 +400,10 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         b.setType(AIR, false);
 
         if (puffs[0] < 8) {
-          fx(b.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-              .particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0.1D, 0, 0.15D, 0.01D)
-              .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
+          HerbalismFidelity.cue(this, b.center(), "leaf_compost", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC,
+              p, (FxEmitter fx) -> fx
+                  .particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0.1D, 0, 0.15D, 0.01D)
+                  .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D));
           puffs[0]++;
         }
       }
@@ -397,7 +450,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
   }
 
-  private void processInventoryItems(PlayerRef p, CompostState state, double fillChance, boolean forced) {
+  private void processInventoryItems(PlayerRef p, Loc center, CompostState state, double fillChance, boolean forced) {
     if (state.phaseDone()) {
       return;
     }
@@ -414,9 +467,12 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         continue;
       }
 
+      int before = stack.amount();
       if (compostStack(p, stack, state, fillChance, forced) <= 0) {
         continue;
       }
+      ExcavationFidelity.flyTo(stack.copyWithAmount(Math.max(1, before - stack.amount())),
+          p.eyeLocation().add(0D, -0.4D, 0D), center, null);
       if (stack.amount() <= 0) {
         inventory.clear(i);
       } else {
@@ -425,7 +481,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
   }
 
-  private int matureCrops(PlayerRef p, List<BlockRef> immatureCrops, int attempts) {
+  private int matureCrops(PlayerRef p, Loc center, List<BlockRef> immatureCrops, int attempts) {
     if (attempts <= 0 || immatureCrops.isEmpty()) {
       return 0;
     }
@@ -453,10 +509,17 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
       XpProvenance.recordBonemeal(b);
       matured++;
 
-      if (sparkles < 6) {
-        fx(b.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-            .particle(Particles.VILLAGER_HAPPY, 2, 0, 0, 0, 0.1D, 0.01D)
-            .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
+      if (HerbalismFidelity.realGrowth() || sparkles < 6) {
+        int ring = (int) Math.floor(Math.hypot(b.x() + 0.5D - center.x(), b.z() + 0.5D - center.z()));
+        boolean sparkle = sparkles < 6;
+        HerbalismFidelity.cue(this, b.location().add(0.5, 1.0, 0.5), "cascade_wave", FxArgs.builder()
+                .integer("delay", ring * CASCADE_TICKS_PER_RING).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+            (FxEmitter fx) -> {
+              if (sparkle) {
+                fx.particle(Particles.VILLAGER_HAPPY, 2, 0, 0, 0, 0.1D, 0.01D)
+                    .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
+              }
+            });
         sparkles++;
       }
     }
@@ -557,14 +620,16 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   }
 
   private void valuableSparkle(PlayerRef p, Loc center, Id type) {
-    FxEmitter emitter = fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.WAX_ON, 6, 0, 0.3D, 0, 0.4D, 0.02D)
-        .sound(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.5F, 1.7F);
-    if (type.equals(Id.minecraft("diamond"))) {
-      emitter.column(Particles.END_ROD, 4, 1.2D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 2.0F);
-    } else if (type.equals(Id.minecraft("emerald"))) {
-      emitter.column(Particles.END_ROD, 2, 0.9D);
-    }
+    HerbalismFidelity.cue(this, center, "valuable", FxArgs.builder().id("gem", type).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
+          emitter.particle(Particles.WAX_ON, 6, 0, 0.3D, 0, 0.4D, 0.02D)
+              .sound(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.5F, 1.7F);
+          if (type.equals(Id.minecraft("diamond"))) {
+            emitter.column(Particles.END_ROD, 4, 1.2D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 2.0F);
+          } else if (type.equals(Id.minecraft("emerald"))) {
+            emitter.column(Particles.END_ROD, 2, 0.9D);
+          }
+        });
   }
 
   private static ItemRef reward(String type, int amount) {

@@ -1,0 +1,15 @@
+{
+  "en_us": {
+    "adapt.key.shadow_decoy": "Shadow Decoy",
+    "adapt.key.smoke_pellet": "Smoke Pellet",
+    "adapt.key.decoy_swap": "Decoy Swap",
+    "adapt.key.sneak_step": "Silent Steps",
+    "adapt.key.low_glide": "Low Glide",
+    "adapt.key.shadow_step": "Shadow Step",
+    "adapt.key.pack_swap": "Pack Swap",
+    "effect.adapt.veil": "Veil",
+    "effect.adapt.dark_sight": "Dark Sight",
+    "block.adapt.smoke_wall": "Smoke Wall",
+    "item.adapt.stealth.tool.smoke_pellet": "Smoke Pellet"
+  }
+}

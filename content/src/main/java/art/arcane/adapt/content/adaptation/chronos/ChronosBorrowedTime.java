@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.DamageDeferral;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -49,11 +51,16 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Deque;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Config> implements DamageDeferral {
   public static final Id ID = Id.adapt("chronos/borrowed_time");
   private static final DataKey<String> DEBT_STAMP = DataKey.adapt("chronos_borrowed_time_debt", DataCodecs.STRING);
+  public static final String DEBT_HUD = "debt";
+
+  private final Set<UUID> runningBack = ConcurrentHashMap.newKeySet();
 
   private final Map<UUID, Deque<ChronosDebt.DeferredDamage>> deferred = playerState();
   public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, deferred, playerState(), new ChronosDebt.Hooks() {
@@ -67,11 +74,13 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
       addStat(player, "chronos.borrowed-time.damage-deferred", amount);
       xpSilent(player, amount * getConfig().xpPerDeferredDamage, "chronos:borrowed-time");
       emitDeferralFeedback(player);
+      showDebt(player);
     }
 
     @Override
     public void paid(PlayerRef player, double damage, boolean cleared) {
       emitPaybackFeedback(player, damage, cleared);
+      showDebt(player);
     }
   });
 
@@ -121,11 +130,40 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   /** Clears everything the player owes. */
   public void cancelDebt(PlayerRef player) {
     debt.cancel(player);
+    showDebt(player);
+  }
+
+  /**
+   * Shows what the player owes as the HUD hourglass, draining with the payback pulses, or an empty glass once it is
+   * paid. False where the client does not draw it.
+   */
+  public boolean showDebt(PlayerRef player) {
+    Deque<ChronosDebt.DeferredDamage> queue = debt.deferred.get(player.uuid());
+    int pulses = 0;
+    if (queue != null) {
+      for (ChronosDebt.DeferredDamage chunk : queue) {
+        pulses = Math.max(pulses, chunk.pulsesRemaining());
+      }
+    }
+    double owed = debt.owed(player.uuid());
+    if (owed <= 0D || pulses <= 0) {
+      return ChronosFidelity.hourglass(player, DEBT_HUD, 0D, false, ChronosFidelity.CHRONO, 10);
+    }
+    return ChronosFidelity.hourglass(player, DEBT_HUD, owed / Math.max(1D, player.maxHealth()),
+        runningBack.contains(player.uuid()), ChronosFidelity.CHRONO, (pulses + 1) * 20);
+  }
+
+  /** Runs the debt hourglass backward while {@code back}, as while stealth holds the payback. */
+  public void runBack(PlayerRef player, boolean back) {
+    if (back ? runningBack.add(player.uuid()) : runningBack.remove(player.uuid())) {
+      showDebt(player);
+    }
   }
 
   @Handle
   public void on(PlayerQuitEvent e) {
     debt.quit(e.player());
+    runningBack.remove(e.player().uuid());
   }
 
   @Handle
@@ -136,6 +174,7 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDeathEvent e) {
     debt.cancel(e.player());
+    showDebt(e.player());
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -158,10 +197,10 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
 
   void emitDeferralFeedback(PlayerRef p) {
     Loc chest = p.location().add(0, 1.0, 0);
-    fx(chest, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    cue(chest, FxCue.of(ChronosCues.DEBT), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter cueFx) -> cueFx
         .particle(Particles.SOUL, 4, 0, 0.1D, 0, 0.2D, 0.01D)
         .dustRing(new Rgb(210, 150, 60), 0.6D, 8, 0.9F)
-        .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 0.8F);
+        .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 0.8F));
   }
 
   @Override
@@ -172,14 +211,16 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   void emitPaybackFeedback(PlayerRef player, double damage, boolean cleared) {
     int motes = (int) Math.max(2, Math.min(5, Math.round(damage)));
     float pitch = 0.5F + Math.min(0.9F, (float) (damage * 0.12D));
-    fx(player.location().add(0, 1.0, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+    cue(player.location().add(0, 1.0, 0), FxCue.of(ChronosCues.DEBT), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.SOUL, motes, 0, 0.1D, 0, 0.2D, 0.02D)
-        .sound(Sounds.BLOCK_SAND_STEP, 0.2F, pitch);
+        .sound(Sounds.BLOCK_SAND_STEP, 0.2F, pitch));
 
     if (cleared && !player.isDead()) {
-      fx(player.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+      cue(player.location().add(0, 1.0, 0), FxCue.of(ChronosCues.DEBT), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx
           .column(Particles.END_ROD, 6, 1.2D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F));
     }
   }
 

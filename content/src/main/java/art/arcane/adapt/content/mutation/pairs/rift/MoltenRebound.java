@@ -1,16 +1,25 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.content.adaptation.chronos.ChronosServerSnap;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftPearlBounce;
 import art.arcane.adapt.content.adaptation.rift.RiftPearlRebound;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -18,21 +27,43 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Rift leading Nether, third ability: a pearl that lands in lava bounces back up off the surface; once its bounces
  * are spent, the next lava landing drops you on the nearest solid block instead.
  */
 public final class MoltenRebound extends PairAbility<MoltenRebound.Config> {
+  private static final Id CUE = Id.adapt("rift/molten_rebound");
+
   private static final DataKey<Integer> BOUNCES = RiftPearlRicochets.counter("rift_molten_pearl_bounces");
   private static final int SURFACE_SEARCH = 8;
+  private static final int OUTLINE_TICKS = 60;
+  private final ChronosServerSnap snap = new ChronosServerSnap(RiftDeclarations.KERNEL_SNAP, this::landed);
 
   public MoltenRebound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
+    RiftPearlBounce.onLanding(getId(), this::boltLanding);
+  }
+
+  /** A pearl bolt that ends in lava puts the thrower on the nearest standable block instead, outlined as it lands. */
+  private @Nullable Loc boltLanding(PlayerRef thrower, BoltHit hit, Loc destination) {
+    BlockRef block = destination.world().blockAt(destination);
+    if (getActiveLevel(thrower) <= 0 || !RiftPearlRicochets.isLava(block)) {
+      return null;
+    }
+    Loc landing = RiftSaveReactions.nearestStandable(destination, getConfig().landingRadius, getConfig().landingRadius);
+    if (landing != null) {
+      RiftFidelity.outlineBlock(thrower, "molten-landing", landing.add(0D, -1D, 0D), RiftFidelity.TEAR, 20);
+      cue(destination, FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, thrower, (FxEmitter cueFx) -> cueFx
+          .particle(Particles.LAVA, 4, 0, 0.1D, 0, 0.2D, 0D));
+    }
+    return landing;
   }
 
   @Override
@@ -64,11 +95,16 @@ public final class MoltenRebound extends PairAbility<MoltenRebound.Config> {
       }
       Vec3 incoming = pearl.velocity();
       Vec3 velocity = new Vec3(incoming.x(), Math.max(getConfig().minLift, Math.abs(incoming.y())), incoming.z());
-      if (RiftPearlRicochets.rebound(e, player, surface, velocity, BOUNCES) == null) {
+      if (!RiftPearlRicochets.reboundInPlace(e, surface, velocity, BOUNCES)
+          && RiftPearlRicochets.rebound(e, player, surface, velocity, BOUNCES) == null) {
         return Outcome.MISSED;
       }
-      fx(surface, FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .particle(Particles.LAVA, 4, 0, 0.1D, 0, 0.2D, 0D);
+      Loc safe = RiftSaveReactions.nearestStandable(surface, getConfig().landingRadius, getConfig().landingRadius);
+      if (safe != null) {
+        RiftFidelity.outlineBlock(player, "molten-landing", safe.add(0D, -1D, 0D), RiftFidelity.TEAR, OUTLINE_TICKS);
+      }
+      cue(surface, FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+          .particle(Particles.LAVA, 4, 0, 0.1D, 0, 0.2D, 0D));
       RiftPearlRebound.bounceFx(this, player, surface);
       return Outcome.INSTANT;
     }
@@ -80,8 +116,22 @@ public final class MoltenRebound extends PairAbility<MoltenRebound.Config> {
     e.setCancelled(true);
     pearl.remove();
     Loc origin = player.location();
-    player.teleport(landing.withRotation(origin.yaw(), origin.pitch()), TeleportCause.ENDER_PEARL);
+    Loc arrival = landing.withRotation(origin.yaw(), origin.pitch());
+    RiftFidelity.outlineBlock(player, "molten-landing", landing.add(0D, -1D, 0D), RiftFidelity.TEAR, 10);
+    if (!snap.snap(player, arrival)) {
+      player.teleport(arrival, TeleportCause.ENDER_PEARL);
+    }
     return Outcome.INSTANT;
+  }
+
+  /** The predicted blink onto the safe block was reported: the fall that led to it no longer counts. */
+  private void landed(PlayerRef player, MotionResult result) {
+    AdaptApi.scheduler().runEntity(player, () -> player.setFallDistance(0F));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    snap.forget(e.player().uuid());
   }
 
   /** Just above the top of the lava over {@code at}, or null when it runs deeper than the search. */

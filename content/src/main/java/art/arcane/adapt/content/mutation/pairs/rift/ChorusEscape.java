@@ -5,12 +5,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftPearls;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * undone.
  */
 public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
+  private static final Id CUE = Id.adapt("rift/chorus_escape");
+
   private static final Id CHORUS_FRUIT = Id.minecraft("chorus_fruit");
   private final Map<UUID, Integer> lent = new ConcurrentHashMap<>();
 
@@ -59,6 +65,9 @@ public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
     }
     player.inventory().removeItem(CHORUS_FRUIT, fruit);
     giveOrDrop(player, AdaptApi.platform().host().items().create(RiftVoidSkin.ENDER_PEARL, 1));
+    Loc hand = RiftFidelity.hand(player);
+    RiftFidelity.intoTear(this, AdaptApi.platform().host().items().create(CHORUS_FRUIT, 1), hand.add(0D, 0.35D, 0D),
+        hand, player);
     lent.put(player.uuid(), fruit);
   }
 
@@ -83,9 +92,9 @@ public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
         .particle(Particles.PORTAL, 16, 0, 0.8D, 0, 0.4D, 0.2D)
-        .particle(Particles.WITCH, 4, 0, 1.0D, 0, 0.3D, 0D);
+        .particle(Particles.WITCH, 4, 0, 1.0D, 0, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

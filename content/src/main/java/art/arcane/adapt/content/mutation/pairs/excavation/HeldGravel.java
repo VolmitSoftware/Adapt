@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -86,8 +90,13 @@ public final class HeldGravel extends PairAbility<HeldGravel.Config> {
         }
       }, ticks + 1L);
     }
-    fx(hold.blocks().get(0).center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.REVERSE_PORTAL, 6, 0, 0.3D, 0, 0.3D, 0.01D);
+    for (BlockRef block : hold.blocks()) {
+      TimePort.current().accelerate(block, 0D, ticks);
+    }
+    ExcavationFidelity.cue(this, hold.blocks().get(0).center(), "held_gravel", FxArgs.builder()
+            .integer("ticks", ticks).integer("blocks", hold.blocks().size()).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+            .particle(Particles.REVERSE_PORTAL, 6, 0, 0.3D, 0, 0.3D, 0.01D));
     return Outcome.INSTANT;
   }
 

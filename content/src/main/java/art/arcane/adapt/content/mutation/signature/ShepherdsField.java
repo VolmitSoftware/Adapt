@@ -1,25 +1,29 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGoals;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AnimalOps;
@@ -171,12 +175,26 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
       fed++;
       double heal = healPerFeed(level);
       Loc anchor = animal.location();
-      grazing.put(animal.uuid(), new Graze(animal, anchor, until));
+      ItemRef meal = foods.get(animal.type());
+      if (meal != null && !meal.isEmpty()) {
+        ExcavationFidelity.flyIn(meal, player.eyeLocation().add(0D, -0.4D, 0D), animal, null);
+      }
+      if (!HerbalismGoals.hold(animal, HerbalismGoals.GRAZE, anchor, 1.0D, (int) (grazeMillis(level) / 50L))) {
+        grazing.put(animal.uuid(), new Graze(animal, anchor, until));
+      }
       AdaptApi.scheduler().runEntity(animal, () -> {
         animal.stopPathing();
         TameRegeneration.heal(this, player, animal, heal);
-        fx(animal.location().add(0, animal.height(), 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.HAPPY_VILLAGER, 4, 0.3D);
+        HerbalismFidelity.cue(this, animal.location().add(0, animal.height(), 0), "graze_heal", FxArgs.EMPTY,
+            FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+            (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 4, 0.3D));
       });
+    }
+    if (fed > 0) {
+      HerbalismFidelity.cue(this, player.location(), "shepherds_field", FxArgs.builder().integer("fed", fed)
+              .number("radius", radius).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter ignored) -> {
+          });
     }
     return fed > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

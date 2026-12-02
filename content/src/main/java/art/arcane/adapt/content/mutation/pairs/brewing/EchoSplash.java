@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import java.util.Optional;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.Anchor;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -67,6 +74,9 @@ public final class EchoSplash extends PairAbility<EchoSplash.Config> {
     }
     Loc at = e.potion().location();
     PlayerRef player = use.player();
+    Optional<Anchor> ghost = AnchorPort.current().place(at, new AnchorSpec(getId(), e.potion().uuid().toString(),
+        new FxCue(BrewingDeclarations.Cues.ECHO_GHOST, FxArgs.builder().number("radius", RADIUS).integer("delay", getConfig().delayTicks).build()),
+        getConfig().delayTicks + 10, false));
     AdaptApi.scheduler().runAt(at, () -> {
       for (EntityRef entity : at.world().nearbyEntities(at.position(), RADIUS, 2D, RADIUS)) {
         if (entity instanceof LivingRef living && living.location().distance(at) <= RADIUS) {
@@ -75,7 +85,11 @@ public final class EchoSplash extends PairAbility<EchoSplash.Config> {
           }
         }
       }
-      fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.REVERSE_PORTAL, 16, 1D, 0.5D, 1D, 0.05D, 0D);
+      if (ghost.isPresent()) {
+        ghost.get().update(FxArgs.builder().number("radius", RADIUS).flag("echo", true).integer("delay", getConfig().delayTicks).build());
+      } else {
+        fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.REVERSE_PORTAL, 16, 1D, 0.5D, 1D, 0.05D, 0D);
+      }
     }, getConfig().delayTicks);
     return Outcome.INSTANT;
   }

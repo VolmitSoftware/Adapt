@@ -10,6 +10,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,6 +33,17 @@ public final class MomentumSmash extends PairAbility<MomentumSmash.Config> {
 
   public MomentumSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -75,16 +88,19 @@ public final class MomentumSmash extends PairAbility<MomentumSmash.Config> {
     PlayerRef player = use.player();
     Loc center = use.center();
     double bonus = byLevel(getConfig().bonusByLevel, use.level()) * landed.momentum();
-    landing.smash(player, center, landed.smash().scaled(1D + bonus));
     Vec3 forward = forward(player, landed.run());
+    landing.smash(player, center, landed.smash().scaled(1D + bonus),
+        (ShockSpec ring) -> ring.cone(forward, Math.max(90D, 300D - 160D * Math.min(1D, landed.momentum()))));
     double speed = byLevel(getConfig().throwBlocksByLevel, use.level()) * getConfig().velocityPerBlock * landed.momentum();
     for (LivingRef target : AxesKit.around(player, center, landed.smash().radius())) {
       if (canDamageTarget(player, target)) {
         target.setVelocity(forward.multiply(speed).add(0D, getConfig().lift, 0D));
       }
     }
-    fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .trail(Particles.CLOUD, forward.x(), 0D, forward.z(), landed.smash().radius(), 10);
+    if (!ShockPort.current().available()) {
+      fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+          .trail(Particles.CLOUD, forward.x(), 0D, forward.z(), landed.smash().radius(), 10);
+    }
     return Outcome.INSTANT;
   }
 

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,7 +25,6 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Map;
@@ -40,6 +41,7 @@ public final class GraveHatchet extends PairAbility<GraveHatchet.Config> {
 
   public GraveHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("zombie_head"));
+    AxesKit.onImpact(Id.adapt("axes/pair/grave_hatchet"), this::impact);
   }
 
   @Override
@@ -50,12 +52,19 @@ public final class GraveHatchet extends PairAbility<GraveHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    if (player == null || !(e.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (!(impact.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0
         || throwsAt.size() >= getConfig().maxTracked) {
       return;
     }
-    throwsAt.put(target.uuid(), new Throw(player.uuid(), e.projectile().item().type(),
+    throwsAt.put(target.uuid(), new Throw(player.uuid(), impact.axeType(),
         System.currentTimeMillis() + getConfig().killWindowMillis));
   }
 
@@ -92,8 +101,12 @@ public final class GraveHatchet extends PairAbility<GraveHatchet.Config> {
       struck.add(next.uuid());
       boolean kills = next.health() <= damage;
       AdaptApi.scheduler().runEntity(next, () -> AbilityDamage.deal(next, damage, player));
-      fx(from.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .line(Particles.CRIT, next.location().x(), next.location().y() + next.height() * 0.5D, next.location().z(), 10);
+      Loc start = from.add(0D, 0.5D, 0D);
+      Loc end = next.location().add(0D, next.height() * 0.5D, 0D);
+      AxesKit.cue(this, start, AxesDeclarations.CUE_GRAVE_RICOCHET, FxArgs.builder()
+              .number("x", end.x() - start.x()).number("y", end.y() - start.y()).number("z", end.z() - start.z()).build(),
+          FxPriority.COMBAT, player, () -> fx(start, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+              .line(Particles.CRIT, end.x(), end.y(), end.z(), 10));
       bounces++;
       if (!kills) {
         break;

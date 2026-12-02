@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -29,6 +35,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Kinetics leading Chronos, first ability: an Impale Pin hit freezes the target and holds its damage until it thaws. */
 public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
+  private static final Id CUE_FREEZE = Id.adapt("kinetics/time_pin");
+  private static final Id CUE_SHATTER = Id.adapt("kinetics/time_shatter");
+  private static final Id LAYER_CRACKS = LayerLook.declare(Id.adapt("kinetics/time_cracks"), LayerLook.crack(LayerLook.Anchor.CHEST));
   private static final Vec3 STILL = new Vec3(0D, 0D, 0D);
   private static final Id MAGIC = Id.minecraft("magic");
   private final Map<UUID, Frozen> frozen = new ConcurrentHashMap<>();
@@ -64,8 +73,11 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
   public void hold(EntityDamageEvent e) {
     Frozen held = frozen.isEmpty() || e.isCancelled() ? null : frozen.get(e.entity().uuid());
     if (held != null) {
-      held.add(e.damage());
+      int cracks = held.add(e.damage());
       e.setCancelled(true);
+      if (LayerPort.current().available() && e.entity() instanceof LivingRef living) {
+        LayerPort.current().show(living, LayerSpec.of(LAYER_CRACKS).value(cracks));
+      }
     }
   }
 
@@ -82,8 +94,9 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
     frozen.put(target.uuid(), held);
     target.setAi(false);
     target.setVelocity(STILL);
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .ring(Particles.END_ROD, 0.6D, 10, 0.2D);
+    TimePort.current().scale(target, 0.0D, ticks);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_FREEZE, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .ring(Particles.END_ROD, 0.6D, 10, 0.2D));
     AdaptApi.scheduler().runEntity(target, () -> thaw(p, target, held, bonus), ticks,
         () -> frozen.remove(target.uuid()));
     return Outcome.lasting(target, ticks);
@@ -95,6 +108,10 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
       return;
     }
     target.setAi(held.hadAi());
+    LayerPort.current().hide(target, LAYER_CRACKS);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_SHATTER,
+        KineticsKit.args(this).integer("cracks", held.hits()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        p.isOnline() ? p : null, (FxEmitter fx) -> { });
     double owed = held.total() * (1D + bonus);
     if (owed > 0D) {
       target.damage(owed, MAGIC, p.isOnline() ? p : null);
@@ -104,13 +121,19 @@ public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
   private static final class Frozen {
     private final boolean hadAi;
     private double total;
+    private int hits;
 
     private Frozen(boolean hadAi) {
       this.hadAi = hadAi;
     }
 
-    synchronized void add(double damage) {
+    synchronized int add(double damage) {
       total += Math.max(0D, damage);
+      return ++hits;
+    }
+
+    synchronized int hits() {
+      return hits;
     }
 
     synchronized double total() {

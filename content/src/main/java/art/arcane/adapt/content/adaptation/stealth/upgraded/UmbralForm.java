@@ -7,6 +7,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -18,6 +21,7 @@ import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthSpeed;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -102,9 +106,10 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     }
 
     StealthArmorLayer.clear(this, player);
-    fx(player.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("umbral_trail")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .ring(Particles.SQUID_INK, Math.min(1.6D, 0.8D + (stored * 0.05D)), 12, 0)
-        .burst(Particles.SMOKE, 6, 0.3D);
+        .burst(Particles.SMOKE, 6, 0.3D));
     umbra.armor = 0D;
     umbra.full = false;
     addStat(player, "stealth.umbral-form.layers-broken", 1);
@@ -154,9 +159,11 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
       AdaptAttributeService.get().apply(player, getId().toString(), SLOT_SNEAK, Attributes.SNEAKING_SPEED,
           StealthSpeed.MAX_SNEAK_SCALAR, AttributeOperation.ADD_MULTIPLIED_TOTAL);
       umbra.lingering = linger(player);
-      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .burst(Particles.SMOKE, 10, 0.3D)
-          .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D);
+      cue(player.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("umbral_enter"), FxArgs.builder()
+              .vector("direction", player.movement()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
+              .burst(Particles.SMOKE, 10, 0.3D)
+              .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D));
     }
 
     double maximum = getMaxArmor(level);

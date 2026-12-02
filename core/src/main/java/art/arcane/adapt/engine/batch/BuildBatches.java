@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.batch;
 
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
 import art.arcane.adapt.engine.protection.ProtectionProbes;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -81,12 +83,12 @@ public final class BuildBatches {
    */
   public boolean undo(PlayerRef player, Collection<String> owners, long maxAgeMillis, int pace,
                       Consumer<BuildResult> done) {
-    return undo(player, owners, maxAgeMillis, pace, 0L, done);
+    return undo(player, owners, maxAgeMillis, pace, 0L, null, done);
   }
 
   /** As {@link #undo(PlayerRef, Collection, long, int, Consumer)}, kept {@code redoMillis} for one {@link #redo}. */
   public boolean undo(PlayerRef player, Collection<String> owners, long maxAgeMillis, int pace, long redoMillis,
-                      Consumer<BuildResult> done) {
+                      @Nullable BiConsumer<BlockRef, BlockStateRef> removed, Consumer<BuildResult> done) {
     if (running.containsKey(player.uuid())) {
       return false;
     }
@@ -100,7 +102,7 @@ public final class BuildBatches {
       }
       done.accept(result);
     };
-    return begin(new UndoRun(player, batch, Math.max(1, pace), kept));
+    return begin(new UndoRun(player, batch, Math.max(1, pace), removed, kept));
   }
 
   /**
@@ -340,11 +342,14 @@ public final class BuildBatches {
   private final class UndoRun extends Run {
     private final BuildJournal.Batch batch;
     private final @Nullable WorldRef world;
+    private final @Nullable BiConsumer<BlockRef, BlockStateRef> removed;
     private final Consumer<BuildResult> done;
 
-    UndoRun(PlayerRef player, BuildJournal.Batch batch, int pace, Consumer<BuildResult> done) {
+    UndoRun(PlayerRef player, BuildJournal.Batch batch, int pace, @Nullable BiConsumer<BlockRef, BlockStateRef> removed,
+            Consumer<BuildResult> done) {
       super(player, pace);
       this.batch = batch;
+      this.removed = removed;
       this.world = AdaptCore.platform().host().world(batch.world());
       this.done = done;
     }
@@ -382,6 +387,13 @@ public final class BuildBatches {
       }
       changed.add(block);
       undone++;
+      if (removed != null) {
+        try {
+          removed.accept(block, state);
+        } catch (RuntimeException listener) {
+          AdaptLog.warn("Undo listener failed", listener);
+        }
+      }
       return null;
     }
 

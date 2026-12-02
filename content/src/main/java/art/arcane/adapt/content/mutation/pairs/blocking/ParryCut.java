@@ -7,7 +7,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -16,8 +16,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -68,9 +71,12 @@ public final class ParryCut extends ShieldAbility<ParryCut.Config> {
             -getConfig().hamstringSlow, AttributeOperation.ADD_MULTIPLIED_TOTAL, getConfig().hamstringTicks);
       }
     });
-    fx(attacker.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 1.2F);
+    GuardFx.layer(attacker, LayerSpec.of(BlockingDeclarations.LAYER_BLEED).forTicks((int) (getConfig().bleedMillis / 50L)));
+    GuardFx.cue(this, attacker.location().add(0, 1D, 0), BlockingDeclarations.CUE_SLASH,
+        GuardFx.toward(attacker.location().position().subtract(defender.location().position())), FxPriority.COMBAT, defender,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 

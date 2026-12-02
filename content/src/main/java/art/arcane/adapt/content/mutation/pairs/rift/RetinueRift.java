@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftDoorway;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -27,6 +32,8 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -34,6 +41,11 @@ import java.util.Optional;
 
 /** Rift leading Golemancy, first ability: golems following you arrive beside you after a pearl, blink or Rift Gate trip. */
 public final class RetinueRift extends PairAbility<RetinueRift.Config> {
+  private static final Id CUE = Id.adapt("rift/retinue_rift");
+  private static final int WALK_TICKS = 100;
+  private static final int REPATH_TICKS = 10;
+  private static final double WALK_SPEED = 1.2D;
+
   public RetinueRift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carved_pumpkin"));
   }
@@ -60,16 +72,60 @@ public final class RetinueRift extends PairAbility<RetinueRift.Config> {
     if (e == null) {
       return Outcome.MISSED;
     }
-    List<MobRef> golems = following(use.player(), e.from(), byLevel(getConfig().reachByLevel, use.level()),
+    List<MobRef> golems = following(use.player(), RiftMoves.from(e), byLevel(getConfig().reachByLevel, use.level()),
         byLevel(getConfig().golemsByLevel, use.level()));
     if (golems.isEmpty()) {
       return Outcome.MISSED;
     }
-    RiftArrivals.bring(use.player(), golems);
+    RiftDoorway doorway = standingDoorway(e);
+    if (doorway != null) {
+      walkThrough(use.player(), doorway, golems, WALK_TICKS);
+    } else if (RiftFidelity.registered()) {
+      RiftArrivals.bringThroughTears(this, use.player(), golems, 4, null);
+    } else {
+      RiftArrivals.bring(use.player(), golems);
+    }
     for (MobRef golem : golems) {
-      fx(golem.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.PORTAL, 12, 0.5D);
+      cue(golem.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+          (FxEmitter cueFx) -> cueFx.burst(Particles.PORTAL, 12, 0.5D));
     }
     return Outcome.INSTANT;
+  }
+
+  /** The open Rift Gate doorway the player is crossing by this teleport, or null. */
+  private static @Nullable RiftDoorway standingDoorway(PlayerTeleportEvent e) {
+    if (!gateTrip(e)) {
+      return null;
+    }
+    RiftDoorway doorway = RiftDoorway.of(e.player()).orElse(null);
+    return doorway != null && doorway.standing() ? doorway : null;
+  }
+
+  /**
+   * Golems walk into the doorway's near end behind the player and come out of the far one. Any still short of it when
+   * the walk runs out, or when the doorway shuts, step out of a tear beside the player instead.
+   */
+  private void walkThrough(PlayerRef player, RiftDoorway doorway, List<MobRef> golems, int ticksLeft) {
+    List<MobRef> walking = new ArrayList<>();
+    for (MobRef golem : golems) {
+      if (golem.isValid() && !golem.isDead() && !doorway.crossed(golem.uuid())) {
+        walking.add(golem);
+      }
+    }
+    if (walking.isEmpty()) {
+      return;
+    }
+    if (ticksLeft <= 0 || !doorway.standing() || !player.isOnline()) {
+      if (player.isOnline()) {
+        RiftArrivals.bringThroughTears(this, player, walking, 4, null);
+      }
+      return;
+    }
+    for (MobRef golem : walking) {
+      doorway.follow(golem, WALK_SPEED);
+    }
+    AdaptApi.scheduler().runAt(doorway.near(), () -> walkThrough(player, doorway, walking, ticksLeft - REPATH_TICKS),
+        REPATH_TICKS);
   }
 
   private static boolean gateTrip(PlayerTeleportEvent e) {

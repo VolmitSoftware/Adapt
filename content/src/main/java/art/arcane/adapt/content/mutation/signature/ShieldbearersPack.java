@@ -1,23 +1,31 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -29,13 +37,17 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Blocking leading Taming, first ability: your own pets standing behind you while you block, or
  * behind your Planted Bulwark, take no projectile damage and slowly heal.
  */
 public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config> {
+  private static final int SHELTER_TICKS = 30;
+  private final Map<UUID, Field> shelters = new ConcurrentHashMap<>();
   public ShieldbearersPack(MutationSlot slot) {
     super(slot);
     setLocalizationKey(PairMessages.signatureKey(slot));
@@ -95,7 +107,9 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
     if (pet == null) {
       return Outcome.MISSED;
     }
-    fx(pet.location().add(0, pet.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+    GuardFx.cue(this, pet.location().add(0, pet.height() * 0.6D, 0), BlockingDeclarations.CUE_SHIELDBEARERS_PACK,
+        FxArgs.builder().flag("blocked", true).build(), FxPriority.COMBAT, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -110,11 +124,34 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
     }
     double heal = healPerSecond(level);
     double reach = depth(level) + getConfig().halfWidthAtTopLevel + 1D;
+    shelter(owner, level);
     for (LivingRef pet : TamePets.near(owner, reach)) {
-      if (pet.health() < pet.maxHealth() && sheltered(owner, pet.location(), null, level)) {
+      if (!sheltered(owner, pet.location(), null, level)) {
+        continue;
+      }
+      GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_GUARDED).forTicks(SHELTER_TICKS));
+      if (pet.health() < pet.maxHealth()) {
+        GuardFx.accent(this, pet, BlockingDeclarations.CUE_SHIELDBEARERS_PACK, FxArgs.builder().flag("heal", true).build(), owner);
         AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, owner, pet, heal));
       }
     }
+  }
+
+  /**
+   * Where fields exist, the shelter is a ward-glyph dome behind the raised shield that really stops projectiles; it
+   * is renewed each second while the shield stays up and lapses when it comes down.
+   */
+  private void shelter(PlayerRef owner, int level) {
+    FieldPort fields = FieldPort.current();
+    Field open = shelters.get(owner.uuid());
+    if (!fields.available() || !owner.isBlocking() || (open != null && open.active())) {
+      return;
+    }
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.FIELD, depth(level)).shape(FieldSpec.Shape.DOME, 2.5D)
+        .owner(owner).lifetimeTicks(SHELTER_TICKS).stopsProjectiles()
+        .args(FxArgs.builder().id("look", BlockingDeclarations.CUE_SHIELDBEARERS_PACK)
+            .number("halfWidth", halfWidth(level)).flag("behind", true).build()).build();
+    fields.attach(owner, spec).ifPresent((Field field) -> shelters.put(owner.uuid(), field));
   }
 
   /** Behind the raised shield or the planted wall; with a shot's velocity, only when it comes from the front. */

@@ -27,6 +27,9 @@ public interface PackViews {
 
   List<RecipeView> recipes(PlayerRef viewer, String adaptationId);
 
+  /** How to use the adaptation in the viewer's language, or empty when it has no usage line to show. */
+  String usage(PlayerRef viewer, String adaptationId);
+
   XpGuideView guide(PlayerRef viewer, String skillId);
 
   /** {@code skillId}'s guide in the viewer's language, every page of it, or null when the skill has none. */

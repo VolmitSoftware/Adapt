@@ -3,14 +3,19 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -68,6 +73,9 @@ public final class SpecimenJar extends PairAbility<SpecimenJar.Config> {
       return Outcome.MISSED;
     }
     use.player().world().dropItemNaturally(use.center().position(), PairFinds.item(ingredient, 1));
+    cue(use.center(), FxCue.of(DiscoveryDeclarations.CUE_JAR_GLINT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter ignored) -> {
+        });
     return Outcome.INSTANT;
   }
 

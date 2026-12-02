@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -36,6 +39,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.CraftingXpTransaction;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -221,9 +225,10 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     }
 
     rewardBatch(p, pending, produced);
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    cue(p.location().add(0, 1, 0), new FxCue(CraftingPairCues.BULK_SPARKS, FxArgs.builder().integer("sparks", Math.min(24, 4 + produced / 2)).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
         .particle(Particles.CRIT, Math.min(16, 4 + produced / 4), 0, 0.2D, 0, 0.35D, 0.2D)
-        .chord(Sounds.BLOCK_BARREL_CLOSE, 0.5F, 1.4F, Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
+        .chord(Sounds.BLOCK_BARREL_CLOSE, 0.5F, 1.4F, Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F));
   }
 
   void rewardBatch(PlayerRef player, PendingBatch pending, int produced) {

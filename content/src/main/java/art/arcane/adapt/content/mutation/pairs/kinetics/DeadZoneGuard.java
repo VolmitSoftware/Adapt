@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -26,6 +32,7 @@ import java.util.UUID;
  * guard stack, spent to throw back part of the next hit that gets through.
  */
 public final class DeadZoneGuard extends PairAbility<DeadZoneGuard.Config> {
+  private static final Id CUE_STACK = Id.adapt("kinetics/guard_stack");
   private final Map<UUID, Integer> stacks = playerState();
   private final Map<UUID, Long> lastShove = playerState();
 
@@ -55,7 +62,11 @@ public final class DeadZoneGuard extends PairAbility<DeadZoneGuard.Config> {
         return;
       }
       lastShove.put(p.uuid(), now);
-      stacks.merge(p.uuid(), 1, (Integer a, Integer b) -> Math.min(byLevel(getConfig().maxStacksByLevel, getActiveLevel(p)), a + b));
+      int held = stacks.merge(p.uuid(), 1, (Integer a, Integer b) -> Math.min(byLevel(getConfig().maxStacksByLevel, getActiveLevel(p)), a + b));
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_WARD_PLATES).value(held));
+        cue(p, KineticsKit.cue(CUE_STACK, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+      }
       return;
     }
     if (stacks.getOrDefault(p.uuid(), 0) > 0 && e.damage() > 0D) {
@@ -73,6 +84,11 @@ public final class DeadZoneGuard extends PairAbility<DeadZoneGuard.Config> {
       return Outcome.MISSED;
     }
     stacks.put(p.uuid(), held - 1);
+    if (held - 1 > 0) {
+      LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_WARD_PLATES).value(held - 1));
+    } else {
+      LayerPort.current().hide(p, KineticsMotionIds.LAYER_WARD_PLATES);
+    }
     double reflected = e.damage() * getConfig().reflectShare;
     e.setDamage(e.damage() - reflected);
     attacker.damage(reflected, p);

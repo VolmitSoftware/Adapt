@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.brewing.BrewResults;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -46,8 +53,8 @@ public final class BrawlersDraught extends PairAbility<BrawlersDraught.Config> {
 
   public BrawlersDraught(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_nugget"));
-    ItemRef draught = Potions.of(Potions.Type.REGULAR).setName(Text.key(PairMessages.signatureKey(slot) + ".name").resolve())
-        .setColor(Rgb.of(0x8B4513)).build();
+    ItemRef draught = BrewResults.result(AdaptIds.Potions.BRAWLERS_DRAUGHT, () -> Potions.of(Potions.Type.REGULAR)
+        .setName(Text.key(PairMessages.signatureKey(slot) + ".name").resolve()).setColor(Rgb.of(0x8B4513)).build());
     draught.data().set(BRAWL_TICKS, 1200);
     draught.data().set(BRAWL_LEVEL, 2);
     recipe = new BrewingRecipe(Id.adapt("brewing-brawlers-draught"), Id.minecraft("iron_ingot"),
@@ -117,6 +124,8 @@ public final class BrawlersDraught extends PairAbility<BrawlersDraught.Config> {
     long now = System.currentTimeMillis();
     brawls.put(use.player().uuid(), new Brawl(strength, now + millis));
     HudStatus.duration(use.player().uuid(), this, now, millis);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.KNUCKLE_SPARKS), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> {
+    });
     return Outcome.INSTANT;
   }
 

@@ -4,15 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -26,6 +34,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -94,6 +103,9 @@ public final class SprayRicochet extends PairAbility<SprayRicochet.Config> {
     for (int i = 0; i < clods; i++) {
       Vec3 aim = target.location().add(0D, target.height() * 0.5D, 0D).position().subtract(from.position());
       Vec3 velocity = aim.normalize().multiply(getConfig().clodSpeed).add(0D, 0.05D * aim.length() / getConfig().clodSpeed, 0D);
+      if (throwClod(player, block, from, velocity, damage)) {
+        continue;
+      }
       from.world().spawn(SNOWBALL, from, (EntityRef spawned) -> {
         if (spawned instanceof ProjectileRef clod) {
           clod.setShooter(player);
@@ -103,8 +115,24 @@ public final class SprayRicochet extends PairAbility<SprayRicochet.Config> {
         }
       });
     }
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.POOF, 6, 0.3D);
+    cue(from, new FxCue(RangedPairCues.SPRAY_RICOCHET, FxArgs.builder().id("block", block).vector("direction", target.location().position().subtract(from.position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.POOF, 6, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  /** Cuts the clod from the struck ground as a thrown block with a real arc, spin and impact. */
+  private static boolean throwClod(PlayerRef player, Id block, Loc from, Vec3 velocity, double damage) {
+    ThrownPort thrown = ThrownPort.current();
+    BlockStateRef state = thrown.available() ? AdaptApi.platform().host().items().blockState(block) : null;
+    if (state == null) {
+      return false;
+    }
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK)
+        .spin(15D)
+        .damage(damage)
+        .onHit((ThrownHit hit) -> hit.thrown().remove())
+        .build();
+    return thrown.throwBlock(player, state, from, velocity, spec).isPresent();
   }
 
   @ConfigDescription("An arrow striking soft ground flings a clod at the nearest hostile mob.")

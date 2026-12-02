@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -30,6 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * its payback pulses and the debt shrinks every second.
  */
 public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
+  private static final Id CUE = Id.adapt("chronos/hidden_debt");
+
   private final Set<UUID> hiding = ConcurrentHashMap.newKeySet();
 
   public HiddenDebt(MutationSlot slot) {
@@ -62,7 +67,9 @@ public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
     for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
       UUID id = player.uuid();
       if (!hidden(player)) {
-        hiding.remove(id);
+        if (hiding.remove(id)) {
+          AdaptApi.scheduler().runEntity(player, () -> runBack(player, false));
+        }
         continue;
       }
       AdaptApi.scheduler().runEntity(player, () -> pulse(player));
@@ -72,7 +79,9 @@ public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
   private void pulse(PlayerRef player) {
     int level = getActiveLevel(player);
     if (level <= 0 || GuardKit.owed(player) <= 0D) {
-      hiding.remove(player.uuid());
+      if (hiding.remove(player.uuid())) {
+        runBack(player, false);
+      }
       return;
     }
     if (hiding.contains(player.uuid())) {
@@ -89,14 +98,24 @@ public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
       return Outcome.MISSED;
     }
     hiding.add(player.uuid());
+    runBack(player, true);
     return Outcome.INSTANT;
+  }
+
+  /** The HUD debt hourglass runs backward while the player stays hidden. */
+  private static void runBack(PlayerRef player, boolean back) {
+    ChronosBorrowedTime borrowed = GuardKit.borrowedTime();
+    if (borrowed != null) {
+      borrowed.runBack(player, back);
+    }
   }
 
   private double shrink(PlayerRef player, int level) {
     double shrunk = GuardKit.forgive(player, GuardKit.owed(player) * byLevel(getConfig().decayShareByLevel, level));
     if (shrunk > 0D) {
-      fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .particle(Particles.SMOKE, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D);
+      cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx
+          .particle(Particles.SMOKE, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D));
     }
     return shrunk;
   }

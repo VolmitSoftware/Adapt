@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.client.protocol.ClientCapabilities;
 import art.arcane.adapt.client.protocol.ClientCapability;
 import art.arcane.adapt.client.protocol.ClientFrame;
+import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameFragments;
@@ -11,8 +12,11 @@ import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.FrameRateLimiter;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ServerInfo;
+import art.arcane.adapt.client.protocol.ServerTier;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,10 +27,13 @@ import java.util.function.Supplier;
 
 /**
  * Server side of the client protocol: negotiates on {@code Hello}, keeps each player's capability, rate-limits and
- * decodes inbound frames and passes the rest to the {@link ClientFrameHandler}. Thread-safe.
+ * decodes inbound frames and passes the rest to the {@link ClientFrameHandler}. On a {@link ServerTier#MODDED} server
+ * every client must be the server's own Adapt build, and a player whose session fails is disconnected instead of
+ * falling back to the chest UI. Thread-safe.
  */
 public final class ClientSessions {
   private final ServerInfo server;
+  private final boolean strict;
   private final ClientFrameHandler handler;
   private final Supplier<ClientLink> link;
   private final LongSupplier clock;
@@ -41,6 +48,7 @@ public final class ClientSessions {
 
   public ClientSessions(ServerInfo server, ClientFrameHandler handler, Supplier<ClientLink> link, LongSupplier clock) {
     this.server = Objects.requireNonNull(server, "server");
+    this.strict = server.tier() == ServerTier.MODDED;
     this.handler = Objects.requireNonNull(handler, "handler");
     this.link = Objects.requireNonNull(link, "link");
     this.clock = Objects.requireNonNull(clock, "clock");
@@ -107,7 +115,8 @@ public final class ClientSessions {
 
   /**
    * Encodes and sends a frame to a negotiated player whose channel is open. Returns false when the player has no
-   * client or the send failed; a failed send warns once and puts the player back on the fallback UI.
+   * client or the send failed; a failed send warns once and puts the player back on the fallback UI, or on a modded
+   * server disconnects them.
    */
   public boolean send(UUID playerId, ServerFrame frame) {
     ClientLink active = link.get();
@@ -118,7 +127,10 @@ public final class ClientSessions {
       deliver(active, playerId, FrameCodec.encodeServer(frame));
       return true;
     } catch (ClientProtocolException | RuntimeException exception) {
-      if (capabilities.clear(playerId)) {
+      if (strict) {
+        refuse(playerId, ClientRefusal.lost(server.build(), "could not send " + frame.getClass().getSimpleName() + ": "
+            + reason(exception)));
+      } else if (capabilities.clear(playerId)) {
         AdaptLog.warn("Could not send " + frame.getClass().getSimpleName() + " to " + playerId + ": "
             + reason(exception) + "; using the fallback UI for this player until they reconnect");
         handler.withdrawn(playerId);
@@ -127,7 +139,38 @@ public final class ClientSessions {
     }
   }
 
+  /** On a modded server, disconnects the player unless their client has negotiated; call once the join window passed. */
+  public void requireClient(UUID playerId) {
+    if (strict && capabilities.capability(playerId).isEmpty()) {
+      refuse(playerId, ClientRefusal.missing(server.build()));
+    }
+  }
+
+  /** The refusal for a connection whose client cannot carry {@code adapt:ui}, for loaders that check before join. */
+  public ClientRefusal missingClient() {
+    return ClientRefusal.missing(server.build());
+  }
+
+  private ClientRefusal refusal(ClientFrame.Hello hello) {
+    if (hello.version() <= 0) {
+      return ClientRefusal.missing(server.build());
+    }
+    if (hello.version() != ClientProtocol.VERSION || !server.build().sameBuild(hello.build())
+        || (hello.capabilityMask() & FidelityProtocol.MODDED_TIER) != FidelityProtocol.MODDED_TIER) {
+      return ClientRefusal.mismatch(server.build(), hello.build());
+    }
+    if (!server.build().differingDeclarations(hello.build()).isEmpty()) {
+      return ClientRefusal.content(server.build(), hello.build());
+    }
+    return null;
+  }
+
   private void hello(UUID playerId, ClientFrame.Hello hello) {
+    ClientRefusal refusal = strict ? refusal(hello) : null;
+    if (refusal != null) {
+      refuse(playerId, refusal);
+      return;
+    }
     boolean wasNegotiated = capabilities.capability(playerId).isPresent();
     Optional<ClientCapability> accepted = capabilities.accept(playerId, hello.version(), hello.capabilityMask(),
         server.capabilityMask());
@@ -138,7 +181,7 @@ public final class ClientSessions {
       return;
     }
     ClientCapability capability = accepted.get();
-    ServerInfo negotiated = new ServerInfo(server.platform(), server.minecraftVersion(), capability.mask());
+    ServerInfo negotiated = new ServerInfo(server.tier(), server.build(), capability.mask());
     try {
       deliver(link.get(), playerId, FrameCodec.encodeServer(new ServerFrame.Accept(capability.version(), negotiated)));
     } catch (ClientProtocolException | RuntimeException exception) {
@@ -146,6 +189,9 @@ public final class ClientSessions {
       AdaptLog.warn("Could not accept the Adapt client of " + playerId + ": " + reason(exception));
       if (wasNegotiated) {
         handler.withdrawn(playerId);
+      }
+      if (strict) {
+        refuse(playerId, ClientRefusal.lost(server.build(), "could not accept: " + reason(exception)));
       }
       return;
     }
@@ -170,9 +216,22 @@ public final class ClientSessions {
     if (verdict != FrameRateLimiter.Verdict.RESET) {
       return;
     }
+    if (strict) {
+      refuse(playerId, ClientRefusal.lost(server.build(), limiter.summary()));
+      return;
+    }
     AdaptLog.warn("Dropped the Adapt client UI of " + playerId + " after " + limiter.summary());
     if (capabilities.clear(playerId)) {
       handler.withdrawn(playerId);
     }
+  }
+
+  private void refuse(UUID playerId, ClientRefusal refusal) {
+    AdaptLog.info("Disconnecting " + playerId + ", Adapt client " + refusal.kind().name().toLowerCase(Locale.ROOT)
+        + (refusal.reason().isEmpty() ? "" : " (" + refusal.reason() + ")"));
+    if (capabilities.clear(playerId)) {
+      handler.withdrawn(playerId);
+    }
+    link.get().disconnect(playerId, refusal);
   }
 }

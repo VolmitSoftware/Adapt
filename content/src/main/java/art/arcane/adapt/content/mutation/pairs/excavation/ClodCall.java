@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,14 +19,18 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Taming, first ability: a clod marks the mob it hits for your pets, as Alpha's Command does, with
  * no bone spent. The mob glows while marked and your nearest pets go for it.
  */
 public final class ClodCall extends PairAbility<ClodCall.Config> {
+  private static final Rgb PET_MARK = new Rgb(240, 180, 60);
   public ClodCall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bell"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -36,7 +41,10 @@ public final class ClodCall extends PairAbility<ClodCall.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       fire(hit.owner(), hit.target(), hit.impact(), false);
     }
@@ -53,8 +61,10 @@ public final class ClodCall extends PairAbility<ClodCall.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().markTicksByLevel, use.level());
-    target.setGlowing(true);
-    AdaptApi.scheduler().runEntity(target, () -> target.setGlowing(false), ticks);
+    if (!ExcavationFidelity.outline(getId().toString(), player, target, PET_MARK, ticks)) {
+      target.setGlowing(true);
+      AdaptApi.scheduler().runEntity(target, () -> target.setGlowing(false), ticks);
+    }
     fx(player.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F);
     return Outcome.INSTANT;
   }

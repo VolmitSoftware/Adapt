@@ -1,15 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,11 +28,15 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Kinetics leading Brewing, second ability: an Impale Pin hit spends a tipped arrow to give the target its effect. */
 public final class TippedSpear extends PairAbility<TippedSpear.Config> {
+  private static final Id CUE_SPLASH = Id.adapt("kinetics/tipped_spear");
+  private static final Id LAYER_TIP = LayerLook.declare(Id.adapt("kinetics/tipped_tip"), LayerLook.item(LayerLook.Anchor.HAND));
+  private static final Rgb DEFAULT_TINT = new Rgb(56, 93, 198);
   private static final Id TIPPED_ARROW = Id.minecraft("tipped_arrow");
 
   public TippedSpear(MutationSlot slot) {
@@ -63,6 +74,12 @@ public final class TippedSpear extends PairAbility<TippedSpear.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().effectTicksByLevel, use.level());
+    Rgb tint = arrow.potionContents().map((PotionContents contents) -> contents.color()).orElse(DEFAULT_TINT);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(p, LayerSpec.of(LAYER_TIP).item(p.inventory().mainHand()).tint(tint).forTicks(40));
+    }
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_SPLASH, KineticsKit.args(this).color("tint", tint).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     for (EffectInstance effect : effects) {
       target.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
     }

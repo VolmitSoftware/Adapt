@@ -25,6 +25,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -39,6 +41,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -103,7 +107,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
 
     PlayerRef p = e.player();
     ItemRef tool = p.inventory().mainHand();
-    if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking()) || !ItemKinds.isPickaxe(tool)) {
+    if (!preference(p, PickaxePreferences.TRIGGER).accepts(stance(p)) || !ItemKinds.isPickaxe(tool)) {
       return;
     }
 
@@ -129,12 +133,16 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     int successful = PickaxeVein.breakSiblings(this, player, origin, targetFamily, siblings,
         (Id type) -> preference(player, PickaxePreferences.MATERIALS).accepts(type),
         (BlockRef sibling, BlockStateRef blockData, int broken) -> {
-          FxEmitter crumble = fx(sibling.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-              .particle(Particles.blockCrack(blockData), 3, 0, 0, 0, 0.25, 0.0);
-          if ((broken & 3) == 0) {
-            crumble.sound(Sounds.BLOCK_STONE_BREAK, 0.5f,
-                (float) (0.8D + Math.min(0.5D, broken * 0.02D)));
-          }
+          boolean sound = (broken & 3) == 0;
+          float pitch = (float) (0.8D + Math.min(0.5D, broken * 0.02D));
+          cue(sibling.center(), new FxCue(PickaxesDeclarations.CUE_VEIN_CRUMB, FxArgs.builder().id("block", blockData.type())
+                  .vector("to", origin.center().position()).flag("sound", sound).number("pitch", pitch).build()),
+              FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+                FxEmitter crumble = fallback.particle(Particles.blockCrack(blockData), 3, 0, 0, 0, 0.25, 0.0);
+                if (sound) {
+                  crumble.sound(Sounds.BLOCK_STONE_BREAK, 0.5f, pitch);
+                }
+              });
         });
     completeVeinFeedback(player, origin, successful);
   }
@@ -149,16 +157,19 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     }
     addStat(player, "pickaxe.veinminer.ores-veinmined", successful);
     double ringRadius = Math.min(4.0D, 0.8D + (successful * 0.03D));
-    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.ELECTRIC_SPARK, ringRadius, Math.min(28, 8 + successful), 0.2D)
-        .chord(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.7f, 0.9f,
-            Sounds.BLOCK_DEEPSLATE_BREAK, 0.5f, 0.6f);
+    cue(origin.center(), new FxCue(PickaxesDeclarations.CUE_VEIN, FxArgs.builder().integer("count", successful)
+            .id("block", origin.type()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .ring(Particles.ELECTRIC_SPARK, ringRadius, Math.min(28, 8 + successful), 0.2D)
+            .chord(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.7f, 0.9f,
+                Sounds.BLOCK_DEEPSLATE_BREAK, 0.5f, 0.6f));
     if (successful < 20) {
       return;
     }
-    fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(player, new FxCue(PickaxesDeclarations.CUE_VEIN_CROWN, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback
         .dustHelix(0.6D, 2.0D, 14, 0, 1.0F)
-        .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.4f, 2.0f);
+        .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.4f, 2.0f));
     if (AdaptApi.settings().advancements()
         && !adaptPlayer.isGranted(getId(), "challenge_pickaxe_veinminer_20")) {
       adaptPlayer.grant(getId(), "challenge_pickaxe_veinminer_20");
@@ -230,9 +241,11 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
       }
       if (successful > 0) {
         addStat(p, "pickaxe.veinminer.ores-veinmined", successful);
-        fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-            .particle(Particles.WAX_ON, Math.min(12, successful * 2), 0, 0.3, 0, 0.4, 0.02)
-            .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 1.4f);
+        int glints = Math.min(12, successful * 2);
+        cue(block.center(), new FxCue(PickaxesDeclarations.CUE_HIDDEN_VEIN, FxArgs.builder().integer("count", glints)
+                .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+            .particle(Particles.WAX_ON, glints, 0, 0.3, 0, 0.4, 0.02)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 1.4f));
       }
     }, 1);
   }
@@ -254,5 +267,9 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
       costFactor = 0.7;
       initialCost = 6;
     }
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

@@ -2,7 +2,15 @@ package art.arcane.adapt.content.adaptation.brewing;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
@@ -147,6 +155,24 @@ public final class BrewingHeat {
     updateHeat(brewingStand, standOwner, level, warp);
   }
 
+  /** Runs the stand faster through block tick scaling where the platform has it; false leaves the timer edit. */
+  private boolean accelerate(BrewingStandRef b, UUID standOwner, int ticks, double fire, double lava) {
+    TimePort time = TimePort.current();
+    if (!time.blocksAvailable()) {
+      return false;
+    }
+    int span = (int) Math.max(1L, owner.getInterval() / 50L);
+    double factor = 1.0D + ticks / (double) span;
+    if (!time.accelerate(b.block(), factor, span)) {
+      return false;
+    }
+    Fx.cue(owner, b.block().location().add(0.5D, 0.9D, 0.5D), new FxCue(BrewingDeclarations.Cues.SUPERHEAT,
+            FxArgs.builder().number("factor", factor).number("fire", fire).number("lava", lava).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, AdaptApi.platform().host().player(standOwner), (FxEmitter fallback) -> {
+        });
+    return true;
+  }
+
   private void updateHeat(BrewingStandRef b, UUID standOwner, int level, Warp warp) {
     double l = 0;
     double f = 0;
@@ -165,6 +191,9 @@ public final class BrewingHeat {
       return;
     }
 
+    if (accelerate(b, standOwner, ticks, f, l)) {
+      return;
+    }
     b.setBrewingTime(Math.max(1, b.brewingTime() - ticks));
 
     if (ThreadLocalRandom.current().nextDouble() < 1D / (333D / owner.getInterval())) {

@@ -7,6 +7,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.agility.AgilityDodge;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.Map;
@@ -32,6 +35,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * slipping past even while you walk and more often while you sprint.
  */
 public final class StudiedDodge extends PairAbility<StudiedDodge.Config> {
+  private static final Rgb STUDIED = new Rgb(180, 200, 255);
   private final Map<UUID, Map<UUID, Long>> studied = playerState();
   private final Map<UUID, Long> lookedAt = playerState();
 
@@ -62,7 +66,11 @@ public final class StudiedDodge extends PairAbility<StudiedDodge.Config> {
       return;
     }
     Map<UUID, Long> known = studied.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>());
-    known.put(seen.uuid(), now);
+    Long before = known.put(seen.uuid(), now);
+    if (before == null && MarkPort.current().renders(player)) {
+      MarkPort.current().entity(getId().toString(), seen.uuid().toString(), player, seen,
+          new MarkStyle(STUDIED, 0.35F, 1.0F, false, false), (int) byLevel(getConfig().memoryTicksByLevel, getActiveLevel(player)));
+    }
     if (known.size() > getConfig().maxRemembered) {
       long memory = byLevel(getConfig().memoryTicksByLevel, getActiveLevel(player));
       known.values().removeIf((Long seenAt) -> now - seenAt > memory);

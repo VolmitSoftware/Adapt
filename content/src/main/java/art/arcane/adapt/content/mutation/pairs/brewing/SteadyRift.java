@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Brewing leading Rift, third ability: Rift Resistance counts as one of your brews and lasts several times as long.
- * Rift Resistance is the hidden Resistance Adapt gives: ambient, with no particles and no icon.
+ * Rift Resistance is the hidden Resistance Adapt gives: ambient, with no particles and no icon. Where Adapt's content is
+ * registered, the {@link AdaptIds.Effects#RIFT_RESISTANCE} shown beside it is stretched to match.
  */
 public final class SteadyRift extends PairAbility<SteadyRift.Config> {
   private static final Id RESISTANCE = Id.minecraft("resistance");
@@ -66,6 +68,10 @@ public final class SteadyRift extends PairAbility<SteadyRift.Config> {
     AdaptApi.scheduler().runEntity(player, () -> {
       stretched.put(player.uuid(), ticks);
       player.addEffect(longer);
+      EffectInstance shown = player.effect(AdaptIds.Effects.RIFT_RESISTANCE);
+      if (shown != null) {
+        player.addEffect(Brews.withDuration(shown, ticks));
+      }
     }, 1L);
     return Outcome.INSTANT;
   }

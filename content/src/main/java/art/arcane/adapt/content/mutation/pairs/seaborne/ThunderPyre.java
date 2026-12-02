@@ -88,6 +88,9 @@ public final class ThunderPyre extends PairAbility<ThunderPyre.Config> {
       AdaptApi.scheduler().runEntity(nearby, () -> AbilityDamage.deal(nearby, damage, player));
       hit++;
     }
+    if (SeaborneKit.shock(at, radius, 0.5D, player)) {
+      return Outcome.INSTANT;
+    }
     fx(at.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.EXPLOSION, 1, 0D, 0D, 0D, 0D, 0D)
         .burst(Particles.ELECTRIC_SPARK, 20, radius * 0.5D)

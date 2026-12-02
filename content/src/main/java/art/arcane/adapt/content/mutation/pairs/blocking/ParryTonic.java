@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -22,6 +25,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -29,6 +33,16 @@ import java.util.UUID;
 
 /** Blocking leading Brewing, second ability: a parry gives you a short dose of the last helpful potion you drank. */
 public final class ParryTonic extends ShieldAbility<ParryTonic.Config> {
+  private static final Map<Id, Rgb> VIAL_COLORS = Map.ofEntries(
+      Map.entry(Id.minecraft("speed"), Rgb.of(0x33EBFF)), Map.entry(Id.minecraft("strength"), Rgb.of(0xFFC700)),
+      Map.entry(Id.minecraft("regeneration"), Rgb.of(0xCD5CAB)), Map.entry(Id.minecraft("fire_resistance"), Rgb.of(0xFF9900)),
+      Map.entry(Id.minecraft("water_breathing"), Rgb.of(0x98DAC0)), Map.entry(Id.minecraft("invisibility"), Rgb.of(0xF6F6F6)),
+      Map.entry(Id.minecraft("night_vision"), Rgb.of(0xC2FF66)), Map.entry(Id.minecraft("jump_boost"), Rgb.of(0xFDFF84)),
+      Map.entry(Id.minecraft("absorption"), Rgb.of(0x2552A5)), Map.entry(Id.minecraft("resistance"), Rgb.of(0x9146F0)),
+      Map.entry(Id.minecraft("haste"), Rgb.of(0xD9C043)), Map.entry(Id.minecraft("slow_falling"), Rgb.of(0xF3CFB9)),
+      Map.entry(Id.minecraft("luck"), Rgb.of(0x59C106)), Map.entry(Id.minecraft("health_boost"), Rgb.of(0xF87D23)),
+      Map.entry(Id.minecraft("instant_health"), Rgb.of(0xF82423)), Map.entry(Id.minecraft("conduit_power"), Rgb.of(0x1DC2D1)),
+      Map.entry(Id.minecraft("dolphins_grace"), Rgb.of(0x88A3BE)));
   private final Map<UUID, EffectInstance> lastDrunk = playerState();
 
   public ParryTonic(MutationSlot slot) {
@@ -75,10 +89,16 @@ public final class ParryTonic extends ShieldAbility<ParryTonic.Config> {
       return Outcome.MISSED;
     }
     p.addEffect(EffectInstance.of(drunk.type(), ticks, drunk.amplifier()));
-    fx(p.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.HAPPY_VILLAGER, 8, 0, 0.3D, 0.5D, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.3F);
+    GuardFx.cue(this, p.location().add(0, 1D, 0), BlockingDeclarations.CUE_TONIC, FxArgs.builder().color("tint", vialColor(drunk.type())).build(),
+        FxPriority.COMBAT, p, (FxEmitter fx) -> fx
+            .particle(Particles.HAPPY_VILLAGER, 8, 0, 0.3D, 0.5D, 0.3D, 0.02D)
+            .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.3F));
     return Outcome.lasting(p, ticks);
+  }
+
+  /** The vanilla swirl colour of {@code effect}, or a warm tonic pink for one the table does not know. */
+  public static Rgb vialColor(Id effect) {
+    return VIAL_COLORS.getOrDefault(effect, Rgb.of(0xF06AA8));
   }
 
   @ConfigDescription("A parry gives you a short dose of the last helpful potion you drank.")

@@ -1,22 +1,29 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.item.MixingRecipe;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.MixingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.brewing.BrewResults;
 import art.arcane.adapt.content.adaptation.brewing.BrewingBrews;
 import art.arcane.adapt.content.adaptation.brewing.BrewingMixer;
-import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.item.ItemVariants;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -94,7 +101,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
           for (EffectInstance effect : BrewingBrews.effectsOf(BrewingBrews.baseRecipesOf(getSkill(), BrewingBrews.DEFENSIVE))) {
             potion.addEffect(effect);
           }
-          built = new BrewingRecipe(Id.adapt(ELIXIR_RECIPE), Id.minecraft("golden_carrot"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("strong_healing")), potion.build(), 400, 32);
+          built = new BrewingRecipe(Id.adapt(ELIXIR_RECIPE), Id.minecraft("golden_carrot"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("strong_healing")), BrewResults.result(AdaptIds.Potions.ELIXIR, potion::build), 400, 32);
           elixir = built;
         }
       }
@@ -134,7 +141,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
         continue;
       }
       List<EffectInstance> lengthened = new ArrayList<>();
-      for (EffectInstance effect : contents.get().customEffects()) {
+      for (EffectInstance effect : BrewResults.effects(contents.get())) {
         lengthened.add(EffectInstance.of(effect.type(), (int) Math.max(1D, effect.durationTicks() * multiplier), effect.amplifier()).withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()));
       }
       PotionContents potion = contents.get();
@@ -142,9 +149,10 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
       stand.setBottle(slot, bottle);
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.apothecary.elixirs-brewed", e.brewedPotions()));
-    fx(e.block().location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
-        .dustRing(ELIXIR_COLOR, 0.7D, 14, 1.0F)
-        .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.25D, 0.02D);
+    cue(e.block().location().add(0.5D, 0.6D, 0.5D), FxCue.of(BrewingDeclarations.Cues.ELIXIR_SWIRL), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()), (FxEmitter fallback) -> fallback
+            .dustRing(ELIXIR_COLOR, 0.7D, 14, 1.0F)
+            .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.25D, 0.02D));
   }
 
   @Override
@@ -168,9 +176,20 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
 
   private void mixed(PlayerRef brewer, BlockRef block) {
     AdaptApi.players().find(brewer.uuid()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.apothecary.potions-mixed", 1));
-    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer)
-        .dustRing(MIX_COLOR, 0.6D, 12, 1.0F)
-        .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.25D, 0.02D);
+    block.brewingStand().ifPresent((BrewingStandRef stand) -> {
+      for (int slot = 0; slot < BrewingStandRef.BOTTLE_SLOTS; slot++) {
+        ItemRef bottle = stand.bottle(slot);
+        if (ItemVariants.apply(bottle, ItemVariants.MIXED_BANDS)) {
+          stand.setBottle(slot, bottle);
+          return;
+        }
+      }
+    });
+    cue(block.location().add(0.5D, 0.6D, 0.5D), new FxCue(BrewingDeclarations.Cues.MIX_POUR,
+            FxArgs.builder().color("color", MIX_COLOR).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer,
+        (FxEmitter fallback) -> fallback
+            .dustRing(MIX_COLOR, 0.6D, 12, 1.0F)
+            .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.25D, 0.02D));
     cue(brewer, MutationCue.WORK);
   }
 

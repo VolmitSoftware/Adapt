@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -107,9 +110,10 @@ public final class MasonsGolem extends PairAbility<MasonsGolem.Config> {
       golem.setHealth(Math.min(golem.maxHealth(), golem.health() + (golem.maxHealth() * byLevel(getConfig().repairByLevel, level))));
       hand.setAmount(hand.amount() - 1);
       player.inventory().setHand(e.hand(), hand);
-      fx(golem.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+      cue(golem.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.SEAM_CLOSE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback
           .burst(Particles.HAPPY_VILLAGER, 6, 0.5D)
-          .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.8F, 1.0F);
+          .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.8F, 1.0F));
     }
   }
 
@@ -126,9 +130,9 @@ public final class MasonsGolem extends PairAbility<MasonsGolem.Config> {
         && registry.get().bindBlock(owner, golem, body.get(), GolemCoreType.BLANK).isEmpty()) {
       registry.get().bind(owner, golem, body.get(), GolemCoreType.BLANK);
     }
-    fx(golem.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
+    cue(golem.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.GOLEM_BIND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback
         .burst(Particles.END_ROD, 10, 0.6D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, 0.8F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
@@ -8,6 +11,8 @@ import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -45,6 +50,7 @@ class GraveBrawlerTest {
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(FlyInPort.class);
     moves.close();
     bench.close();
   }
@@ -92,5 +98,24 @@ class GraveBrawlerTest {
     learn(3);
 
     assertThat(killWithBones().drops()).hasSize(1);
+  }
+
+  @Test
+  void theSecondRollBurstsOutOfTheGroundAsSpritesWhereTheyAreDrawn() {
+    learn(3);
+    List<Loc> landings = new ArrayList<>();
+    AdaptPorts.install(FlyInPort.class, new FlyInPort() {
+      @Override
+      public boolean fly(ItemRef item, Loc from, Loc to, FlyInSpec spec) {
+        landings.add(to);
+        return from.y() < to.y();
+      }
+    });
+    try (MockedStatic<CombatXp> graves = mockStatic(CombatXp.class, CALLS_REAL_METHODS)) {
+      graves.when(() -> CombatXp.isGraveMob(any())).thenReturn(true);
+
+      assertThat(killWithBones().drops()).hasSize(1);
+      assertThat(landings).hasSize(1);
+    }
   }
 }

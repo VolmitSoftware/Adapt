@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +34,8 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -108,10 +111,11 @@ public class PickaxeRepairRhythm extends SimpleAdaptation<PickaxeRepairRhythm.Co
 
   private void completeRepair(PlayerRef p, int restore) {
     addStat(p, "pickaxe.repair-rhythm.durability-restored", restore);
-    fx(p.location().add(0, 1.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    AxeFidelity.cue(this, p, PickaxesDeclarations.CUE_MEND_SPARK, FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        () -> fx(p.location().add(0, 1.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 2, 0, 0.2, 0, 0.15, 0.02)
         .particle(Particles.ENCHANT, 1, 0, 0.3, 0, 0.1, 0.05)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, restore >= 2 ? 1.95f : 1.8f);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, restore >= 2 ? 1.95f : 1.8f));
   }
 
   @ConfigDescription("Sustained mining has a chance to restore pickaxe durability per broken block.")

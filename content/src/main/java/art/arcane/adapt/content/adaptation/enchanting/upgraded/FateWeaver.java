@@ -4,17 +4,21 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPresets;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -37,6 +41,8 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
   public static final Id ID = Id.adapt("enchanting/upgrade/fate_weaver");
 
   private final Cooldowns revealThrottle = cooldowns();
+
+  private Subscription rerollKey = Subscription.NONE;
 
   public FateWeaver() {
     super(ID);
@@ -63,6 +69,9 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
     if (EnchantingOffers.boost(offers, getShelfPower(level))) {
       addStat(p, "enchanting.fate-weaver.offers-raised", 1);
     }
+    if (EnchantingCues.commit(p, offers)) {
+      return;
+    }
 
     if (!revealThrottle.isReady(p.uuid(), (long) getConfig().revealThrottleMillis)) {
       return;
@@ -77,8 +86,24 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
     HudStatus.show(p, reveal.message());
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    rerollKey.cancel();
+    rerollKey = BindingRoute.on(this, EnchantingDeclarations.REROLL, (PlayerRef p) -> reroll(p, p.targetBlock(5)));
+  }
+
+  @Override
+  public void unregister() {
+    rerollKey.cancel();
+    rerollKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
+    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.REROLL)) {
+      return;
+    }
     InteractAction action = e.action();
     if ((action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) || e.hand() != Hand.MAIN_HAND) {
       return;
@@ -89,41 +114,46 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
       return;
     }
 
-    int level = getActiveLevel(p, PlayerRef::isSneaking);
+    if (reroll(p, action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5))) {
+      e.setCancelled(true);
+    }
+  }
+
+  private boolean reroll(PlayerRef p, BlockRef table) {
+    int level = getActiveLevel(p);
     if (level <= 0 || p.hasCooldown(EnchantingRerolls.ENCHANTING_TABLE)) {
-      return;
+      return false;
     }
 
-    BlockRef table = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
     if (table == null || !table.type().equals(EnchantingRerolls.ENCHANTING_TABLE)) {
-      return;
+      return false;
     }
 
     Loc tableTop = table.location().add(0.5D, 1.0D, 0.5D);
     int lapisCost = getLapisCost(level);
     if (p.level() < getConfig().xpLevelCost || !EnchantingRerolls.hasLapis(p, lapisCost)) {
       FxPresets.failFizzle(this, tableTop);
-      return;
+      return false;
     }
 
     EnchantingRerolls.Outcome outcome = EnchantingRerolls.reroll(this, p, lapisCost, getConfig().xpLevelCost);
     if (outcome == EnchantingRerolls.Outcome.UNPAID) {
       FxPresets.failFizzle(this, tableTop);
-      return;
+      return false;
     }
     if (outcome == EnchantingRerolls.Outcome.FAILED) {
-      return;
+      return false;
     }
 
     int cooldownTicks = getCooldownTicks(level);
     p.setCooldown(EnchantingRerolls.ENCHANTING_TABLE, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
-    e.setCancelled(true);
     addStat(p, "enchanting.fate-weaver.rerolls", 1);
     cue(p, MutationCue.WORK);
-    fx(tableTop, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    EnchantingCues.reroll(this, tableTop, AdaptParticles.LAPIS_MOTE.type(), p, (FxEmitter fx) -> fx
         .dome(Particles.ENCHANT, 1.4D, 12 + (getShelfPower(level) * 2))
-        .particle(Particles.PORTAL, 10, 0, 0.4D, 0, 0.6D, 0.1D);
+        .particle(Particles.PORTAL, 10, 0, 0.4D, 0, 0.6D, 0.1D));
+    return true;
   }
 
   int getShelfPower(int level) {

@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.item.MaterialValues;
@@ -87,7 +94,7 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
     ChalkWandItem.WandData wand = ChalkWandItem.read(held);
     if (wand != null) {
       ItemRef off = player.inventory().offHand();
-      if (player.isSneaking() && !wand.plan().isEmpty() && ArchitectBuilds.placedState(off) != null) {
+      if ((!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_FILL) ? BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_FILL) : player.isSneaking()) && !wand.plan().isEmpty() && ArchitectBuilds.placedState(off) != null) {
         start(player, List.of(off.copyWithAmount(1)), player.location());
       }
       return;
@@ -99,7 +106,7 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
       return;
     }
     BlockRef anchor = block.relative(e.clickedFace());
-    if (!player.isSneaking()) {
+    if (!(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_TEMPLATE_ALT) ? BindingRoute.down(player, ArchitectDeclarations.BIND_TEMPLATE_ALT) : player.isSneaking())) {
       Preview shown = previews.get(player.uuid());
       long now = System.currentTimeMillis();
       if (shown == null || !shown.matches(anchor, data.pattern.fingerprint(), now)) {
@@ -367,6 +374,11 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
 
     /** Puts {@code item} in the inventory; what does not fit drops at the player's feet, and false says so. */
     private boolean keep(ItemRef item) {
+      Loc hand = player.location().add(0D, 1.2D, 0D);
+      cue(hand, FxCue.of(ArchitectDeclarations.Cues.CUTTING_ON_THE_FLY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> {
+          });
+      ArchitectFlyIns.toPlayer(item, hand, player);
       List<ItemRef> overflow = player.inventory().addItem(item);
       for (ItemRef spilled : overflow) {
         player.world().dropItemNaturally(player.location().position(), spilled);

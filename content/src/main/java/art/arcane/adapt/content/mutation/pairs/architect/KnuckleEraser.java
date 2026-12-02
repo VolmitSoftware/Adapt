@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -54,7 +58,7 @@ public final class KnuckleEraser extends PairAbility<KnuckleEraser.Config> {
   public void on(BlockDamageEvent e) {
     PlayerRef player = e.player();
     ItemRef hand = player.inventory().mainHand();
-    if (placed.isEmpty() || !player.isSneaking() || Mutations.isTool(hand) || getActiveLevel(player) <= 0
+    if (placed.isEmpty() || !(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_ERASER) ? BindingRoute.down(player, ArchitectDeclarations.BIND_ERASER) : player.isSneaking()) || Mutations.isTool(hand) || getActiveLevel(player) <= 0
         || !placed.placedBy(e.block(), player.uuid(), getConfig().windowMillis)
         || !canBlockBreak(player, e.block().location())) {
       return;
@@ -84,9 +88,11 @@ public final class KnuckleEraser extends PairAbility<KnuckleEraser.Config> {
       count = 0;
     }
     cleared.put(player.uuid(), count);
-    fx(block.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 4, 0.3D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.6F, 1.3F);
+    cue(player.eyeLocation().add(player.location().direction().multiply(0.6D)), FxCue.of(ArchitectDeclarations.Cues.KNUCKLE_POP),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fx(block.center(), FxPriority.COMBAT,
+            FxKind.AESTHETIC, player)
+            .burst(Particles.CRIT, 4, 0.3D)
+            .sound(Sounds.BLOCK_STONE_BREAK, 0.6F, 1.3F));
     return Outcome.INSTANT;
   }
 

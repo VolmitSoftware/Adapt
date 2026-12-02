@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -38,6 +39,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -55,7 +57,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 
 public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   public static final Id ID = Id.adapt("tragoul/globe");
@@ -142,8 +143,8 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
     e.setDamage(damagePerEntity);
 
     Loc chest = playerLocation.add(0, 1.0, 0);
-    FxEmitter tether = fx(chest, FxPriority.COMBAT, FxKind.AESTHETIC, p);
-    int mobsSharedWith = shareDamage(p, playerId, targets, targetLimit, damagePerEntity, tether);
+    List<Shared> linked = shareDamage(p, playerId, targets, targetLimit, damagePerEntity);
+    int mobsSharedWith = linked.size();
     if (mobsSharedWith <= 0) {
       e.setDamage(originalDamage);
       return;
@@ -151,11 +152,12 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
 
     cooldowns.mark(playerId, cooldownMillis);
     addStat(p, "tragoul.globe.mobs-shared-with", mobsSharedWith);
-    playShareShockwave(playerLocation, range, mobsSharedWith, p);
+    playBloodWave(chest, originalTarget, linked, range, p);
     if (mobsSharedWith >= 5) {
-      fx(chest, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .burst(Particles.SCULK_SOUL, 12, 0.5D)
-          .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.6F, 1.2F);
+      TragoulCues.play(this, chest, TragOulDeclarations.CUE_GLOBE_CROWD,
+          FxArgs.builder().integer("count", mobsSharedWith).build(), FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
+              .burst(Particles.SCULK_SOUL, 12, 0.5D)
+              .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.6F, 1.2F));
       grantOnce(p, "challenge_tragoul_globe_5");
     }
   }
@@ -197,9 +199,9 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
     return targets;
   }
 
-  private int shareDamage(PlayerRef player, UUID playerId, List<LivingRef> targets, int targetLimit,
-                          double damage, FxEmitter tether) {
-    int shared = 0;
+  private List<Shared> shareDamage(PlayerRef player, UUID playerId, List<LivingRef> targets, int targetLimit,
+                                   double damage) {
+    List<Shared> shared = new ArrayList<>(targetLimit);
     sharingDamage.put(playerId, Boolean.TRUE);
     try {
       for (int index = 0; index < targetLimit; index++) {
@@ -210,15 +212,43 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
         if (healthAfter >= healthBefore) {
           continue;
         }
-
-        Loc targetLocation = target.location();
-        tether.line(Particles.SOUL, targetLocation.x(), targetLocation.y() + 1.0, targetLocation.z(), 3);
-        shared++;
+        shared.add(new Shared(target.uuid(), target.location(), healthBefore - healthAfter));
       }
     } finally {
       sharingDamage.remove(playerId);
     }
     return shared;
+  }
+
+  /** One mob that took part of the hit and how much health it lost. */
+  record Shared(UUID id, Loc location, double dealt) {
+  }
+
+  /** The blood wave links the struck mob to every mob sharing the hit, in order of the share each one took. */
+  static FxArgs waveArgs(UUID struck, List<Shared> linked, double range) {
+    List<Shared> ordered = new ArrayList<>(linked);
+    ordered.sort((Shared a, Shared b) -> Double.compare(b.dealt(), a.dealt()));
+    FxArgs.Builder args = FxArgs.builder()
+        .entity("struck", struck)
+        .number("range", range)
+        .integer("count", ordered.size());
+    for (int index = 0; index < ordered.size(); index++) {
+      args.entity("t" + index, ordered.get(index).id()).number("d" + index, ordered.get(index).dealt());
+    }
+    return args.build();
+  }
+
+  private void playBloodWave(Loc chest, LivingRef struck, List<Shared> linked, double range, PlayerRef cause) {
+    TragoulCues.play(this, chest, TragOulDeclarations.CUE_BLOOD_WAVE, waveArgs(struck.uuid(), linked, range),
+        FxPriority.COMBAT, cause, (FxEmitter tether) -> {
+          for (Shared shared : linked) {
+            Loc at = shared.location();
+            tether.line(Particles.SOUL, at.x(), at.y() + 1.0, at.z(), 3);
+          }
+          if (!TragoulCues.registered()) {
+            playShareShockwave(chest.add(0, -1.0, 0), range, linked.size(), cause);
+          }
+        });
   }
 
   private double getRange(int level) {

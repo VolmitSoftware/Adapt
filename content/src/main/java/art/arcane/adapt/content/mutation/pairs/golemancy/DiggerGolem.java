@@ -80,6 +80,9 @@ public final class DiggerGolem extends PairAbility<DiggerGolem.Config> {
     int cx = use.center().blockX();
     int cy = use.center().blockY();
     int cz = use.center().blockZ();
+    if (waveDig(golem, owner, world, shovel, spread, treasure, cx, cy, cz)) {
+      return Outcome.INSTANT;
+    }
     List<ItemRef> haul = new ArrayList<>();
     int dug = 0;
     for (int radius = 1; radius <= 2 && dug < spread; radius++) {
@@ -113,6 +116,33 @@ public final class DiggerGolem extends PairAbility<DiggerGolem.Config> {
     }
     GolemWork.deliver(golem, haul);
     return Outcome.INSTANT;
+  }
+
+  /** The same dig as a wave rolling outward from the first block, where the platform draws one. */
+  private boolean waveDig(GolemHandle golem, PlayerRef owner, WorldRef world, ItemRef shovel, int spread, double treasure,
+                          int cx, int cy, int cz) {
+    List<BlockRef> ring = new ArrayList<>();
+    for (int radius = 1; radius <= 2 && ring.size() < spread; radius++) {
+      for (int dx = -radius; dx <= radius && ring.size() < spread; dx++) {
+        for (int dz = -radius; dz <= radius && ring.size() < spread; dz++) {
+          BlockRef block = world.blockAt(cx + dx, cy, cz + dz);
+          if (Math.max(Math.abs(dx), Math.abs(dz)) == radius && ExcavationSoftFall.isSoftGround(block.type())) {
+            ring.add(block);
+          }
+        }
+      }
+    }
+    return !ring.isEmpty() && GolemWork.breakWave(this, owner, ring, (BlockRef block) -> {
+      Id type = block.type();
+      List<ItemRef> drops = new ArrayList<>(GolemWork.breakFor(this, owner, block, shovel));
+      if (!drops.isEmpty() && TREASURE_GROUND.contains(type) && ThreadLocalRandom.current().nextDouble() < treasure) {
+        ExcavationLoot.Roll roll = loot.roll(ExcavationFinds.TREASURE_TABLE, ThreadLocalRandom.current());
+        if (roll != null) {
+          drops.add(AdaptApi.platform().host().items().create(roll.material(), roll.amount()));
+        }
+      }
+      return drops;
+    }, (List<ItemRef> haul) -> GolemWork.deliver(golem, haul));
   }
 
   @ConfigDescription("Breaker golems with a shovel at home dig the soft ground around each break and find treasure in sand and gravel.")

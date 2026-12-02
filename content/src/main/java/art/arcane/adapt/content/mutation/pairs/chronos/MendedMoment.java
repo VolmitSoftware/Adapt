@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,7 +43,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * seconds before the killing blow.
  */
 public final class MendedMoment extends GuardSave<MendedMoment.Config> {
+  private static final Id CUE = Id.adapt("chronos/mended_moment");
+
   private static final int MAX_ENTRIES = 64;
+  private static final int REPLAY_STEPS = 4;
   private final Map<UUID, Deque<Wear>> wear = new ConcurrentHashMap<>();
 
   public MendedMoment(MutationSlot slot) {
@@ -95,6 +105,7 @@ public final class MendedMoment extends GuardSave<MendedMoment.Config> {
       ItemRef worn = player.equipment(entry.getKey());
       int repaired = Math.max(0, worn.damage() - entry.getValue());
       if (repaired < worn.damage()) {
+        replay(player, entry.getKey(), worn.maxDamage(), worn.damage(), repaired);
         worn.setDamage(repaired);
         player.setEquipment(entry.getKey(), worn);
         mended = true;
@@ -103,15 +114,36 @@ public final class MendedMoment extends GuardSave<MendedMoment.Config> {
     if (!mended) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    ChronosFidelity.layer(player, ChronosFidelity.SHIMMER_LAYER, restore.size(), ChronosFidelity.CHRONO, 30);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.END_ROD, 8, 0.3D, 0.6D, 0.3D, 0.02D, 0D)
-        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.6F);
+        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.6F));
     return Outcome.INSTANT;
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     wear.remove(e.player().uuid());
+  }
+
+  /** Counts a mended piece's durability back up on a HUD meter over a short replay. */
+  private static void replay(PlayerRef player, EquipmentSlot slot, int max, int from, int to) {
+    if (max <= 0 || !ScreenPort.current().renders(player)) {
+      return;
+    }
+    for (int step = 0; step <= REPLAY_STEPS; step++) {
+      int left = max - (from - ((from - to) * step / REPLAY_STEPS));
+      Runnable show = () -> ChronosFidelity.hud(player, HudWidgets.METER, "mended:" + slot, 20, FxArgs.builder()
+          .number(HudWidgets.VALUE, left / (double) max)
+          .text(HudWidgets.LABEL, left + "/" + max)
+          .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
+      if (step == 0) {
+        show.run();
+      } else {
+        AdaptApi.scheduler().runEntity(player, show, step * 4L);
+      }
+    }
   }
 
   private static void prune(Deque<Wear> log, long oldest) {

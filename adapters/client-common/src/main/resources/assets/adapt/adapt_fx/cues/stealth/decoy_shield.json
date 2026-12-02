@@ -1,0 +1,29 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "arc",
+        "particle": "adapt:shade",
+        "radius": 0.7,
+        "points": 12,
+        "span": 120
+      },
+      "sound": {
+        "id": "minecraft:item.shield.block",
+        "volume": 0.5,
+        "pitch": 1.3
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:guard_spark",
+        "count": 3,
+        "spread": 0.2
+      }
+    }
+  ]
+}

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -75,8 +79,9 @@ public final class WoundedCharge extends PairAbility<WoundedCharge.Config> {
     double bonus = lancer.getBonusCap(lancer.getActiveLevel(use.player())) * byLevel(getConfig().chargeShareByLevel, use.level());
     e.setDamage(e.damage() * (1D + bonus));
     if (use.target() != null) {
-      fx(use.target().location().add(0D, use.target().height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-          .burst(Particles.CRIT, 6, 0.3D);
+      cue(use.target().location().add(0D, use.target().height() * 0.5D, 0D), new FxCue(HunterPairCues.WOUNDED_CHARGE, FxArgs.builder().vector("direction", use.target().location().position().subtract(use.player().location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter
+          .burst(Particles.CRIT, 6, 0.3D));
     }
     return Outcome.INSTANT;
   }

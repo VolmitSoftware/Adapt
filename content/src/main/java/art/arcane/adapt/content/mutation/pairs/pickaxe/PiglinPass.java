@@ -3,11 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -27,7 +34,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PiglinPass extends PairAbility<PiglinPass.Config> {
   private static final Id PIGLIN = Id.minecraft("piglin");
   private static final Id PIGLIN_BROKER = Id.adapt("nether/piglin_broker");
+  private static final long NOD_GAP_MILLIS = 3000L;
+  private static final int NOD_MEMORY = 256;
   private final Map<UUID, Long> passes = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> nodded = new ConcurrentHashMap<>();
 
   public PiglinPass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gilded_blackstone"));
@@ -66,6 +76,19 @@ public final class PiglinPass extends PairAbility<PiglinPass.Config> {
       return;
     }
     e.setCancelled(true);
+    long now = System.currentTimeMillis();
+    Long last = nodded.get(e.entity().uuid());
+    if (last == null || now - last > NOD_GAP_MILLIS) {
+      if (nodded.size() > NOD_MEMORY) {
+        nodded.values().removeIf((Long at) -> now - at > NOD_GAP_MILLIS);
+      }
+      nodded.put(e.entity().uuid(), now);
+      cue(e.entity(), new FxCue(PickaxesDeclarations.CUE_PIGLIN_NOD, FxArgs.EMPTY), FxPriority.AMBIENT,
+          FxKind.AESTHETIC,
+          player, (FxEmitter fallback) -> {
+          });
+      AccentPort.current().play(e.entity(), AccentPort.Accent.OFFER);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

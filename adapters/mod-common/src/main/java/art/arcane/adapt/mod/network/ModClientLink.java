@@ -1,8 +1,11 @@
 package art.arcane.adapt.mod.network;
 
 import art.arcane.adapt.client.link.ClientLink;
+import art.arcane.adapt.client.link.ClientRefusal;
+import art.arcane.adapt.client.link.ClientSessions;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.mod.platform.ModPlatform;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -10,8 +13,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * {@link ClientLink} over the optional {@code adapt:ui} custom payload. The loader supplies its {@link UiChannel} at
- * mod construction; inbound frames reach the running {@link ClientUiService} on the server thread, in packet order.
+ * {@link ClientLink} over the {@code adapt:ui} custom payload. The loader supplies its {@link UiChannel} at mod
+ * construction; inbound frames reach the running {@link ClientUiService} on the server thread, in packet order.
  */
 public final class ModClientLink implements ClientLink {
     public static final ModClientLink LINK = new ModClientLink();
@@ -55,6 +58,26 @@ public final class ModClientLink implements ClientLink {
         if (player != null) {
             channel.send(player, frame);
         }
+    }
+
+    @Override
+    public void disconnect(UUID playerId, ClientRefusal refusal) {
+        MinecraftServer server = ModPlatform.server();
+        if (server == null) {
+            return;
+        }
+        server.execute(() -> {
+            ServerPlayer player = player(playerId);
+            if (player != null) {
+                player.connection.disconnect(Component.literal(refusal.text(playerId)));
+            }
+        });
+    }
+
+    /** Adapt's refusal for a connecting client without the mod, in its words; null while Adapt is not running. */
+    public static Component missingClient(UUID playerId) {
+        ClientSessions sessions = ClientUiService.activeSessions();
+        return sessions == null ? null : Component.literal(sessions.missingClient().text(playerId));
     }
 
     private static void deliver(ServerPlayer player, byte[] frame) {

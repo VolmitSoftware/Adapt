@@ -6,6 +6,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -27,6 +32,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,16 +48,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * Corpse Explosion going off again where it fell, weaker, the moment you land.
  */
 public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
+  private static final Id CUE = Id.adapt("chronos/echoed_deaths");
+
   private static final int MAX_KILLS = 16;
   private static final int MAX_TARGETS = 12;
   private static final long KEEP_MILLIS = 10_000L;
+  private static final int GHOST_TICKS = 8;
   private final Map<UUID, Deque<Kill>> kills = new ConcurrentHashMap<>();
 
   public EchoedDeaths(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_rose"));
   }
 
-  private record Kill(long at, Loc where, double maxHealth) {
+  private record Kill(long at, Loc where, double maxHealth, double width, double height) {
   }
 
   @Override
@@ -71,7 +80,7 @@ public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
     long now = System.currentTimeMillis();
     Deque<Kill> log = kills.computeIfAbsent(killer.uuid(), (UUID id) -> new ArrayDeque<>());
     synchronized (log) {
-      log.addLast(new Kill(now, victim.location(), victim.maxHealth()));
+      log.addLast(new Kill(now, victim.location(), victim.maxHealth(), victim.width(), victim.height()));
       while (log.size() > MAX_KILLS || now - log.peekFirst().at() > KEEP_MILLIS) {
         log.removeFirst();
       }
@@ -106,7 +115,15 @@ public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
     double share = byLevel(getConfig().damageByLevel, use.level());
     for (Kill kill : echoes) {
       double damage = explosion.getNovaDamage(corpseLevel, kill.maxHealth()) * share;
-      AdaptApi.scheduler().runAt(kill.where(), () -> detonate(player, kill.where(), radius, damage));
+      boolean ghost = ChronosFidelity.box(player, "echoed-death-" + kill.at(),
+          kill.where().add(-kill.width() / 2D, 0D, -kill.width() / 2D), new Vec3(kill.width(), kill.height(), kill.width()),
+          ChronosFidelity.CHRONO, GHOST_TICKS);
+      if (ghost) {
+        ChronosFidelity.accent(this, kill.where().add(0D, kill.height() * 0.5D, 0D), ChronosCues.DEJAVU, FxArgs.EMPTY,
+            player);
+      }
+      AdaptApi.scheduler().runAt(kill.where(), () -> detonate(player, kill.where(), radius, damage),
+          ghost ? GHOST_TICKS : 0L);
     }
     return Outcome.INSTANT;
   }
@@ -134,10 +151,11 @@ public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
     if (!player.isOnline() || where.world() == null) {
       return;
     }
-    fx(where.add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
+    cue(where.add(0D, 0.5D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.SOUL, 10, 0, 0.5D, 0, radius * 0.3D, 0.02D)
         .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0.8D, 0, 0.4D, 0.04D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.45F, 1.6F);
+        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.45F, 1.6F));
     int hit = 0;
     for (EntityRef entity : where.world().nearbyEntities(where.position(), radius, radius, radius)) {
       if (hit >= MAX_TARGETS) {

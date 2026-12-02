@@ -470,11 +470,39 @@
         "UI_TOAST_CHALLENGE_COMPLETE"
       ],
       "particles": [
+        "END_ROD",
         "PORTAL"
       ],
       "feedbackPresets": [
         "learnCelebration"
       ]
+    },
+    {
+      "skill": "architect",
+      "name": "adapt:architect/gravity_shift",
+      "class": "ArchitectGravityShift",
+      "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectGravityShift.java",
+      "availability": {
+        "kind": "feature",
+        "feature": "GRAVITY_FRAMES"
+      },
+      "triggers": [
+        "EntityDamageEvent",
+        "PlayerChangedWorldEvent",
+        "PlayerDeathEvent",
+        "PlayerQuitEvent",
+        "tick"
+      ],
+      "expectation": "Turn your own gravity onto a wall or the ceiling with the arrow keys.",
+      "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectGravityShift.java",
+      "sounds": [
+        "BLOCK_BEACON_DEACTIVATE",
+        "BLOCK_BEACON_POWER_SELECT",
+        "BLOCK_NOTE_BLOCK_BASS",
+        "BLOCK_NOTE_BLOCK_BELL"
+      ],
+      "particles": [],
+      "feedbackPresets": []
     },
     {
       "skill": "architect",
@@ -1006,6 +1034,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "EntityDamageEvent",
         "PlayerGameModeChangeEvent",
         "PlayerMoveEvent",
         "PlayerToggleSneakEvent",
@@ -1303,7 +1332,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "PlayerInteractEvent"
       ],
       "expectation": "While blocking, allies sheltered behind your shield take reduced projectile damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingShieldWall.java",
@@ -1394,7 +1424,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PotionSplashEvent"
       ],
       "expectation": "Brew a Potion of Blindness from Awkward Potion and Ink Sack.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingBlindness.java",
@@ -1440,7 +1471,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PlayerItemHeldEvent"
       ],
       "expectation": "Brew a Potion of Wither from Weakness Potion and Poisonous Potato.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingDecay.java",
@@ -1807,6 +1839,7 @@
       },
       "triggers": [
         "EntityDamageEvent",
+        "EntityTargetEvent",
         "PlayerChangedWorldEvent",
         "PlayerInteractEvent",
         "PlayerJoinEvent",
@@ -1890,11 +1923,17 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
+        "EntityTargetEvent",
+        "PlayerChangedWorldEvent",
+        "PlayerDeathEvent",
         "PlayerQuitEvent",
+        "PlayerRespawnEvent",
         "PlayerSwapHandItemsEvent",
+        "PlayerTeleportEvent",
         "tick"
       ],
-      "expectation": "Sneak and swap hands to mark a moment in time, then do it again within the window to snap back with health and hunger restored.",
+      "expectation": "Sneak and swap hands to mark a moment in time, then do it again within the window to snap back with health and hunger restored. With the Adapt client mod, one press runs you back along your last seconds and restores the health you had then.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosRewind.java",
       "sounds": [
         "BLOCK_AMETHYST_CLUSTER_PLACE",
@@ -2049,7 +2088,8 @@
         "PlayerQuitEvent",
         "PlayerSwapHandItemsEvent",
         "PrepareItemCraftEvent",
-        "recipe"
+        "recipe",
+        "tick"
       ],
       "expectation": "Craft a Backpack that stores whole stacks and opens as its own container, in slot mode or bundle mode.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/crafting/CraftingBackpacks.java",
@@ -3513,7 +3553,9 @@
       "expectation": "Strengthens your bound frost golems with extra health, damaging snowballs and protection from rain and heat.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/golemancy/GolemFrostFrame.java",
       "sounds": [],
-      "particles": [],
+      "particles": [
+        "SNOWFLAKE"
+      ],
       "feedbackPresets": []
     },
     {
@@ -4237,7 +4279,7 @@
         "PlayerQuitEvent",
         "tick"
       ],
-      "expectation": "Mobs you wound below half health leave a private glowing blood trail only you can see.",
+      "expectation": "Mobs you wound below half health leave a private glowing blood trail only you can see. Following it builds bonus damage for your next hit on that mob.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterBloodTrail.java",
       "sounds": [],
       "particles": [],
@@ -4636,7 +4678,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityLungeEvent"
+        "EntityLungeEvent",
+        "PlayerItemHeldEvent"
       ],
       "expectation": "Your spear lunges strike harder and carry you farther.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsLungeConductor.java",
@@ -4953,7 +4996,9 @@
       },
       "triggers": [
         "PlayerInteractEvent",
-        "PlayerItemConsumeEvent"
+        "PlayerItemConsumeEvent",
+        "PlayerQuitEvent",
+        "tick"
       ],
       "expectation": "Eat nether fungi and warped flora for food, and gain fire resistance from any meal in the Nether.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherCrimsonFeast.java",
@@ -5028,7 +5073,8 @@
         "kind": "always"
       },
       "triggers": [
-        "PlayerMoveEvent"
+        "PlayerMoveEvent",
+        "PlayerQuitEvent"
       ],
       "expectation": "Stride over lava in the Nether at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherLavaWalker.java",
@@ -5053,7 +5099,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "EntityDamageEvent"
       ],
       "expectation": "While burning, melee attackers catch fire and your own strikes deal bonus fire damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherMagmaSkin.java",
@@ -5508,7 +5555,8 @@
         "kind": "always"
       },
       "triggers": [
-        "BlockBreakEvent"
+        "BlockBreakEvent",
+        "BlockDamageEvent"
       ],
       "expectation": "Sneak-mine stone-type blocks to bore a tunnel plane oriented by your facing.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/PickaxeTunnelBore.java",
@@ -5713,6 +5761,10 @@
         "kind": "always"
       },
       "triggers": [
+        "PlayerInventorySlotChangeEvent",
+        "PlayerItemHeldEvent",
+        "PlayerJoinEvent",
+        "PlayerSwapHandItemsEvent",
         "ProjectileLaunchEvent"
       ],
       "expectation": "While airborne, firing arrows kicks you backward away from your aim.",
@@ -5985,7 +6037,8 @@
         "InventoryCloseEvent",
         "PlayerInteractEvent",
         "PlayerJoinEvent",
-        "PlayerQuitEvent"
+        "PlayerQuitEvent",
+        "tick"
       ],
       "expectation": "Bind two containers with paired taglocks; items placed in one flow to the other, and cross dimensions at max level.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/rift/RiftConduit.java",
@@ -6409,6 +6462,7 @@
         "kind": "always"
       },
       "triggers": [
+        "PlayerMoveEvent",
         "PlayerQuitEvent",
         "PlayerToggleSneakEvent"
       ],
@@ -6583,6 +6637,7 @@
       },
       "triggers": [
         "PlayerAnimationEvent",
+        "PlayerMoveEvent",
         "PlayerQuitEvent",
         "PlayerToggleSneakEvent"
       ],
@@ -6763,6 +6818,7 @@
         "kind": "always"
       },
       "triggers": [
+        "AdaptationUnlearnEvent",
         "EntityDamageEvent",
         "PlayerDeathEvent",
         "PlayerJoinEvent",
@@ -7261,7 +7317,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "tick"
       ],
       "expectation": "Sprint-attacking with a sword lunges you into the strike with extra reach.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/sword/SwordsLungeStrike.java",
@@ -7849,7 +7906,8 @@
       "expectation": "Weakened living targets near you glow through walls with a color based on their remaining health.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/TragoulDeathSense.java",
       "sounds": [
-        "BLOCK_NOTE_BLOCK_BASS"
+        "BLOCK_NOTE_BLOCK_BASS",
+        "TRAGOUL_HEARTBEAT"
       ],
       "particles": [
         "SCULK_SOUL"
@@ -7940,7 +7998,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageEvent"
+        "EntityDamageEvent",
+        "EntityTargetEvent"
       ],
       "expectation": "A killing blow leaves you at 1 HP as a fleeting spirit instead of dying.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/TragoulLastRites.java",
@@ -7969,7 +8028,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageEvent"
+        "EntityDamageEvent",
+        "EntityPickupItemEvent"
       ],
       "expectation": "Consume a bone from your inventory to absorb part of incoming damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/TragoulMarrowArmor.java",
@@ -8223,11 +8283,13 @@
         "BLOCK_NOTE_BLOCK_BASEDRUM",
         "ENTITY_PLAYER_ATTACK_KNOCKBACK",
         "ENTITY_PLAYER_ATTACK_SWEEP",
+        "ENTITY_PLAYER_HURT",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
         "CLOUD",
-        "CRIT"
+        "CRIT",
+        "SMOKE"
       ],
       "feedbackPresets": []
     },

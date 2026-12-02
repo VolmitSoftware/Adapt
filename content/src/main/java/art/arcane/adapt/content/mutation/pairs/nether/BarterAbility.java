@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,6 +39,9 @@ abstract class BarterAbility<C extends PairAbility.Config> extends PairAbility<C
   /** Changes the barter's outcome; returns whether anything changed. */
   protected abstract boolean pay(PlayerRef broker, List<ItemRef> outcome, int level);
 
+  /** The barter cue's toss: 0 a soul-lit book, 1 a gold flash, 2 a second toss, 3 a late toss, 4 a brew swirl. */
+  protected abstract int toss();
+
   @Override
   public boolean paysOut() {
     return true;
@@ -59,9 +66,11 @@ abstract class BarterAbility<C extends PairAbility.Config> extends PairAbility<C
         || !pay(use.player(), e.outcome(), use.level())) {
       return Outcome.MISSED;
     }
-    fx(e.piglin().location().add(0D, 1.2D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .burst(Particles.WAX_ON, 6, 0.4D)
-        .sound(Sounds.ENTITY_PIGLIN_ADMIRING_ITEM, 0.7F, 1.4F);
+    cue(e.piglin().location().add(0D, 1.2D, 0D), new FxCue(NetherDeclarations.Cues.BARTER_TOSS, FxArgs.builder()
+            .integer("kind", toss()).entity("target", use.player().uuid()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fallback) -> fallback
+            .burst(Particles.WAX_ON, 6, 0.4D)
+            .sound(Sounds.ENTITY_PIGLIN_ADMIRING_ITEM, 0.7F, 1.4F));
     return Outcome.INSTANT;
   }
 }

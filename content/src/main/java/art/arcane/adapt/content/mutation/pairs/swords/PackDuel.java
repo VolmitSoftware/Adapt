@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +21,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 
 /**
  * Swords leading Taming, second ability: a foe busy fighting one of your pets is left out of Duelist's Focus's
@@ -55,8 +61,8 @@ public final class PackDuel extends PairAbility<PackDuel.Config> {
     if (e == null || !DuelHelpers.grantDuel(e, player, use.target() == null)) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.02D);
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.EXCLUDED_FOE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -65,9 +71,13 @@ public final class PackDuel extends PairAbility<PackDuel.Config> {
     double reach = radius * radius;
     return DuelHelpers.widenedDuel(player, (LivingRef foe) -> {
       LivingRef fighting = DuelHelpers.targetOf(foe);
-      return fighting != null && player.uuid().equals(fighting.tameOwner()) && !fighting.isDead()
+      boolean excluded = fighting != null && player.uuid().equals(fighting.tameOwner()) && !fighting.isDead()
           && fighting.location().sameWorld(player.location())
           && fighting.location().distanceSquared(player.location()) <= reach;
+      if (excluded) {
+        FidelityKit.clearMark(SwordsDuelistsFocus.OUTLINE_CHANNEL, foe.uuid().toString(), player);
+      }
+      return excluded;
     });
   }
 

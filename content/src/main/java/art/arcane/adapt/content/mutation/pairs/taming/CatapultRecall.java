@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,17 +15,19 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BeastmastersWhistle;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -30,6 +35,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -104,7 +110,9 @@ public final class CatapultRecall extends PairAbility<CatapultRecall.Config> {
       }
     }
     recall.pet.setVelocity(recall.pet.velocity().withY(getConfig().petHop));
-    fx(center.add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.GUST, 3, 0.6D);
+    GuardFx.shock(center, radius, 0.8D, player);
+    cue(center.add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_CATAPULT_BURST, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.GUST, 3, 0.6D));
     return Outcome.INSTANT;
   }
 

@@ -4,16 +4,23 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsSurfaceSkate;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -25,6 +32,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,9 +44,12 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
   private final Map<UUID, Step> sprints = new ConcurrentHashMap<>();
   private final Map<UUID, Long> sliding = new ConcurrentHashMap<>();
   private final Cover cover = new Cover();
+  private final Set<UUID> granted = ConcurrentHashMap.newKeySet();
+  private Subscription glideKey = Subscription.NONE;
 
   public LowGlide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("packed_ice"));
+    MotionLedger.onReset(this, (LowGlide self, PlayerRef player) -> self.granted.remove(player.uuid()));
   }
 
   @Override
@@ -51,7 +62,8 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
     PlayerRef player = e.player();
     if (cover.holds(player.uuid())) {
       Long until = sliding.get(player.uuid());
-      if (until == null || System.currentTimeMillis() > until || !player.isSneaking()) {
+      if (until == null || System.currentTimeMillis() > until
+          || !(player.isSneaking() || BindingRoute.down(player, StealthDeclarations.LOW_GLIDE))) {
         cover.release(player);
       } else {
         cover.hold(player);
@@ -62,16 +74,37 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
       return;
     }
     sprints.put(player.uuid(), new Step(to.x() - e.from().x(), to.z() - e.from().z(), System.currentTimeMillis()));
+    int level = getActiveLevel(player);
+    if (MotionLedger.port().available() && level > 0 && skating(player) && granted.add(player.uuid())) {
+      MotionLedger.port().grant(player, StealthDeclarations.GLIDE_KERNEL, new MotionTuning(level, Map.of(
+          "share", byLevel(getConfig().keptSpeedByLevel, level), "window", getConfig().sprintMemoryMillis / 50D)));
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking()) {
-      sliding.remove(player.uuid());
-      cover.release(player);
+    if (!BindingRoute.vanilla(player, StealthDeclarations.LOW_GLIDE)) {
       return;
     }
+    if (!e.isSneaking()) {
+      stand(player);
+      return;
+    }
+    glide(player);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    glideKey = BindingRoute.hold(this, StealthDeclarations.LOW_GLIDE, this::glide, this::stand);
+  }
+
+  private void stand(PlayerRef player) {
+    sliding.remove(player.uuid());
+    cover.release(player);
+  }
+
+  private void glide(PlayerRef player) {
     Step step = sprints.remove(player.uuid());
     if (step == null || System.currentTimeMillis() - step.at() > getConfig().sprintMemoryMillis
         || getActiveLevel(player) <= 0 || !skating(player)) {
@@ -85,6 +118,7 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
     sprints.remove(e.player().uuid());
     sliding.remove(e.player().uuid());
     cover.forget(e.player().uuid());
+    granted.remove(e.player().uuid());
   }
 
   @Override
@@ -95,13 +129,16 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
       return Outcome.MISSED;
     }
     double kept = byLevel(getConfig().keptSpeedByLevel, use.level());
-    Vec3 velocity = player.velocity();
-    player.setVelocity(new Vec3(step.x() * kept, velocity.y(), step.z() * kept));
+    if (!MotionLedger.port().available()) {
+      Vec3 velocity = player.velocity();
+      player.setVelocity(new Vec3(step.x() * kept, velocity.y(), step.z() * kept));
+    }
     sliding.put(player.uuid(), System.currentTimeMillis() + getConfig().slideMillis);
     if (use.level() >= getConfig().hiddenFromLevel) {
       cover.hold(player);
     }
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 4, 0.2D);
+    cue(player.location(), FxCue.of(StealthDeclarations.cue("low_glide")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.CLOUD, 4, 0.2D));
     return Outcome.INSTANT;
   }
 
@@ -112,6 +149,7 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
 
   @Override
   public void unregister() {
+    glideKey.cancel();
     sprints.clear();
     sliding.clear();
     cover.clear();

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,7 +24,6 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,6 +39,7 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
 
   public BlindingSplinter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
+    AxesKit.onImpact(Id.adapt("axes/pair/blinding_splinter"), this::impact);
   }
 
   @Override
@@ -62,8 +65,15 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    if (player == null || !(e.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (!(impact.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
     Long until = spotted.remove(target.uuid());
@@ -87,7 +97,9 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
     int blind = (int) (byLevel(getConfig().blindMillisByLevel, use.level()) / 50L);
     target.addEffect(EffectInstance.of(BLINDNESS, blind, 0));
     hideout.hide(player, getConfig().meldTicks);
-    fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 10, 0.2D);
+    AxeFidelity.layer(target, AxesDeclarations.LAYER_DARK_EYES, 1, blind);
+    AxesKit.cue(this, target.eyeLocation(), AxesDeclarations.CUE_SPLINTER_BURST, FxArgs.EMPTY, FxPriority.COMBAT, player,
+        () -> fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 10, 0.2D));
     return Outcome.lasting(target, blind);
   }
 

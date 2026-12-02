@@ -28,16 +28,21 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -62,7 +67,10 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
   public static final Id ID = Id.adapt("nether/skull_toss");
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.netherskullyeet.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
 
-  private final NetherSkullToss toss = new NetherSkullToss(this);
+  private final NetherSkullToss toss = new NetherSkullToss(this)
+      .sparing(() -> getConfig().isIgnorePassiveMobs())
+      .onKill((PlayerRef thrower, LivingRef dead) -> withAdaptedPlayer(thrower, () -> skullKill(thrower, dead)));
+  private Subscription tossKey = Subscription.NONE;
 
   public NetherSkullYeet() {
     super(ID);
@@ -93,14 +101,13 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, SNEAK);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, SNEAK), SNEAK);
   }
 
   @Override
   public void addStats(int level, StatLines v) {
     int cooldown = cooldownSeconds(getConfig().getBaseCooldown(), getConfig().getLevelCooldown(), level);
     v.addLore(TextFormat.GREEN + String.valueOf(cooldown) + TextFormat.GRAY + " " + Text.key("adapt.nether.skull_toss.lore1").resolve());
-    v.addLore(TextFormat.GRAY + Text.key("adapt.nether.skull_toss.usage").resolve());
   }
 
   public static int cooldownSeconds(int baseCooldown, int levelCooldown, int level) {
@@ -111,11 +118,34 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
     return cooldownSeconds(getConfig().getBaseCooldown(), getConfig().getLevelCooldown(), getLevel(p));
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    tossKey = BindingRoute.on(this, NetherDeclarations.Bindings.SKULL_TOSS, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    tossKey.cancel();
+    tossKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void pressed(PlayerRef p) {
+    withAdaptedPlayer(p, () -> {
+      if (toss.press(p, getCooldownSeconds(p) * 1000L, 100)) {
+        addStat(p, "nether.skull-yeet.skulls-thrown", 1);
+      }
+    });
+  }
+
   @ReceiveCancelledEvents
   @Handle(ignoreCancelled = false)
   public void onRightClick(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (preferenceEnabled(p, SNEAK) && !p.isSneaking()) {
+    if (!BindingRoute.vanilla(p, NetherDeclarations.Bindings.SKULL_TOSS)) {
+      return;
+    }
+    if (BindingRoute.inputOn(this, p, SNEAK) && !p.isSneaking()) {
       return;
     }
     withAdaptedPlayer(p, () -> {
@@ -149,24 +179,31 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
         && last.damager().type().equals(NetherSkullToss.WITHER_SKULL)
         && last.damager() instanceof ProjectileRef skull
         && skull.shooter() instanceof PlayerRef p) {
-      withAdaptedPlayer(p, () -> {
-        addStat(p, "nether.skull-yeet.skull-kills", 1);
+      withAdaptedPlayer(p, () -> skullKill(p, dead));
+    }
+  }
 
-        boolean longBomb = isLongBomb(p.location(), dead.location(), 40D);
-        Loc at = dead.location().add(0D, 0.5D, 0D);
-        FxEmitter emit = fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .particle(Particles.SMOKE, 8, 0D, 0D, 0D, 0.4D, 0.02D)
-            .ring(Particles.SOUL, longBomb ? 2.5D : 1.5D, longBomb ? 20 : 12, 0.2D)
-            .sound(Sounds.ENTITY_WITHER_HURT, 0.6F, 1.1F);
-        if (longBomb) {
-          emit.ring(Particles.FLAME, 1.5D, 14, 0.2D)
-              .particle(Particles.FLASH, 1, 0D, 0.5D, 0D, 0D, 0.0D)
-              .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.8F);
-          if (AdaptApi.settings().advancements() && !getPlayer(p).isGranted(getId(), "challenge_nether_skull_long_bomb")) {
-            getPlayer(p).grant(getId(), "challenge_nether_skull_long_bomb");
+  private void skullKill(PlayerRef p, LivingRef dead) {
+    addStat(p, "nether.skull-yeet.skull-kills", 1);
+
+    boolean longBomb = isLongBomb(p.location(), dead.location(), 40D);
+    Loc at = dead.location().add(0D, 0.5D, 0D);
+    cue(at, new FxCue(NetherDeclarations.Cues.SKULL_KILL, FxArgs.builder().number("radius", longBomb ? 2.5D : 1.5D)
+            .flag("long", longBomb).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          FxEmitter emit = fallback
+              .particle(Particles.SMOKE, 8, 0D, 0D, 0D, 0.4D, 0.02D)
+              .ring(Particles.SOUL, longBomb ? 2.5D : 1.5D, longBomb ? 20 : 12, 0.2D)
+              .sound(Sounds.ENTITY_WITHER_HURT, 0.6F, 1.1F);
+          if (longBomb) {
+            emit.ring(Particles.FLAME, 1.5D, 14, 0.2D)
+                .particle(Particles.FLASH, 1, 0D, 0.5D, 0D, 0D, 0.0D)
+                .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.8F);
           }
-        }
-      });
+        });
+    if (longBomb) {
+      if (AdaptApi.settings().advancements() && !getPlayer(p).isGranted(getId(), "challenge_nether_skull_long_bomb")) {
+        getPlayer(p).grant(getId(), "challenge_nether_skull_long_bomb");
+      }
     }
   }
 
@@ -179,9 +216,12 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
 
   static void tossDeniedFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.1D, 0.0D)
-        .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.6F, 0.8F);
+    Loc eye = p.eyeLocation();
+    Fx.cue(owner, eye, new FxCue(NetherDeclarations.Cues.SKULL_DENIED, FxArgs.builder()
+            .vector("direction", eye.direction()).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.1D, 0.0D)
+            .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.6F, 0.8F));
   }
 
   static void tossFx(Adaptation<?> owner, PlayerRef p, Loc spawn, Vec3 dir, EntityRef skull) {

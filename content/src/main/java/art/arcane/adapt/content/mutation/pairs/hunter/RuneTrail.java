@@ -11,12 +11,16 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +32,7 @@ import java.util.UUID;
  * enchantments on its gear.
  */
 public final class RuneTrail extends PairAbility<RuneTrail.Config> {
+  private static final Rgb GLYPHS = new Rgb(90, 140, 255);
   private final Map<UUID, UUID> reading = playerState();
 
   public RuneTrail(MutationSlot slot) {
@@ -88,6 +93,11 @@ public final class RuneTrail extends PairAbility<RuneTrail.Config> {
         break;
       }
       runes.add(Format.capitalizeWords(rune.getKey().path().replace('_', ' ')).trim() + " " + rune.getValue());
+    }
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(player) && marks.entityText(HunterFidelity.MARKS, "rune_trail", player, quarry, runes,
+        MarkStyle.outline(GLYPHS).seenThroughWalls(), 50)) {
+      return;
     }
     HudStatus.show(player, this, Text.key(PairMessages.signatureKey(getSlot()) + ".readout")
         .with("name", Format.capitalizeWords(quarry.type().path().replace('_', ' ')).trim())

@@ -1,0 +1,58 @@
+{
+  "ramp": [
+    "#213c63",
+    "#3765a6",
+    "#7ba0d3",
+    "#c4d0df"
+  ],
+  "accent": "#8890a1",
+  "emissive": true,
+  "sprites": [
+    "spark",
+    "glyph"
+  ],
+  "particles": {},
+  "sounds": {
+    "parry_ring": {
+      "variants": [
+        {
+          "event": "minecraft:block.amethyst_block.resonate",
+          "pitch": 1.4,
+          "volume": 1.0
+        },
+        {
+          "event": "minecraft:item.shield.block",
+          "pitch": 1.6,
+          "volume": 0.8
+        }
+      ]
+    },
+    "armor_fold": {
+      "variants": [
+        {
+          "event": "minecraft:item.armor.equip_elytra",
+          "pitch": 0.8,
+          "volume": 1.0
+        }
+      ]
+    },
+    "armor_unfold": {
+      "variants": [
+        {
+          "event": "minecraft:item.armor.equip_elytra",
+          "pitch": 1.2,
+          "volume": 1.0
+        }
+      ]
+    },
+    "clang": {
+      "variants": [
+        {
+          "event": "minecraft:block.anvil.land",
+          "pitch": 1.4,
+          "volume": 0.6
+        }
+      ]
+    }
+  }
+}

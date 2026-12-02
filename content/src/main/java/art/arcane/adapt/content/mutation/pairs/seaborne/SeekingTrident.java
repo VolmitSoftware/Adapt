@@ -5,6 +5,10 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -105,6 +110,8 @@ public final class SeekingTrident extends PairAbility<SeekingTrident.Config> {
       return Outcome.MISSED;
     }
     steer(trident, target, 0);
+    Fx.attach(this, trident, new FxCue(SeaborneDeclarations.Cues.SEEK_LINE, FxArgs.builder()
+        .entity("target", target.uuid()).build()), FxKind.AESTHETIC, player);
     return Outcome.INSTANT;
   }
 
@@ -139,7 +146,7 @@ public final class SeekingTrident extends PairAbility<SeekingTrident.Config> {
     AdaptApi.scheduler().runEntity(to, () -> AbilityDamage.deal(to, damage, player));
     Loc a = from.location().add(0D, from.height() * 0.5D, 0D);
     Loc b = to.location().add(0D, to.height() * 0.5D, 0D);
-    fx(a, FxPriority.COMBAT, FxKind.AESTHETIC, player).line(Particles.CRIT, b.x(), b.y(), b.z(), 8);
+    cue(a, new FxCue(SeaborneDeclarations.Cues.SEEK_STRIKE, FxArgs.builder().vector("to", b.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.line(Particles.CRIT, b.x(), b.y(), b.z(), 8));
   }
 
   @ConfigDescription("Thrown tridents pierce to the mob behind, then ricochet, then home on what you look at.")

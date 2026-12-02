@@ -14,11 +14,13 @@ import java.util.Map;
 /** Leviathan's Tide Shrine: a right-click on a block face underwater sets a shrine there, paid with a nautilus shell. */
 public final class TideShrine extends MutationTool<CustomItem.Plain> {
   public static final Id ID = Id.adapt("seaborne/tool/tide_shrine");
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM =
+      ToolItems.plain(ID, Id.minecraft("conduit")).build();
 
   private final Leviathan leviathan;
 
   public TideShrine(Leviathan leviathan) {
-    super(ToolItems.plain(ID, Id.minecraft("conduit")).build(), leviathan, 1);
+    super(ITEM, leviathan, 1);
     this.leviathan = leviathan;
   }
 

@@ -1,0 +1,38 @@
+{
+  "skill": "adapt:kinetics",
+  "color": "#E6854D",
+  "swaps": [
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:dustwave"
+    },
+    {
+      "vanilla": "minecraft:poof",
+      "particle": "adapt:dustwave"
+    },
+    {
+      "vanilla": "minecraft:block",
+      "particle": "adapt:dustwave"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:impact_ring"
+    },
+    {
+      "vanilla": "minecraft:explosion",
+      "particle": "adapt:impact_ring"
+    },
+    {
+      "vanilla": "minecraft:sweep_attack",
+      "particle": "adapt:impact_ring"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:mass_mote"
+    },
+    {
+      "vanilla": "minecraft:enchanted_hit",
+      "particle": "adapt:spring"
+    }
+  ]
+}

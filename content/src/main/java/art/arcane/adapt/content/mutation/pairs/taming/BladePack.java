@@ -3,16 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.SwordsExecutionersEdge;
 import art.arcane.adapt.content.adaptation.sword.SwordsHamstring;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -76,7 +78,10 @@ public final class BladePack extends PairAbility<BladePack.Config> {
       landed = true;
     }
     if (landed) {
-      fx(victim.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 4, 0.2D);
+      Vec3 bite = e.damager().location().direction();
+      double yaw = Math.toDegrees(Math.atan2(-bite.x(), bite.z()));
+      GuardFx.cue(this, victim.location().add(0, 0.5D, 0), TamingDeclarations.CUE_BLADE_STREAK, GuardFx.args("yaw", yaw),
+          FxPriority.COMBAT, owner, (FxEmitter fx) -> fx.burst(Particles.CRIT, 4, 0.2D));
     }
     return landed ? Outcome.INSTANT : Outcome.MISSED;
   }

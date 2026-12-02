@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.Surface;
+import art.arcane.adapt.api.world.SurfacePort;
+import art.arcane.adapt.api.world.SurfaceSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -34,9 +41,12 @@ import java.util.UUID;
  * an air dash that would come down in lava carries you on to the nearest solid edge.
  */
 public final class EmberSkim extends PairAbility<EmberSkim.Config> {
+  private static final Id CUE = Id.adapt("agility/ember_wake");
+  private static final Id CUE_RESCUE = Id.adapt("agility/ember_rescue");
   private static final Id LAVA = Id.minecraft("lava");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Long> skimmingUntil = playerState();
 
   public EmberSkim(MutationSlot slot) {
@@ -51,32 +61,38 @@ public final class EmberSkim extends PairAbility<EmberSkim.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      PlayerRef player = e.player();
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onSlide(PlayerRef player) {
       new Skim(player, byLevel(getConfig().skimBlocksByLevel, getActiveLevel(player))).step();
-    }
   }
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (dashes.dashed(e)) {
-      watchLanding(player, getConfig().dashWatchTicks);
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onDash(PlayerRef player) {
+    watchLanding(player, getConfig().dashWatchTicks);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -103,11 +119,12 @@ public final class EmberSkim extends PairAbility<EmberSkim.Config> {
     }
     double speed = Math.min(getConfig().maxCarrySpeed, distance * 0.12D + 0.2D);
     Vec3 push = toward.normalize().multiply(speed);
-    player.setVelocity(new Vec3(push.x(), Math.max(player.velocity().y(), 0D) + getConfig().carryLift, push.z()));
+    MotionPush.velocity(player, new Vec3(push.x(), Math.max(player.velocity().y(), 0D) + getConfig().carryLift, push.z()));
     skimmingUntil.put(player.uuid(), AgilityMoves.now() + 20L);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), new FxCue(CUE_RESCUE, FxArgs.builder().id("ability", getId()).number("dx", push.x())
+        .number("dz", push.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .trail(Particles.FLAME, push.x(), 0.05D, push.z(), 1.2D, 6)
-        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.4F);
+        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 
@@ -167,13 +184,20 @@ public final class EmberSkim extends PairAbility<EmberSkim.Config> {
     private double skimmed;
     private int ticks;
 
+    private final Surface surface;
+
     private Skim(PlayerRef player, double blocks) {
       this.player = player;
       this.blocks = blocks;
+      this.surface = SurfacePort.current().grant(player, new SurfaceSpec(getId(), SurfaceSpec.Medium.LAVA, 1.5D,
+          getConfig().maxSkimTicks)).orElse(null);
     }
 
     private void step() {
       if (!player.isOnline() || player.isDead() || skimmed >= blocks || ticks++ > getConfig().maxSkimTicks) {
+        if (surface != null) {
+          surface.end();
+        }
         return;
       }
       BlockRef feet = player.world().blockAt(player.location());
@@ -182,11 +206,14 @@ public final class EmberSkim extends PairAbility<EmberSkim.Config> {
         Vec3 velocity = player.velocity();
         double horizontal = velocity.withY(0D).length();
         skimmed += Math.max(horizontal, 0.1D);
-        player.setVelocity(velocity.withY(Math.max(velocity.y(), 0D) + getConfig().skimLift));
+        if (surface == null) {
+          MotionPush.velocity(player, velocity.withY(Math.max(velocity.y(), 0D) + getConfig().skimLift));
+        }
         player.setFireTicks(0);
         skimmingUntil.put(player.uuid(), AgilityMoves.now() + 10L);
         if (ticks % 3 == 0) {
-          fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.LAVA, 2, 0.2D);
+          cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId())
+              .number("dx", -player.velocity().x()).number("dz", -player.velocity().z()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.LAVA, 2, 0.2D));
         }
       } else if (!AgilityMoves.sliding(player)) {
         return;

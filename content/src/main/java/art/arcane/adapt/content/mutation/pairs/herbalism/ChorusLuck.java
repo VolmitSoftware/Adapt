@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -57,7 +58,8 @@ public final class ChorusLuck extends PairAbility<ChorusLuck.Config> {
       return Outcome.MISSED;
     }
     e.block().world().dropItem(e.block().center().position(), AdaptApi.platform().host().items().create(ENDER_PEARL, 1));
-    HerbalismLuck.luckySparkle(this, player, e.block().location());
+    HerbalismLuck.luckySparkle(this, player, e.block().location(), Id.adapt("pollen"), new Rgb(170, 90, 220),
+        Id.minecraft("block.chorus_flower.grow"));
     return Outcome.INSTANT;
   }
 

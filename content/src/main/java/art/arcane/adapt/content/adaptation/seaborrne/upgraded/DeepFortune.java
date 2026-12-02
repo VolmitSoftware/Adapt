@@ -1,11 +1,13 @@
 package art.arcane.adapt.content.adaptation.seaborrne.upgraded;
 
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemWear;
@@ -13,11 +15,12 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneCatches;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneDeepSalvager;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneSeaLife;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneShimmer;
-
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -62,7 +65,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
   private final Cooldowns scanCooldowns = cooldowns();
   private final SeaborneShimmer shimmer = new SeaborneShimmer(this,
       (PlayerRef player) -> submerged(player) && isPlayerEnabled(player), (PlayerRef player) -> GLOW,
-      (PlayerRef player) -> fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).particle(Particles.GLOW, 6, 0D, 1.0D, 0D, 0.6D, 0D));
+      (PlayerRef player) -> cue(player, new FxCue(SeaborneDeclarations.Cues.FORTUNE_SHIMMER, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.particle(Particles.GLOW, 6, 0D, 1.0D, 0D, 0.6D, 0D)));
 
   public DeepFortune() {
     super(ID);
@@ -140,7 +143,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
       SeaborneCatches.award(player, SeaborneCatches.rewardXp(level, getConfig().vanillaXpAtLevelOne,
           getConfig().vanillaXpPerLevel, getConfig().maximumVanillaXp));
       addStat(player, "seaborne.deep-fortune.bonus-catches", 1);
-      fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.SPLASH, 8, 0D, 0.3D, 0D, 0.3D, 0.05D);
+      cue(player.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FORTUNE_CATCH, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.particle(Particles.SPLASH, 8, 0D, 0.3D, 0D, 0.3D, 0.05D));
       cue(player, MutationCue.WORK);
     });
   }
@@ -193,7 +196,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
     BuildPayment.give(player, List.of(SeaborneDeepSalvager.rollTreasure(ThreadLocalRandom.current(), getSalvageLuck(level))));
     addStat(player, "seaborne.deep-fortune.salvages", 1);
     xpOnDiscovery(player, getConfig().salvageXp);
-    fx(hook, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.GLOW, 0.6D, 12, 0.3D).particle(Particles.BUBBLE, 10, 0D, 0.3D, 0D, 0.4D, 0.05D);
+    cue(hook, new FxCue(SeaborneDeclarations.Cues.WRECK_SALVAGE, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.ring(Particles.GLOW, 0.6D, 12, 0.3D).particle(Particles.BUBBLE, 10, 0D, 0.3D, 0D, 0.4D, 0.05D));
     cue(player, MutationCue.WORK);
   }
 

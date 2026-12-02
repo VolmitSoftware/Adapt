@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -43,6 +44,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
   public static final Id ID = Id.adapt("sword/hamstring");
@@ -105,10 +109,12 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
 
     addStat(combat.attacker(), "swords.hamstring.hamstrings", 1);
     xp(combat.attacker(), getConfig().xpPerHamstring);
-    fx(target.location().add(0, 0.3D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, combat.attacker())
-        .dustBurst(HAMSTRING, 6, 0.3D, 1.0F)
-        .particle(Particles.CRIT, 4, 0.2D, 0, 0.2D, 0.05D, 0.02D)
-        .chord(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.5F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 0.7F);
+    FidelityKit.layer(target, SwordsDeclarations.LAYER_LIMP, HAMSTRING, 0, (int) duration);
+    cue(target.location().add(0, 0.3D, 0), new FxCue(SwordsDeclarations.CUE_HAMSTRING, FxArgs.builder().vector("direction", combat.attacker().location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, combat.attacker(), (FxEmitter fx) -> fx
+            .dustBurst(HAMSTRING, 6, 0.3D, 1.0F)
+            .particle(Particles.CRIT, 4, 0.2D, 0, 0.2D, 0.05D, 0.02D)
+            .chord(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.5F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 0.7F));
   }
 
   public boolean isFleeing(LivingRef target) {

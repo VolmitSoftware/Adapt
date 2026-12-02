@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterRegen;
 import art.arcane.adapt.content.adaptation.hunter.HunterResistance;
 import art.arcane.adapt.content.adaptation.hunter.HunterSpeed;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
@@ -30,10 +34,14 @@ import java.util.List;
  * the level you hold it, for a share of the usual time.
  */
 public final class CorneredVoid extends PairAbility<CorneredVoid.Config> {
+  private static final Id CUE = Id.adapt("rift/cornered_void");
+
   private static final List<Reaction> REACTIONS = List.of(
       new Reaction(HunterRegen.ID, Id.minecraft("regeneration")),
       new Reaction(HunterSpeed.ID, Id.minecraft("speed")),
       new Reaction(HunterResistance.ID, Id.minecraft("resistance")));
+
+  private static final Rgb AMBER = new Rgb(230, 150, 40);
 
   public CorneredVoid(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"));
@@ -69,9 +77,10 @@ public final class CorneredVoid extends PairAbility<CorneredVoid.Config> {
     if (set == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    RiftFidelity.layer(player, RiftFidelity.FADE_LAYER, 0, AMBER, ticks);
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .ring(Particles.CRIT, 0.8D, 12, 0.1D)
-        .particle(Particles.ANGRY_VILLAGER, 2, 0, 1.2D, 0, 0.3D, 0D);
+        .particle(Particles.ANGRY_VILLAGER, 2, 0, 1.2D, 0, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

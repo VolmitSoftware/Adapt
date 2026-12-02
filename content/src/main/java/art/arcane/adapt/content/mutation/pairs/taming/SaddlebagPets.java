@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +20,7 @@ import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -29,6 +33,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.List;
 import java.util.Set;
 
@@ -88,7 +93,10 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
     PetSaddlebags.strap(pet, slots);
     hand.setAmount(hand.amount() - 1);
     player.inventory().setMainHand(hand.amount() <= 0 ? AdaptApi.platform().host().items().empty() : hand);
-    fx(pet.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 6, 0.4D);
+    cue(pet.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_SADDLEBAG_STRAP,
+            FxArgs.builder().vector("direction", pet.location().direction()).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.HAPPY_VILLAGER, 6, 0.4D));
   }
 
   /**

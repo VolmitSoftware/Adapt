@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -97,13 +101,15 @@ public class PickaxeStoneSkin extends SimpleAdaptation<PickaxeStoneSkin.Config> 
     }
     int tier = step.tier();
     if (tier > 0 && step.rose()) {
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_SKIN_STACK, FxArgs.builder().integer("tier", tier)
+              .build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .dome(Particles.CLOUD, 1.2D, Math.min(20, tier * 4))
-          .sound(Sounds.BLOCK_STONE_PLACE, 0.5f, 0.8f + ((tier - 1) * 0.2f));
+          .sound(Sounds.BLOCK_STONE_PLACE, 0.5f, 0.8f + ((tier - 1) * 0.2f)));
       if (step.reachedCap()) {
-        fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+        cue(p.location(), new FxCue(PickaxesDeclarations.CUE_SKIN_CAP, FxArgs.EMPTY), FxPriority.TRANSITION,
+            FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
             .dustRing(0.9D, 12, 1.0F)
-            .sound(Sounds.BLOCK_ANCIENT_DEBRIS_PLACE, 0.4f, 0.9f);
+            .sound(Sounds.BLOCK_ANCIENT_DEBRIS_PLACE, 0.4f, 0.9f));
       }
     }
   }

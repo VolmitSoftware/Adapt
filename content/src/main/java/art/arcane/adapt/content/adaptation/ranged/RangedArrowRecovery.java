@@ -101,8 +101,13 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
       return;
     }
 
-    deliverRecoveredArrow(shooter, AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1));
+    ItemRef recovered = AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1);
+    boolean flown = RangedFidelity.flyTo(arrow.item(), impact, shooter, RangedFidelity.RETURN_FLIGHT);
+    deliverRecoveredArrow(shooter, recovered);
     addStat(shooter, "ranged.arrow-recovery.arrows-recovered", 1);
+    if (flown) {
+      return;
+    }
     Loc eye = shooter.eyeLocation();
     fx(impact, FxPriority.AMBIENT, FxKind.AESTHETIC, shooter)
         .dustBurst(new Rgb(120, 220, 90), 5, 0.2D, 0.9F)

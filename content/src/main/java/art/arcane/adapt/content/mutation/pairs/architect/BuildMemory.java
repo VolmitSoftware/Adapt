@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -145,7 +148,8 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
         if (block.isAir() || block.isReplaceable()) {
           block.setState(state, true);
           placed.record(owner.uuid(), block, System.currentTimeMillis());
-          fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, owner).burst(Particles.REVERSE_PORTAL, 4, 0.3D);
+          cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.GHOST_REFILL), FxPriority.AMBIENT, FxKind.AESTHETIC, owner,
+              (FxEmitter fallback) -> fallback.burst(Particles.REVERSE_PORTAL, 4, 0.3D));
         }
       }, Math.max(1, ticks));
     }

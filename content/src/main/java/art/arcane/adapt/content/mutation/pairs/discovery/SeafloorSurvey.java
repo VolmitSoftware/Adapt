@@ -8,9 +8,9 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.discovery.StructureSense;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -19,7 +19,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -77,7 +76,7 @@ public final class SeafloorSurvey extends PassiveSurvey<SeafloorSurvey.Config> {
   public void on(PlayerQuitEvent e) {
     sweep.forget(e.player().uuid());
     pulses.clear(e.player().uuid());
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -106,7 +105,7 @@ public final class SeafloorSurvey extends PassiveSurvey<SeafloorSurvey.Config> {
   @Override
   public void unregister() {
     sweep.close();
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

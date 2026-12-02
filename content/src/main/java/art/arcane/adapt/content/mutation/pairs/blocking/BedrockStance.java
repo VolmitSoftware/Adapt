@@ -13,9 +13,11 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.WorldArmor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -74,6 +76,7 @@ public final class BedrockStance extends PairAbility<BedrockStance.Config> {
     if (bonus > 0D) {
       AdaptAttributeService.get().apply(p, getId().toString(), SLOT, Attributes.ARMOR, bonus, AttributeOperation.ADD_VALUE);
       braced.add(p.uuid());
+      GuardFx.accent(this, p, BlockingDeclarations.CUE_STONE_FLECKS, GuardFx.args("bonus", bonus), p);
     } else if (braced.remove(p.uuid())) {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT, Attributes.ARMOR);
     }

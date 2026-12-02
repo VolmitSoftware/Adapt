@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,10 +12,16 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterAdrenaline;
 import art.arcane.adapt.content.adaptation.hunter.HunterStruck;
 import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -22,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -32,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * badly wounded until the ringing fades.
  */
 public final class BlastAdrenaline extends PairAbility<BlastAdrenaline.Config> {
+  private static final Rgb RUSH_TINT = new Rgb(200, 20, 20);
   private final Map<UUID, Rush> rushes = new ConcurrentHashMap<>();
 
   public BlastAdrenaline(MutationSlot slot) {
@@ -91,7 +100,13 @@ public final class BlastAdrenaline extends PairAbility<BlastAdrenaline.Config> {
     PlayerRef player = use.player();
     long millis = byLevel(getConfig().rushMillisByLevel, use.level());
     rushes.put(player.uuid(), new Rush(byLevel(getConfig().healthFloorByLevel, use.level()), System.currentTimeMillis() + millis));
-    fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.DAMAGE_INDICATOR, 5, 0.3D);
+    int rushTicks = (int) (millis / 50L);
+    ScreenPort.current().play(player, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.35F, 4, Math.max(0, rushTicks - 14), 10,
+        RUSH_TINT));
+    AxeFidelity.cue(this, player, NetherDeclarations.Cues.ADRENALINE, FxArgs.EMPTY, FxPriority.COMBAT,
+        FxKind.FUNCTIONAL, player,
+        () -> fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.DAMAGE_INDICATOR,
+        5, 0.3D));
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

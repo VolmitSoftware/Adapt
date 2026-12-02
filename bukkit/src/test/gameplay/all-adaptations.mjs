@@ -161,9 +161,11 @@ export async function runAdaptationSuite(context, { requireComplete = true, case
         }
         if (plan.note && listed) process.stderr.write(`[INFO] ${entry.name}: ${plan.note}\n`)
         if (!names.has(entry.name)) {
-          context.expect(entry.availability.kind === 'plugin', `Required adaptation missing: ${entry.name}`)
+          context.expect(entry.availability.kind !== 'always', `Required adaptation missing: ${entry.name}`)
           evidence.unavailable.push(entry.name)
-          if (!caseNames || caseNames.includes(entry.name)) process.stderr.write(`[N/A] ${entry.name}: needs the ${entry.availability.plugin} plugin, not installed on this server\n`)
+          const reason = entry.availability.kind === 'plugin' ? `needs the ${entry.availability.plugin} plugin, not installed on this server`
+            : `needs engine feature ${entry.availability.feature}, which this server lacks`
+          if (!caseNames || caseNames.includes(entry.name)) process.stderr.write(`[N/A] ${entry.name}: ${reason}\n`)
         }
       }
       for (const entry of evidence.catalog) {
@@ -204,6 +206,12 @@ export async function runAdaptationSuite(context, { requireComplete = true, case
         evidence.unavailable.push(entry.name)
         evidence.missingBehavior = evidence.missingBehavior.filter(name => name !== entry.name)
         process.stderr.write(`[N/A] ${entry.name}: ${absentIntegrations.get(testCase.integration)}\n`)
+        continue
+      }
+      if (testCase.clientOnly) {
+        evidence.unavailable.push(entry.name)
+        evidence.missingBehavior = evidence.missingBehavior.filter(name => name !== entry.name)
+        process.stderr.write(`[N/A] ${entry.name}: ${testCase.clientOnly}\n`)
         continue
       }
       let logStart

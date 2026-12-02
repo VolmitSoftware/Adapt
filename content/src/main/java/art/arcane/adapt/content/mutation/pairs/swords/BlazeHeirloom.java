@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -51,6 +56,9 @@ public final class BlazeHeirloom extends PairAbility<BlazeHeirloom.Config> {
       return;
     }
     hand.data().set(BLAZE_KILLS_KEY, hand.data().getOrDefault(BLAZE_KILLS_KEY, 0) + 1);
+    if (awake(hand, getActiveLevel(killer))) {
+      ItemVariants.apply(hand, ItemVariants.BLAZE_HEIRLOOM);
+    }
     killer.inventory().setMainHand(hand);
   }
 
@@ -74,8 +82,9 @@ public final class BlazeHeirloom extends PairAbility<BlazeHeirloom.Config> {
       return Outcome.MISSED;
     }
     target.setFireTicks(ticks);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.FLAME, 6, 0.3D, 0.4D, 0.3D, 0.02D, 0D);
+    cue(target.location().add(0, 1, 0), new FxCue(SwordsPairCues.BLAZE_HEIRLOOM, FxArgs.builder()
+            .vector("direction", use.player().location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter emitter) -> emitter.particle(Particles.FLAME, 6, 0.3D, 0.4D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

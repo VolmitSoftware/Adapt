@@ -27,6 +27,14 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -38,10 +46,12 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -70,6 +80,10 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
   private static final Id EGG_TYPE = Id.minecraft("egg");
   private static final Id ENDER_PEARL_TYPE = Id.minecraft("ender_pearl");
   private static final Map<UUID, UUID> ECHO_OWNERS = new ConcurrentHashMap<>();
+  private static final long ECHO_TRAIL_TICKS = 4L;
+  /** Ticks the ghost holds its bow drawn before letting go. */
+  private static final int GHOST_DRAW_TICKS = 6;
+  private static final double ECHO_PATH_BLOCKS = 2.5D;
   private final Cooldowns cooldowns = cooldowns();
 
   public ChronosTemporalEcho() {
@@ -133,7 +147,8 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     Vec3 originalVelocity = launched.velocity();
     int delay = getEchoDelayTicks(level);
     AdaptApi.scheduler().runEntity(p, () -> spawnEcho(p, echoType, originalVelocity), delay);
-    fx(p.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, p).particle(Particles.ENCHANT, 2, 0, 0, 0, 0.2D, 0.02D);
+    cue(p.eyeLocation(), new FxCue(ChronosCues.ECHO, flight(originalVelocity)), FxPriority.TRAIL, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx.particle(Particles.ENCHANT, 2, 0, 0, 0, 0.2D, 0.02D));
   }
 
   @ReceiveCancelledEvents
@@ -197,15 +212,28 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     ECHO_OWNERS.put(echo.uuid(), p.uuid());
 
     Loc spawnAt = echo.location();
-    fx(spawnAt, FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    if (DecoyPort.current().available()) {
+      DecoyPort.current().spawn(p, p.location(), DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
+          .lifetimeTicks(16).mimicEquipment().hitsToBreak(1).pose(DecoySpec.Pose.STANDING).build())
+          .ifPresent((Decoy ghost) -> replayPose(ghost, type));
+    }
+    cue(spawnAt, new FxCue(ChronosCues.ECHO, flight(velocity)), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, 0.6D, 6, 0.0D)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.75F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.1F);
-    timeline(echo, FxKind.AESTHETIC, p)
-        .duration(4)
-        .priority(FxPriority.TRAIL)
-        .cullRadius(32)
-        .frame((f, tick, progress) -> f.particle(Particles.REVERSE_PORTAL, 2, 0, 0, 0, 0.05D, 0.01D))
-        .start();
+        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.75F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.1F));
+    FxAttach trail = Fx.attach(this, echo, FxCue.of(ChronosCues.ECHO_TRAIL), FxKind.AESTHETIC, p);
+    if (trail.active()) {
+      if (!AdaptApi.scheduler().runEntity(echo, trail::end, ECHO_TRAIL_TICKS, trail::end)) {
+        trail.end();
+      }
+    } else {
+      timeline(echo, FxKind.AESTHETIC, p)
+          .duration(4)
+          .priority(FxPriority.TRAIL)
+          .cullRadius(32)
+          .frame((f, tick, progress) -> f.particle(Particles.REVERSE_PORTAL, 2, 0, 0, 0, 0.05D, 0.01D))
+          .start();
+    }
 
     xp(p, getConfig().xpPerEcho);
   }
@@ -215,6 +243,24 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
       return 0;
     }
     return Math.max(0, getActiveLevel(player));
+  }
+
+  /** The ghost repeats the launch: a short bow draw and release for an arrow, a throwing swing for the rest. */
+  private static void replayPose(Decoy ghost, EchoType type) {
+    if (type == EchoType.ARROW) {
+      ghost.useItem(Hand.MAIN_HAND, GHOST_DRAW_TICKS);
+      return;
+    }
+    ghost.swing(Hand.MAIN_HAND);
+  }
+
+  /** Where a shot launched at {@code velocity} is headed, a few blocks out, as the path an echo cue draws. */
+  private static FxArgs flight(Vec3 velocity) {
+    if (velocity == null || velocity.lengthSquared() < 1.0E-6D) {
+      return FxArgs.EMPTY;
+    }
+    Vec3 out = velocity.normalize().multiply(ECHO_PATH_BLOCKS);
+    return ChronosCues.offset(out.x(), out.y(), out.z());
   }
 
   private static boolean isEcho(EntityRef projectile) {

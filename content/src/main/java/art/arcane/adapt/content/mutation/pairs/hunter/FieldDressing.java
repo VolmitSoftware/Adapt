@@ -4,12 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBulkArtisan;
 import art.arcane.adapt.content.adaptation.hunter.HunterDropToInventory;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,6 +28,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,7 +85,9 @@ public final class FieldDressing extends PairAbility<FieldDressing.Config> {
         continue;
       }
       budget -= used;
-      dressed.add(AdaptApi.platform().host().items().create(recipe.output(), (used / recipe.input()) * recipe.yield()));
+      ItemRef product = AdaptApi.platform().host().items().create(recipe.output(), (used / recipe.input()) * recipe.yield());
+      dressed.add(product);
+      dress(use.player(), e.entity(), drop.copyWithAmount(1), product);
       if (used >= drop.amount()) {
         drops.remove();
       } else {
@@ -87,6 +99,27 @@ public final class FieldDressing extends PairAbility<FieldDressing.Config> {
     }
     e.drops().addAll(dressed);
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Flies the raw drop halfway toward the hunter, where it turns into its product with a puff; the product finishes the
+   * trip with the rest of the kill's drops.
+   */
+  private void dress(PlayerRef hunter, LivingRef victim, ItemRef raw, ItemRef product) {
+    FlyInPort port = FlyInPort.current();
+    if (!port.available()) {
+      return;
+    }
+    Loc from = victim.location().add(0D, victim.height() * 0.5D, 0D);
+    Loc eye = hunter.eyeLocation();
+    Loc middle = from.add((eye.x() - from.x()) * 0.5D, ((eye.y() - from.y()) * 0.5D) + 0.6D, (eye.z() - from.z()) * 0.5D);
+    int travel = getConfig().halfwayTicks;
+    if (!port.fly(raw, from, middle, new FlyInSpec(1, travel, 0.4D, null))) {
+      return;
+    }
+    AdaptApi.scheduler().runAt(middle, () -> cue(middle, new FxCue(HunterPairCues.FIELD_DRESSING,
+            FxArgs.builder().id("product", product.type()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, hunter,
+        (FxEmitter emitter) -> emitter.burst(Particles.POOF, 3, 0.1D)), travel);
   }
 
   private static Recipe recipe(Id type) {
@@ -105,5 +138,7 @@ public final class FieldDressing extends PairAbility<FieldDressing.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Drop items converted per kill at levels 1, 2 and 3.", impact = "Higher values dress more of each kill.")
     int[] itemsByLevel = {2, 4, 8};
+    @ConfigDoc(value = "Ticks the raw drop flies before it turns into its product where clients draw fly-ins.", impact = "Higher values show the change later.")
+    int halfwayTicks = 6;
   }
 }

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,8 +15,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeSmash;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,6 +37,8 @@ import java.util.List;
  * a Sunder stack on everything it hits.
  */
 public final class SplittingArrival extends PairAbility<SplittingArrival.Config> {
+  private static final Id CUE = Id.adapt("rift/splitting_arrival");
+
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "rift-splitting-arrival"),
       (LivingRef target) -> { }, (PlayerRef attacker) -> { });
   private final AxeSmash smash = new AxeSmash(this, this::sunder);
@@ -73,11 +81,15 @@ public final class SplittingArrival extends PairAbility<SplittingArrival.Config>
       return Outcome.MISSED;
     }
     double damage = smashDamage(use.level());
+    if (ShockPort.current().available()) {
+      ShockPort.current().shock(at, new ShockSpec(radius, getConfig().force, 6, player));
+    }
     smash.smash(player, at, radius, damage, damage * getConfig().edgeShare, getConfig().force, false);
-    fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(at, new FxCue(CUE, RiftCues.radius(radius)), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.CRIT, radius, 16, 0.2D)
         .burst(Particles.REVERSE_PORTAL, 12, 0.5D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 0.6F);
+        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 0.6F));
     return Outcome.INSTANT;
   }
 
@@ -85,6 +97,7 @@ public final class SplittingArrival extends PairAbility<SplittingArrival.Config>
     for (LivingRef target : hits) {
       AdaptApi.scheduler().runEntity(target, () -> marks.apply(player, target, 1, getConfig().sunderArmor,
           getConfig().sunderToughnessRatio, getConfig().sunderTicks));
+      RiftFidelity.layer(target, RiftFidelity.SUNDER_LAYER, 1, null, getConfig().sunderTicks);
     }
   }
 

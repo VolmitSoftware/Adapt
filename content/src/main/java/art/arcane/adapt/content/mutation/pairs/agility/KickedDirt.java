@@ -1,5 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -34,8 +43,12 @@ import java.util.UUID;
  * hit you, and the clod blinds the attacker for a moment.
  */
 public final class KickedDirt extends PairAbility<KickedDirt.Config> {
+  private static final Id CUE = Id.adapt("agility/kicked_dirt");
+  private static final Id CUE_BURST = Id.adapt("agility/kicked_dirt_burst");
+  private static final int CLOD_FLIGHT_TICKS = 6;
+  private static final double CLOD_GRAVITY = 0.04D;
   private static final Id BLINDNESS = Id.minecraft("blindness");
-  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter();
+  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter(this, this::watchesKip, this::onKip);
   private final Map<UUID, EntityRef> attackers = playerState();
 
   public KickedDirt(MutationSlot slot) {
@@ -56,22 +69,20 @@ public final class KickedDirt extends PairAbility<KickedDirt.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0) {
-      return;
-    }
-    BlockRef under = player.world().blockAt(e.from()).relative(BlockFace.DOWN);
-    if (ExcavationSoftFall.isSoftGround(under.type())) {
-      kips.before(e);
-    }
+    kips.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    if (!kips.kipped(e)) {
-      return;
-    }
+    kips.after(e);
+  }
+
+  private boolean watchesKip(PlayerRef player) {
+    return getActiveLevel(player) > 0
+        && ExcavationSoftFall.isSoftGround(player.world().blockAt(player.location()).relative(BlockFace.DOWN).type());
+  }
+
+  private void onKip(PlayerRef player) {
     EntityRef attacker = attackers.remove(player.uuid());
     if (attacker instanceof LivingRef living && living.isValid()
         && attacker.location().position().distanceSquared(player.location().position())
@@ -88,12 +99,26 @@ public final class KickedDirt extends PairAbility<KickedDirt.Config> {
     }
     target.addEffect(EffectInstance.of(BLINDNESS, (int) byLevel(getConfig().blindTicksByLevel, use.level()), 0));
     target.damage(getConfig().clodDamage, player);
+    BlockStateRef ground = player.world().blockAt(player.location()).relative(BlockFace.DOWN).state();
     Vec3 line = target.eyeLocation().position().subtract(player.location().position());
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .line(Particles.blockCrack(player.world().blockAt(player.location()).relative(BlockFace.DOWN).state()),
-            line.x(), line.y(), line.z(), 10)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 1.2F);
-    fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.POOF, 4, 0.2D);
+    Loc foot = player.location().add(0D, 0.3D, 0D);
+    boolean thrown = false;
+    if (ThrownPort.current().available() && line.lengthSquared() > 1.0E-4D) {
+      Vec3 aim = target.eyeLocation().position().subtract(foot.position());
+      Vec3 velocity = aim.multiply(1D / CLOD_FLIGHT_TICKS).add(0D, CLOD_GRAVITY * (CLOD_FLIGHT_TICKS + 1) / 2D, 0D);
+      thrown = ThrownPort.current().throwBlock(player, ground, foot, velocity,
+          ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK).spin(30D).gravity(CLOD_GRAVITY).lifetimeTicks(CLOD_FLIGHT_TICKS * 2)
+              .onHit((ThrownHit hit) -> cue(target.eyeLocation(), new FxCue(CUE_BURST, FxArgs.builder().id("ability", getId())
+                  .id("block", ground.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { }))
+              .build()).isPresent();
+    }
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).id("block", ground.type())
+        .number("dx", line.x()).number("dy", line.y()).number("dz", line.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .line(Particles.blockCrack(ground), line.x(), line.y(), line.z(), 10)
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 1.2F));
+    if (!thrown) {
+      cue(target.eyeLocation(), new FxCue(CUE_BURST, FxArgs.builder().id("ability", getId()).id("block", ground.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.POOF, 4, 0.2D));
+    }
     return Outcome.INSTANT;
   }
 

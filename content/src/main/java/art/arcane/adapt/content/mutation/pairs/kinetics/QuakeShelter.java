@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -20,6 +23,7 @@ import java.util.Set;
 
 /** Kinetics leading Nether, third ability: Quake Guard's brace also softens blasts and fireballs while it lasts. */
 public final class QuakeShelter extends PairAbility<QuakeShelter.Config> {
+  private static final Id CUE_SHELL = Id.adapt("kinetics/quake_shell");
   private static final Set<String> BLASTS = Set.of("explosion", "player_explosion", "fireball", "unattributed_fireball",
       "wither_skull", "fireworks");
 
@@ -47,6 +51,7 @@ public final class QuakeShelter extends PairAbility<QuakeShelter.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D - byLevel(getConfig().cutByLevel, use.level())));
+    cue(use.player(), KineticsKit.cue(CUE_SHELL, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

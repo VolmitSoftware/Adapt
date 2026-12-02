@@ -24,16 +24,23 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
@@ -48,16 +55,16 @@ public class BrewingHaste extends SimpleAdaptation<BrewingHaste.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("amethyst_shard"));
     setInterval(1334);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-haste-1"), Id.minecraft("amethyst_shard"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-haste-1"), Id.minecraft("amethyst_shard"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")), BrewResults.result(AdaptIds.Potions.HASTE, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.haste.name").resolve())
             .setColor(Rgb.of(0xFFFF00))
             .addEffect(Id.minecraft("haste"), 1200, 0, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-haste-2"), Id.minecraft("amethyst_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-haste-2"), Id.minecraft("amethyst_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.HASTE), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.haste.strong_name").resolve())
             .setColor(Rgb.of(0xFFFF00))
             .addEffect(Id.minecraft("haste"), 600, 1, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("brewing_stand"))
         .key("challenge_brewing_haste_25")
@@ -79,19 +86,24 @@ public class BrewingHaste extends SimpleAdaptation<BrewingHaste.Config> {
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.haste.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
     Rgb amethyst = new Rgb(0x9B, 0x59, 0xB6);
-    timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
-        .duration(3)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24.0D)
-        .frame((f, tick, progress) -> {
-          f.dustRing(amethyst, 0.3D + (0.7D * progress), 12, 0.6F);
-          f.particle(Particles.CRIT, 2, 0, 0.3D, 0, 0.25D, 0.05D);
-          if (tick == 0) {
-            f.particle(Particles.END_ROD, 3, 0, 0.3D, 0, 0.2D, 0.03D)
-                .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_CLUSTER_HIT, 0.4F, 1.8F);
-          }
-        })
-        .start();
+    PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.HASTE_CHIME), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
+      if (!Declarations.registered()) {
+        timeline(loc, FxKind.AESTHETIC, brewer)
+          .duration(3)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(24.0D)
+          .frame((f, tick, progress) -> {
+            f.dustRing(amethyst, 0.3D + (0.7D * progress), 12, 0.6F);
+            f.particle(Particles.CRIT, 2, 0, 0.3D, 0, 0.25D, 0.05D);
+            if (tick == 0) {
+              f.particle(Particles.END_ROD, 3, 0, 0.3D, 0, 0.2D, 0.03D)
+                  .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_CLUSTER_HIT, 0.4F, 1.8F);
+            }
+          })
+          .start();
+      }
+    });
   }
 
   @ConfigDescription("Brew a Potion of Haste from Speed Potion and Amethyst.")

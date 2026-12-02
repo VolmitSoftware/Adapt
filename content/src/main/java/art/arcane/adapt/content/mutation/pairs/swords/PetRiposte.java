@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +22,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 
 /** Swords leading Taming, third ability: a pet near you taking a hit arms your Riposte Window. */
 public final class PetRiposte extends PairAbility<PetRiposte.Config> {
@@ -56,8 +60,9 @@ public final class PetRiposte extends PairAbility<PetRiposte.Config> {
     if (!SwordsKit.armRiposte(player, byLevel(getConfig().windowMillisByLevel, use.level()))) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .particle(Particles.CRIT, 8, 0.3D, 0.4D, 0.3D, 0.1D, 0D);
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.PET_RIPOSTE, FxArgs.builder()
+        .vector("pet", use.center().add(0, 0.6D, 0).position()).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx
+        .particle(Particles.CRIT, 8, 0.3D, 0.4D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

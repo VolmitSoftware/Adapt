@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,8 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.BeeFlight;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -77,6 +80,8 @@ public final class HiveGuard extends ShieldAbility<HiveGuard.Config> {
     for (MobRef bee : bees) {
       Loc home = bee.location();
       int delay = getConfig().stingDelayTicks;
+      GuardFx.tether(this, bee, attacker, BlockingDeclarations.CUE_SWARM, null, p, (FxEmitter none) -> {
+      });
       AdaptApi.scheduler().runEntity(bee, () -> BeeFlight.fly(bee, attacker::location, getConfig().flightSpeed,
           getConfig().stingReach * 0.8D, delay));
       AdaptApi.scheduler().runEntity(attacker, () -> sting(p, bee, attacker), getConfig().stingDelayTicks);

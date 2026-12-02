@@ -2,6 +2,9 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.projectile.ProjectileCooperativeKeys;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -9,17 +12,21 @@ import art.arcane.adapt.platform.data.DataValue;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntToDoubleFunction;
+import java.util.function.ToIntFunction;
 
 /**
  * Pearl Rebound's bounce: a plain pearl tagged at launch bounces once off the first block it hits, steered toward the
@@ -27,6 +34,14 @@ import java.util.function.IntToDoubleFunction;
  */
 public final class RiftPearlBounce {
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
+  private static final Id ENDER_PEARL_DAMAGE = Id.minecraft("ender_pearl");
+  private static final Id TEAR_EDGE = Id.adapt("tear_edge");
+  /** The pearl bolt's style: an ender pearl flying as one bolt. */
+  public static final Id PEARL_BOLT = Id.adapt("pearl_bolt");
+  public static final double PEARL_DRAG = 0.01D;
+  private static final double PEARL_DAMAGE = 5D;
+  private static final Map<Id, PearlLanding> LANDINGS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToIntFunction<PlayerRef>> EXTRA_BOUNCES = new ConcurrentHashMap<>();
 
   private final IntToDoubleFunction aimBias;
   private final DoubleSupplier speed;
@@ -53,9 +68,104 @@ public final class RiftPearlBounce {
     return RiftPearls.isUnclaimedPearl(pearl, reboundLevelKey.id(), reboundedKey.id()) ? p : null;
   }
 
-  /** Marks the pearl to bounce at {@code level}. */
-  public void tag(ProjectileRef pearl, int level) {
+  /**
+   * Marks the pearl to bounce at {@code level}. Where bolts are real the pearl becomes one bolt that banks off the
+   * first face in place, steered toward the crosshair, and teleports the thrower where it finally lands.
+   */
+  public void tag(SimpleAdaptation<?> owner, ProjectileRef pearl, PlayerRef p, int level) {
     pearl.data().set(reboundLevelKey, level);
+    if (BoltPort.current().available()) {
+      AdaptApi.scheduler().runEntity(pearl, () -> {
+        if (pearl.isValid() && !pearl.isDead()) {
+          bolt(owner, pearl, p, level, 1, PEARL_DRAG);
+        }
+      }, 1L);
+    }
+  }
+
+  /**
+   * Turns a thrown pearl into one bolt with {@code bounces} banks plus what pair abilities add, keeping its speed;
+   * each bank steers toward the crosshair at this level's bias, and the last hit teleports the thrower there as a
+   * pearl would. False where bolts are not real or the pearl could not be adopted.
+   */
+  public boolean bolt(SimpleAdaptation<?> owner, ProjectileRef pearl, PlayerRef p, int level, int bounces,
+                      double drag) {
+    int extra = 0;
+    for (ToIntFunction<PlayerRef> contribution : EXTRA_BOUNCES.values()) {
+      extra += Math.max(0, contribution.applyAsInt(p));
+    }
+    UUID thrower = p.uuid();
+    BoltSpec spec = BoltSpec.builder(PEARL_BOLT)
+        .gravity(0.03D)
+        .drag(Math.max(0D, drag))
+        .bounces(Math.max(0, bounces + extra))
+        .trail(TEAR_EDGE)
+        .lifetimeTicks(400)
+        .onHit((BoltHit hit) -> boltHit(owner, thrower, level, hit))
+        .build();
+    return BoltPort.current().adopt(pearl, spec).isPresent();
+  }
+
+  private void boltHit(SimpleAdaptation<?> owner, UUID throwerId, int level, BoltHit hit) {
+    PlayerRef p = AdaptApi.platform().host().player(throwerId);
+    if (p == null || !p.isOnline() || p.isDead()) {
+      hit.bolt().remove();
+      return;
+    }
+    if (!hit.last()) {
+      Vec3 reflected = hit.velocity().lengthSquared() <= 1.0E-6D ? new Vec3(0D, 1D, 0D) : hit.velocity().normalize();
+      Vec3 aim = p.eyeLocation().direction();
+      Vec3 steered = RiftPearlRebound.reboundDirection(reflected, aim.lengthSquared() <= 1.0E-6D ? reflected
+          : aim.normalize(), reflected, aimBias.applyAsDouble(level));
+      hit.bolt().steer(steered.multiply(Math.max(hit.velocity().length(), speed.getAsDouble())));
+      RiftPearlRebound.bounceFx(owner, p, hit.at());
+      AdaptApi.scheduler().runEntity(p, () -> {
+        if (owner.getActiveLevel(p) > 0) {
+          onRebound.accept(p);
+        }
+      });
+      return;
+    }
+    Loc destination = hit.at();
+    if (hit.velocity().lengthSquared() > 1.0E-6D) {
+      destination = destination.add(hit.velocity().normalize().multiply(-0.35D));
+    }
+    for (PearlLanding landing : LANDINGS.values()) {
+      Loc moved = landing.land(p, hit, destination);
+      if (moved != null) {
+        destination = moved;
+      }
+    }
+    hit.bolt().remove();
+    Loc arrival = destination.withRotation(p.location().yaw(), p.location().pitch());
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (!p.isOnline() || p.isDead() || !arrival.sameWorld(p.location())) {
+        return;
+      }
+      p.teleport(arrival, TeleportCause.ENDER_PEARL).thenAccept((Boolean moved) -> {
+        if (Boolean.TRUE.equals(moved)) {
+          AdaptApi.scheduler().runEntity(p, () -> {
+            p.setFallDistance(0F);
+            p.damage(PEARL_DAMAGE, ENDER_PEARL_DAMAGE);
+          });
+        }
+      });
+    });
+  }
+
+  /** Reads or moves where a pearl bolt lands: return the new spot, or null to leave it. */
+  public interface PearlLanding {
+    @Nullable Loc land(PlayerRef thrower, BoltHit hit, Loc destination);
+  }
+
+  /** Listens to pearl bolt landings under {@code source}; a later call with the same source replaces it. */
+  public static void onLanding(Id source, PearlLanding landing) {
+    LANDINGS.put(source, landing);
+  }
+
+  /** Adds banks to every pearl bolt the player throws; contributions add up. */
+  public static void contributeBounces(Id source, ToIntFunction<PlayerRef> extra) {
+    EXTRA_BOUNCES.put(source, extra);
   }
 
   /** Bounces a tagged pearl that hit a block; the hit is cancelled and a new pearl is thrown back. */

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,11 +15,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +29,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.viewer.GlowColor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -112,7 +116,8 @@ public final class CaveWarning extends PairAbility<CaveWarning.Config> {
     if (warnedAt.size() > 256) {
       warnedAt.values().removeIf((Long at) -> now - at > getConfig().rewarnMillis);
     }
-    fx(wolf.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player).sound(Sounds.ENTITY_WOLF_GROWL, 1F, 0.8F);
+    GuardFx.cue(this, wolf, TamingDeclarations.CUE_GROWL, FxArgs.builder().entity("at", creeper.uuid()).build(),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter emitter) -> emitter.sound(Sounds.ENTITY_WOLF_GROWL, 1F, 0.8F));
     ViewerGlowPort glow = ViewerGlowPort.current();
     if (glow != null && glow.isAvailable() && glow.set(LAYER, creeper, player, GlowColor.RED)) {
       AdaptApi.scheduler().runEntity(player, () -> glow.unset(LAYER, creeper.uuid(), creeper.entityId(), player),

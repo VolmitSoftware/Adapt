@@ -11,11 +11,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeCleave;
 import art.arcane.adapt.content.adaptation.axe.AxeSunder;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -34,6 +37,7 @@ import java.util.List;
  * sweeps a share of the blow through your Cleave cone in front of it.
  */
 public final class GolemCleave extends PairAbility<GolemCleave.Config> {
+  private static final int SWEEP_TICKS = 6;
   private static final ThreadLocal<Boolean> CLEAVING = ThreadLocal.withInitial(() -> false);
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.adapt("golem-cleave-sunder"), (LivingRef target) -> { },
       (PlayerRef owner) -> { });
@@ -79,6 +83,8 @@ public final class GolemCleave extends PairAbility<GolemCleave.Config> {
     double shred = sunderLevel > 0 ? sunder.getShredPerStack(sunderLevel) : getConfig().shredPerStack;
     marks.apply(owner, primary, byLevel(getConfig().sunderCapByLevel, use.level()), shred, getConfig().toughnessShredRatio,
         getConfig().sunderTicks);
+    LayerPort layers = LayerPort.current();
+    layers.show(primary, LayerSpec.of(GolemancyDeclarations.LAYER_SUNDER).forTicks(Math.max(1, getConfig().sunderTicks)));
     AxeCleave cleave = PairAbility.owned(AxeCleave.ID, AxeCleave.class);
     int cleaveLevel = Golems.level(cleave, owner);
     if (cleaveLevel > 0 && e.damage() > 0D) {
@@ -96,7 +102,9 @@ public final class GolemCleave extends PairAbility<GolemCleave.Config> {
           }
         });
       }
-      if (!swept.isEmpty()) {
+      if (!swept.isEmpty() && layers.available()) {
+        layers.show(golem, LayerSpec.of(GolemancyDeclarations.LAYER_SWEEP).forTicks(SWEEP_TICKS));
+      } else if (!swept.isEmpty()) {
         fx(golem.location().add(golem.location().direction().multiply(1.5D)).add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
             .burst(Particles.SWEEP_ATTACK, 2, 0.4D);
       }

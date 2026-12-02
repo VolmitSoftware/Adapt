@@ -24,16 +24,23 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
@@ -49,16 +56,16 @@ public class BrewingHealthBoost extends SimpleAdaptation<BrewingHealthBoost.Conf
     setLocalizationKey("adapt.brewing.health_boost");
     setIcon(Id.minecraft("enchanted_golden_apple"));
     setInterval(1330);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-healthboost-1"), Id.minecraft("golden_apple"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("healing")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-healthboost-1"), Id.minecraft("golden_apple"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("healing")), BrewResults.result(AdaptIds.Potions.HEALTH_BOOST, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.health_boost.name").resolve())
             .setColor(Rgb.of(0xFF0000))
             .addEffect(Id.minecraft("health_boost"), 1200, 0, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-healthboost-2"), Id.minecraft("enchanted_golden_apple"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("healing")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-healthboost-2"), Id.minecraft("enchanted_golden_apple"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("healing")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.HEALTH_BOOST), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.health_boost.strong_name").resolve())
             .setColor(Rgb.of(0xFF0000))
             .addEffect(Id.minecraft("health_boost"), 1200, 1, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("glistering_melon_slice"))
         .key("challenge_brewing_health_boost_25")
@@ -79,18 +86,23 @@ public class BrewingHealthBoost extends SimpleAdaptation<BrewingHealthBoost.Conf
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.health-boost.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
-        .duration(4)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24.0D)
-        .frame((f, tick, progress) -> {
-          f.dustRing(Rgb.of(0xFF0000), 0.4D + (0.4D * progress), 8, 1.0F);
-          if (tick == 0) {
-            f.particle(Particles.HEART, 4, 0, 0.4D, 0, 0.25D, 0.02D)
-                .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.25F, 1.8F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.1F);
-          }
-        })
-        .start();
+    PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.HEALTH_HEARTS), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer, (FxEmitter fallback) -> {
+      if (!Declarations.registered()) {
+        timeline(loc, FxKind.AESTHETIC, brewer)
+          .duration(4)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(24.0D)
+          .frame((f, tick, progress) -> {
+            f.dustRing(Rgb.of(0xFF0000), 0.4D + (0.4D * progress), 8, 1.0F);
+            if (tick == 0) {
+              f.particle(Particles.HEART, 4, 0, 0.4D, 0, 0.25D, 0.02D)
+                  .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.25F, 1.8F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.1F);
+            }
+          })
+          .start();
+      }
+    });
   }
 
   @ConfigDescription("Brew a Potion of Health Boost from Instant Heal and Golden Apple.")

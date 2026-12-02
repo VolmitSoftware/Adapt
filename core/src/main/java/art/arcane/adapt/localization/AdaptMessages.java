@@ -1,5 +1,6 @@
 package art.arcane.adapt.localization;
 
+import art.arcane.adapt.localization.catalog.ClientRequirementMessages;
 import art.arcane.adapt.localization.catalog.CommandMessages;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.localization.catalog.ConfigFieldMessages;
@@ -76,6 +77,7 @@ public final class AdaptMessages {
     GuideMessages.addTo(builder);
     SeatMessages.addTo(builder);
     PackMessages.addTo(builder);
+    ClientRequirementMessages.addTo(builder);
     CommandMessages.addTo(builder);
     CommandRuntimeMessages.addTo(builder);
     return builder.build();

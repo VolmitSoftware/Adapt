@@ -110,7 +110,7 @@ public final class FakeHost implements PlatformHost {
   @Override
   public boolean supports(EngineFeature feature) {
     FakeGameContent current = game;
-    return current == null || current.supports(feature);
+    return current == null ? feature != EngineFeature.REGISTERED_CONTENT : current.supports(feature);
   }
 
   @Override

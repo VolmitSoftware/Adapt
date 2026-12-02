@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -58,7 +61,8 @@ public final class SeaElevator extends PairAbility<SeaElevator.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     player.setRemainingAir(player.maximumAir());
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 10, 0.5D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.BUBBLE_SHAFT), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.BUBBLE, 10, 0.5D));
     return Outcome.INSTANT;
   }
 

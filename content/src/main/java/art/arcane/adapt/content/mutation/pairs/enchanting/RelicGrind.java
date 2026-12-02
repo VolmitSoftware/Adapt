@@ -4,16 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -74,6 +77,9 @@ public final class RelicGrind extends PairAbility<RelicGrind.Config> {
       if (ItemKinds.isItem(item) && !item.enchantments().isEmpty() && !item.data().has(RELIC)) {
         ItemRef marked = item.copy();
         marked.data().set(RELIC, (byte) 1);
+        if (EnchantingCues.registered()) {
+          EnchantingDeclarations.RELIC.write(marked, loot.size() > 0 ? "the ruins" : "");
+        }
         loot.setItem(slot, marked);
       }
     }
@@ -98,11 +104,13 @@ public final class RelicGrind extends PairAbility<RelicGrind.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
+    Loc grindstone = EnchantingCues.menuTop(player);
     for (ItemRef book : recovered.books()) {
+      EnchantingCues.flyIn(book, grindstone, player);
       EnchantingGrindstones.deliver(player, book);
     }
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 12, 0, 0, 0, 0.5D, 0.05D);
+    EnchantingCues.play(this, player.eyeLocation(), EnchantingDeclarations.CUE_GRIND_GATHER, FxArgs.EMPTY,
+        FxPriority.TRANSITION, player, (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 12, 0, 0, 0, 0.5D, 0.05D));
     return Outcome.INSTANT;
   }
 

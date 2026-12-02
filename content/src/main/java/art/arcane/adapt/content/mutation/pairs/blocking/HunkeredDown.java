@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +14,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -35,6 +44,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * you lose track of you, while arrows from behind can miss.
  */
 public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
+  private static final double CURVE = 0.35D;
   private final Map<UUID, Long> crouched = playerState();
   private final Map<UUID, Long> hidden = playerState();
   private final Map<UUID, Map<UUID, Long>> hitters = playerState();
@@ -95,8 +105,8 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
         dropped++;
       }
     }
-    fx(p.location().add(0, 1D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .particle(Particles.SMOKE, 8, 0, 0.3D, 0.5D, 0.3D, 0.01D);
+    cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_HUNKER, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+        .particle(Particles.SMOKE, 8, 0, 0.3D, 0.5D, 0.3D, 0.01D));
     return Outcome.INSTANT;
   }
 
@@ -118,6 +128,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     if (e.damager() instanceof ProjectileRef shot && ShieldAbility.Guard.inStance(p) && fromBehind(p, shot)
         && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().rearMissByLevel, getActiveLevel(p))) {
       e.setCancelled(true);
+      curvePast(p, shot);
       return;
     }
     if (source != null) {
@@ -140,6 +151,22 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     Vec3 look = p.location().direction().withY(0);
     Vec3 flight = shot.velocity().withY(0);
     return look.lengthSquared() > 1.0E-6D && flight.lengthSquared() > 1.0E-6D && flight.normalize().dot(look.normalize()) > 0.3D;
+  }
+
+  /** Where bolts exist, the missed shot keeps flying and bends past the player's back instead of dropping. */
+  private void curvePast(PlayerRef p, ProjectileRef shot) {
+    BoltPort bolts = BoltPort.current();
+    if (!bolts.available()) {
+      return;
+    }
+    Vec3 flight = shot.velocity();
+    Vec3 side = new Vec3(flight.z(), 0D, -flight.x());
+    if (side.lengthSquared() < 1.0E-6D) {
+      return;
+    }
+    Vec3 bent = flight.add(side.normalize().multiply(flight.length() * CURVE));
+    bolts.adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).build()).ifPresent((Bolt bolt) -> bolt.steer(bent));
+    GuardFx.accent(this, shot, BlockingDeclarations.CUE_CURVE, FxArgs.EMPTY, p);
   }
 
   @ConfigDescription("In Bastion Stance, mobs not already hitting you lose track of you and arrows from behind can miss.")

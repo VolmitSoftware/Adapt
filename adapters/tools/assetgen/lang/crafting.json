@@ -1,0 +1,19 @@
+{
+  "en_us": {
+    "key.adapt.crafting.compact": "Compact",
+    "key.adapt.crafting.deconstruction": "Deconstruction",
+    "key.adapt.crafting.hewn_salvage": "Hewn Salvage",
+    "key.adapt.crafting.portable_station": "Portable Stations",
+    "key.adapt.crafting.pet_recall": "Pet Collar",
+    "key.adapt.crafting.pocket_whetstone": "Pocket Whetstone",
+    "key.adapt.crafting.walking_workshop": "Walking Workshop",
+    "key.categories.adapt.crafting": "Adapt: Crafting",
+    "item.adapt.chisel": "Chisel",
+    "item.adapt.collar": "Pet Collar",
+    "item.adapt.hand_wraps": "Hand Wraps",
+    "block.adapt.prefab_crate": "Prefab Crate",
+    "sound.adapt.crafting.deconstruct": "Item comes apart",
+    "item.adapt.crafting.tool.prefab_crate": "Prefab Crate",
+    "item.adapt.crafting.tool.artisans_ledger": "Artisan's Ledger"
+  }
+}

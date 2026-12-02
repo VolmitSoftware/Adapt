@@ -44,6 +44,11 @@ public final class ForgeHands extends DropSwapAbility<ForgeHands.Config> {
   }
 
   @Override
+  protected int look() {
+    return 3;
+  }
+
+  @Override
   protected double chance(int level) {
     return byLevel(getConfig().smeltedByLevel, level);
   }

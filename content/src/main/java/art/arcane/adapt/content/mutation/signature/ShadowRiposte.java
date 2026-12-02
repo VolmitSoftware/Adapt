@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -16,6 +22,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -36,6 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Shadow Step ready and room behind the attacker, and starts Shadow Step's cooldown.
  */
 public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
+  private static final int OPENING_TICKS = 40;
   private final Map<UUID, EntityDamageByEntityEvent> hits = new ConcurrentHashMap<>();
   private final Map<UUID, Riposte> pending = new ConcurrentHashMap<>();
   private final Cooldowns ripostes = cooldowns();
@@ -92,9 +100,11 @@ public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
     ripostes.mark(player.uuid(), cooldown());
     Loc origin = player.location();
     if (step.stepBehind(player, riposte.attacker(), riposte.decoyLevel(), true)) {
-      fx(origin.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .burst(Particles.SMOKE, 10, 0.4D)
-          .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+      cue(origin.add(0, 1, 0), new FxCue(AdaptIds.Cues.STEALTH_SHADOW_RIPOSTE, FxArgs.builder()
+              .vector("to", player.location().position()).entity("attacker", riposte.attacker().uuid()).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 10, 0.4D)
+              .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
+      UnarmedFx.outline("stealth/shadow_riposte", player, riposte.attacker(), StealthFx.THREAT, OPENING_TICKS);
     }
   }
 
@@ -118,6 +128,11 @@ public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
       return Outcome.MISSED;
     }
     hit.setDamage(hit.damage() * (1D - parryShare(use.level())));
+    Loc chest = player.location().add(0, 1, 0);
+    Loc contact = chest.add(attacker.location().add(0, 1, 0).position().subtract(chest.position()).multiply(0.5D));
+    cue(contact, FxCue.of(StealthDeclarations.cue("riposte_slash")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+        });
     pending.put(player.uuid(), new Riposte(hit, attacker, decoyLevel));
     return Outcome.INSTANT;
   }

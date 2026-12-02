@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneCatches;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -65,9 +69,10 @@ public final class ChummedWater extends PairAbility<ChummedWater.Config> {
     double chance = Math.min(1D, getConfig().baseChance * byLevel(getConfig().multiplierByLevel, use.level()));
     if (ThreadLocalRandom.current().nextDouble() < chance) {
       SeaborneCatches.award(player, getConfig().vanillaXp);
-      fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+      cue(player.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.CHUM_SINK, FxArgs.EMPTY),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .particle(Particles.SPLASH, 8, 0D, 0.3D, 0D, 0.3D, 0.05D)
-          .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.6F, 1.3F);
+          .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.6F, 1.3F));
     }
     return Outcome.INSTANT;
   }

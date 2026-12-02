@@ -6,6 +6,7 @@ import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleComponent;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -41,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 
 /**
  * The engine side of one skill or adaptation: its config file, its tick and listener registration and the runtime its
@@ -476,6 +478,18 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
   @Override
   public FxEmitter fx(Loc location, FxPriority priority, FxKind kind, @Nullable PlayerRef cause) {
     return Fx.now(component, location, priority, kind, cause);
+  }
+
+  @Override
+  public void cue(Loc location, FxCue cue, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                  Consumer<FxEmitter> fallback) {
+    art.arcane.adapt.api.fx.Fx.cue(component, location, cue, priority, kind, cause, fallback);
+  }
+
+  @Override
+  public void cue(EntityRef entity, FxCue cue, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                  Consumer<FxEmitter> fallback) {
+    art.arcane.adapt.api.fx.Fx.cue(component, entity, cue, priority, kind, cause, fallback);
   }
 
   @Override

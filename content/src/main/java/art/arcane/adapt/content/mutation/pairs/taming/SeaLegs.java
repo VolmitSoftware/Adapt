@@ -9,11 +9,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneBrineSkin;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneOxygen;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TamingMountedTactics;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
 import java.util.Set;
 
 /**
@@ -75,7 +78,9 @@ public final class SeaLegs extends PairAbility<SeaLegs.Config> {
     if (player.vehicle() instanceof LivingRef mount && mount.isInWater() && HORSES.contains(mount.type())
         && PetEvents.ownedBy(mount, player) && PetEvents.level(TamingMountedTactics.ID, player) > 0) {
       Vec3 look = player.location().direction().withY(0);
-      if (look.lengthSquared() > 1.0E-4D) {
+      if (GuardFx.grant(player, TamingDeclarations.KERNEL_SWIM, level)) {
+        acted = true;
+      } else if (look.lengthSquared() > 1.0E-4D) {
         Vec3 swim = look.normalize().multiply(getConfig().swimSpeed * byLevel(getConfig().swimShareByLevel, level));
         mount.setVelocity(swim.withY(Math.max(mount.velocity().y(), getConfig().floatSpeed)));
         acted = true;

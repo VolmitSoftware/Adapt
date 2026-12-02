@@ -202,11 +202,13 @@ public final class GolemHandle {
       state.setCombatOff(false);
     }
     flush();
+    GolemRuneGlyphs.showCores(entity, cores.size());
   }
 
   public void setRunes(List<GolemRune> runes) {
     state.setRunes(runes);
     flush();
+    GolemRuneGlyphs.show(entity, runes);
   }
 
   public void setMode(GolemMode mode) {

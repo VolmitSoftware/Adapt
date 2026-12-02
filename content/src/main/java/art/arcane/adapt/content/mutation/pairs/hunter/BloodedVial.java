@@ -4,12 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -31,6 +35,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * that gives whoever drinks it strength for a while.
  */
 public final class BloodedVial extends PairAbility<BloodedVial.Config> {
+  /** The registered vial; its data is the strength it gives, in ticks. */
+  public static final CustomItem.Definition<Integer> ITEM = CustomItem
+      .builder(AdaptIds.Items.BLOOD_VIAL, Id.minecraft("honey_bottle"), DataCodecs.INT, 0)
+      .allow(VanillaUse.USE, VanillaUse.CONSUME)
+      .build();
   private static final DataKey<Integer> VIAL = DataKey.adapt("hunter-blooded-vial", DataCodecs.INT);
 
   public BloodedVial(MutationSlot slot) {
@@ -70,15 +79,22 @@ public final class BloodedVial extends PairAbility<BloodedVial.Config> {
 
   /** The vial a kill leaves at {@code level}. */
   private ItemRef vial(int level) {
-    ItemRef vial = AdaptApi.platform().host().items().create(Id.minecraft("honey_bottle"));
-    vial.data().set(VIAL, byLevel(getConfig().draughtTicksByLevel, level));
+    int ticks = byLevel(getConfig().draughtTicksByLevel, level);
+    ItemRef vial;
+    if (HunterFidelity.registered()) {
+      vial = ITEM.create(ticks);
+    } else {
+      vial = AdaptApi.platform().host().items().create(Id.minecraft("honey_bottle"));
+      vial.data().set(VIAL, ticks);
+    }
     vial.setDisplayName(Text.key(PairMessages.signatureKey(getSlot()) + ".vial").resolve());
     return vial;
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
-    Integer ticks = e.isCancelled() || e.item() == null ? null : e.item().data().get(VIAL);
+    Integer ticks = e.isCancelled() || e.item() == null ? null
+        : ITEM.is(e.item()) ? ITEM.read(e.item()).orElse(null) : e.item().data().get(VIAL);
     if (ticks != null && ticks > 0) {
       e.player().addEffect(EffectInstance.of(HunterKit.STRENGTH, ticks, 0));
     }

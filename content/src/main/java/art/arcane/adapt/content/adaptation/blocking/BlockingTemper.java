@@ -18,7 +18,7 @@ public final class BlockingTemper {
   /** Restores up to {@code amount} durability on the held shield, off hand first; returns what was restored. */
   public static int repairShield(Adaptation<?> owner, PlayerInventoryRef inventory, int amount) {
     ItemRef off = inventory.offHand();
-    if (ItemKinds.isItem(off) && BlockingShields.SHIELD.equals(off.type())) {
+    if (ItemKinds.isItem(off) && BlockingShields.isShield(off)) {
       int restored = restoreDurability(off, amount);
       if (restored > 0) {
         inventory.setOffHand(off);
@@ -27,7 +27,7 @@ public final class BlockingTemper {
     }
 
     ItemRef main = inventory.mainHand();
-    if (ItemKinds.isItem(main) && BlockingShields.SHIELD.equals(main.type())) {
+    if (ItemKinds.isItem(main) && BlockingShields.isShield(main)) {
       int restored = restoreDurability(main, amount);
       if (restored > 0) {
         inventory.setMainHand(main);

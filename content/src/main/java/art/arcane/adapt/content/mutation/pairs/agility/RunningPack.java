@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -29,6 +33,8 @@ import java.util.UUID;
  * pace with Speed, so they keep up through a long run instead of falling behind.
  */
 public final class RunningPack extends PairAbility<RunningPack.Config> {
+  private static final Id CUE_PACK = Id.adapt("agility/running_pack");
+  private static final Id LAYER_LINES = LayerLook.declare(Id.adapt("agility/pack_lines"), LayerLook.aura(0x9FE8FF));
   private static final Id SPEED = Id.minecraft("speed");
   private final Map<UUID, Long> pacedAt = playerState();
 
@@ -66,8 +72,11 @@ public final class RunningPack extends PairAbility<RunningPack.Config> {
       if (nearby instanceof LivingRef pet && nearby.has(EntityTrait.TAMEABLE) && player.uuid().equals(nearby.tameOwner())) {
         pet.addEffect(EffectInstance.of(SPEED, (int) getConfig().paceTicks * 2,
             byLevel(getConfig().speedAmplifierByLevel, use.level())).withParticles(false));
+        if (LayerPort.current().available()) {
+          LayerPort.current().show(pet, LayerSpec.of(LAYER_LINES).forTicks((int) getConfig().paceTicks * 2));
+        }
         if (paced++ == 0) {
-          fx(pet.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 2, 0.2D);
+          cue(pet, AgilityMoves.cue(CUE_PACK, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.CLOUD, 2, 0.2D));
         }
       }
     }

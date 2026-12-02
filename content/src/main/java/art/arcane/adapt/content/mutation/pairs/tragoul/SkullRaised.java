@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -33,6 +34,11 @@ public final class SkullRaised extends SkullServantAbility<SkullRaised.Config> {
   protected void crown(MobRef servant, int level) {
     servant.setModifier(Attributes.ATTACK_DAMAGE,
         new AttributeMod(MODIFIER, byLevel(getConfig().damageByLevel, level), AttributeOperation.ADD_VALUE));
+  }
+
+  @Override
+  protected Id aura() {
+    return TragOulDeclarations.CUE_SKULL_EMBER;
   }
 
   @Override

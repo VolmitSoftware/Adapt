@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -56,7 +60,7 @@ public final class HideWall extends PairAbility<HideWall.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
-    if (player.isSneaking() && getActiveLevel(player) > 0) {
+    if ((!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SNEAK_PLACE) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SNEAK_PLACE) : player.isSneaking()) && getActiveLevel(player) > 0) {
       fire(player, null, e.block().center(), false, e.block());
     }
   }
@@ -119,7 +123,8 @@ public final class HideWall extends PairAbility<HideWall.Config> {
     if (hidden.size() > 256) {
       hidden.values().removeIf((Hidden entry) -> entry.untilMillis() < now);
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).only(player).burst(Particles.SMOKE, 8, 0.4D);
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.SIGHT_CUT), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.only(player).burst(Particles.SMOKE, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

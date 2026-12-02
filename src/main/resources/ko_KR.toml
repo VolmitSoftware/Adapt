@@ -43915,3 +43915,24 @@ lore1 = "초당 체력"
 name = "골렘 던지기"
 description = "양손을 비우고 당신의 구리 골렘이나 서리 골렘을 웅크려 우클릭하면 바라보는 곳으로 던집니다. 처음 맞은 몹이나 플레이어에게 피해를 주고 구속을 걸며, 착지해도 낙하 피해를 받지 않습니다."
 lore1 = "피해"
+
+[adapt.client.required]
+missing = "이 서버에는 Adapt 모드가 필요합니다. {loader} {minecraft}용 Adapt {version}을(를) 설치하세요. {url}"
+mismatch = "Adapt 버전이 맞지 않습니다. 서버: {server_version} 빌드 {server_build}. 나: {client_version} 빌드 {client_build}. {url}"
+content = "Adapt 콘텐츠가 맞지 않습니다. 내 쪽에 없거나 다른 항목: {namespaces}."
+lost = "Adapt 모드가 응답하지 않습니다: {reason}. 계속 플레이하려면 다시 접속하세요."
+
+[adapt.architect.gravity_shift]
+name = "중력 전환"
+description = "방향키로 자신의 중력을 벽이나 천장으로 돌립니다. Shift와 방향키로 그 벽으로, 위로 천장으로 뒤집고, 아래로 돌아오며, 왼쪽으로 한 단계 되돌립니다."
+lore1 = "세계 중력에서 벗어나는 초"
+lore2 = "전환 후 면제되는 낙하 블록"
+lore3 = "3블록 이내의 벽으로 전환"
+lore4 = "천장 뒤집기 추가, 8블록 이내의 면"
+lore5 = "면이 필요 없음, 면 선택은 16블록까지"
+lore = ["세계 중력에서 벗어나는 초", "전환 후 면제되는 낙하 블록", "3블록 이내의 벽으로 전환", "천장 뒤집기 추가, 8블록 이내의 면", "면이 필요 없음, 면 선택은 16블록까지"]
+
+[adapt.skill.architect.group]
+building = "건설"
+working = "가공"
+moving = "이동"

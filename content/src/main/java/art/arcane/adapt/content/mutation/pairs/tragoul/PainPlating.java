@@ -6,15 +6,19 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -75,8 +79,10 @@ public final class PainPlating extends PairAbility<PainPlating.Config> {
     plating.put(player.uuid(), new Plating(armor, now + (hold * 50L)));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ARMOR, armor,
         AttributeOperation.ADD_VALUE, hold);
-    fx(player.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 4, 0.3D);
+    TragoulCues.play(this, player.location(), TragOulDeclarations.CUE_PAIN_PLATING, FxArgs.EMPTY, FxPriority.COMBAT,
+        player, (FxEmitter fx) -> fx.particle(Particles.CRIT, 4, 0D, 1D, 0D, 0.3D, 0D));
+    TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_PAIN_PLATING)
+        .value((int) Math.ceil(armor)).forTicks(hold));
     return Outcome.lasting(player, hold);
   }
 

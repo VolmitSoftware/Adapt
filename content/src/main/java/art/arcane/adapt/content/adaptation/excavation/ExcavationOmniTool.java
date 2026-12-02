@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.excavation;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -25,16 +27,21 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.multiItems.OmniTool;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -52,6 +59,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -63,6 +71,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   public static final PlayerPreference<CommonPreferences.Toggle> SOUNDS = CommonPreferences.toggle("swap-sounds", Text.key("adapt.excavation.preferences.excavationomnitool.swap-sounds"), CommonPreferences.Toggle.ON);
 
   private static final OmniTool omniTool = new OmniTool();
+  private Subscription splitKey = Subscription.NONE;
 
   public ExcavationOmniTool() {
     super(ID);
@@ -207,23 +216,48 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
 
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    splitKey = BindingRoute.on(this, ExcavationDeclarations.OMNI_SPLIT, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    splitKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p)) {
+    if (!hasActiveAdaptation(p) || !p.isSneaking() || !BindingRoute.vanilla(p, ExcavationDeclarations.OMNI_SPLIT)) {
       return;
     }
-    if (p.isSneaking()) {
-      ItemRef dropped = e.itemDrop().item();
-      if (validateTool(dropped)) {
-        List<ItemRef> drops = omniTool.explode(dropped);
+    ItemRef dropped = e.itemDrop().item();
+    if (validateTool(dropped)) {
+      e.itemDrop().remove();
+      split(p, dropped);
+    }
+  }
 
-        e.itemDrop().remove();
-        splitFx(p);
-        for (ItemRef i : drops) {
-          p.world().dropItem(p.location().position(), i);
-        }
-      }
+  private void pressed(PlayerRef p) {
+    ItemRef held = p.inventory().mainHand();
+    if (hasActiveAdaptation(p) && validateTool(held)) {
+      p.inventory().setMainHand(AdaptApi.platform().host().items().empty());
+      split(p, held);
+    }
+  }
+
+  private void split(PlayerRef p, ItemRef tool) {
+    List<ItemRef> drops = omniTool.explode(tool);
+    splitFx(p);
+    Loc hand = p.eyeLocation().add(0D, -0.4D, 0D);
+    int spread = 0;
+    for (ItemRef i : drops) {
+      double angle = (Math.PI * 2D * spread++) / Math.max(1, drops.size());
+      ExcavationFidelity.flyTo(i, hand, p.location().add(Math.cos(angle) * 1.2D, 0.1D, Math.sin(angle) * 1.2D),
+          null);
+      p.world().dropItem(p.location().position(), i);
     }
   }
 
@@ -242,6 +276,19 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
       }
 
       Id type = b.type();
+      if (omniTool.ruled(hand)) {
+        String kind = OmniToolBlocks.prefersAxe(type) ? "axe" : OmniToolBlocks.prefersShovel(type) ? "shovel"
+            : OmniToolBlocks.prefersSword(type) ? "sword" : "pickaxe";
+        if (!kind.equals("sword")) {
+          if (omniTool.show(hand, kind)) {
+            AdaptApi.scheduler().runEntity(p, () -> p.inventory().setMainHand(hand));
+            addStat(p, "excavation.omni-tool.auto-swaps", 1);
+            ExcavationFidelity.cue(this, p, "omni_mode", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+                (FxEmitter fx) -> { });
+          }
+          return;
+        }
+      }
       if (OmniToolBlocks.prefersAxe(type)) {
         if (!ItemKinds.isAxe(hand)) {
           AdaptApi.scheduler().runEntity(p, () -> p.inventory().setMainHand(omniTool.nextAxe(hand)));
@@ -289,7 +336,9 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
         if (!cursor.type().isAir() && !clicked.type().isAir() && omniTool.supportsItem(cursor) && omniTool.supportsItem(clicked)) {
           e.setCancelled(true);
           e.setCursor(AdaptApi.platform().host().items().empty());
-          e.setCurrentItem(omniTool.build(cursor, clicked));
+          ItemRef merged = omniTool.build(cursor, clicked);
+          OmniTool.slots(merged, cursorComponents + clickedComponents, getSlots(level), 0);
+          e.setCurrentItem(merged);
           mergeFx(player);
         }
       }
@@ -310,32 +359,39 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   }
 
   private void swapFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.ENCHANT, 6, 0, 1.0D, 0, 0.3D, 0.05D)
-        .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.3D, 0.1D);
-    if (preferenceEnabled(p, SOUNDS)) {
-      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p).sound(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f);
-    }
+    boolean sounds = preferenceEnabled(p, SOUNDS);
+    ExcavationFidelity.cue(this, p, "omni_mode", FxArgs.builder().flag("quiet", !sounds).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          fx.particle(Particles.ENCHANT, 6, 0, 1.0D, 0, 0.3D, 0.05D)
+              .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.3D, 0.1D);
+          if (sounds) {
+            fx.sound(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f);
+          }
+        });
   }
 
   private void nearBreakFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SMOKE, 3, 0, 1.0D, 0, 0.2D, 0.01D)
-        .particle(Particles.CRIT, 1, 0, 1.0D, 0, 0.2D, 0.05D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.25f, 0.77f);
+    ExcavationFidelity.cue(this, p.location(), "tool_strain", FxArgs.builder().vector("direction", p.location().direction())
+            .id("sound", Sounds.ENTITY_IRON_GOLEM_STEP).number("pitch", 0.77D).build(), FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+            .particle(Particles.SMOKE, 3, 0, 1.0D, 0, 0.2D, 0.01D)
+            .particle(Particles.CRIT, 1, 0, 1.0D, 0, 0.2D, 0.05D)
+            .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.25f, 0.77f));
   }
 
   private void splitFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.CRIT, 8, 0, 1.0D, 0, 0.4D, 0.1D)
-        .chord(Sounds.ENTITY_IRON_GOLEM_DEATH, 0.25f, 0.77f, Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.2f);
+    ExcavationFidelity.cue(this, p.location(), "omni_split", FxArgs.builder().vector("direction", p.location().direction())
+            .build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, 8, 0, 1.0D, 0, 0.4D, 0.1D)
+            .chord(Sounds.ENTITY_IRON_GOLEM_DEATH, 0.25f, 0.77f, Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.2f));
   }
 
   private void mergeFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.WAX_ON, 10, 0, 1.0D, 0, 0.4D, 0.05D)
-        .particle(Particles.ELECTRIC_SPARK, 5, 0, 1.0D, 0, 0.4D, 0.1D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f, Sounds.BLOCK_ANVIL_USE, 0.4f, 1.4f);
+    ExcavationFidelity.cue(this, p.location(), "omni_merge", FxArgs.builder().vector("direction", p.location().direction())
+            .build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .particle(Particles.WAX_ON, 10, 0, 1.0D, 0, 0.4D, 0.05D)
+            .particle(Particles.ELECTRIC_SPARK, 5, 0, 1.0D, 0, 0.4D, 0.1D)
+            .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f, Sounds.BLOCK_ANVIL_USE, 0.4f, 1.4f));
   }
 
   private boolean validateTool(ItemRef item) {

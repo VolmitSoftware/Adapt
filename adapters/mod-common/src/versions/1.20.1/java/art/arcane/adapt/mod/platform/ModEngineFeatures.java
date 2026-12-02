@@ -1,5 +1,6 @@
 package art.arcane.adapt.mod.platform;
 
+import art.arcane.adapt.mod.fidelity.ModFidelity;
 import art.arcane.adapt.platform.EngineFeature;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -18,6 +19,8 @@ final class ModEngineFeatures {
             case ITEM_DATA_COMPONENTS, DATA_DRIVEN_ENCHANTMENTS, DISPLAY_TELEPORT_INTERPOLATION, TICK_RATE_MANAGER, ITEM_STACK_LIMITS,
                  ITEM_MODEL, ITEM_COOLDOWN_GROUPS, PLAYER_INPUT -> false;
             case BUNDLES -> bundlesEnabled(server.getWorldData().enabledFeatures());
+            case BLOCK_TICK_ACCELERATION, ENTITY_TICK_SCALING, CLIENT_PREDICTED_MOTION, REAL_HOLDS, REGISTERED_CONTENT,
+                 KEY_BINDINGS, GRAVITY_FRAMES, PLAYER_SURFACES -> ModFidelity.supports(feature);
         };
     }
 

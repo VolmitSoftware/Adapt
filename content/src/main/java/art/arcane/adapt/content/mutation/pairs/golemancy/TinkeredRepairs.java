@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -10,6 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -64,7 +66,9 @@ public final class TinkeredRepairs extends PairAbility<TinkeredRepairs.Config> {
       return;
     }
     ItemRef stamped = result.copy();
-    stamped.data().set(CRAFTER, e.player().uuid().toString());
+    if (!Declarations.registered() || !HerbalismDeclarations.HANDMADE.write(stamped, e.player().uuid())) {
+      stamped.data().set(CRAFTER, e.player().uuid().toString());
+    }
     e.setCurrentItem(stamped);
   }
 
@@ -73,13 +77,19 @@ public final class TinkeredRepairs extends PairAbility<TinkeredRepairs.Config> {
     PlayerRef player = e.player();
     ItemRef held = player.inventory().hand(e.hand());
     if (held == null || held.isEmpty() || !REPAIRS.contains(held.type()) || !(e.clicked() instanceof MobRef body)
-        || !player.uuid().toString().equals(held.data().get(CRAFTER)) || getActiveLevel(player) <= 0) {
+        || !crafter(held, player) || getActiveLevel(player) <= 0) {
       return;
     }
     GolemHandle golem = Golems.of(body).orElse(null);
     if (golem != null && player.uuid().equals(golem.owner())) {
       fire(player, null, body.location(), Mutations.farmed(player, null), body);
     }
+  }
+
+  /** Whether the player crafted the stack: the registered handmade stamp, else the stored crafter key. */
+  private static boolean crafter(ItemRef held, PlayerRef player) {
+    return HerbalismDeclarations.HANDMADE.read(held).map(player.uuid()::equals).orElse(false)
+        || player.uuid().toString().equals(held.data().get(CRAFTER));
   }
 
   @Handle(priority = EventPriority.HIGHEST)

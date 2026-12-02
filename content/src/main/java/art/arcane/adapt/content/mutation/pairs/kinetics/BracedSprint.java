@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -10,6 +11,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
@@ -22,11 +25,14 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 
 /** Kinetics leading Agility, third ability: Armor-Up's armor adds knockback resistance with a mace or spear held. */
 public final class BracedSprint extends PairAbility<BracedSprint.Config> {
+  private static final Id LAYER_IRON = LayerLook.declare(Id.adapt("kinetics/iron_plates"), LayerLook.tint(Id.minecraft("iron_block"), 0xCCE0E0E0));
+  private static final Rgb IRON = new Rgb(168, 172, 178);
   private static final String SLOT = "braced-sprint";
   private static final int CHECK_TICKS = 10;
   private final Map<UUID, Double> applied = playerState();
@@ -68,6 +74,7 @@ public final class BracedSprint extends PairAbility<BracedSprint.Config> {
       if (current != null) {
         applied.remove(p.uuid());
         AdaptAttributeService.get().remove(p, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE);
+        LayerPort.current().hide(p, LAYER_IRON);
       }
       return;
     }
@@ -90,6 +97,9 @@ public final class BracedSprint extends PairAbility<BracedSprint.Config> {
 
   private void apply(PlayerRef p, double value) {
     applied.put(p.uuid(), value);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(p, LayerSpec.of(LAYER_IRON).tint(IRON).value((int) Math.round(value * 100D)));
+    }
     AdaptAttributeService.get().apply(p, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE, value,
         AttributeOperation.ADD_VALUE);
   }

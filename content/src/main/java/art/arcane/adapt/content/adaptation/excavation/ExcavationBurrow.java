@@ -28,17 +28,22 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -57,6 +62,8 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> {
   public static final Id ID = Id.adapt("excavation/burrow");
   public static final PlayerPreference<CommonPreferences.Scale> DEPTH = CommonPreferences.scale("depth", Text.key("adapt.excavation.preferences.excavationburrow.depth"));
@@ -64,6 +71,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> DURABILITY_RESERVE = CommonPreferences.toggle("durability-reserve", Text.key("adapt.excavation.preferences.excavationburrow.durability-reserve"), CommonPreferences.Toggle.OFF);
 
   private final Cooldowns cooldowns = cooldowns();
+  private Subscription burrowKey = Subscription.NONE;
   private final ExcavationShaft shaft = new ExcavationShaft(this, (PlayerRef player, BlockRef dug) -> {
     addStat(player, "excavation.burrow.blocks-burrowed", 1);
     xp(player, getConfig().xpPerBlock);
@@ -97,6 +105,17 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     statLore(v, TextFormat.RED, "- ", getConfig().hungerCost, 4);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    burrowKey = BindingRoute.on(this, ExcavationDeclarations.BURROW, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    burrowKey.cancel();
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
@@ -110,12 +129,11 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking()) {
+    if (!p.isSneaking() || !BindingRoute.vanilla(p, ExcavationDeclarations.BURROW)) {
       return;
     }
 
-    ItemRef hand = p.inventory().mainHand();
-    if (!ItemKinds.isShovel(hand)) {
+    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
       return;
     }
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
@@ -125,14 +143,22 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     boolean vetoed = e.clickedBlock() != null
         ? e.useBlock() == UseResult.DENY
         : e.useItem() == UseResult.DENY;
+    burrow(p, action == InteractAction.RIGHT_CLICK_AIR ? aimed(p) : e.clickedBlock(), vetoed, e);
+  }
 
-    BlockRef clicked = e.clickedBlock();
-    if (action == InteractAction.RIGHT_CLICK_AIR) {
-      clicked = p.targetBlock(5);
-      if (clicked == null) {
-        clicked = p.world().blockAt(p.location()).relative(BlockFace.DOWN);
-      }
+  private void pressed(PlayerRef p) {
+    if (ItemKinds.isShovel(p.inventory().mainHand())) {
+      burrow(p, aimed(p), false, null);
     }
+  }
+
+  private static BlockRef aimed(PlayerRef p) {
+    BlockRef target = p.targetBlock(5);
+    return target == null ? p.world().blockAt(p.location()).relative(BlockFace.DOWN) : target;
+  }
+
+  private void burrow(PlayerRef p, @Nullable BlockRef clicked, boolean vetoed, @Nullable PlayerInteractEvent e) {
+    ItemRef hand = p.inventory().mainHand();
 
     if (clicked == null || !isShovelable(clicked.type())) {
       return;
@@ -146,7 +172,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     int level = context.level();
     long cooldownMillis = getCooldownMillis(level);
     if (vetoed) {
-      if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
+      if (e != null && !cooldowns.isReady(p.uuid(), cooldownMillis)) {
         e.setCancelled(true);
       }
       return;
@@ -169,9 +195,11 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     if (!ExcavationShaft.canApplyDurability(hand, plan.size() * getConfig().durabilityCostPerBlock
         + (preferenceEnabled(p, DURABILITY_RESERVE) ? ExcavationShaft.maxDurability(hand) / 4 : 0))) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-          .particle(Particles.SMOKE, 4, 0, 1.0D, 0, 0.15D, 0.01D)
-          .chord(Sounds.BLOCK_ANVIL_PLACE, 0.5f, 0.65f, Sounds.ITEM_SHIELD_BLOCK, 0.3f, 1.4f);
+      ExcavationFidelity.cue(this, p.location(), "tool_strain", FxArgs.builder().vector("direction",
+              p.location().direction()).id("sound", Sounds.BLOCK_ANVIL_PLACE).number("pitch", 0.65D).build(),
+          FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+              .particle(Particles.SMOKE, 4, 0, 1.0D, 0, 0.15D, 0.01D)
+              .chord(Sounds.BLOCK_ANVIL_PLACE, 0.5f, 0.65f, Sounds.ITEM_SHIELD_BLOCK, 0.3f, 1.4f));
       return;
     }
 
@@ -184,36 +212,46 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     cooldowns.mark(p.uuid(), cooldownMillis);
     p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
-    e.setCancelled(true);
+    if (e != null) {
+      e.setCancelled(true);
+    }
 
-    timeline(p.location(), FxKind.AESTHETIC, p)
-        .duration(6)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.blockCrack(clickedData), 1.4D - (1.1D * progress), 10, 0.1D);
-          if (tick == 0) {
-            fx.chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, 0.7f, Sounds.ITEM_SHOVEL_FLATTEN, 0.5f, 0.9f);
+    ExcavationFidelity.cue(this, p.location(), "burrow", FxArgs.builder().integer("depth", planSize)
+            .id("block", clicked.type()).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter ignored) -> {
+          if (!Declarations.registered()) {
+            timeline(p.location(), FxKind.AESTHETIC, p)
+                .duration(6)
+                .priority(FxPriority.GAMEPLAY)
+                .cullRadius(24)
+                .frame((fx, tick, progress) -> {
+                  fx.ring(Particles.blockCrack(clickedData), 1.4D - (1.1D * progress), 10, 0.1D);
+                  if (tick == 0) {
+                    fx.chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, 0.7f, Sounds.ITEM_SHOVEL_FLATTEN, 0.5f, 0.9f);
+                  }
+                })
+                .start();
           }
-        })
-        .start();
+        });
 
     shaft.schedule(p, plan, floorData, getConfig().ticksPerBlock, getConfig().durabilityCostPerBlock);
     addStat(p, "excavation.burrow.burrows-dug", 1);
   }
 
   static void bottomOutFx(Adaptation<?> owner, Loc floor, BlockStateRef floorData, PlayerRef cause) {
-    Fx.now(owner, floor, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
-        .dome(Particles.CLOUD, 0.6D, 12)
-        .particle(Particles.blockCrack(floorData), 6, 0, 0.2D, 0, 0.15D, 0.15D)
-        .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8f, 0.6f, Sounds.ITEM_SHOVEL_FLATTEN, 0.4f, 0.5f);
+    ExcavationFidelity.cue(owner, floor, "shaft_floor", FxArgs.builder().id("block", floorData.type()).build(),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx
+            .dome(Particles.CLOUD, 0.6D, 12)
+            .particle(Particles.blockCrack(floorData), 6, 0, 0.2D, 0, 0.15D, 0.15D)
+            .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8f, 0.6f, Sounds.ITEM_SHOVEL_FLATTEN, 0.4f, 0.5f));
   }
 
   static void digFx(Adaptation<?> owner, Loc center, BlockStateRef data, float pitch, PlayerRef cause) {
-    Fx.now(owner, center, FxPriority.TRAIL, FxKind.AESTHETIC, cause)
-        .particle(Particles.blockCrack(data), 4, 0, 0, 0, 0.15D, 0.02D)
-        .particle(Particles.CLOUD, 1, 0, 0, 0, 0.05D, 0.01D)
-        .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.45f, pitch);
+    ExcavationFidelity.cue(owner, center, "shaft_dig", FxArgs.builder().id("block", data.type())
+            .number("pitch", pitch).build(), FxPriority.TRAIL, FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx
+            .particle(Particles.blockCrack(data), 4, 0, 0, 0, 0.15D, 0.02D)
+            .particle(Particles.CLOUD, 1, 0, 0, 0, 0.05D, 0.01D)
+            .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.45f, pitch));
   }
 
   private boolean isShovelable(Id type) {
@@ -237,8 +275,8 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     double depthFactor = 13;
     @ConfigDoc(value = "Controls Ticks Per Block for the Excavation Burrow adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int ticksPerBlock = 2;
-    @ConfigDoc(value = "Controls Safe Floor Margin for the Excavation Burrow adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
-    int safeFloorMargin = 16;
+    @ConfigDoc(value = "Blocks above the world floor where the shaft stops.", impact = "Higher values keep shafts farther from the bottom of the world.")
+    int safeFloorMargin = 1;
     @ConfigDoc(value = "Controls Durability Cost Per Block for the Excavation Burrow adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int durabilityCostPerBlock = 1;
     @ConfigDoc(value = "Hunger points consumed per burrow activation.", impact = "Higher values drain more food per dig; activation fails when food is below the cost. Set to 0 to disable the hunger cost.")

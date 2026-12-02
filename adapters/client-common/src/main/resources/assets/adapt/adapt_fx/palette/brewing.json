@@ -1,0 +1,39 @@
+{
+  "skill": "adapt:brewing",
+  "color": "#D581C7",
+  "swaps": [
+    {
+      "vanilla": "minecraft:entity_effect",
+      "particle": "adapt:brewing/fume"
+    },
+    {
+      "vanilla": "minecraft:effect",
+      "particle": "adapt:brewing/fume"
+    },
+    {
+      "vanilla": "minecraft:witch",
+      "particle": "adapt:brewing/fume",
+      "tint": "#8A4FA0"
+    },
+    {
+      "vanilla": "minecraft:bubble_pop",
+      "particle": "adapt:brewing/bubble_pop"
+    },
+    {
+      "vanilla": "minecraft:bubble",
+      "particle": "adapt:brewing/bubble_pop"
+    },
+    {
+      "vanilla": "minecraft:splash",
+      "particle": "adapt:brewing/drip"
+    },
+    {
+      "vanilla": "minecraft:dripping_water",
+      "particle": "adapt:brewing/drip"
+    },
+    {
+      "vanilla": "minecraft:falling_water",
+      "particle": "adapt:brewing/drip"
+    }
+  ]
+}

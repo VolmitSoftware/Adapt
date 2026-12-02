@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 
@@ -45,7 +46,11 @@ public final class GateGuard extends PairAbility<GateGuard.Config> {
   @Override
   public Outcome run(BlockUse use) {
     List<ItemRef> remotes = Remotes.bound(use.player(), byLevel(getConfig().reachByLevel, use.level()));
-    return !remotes.isEmpty() && Remotes.pulse(use.player(), remotes.getFirst()) ? Outcome.INSTANT : Outcome.MISSED;
+    return !remotes.isEmpty() && Remotes.pulse(use.player(), remotes.getFirst(), shield(use.player())) ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  private static Vec3 shield(PlayerRef player) {
+    return player.location().position().add(0D, 1.1D, 0D).add(player.location().direction().withY(0D).multiply(0.4D));
   }
 
   @ConfigDescription("Taking Bastion Stance pulses your bound Redstone Remote.")

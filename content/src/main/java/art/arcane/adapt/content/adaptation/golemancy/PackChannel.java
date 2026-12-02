@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
@@ -20,6 +21,7 @@ final class PackChannel {
   private final int heldSlot;
   private final AtomicBoolean finished = new AtomicBoolean();
   private volatile FxTimeline timeline;
+  private volatile FxAttach cue = FxAttach.NONE;
   private volatile long lastPulseMillis;
   private int elapsedTicks;
 
@@ -51,12 +53,20 @@ final class PackChannel {
     timeline = started;
   }
 
+  void attach(FxAttach started) {
+    cue = started;
+  }
+
   void pulsed(long nowMillis) {
     lastPulseMillis = nowMillis;
   }
 
   void advance() {
     elapsedTicks = Math.min(durationTicks, elapsedTicks + 1);
+  }
+
+  double progress() {
+    return durationTicks <= 0 ? 1D : (double) elapsedTicks / durationTicks;
   }
 
   boolean complete() {
@@ -71,6 +81,7 @@ final class PackChannel {
     if (local != null) {
       local.cancel();
     }
+    cue.end();
     return true;
   }
 

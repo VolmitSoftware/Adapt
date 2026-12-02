@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Kinetics, first ability: a Crimson Cyclone slash at the end of a Moon Jump or a Terminal Toggle dive
@@ -69,9 +70,11 @@ public final class PlungingCut extends PairAbility<PlungingCut.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + bonus);
-    fx(use.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 14, 0.5D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.6F);
+    if (!FidelityKit.shock(use.center(), Math.max(1D, SwordsKit.cycloneRadius(player)), 1D, 8, player)) {
+      fx(use.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .burst(Particles.CRIT, 14, 0.5D)
+          .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.6F);
+    }
     return Outcome.INSTANT;
   }
 

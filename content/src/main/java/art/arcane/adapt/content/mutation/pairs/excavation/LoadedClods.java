@@ -5,6 +5,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationClods;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -24,7 +30,12 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Excavation leading Ranged, first ability: clods fly like loaded shots. Level 1 hits with Force Shot's extra punch,
@@ -33,10 +44,16 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class LoadedClods extends PairAbility<LoadedClods.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
+  private static final int MAX_FLIGHTS = 256;
   private final Clods.Pending pending = new Clods.Pending();
+  private final Map<UUID, Flown> flights = new ConcurrentHashMap<>();
+
+  private record Flown(ExcavationClods.Flight flight, Id block) {
+  }
 
   public LoadedClods(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -48,9 +65,15 @@ public final class LoadedClods extends PairAbility<LoadedClods.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       pending.mark(hit, 1D);
+      if (hit.flight() != null) {
+        flights.put(hit.target().uuid(), new Flown(hit.flight(), hit.block()));
+      }
     }
   }
 
@@ -64,6 +87,9 @@ public final class LoadedClods extends PairAbility<LoadedClods.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     pending.forget(e.player().uuid());
+    if (flights.size() > MAX_FLIGHTS) {
+      flights.clear();
+    }
   }
 
   @Override
@@ -75,11 +101,19 @@ public final class LoadedClods extends PairAbility<LoadedClods.Config> {
     double damage = e.damage() * (1D + getConfig().forceBonus);
     e.setDamage(damage);
     PlayerRef player = use.player();
+    Flown flown = flights.remove(target.uuid());
     if (use.level() >= 2) {
       target.addEffect(EffectInstance.of(SLOWNESS, getConfig().pinTicks, getConfig().pinAmplifier));
+      if (flown != null) {
+        pinned(target, flown.block());
+      }
     }
     if (use.level() >= 3) {
       LivingRef next = nextTarget(player, target);
+      if (next != null && flown != null
+          && flown.flight().bounce(next, flown.flight().damage() * getConfig().ricochetShare)) {
+        return Outcome.INSTANT;
+      }
       if (next != null) {
         double bounce = damage * getConfig().ricochetShare;
         AdaptApi.scheduler().runEntity(next, () -> {
@@ -89,11 +123,22 @@ public final class LoadedClods extends PairAbility<LoadedClods.Config> {
         }, 1L);
         Loc from = target.location().add(0D, 1D, 0D);
         Loc to = next.location().add(0D, 1D, 0D);
-        fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .line(Particles.CRIT, to.x() - from.x(), to.y() - from.y(), to.z() - from.z(), 8);
+        ExcavationFidelity.cue(this, from, "clod_ricochet", FxArgs.builder().vector("span", new Vec3(to.x() - from.x(),
+                to.y() - from.y(), to.z() - from.z())).build(), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx.line(Particles.CRIT, to.x() - from.x(), to.y() - from.y(), to.z() - from.z(), 8));
       }
     }
     return Outcome.INSTANT;
+  }
+
+  /** The clod stays stuck to the pinned target for the pin, drawn as a layer carrying the clod's block. */
+  private void pinned(LivingRef target, Id block) {
+    LayerPort layers = LayerPort.current();
+    if (layers.available()) {
+      layers.show(target, LayerSpec.of(ExcavationFidelity.cueId("clod_stuck"))
+          .item(AdaptApi.platform().host().items().create(block))
+          .forTicks(getConfig().pinTicks));
+    }
   }
 
   private @Nullable LivingRef nextTarget(PlayerRef player, LivingRef hit) {

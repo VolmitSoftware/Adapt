@@ -4,12 +4,18 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -104,6 +110,10 @@ public final class BladesmithsBench extends PairAbility<BladesmithsBench.Config>
     ItemRef merged = merge.event().currentItem().copy();
     merged.data().set(HEIRLOOM_KILLS, merge.kills());
     merge.event().setCurrentItem(merged);
+    cue(Refunds.bench(use.player()), new FxCue(CraftingPairCues.BLADESMITH, FxArgs.builder().integer("kills", merge.kills())
+            .vector("direction", use.player().location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter unused) -> {
+        });
     return Outcome.INSTANT;
   }
 

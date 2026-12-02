@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -66,11 +72,19 @@ public final class SinkerArrows extends PairAbility<SinkerArrows.Config> {
     }
     AdaptApi.scheduler().runEntity(target, () -> target.removeEffect(LEVITATION), 1L);
     double drop = byLevel(getConfig().dragBlocksByLevel, use.level());
+    int sinkTicks = byLevel(getConfig().noSwimTicksByLevel, use.level());
+    if (HunterFidelity.registered()) {
+      target.addEffect(EffectInstance.of(AdaptIds.Effects.SINKING, sinkTicks, Math.max(0, (int) Math.round(drop) - 1)));
+      cue(target, FxCue.of(RangedPairCues.SINKER_ARROWS), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.BUBBLE, 10, 0.4D));
+      return Outcome.INSTANT;
+    }
     target.setVelocity(new Vec3(target.velocity().x(), -Math.sqrt(drop) * getConfig().dragSpeedPerRootBlock, target.velocity().z()));
     if (sunk.size() < SUNK_LIMIT || sunk.containsKey(target.uuid())) {
       sunk.put(target.uuid(), new Sunk(target, AdaptApi.clock().tick() + byLevel(getConfig().noSwimTicksByLevel, use.level())));
     }
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.BUBBLE, 10, 0.4D);
+    cue(target, FxCue.of(RangedPairCues.SINKER_ARROWS), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.BUBBLE, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

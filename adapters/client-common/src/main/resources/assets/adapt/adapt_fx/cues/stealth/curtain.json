@@ -1,0 +1,40 @@
+{
+  "lifetime": 12,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:ink",
+        "radius": 0.9,
+        "points": 14,
+        "y": 1.2
+      },
+      "sound": {
+        "id": "minecraft:block.wool.place",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    },
+    {
+      "at": 3,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:ink",
+        "radius": 0.9,
+        "points": 14,
+        "y": 0.6
+      }
+    },
+    {
+      "at": 6,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:ink",
+        "radius": 0.9,
+        "points": 14,
+        "y": 0.0
+      }
+    }
+  ]
+}

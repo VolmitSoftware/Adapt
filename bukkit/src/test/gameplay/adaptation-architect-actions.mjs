@@ -60,7 +60,18 @@ export const architectBehaviorCases = new Map([
             return { assertions: ['unlearned bare-hand stone mining gives no stone', 'learned demolition instantly breaks the placed stone and restores its original item'], measurements: { unlearned, active } }
         },
     }],
+    ['adapt:architect/gravity_shift', {
+        stage: 'build-bridge', negativeWindowTicks: 10,
+        clientOnly: 'gravity turns come from the Adapt client mod key bindings, which protocol bots cannot press',
+        sound: 'minecraft:block.beacon.power_select', soundVolume: 0.5, soundPitch: 1.6,
+        trigger: unpressable,
+        verify: unpressable,
+    }],
 ])
+
+function unpressable() {
+    throw new Error('Gravity Shift needs the Adapt client mod key bindings; protocol bots cannot press them')
+}
 
 architectBehaviorCases.set('adapt:architect/scaffolder', {
     stage: 'build-bridge', negativeWindowTicks: 1,

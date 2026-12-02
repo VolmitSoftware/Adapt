@@ -11,6 +11,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.hunter.HunterTrophySkinner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +28,7 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Crafting leading Hunter, first ability: drops of a Trophy Skinner kill remember the species, and a weapon crafted
@@ -69,6 +71,11 @@ public final class TrophyForging extends PairAbility<TrophyForging.Config> {
     if (species == null || !isWeapon(weapon) || getActiveLevel(e.player()) <= 0) {
       return;
     }
+    ItemRef written = weapon.copy();
+    if (CraftingDeclarations.TROPHY_FORGED.write(written, species)) {
+      e.setResult(written);
+      return;
+    }
     ItemRef forged = FoodMarks.marked(weapon, BANE, species);
     List<String> lore = new ArrayList<>(forged.lore());
     lore.add(TextFormat.RED + Text.key(getLocalizationKey() + ".name").resolve() + ": " + TextFormat.GRAY
@@ -79,7 +86,7 @@ public final class TrophyForging extends PairAbility<TrophyForging.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    String bane = e.bow().data().get(BANE);
+    String bane = bane(e.bow());
     if (bane != null) {
       e.projectile().data().set(BANE, bane);
     }
@@ -91,17 +98,25 @@ public final class TrophyForging extends PairAbility<TrophyForging.Config> {
     String bane;
     if (e.damager() instanceof PlayerRef striker) {
       player = striker;
-      bane = striker.inventory().mainHand().data().get(BANE);
+      bane = bane(striker.inventory().mainHand());
     } else if (e.damager() instanceof ProjectileRef shot && shot.shooter() instanceof PlayerRef shooter) {
       player = shooter;
       String loosed = shot.data().get(BANE);
-      bane = loosed != null ? loosed : shot.item().data().get(BANE);
+      bane = loosed != null ? loosed : bane(shot.item());
     } else {
       return;
     }
     if (bane != null && bane.equals(e.entity().type().toString()) && getActiveLevel(player) > 0) {
       fire(player, null, e.entity().location(), false, e);
     }
+  }
+
+  /** The mob type a Trophy Forged {@code item} is bane to, or null. */
+  private static @Nullable String bane(@Nullable ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return null;
+    }
+    return CraftingDeclarations.TROPHY_FORGED.read(item).orElseGet(() -> item.data().get(BANE));
   }
 
   @Override

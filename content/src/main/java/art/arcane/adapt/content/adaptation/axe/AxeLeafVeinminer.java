@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -25,6 +27,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +38,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -95,7 +100,7 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
 
     PlayerRef p = e.player();
     ItemRef tool = p.inventory().mainHand();
-    if (!preference(p, AxePreferences.TRIGGER).accepts(p.isSneaking()) || !ItemKinds.isAxe(tool)) {
+    if (!preference(p, AxePreferences.TRIGGER).accepts(BindingRoute.vanilla(p, AxesDeclarations.Bindings.VEINMINE) ? p.isSneaking() : BindingRoute.down(p, AxesDeclarations.Bindings.VEINMINE)) || !ItemKinds.isAxe(tool)) {
       return;
     }
 
@@ -146,9 +151,11 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
       return;
     }
 
-    fx(player.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .line(Particles.VILLAGER_HAPPY, origin.x() + 0.5D, origin.y() + 0.5D, origin.z() + 0.5D, 5)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F);
+    cue(player.eyeLocation(), new FxCue(AxesDeclarations.CUE_LEAF_SWEEP, FxArgs.builder().vector("to", origin.location().add(0.5D, 0.5D, 0.5D).position())
+            .id("block", leafData.type()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .line(Particles.VILLAGER_HAPPY, origin.x() + 0.5D, origin.y() + 0.5D, origin.z() + 0.5D, 5)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F));
     List<BlockRef> brokenBlocks = AxeFelling.breakAll(this, player, origin, blockType, targets);
     emitLeafFeedback(player, origin, leafData, brokenBlocks, radius);
   }
@@ -168,24 +175,29 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
       }
       Loc center = new Loc(origin.world(), (sumX / leavesBroken) + 0.5D, (sumY / leavesBroken) + 0.5D, (sumZ / leavesBroken) + 0.5D);
       double extent = Math.min(3.0D, 1.0D + (radius * 0.35D));
-      timeline(center, FxKind.AESTHETIC, player)
-          .duration(8)
-          .priority(FxPriority.TRANSITION)
-          .cullRadius(24)
-          .frame((fx, tick, progress) -> {
-            fx.particle(Particles.blockCrack(leafData), 3, 0.0D, extent * 0.4D * (1.0D - progress), 0.0D, extent, 0.02D);
-            if (tick == 0) {
-              fx.chord(Sounds.BLOCK_AZALEA_LEAVES_BREAK, 0.7F, 1.0F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 1.3F);
-            }
-            if ((tick & 1) == 0) {
-              fx.particle(Particles.VILLAGER_HAPPY, 1, 0.0D, 0.0D, 0.0D, extent, 0.0D);
-            }
-          })
-          .start();
+      AxeFidelity.cue(this, center, AxesDeclarations.CUE_LEAF_FALL, FxArgs.builder().id("block", leafData.type())
+          .integer("count", leavesBroken).number("extent", extent).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player, () -> {
+          timeline(center, FxKind.AESTHETIC, player)
+              .duration(8)
+              .priority(FxPriority.TRANSITION)
+              .cullRadius(24)
+              .frame((fx, tick, progress) -> {
+                fx.particle(Particles.blockCrack(leafData), 3, 0.0D, extent * 0.4D * (1.0D - progress), 0.0D, extent, 0.02D);
+                if (tick == 0) {
+                  fx.chord(Sounds.BLOCK_AZALEA_LEAVES_BREAK, 0.7F, 1.0F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 1.3F);
+                }
+                if ((tick & 1) == 0) {
+                  fx.particle(Particles.VILLAGER_HAPPY, 1, 0.0D, 0.0D, 0.0D, extent, 0.0D);
+                }
+              })
+              .start();
+      });
       if (leavesBroken >= 40) {
-        fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-            .burst(Particles.VILLAGER_HAPPY, 6, 0.4D)
-            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
+        cue(center, new FxCue(AxesDeclarations.CUE_CANOPY_CLEAR, FxArgs.EMPTY),
+            FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> fallback
+                .burst(Particles.VILLAGER_HAPPY, 6, 0.4D)
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F));
       }
     }
   }

@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -33,10 +34,14 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
@@ -47,13 +52,14 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudGlyph;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.ServantFrame;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.minion.MinionTargeting;
 import art.arcane.adapt.content.minion.ServantOrder;
 import art.arcane.adapt.content.minion.ServantPack;
+import art.arcane.adapt.content.minion.SummonSpot;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -88,6 +94,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -168,6 +175,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private static final Id[] SHIELD_POOL = {Id.minecraft("shield")};
   private static final String PERMANENT = "∞";
   private static final long REROLL_GESTURE_MILLIS = 250L;
+  private static final double SERVANT_REACH = 5.0D;
   private static final int FOLLOW_UP_DELAY_TICKS = 11;
   private static final String ROLE_HEALTH = "role-health";
   private static final String ROLE_ATTACK = "role-attack";
@@ -191,6 +199,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private final Map<UUID, Threat> threats = new ConcurrentHashMap<>();
   private final Map<UUID, Long> servantThornsCooldowns = new ConcurrentHashMap<>();
   private final Map<UUID, Long> servantCurseCooldowns = new ConcurrentHashMap<>();
+  private Subscription raiseKey = Subscription.NONE;
   private final Map<UUID, Long> rerolls = new ConcurrentHashMap<>();
   private volatile PerkRefs perkRefs;
   private final ServiceRegistration minionKind = Minions.register(MINION_KIND);
@@ -293,7 +302,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    raiseKey.cancel();
+    raiseKey = BindingRoute.on(this, TragOulDeclarations.BIND_RAISE, this::raisePressed);
+  }
+
+  @Override
   public void unregister() {
+    raiseKey.cancel();
+    raiseKey = Subscription.NONE;
     super.unregister();
     minionKind.withdraw();
   }
@@ -381,7 +398,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking()) {
+    if (!BindingRoute.vanilla(p, TragOulDeclarations.BIND_RAISE) || !p.isSneaking()) {
       return;
     }
 
@@ -395,71 +412,97 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
 
     withAdaptedPlayer(p, () -> {
-      if (!allowsSummonInteraction(e) || rerolledJustNow(p)) {
-        return;
+      if (allowsSummonInteraction(e)) {
+        summon(p);
       }
-      int level = getActiveLevel(p);
-      if (level <= 0 || raisedByUpgrade(p)) {
-        return;
-      }
-
-      UUID id = p.uuid();
-      stances.put(id, preference(p, TragoulPreferences.STANCE));
-      if (!cooldowns.isReady(id, getCooldownMillis(level))) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.8F, FxKind.FUNCTIONAL, p);
-        return;
-      }
-
-      CopyOnWriteArrayList<MobRef> list = servants.computeIfAbsent(id, k -> new CopyOnWriteArrayList<>());
-      int golemancyLevel = golemancyLevel(p);
-      int cap = getServantCap(level, golemancyLevel);
-      int room = cap - ServantFrame.legion(id);
-      if (room <= 0 || (list.size() >= room
-          && (!getConfig().replaceOldestAtCap || !preferenceEnabled(p, TragoulPreferences.REPLACE)))) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.2F, FxKind.FUNCTIONAL, p);
-        return;
-      }
-
-      int boneCost = getBoneCost(level);
-      if (p.gameMode() != GameMode.CREATIVE) {
-        if (!p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
-          sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
-          return;
-        }
-        if (!payItemCost(p, "summon", bone(1), boneCost, () -> {
-          p.inventory().removeSimilar(bone(1), boneCost);
-          return true;
-        })) {
-          sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
-          return;
-        }
-      }
-
-      while (list.size() >= room) {
-        MobRef oldest = list.remove(0);
-        UUID oldestId = servantIdsByEntity.get(oldest);
-        if (oldestId == null) {
-          if (!AdaptApi.scheduler().runEntity(oldest, () -> removeServantOwned(id, oldest, true))) {
-            Minions.releaseBurden(id, oldest);
-          }
-          continue;
-        }
-        servantOwners.remove(oldestId);
-        servantOwnersByEntity.remove(oldest);
-        servantIdsByEntity.remove(oldest);
-        if (!AdaptApi.scheduler().runEntity(oldest, () -> removeServantOwned(id, oldest, true))) {
-          forgetServant(id, oldest, oldestId);
-        }
-      }
-
-      cooldowns.mark(id, getCooldownMillis(level));
-      packCaps.put(id, cap);
-      if (raise(p, p.location(), level, lifetime(level, getDurationTicks(level, golemancyLevel))) == null) {
-        return;
-      }
-      addStat(p, "tragoul.skeletal-servant.servants-summoned", 1);
-      xp(p, getConfig().xpPerSummon);
     });
+  }
+
+  private void raisePressed(PlayerRef p) {
+    withAdaptedPlayer(p, () -> {
+      MobRef servant = lookedServant(p);
+      if (servant != null) {
+        reroll(p, servant);
+      } else {
+        summon(p);
+      }
+    });
+  }
+
+
+  private @Nullable MobRef lookedServant(PlayerRef p) {
+    Loc eye = p.eyeLocation();
+    RayHit hit = p.world().rayTraceEntityHit(eye.position(), eye.direction(), SERVANT_REACH, 0.3D,
+        (EntityRef entity) -> entity instanceof MobRef mob && p.uuid().equals(servantOwnersByEntity.get(mob)));
+    return hit != null && hit.entity() instanceof MobRef servant ? servant : null;
+  }
+
+  private void summon(PlayerRef p) {
+    if (rerolledJustNow(p)) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0 || raisedByUpgrade(p)) {
+      return;
+    }
+
+    UUID id = p.uuid();
+    stances.put(id, preference(p, TragoulPreferences.STANCE));
+    if (!cooldowns.isReady(id, getCooldownMillis(level))) {
+      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.8F, FxKind.FUNCTIONAL, p);
+      return;
+    }
+
+    CopyOnWriteArrayList<MobRef> list = servants.computeIfAbsent(id, k -> new CopyOnWriteArrayList<>());
+    int golemancyLevel = golemancyLevel(p);
+    int cap = getServantCap(level, golemancyLevel);
+    int room = cap - ServantFrame.legion(id);
+    if (room <= 0 || (list.size() >= room
+        && (!getConfig().replaceOldestAtCap || !preferenceEnabled(p, TragoulPreferences.REPLACE)))) {
+      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.2F, FxKind.FUNCTIONAL, p);
+      return;
+    }
+
+    int boneCost = getBoneCost(level);
+    if (p.gameMode() != GameMode.CREATIVE) {
+      if (!p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
+        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
+        return;
+      }
+      if (!payItemCost(p, "summon", bone(1), boneCost, () -> {
+        p.inventory().removeSimilar(bone(1), boneCost);
+        return true;
+      })) {
+        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
+        return;
+      }
+    }
+
+    while (list.size() >= room) {
+      MobRef oldest = list.remove(0);
+      UUID oldestId = servantIdsByEntity.get(oldest);
+      if (oldestId == null) {
+        if (!AdaptApi.scheduler().runEntity(oldest, () -> removeServantOwned(id, oldest, true))) {
+          Minions.releaseBurden(id, oldest);
+        }
+        continue;
+      }
+      servantOwners.remove(oldestId);
+      servantOwnersByEntity.remove(oldest);
+      servantIdsByEntity.remove(oldest);
+      if (!AdaptApi.scheduler().runEntity(oldest, () -> removeServantOwned(id, oldest, true))) {
+        forgetServant(id, oldest, oldestId);
+      }
+    }
+
+    cooldowns.mark(id, getCooldownMillis(level));
+    packCaps.put(id, cap);
+    Loc at = ServantRise.available() ? SummonSpot.flank(p) : p.location();
+    if (raise(p, at, level, lifetime(level, getDurationTicks(level, golemancyLevel)), false) == null) {
+      return;
+    }
+    addStat(p, "tragoul.skeletal-servant.servants-summoned", 1);
+    xp(p, getConfig().xpPerSummon);
   }
 
   /** An upgrade that raises servants by hand in place of this adaptation's own summon. */
@@ -486,17 +529,23 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
    * drops nothing when it dies. Null when nothing rose. Call on the owner's thread.
    */
   public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks) {
-    return raise(owner, at, level, ServantLifetime.of(durationTicks, false, getConfig().lifetimeCeilingTicks,
-        getConfig().damageBonusPerExtraTenSeconds));
+    return raise(owner, at, level, durationTicks, false);
   }
 
-  private @Nullable MobRef raise(PlayerRef owner, Loc at, int level, ServantLifetime lifetime) {
+  /** As {@link #raise(PlayerRef, Loc, int, int)}; a {@code reassembled} servant gathers its bones on the spot. */
+  public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks, boolean reassembled) {
+    return raise(owner, at, level, ServantLifetime.of(durationTicks, false, getConfig().lifetimeCeilingTicks,
+        getConfig().damageBonusPerExtraTenSeconds), reassembled);
+  }
+
+  private @Nullable MobRef raise(PlayerRef owner, Loc at, int level, ServantLifetime lifetime, boolean reassembled) {
     UUID id = owner.uuid();
     stances.put(id, preference(owner, TragoulPreferences.STANCE));
     int slot = ServantRoles.freeSlot(occupiedSlots(id));
     ServantRole role = preference(owner, TragoulPreferences.slot(slot));
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    EntityRef spawned = at.world().spawn(SKELETON, at, (EntityRef created) -> {
+    Loc spot = SummonSpot.beside(owner, at);
+    EntityRef spawned = spot.world().spawn(SKELETON, spot, (EntityRef created) -> {
       Integrations.excludeFromStacking(created);
       created.data().set(SERVANT_KEY, id.toString());
       created.setPersistent(false);
@@ -517,7 +566,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     if (priorityTarget != null) {
       servant.setTarget(priorityTarget);
     }
-    playSummonRitual(servant.location(), owner);
+    Loc stand = servant.location();
+    ServantRise.mark(servant, id, role.ordinal());
+    if (!ServantRise.rise(this, servant, stand, owner, reassembled)) {
+      playSummonRitual(stand, owner);
+    }
     return servant;
   }
 
@@ -627,6 +680,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   @Handle(priority = EventPriority.LOWEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef victim)) {
+      return;
+    }
+
+    if (hitsOwnOwner(e.damager(), victim)) {
+      e.setCancelled(true);
       return;
     }
 
@@ -800,31 +858,33 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef servant)
+    if (!BindingRoute.vanilla(p, TragOulDeclarations.BIND_RAISE) || !p.isSneaking() || e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef servant)
         || !BONE.equals(p.inventory().mainHand().type()) || !p.uuid().equals(servantOwnersByEntity.get(servant))) {
       return;
     }
+    withAdaptedPlayer(p, () -> reroll(p, servant));
+  }
+
+  private void reroll(PlayerRef p, MobRef servant) {
     ServantRecord record = records.get(servant.uuid());
     if (record == null) {
       return;
     }
-    withAdaptedPlayer(p, () -> {
-      PlayerProfile profile = getPlayer(p);
-      if (getActiveLevel(p) <= 0 || profile == null) {
-        return;
-      }
-      rerolls.put(p.uuid(), System.currentTimeMillis());
-      PlayerPreference<ServantRole> slot = TragoulPreferences.slot(record.slot());
-      ServantRole chosen = nextRole(preference(p, slot), (ServantRole candidate) -> profile.preferences().set(getId(), slot, candidate));
-      if (chosen == null) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
-        return;
-      }
-      sfx(servant.location(), Sounds.ITEM_ARMOR_EQUIP_CHAIN, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
-      p.sendActionBar(Text.renderFor(p.uuid(), () -> TextFormat.GRAY + Markup.escape(Text.key("adapt.tragoul.preferences.slot_"
-          + (TragoulPreferences.SLOTS.indexOf(slot) + 1)).resolve()) + ": " + TextFormat.WHITE
-          + Markup.escape(Text.key("adapt.tragoul.preferences." + chosen.name().toLowerCase(Locale.ROOT)).resolve())));
-    });
+    PlayerProfile profile = getPlayer(p);
+    if (getActiveLevel(p) <= 0 || profile == null) {
+      return;
+    }
+    rerolls.put(p.uuid(), System.currentTimeMillis());
+    PlayerPreference<ServantRole> slot = TragoulPreferences.slot(record.slot());
+    ServantRole chosen = nextRole(preference(p, slot), (ServantRole candidate) -> profile.preferences().set(getId(), slot, candidate));
+    if (chosen == null) {
+      sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
+      return;
+    }
+    sfx(servant.location(), Sounds.ITEM_ARMOR_EQUIP_CHAIN, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
+    p.sendActionBar(Text.renderFor(p.uuid(), () -> TextFormat.GRAY + Markup.escape(Text.key("adapt.tragoul.preferences.slot_"
+        + (TragoulPreferences.SLOTS.indexOf(slot) + 1)).resolve()) + ": " + TextFormat.WHITE
+        + Markup.escape(Text.key("adapt.tragoul.preferences." + chosen.name().toLowerCase(Locale.ROOT)).resolve())));
   }
 
   /** The first role after {@code current} that {@code choose} accepts, or null when it accepts none. */
@@ -1117,10 +1177,12 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
     Loc location = servant.location().add(0, 1.0D, 0);
     if (effect.thornsApplied()) {
-      fx(location, FxPriority.TRAIL, FxKind.AESTHETIC, effect.owner()).particle(Particles.CRIT, 2, 0, 0, 0, 0.15D, 0.02D);
+      TragoulCues.play(this, location, TragOulDeclarations.CUE_SERVANT_WARD, FxArgs.EMPTY, FxPriority.TRAIL, effect.owner(),
+          (FxEmitter fx) -> fx.particle(Particles.CRIT, 2, 0, 0, 0, 0.15D, 0.02D));
     }
     if (effect.frailtyApplied()) {
-      fx(location, FxPriority.TRAIL, FxKind.AESTHETIC, effect.owner()).particle(Particles.WARPED_SPORE, 2, 0, 0, 0, 0.15D, 0.02D);
+      TragoulCues.play(this, location, TragOulDeclarations.CUE_SERVANT_BLIGHT, FxArgs.EMPTY, FxPriority.TRAIL,
+          effect.owner(), (FxEmitter fx) -> fx.particle(Particles.WARPED_SPORE, 2, 0, 0, 0, 0.15D, 0.02D));
     }
   }
 
@@ -1219,11 +1281,15 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       double newHealth = Math.min(maxHealth, currentHealth + effect.heal());
       if (newHealth > currentHealth) {
         servant.setHealth(newHealth);
-        fx(servant.location().add(0, 1.2D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, AdaptApi.platform().host().player(effect.ownerId())).particle(Particles.SOUL, 4, 0, 0, 0, 0.2D, 0.02D);
+        TragoulCues.play(this, servant.location().add(0, 1.2D, 0), TragOulDeclarations.CUE_SERVANT_MEND, FxArgs.EMPTY,
+            FxPriority.TRAIL, AdaptApi.platform().host().player(effect.ownerId()),
+            (FxEmitter fx) -> fx.particle(Particles.SOUL, 4, 0, 0, 0, 0.2D, 0.02D));
       }
     }
     if (effect.plague()) {
-      fx(servant.location().add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, AdaptApi.platform().host().player(effect.ownerId())).particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.15D, 0.02D);
+      TragoulCues.play(this, servant.location().add(0, 1.0D, 0), TragOulDeclarations.CUE_SERVANT_BLIGHT, FxArgs.EMPTY,
+          FxPriority.TRAIL, AdaptApi.platform().host().player(effect.ownerId()),
+          (FxEmitter fx) -> fx.particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.15D, 0.02D));
     }
   }
 
@@ -1499,7 +1565,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       servant.setTarget(snapshot.entity());
     }
     if (showFx) {
-      fx(servant.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, threat.owner()).particle(Particles.SCULK_SOUL, 3, 0, 0, 0, 0.2D, 0.02D);
+      TragoulCues.play(this, servant.location().add(0, 1.0D, 0), TragOulDeclarations.CUE_SERVANT_THREAT, FxArgs.EMPTY,
+          FxPriority.COMBAT, threat.owner(), (FxEmitter fx) -> fx.particle(Particles.SCULK_SOUL, 3, 0, 0, 0, 0.2D, 0.02D));
     }
     return true;
   }
@@ -1575,10 +1642,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   void crumbleFx(MobRef servant) {
     UUID servantOwnerId = getServantOwnerId(servant);
     PlayerRef cause = servantOwnerId == null ? null : AdaptApi.platform().host().player(servantOwnerId);
-    fx(servant.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .particle(Particles.SOUL, 4, 0, 0.4D, 0, 0.3D, 0.03D)
-        .dustBurst(SERVANT_BONE, 4, 0.3D, 1.0F)
-        .chord(Sounds.ENTITY_SKELETON_DEATH, 0.7F, 1.3F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.4F, 0.9F);
+    TragoulCues.play(this, servant.location().add(0, 1.0D, 0), TragOulDeclarations.CUE_SERVANT_CRUMBLE, FxArgs.EMPTY,
+        FxPriority.TRANSITION, cause, (FxEmitter fx) -> fx
+            .particle(Particles.SOUL, 4, 0, 0.4D, 0, 0.3D, 0.03D)
+            .dustBurst(SERVANT_BONE, 4, 0.3D, 1.0F)
+            .chord(Sounds.ENTITY_SKELETON_DEATH, 0.7F, 1.3F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.4F, 0.9F));
   }
 
   private static void configureBurden(Config config) {
@@ -1708,6 +1776,12 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     record.role(role);
     armHands(servant, Math.max(1, level), role, ThreadLocalRandom.current());
     applyRoleAttributes(servant, role);
+    UUID ownerId = servantOwnersByEntity.get(servant);
+    if (ownerId != null && ServantRise.mark(servant, ownerId, role.ordinal())) {
+      TragoulCues.play(this, servant, TragOulDeclarations.CUE_ROLE_SWITCH,
+          FxArgs.builder().integer("role", role.ordinal()).build(), FxPriority.COMBAT, null, (FxEmitter ignored) -> {
+          });
+    }
     double after = servant.attributeValue(Attributes.MAX_HEALTH);
     if (!Double.isNaN(after) && after > 0D) {
       servant.setHealth(Math.max(0.5D, after * share));
@@ -1838,6 +1912,21 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
 
     return null;
+  }
+
+  /**
+   * Whether {@code damager}, or the shooter behind it, is a minion of {@code victim}: a servant, decoy, golem or any
+   * registered minion never hurts the player who owns it.
+   */
+  static boolean hitsOwnOwner(@Nullable EntityRef damager, PlayerRef victim) {
+    EntityRef source = damager;
+    if (source instanceof ProjectileRef projectile && projectile.shooter() != null) {
+      source = projectile.shooter();
+    }
+    if (source == null || source.uuid().equals(victim.uuid())) {
+      return false;
+    }
+    return Minions.ownerOf(source).map(victim.uuid()::equals).orElse(false);
   }
 
   private ServantDamager resolveServantDamager(EntityRef damager) {

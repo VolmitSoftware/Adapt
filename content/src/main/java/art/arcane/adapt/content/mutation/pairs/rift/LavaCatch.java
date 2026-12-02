@@ -3,10 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftMagnet;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -18,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Set;
 
@@ -59,6 +64,7 @@ public final class LavaCatch extends PairAbility<LavaCatch.Config> {
     }
     PlayerRef player = use.player();
     ItemRef original = item.item().copy();
+    Loc from = item.location();
     if (original == null || original.isEmpty() || !canSnatchItem(player, item)) {
       return Outcome.MISSED;
     }
@@ -69,7 +75,12 @@ public final class LavaCatch extends PairAbility<LavaCatch.Config> {
     if (!item.isValid() || item.isDead()) {
       e.setCancelled(true);
     }
-    RiftVoidMagnet.pullFx(this, player, moved);
+    if (RiftFidelity.flies()) {
+      RiftFidelity.tear(this, from.add(0D, 0.8D, 0D), player);
+      fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F);
+    } else {
+      RiftVoidMagnet.pullFx(this, player, moved);
+    }
     return Outcome.INSTANT;
   }
 

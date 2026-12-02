@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,15 +14,19 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Set;
@@ -30,6 +37,8 @@ import java.util.Set;
  * for the hold time so the stage stays put, then weathers on as usual.
  */
 public final class PatinaBrew extends PairAbility<PatinaBrew.Config> {
+  private static final Id FRONT = LayerLook.declare(Id.adapt("brewing/patina_front"), LayerLook.tint(Id.minecraft("oxidized_copper"), 0xCC4FA88A));
+  private static final int FRONT_TICKS = 16;
   private static final Id DECAY = Id.minecraft("wither");
   private static final Id HASTE = Id.minecraft("haste");
   private static final int TOP_STAGE = 3;
@@ -74,8 +83,13 @@ public final class PatinaBrew extends PairAbility<PatinaBrew.Config> {
           body.setWeathering(stage, false);
         }
       }, holdTicks);
-      fx(body.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-          .particle(step > 0 ? Particles.WAX_ON : Particles.SCRAPE, 12, 0.4D, 0.5D, 0.4D, 0D, 0D);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(body, LayerSpec.of(FRONT).value(stage).tint(Rgb.of(step > 0 ? 0x4FA88A : 0xD8885A))
+            .forTicks(FRONT_TICKS));
+      }
+      cue(body.location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.PATINA_FRONT), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fallback) -> fallback
+          .particle(step > 0 ? Particles.WAX_ON : Particles.SCRAPE, 12, 0.4D, 0.5D, 0.4D, 0D, 0D));
       changed++;
     }
     return changed > 0 ? Outcome.INSTANT : Outcome.MISSED;

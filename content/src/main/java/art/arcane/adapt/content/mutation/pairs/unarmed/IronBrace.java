@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,6 +28,7 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Unarmed leading Kinetics, third ability: a hit taken mid combo braces you as Quake Guard does. */
 public final class IronBrace extends PairAbility<IronBrace.Config> {
+  private static final Id SHEEN = LayerLook.declare(Id.adapt("unarmed/iron_sheen"), LayerLook.tint(Id.minecraft("iron_block"), 0xCCE0E0E0));
   public IronBrace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
     needs(PlatformNeed.attribute(Attributes.KNOCKBACK_RESISTANCE));
@@ -48,7 +54,9 @@ public final class IronBrace extends PairAbility<IronBrace.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "brace", Attributes.KNOCKBACK_RESISTANCE,
         getConfig().resistance, AttributeOperation.ADD_VALUE, ticks);
     UnarmedKit.holdCombo(player);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).ring(Particles.CRIT, 0.8D, 10, 0.1D);
+    UnarmedFx.layer(player, SHEEN, 1, null, ticks, null);
+    cue(player.location(), FxCue.of(UnarmedDeclarations.cue("brace")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.ring(Particles.CRIT, 0.8D, 10, 0.1D));
     return Outcome.lasting(player, ticks);
   }
 

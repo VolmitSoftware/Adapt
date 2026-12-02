@@ -25,6 +25,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -128,9 +131,10 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
     UUID id = p.uuid();
     if (chargeThrottle.isReady(id, 400L)) {
       chargeThrottle.mark(id);
-      fx(p.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.3D, 0.03D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.8F);
+      EnchantingCues.play(this, p.eyeLocation(), EnchantingDeclarations.CUE_ECHO_CHARGE, EnchantingCues.facing(p), FxPriority.AMBIENT, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.3D, 0.03D)
+              .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.8F));
     }
   }
 
@@ -142,6 +146,15 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
 
 
   private void upgradeFx(PlayerRef p) {
+    EnchantingCues.play(this, p, EnchantingDeclarations.CUE_ECHO_FLARE, FxArgs.builder().flag("held", true).build(),
+        FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            upgradeParticles(p);
+          }
+        });
+  }
+
+  private void upgradeParticles(PlayerRef p) {
     timeline(p, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)

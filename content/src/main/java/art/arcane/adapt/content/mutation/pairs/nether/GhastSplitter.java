@@ -3,16 +3,22 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -26,6 +32,8 @@ import org.jetbrains.annotations.Nullable;
  * bursting harmlessly short of you.
  */
 public final class GhastSplitter extends PairAbility<GhastSplitter.Config> {
+  private Subscription splitKey = Subscription.NONE;
+
   public GhastSplitter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
   }
@@ -35,13 +43,33 @@ public final class GhastSplitter extends PairAbility<GhastSplitter.Config> {
     statLore(v, Format.f(byLevel(getConfig().rangeByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    splitKey = BindingRoute.on(this, NetherDeclarations.Bindings.FIREBALL_SPLIT, (PlayerRef player) -> {
+      if (ItemKinds.isAxe(player.inventory().mainHand())) {
+        split(player);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    splitKey.cancel();
+    splitKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerAnimationEvent e) {
     PlayerRef player = e.player();
-    if (e.isCancelled() || e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
+    if (!BindingRoute.vanilla(player, NetherDeclarations.Bindings.FIREBALL_SPLIT) || e.isCancelled() || e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
         || !ItemKinds.isAxe(player.inventory().mainHand())) {
       return;
     }
+    split(player);
+  }
+
+  private void split(PlayerRef player) {
     int level = getActiveLevel(player);
     if (level <= 0) {
       return;
@@ -58,10 +86,14 @@ public final class GhastSplitter extends PairAbility<GhastSplitter.Config> {
     if (fireball == null || !fireball.isValid()) {
       return Outcome.MISSED;
     }
-    fx(fireball.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    FxCue split = new FxCue(NetherDeclarations.Cues.FIREBALL_SPLIT, FxArgs.builder()
+        .vector("velocity", fireball.velocity())
+        .number("yaw", use.player().location().yaw())
+        .build());
+    cue(fireball.location(), split, FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.FLAME, 16, 0.6D)
         .burst(Particles.SMOKE, 10, 0.6D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.6F);
+        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.6F));
     fireball.remove();
     return Outcome.INSTANT;
   }

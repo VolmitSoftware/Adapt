@@ -28,19 +28,26 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
@@ -73,6 +80,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -110,6 +118,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   private final Map<UUID, Long> lockRequests = playerState();
   private final Map<UUID, GlowTarget> viewerGlow = playerState();
   private final Map<UUID, HomingState> homing = new ConcurrentHashMap<>();
+  private final Map<UUID, SeekingBolt> bolts = new ConcurrentHashMap<>();
   private final Map<UUID, PendingLaunch> pendingLaunches = new ConcurrentHashMap<>();
   private final Map<UUID, ContinuationRequest> pendingContinuations = new ConcurrentHashMap<>();
   private final Map<UUID, ProjectileRef> retiringSources = new ConcurrentHashMap<>();
@@ -248,6 +257,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     int piercingPasses = resolvePiercingPasses(player);
     int ricochetPasses = resolveRicochetPasses(player);
     long lifecycleToken = lifecycle.current();
+    if (launchBolt(player, arrow, lock.target(), piercingPasses, ricochetPasses)) {
+      pendingLaunchBudget.release();
+      rewardInitialAdmissionOwned(player, lock.target(), level, lifecycleToken);
+      return;
+    }
     UUID arrowId = arrow.uuid();
     PendingLaunch launch = new PendingLaunch(
         arrow,
@@ -360,11 +374,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
 
     Loc victimLocation = victim.location();
-    fx(victimLocation.add(0, victim.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner)
-        .dustBurst(SEEKER_RED, 14, 0.4D, 1.4F)
+    cue(victimLocation.add(0, victim.height() * 0.6D, 0), new FxCue(RangedFidelity.CUE_HEARTSEEKER_HIT, FxArgs.builder().vector("direction", arrow.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner,
+        (FxEmitter emitter) -> emitter.dustBurst(SEEKER_RED, 14, 0.4D, 1.4F)
         .dustRing(SEEKER_RED, 1.0D, 16, 1.2F)
         .chord(Sounds.ENTITY_ARROW_HIT_PLAYER, 0.8F, 1.2F,
-            Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 0.9F);
+            Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 0.9F));
     rewardHit(state.owner);
 
     if (state.passBudget.total() <= 0) {
@@ -422,6 +436,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     lockRequests.remove(playerId);
     viewerGlow.remove(playerId);
     ViewerGlowPort.current().discardViewer(playerId);
+    for (SeekingBolt shot : new ArrayList<>(bolts.values())) {
+      if (shot.ownerId().equals(playerId) && bolts.remove(shot.boltId(), shot)) {
+        shot.bolt().remove();
+      }
+    }
     cancelPendingLaunches(playerId);
     cancelPendingContinuations(playerId);
     cancelCandidateBatches(playerId);
@@ -459,6 +478,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     expireCandidateBatches();
     drainQueuedReseeks();
     dispatchActiveArrows();
+    settleBolts();
   }
 
   @Override
@@ -501,6 +521,10 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       }
     }
     homing.clear();
+    for (SeekingBolt shot : bolts.values()) {
+      shot.bolt().remove();
+    }
+    bolts.clear();
 
     for (QueuedReseek request : reseekReservations.values()) {
       request.release();
@@ -548,10 +572,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     locks.put(playerId, new Lock(snapshot, now));
     enqueueLock(playerId);
     applyGlowOwned(player, snapshot);
-    fx(snapshot.entity(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-        .dustRing(SEEKER_RED, 0.7D, 14, 1.0F)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.9F,
-            Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.35F, 0.6F);
+    cue(snapshot.entity(), FxCue.of(RangedFidelity.CUE_SEEKER_LOCK), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        (FxEmitter fallback) -> fallback
+            .dustRing(SEEKER_RED, 0.7D, 14, 1.0F)
+            .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.9F,
+                Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.35F, 0.6F));
   }
 
   private void admitInitialArrowOwned(PlayerRef owner, UUID ownerId, ProjectileRef arrow,
@@ -717,9 +742,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     pendingContinuations.remove(sourceId, request);
     retiringSources.put(sourceId, source);
     retireHitArrow(source);
-    fx(request.template().source(), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner)
-        .dustRing(SEEKER_RED, 0.6D, 12, 1.0F)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.6F, 2.0F);
+    cue(request.template().source(), new FxCue(RangedFidelity.CUE_SEEKER_PASS, FxArgs.builder()
+            .vector("direction", request.template().exitDirection()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        state.owner, (FxEmitter fallback) -> fallback
+            .dustRing(SEEKER_RED, 0.6D, 12, 1.0F)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.6F, 2.0F));
 
     beginContinuationRetargetOwned(state, request.fallback());
   }
@@ -776,9 +803,10 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     coordinator.remove(arrow.uuid(), state.generation);
     applyGlow(state.owner, null);
     if (arrow.isValid()) {
-      fx(arrow.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner)
-          .dustBurst(SEEKER_RED, 5, 0.25D, 1.0F)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.4F, 0.8F);
+      cue(arrow.location(), new FxCue(RangedFidelity.CUE_SEEKER_SNUFF, FxArgs.builder().flag("block", true).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner, (FxEmitter fallback) -> fallback
+              .dustBurst(SEEKER_RED, 5, 0.25D, 1.0F)
+              .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.4F, 0.8F));
       retireHitArrow(arrow);
     }
   }
@@ -794,10 +822,10 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     addStat(owner, "ranged.heartseeker.seeks", 1);
     xp(owner, Math.max(0D, getConfig().xpPerSeek));
     applyGlowOwned(owner, target);
-    fx(owner.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
-        .dustRing(SEEKER_RED, 0.9D, 16, 1.1F)
+    cue(owner.location().add(0, 1.2D, 0), new FxCue(RangedFidelity.CUE_HEARTSEEKER_RELEASE, FxArgs.builder().vector("direction", owner.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.dustRing(SEEKER_RED, 0.9D, 16, 1.1F)
         .chord(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.7F, 1.8F,
-            Sounds.ENTITY_ARROW_SHOOT, 0.6F, 0.7F);
+            Sounds.ENTITY_ARROW_SHOOT, 0.6F, 0.7F));
   }
 
   private void rewardHit(PlayerRef owner) {
@@ -1578,9 +1606,10 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       } else {
         restoreArrowOwned(arrow, state);
         if (showFx) {
-          fx(arrow.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner)
-              .dustBurst(SEEKER_RED, 5, 0.25D, 0.9F)
-              .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.4F, 0.7F);
+          cue(arrow.location(), FxCue.of(RangedFidelity.CUE_SEEKER_SNUFF), FxPriority.TRANSITION, FxKind.AESTHETIC,
+              state.owner, (FxEmitter fallback) -> fallback
+                  .dustBurst(SEEKER_RED, 5, 0.25D, 0.9F)
+                  .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.4F, 0.7F));
         }
       }
     }
@@ -1864,6 +1893,87 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     } else {
       viewerGlow.remove(viewerId);
     }
+  }
+
+  /**
+   * Fires the shot as one bolt that homes with the same turn rate on both sides, so the client draws the curve every
+   * frame; it passes through and bounces as Piercing and Ricochet allow. False where bolts do not exist.
+   */
+  private boolean launchBolt(PlayerRef player, ProjectileRef arrow, TargetSnapshot target, int piercingPasses,
+                             int ricochetPasses) {
+    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .damage(Math.ceil(arrow.damage() * arrow.velocity().length()))
+        .gravity(0D)
+        .drag(0D)
+        .lifetimeTicks(getMaxFlightTicks())
+        .pierce(piercingPasses)
+        .bounces(ricochetPasses)
+        .onHit(this::onBoltHit)
+        .build();
+    Optional<Bolt> bolt = RangedFidelity.seek(arrow, target.entity(), spec, getTurnDegreesPerTick());
+    bolt.ifPresent((Bolt fired) -> {
+      UUID boltId = fired.entity().uuid();
+      bolts.put(boltId, new SeekingBolt(fired, boltId, player, player.uuid(), target));
+    });
+    return bolt.isPresent();
+  }
+
+  /** A bolt strike: the mark's hit cue and reward, and the mark ends once the bolt reaches it or stops. */
+  private void onBoltHit(BoltHit hit) {
+    SeekingBolt shot = bolts.get(hit.bolt().entity().uuid());
+    if (shot == null) {
+      return;
+    }
+    EntityRef struck = hit.entity();
+    boolean reachedMark = struck != null && struck.uuid().equals(shot.target().entityId());
+    if (struck instanceof LivingRef victim) {
+      cue(victim.location().add(0, victim.height() * 0.6D, 0), new FxCue(RangedFidelity.CUE_HEARTSEEKER_HIT,
+              FxArgs.builder().vector("direction", hit.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+          shot.owner(), (FxEmitter emitter) -> emitter.dustBurst(SEEKER_RED, 14, 0.4D, 1.4F)
+              .dustRing(SEEKER_RED, 1.0D, 16, 1.2F)
+              .chord(Sounds.ENTITY_ARROW_HIT_PLAYER, 0.8F, 1.2F,
+                  Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 0.9F));
+      rewardHit(shot.owner());
+    }
+    if (reachedMark && !hit.last()) {
+      shot.bolt().home(struck, 0D);
+    }
+    if (reachedMark || hit.last()) {
+      settleBolt(shot);
+    }
+  }
+
+  /** Ends the mark of every bolt that stopped, or whose target died or left. */
+  private void settleBolts() {
+    if (bolts.isEmpty()) {
+      return;
+    }
+    for (SeekingBolt shot : new ArrayList<>(bolts.values())) {
+      LivingRef target = shot.target().entity();
+      if (!shot.bolt().active() || !target.isValid() || target.isDead() || !shot.owner().isOnline()) {
+        settleBolt(shot);
+      }
+    }
+  }
+
+  private void settleBolt(SeekingBolt shot) {
+    if (!bolts.remove(shot.boltId(), shot)) {
+      return;
+    }
+    UUID targetId = shot.target().entityId();
+    for (SeekingBolt other : bolts.values()) {
+      if (other.ownerId().equals(shot.ownerId()) && other.target().entityId().equals(targetId)) {
+        return;
+      }
+    }
+    withPlayerThread(shot.owner(), () -> {
+      GlowTarget current = viewerGlow.get(shot.ownerId());
+      Lock lock = locks.get(shot.ownerId());
+      if (current != null && current.entityId().equals(targetId)
+          && (lock == null || !lock.target().entityId().equals(targetId))) {
+        applyGlowOwned(shot.owner(), null);
+      }
+    });
   }
 
   private void unsetGlowOwned(PlayerRef viewer, GlowTarget target) {
@@ -2173,6 +2283,9 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   }
 
   private record GlowTarget(UUID entityId, int runtimeEntityId) {
+  }
+
+  private record SeekingBolt(Bolt bolt, UUID boltId, PlayerRef owner, UUID ownerId, TargetSnapshot target) {
   }
 
   private record PendingLaunch(ProjectileRef arrow, PlayerRef owner, UUID ownerId,

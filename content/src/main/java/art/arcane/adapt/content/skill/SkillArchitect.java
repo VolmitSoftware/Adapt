@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -41,6 +44,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.content.adaptation.architect.ArchitectElevator;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.content.adaptation.architect.ArchitectGlass;
+import art.arcane.adapt.content.adaptation.architect.ArchitectGravityShift;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.adaptation.architect.ArchitectScaffolder;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSmartShape;
@@ -64,8 +68,8 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
-import java.util.Set;
 import java.util.Locale;
+import java.util.Set;
 
 public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
   public static final Id ID = Id.adapt("architect");
@@ -168,6 +172,13 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     registerAdaptation(ArchitectDemolition.ID, ArchitectDemolition::new);
     registerAdaptation(ArchitectStonecutterSavant.ID, ArchitectStonecutterSavant::new);
     registerAdaptation(ArchitectBrickbat.ID, ArchitectBrickbat::new);
+    registerAdaptation(ArchitectGravityShift.ID, ArchitectGravityShift::new);
+    registerGroup(Text.key("adapt.skill.architect.group.building"), List.of(ArchitectPlacement.ID, ArchitectFoundation.ID,
+        ArchitectScaffolder.ID, ArchitectSupplyLine.ID, ArchitectSteadyHands.ID, ArchitectSmartShape.ID, ArchitectChalkLine.ID));
+    registerGroup(Text.key("adapt.skill.architect.group.working"), List.of(ArchitectGlass.ID, ArchitectDemolition.ID,
+        ArchitectStonecutterSavant.ID, ArchitectBrickbat.ID));
+    registerGroup(Text.key("adapt.skill.architect.group.moving"), List.of(ArchitectElevator.ID, ArchitectWirelessRedstone.ID,
+        ArchitectGravityShift.ID));
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.architect"), Text.key("adapt.mutated.adjective.architect"))
         .fuel(ArchitectFuel::new)
@@ -201,9 +212,11 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
           adaptPlayer.addStat("architect.builds.high", 1);
           if (highBuildPing.isReady(p.uuid(), 5000)) {
             highBuildPing.mark(p.uuid());
-            fx(block.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-                .column(Particles.END_ROD, 3, 1.4)
-                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.9f);
+            cue(block.location().add(0.5, 1.0, 0.5), new FxCue(ArchitectDeclarations.Cues.HIGH_BUILD,
+                    FxArgs.builder().integer("y", block.y()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+                (FxEmitter fallback) -> fallback
+                    .column(Particles.END_ROD, 3, 1.4)
+                    .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.9f));
           }
         }
 

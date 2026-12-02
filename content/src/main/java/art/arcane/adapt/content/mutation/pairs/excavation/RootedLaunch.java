@@ -4,12 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +33,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** Excavation leading Chronos, second ability: mobs Earth Mover throws come down rooted in place. */
 public final class RootedLaunch extends PairAbility<RootedLaunch.Config> {
+  private Subscription waveHook = Subscription.NONE;
+
   private final Launches launches = new Launches();
 
   public RootedLaunch(MutationSlot slot) {
@@ -35,6 +44,17 @@ public final class RootedLaunch extends PairAbility<RootedLaunch.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().rootTicksByLevel, level) * 50D, 1), 1);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    waveHook = launches.follow(this);
+  }
+
+  @Override
+  public void unregister() {
+    waveHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -72,8 +92,15 @@ public final class RootedLaunch extends PairAbility<RootedLaunch.Config> {
         return;
       }
       if (target.isOnGround()) {
-        ChronosRoot.root(target, rootTicks, getConfig().slownessAmplifier);
-        ChronosAberrantTouch.rootFx(this, target);
+        TimePort time = TimePort.current();
+        if (time.entitiesAvailable() && time.scale(target, 0D, rootTicks)) {
+          ExcavationFidelity.cue(this, target, "rooted_launch", FxArgs.builder().integer("ticks", rootTicks).build(),
+              FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+              });
+        } else {
+          ChronosRoot.root(target, rootTicks, getConfig().slownessAmplifier);
+          ChronosAberrantTouch.rootFx(this, target);
+        }
         cancel(handle);
       }
     }, getConfig().checkTicks, getConfig().checkTicks, null));

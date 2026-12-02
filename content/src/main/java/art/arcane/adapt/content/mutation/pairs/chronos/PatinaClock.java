@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -27,6 +29,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * a time, and a chrono bottle used on copper spends stored time to age it one stage at once.
  */
 public final class PatinaClock extends AuraPulse<PatinaClock.Config> {
+  private static final Id CUE = Id.adapt("chronos/patina_clock");
+
   public PatinaClock(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"), 5000L);
   }
@@ -73,8 +77,9 @@ public final class PatinaClock extends AuraPulse<PatinaClock.Config> {
       if (next != null && ages(block) && ThreadLocalRandom.current().nextDouble() < chance
           && canBlockPlace(use.player(), block.location())) {
         block.setType(next, false);
-        fx(block.location().add(0.5D, 1D, 0.5D), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
-            .particle(Particles.END_ROD, 3, 0.3D, 0.1D, 0.3D, 0.01D, 0D);
+        cue(block.location().add(0.5D, 1D, 0.5D), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+            (FxEmitter cueFx) -> cueFx
+            .particle(Particles.END_ROD, 3, 0.3D, 0.1D, 0.3D, 0.01D, 0D));
         aged = true;
       }
     }

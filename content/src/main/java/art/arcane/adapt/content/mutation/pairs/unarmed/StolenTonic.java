@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,10 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.brewing.BrewingLingering;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.blocking.ParryTonic;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +26,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Unarmed leading Brewing, first ability: a Sucker Punch rips a beneficial effect off the target and onto you. */
 public final class StolenTonic extends PairAbility<StolenTonic.Config> {
@@ -65,8 +72,11 @@ public final class StolenTonic extends PairAbility<StolenTonic.Config> {
     }
     victim.removeEffect(best.type());
     player.addEffect(EffectInstance.of(best.type(), ticks, best.amplifier()));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 10, 0.3D, 0.4D, 0.3D, 0.05D, 0D);
+    Loc chest = player.location().add(0D, 1D, 0D);
+    cue(chest, new FxCue(UnarmedDeclarations.cue("stolen_tonic"), UnarmedFx.offset(FxArgs.builder(), chest,
+        victim.location().add(0D, 1D, 0D)).color("tint", ParryTonic.vialColor(best.type())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+        .particle(Particles.WITCH, 10, 0.3D, 0.4D, 0.3D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

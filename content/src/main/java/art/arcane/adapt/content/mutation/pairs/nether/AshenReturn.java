@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -88,13 +94,18 @@ public final class AshenReturn extends PairAbility<AshenReturn.Config> {
       return Outcome.MISSED;
     }
     e.setCancelled(true);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.ASH, 16, 0.5D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.RIFT_TEAR), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.ASH, 16, 0.5D));
     player.teleport(to, TeleportCause.PLUGIN);
     player.setFireTicks(0);
     player.setFallDistance(0F);
-    fx(to.add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.REVERSE_PORTAL, 16, 0.5D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 0.9F);
+    cue(to.add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.RIFT_TEAR), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .burst(Particles.REVERSE_PORTAL, 16, 0.5D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 0.9F));
+    if (ScreenPort.current().renders(player)) {
+      ScreenPort.current().play(player, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 8));
+    }
     return Outcome.INSTANT;
   }
 

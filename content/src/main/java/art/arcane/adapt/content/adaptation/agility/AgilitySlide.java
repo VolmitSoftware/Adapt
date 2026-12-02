@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -141,6 +144,23 @@ public final class AgilitySlide {
     }
 
     AdaptApi.scheduler().runEntity(p, () -> slowThrough(p, ticksLeft - 1, slowDurationTicks, slowAmount), 1);
+  }
+
+  /** As {@link #slowThrough}, for a slide the movement kernel runs: it lasts while the kernel is sliding. */
+  public void slowThroughKernel(PlayerRef p, int ticksLeft, int slowDurationTicks, double slowAmount) {
+    if (ticksLeft <= 0 || slowDurationTicks <= 0 || !p.isOnline() || p.isDead() || !owner.isPlayerEnabled(p)
+        || MotionGrant.of(AgilityMotionIds.KERNEL_SLIDE).state(p).phase() != AgilityKernels.SLIDING) {
+      return;
+    }
+
+    for (EntityRef nearby : p.nearbyEntities(1.3D, 1.0D, 1.3D)) {
+      if (nearby instanceof LivingRef target && !(nearby instanceof PlayerRef) && owner.canDamageTarget(p, nearby)) {
+        AdaptAttributeService.get().applyTimed(target, owner.getId().toString(), "slow", Attributes.MOVEMENT_SPEED,
+            slowAmount, AttributeOperation.ADD_MULTIPLIED_TOTAL, slowDurationTicks);
+      }
+    }
+
+    AdaptApi.scheduler().runEntity(p, () -> slowThroughKernel(p, ticksLeft - 1, slowDurationTicks, slowAmount), 1);
   }
 
   private void maintainProne(ForcedPoseState state) {

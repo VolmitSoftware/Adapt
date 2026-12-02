@@ -25,16 +25,18 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -59,6 +61,7 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
           new PlayerPreference.Choice<>(Gesture.DOUBLE, Text.key("adapt.stealthdecoyswap.preferences.preference_gesture_double"), Id.minecraft("rabbit_foot"), 1),
           new PlayerPreference.Choice<>(Gesture.HAND_SWAP, Text.key("adapt.stealthdecoyswap.preferences.preference_gesture_hand_swap"), Id.minecraft("shield"), 1))).labelled(Text.key("adapt.stealthdecoyswap.preferences.preference_gesture"));
 
+  private Subscription swapKey = Subscription.NONE;
   private final Supplier<StealthShadowDecoy> shadowDecoy;
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, Long> lastSneakPress;
@@ -96,7 +99,7 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, GESTURE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, GESTURE), GESTURE);
   }
 
   @Override
@@ -112,7 +115,8 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking() || preference(e.player(), GESTURE) != Gesture.DOUBLE || shadowDecoy.get().spawnedOn(e)) {
+    if (!e.isSneaking() || BindingRoute.input(this, e.player(), GESTURE) != Gesture.DOUBLE || shadowDecoy.get().spawnedOn(e)
+        || !BindingRoute.vanilla(e.player(), StealthDeclarations.DECOY_SWAP)) {
       return;
     }
 
@@ -142,14 +146,15 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
   }
 
   public boolean reservesDoubleSneak(PlayerRef player) {
-    return isPlayerEnabled(player) && getActiveLevel(player) > 0 && preference(player, GESTURE) == Gesture.DOUBLE
+    return BindingRoute.vanilla(player, StealthDeclarations.DECOY_SWAP) && isPlayerEnabled(player) && getActiveLevel(player) > 0 && BindingRoute.input(this, player, GESTURE) == Gesture.DOUBLE
         && shadowDecoy.get().hasActiveDecoy(player.uuid());
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || preference(p, GESTURE) != Gesture.HAND_SWAP) {
+    if (!p.isSneaking() || BindingRoute.input(this, p, GESTURE) != Gesture.HAND_SWAP
+        || !BindingRoute.vanilla(p, StealthDeclarations.DECOY_SWAP)) {
       return;
     }
     int level = getActiveLevel(p);
@@ -170,26 +175,32 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    swapKey = BindingRoute.on(this, StealthDeclarations.DECOY_SWAP, this::keyed);
+  }
+
+  private void keyed(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level > 0 && shadowDecoy.get().getActiveLevel(p) > 0) {
+      attemptSwap(p, p.uuid(), level);
+    }
+  }
+
+  @Override
   public void unregister() {
+    swapKey.cancel();
     swap.clear();
     super.unregister();
   }
 
-  private void commitSwap(PlayerRef p, Loc anchorOrigin, Loc playerDestination) {
+  private void commitSwap(PlayerRef p, Loc playerOrigin, Loc playerDestination) {
     cooldowns.mark(p.uuid(), getCooldown(getActiveLevel(p)));
     xp(p, getConfig().xpOnSwap);
     addStat(p, "stealth.decoy-swap.swaps", 1);
-    swapFx(p, anchorOrigin);
-    swapFx(p, playerDestination.add(0, 1.0D, 0));
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.5F);
-  }
-
-  private void swapFx(PlayerRef p, Loc location) {
-    fx(location, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    StealthFx.swapped(this, p, playerOrigin, playerDestination, (FxEmitter fx) -> fx
         .burst(Particles.REVERSE_PORTAL, 14, 0.35D)
         .burst(Particles.SMOKE, 6, 0.25D)
-        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.2F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.4F, 1.0F);
+        .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.2F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.4F, 1.0F));
   }
 
   private double getSwapRange(int level) {

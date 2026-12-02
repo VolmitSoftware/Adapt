@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import org.jetbrains.annotations.Nullable;
 
 /** Better Mending's sneak-left-click that spends vanilla XP on the Mending item in the main hand. */
 public final class XpMending {
@@ -41,9 +42,9 @@ public final class XpMending {
   /**
    * Mends the item in the main hand at {@code rates}, paying vanilla XP through {@code owner} above the player's XP
    * reserve and up to their repair limit, both read from {@code owner}'s preferences. On a mend the item goes on
-   * cooldown and the event is cancelled.
+   * cooldown and the event, when there is one, is cancelled.
    */
-  public static Press mend(Adaptation<?> owner, PlayerRef p, Rates rates, PlayerInteractEvent e) {
+  public static Press mend(Adaptation<?> owner, PlayerRef p, Rates rates, @Nullable PlayerInteractEvent e) {
     ItemRef hand = p.inventory().mainHand();
     if (!canMend(owner, hand) || p.hasCooldown(hand.type())) {
       return Press.NONE;
@@ -77,7 +78,9 @@ public final class XpMending {
     p.inventory().setMainHand(hand);
     p.setCooldown(hand.type(), rates.cooldownTicks());
     HudStatus.cooldown(p, owner, rates.cooldownTicks() * 50L);
-    e.setCancelled(true);
+    if (e != null) {
+      e.setCancelled(true);
+    }
     return new Press(Outcome.MENDED, currentDamage, newDamage);
   }
 

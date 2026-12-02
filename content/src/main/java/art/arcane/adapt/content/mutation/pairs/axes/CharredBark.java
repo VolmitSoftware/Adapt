@@ -3,12 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherGhastWard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -17,12 +23,14 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Axes leading Nether, third ability: while you carry Bark Hide stacks, burning no longer eats your bark absorption,
  * and fireballs and blasts are cut harder than Ghast Ward alone would.
  */
 public final class CharredBark extends PairAbility<CharredBark.Config> {
+  private static final Rgb CHARRED = new Rgb(40, 28, 22);
   public CharredBark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("charcoal"));
   }
@@ -49,6 +57,13 @@ public final class CharredBark extends PairAbility<CharredBark.Config> {
       return Outcome.MISSED;
     }
     if (burning(e)) {
+      int plates = AxesKit.barkStacks(player);
+      LayerPort layers = LayerPort.current();
+      if (plates > 0 && layers.available()) {
+        layers.show(player, LayerSpec.of(AxesDeclarations.LAYER_BARK).value(plates).tint(CHARRED).forTicks(40));
+        AxesKit.cue(this, player, AxesDeclarations.CUE_CHARRED_BARK, FxArgs.EMPTY, FxPriority.AMBIENT, player, () -> {
+        });
+      }
       double hurt = e.finalDamage();
       if (player.absorption() <= 0D || player.health() - hurt <= 0D) {
         return Outcome.MISSED;

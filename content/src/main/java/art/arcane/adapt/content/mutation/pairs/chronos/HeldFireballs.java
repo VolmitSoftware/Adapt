@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -21,7 +25,6 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -37,12 +40,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * and when it ends it sends them back at whoever fired them.
  */
 public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
+  private static final Id CUE = Id.adapt("chronos/held_fireballs");
+
   private static final Set<Id> NETHER_FIRE = Set.of(Id.minecraft("fireball"), Id.minecraft("small_fireball"),
       Id.minecraft("wither_skull"));
   private static final int SEARCH_TICKS = 5;
   private static final double FALLBACK_SPEED = 1D;
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
   private final Map<StasisKit.Field, Catch> catches = new ConcurrentHashMap<>();
 
   public HeldFireballs(MutationSlot slot) {
@@ -55,14 +60,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     statLore(v, Format.pc(byLevel(getConfig().speedByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    StasisKit.Field field = fields.landed(e);
+  private void opened(StasisKit.Field field) {
     PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
     int level = owner == null ? 0 : getActiveLevel(owner);
     if (level <= 0) {
@@ -89,10 +87,20 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     }
     ProjectileRef fireball = sighting.fireball();
     Vec3 velocity = fireball.velocity();
+    boolean real = ChronosFidelity.hang(fireball, Math.max(1, held.field.ticks()));
     held.shots.put(fireball.uuid(), new Shot(fireball, fireball.location(),
-        velocity.length() > 0.05D ? velocity.length() : FALLBACK_SPEED, fireball.shooter()));
-    fireball.setVelocity(Vec3.ZERO);
-    fx(fireball.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.FLAME, 0.6D, 8, 0.02D);
+        velocity.length() > 0.05D ? velocity.length() : FALLBACK_SPEED, fireball.shooter(), real));
+    if (real) {
+      EntityRef shooter = fireball.shooter();
+      if (shooter != null && shooter.location().sameWorld(fireball.location())) {
+        ChronosFidelity.line(use.player(), "held-fireball-" + fireball.uuid(), fireball.location(),
+            shooter.location().add(0D, shooter.height() * 0.6D, 0D), ChronosFidelity.CHRONO, held.field.ticks());
+      }
+    } else {
+      fireball.setVelocity(Vec3.ZERO);
+    }
+    cue(fireball.location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter cueFx) -> cueFx.ring(Particles.FLAME, 0.6D, 8, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -125,6 +133,9 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
           shots.remove(fireball.uuid());
           continue;
         }
+        if (shot.real()) {
+          continue;
+        }
         fireball.teleport(shot.at(), TeleportCause.PLUGIN);
         fireball.setVelocity(Vec3.ZERO);
       }
@@ -150,6 +161,11 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
       for (Shot shot : shots.values()) {
         ProjectileRef fireball = shot.fireball();
         if (fireball.isValid() && !fireball.isDead()) {
+          if (shot.real()) {
+            ChronosTime.release(fireball);
+            ChronosFidelity.line(owner, "held-fireball-" + fireball.uuid(), fireball.location(),
+                fireball.location().add(heading(shot).multiply(3D)), ChronosFidelity.CHRONO, 6);
+          }
           fireball.setVelocity(heading(shot).multiply(shot.speed() * share));
           if (owner.isOnline()) {
             fireball.setShooter(owner);
@@ -177,7 +193,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
   private record Sighting(Catch held, ProjectileRef fireball) {
   }
 
-  private record Shot(ProjectileRef fireball, Loc at, double speed, EntityRef shooter) {
+  private record Shot(ProjectileRef fireball, Loc at, double speed, EntityRef shooter, boolean real) {
   }
 
   @ConfigDescription("Your stasis field holds nether fireballs and wither skulls, then throws them back at the shooter.")

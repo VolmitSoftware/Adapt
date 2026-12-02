@@ -3,11 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -55,6 +60,9 @@ public final class MendedEdge extends PairAbility<MendedEdge.Config> {
     ItemRef mended = sword.copy();
     mended.setDamage(Math.max(0, sword.damage() - byLevel(getConfig().repairByLevel, use.level())));
     player.inventory().setMainHand(mended);
+    cue(player, FxCue.of(CraftingPairCues.MENDED_EDGE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

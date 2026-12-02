@@ -5,12 +5,15 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -61,6 +64,9 @@ public final class BarkedFooting extends PairAbility<BarkedFooting.Config> {
         stacks * byLevel(getConfig().perStackByLevel, use.level()));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE, resist,
         AttributeOperation.ADD_VALUE, getConfig().holdTicks);
+    AxesKit.cue(this, player.location(), AxesDeclarations.CUE_BARK_KICK, FxArgs.builder().number("stacks", stacks).build(),
+        FxPriority.COMBAT, player, () -> {
+        });
     return Outcome.MISSED;
   }
 

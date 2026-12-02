@@ -4,15 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Binding;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
@@ -49,6 +55,7 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
   private static final List<Id> INKS = List.of(SHARPNESS, SMITE, FIRE_ASPECT, KNOCKBACK, LOOTING);
 
   private final Map<UUID, Ink> inked = new ConcurrentHashMap<>();
+  private Subscription scriptKey = Subscription.NONE;
 
   public KnuckleScript(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
@@ -59,8 +66,24 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
     statLore(v, Format.duration(byLevel(getConfig().durationMillisByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    scriptKey.cancel();
+    scriptKey = BindingRoute.on(this, EnchantingDeclarations.KNUCKLE_SCRIPT, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    scriptKey.cancel();
+    scriptKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
+    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.KNUCKLE_SCRIPT)) {
+      return;
+    }
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_AIR || e.hand() != Hand.MAIN_HAND || !player.isSneaking()
         || getActiveLevel(player) <= 0 || inks(player.inventory().mainHand()).isEmpty()) {
@@ -69,20 +92,29 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
     fire(player, null, player.location(), false, e);
   }
 
+  private void pressed(PlayerRef player) {
+    if (getActiveLevel(player) <= 0 || inks(player.inventory().mainHand()).isEmpty()) {
+      return;
+    }
+    fire(player, null, player.location(), false, EnchantingDeclarations.KNUCKLE_SCRIPT);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     Map<Id, Integer> inks = inks(player.inventory().mainHand());
-    if (inks.isEmpty() || context(PlayerInteractEvent.class) == null) {
+    if (inks.isEmpty() || (context(PlayerInteractEvent.class) == null && context(Binding.class) == null)) {
       return Outcome.MISSED;
     }
     ItemRef left = player.inventory().mainHand().copy();
     left.setAmount(left.amount() - 1);
     player.inventory().setMainHand(left.amount() <= 0 ? AdaptApi.platform().host().items().empty() : left);
-    inked.put(player.uuid(), new Ink(inks, System.currentTimeMillis() + byLevel(getConfig().durationMillisByLevel, use.level())));
-    fx(player.location().add(0, 1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.SQUID_INK, 10, 0, 0.3D, 0, 0.3D, 0.02D)
-        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 0.8F);
+    long millis = byLevel(getConfig().durationMillisByLevel, use.level());
+    inked.put(player.uuid(), new Ink(inks, System.currentTimeMillis() + millis));
+    EnchantingCues.play(this, player.location().add(0, 1D, 0), EnchantingDeclarations.CUE_KNUCKLE_INK, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.SQUID_INK, 10, 0, 0.3D, 0, 0.3D, 0.02D)
+            .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

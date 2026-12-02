@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingSkulls;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -50,6 +51,7 @@ public final class SkullMask extends PairAbility<SkullMask.Config> {
         && getActiveLevel(e.player()) > 0 && Parents.learned(e.player(), CraftingSkulls.ID)) {
       ItemRef mask = result.copy();
       Forging.stamp(mask, e.player());
+      ItemVariants.apply(mask, ItemVariants.SKULL_MASK);
       e.setResult(mask);
     }
   }

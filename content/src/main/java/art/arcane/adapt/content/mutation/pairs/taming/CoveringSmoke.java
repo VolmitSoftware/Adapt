@@ -4,6 +4,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +16,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmokePellet;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -66,8 +74,17 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
         mob.setTarget(null);
       }
     }
-    fx(pet.location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .particle(Particles.CAMPFIRE_COSY_SMOKE, 30, 1D, 0.8D, 1D, 0.02D, 0.01D);
+    FieldPort fields = FieldPort.current();
+    if (fields.available()) {
+      if (fields.open(pet.location(), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius * 0.5D)
+          .shape(FieldSpec.Shape.SPHERE, radius * 0.5D).lifetimeTicks(ticks).owner(player).blocksSight()
+          .args(StealthFx.shellless(FxArgs.EMPTY)).build()).isPresent()) {
+        StealthFx.smokeScreen(this, pet.location().add(0D, 0.6D, 0D), radius * 0.5D, ticks, FxArgs.EMPTY, player);
+      }
+    }
+    cue(pet.location().add(0, 0.8D, 0), new FxCue(TamingDeclarations.CUE_SMOKE_COVER, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.CAMPFIRE_COSY_SMOKE, 30, 1D, 0.8D, 1D, 0.02D, 0.01D));
     return Outcome.INSTANT;
   }
 

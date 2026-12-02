@@ -1,5 +1,8 @@
 package art.arcane.adapt.bukkit.platform;
 
+import art.arcane.adapt.api.declare.CustomEffect;
+import art.arcane.adapt.api.declare.SoundDefinition;
+import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.platform.ContentAliases;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.value.Id;
@@ -20,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /** Cached id to Bukkit registry value lookups. Returns null for unknown ids, never throws. */
 public final class BukkitResolve {
@@ -34,6 +38,7 @@ public final class BukkitResolve {
   private static final Map<Id, Optional<PotionType>> POTIONS = new ConcurrentHashMap<>();
   private static final Map<Id, Optional<PatternType>> BANNER_PATTERNS = new ConcurrentHashMap<>();
   private static final Map<Material, Id> MATERIAL_IDS = new ConcurrentHashMap<>();
+  private static volatile boolean snapshotTaken;
 
   private BukkitResolve() {
   }
@@ -70,16 +75,25 @@ public final class BukkitResolve {
     return modern(RegistryKind.ATTRIBUTE, id((Keyed) attribute));
   }
 
+  /** A declared {@code adapt:} effect resolves to its vanilla fallback here. */
   public static PotionEffectType effect(Id id) {
-    return lookup(EFFECTS, PotionEffectType.class, RegistryKind.EFFECT, id);
+    CustomEffect.Definition declared = id == null || id.isMinecraft() ? null : declared(DeclarationLog::effect, id);
+    return lookup(EFFECTS, PotionEffectType.class, RegistryKind.EFFECT, declared == null ? id : declared.fallbackEffect());
   }
 
   public static Enchantment enchantment(Id id) {
     return lookup(ENCHANTMENTS, Enchantment.class, RegistryKind.ENCHANTMENT, id);
   }
 
+  /** A declared {@code adapt:} sound resolves to its vanilla fallback here. */
   public static Sound sound(Id id) {
-    return lookup(SOUNDS, Sound.class, RegistryKind.SOUND, id);
+    return lookup(SOUNDS, Sound.class, RegistryKind.SOUND, soundId(id));
+  }
+
+  /** The vanilla fallback of a declared {@code adapt:} sound; any other id is itself. */
+  public static Id soundId(Id id) {
+    SoundDefinition declared = id == null || id.isMinecraft() ? null : declared(DeclarationLog::sound, id);
+    return declared == null ? id : declared.fallback();
   }
 
   public static Particle particle(Id id) {
@@ -100,6 +114,17 @@ public final class BukkitResolve {
 
   public static PatternType bannerPattern(Id id) {
     return lookup(BANNER_PATTERNS, PatternType.class, null, id);
+  }
+
+  /** A declared value, declaring installed addons once when the first lookup misses. */
+  private static <V> V declared(Function<Id, V> lookup, Id id) {
+    V value = lookup.apply(id);
+    if (value == null && !snapshotTaken) {
+      snapshotTaken = true;
+      DeclarationLog.snapshot();
+      value = lookup.apply(id);
+    }
+    return value;
   }
 
   /** Registry id of a keyed value, or null for values without a key (such as the unknown entity type). */

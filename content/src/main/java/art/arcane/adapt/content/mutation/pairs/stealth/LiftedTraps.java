@@ -3,17 +3,25 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -25,7 +33,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * Eraser takes back blocks you placed: the trap's item comes back to you, quietly, a few traps per sneak.
  */
 public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
+  private static final long SCAN_MILLIS = 600L;
+  private static final int SCAN_RADIUS = 6;
+  private static final int MARK_TICKS = 16;
+  private static final Rgb LAST_LIFT = new Rgb(232, 120, 60);
   private final Map<UUID, Integer> lifted = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> nextScan = new ConcurrentHashMap<>();
 
   public LiftedTraps(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lever"));
@@ -37,8 +50,31 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    int level = getActiveLevel(player);
+    if (level <= 0 || !player.isSneaking()) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Long next = nextScan.get(player.uuid());
+    if (next != null && now < next) {
+      return;
+    }
+    nextScan.put(player.uuid(), now + SCAN_MILLIS);
+    int left = byLevel(getConfig().trapsPerSneakByLevel, level) - lifted.getOrDefault(player.uuid(), 0);
+    if (left > 0) {
+      TrapLift.outline(this, getId().toString(), player, SCAN_RADIUS, LiftedTraps::trap,
+          left == 1 ? LAST_LIFT : TrapLift.LIFTABLE, MARK_TICKS);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     lifted.remove(e.player().uuid());
+    if (!e.isSneaking()) {
+      MarkPort.current().clearViewer(getId().toString(), e.player().uuid());
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -57,6 +93,7 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     lifted.remove(e.player().uuid());
+    nextScan.remove(e.player().uuid());
   }
 
   @Override
@@ -66,6 +103,11 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
       return Outcome.MISSED;
     }
     lifted.merge(use.player().uuid(), 1, Integer::sum);
+    MarkPort.current().clearViewerKey(getId().toString(), block.x() + ":" + block.y() + ":" + block.z(),
+        use.player().uuid());
+    cue(block.center(), FxCue.of(StealthDeclarations.cue("pry")), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> {
+        });
     TrapLift.lift(use.player(), block);
     return Outcome.INSTANT;
   }
@@ -79,6 +121,8 @@ public final class LiftedTraps extends PairAbility<LiftedTraps.Config> {
   @Override
   public void unregister() {
     lifted.clear();
+    nextScan.clear();
+    MarkPort.current().clearChannel(getId().toString());
     super.unregister();
   }
 

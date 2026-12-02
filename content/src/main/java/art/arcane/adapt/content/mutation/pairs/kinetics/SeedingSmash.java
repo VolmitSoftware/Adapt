@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -19,10 +23,15 @@ import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /** Kinetics leading Herbalism, first ability: a smash on soil grows the crops around it and sows the empty farmland. */
 public final class SeedingSmash extends PairAbility<SeedingSmash.Config> {
+  private static final Id CUE_BLOOM = Id.adapt("kinetics/seeding_smash");
+  private static final Id CUE_SPROUT = Id.adapt("kinetics/seeding_sprout");
+  private static final int RING_TICKS = 2;
   private static final Set<String> SOIL = Set.of("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "farmland",
       "podzol", "mud");
 
@@ -62,6 +71,10 @@ public final class SeedingSmash extends PairAbility<SeedingSmash.Config> {
     PlayerRef p = use.player();
     int radius = byLevel(getConfig().radiusByLevel, use.level());
     int stages = byLevel(getConfig().stagesByLevel, use.level());
+    if (ShockPort.current().available()) {
+      ShockPort.current().shock(ground.center().add(0D, 1D, 0D), new ShockSpec(radius, 0.0D, radius * RING_TICKS, p));
+      return ripple(p, ground, radius, stages) ? Outcome.INSTANT : Outcome.MISSED;
+    }
     int changed = 0;
     for (int dx = -radius; dx <= radius; dx++) {
       for (int dz = -radius; dz <= radius; dz++) {
@@ -85,9 +98,43 @@ public final class SeedingSmash extends PairAbility<SeedingSmash.Config> {
     if (changed <= 0) {
       return Outcome.MISSED;
     }
-    fx(ground.center().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .ring(Particles.HAPPY_VILLAGER, radius, Math.min(24, 8 + (radius * 2)), 0.2D);
+    cue(ground.center().add(0D, 1D, 0D), KineticsKit.cue(CUE_BLOOM, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .ring(Particles.HAPPY_VILLAGER, radius, Math.min(24, 8 + (radius * 2)), 0.2D));
     return Outcome.INSTANT;
+  }
+
+  private boolean ripple(PlayerRef p, BlockRef ground, int radius, int stages) {
+    boolean any = false;
+    for (int ring = 0; ring <= radius; ring++) {
+      List<BlockRef> soils = new ArrayList<>();
+      for (int dx = -ring; dx <= ring; dx++) {
+        for (int dz = -ring; dz <= ring; dz++) {
+          int distance = (int) Math.round(Math.sqrt((dx * dx) + (dz * dz)));
+          if (distance != ring) {
+            continue;
+          }
+          for (int dy = -1; dy <= 1; dy++) {
+            BlockRef soil = ground.relative(dx, dy, dz);
+            if (canBlockPlace(p, soil.relative(0, 1, 0).location())) {
+              soils.add(soil);
+            }
+          }
+        }
+      }
+      if (soils.isEmpty()) {
+        continue;
+      }
+      any = true;
+      AdaptApi.scheduler().runAt(ground.location(), () -> {
+        for (BlockRef soil : soils) {
+          BlockRef crop = soil.relative(0, 1, 0);
+          if ((!Mutations.farmedHarvest(crop) && HerbalismSowing.grow(crop, stages)) || HerbalismSowing.sow(p, soil)) {
+            cue(crop.center(), KineticsKit.cue(CUE_SPROUT, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+          }
+        }
+      }, Math.max(1L, (long) ring * RING_TICKS));
+    }
+    return any;
   }
 
   @ConfigDescription("A mace smash on grass, dirt or farmland grows the crops around it and sows the empty farmland.")

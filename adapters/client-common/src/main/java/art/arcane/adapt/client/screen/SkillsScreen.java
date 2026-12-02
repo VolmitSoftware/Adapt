@@ -104,6 +104,9 @@ public final class SkillsScreen extends AdaptScreen {
         if (!allowed) {
             inactive.setTooltip(Tooltip.of(ScreenText.INACTIVE_HIDDEN.text()));
         }
+        if (router().hasKeys()) {
+            options.add(new Button("option:keys", ScreenText.KEYS.text(), router()::openKeys));
+        }
         CatalogIndex catalog = router().index();
         if (catalog != null) {
             for (PreferenceView preference : catalog.catalog().preferences()) {

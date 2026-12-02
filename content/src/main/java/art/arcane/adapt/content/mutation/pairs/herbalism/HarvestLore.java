@@ -1,11 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -13,6 +17,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoOfKnowledge;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,6 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class HarvestLore extends PairAbility<HarvestLore.Config> {
   private static final Id ENCHANTED_BOOK = Id.minecraft("enchanted_book");
+  private static final Id XP_BOTTLE = Id.minecraft("experience_bottle");
   private final Map<UUID, Integer> picked = new ConcurrentHashMap<>();
 
   public HarvestLore(MutationSlot slot) {
@@ -93,9 +100,15 @@ public final class HarvestLore extends PairAbility<HarvestLore.Config> {
     }
     if (!charge(player, points, byLevel(getConfig().chargeFactorByLevel, use.level()))) {
       player.world().spawnExperience(use.center().position(), points);
+    } else if (ExcavationFidelity.flyIn(AdaptApi.platform().host().items().create(XP_BOTTLE, Math.min(8, points)),
+        use.center(), player, Sounds.ITEM_BOOK_PAGE_TURN)) {
+      HerbalismFidelity.cue(this, player, "xp_fold", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter ignored) -> {
+          });
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D);
+    HerbalismFidelity.cue(this, use.center(), "lore_glean", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

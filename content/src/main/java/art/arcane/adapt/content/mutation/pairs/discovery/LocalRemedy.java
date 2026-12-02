@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -87,7 +90,8 @@ public final class LocalRemedy extends PairAbility<LocalRemedy.Config> {
         .withName(text("potion").withMarkup("effect", Format.capitalizeWords(effect.path().replace('_', ' '))).resolve()));
     player.inventory().removeItem(BOTTLE, 1);
     PairFinds.give(player, potion);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.WITCH, 10, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("discovery/remedy"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WITCH, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

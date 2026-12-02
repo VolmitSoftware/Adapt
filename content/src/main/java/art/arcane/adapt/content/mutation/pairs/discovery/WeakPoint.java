@@ -8,8 +8,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -66,6 +69,7 @@ public final class WeakPoint extends PairAbility<WeakPoint.Config> {
     int ticks = getConfig().baseTicks + extraTicks(use.level());
     victim.addEffect(EffectInstance.of(SLOWNESS, ticks, 1));
     victim.addEffect(EffectInstance.of(WEAKNESS, ticks, 1));
+    LayerPort.current().show(victim, LayerSpec.of(DiscoveryDeclarations.LAYER_WEAK_POINT).forTicks(ticks));
     return Outcome.lasting(victim, ticks);
   }
 

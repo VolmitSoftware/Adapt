@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +19,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedPreferences;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
@@ -84,8 +90,13 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     }
 
     Vec3 velocity = RangedShots.quicken(arrow, getSpeedBonus(level));
-    fx(arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .trail(Particles.ELECTRIC_SPARK, velocity.x(), velocity.y(), velocity.z(), 2.0D, 6);
+    FxAttach crackle = Fx.attach(this, arrow, new FxCue(RangedFidelity.CUE_STORMSHOT, FxArgs.builder()
+        .integer("level", level)
+        .build()), FxKind.AESTHETIC, player);
+    if (!crackle.active()) {
+      fx(arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+          .trail(Particles.ELECTRIC_SPARK, velocity.x(), velocity.y(), velocity.z(), 2.0D, 6);
+    }
     RangedShots.pierce(arrow, getPierce(level));
     STORM_LEVEL.set(arrow, level);
   }
@@ -108,8 +119,8 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     RangedShots.strikeHeavy(e, 1D + getDamageBonus(level));
     int hits = STORM_HITS.getOrDefault(arrow, 0) + 1;
     STORM_HITS.set(arrow, hits);
-    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.ELECTRIC_SPARK, Math.min(16, 6 + (hits * 2)), 0.3D);
+    cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(RangedFidelity.CUE_STORMSHOT_HIT, FxArgs.builder().integer("hits", hits).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ELECTRIC_SPARK, Math.min(16, 6 + (hits * 2)), 0.3D));
     AdaptApi.scheduler().runEntity(player, () -> rewardHit(player, target));
   }
 
@@ -147,6 +158,8 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     if (credit >= 1D && quiver.store(player, kind, 1)) {
       credit -= 1D;
       arrow.setPickupRule(ArrowPickup.DISALLOWED);
+      RangedFidelity.flyTo(arrow.item(), target.location().add(0, target.height() * 0.5D, 0), player,
+          RangedFidelity.RETURN_FLIGHT);
       addStat(player, "ranged.stormshot.arrows-returned", 1);
     }
     returnCredit.put(player.uuid(), Math.min(credit, 1D));

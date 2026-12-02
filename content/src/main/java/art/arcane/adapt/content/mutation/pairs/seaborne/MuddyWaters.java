@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -71,9 +75,10 @@ public final class MuddyWaters extends PairAbility<MuddyWaters.Config> {
       return Outcome.MISSED;
     }
     caught.setItem(SeaborneKit.item(roll.material(), roll.amount()));
-    fx(caught.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+    cue(caught.location(), new FxCue(SeaborneDeclarations.Cues.MUD_CLOUD, FxArgs.EMPTY), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .particle(Particles.GLOW, 6, 0D, 0D, 0D, 0.3D, 0D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F));
     return Outcome.INSTANT;
   }
 

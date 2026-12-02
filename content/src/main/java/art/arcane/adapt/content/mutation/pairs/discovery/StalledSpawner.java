@@ -3,15 +3,24 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +41,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Stasis Field holds time still.
  */
 public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
+  private Subscription stallKey = Subscription.NONE;
+
   private static final double LOOK_REACH = 16D;
 
   private final Map<Stall, Long> stalled = new ConcurrentHashMap<>();
@@ -45,16 +56,25 @@ public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
     statLore(v, Format.duration(stallMillis(level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    stallKey = BindingRoute.on(this, DiscoveryDeclarations.STALLED_SPAWNER, (PlayerRef player) -> stall(player, PressChain.PRESSED));
+  }
+
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || !FirstSightMark.CLOCK.equals(player.inventory().mainHand().type())
-        || getActiveLevel(player) <= 0) {
-      return;
+    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick()
+        && FirstSightMark.CLOCK.equals(player.inventory().mainHand().type())
+        && BindingRoute.vanilla(player, DiscoveryDeclarations.STALLED_SPAWNER)) {
+      stall(player, e);
     }
-    BlockRef spawner = lookedSpawner(player);
+  }
+
+  private void stall(PlayerRef player, Object context) {
+    BlockRef spawner = getActiveLevel(player) > 0 ? lookedSpawner(player) : null;
     if (spawner != null) {
-      fire(player, null, spawner.location(), false, e);
+      fire(player, null, spawner.location(), false, context);
     }
   }
 
@@ -84,17 +104,26 @@ public final class StalledSpawner extends PairAbility<StalledSpawner.Config> {
   public Outcome run(BlockUse use) {
     PlayerInteractEvent e = context(PlayerInteractEvent.class);
     Loc at = use.at();
-    if (e == null || at == null) {
+    if ((e == null && context(PressChain.Pressed.class) == null) || at == null) {
       return Outcome.MISSED;
     }
-    e.setCancelled(true);
+    if (e != null) {
+      e.setCancelled(true);
+    }
     stalled.put(new Stall(at.world().uid(), at.blockX(), at.blockY(), at.blockZ()), System.currentTimeMillis() + stallMillis(use.level()));
-    fx(at.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.END_ROD, 12, 0.6D);
+    int ticks = (int) (stallMillis(use.level()) / 50L);
+    if (TimePort.current().accelerate(at.world().blockAt(at), 0D, ticks)) {
+      FieldPort.current().open(at.add(0.5D, 0.5D, 0.5D), FieldSpec.builder(AdaptIds.EntityStyles.TIME_FIELD, 0.8D)
+          .lifetimeTicks(ticks).owner(use.player()).args(FxArgs.builder().number("factor", 0D).integer("ticks", ticks).build()).build());
+    } else {
+      fx(at.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.END_ROD, 12, 0.6D);
+    }
     return Outcome.INSTANT;
   }
 
   @Override
   public void unregister() {
+    stallKey.cancel();
     stalled.clear();
     super.unregister();
   }

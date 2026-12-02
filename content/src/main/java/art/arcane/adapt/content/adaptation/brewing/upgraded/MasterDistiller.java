@@ -4,9 +4,13 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -18,6 +22,8 @@ import art.arcane.adapt.content.adaptation.brewing.BrewingDuration;
 import art.arcane.adapt.content.adaptation.brewing.BrewingHeat;
 import art.arcane.adapt.content.adaptation.brewing.BrewingLingering;
 import art.arcane.adapt.content.adaptation.brewing.BrewingSuperHeated;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -26,6 +32,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryMoveItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -47,6 +54,8 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
   private static final int HOTBAR = 9;
   private final BrewingHeat heat = new BrewingHeat(this, BrewingSuperHeated::heatAmbience);
   private final AlchemistsBandolier bandolier;
+  private Subscription pickKey = Subscription.NONE;
+  private Subscription backKey = Subscription.NONE;
 
   public MasterDistiller() {
     super(ID);
@@ -67,6 +76,43 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
     statLore(v, Format.pc(getConfig().lavaBoost, 0), 2);
     statLore(v, Format.pc(getConfig().durationMultiplier, 0), 3);
     statLore(v, getBandolierSlots(level), 4);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    pickKey = BindingRoute.on(this, BrewingDeclarations.BIND_BANDOLIER_PICK, (PlayerRef player) -> pick(player, 1));
+    backKey = BindingRoute.on(this, BrewingDeclarations.BIND_BANDOLIER_BACK, (PlayerRef player) -> pick(player, -1));
+  }
+
+  @Override
+  public void unregister() {
+    pickKey.cancel();
+    pickKey = Subscription.NONE;
+    backKey.cancel();
+    backKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void pick(PlayerRef player, int step) {
+    int slot = player.inventory().heldSlot();
+    if (!bandolier.is(player.inventory().item(slot)) || bandolier.level(player) <= 0) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> bandolier.cycle(player, slot, step), 1L);
+  }
+
+  @Handle(priority = EventPriority.NORMAL)
+  public void on(PlayerSwapHandItemsEvent e) {
+    PlayerRef player = e.player();
+    if (!BindingRoute.keyed(player) || !bandolier.is(player.inventory().item(player.inventory().heldSlot()))
+        || bandolier.level(player) <= 0) {
+      return;
+    }
+    e.setCancelled(true);
+    boolean back = player.isSneaking();
+    if (BindingRoute.following(player, back ? BrewingDeclarations.BIND_BANDOLIER_BACK : BrewingDeclarations.BIND_BANDOLIER_PICK)) {
+      pick(player, back ? -1 : 1);
+    }
   }
 
   @Handle(priority = EventPriority.NORMAL)
@@ -120,9 +166,11 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
       return;
     }
     AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.master-distiller.potions-extended", extended));
-    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .dustRing(AMBER, 0.6D, 12, 1.0F)
-        .particle(Particles.DRAGON_BREATH, 8, 0, 0.2D, 0, 0.3D, 0.01D);
+    cue(block.location().add(0.5D, 0.6D, 0.5D), new FxCue(BrewingDeclarations.Cues.DISTILL_EXTEND,
+            FxArgs.builder().integer("bottles", extended).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .dustRing(AMBER, 0.6D, 12, 1.0F)
+            .particle(Particles.DRAGON_BREATH, 8, 0, 0.2D, 0, 0.3D, 0.01D));
     if (player != null) {
       cue(player, MutationCue.WORK);
     }

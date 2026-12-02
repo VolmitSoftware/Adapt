@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mob.NavigationPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -99,7 +100,9 @@ public final class RunningFrames extends PairAbility<RunningFrames.Config> {
       boolean frost = golem.body() == GolemBody.FROST;
       AdaptApi.scheduler().runEntity(body, () -> {
         body.setTransientModifier(Attributes.MOVEMENT_SPEED, new AttributeMod(MODIFIER, share, AttributeOperation.ADD_MULTIPLIED_TOTAL));
-        vault(body);
+        if (!NavigationPort.current().jumpNodes(body, true)) {
+          vault(body);
+        }
         if (snow && frost && canBlockPlace(owner, body.location())) {
           trail(body);
         }
@@ -152,7 +155,10 @@ public final class RunningFrames extends PairAbility<RunningFrames.Config> {
     for (Map.Entry<UUID, MobRef> entry : before.entrySet()) {
       if (!keep.containsKey(entry.getKey())) {
         MobRef body = entry.getValue();
-        AdaptApi.scheduler().runEntity(body, () -> body.removeModifier(Attributes.MOVEMENT_SPEED, MODIFIER));
+        AdaptApi.scheduler().runEntity(body, () -> {
+          body.removeModifier(Attributes.MOVEMENT_SPEED, MODIFIER);
+          NavigationPort.current().jumpNodes(body, false);
+        });
       }
     }
   }

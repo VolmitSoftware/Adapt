@@ -6,16 +6,23 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +33,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -40,6 +48,8 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
   private static final String SLOT = "bark-chisel";
   private static final int MAX_TRACKED_LOGS = 512;
   private final Map<Long, Integer> chipped = new LinkedHashMap<>(64, 0.75F, true);
+
+  private Subscription key = Subscription.NONE;
 
   public BarkChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
@@ -56,14 +66,31 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player, player.targetBlock(5)));
+  }
+
+  @Override
+  public void unregister() {
+    key.cancel();
+    key = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    BlockRef log = e.clickedBlock();
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || log == null || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
-        || !ItemKinds.isLog(log.type()) || !ItemKinds.isPickaxe(player.inventory().mainHand())
+    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_BLOCK
+        || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
+      return;
+    }
+    pressed(e.player(), e.clickedBlock());
+  }
+
+  private void pressed(PlayerRef player, @Nullable BlockRef log) {
+    if (!player.isOnline() || log == null || !ItemKinds.isLog(log.type()) || !PickaxeSignals.chiselKey(player)
         || player.hasCooldown(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0
-        || PickaxeSignals.active(PickaxeSignals.ORE_CHISEL, player) == null || !canBlockBreak(player, log.location())) {
+        || !canBlockBreak(player, log.location())) {
       return;
     }
     fire(player, null, log.center(), Mutations.farmed(log), log);
@@ -91,15 +118,19 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
     }
     ItemRef hand = player.inventory().mainHand();
     player.setCooldown(hand.type(), Math.max(1, getConfig().cooldownTicks));
+    HudStatus.cooldown(player, this, Math.max(1, getConfig().cooldownTicks) * 50L);
     log.world().dropItemNaturally(log.center().position(), planks);
     log.world().dropItemNaturally(log.center().position(), AdaptApi.platform().host().items().create(STICK, 1));
     if ((used + 1) % Math.max(1, byLevel(getConfig().chipsPerStackByLevel, use.level())) == 0
         && PickaxeSignals.active(BARK_HIDE, player) != null) {
       harden(player);
     }
-    fx(log.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(log.center(),
+        new FxCue(PickaxesDeclarations.CUE_BARK_CHIPS,
+        FxArgs.builder().id("block", log.type()).vector("direction", player.location().direction()).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.blockCrack(log.state()), 8, 0, 0, 0, 0.1D, 0.05D)
-        .sound(Sounds.ITEM_AXE_STRIP, 0.6F, 1.3F);
+        .sound(Sounds.ITEM_AXE_STRIP, 0.6F, 1.3F));
     return Outcome.INSTANT;
   }
 

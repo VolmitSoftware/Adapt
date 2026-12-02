@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -22,9 +25,14 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Crafting leading Axes, first ability: an axe takes drops apart, and wooden things give back more planks. */
 public final class HewnSalvage extends PairAbility<HewnSalvage.Config> {
+  private Subscription hewKey = Subscription.NONE;
+
   public HewnSalvage(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
   }
@@ -39,17 +47,34 @@ public final class HewnSalvage extends PairAbility<HewnSalvage.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    hewKey = BindingRoute.on(this, CraftingDeclarations.BIND_HEWN_SALVAGE, (PlayerRef p) -> hew(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    hewKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.hand() == Hand.OFF_HAND || !e.action().isRightClick() || !player.isSneaking()
-        || !isAxe(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0) {
+    if (e.hand() == Hand.OFF_HAND || !e.action().isRightClick()
+        || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_HEWN_SALVAGE)) {
       return;
     }
-    ItemEntityRef drop = Salvage.lookedAt(player);
-    if (drop != null && canSnatchItem(player, drop) && fire(player, null, drop.location(), false, drop)) {
+    if (hew(e.player(), true)) {
       e.setCancelled(true);
     }
+  }
+
+  private boolean hew(PlayerRef player, boolean gesture) {
+    if ((gesture && !player.isSneaking()) || !isAxe(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0) {
+      return false;
+    }
+    ItemEntityRef drop = Salvage.lookedAt(player);
+    return drop != null && canSnatchItem(player, drop) && fire(player, null, drop.location(), false, drop);
   }
 
   @Override
@@ -68,9 +93,9 @@ public final class HewnSalvage extends PairAbility<HewnSalvage.Config> {
     List<ItemRef> materials = wood ? Salvage.materials(source, byLevel(getConfig().woodShareByLevel, use.level())) : half;
     Salvage.replace(drop, materials);
     Salvage.wear(player, player.inventory().mainHand(), source.amount());
-    fx(drop.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(drop.location(), CraftingDeconstruction.deconstructCue(source, false, false, Rgb.of(0xC8A26B)), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.itemCrack(source), 14, 0, 0, 0, 0.15D, 0.15D)
-        .sound(Sounds.ITEM_AXE_STRIP, 0.8F, 1.1F);
+        .sound(Sounds.ITEM_AXE_STRIP, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

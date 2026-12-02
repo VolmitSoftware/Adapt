@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilitySuperJump;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
@@ -39,6 +44,7 @@ public final class UpdraftCloud extends PairAbility<UpdraftCloud.Config> {
   private static final double GRAVITY = 0.08D;
   private static final double MAX_LIFT = 1.6D;
   private final Map<UUID, Pad> pads = new ConcurrentHashMap<>();
+  private final CloudFields clouds = new CloudFields();
 
   public UpdraftCloud(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
@@ -61,15 +67,16 @@ public final class UpdraftCloud extends PairAbility<UpdraftCloud.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJumpEvent e) {
     Pad pad = e.isCancelled() ? null : padAt(e.player().location());
-    if (pad == null) {
+    if (pad == null || clouds.moves(e.player())) {
       return;
     }
     double apex = pad.apex();
     double lift = Math.min(MAX_LIFT, Math.sqrt(2D * GRAVITY * apex) + 0.42D);
     Vec3 motion = e.player().velocity();
     e.player().setVelocity(new Vec3(motion.x(), Math.max(motion.y(), lift), motion.z()));
-    fx(e.player().location(), FxPriority.TRANSITION, FxKind.AESTHETIC, e.player())
-        .particle(Particles.CLOUD, 8, 0.3D, 0.1D, 0.3D, 0.05D, 0D);
+    cue(e.player().location(), new FxCue(BrewingDeclarations.Cues.UPDRAFT_LAUNCH, FxArgs.builder().number("lift", lift).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, e.player(), (FxEmitter fallback) -> fallback
+            .particle(Particles.CLOUD, 8, 0.3D, 0.1D, 0.3D, 0.05D, 0D));
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -92,6 +99,10 @@ public final class UpdraftCloud extends PairAbility<UpdraftCloud.Config> {
     pads.values().removeIf((Pad pad) -> pad.until() < now);
     pads.put(e.cloud().uuid(), new Pad(e.cloud().location(), height * byLevel(getConfig().liftShareByLevel, use.level()),
         now + byLevel(getConfig().padMillisByLevel, use.level())));
+    double apex = height * byLevel(getConfig().liftShareByLevel, use.level());
+    clouds.openMoving(e.cloud().location(), RADIUS,
+        (int) (byLevel(getConfig().padMillisByLevel, use.level()) / 50L), Rgb.of(0x9FE3C8), BrewingDeclarations.UPDRAFT,
+        Map.of("lift", Math.min(MAX_LIFT, Math.sqrt(2D * GRAVITY * apex) + 0.42D)));
     return Outcome.INSTANT;
   }
 

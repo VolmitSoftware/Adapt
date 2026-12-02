@@ -4,15 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -54,6 +56,12 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
+    UnarmedFx.cue(this, target, UnarmedDeclarations.cue("hung"), FxArgs.builder().integer("ticks", ticks).build(),
+        use.player(), (FxEmitter fx) -> fx.ring(Particles.END_ROD, 0.8D, 10, target.height() / 2D + 0.1D)
+            .sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F));
+    if (UnarmedFx.timeScale(target, 0D, ticks)) {
+      return Outcome.lasting(target, ticks);
+    }
     boolean gravity = target.hasGravity();
     target.setGravity(false);
     target.setVelocity(Vec3.ZERO);
@@ -70,9 +78,6 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
       }
       target.setVelocity(Vec3.ZERO);
     }, 1L, 1L, () -> target.setGravity(gravity)));
-    fx(target.location().add(0D, target.height() / 2D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .ring(Particles.END_ROD, 0.8D, 10, 0.1D)
-        .sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F);
     return Outcome.lasting(target, ticks);
   }
 

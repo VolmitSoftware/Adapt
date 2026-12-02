@@ -24,22 +24,28 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory.Snapshot;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
-import art.arcane.adapt.api.item.ItemCooldowns;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -57,6 +63,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -69,6 +76,7 @@ import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.Deque;
@@ -81,7 +89,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
+import art.arcane.adapt.api.declare.Declarations;
 
 public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallConfig> {
   public static final Id ID = Id.adapt("chronos/instant_recall");
@@ -108,6 +116,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   private static final Map<UUID, Long> TELEPORT_XP_SUPPRESS_UNTIL = new ConcurrentHashMap<>();
 
   private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
+  private Subscription bound = Subscription.NONE;
   private final Map<UUID, Long> cooldowns = playerState();
   private final Map<UUID, Boolean> cooldownReadyNotify = playerState();
   private final Map<UUID, Long> rewindProtection = playerState();
@@ -115,6 +124,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   private final Map<UUID, RecallXPFarmStamp> recallXpStamps = playerState();
   private final Map<UUID, RewindVisualState> rewindCleanups = new ConcurrentHashMap<>();
   private final DoubleJump doubleJump = DoubleJump.create();
+  private final KernelGrants trace = new KernelGrants(ChronosTraceKernel.ID, null);
   private final AtomicBoolean acceptingRewinds = new AtomicBoolean(true);
   private static final DataKey<String> REWIND_STAMP_KEY = DataKey.adapt("chronos_instant_recall_state", DataCodecs.STRING);
   private static final Id CLOCK = Id.minecraft("clock");
@@ -152,6 +162,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Override
   protected void onRuntimeActivated() {
     acceptingRewinds.set(true);
+    bound = BindingRoute.on(this, ChronosDeclarations.RECALL, this::attemptRecall);
     for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
       AdaptApi.scheduler().runEntity(player, () -> restoreStampedRewindState(player));
     }
@@ -160,6 +171,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Override
   public void unregister() {
     acceptingRewinds.set(false);
+    bound.cancel();
     rewinding.clear();
 
     List<RewindVisualState> visualStates = new ArrayList<>(rewindCleanups.values());
@@ -206,7 +218,10 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, CLOCK_CLICK, SPRINT_CLICK, SNEAK, DOUBLE_JUMP, LEFT, RIGHT, AIR, BLOCK, CLOCK_SOUNDS, SNEAK_SPRINT, SNEAK_CLOCK, JUMP_SPRINT, JUMP_CLOCK);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CLOCK_CLICK, SPRINT_CLICK, SNEAK, DOUBLE_JUMP,
+            LEFT, RIGHT, AIR, BLOCK, CLOCK_SOUNDS, SNEAK_SPRINT, SNEAK_CLOCK, JUMP_SPRINT, JUMP_CLOCK),
+        CLOCK_CLICK, SPRINT_CLICK, SNEAK, DOUBLE_JUMP, LEFT, RIGHT, AIR, BLOCK, SNEAK_SPRINT, SNEAK_CLOCK, JUMP_SPRINT,
+        JUMP_CLOCK);
   }
 
   @Override
@@ -214,12 +229,17 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     statLore(v, Format.duration(getRewindDurationMillis(level), 1), 1);
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(level), 1), 2);
     v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.instant_recall.lore3").resolve());
-    v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.instant_recall.blink_priority").resolve());
+    if (!BindingRoute.bound()) {
+      v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.instant_recall.blink_priority").resolve());
+    }
     if (getConfig().consumeClock) {
       v.addLore(TextFormat.RED + "* " + Text.key("adapt.chronos.instant_recall.lore_cost_clock").resolve());
     }
     if (getConfig().healthCostFraction > 0) {
       statLore(v, TextFormat.RED, "* ", Format.pc(getConfig().healthCostFraction, 0), Text.key("adapt.chronos.instant_recall.lore_cost_health"));
+    }
+    if (BindingRoute.bound()) {
+      return;
     }
     List<String> combos = getTriggerCombos();
     if (combos.isEmpty()) {
@@ -628,7 +648,15 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
-    if (!isRecallEligible(p)) {
+    if (!BindingRoute.vanilla(p, ChronosDeclarations.RECALL) || !isRecallEligible(p)) {
+      return;
+    }
+
+    if (BindingRoute.bound()) {
+      if (isRightClick(e.action()) && resolveRecallHand(p, e.hand()) != null) {
+        e.setCancelled(true);
+        attemptRecall(p);
+      }
       return;
     }
 
@@ -647,7 +675,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if (!e.isSneaking() || !isRecallEligible(p) || (!getConfig().enableSingleSneakTrigger || !preferenceEnabled(p, SNEAK))) {
+    if (!e.isSneaking() || BindingRoute.bound() || !BindingRoute.vanilla(p, ChronosDeclarations.RECALL) || !isRecallEligible(p) || (!getConfig().enableSingleSneakTrigger || !preferenceEnabled(p, SNEAK))) {
       return;
     }
 
@@ -832,6 +860,10 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       });
     }
 
+    ItemRef plain = AdaptApi.platform().host().items().create(CLOCK);
+    if (!BindingRoute.vanilla(p, ChronosDeclarations.RECALL) && p.inventory().containsAtLeast(plain, 1)) {
+      return payItemCost(p, "clock", plain, 1, () -> p.inventory().removeSimilar(plain, 1) > 0);
+    }
     return false;
   }
 
@@ -903,6 +935,11 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     double healthBeforeRecall = p.health();
     double healthAfterRecall = finalSnapshot.health();
     long castAt = System.currentTimeMillis();
+    if (KernelGrants.available()) {
+      traceBack(p, level, animationPath, new FinalRecall(id, UUID.randomUUID(), finalSnapshot, healthBeforeRecall,
+          healthAfterRecall, level, xpContext), castAt);
+      return;
+    }
     GameMode originalGameMode = p.gameMode();
     TemporalFreezeRegistry.Flight originalFlight = TemporalFreezeRegistry.flightBeforeFreeze(p);
     boolean originalAllowFlight = originalFlight.allowFlight();
@@ -993,9 +1030,9 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if (getConfig().showRewindTraceParticles && lastLoc[0].world() != null && lastLoc[0].sameWorld(destination)) {
         Loc traceFrom = lastLoc[0].add(0, 1, 0);
         Loc traceTo = destination.add(0, 1, 0);
-        fx(traceFrom, FxPriority.TRAIL, FxKind.AESTHETIC, p)
+        cue(traceFrom, FxCue.of(ChronosCues.RECALL), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
             .line(Particles.REVERSE_PORTAL, traceTo.x(), traceTo.y(), traceTo.z(), Math.max(4, getConfig().rewindTracePoints))
-            .particle(Particles.END_ROD, 1, traceTo.x() - traceFrom.x(), traceTo.y() - traceFrom.y(), traceTo.z() - traceFrom.z(), 0, 0);
+            .particle(Particles.END_ROD, 1, traceTo.x() - traceFrom.x(), traceTo.y() - traceFrom.y(), traceTo.z() - traceFrom.z(), 0, 0));
       }
 
       boolean movedClient = false;
@@ -1056,6 +1093,53 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     } else {
       AdaptApi.scheduler().runGlobal(rewindTask[0]);
     }
+  }
+
+  /**
+   * The recall for a client that predicts it: the player runs back along the recorded way through
+   * {@link ChronosTraceKernel}, untouchable and untargeted on the way, and lands on the recall point.
+   */
+  private void traceBack(PlayerRef p, int level, List<Snapshot> path, FinalRecall recall, long castAt) {
+    UUID id = p.uuid();
+    int ticks = getRewindAnimationTicks();
+    long recallCooldownMillis = getCooldownMillis(level);
+    cooldowns.put(id, castAt + recallCooldownMillis);
+    HudStatus.cooldown(id, this, castAt, recallCooldownMillis);
+    ItemCooldowns.pushMaterial(p, CLOCK, recallCooldownMillis);
+    cooldownReadyNotify.put(id, true);
+    rewinding.put(id, recall.operationId());
+    long protectionUntil = castAt + ((long) (ticks + getConfig().rewindProtectionTicks) * 50L);
+    rewindProtection.put(id, protectionUntil);
+    markRecallTeleportSuppressed(id, protectionUntil
+        + ((long) Math.max(0, getConfig().rewindTeleportXpSuppressExtraTicks) * 50L));
+    if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
+      ChronosSoundFX.playRewindStart(this, p);
+    }
+    List<Vec3> way = new ArrayList<>(path.size());
+    for (Snapshot point : path) {
+      way.add(new Vec3(point.x(), point.y(), point.z()));
+    }
+    trace.sync(p, ChronosTraceKernel.tuning(level, way, ticks));
+    boolean predicted = MotionLedger.port().enter(p, ChronosTraceKernel.ID, ChronosTraceKernel.TRACING, Vec3.ZERO);
+    AdaptApi.scheduler().runEntity(p, () -> arriveBack(p, recall), predicted ? ticks + 2L : 1L);
+  }
+
+  /** The trace is over: a body that is not on the recall point is put there by teleport, then the recall lands. */
+  private void arriveBack(PlayerRef p, FinalRecall recall) {
+    if (!recall.operationId().equals(rewinding.get(recall.playerId()))) {
+      return;
+    }
+    if (!p.isOnline() || p.isDead()) {
+      abortFinalRecall(recall);
+      return;
+    }
+    Loc destination = ChronosRecallHistory.toLocation(recall.snapshot(), p.world());
+    if (p.location().sameWorld(destination)
+        && p.location().position().distanceSquared(destination.position()) <= 2.25D) {
+      finishFinalRecall(p, recall, Boolean.TRUE, null);
+      return;
+    }
+    beginFinalRecallTeleport(p, recall);
   }
 
   private void beginFinalRecallTeleport(PlayerRef p, FinalRecall recall) {
@@ -1132,9 +1216,22 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     applyRecallHealthCost(p);
 
     Loc bloomAt = p.location().add(0, 1, 0);
-    fx(bloomAt, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(bloomAt, FxCue.of(ChronosCues.RECALL), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-        .particle(Particles.TOTEM, 26, 0, 0, 0, 0.3D, 0.02D);
+        .particle(Particles.TOTEM, 26, 0, 0, 0, 0.3D, 0.02D));
+    if (Declarations.registered()) {
+      cue(p, FxCue.of(ChronosCues.RECALL_SHARDS), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+      });
+    } else {
+      emitClockCrack(p);
+    }
+    if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
+      ChronosSoundFX.playRewindFinish(this, p);
+    }
+    finishSuccessfulRecall(p, recall, adaptPlayer);
+  }
+
+  private void emitClockCrack(PlayerRef p) {
     ParticleSpec clockCrack = Particles.itemCrack(AdaptApi.platform().host().items().create(CLOCK));
     timeline(p, FxKind.AESTHETIC, p)
         .duration(3)
@@ -1146,10 +1243,9 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
           }
         })
         .start();
-    if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playRewindFinish(this, p);
-    }
+  }
 
+  private void finishSuccessfulRecall(PlayerRef p, FinalRecall recall, PlayerProfile adaptPlayer) {
     addStat(p, "chronos.instant-recall.recalls", 1);
     if (recall.healthBefore() <= 4 && recall.healthAfter() >= 16
         && AdaptApi.settings().advancements()
@@ -1283,10 +1379,17 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     }
   }
 
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityTargetEvent e) {
+    if (KernelGrants.available() && e.target() instanceof PlayerRef p && rewinding.containsKey(p.uuid())) {
+      e.setCancelled(true);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if (!isRecallEligible(p)) {
+    if (!isRecallEligible(p) || KernelGrants.available() && rewinding.containsKey(p.uuid())) {
       return;
     }
 
@@ -1296,7 +1399,9 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   @Handle(priority = EventPriority.HIGHEST)
   public void onDoubleJumpMove(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if ((!getConfig().enableDoubleJumpTrigger || !preferenceEnabled(p, DOUBLE_JUMP)) || !isRecallEligible(p)
+    if ((!getConfig().enableDoubleJumpTrigger || !preferenceEnabled(p, DOUBLE_JUMP)) || BindingRoute.bound()
+        || !BindingRoute.vanilla(p, ChronosDeclarations.RECALL)
+        || !isRecallEligible(p)
         || !holdsRequiredClock(p)) {
       doubleJump.reset(p);
       return;

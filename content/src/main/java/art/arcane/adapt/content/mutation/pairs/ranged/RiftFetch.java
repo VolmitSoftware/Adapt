@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedFetch;
 import art.arcane.adapt.content.adaptation.ranged.RangedFetchShot;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -85,6 +89,9 @@ public final class RiftFetch extends PairAbility<RiftFetch.Config> {
         continue;
       }
       moved += stored;
+      Loc side = player.location().add(-Math.cos(Math.toRadians(player.location().yaw())) * 0.8D, 1.0D,
+          -Math.sin(Math.toRadians(player.location().yaw())) * 0.8D);
+      ArrowShots.flyTo(stack.copyWithAmount(stored), drop.location(), side);
       if (stored >= stack.amount()) {
         drop.remove();
       } else {
@@ -94,7 +101,13 @@ public final class RiftFetch extends PairAbility<RiftFetch.Config> {
     if (moved <= 0) {
       return Outcome.MISSED;
     }
-    fx(impact, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 12, 0.5D);
+    Loc rift = player.location().add(-Math.cos(Math.toRadians(player.location().yaw())) * 0.8D, 1.0D,
+        -Math.sin(Math.toRadians(player.location().yaw())) * 0.8D);
+    cue(rift, new FxCue(RangedPairCues.RIFT_SIDE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> {
+        });
+    cue(impact, FxCue.of(RangedPairCues.RIFT_FETCH), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.PORTAL, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

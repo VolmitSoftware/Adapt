@@ -361,6 +361,7 @@ public final class TameFetcher {
     item.remove();
     reservedItems.remove(job.itemId);
     job.carried.set(carried);
+    PetFx.carry(job.wolf, carried);
     job.phase = FetchPhase.INBOUND;
     TamingFetch.pickupFx(adaptation, job.owner, itemLocation);
 
@@ -435,6 +436,7 @@ public final class TameFetcher {
     }
 
     MobRef wolf = job.wolf;
+    PetFx.release(wolf);
     if (!wolf.isValid() || wolf.isDead() || !wolf.location().sameWorld(ownerLocation)) {
       returnCarried(job, carried);
       return;
@@ -481,6 +483,7 @@ public final class TameFetcher {
 
   private void releaseWolfOwned(FetchJob job, ItemRef carried) {
     MobRef wolf = job.wolf;
+    PetFx.release(wolf);
     if (!wolf.isValid() || wolf.isDead()) {
       if (carried != null) {
         returnCarried(job, carried);

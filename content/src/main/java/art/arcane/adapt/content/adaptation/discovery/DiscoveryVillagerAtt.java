@@ -26,16 +26,23 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.MerchantPort;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -49,6 +56,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerTradeEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -70,6 +78,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
   private final Map<UUID, PendingTrade> pending = playerState();
   private final Map<UUID, TradeSession> active = playerState();
   private final AtomicLong sessionSequence = new AtomicLong();
+  private volatile Subscription prices;
 
   public DiscoveryVillagerAtt() {
     super(ID);
@@ -140,9 +149,10 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
     int cost = getXpTaken(level);
     if (p.level() - cost < preference(p, XP_RESERVE).amount()) {
       AdaptApi.platform().host().animals().shakeHead(villager);
-      fx(villager.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(villager.location().add(0, 1.6, 0), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.ENTITY_VILLAGER_NO)
+              .number("pitch", 1D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.ENTITY_VILLAGER_NO, 1F, 1F);
+          .sound(Sounds.ENTITY_VILLAGER_NO, 1F, 1F));
       return;
     }
 
@@ -240,6 +250,12 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
   }
 
   private void playActivationFx(PlayerRef player, EntityRef villager) {
+    if (Declarations.registered()) {
+      cue(villager, new FxCue(DiscoveryDeclarations.CUE_TRADE_PACT, FxArgs.builder().entity("player", player.uuid()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          });
+      return;
+    }
     timeline(villager, FxKind.AESTHETIC, player)
         .duration(8)
         .priority(FxPriority.TRANSITION)
@@ -260,7 +276,45 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
         .start();
   }
 
+  /** Writes the discount into the trader's own offers where the platform exposes merchant prices, with no effect icon. */
+  @Override
+  protected void onRuntimeActivated() {
+    MerchantPort merchants = MerchantPort.current();
+    if (merchants.available()) {
+      Subscription previous = prices;
+      prices = merchants.onPrices(this::discounted);
+      if (previous != null) {
+        previous.cancel();
+      }
+    }
+  }
+
+  private int discounted(PlayerRef trader, EntityRef merchant, ItemRef result, int baseCost, int specialPrice) {
+    int level = sessionLevel(trader.uuid(), merchant.uuid());
+    if (level <= 0) {
+      return specialPrice;
+    }
+    return specialPrice - heroDiscount(baseCost, level);
+  }
+
+  private int sessionLevel(UUID playerId, UUID villagerId) {
+    TradeSession session = active.get(playerId);
+    if (session != null && session.villagerId().equals(villagerId)) {
+      return session.level();
+    }
+    PendingTrade candidate = pending.get(playerId);
+    return candidate != null && candidate.villagerId().equals(villagerId) ? candidate.level() : 0;
+  }
+
+  /** The price cut Hero of the Village at {@code amplifier} gives an offer of {@code baseCost}. */
+  static int heroDiscount(int baseCost, int amplifier) {
+    return Math.max(1, (int) Math.floor((0.3D + 0.0625D * amplifier) * baseCost));
+  }
+
   private void applyTradeEffect(PlayerRef player, int level) {
+    if (prices != null) {
+      return;
+    }
     player.addEffect(EffectInstance.of(HERO_OF_THE_VILLAGE, EFFECT_DURATION_TICKS, level).withAmbient(true));
   }
 
@@ -287,6 +341,11 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
 
   @Override
   public void unregister() {
+    Subscription registered = prices;
+    prices = null;
+    if (registered != null) {
+      registered.cancel();
+    }
     super.unregister();
     for (Map.Entry<UUID, PendingTrade> entry : pending.entrySet()) {
       PlayerRef player = AdaptApi.platform().host().player(entry.getKey());

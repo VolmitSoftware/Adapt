@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,15 +12,19 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 
 /** Unarmed leading Tragoul, third ability: a Shockwave Clap spreads Poison and Wither across its cone. */
 public final class PlagueClap extends ClapAbility<PlagueClap.Config> {
+  private static final Rgb PLAGUE_TINT = new Rgb(120, 168, 60);
   private static final List<Id> PLAGUES = List.of(Id.minecraft("poison"), Id.minecraft("wither"));
 
   public PlagueClap(MutationSlot slot) {
@@ -48,12 +54,24 @@ public final class PlagueClap extends ClapAbility<PlagueClap.Config> {
         continue;
       }
       int ticks = (int) Math.round(strongest.durationTicks() * share);
+      LivingRef source = null;
+      for (LivingRef living : cone) {
+        EffectInstance carried = living.effect(plague);
+        if (carried != null && carried.durationTicks() == strongest.durationTicks()) {
+          source = living;
+        }
+      }
       for (LivingRef living : cone) {
         EffectInstance own = living.effect(plague);
         if (ticks > 0 && (own == null || own.durationTicks() < ticks)) {
           living.addEffect(EffectInstance.of(plague, ticks, strongest.amplifier()));
-          fx(living.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-              .particle(Particles.SNEEZE, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D);
+          if (source != null && source != living) {
+            UnarmedFx.line("unarmed/plague_clap", living.uuid().toString(), player, source.location().add(0D, 1D, 0D),
+                living.location().add(0D, 1D, 0D), PLAGUE_TINT, 15);
+          }
+          cue(living.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("plague_tendril")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+              (FxEmitter fx) -> fx
+              .particle(Particles.SNEEZE, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D));
           spread = true;
         }
       }

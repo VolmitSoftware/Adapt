@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.content.adaptation.nether.NetherCrimsonFeast;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +30,11 @@ abstract class FeastAbility<C extends PairAbility.Config> extends PairAbility<C>
 
   protected FeastAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
+    NetherCrimsonFeast.onFeast(getClass().getName(), (PlayerRef player, Id plant) -> {
+      if (getActiveLevel(player) > 0) {
+        fire(player, null, player.location(), false, new Bite(plant, player.foodLevel(), player.saturation()));
+      }
+    });
   }
 
   /** The plant the current run's meal was, or null outside a run. */

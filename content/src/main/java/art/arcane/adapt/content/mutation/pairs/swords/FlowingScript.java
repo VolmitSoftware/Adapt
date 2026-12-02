@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Enchanting, third ability: a Blade Flow run that lapses without you being hit pours its stacks
@@ -110,8 +111,10 @@ public final class FlowingScript extends PairAbility<FlowingScript.Config> {
     if (charge.upgraded() != null) {
       EnchantingEchoes.announce(player, charge.upgraded());
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 8, 0.3D, 0.3D, 0.3D, 0.3D, 0.03D);
+    if (!FidelityKit.fly(charged, player.location().add(0, 1, 0), player)) {
+      fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+          .particle(Particles.ENCHANT, 8, 0.3D, 0.3D, 0.3D, 0.3D, 0.03D);
+    }
     return Outcome.INSTANT;
   }
 

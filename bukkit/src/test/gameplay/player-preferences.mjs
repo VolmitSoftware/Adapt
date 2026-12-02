@@ -26,11 +26,11 @@ export default {
       const known = new Set(matrix.map(entry => entry.name))
       const versionCatalog = loadVersionCatalog(serverVersion())
       const versionDisabled = name => versionCatalog.get(name)?.status === 'disabled'
-      const missing = matrix.filter(entry => entry.availability?.kind !== 'plugin' && !versionDisabled(entry.name) && !registered.has(entry.name))
+      const missing = matrix.filter(entry => entry.availability?.kind === 'always' && !versionDisabled(entry.name) && !registered.has(entry.name))
         .map(entry => entry.name)
       const unexpected = catalog.adaptations.map(adaptation => adaptation.id).filter(id => !known.has(id) || versionDisabled(id))
       context.expect(missing.length === 0 && unexpected.length === 0,
-        'Every matrix adaptation without a plugin requirement or a version catalog disable is registered, and nothing else',
+        'Every always-available matrix adaptation without a version catalog disable is registered, and nothing else',
         { missing, unexpected, registered: registered.size })
       for (const adaptation of catalog.adaptations) {
         context.expect(adaptation.controls > 0, `${adaptation.id} has personal controls`)

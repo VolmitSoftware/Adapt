@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -37,7 +41,7 @@ public final class LapisFooting extends PairAbility<LapisFooting.Config> {
 
   public LapisFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
-    glass = new ArchitectTemporaryBlocks(this, "architect-lapis-footing", (BlockRef block) -> {
+    glass = new ArchitectTemporaryBlocks(this, "architect-lapis-footing", ArchitectDeclarations.RUNE, (BlockRef block) -> {
     });
   }
 
@@ -60,7 +64,7 @@ public final class LapisFooting extends PairAbility<LapisFooting.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (player.isSneaking() && !player.isOnGround() && getActiveLevel(player) > 0 && Footing.using(player)
+    if (ArchitectFoundation.holding(player) && !player.isOnGround() && getActiveLevel(player) > 0 && Footing.using(player)
         && Footing.under(player).isAir() && (laid.getOrDefault(player.uuid(), 0) > 0 || player.inventory().contains(LAPIS, 1))) {
       fire(player, null, player.location(), false);
     }
@@ -107,7 +111,8 @@ public final class LapisFooting extends PairAbility<LapisFooting.Config> {
       return Outcome.MISSED;
     }
     laid.put(player.uuid(), left - 1);
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 4, 0.4D);
+    cue(Footing.under(player).center(), FxCue.of(ArchitectDeclarations.Cues.LAPIS_FEED), FxPriority.TRAIL, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback.burst(Particles.ENCHANT, 4, 0.4D));
     return Outcome.INSTANT;
   }
 

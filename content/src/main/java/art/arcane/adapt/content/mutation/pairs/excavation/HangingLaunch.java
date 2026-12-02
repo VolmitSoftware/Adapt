@@ -4,10 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -28,6 +36,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * levitation, so they make easy targets for your bow.
  */
 public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
+  private Subscription waveHook = Subscription.NONE;
+
   private static final Id LEVITATION = Id.minecraft("levitation");
   private static final long WAVE_MILLIS = 1500L;
   private final Launches launches = new Launches();
@@ -44,6 +54,17 @@ public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().hangTicksByLevel, level) * 50D, 1), 1);
     statLore(v, byLevel(getConfig().mobsByLevel, level), 2);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    waveHook = launches.follow(this);
+  }
+
+  @Override
+  public void unregister() {
+    waveHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -84,7 +105,13 @@ public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
     int hang = byLevel(getConfig().hangTicksByLevel, use.level());
     AdaptApi.scheduler().runEntity(target, () -> {
       if (target.isValid() && !target.isDead()) {
-        target.addEffect(EffectInstance.of(LEVITATION, hang, 0));
+        boolean registered = Declarations.registered();
+        target.addEffect(EffectInstance.of(registered ? AdaptIds.Effects.SUSPENDED : LEVITATION, hang, 0));
+        if (registered) {
+          ExcavationFidelity.cue(this, target, "hanging_launch", FxArgs.builder().integer("ticks", hang).build(),
+              FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+              });
+        }
       }
     }, getConfig().apexTicks);
     return Outcome.INSTANT;

@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.LearnRules;
@@ -148,6 +149,18 @@ final class PackLabels {
   static List<String> described(String text) {
     List<String> lines = new ArrayList<>();
     for (String line : PackFontMetrics.vanilla().wrapWords(text, TOOLTIP_WIDTH)) {
+      lines.add(GREY + line);
+    }
+    return lines;
+  }
+
+  /** A usage line as a bullet, wrapped to tooltip width; no lines for an empty one. */
+  static List<String> usage(String text) {
+    List<String> lines = new ArrayList<>();
+    if (text.isEmpty()) {
+      return lines;
+    }
+    for (String line : PackFontMetrics.vanilla().wrapWords(AdaptationUsage.BULLET + text, TOOLTIP_WIDTH)) {
       lines.add(GREY + line);
     }
     return lines;

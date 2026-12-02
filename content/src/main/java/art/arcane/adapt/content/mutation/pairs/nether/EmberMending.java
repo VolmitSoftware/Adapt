@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -53,8 +57,10 @@ public final class EmberMending extends LeechAbility<EmberMending.Config> {
         continue;
       }
       golem.setHealth(Math.min(golem.maxHealth(), golem.health() + heal));
-      fx(golem.location().add(0D, golem.height() * 0.6D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .burst(Particles.FLAME, 4, 0.3D);
+      cue(golem.location().add(0D, golem.height() * 0.6D, 0D),
+          new FxCue(NetherDeclarations.Cues.EMBER_MEND, FxArgs.builder().entity("source", player.uuid()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+          .burst(Particles.FLAME, 4, 0.3D));
       healed++;
     }
     return healed > 0 ? Outcome.INSTANT : Outcome.MISSED;

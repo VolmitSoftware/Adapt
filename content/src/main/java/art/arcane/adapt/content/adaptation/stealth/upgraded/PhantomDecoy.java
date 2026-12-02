@@ -6,9 +6,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -18,9 +22,12 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.stealth.StealthSwap;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -37,13 +44,13 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Shadow Decoy, Decoy Swap and Smoke Pellet fused: a double sneak spends a Smoke Pellet to leave a decoy, and the swap
@@ -55,22 +62,25 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
   private static final long DOUBLE_TAP_MILLIS = 350L;
 
-  public final StealthSmoke smoke = new StealthSmoke((PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
-      fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
+  public final StealthSmoke smoke = new StealthSmoke(this, (PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
+      cue(center, FxCue.of(StealthDeclarations.cue("shadow_step")), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause,
+          (FxEmitter fx) -> fx
           .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
-          .particle(Particles.SQUID_INK, (int) Math.max(2, radius), 0, 0, 0, radius * 0.4D, 0.005D));
+          .particle(Particles.SQUID_INK, (int) Math.max(2, radius), 0, 0, 0, radius * 0.4D, 0.005D)));
   private final Cooldowns decoyCooldowns = cooldowns();
   private final Cooldowns swapCooldowns = cooldowns();
   private final Cooldowns stepCooldowns = cooldowns();
+  private final Cooldowns emptyCooldowns = cooldowns();
   private final Set<UUID> stepsInFlight = ConcurrentHashMap.newKeySet();
   private final SmokePellet pellet;
   private final Map<UUID, Long> lastSneakPress = playerState();
+  private Subscription decoyKey = Subscription.NONE;
+  private Subscription swapKey = Subscription.NONE;
   private final StealthSwap swap = new StealthSwap(this, "Phantom Decoy", (PlayerRef player, Loc from, Loc to) -> {
     swapCooldowns.mark(player.uuid(), getConfig().swapCooldownMillis);
     addStat(player, "stealth.phantom-decoy.swaps", 1);
     cue(player, MutationCue.BOON);
-    fx(from.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
-    fx(to.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
+    StealthFx.swapped(this, player, from, to, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
   });
 
   public PhantomDecoy() {
@@ -92,7 +102,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking()) {
+    if (!e.isSneaking() || !BindingRoute.vanilla(player, StealthDeclarations.SHADOW_DECOY)) {
       return;
     }
 
@@ -102,7 +112,10 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
       return;
     }
     lastSneakPress.remove(player.uuid());
+    leaveDecoy(player, false);
+  }
 
+  private void leaveDecoy(PlayerRef player, boolean keyed) {
     int level = getActiveLevel(player);
     long cooldown = getCooldownMillis(level);
     StealthShadowDecoy shadowDecoy = StealthShadowDecoy.of(getSkill());
@@ -111,6 +124,11 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
     }
 
     if (!pellet.take(player)) {
+      if (keyed && emptyCooldowns.isReady(player.uuid(), 700L)) {
+        emptyCooldowns.mark(player.uuid());
+        fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 0.6F);
+      }
       return;
     }
     int durationTicks = getDecoyTicks(level);
@@ -131,17 +149,30 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
+    if (BindingRoute.vanilla(player, StealthDeclarations.DECOY_SWAP) && swapWithDecoy(player)) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** Trades places with the standing decoy; true when one stands, whether or not the swap was ready. */
+  private boolean swapWithDecoy(PlayerRef player) {
     StealthShadowDecoy shadowDecoy = StealthShadowDecoy.of(getSkill());
     EntityRef anchor = getActiveLevel(player) <= 0 || shadowDecoy == null
         ? null : shadowDecoy.activeDecoyAnchor(player.uuid());
     if (anchor == null) {
-      return;
+      return false;
     }
 
-    e.setCancelled(true);
     if (swapCooldowns.isReady(player.uuid(), getConfig().swapCooldownMillis)) {
       swap.swap(player, anchor, getConfig().swapRange);
     }
+    return true;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    decoyKey = BindingRoute.on(this, StealthDeclarations.SHADOW_DECOY, (PlayerRef player) -> leaveDecoy(player, true));
+    swapKey = BindingRoute.on(this, StealthDeclarations.DECOY_SWAP, this::swapWithDecoy);
   }
 
   /** A pellet used in the main hand: steps behind the creature looked at when it cannot see you. */
@@ -203,9 +234,13 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
       return false;
     }
 
+    Loc landing = destination;
+    if (StealthFx.blink(player, landing)) {
+      landed(player, target, origin, landing, level, cooldown);
+      return true;
+    }
     UUID id = player.uuid();
     stepsInFlight.add(id);
-    Loc landing = destination;
     CompletableFuture<Boolean> teleport;
     try {
       teleport = player.teleport(landing, TeleportCause.PLUGIN);
@@ -243,7 +278,10 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
         }
       }
     }
-    fx(landing.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SQUID_INK, 12, 0.35D);
+    Loc mid = landing.add(0, 1.0D, 0);
+    cue(mid, new FxCue(StealthDeclarations.cue("shadow_step"), StealthFx.toward(mid, origin.add(0, 1.0D, 0)).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.SQUID_INK, 12, 0.35D));
+    StealthFx.stepPulse(player);
     addStat(player, "stealth.phantom-decoy.shadow-steps", 1);
     cue(player, MutationCue.FIGHT);
   }
@@ -291,6 +329,8 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
   @Override
   public void unregister() {
+    decoyKey.cancel();
+    swapKey.cancel();
     smoke.close();
     swap.clear();
     stepsInFlight.clear();

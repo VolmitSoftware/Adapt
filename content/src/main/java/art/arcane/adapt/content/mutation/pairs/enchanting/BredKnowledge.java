@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -56,8 +56,8 @@ public final class BredKnowledge extends PairAbility<BredKnowledge.Config> {
     if (!EnchantingPairKit.charge(player, hand, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.HEART, 2, 0, 0.3D, 0, 0.2D, 0.02D);
+    EnchantingPairKit.feedBook(this, e.child().location().add(0, 0.5D, 0), player, hand, AdaptParticles.XP_GLINT, AdaptParticles.XP_GLINT, null,
+        (FxEmitter fx) -> fx.particle(Particles.HEART, 2, 0, 0.3D, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
 

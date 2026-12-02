@@ -10,13 +10,21 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
 
 /**
  * Ranged leading Kinetics, second ability: a fully drawn shot fired straight down while in the air kicks you upward,
@@ -28,6 +36,11 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
 
   public RecoilHop(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_foot"));
+    MotionLedger.onReset(this, (RecoilHop self, PlayerRef player) -> RangedFidelity.resyncHands(player, () -> {
+      if (self.getActiveLevel(player) > 0) {
+        self.predict(player, self.getActiveLevel(player));
+      }
+    }));
   }
 
   @Override
@@ -49,8 +62,46 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
   }
 
   @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    predict(player, level);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    predict(e.player(), getActiveLevel(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  /** Hands the hop to the player's client, which lifts on the release tick of a full draw aimed down. */
+  private boolean predict(PlayerRef player, int level) {
+    return RangedFidelity.syncKernel(player, RangedFidelity.KERNEL_RECOIL_HOP, level, Map.of(
+        "lift", launchSpeed(byLevel(getConfig().heightByLevel, Math.max(1, level))),
+        "steepness", getConfig().downwardness));
+  }
+
+  @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
+    if (predict(player, use.level())) {
+      MotionLedger.port().charge(player, RangedFidelity.KERNEL_RECOIL_HOP, 0,
+          (int) Math.min(Integer.MAX_VALUE, cooldownMillis(use.level()) / 50L));
+      player.setFallDistance(0F);
+      return Outcome.INSTANT;
+    }
     double lift = launchSpeed(byLevel(getConfig().heightByLevel, use.level()));
     player.setVelocity(player.velocity().withY(lift));
     player.setFallDistance(0F);

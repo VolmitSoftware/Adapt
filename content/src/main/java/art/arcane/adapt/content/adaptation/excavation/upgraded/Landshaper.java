@@ -8,6 +8,8 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -21,15 +23,18 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.BuildPayment;
+import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationEarthMover;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationHasteBoost;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationHeave;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationPlane;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationShaft;
-import art.arcane.adapt.api.world.BonusBreaks;
-import art.arcane.adapt.api.world.BuildResult;
-import art.arcane.adapt.api.world.BuildPayment;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -47,6 +52,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -55,7 +61,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 
 /**
  * Tunneler, Burrow and Hasty Excavator fused: every soft block dug with a shovel carves the plane around it, or a
@@ -68,6 +73,7 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
 
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final int MAX_SLAM_TARGETS = 12;
+  private static final double SLAM_REACH = 5D;
 
   private final boolean hasteSupported =
       PlatformNeed.usable(ExcavationHasteBoost.NEEDS);
@@ -168,16 +174,36 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
     return (slammed != null && slammed == e.dispatchId()) || slamLevel(e) > 0;
   }
 
+  /**
+   * Slams when Earth Mover's binding is pressed while looking at the top of a block in reach; false when it does not,
+   * so the wave goes out instead.
+   */
+  public boolean slam(PlayerRef p) {
+    Loc eye = p.eyeLocation();
+    BlockHit hit = p.world().rayTraceBlockHit(eye.position(), eye.direction(), SLAM_REACH, false);
+    int level = hit == null || hit.face() != BlockFace.UP ? 0 : slamLevel(p, hit.block());
+    if (level <= 0) {
+      return false;
+    }
+    slamCooldowns.mark(p.uuid(), getSlamCooldownMillis(level));
+    damageHand(p, Math.max(0, getConfig().slamDurability));
+    slam(p, level);
+    return true;
+  }
+
   /** The level a sneak-right-click on top of a block slams at, or 0 when it does not: cooling down or unpaid. */
   private int slamLevel(PlayerInteractEvent e) {
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
-        || e.clickedFace() != BlockFace.UP) {
+        || e.clickedFace() != BlockFace.UP || !e.player().isSneaking() || e.clickedBlock() == null
+        || !BindingRoute.vanilla(e.player(), ExcavationDeclarations.EARTH_MOVER)) {
       return 0;
     }
-    PlayerRef p = e.player();
-    BlockRef ground = e.clickedBlock();
+    return slamLevel(e.player(), e.clickedBlock());
+  }
+
+  private int slamLevel(PlayerRef p, BlockRef ground) {
     ItemRef hand = p.inventory().mainHand();
-    if (!p.isSneaking() || ground == null || !ItemKinds.isShovel(hand)) {
+    if (!ItemKinds.isShovel(hand)) {
       return 0;
     }
 
@@ -254,14 +280,18 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
   }
 
   private void slamFx(PlayerRef p, WorldRef world, Loc from, Vec3 direction, int length) {
-    for (int step = 1; step <= length; step++) {
-      Loc at = from.add(direction.x() * step, 0D, direction.z() * step);
-      BlockRef below = world.blockAt(at.blockX(), at.blockY() - 1, at.blockZ());
-      if (!below.isAir()) {
-        fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.blockCrack(below.state()), 8, 0, 0.1D, 0, 0.4D, 0.05D);
-      }
-    }
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1.0F, 0.6F);
+    ExcavationFidelity.cue(this, from, "landshaper_slam", FxArgs.builder().vector("direction", direction)
+            .integer("length", length).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
+          for (int step = 1; step <= length; step++) {
+            Loc at = from.add(direction.x() * step, 0D, direction.z() * step);
+            BlockRef below = world.blockAt(at.blockX(), at.blockY() - 1, at.blockZ());
+            if (!below.isAir()) {
+              fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.blockCrack(below.state()), 8, 0, 0.1D,
+                  0, 0.4D, 0.05D);
+            }
+          }
+          fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1.0F, 0.6F);
+        });
   }
 
   /** Pays for the natural ground a grade dug and reports how its batch ended. */
@@ -281,11 +311,16 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
   }
 
   void gradeFx(PlayerRef p, WorldRef world, int minX, int maxX, int minZ, int maxZ, int height) {
-    for (int[] corner : new int[][]{{minX, minZ}, {maxX, minZ}, {minX, maxZ}, {maxX, maxZ}}) {
-      fx(new Loc(world, corner[0] + 0.5D, height + 1.1D, corner[1] + 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .particle(Particles.CLOUD, 6, 0, 0.2D, 0, 0.1D, 0.02D);
-    }
-    fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.8F);
+    Loc center = new Loc(world, (minX + maxX + 1) * 0.5D, height + 1.05D, (minZ + maxZ + 1) * 0.5D);
+    ExcavationFidelity.cue(this, center, "grade_settle", FxArgs.builder().number("hx", (maxX - minX + 1) * 0.5D)
+            .number("hz", (maxZ - minZ + 1) * 0.5D).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> {
+          for (int[] corner : new int[][]{{minX, minZ}, {maxX, minZ}, {minX, maxZ}, {maxX, maxZ}}) {
+            fx.particle(Particles.CLOUD, 6, corner[0] + 0.5D - center.x(), 0.25D, corner[1] + 0.5D - center.z(), 0.1D,
+                0.02D);
+          }
+          fx.sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.8F);
+        });
   }
 
   private void sinkShaft(PlayerRef p, BlockRef dug, int level) {
@@ -362,7 +397,7 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
     @ConfigDoc(value = "Ticks between two shaft blocks.", impact = "Higher values dig the shaft more slowly.")
     int ticksPerBlock = 2;
     @ConfigDoc(value = "Blocks above the world floor where shafts stop.", impact = "Higher values keep shafts farther from the bottom of the world.")
-    int safeFloorMargin = 16;
+    int safeFloorMargin = 1;
     @ConfigDoc(value = "Shovel durability spent on each extra block.", impact = "Higher values wear the shovel faster.")
     int durabilityCostPerBlock = 1;
     @ConfigDoc(value = "How long haste lasts after each dig, in ticks.", impact = "Higher values keep haste through slower digs; clamped between 40 and 600.")

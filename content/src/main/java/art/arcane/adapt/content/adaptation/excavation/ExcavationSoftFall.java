@@ -23,8 +23,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -45,6 +48,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
@@ -109,18 +113,39 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
       Loc at = p.location();
       int puff = (int) Math.min(20.0D, 4.0D + prevented);
       float pitch = (float) Math.max(0.5D, 0.9D - (prevented * 0.02D));
-      fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.CLOUD, puff, 0, 0.1D, 0, 0.3D, 0.02D)
-          .particle(Particles.blockCrack(groundData), Math.min(12, 3 + (int) prevented), 0, 0.1D, 0, 0.3D, 0.05D)
-          .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, pitch, Sounds.BLOCK_SAND_BREAK, 0.4f, 0.8f);
+      if (!cushion(this, at, soft.type(), fullNegate, "soft_cushion", p)) {
+        fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+            .particle(Particles.CLOUD, puff, 0, 0.1D, 0, 0.3D, 0.02D)
+            .particle(Particles.blockCrack(groundData), Math.min(12, 3 + (int) prevented), 0, 0.1D, 0, 0.3D, 0.05D)
+            .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, pitch, Sounds.BLOCK_SAND_BREAK, 0.4f, 0.8f);
 
-      if (fullNegate) {
-        cushionRing(this, at, p);
+        if (fullNegate) {
+          cushionRing(this, at, p);
+        }
       }
 
       addStat(p, "excavation.soft-fall.damage-prevented", prevented);
       xp(p, prevented * getConfig().xpPerDamagePrevented);
     });
+  }
+
+  /**
+   * The modded landing: the ground's own landing sound ({@code cue} picks it), and a full negation lands with a
+   * muffled thud. False, with nothing played, where ground shocks are not drawn.
+   */
+  public static boolean cushion(ContentComponent owner, Loc at, Id ground, boolean full, String cue,
+                                @Nullable PlayerRef cause) {
+    if (!ExcavationFidelity.shocks()) {
+      return false;
+    }
+    FxArgs.Builder args = FxArgs.builder().color("tint", ExcavationFidelity.soilTint(ground));
+    if (full) {
+      args.id("thud", Sounds.BLOCK_WOOL_FALL);
+    }
+    ExcavationFidelity.cue(owner, at, cue, args.build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter ignored) -> {
+        });
+    return true;
   }
 
   /** The ring of dust and the soft thud of a fully cushioned landing. */

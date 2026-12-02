@@ -3,10 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -61,6 +64,7 @@ public final class BottledRecovery extends PairAbility<BottledRecovery.Config> {
     }
     pet.heal(heal);
     ChronosTimeInABottle.entityUseFx(this, pet.location().add(0D, 1D, 0D), player);
+    ChronosFidelity.accent(this, pet, ChronosCues.SAND_POUR, FxArgs.EMPTY, player);
     return Outcome.INSTANT;
   }
 

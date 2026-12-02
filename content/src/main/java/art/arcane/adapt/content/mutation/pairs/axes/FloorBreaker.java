@@ -8,6 +8,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -17,7 +19,9 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -31,6 +35,17 @@ public final class FloorBreaker extends PairAbility<FloorBreaker.Config> {
 
   public FloorBreaker(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cracked_stone_bricks"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -77,6 +92,24 @@ public final class FloorBreaker extends PairAbility<FloorBreaker.Config> {
     BlockRef under = player.world().blockAt(player.location().add(0D, -0.5D, 0D));
     Id axe = player.inventory().mainHand().type();
     int radius = byLevel(getConfig().radiusByLevel, use.level());
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> ring = new ArrayList<>();
+      for (int x = -radius; x <= radius; x++) {
+        for (int z = -radius; z <= radius; z++) {
+          BlockRef block = under.relative(x, 0, z);
+          if ((x != 0 || z != 0) && rock(block) && canBlockBreak(player, block.location())) {
+            ring.add(block);
+          }
+        }
+      }
+      ring.sort(Comparator.comparingInt((BlockRef block) -> Math.abs(block.x() - under.x()) + Math.abs(block.z() - under.z())));
+      double extra = Math.min(getConfig().maxExtraDamage, ring.size() * byLevel(getConfig().damagePerBlockByLevel, use.level()));
+      if (AxeFidelity.wave(player, ring, AxeFidelity.shockTicks(radius) + 2,
+          (BlockRef block) -> Quarrying.quarry(player, block, axe), null)) {
+        landing.smash(player, use.center(), smash.harder(extra));
+        return Outcome.INSTANT;
+      }
+    }
     int broken = 0;
     for (int x = -radius; x <= radius; x++) {
       for (int z = -radius; z <= radius; z++) {

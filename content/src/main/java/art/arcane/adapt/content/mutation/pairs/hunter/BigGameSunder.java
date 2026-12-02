@@ -6,6 +6,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -70,8 +74,9 @@ public final class BigGameSunder extends PairAbility<BigGameSunder.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D + (stacks * byLevel(getConfig().bonusPerStackByLevel, use.level()))));
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.CRIT, 3 + stacks, 0.3D);
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(HunterPairCues.BIG_GAME_SUNDER, FxArgs.builder().integer("stacks", stacks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter
+        .burst(Particles.CRIT, 3 + stacks, 0.3D));
     return Outcome.INSTANT;
   }
 

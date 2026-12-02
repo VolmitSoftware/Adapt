@@ -11,11 +11,14 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -24,6 +27,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -35,6 +40,9 @@ import java.util.UUID;
  * mob first, and their hits keep its trail fresh.
  */
 public final class BoneHounds extends PairAbility<BoneHounds.Config> {
+  private static final MarkStyle TRACE = new MarkStyle(new Rgb(150, 24, 24), 0.8F, 1.5F, false, true);
+  private static final int TRACE_TICKS = 25;
+
   private final ServantWindows windows = new ServantWindows();
 
   public BoneHounds(MutationSlot slot) {
@@ -74,14 +82,19 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
     }
     double range = byLevel(getConfig().rangeByLevel, level);
     List<MobRef> hounds = new ArrayList<>();
+    List<MobRef> chasers = new ArrayList<>();
     for (MobRef servant : pack.servants(player.uuid())) {
+      if (!servant.isValid() || !servant.location().sameWorld(player.location())
+          || servant.location().distanceSquared(player.location()) > range * range) {
+        continue;
+      }
+      chasers.add(servant);
       LivingRef target = servant.target();
-      if (servant.isValid() && servant.location().sameWorld(player.location())
-          && servant.location().distanceSquared(player.location()) <= range * range
-          && (target == null || !target.uuid().equals(quarry.uuid()))) {
+      if (target == null || !target.uuid().equals(quarry.uuid())) {
         hounds.add(servant);
       }
     }
+    trace(player, chasers, quarry);
     if (hounds.isEmpty()) {
       return;
     }
@@ -116,6 +129,15 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
     if (prey != null && wounds != null && prey.uuid().equals(victim.uuid())) {
       wounds.mark(owner, victim, getConfig().renewTicks, byLevel(getConfig().rangeByLevel, level) + 8D,
           getConfig().maxTracked);
+    }
+  }
+
+  /** Owner-only lines from each servant to the trailed mob, redrawn each scan. */
+  private static void trace(PlayerRef player, List<MobRef> chasers, LivingRef quarry) {
+    Loc to = quarry.location().add(0D, quarry.height() * 0.5D, 0D);
+    for (MobRef hound : chasers) {
+      TragoulCues.markLine(TragOulDeclarations.MARK_CHANNEL_HOUNDS, hound.uuid().toString(), player,
+          hound.location().add(0D, hound.height() * 0.6D, 0D), to, TRACE, TRACE_TICKS);
     }
   }
 

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -24,6 +29,7 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
@@ -32,6 +38,8 @@ import java.util.List;
 
 /** Rift leading Swords, first ability: a blink that passes through creatures cuts each one with your sword and makes it bleed. */
 public final class ThroughCut extends PairAbility<ThroughCut.Config> {
+  private static final Id CUE = Id.adapt("rift/through_cut");
+
   private final SwordBleed bleed = new SwordBleed(this, (PlayerRef source, double dealt) -> { });
 
   public ThroughCut(MutationSlot slot) {
@@ -47,7 +55,7 @@ public final class ThroughCut extends PairAbility<ThroughCut.Config> {
   public void on(PlayerTeleportEvent e) {
     PlayerRef player = e.player();
     if (!RiftBlinkShifts.blinked(e) || !ItemKinds.isSword(player.inventory().mainHand())
-        || !e.from().sameWorld(e.to()) || getActiveLevel(player) <= 0) {
+        || !RiftMoves.from(e).sameWorld(e.to()) || getActiveLevel(player) <= 0) {
       return;
     }
     fire(player, null, e.to(), false, e);
@@ -67,27 +75,35 @@ public final class ThroughCut extends PairAbility<ThroughCut.Config> {
     }
     double damage = swordDamage(sword.type()) * byLevel(getConfig().damageShareByLevel, use.level());
     int pulses = SwordBleed.procCount(Math.max(0L, getConfig().bleedMillis));
+    Loc start = RiftMoves.from(e).add(0D, player.height() * 0.5D, 0D);
+    RiftCues.play(this, start, RiftCues.BLINK, RiftCues.path(start, e.to().add(0D, player.height() * 0.5D, 0D)), player,
+        (FxEmitter unused) -> {
+        });
+    int bleedTicks = (int) Math.max(1L, getConfig().bleedMillis / 50L);
+    FxArgs cutFacing = RiftCues.facing(e.to().position().subtract(RiftMoves.from(e).position()));
     for (LivingRef target : cut) {
       target.damage(damage, player);
       bleed.start(target, player, Math.max(0.01D, getConfig().bleedDamage), pulses);
-      fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+      RiftFidelity.layer(target, RiftFidelity.BLEED_LAYER, 1, null, bleedTicks);
+      cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE, cutFacing), FxPriority.COMBAT,
+          FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
           .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
           .particle(Particles.DAMAGE_INDICATOR, 3, 0D, 0D, 0D, 0.1D, 0.05D)
-          .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 1.3F);
+          .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.7F, 1.3F));
     }
     return Outcome.INSTANT;
   }
 
   /** The creatures the body sweeps through on the straight line of the blink, nearest the start first. */
   private List<LivingRef> crossed(PlayerRef player, PlayerTeleportEvent e) {
-    Vec3 start = e.from().position().add(0D, player.height() * 0.5D, 0D);
+    Vec3 start = RiftMoves.from(e).position().add(0D, player.height() * 0.5D, 0D);
     Vec3 end = e.to().position().add(0D, player.height() * 0.5D, 0D);
     double reach = Math.max(0.1D, getConfig().sweepWidth);
     Box box = new Box(Math.min(start.x(), end.x()) - reach, Math.min(start.y(), end.y()) - reach - 1D,
         Math.min(start.z(), end.z()) - reach, Math.max(start.x(), end.x()) + reach,
         Math.max(start.y(), end.y()) + reach + 1D, Math.max(start.z(), end.z()) + reach);
     List<LivingRef> found = new ArrayList<>();
-    for (EntityRef entity : e.from().world().entitiesIn(box, (EntityRef candidate) -> candidate instanceof LivingRef)) {
+    for (EntityRef entity : RiftMoves.from(e).world().entitiesIn(box, (EntityRef candidate) -> candidate instanceof LivingRef)) {
       if (!(entity instanceof LivingRef living) || living.uuid().equals(player.uuid()) || living.isDead()
           || living.has(EntityTrait.ARMOR_STAND) || isProtectedFriendly(player, living)
           || (living instanceof PlayerRef ? !canPVP(player, living.location()) : !canPVE(player, living.location()))) {

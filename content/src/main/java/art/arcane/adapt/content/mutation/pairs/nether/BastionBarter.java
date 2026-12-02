@@ -42,6 +42,11 @@ public final class BastionBarter extends BarterAbility<BastionBarter.Config> {
   }
 
   @Override
+  protected int toss() {
+    return 1;
+  }
+
+  @Override
   protected double chance(PlayerRef broker, int level) {
     ExplorersLuck luck = PairAbility.owned(ExplorersLuck.ID, ExplorersLuck.class);
     boolean lucky = luck != null && luck.isEnabled() && luck.getActiveLevel(broker) > 0;

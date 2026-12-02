@@ -4,14 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -22,6 +24,7 @@ import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
@@ -70,14 +73,18 @@ public final class GlobeBottling extends PairAbility<GlobeBottling.Config> {
     PlayerRef player = use.player();
     ItemEntityRef globe = pickup.item();
     boolean blood = GlobePickups.isBlood(globe);
+    ItemRef orb = globe.item();
+    Loc from = globe.location().add(0D, 0.3D, 0D);
     pickup.setCancelled(true);
     globe.remove();
     if (player.gameMode() != GameMode.CREATIVE) {
       player.inventory().removeSimilar(bottle(), 1);
     }
     player.inventory().addItem(bottled(blood, use.level()));
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.8F, blood ? 0.9F : 1.3F);
+    TragoulCues.flyIn(orb, from, player);
+    TragoulCues.play(this, from, TragOulDeclarations.CUE_BOTTLING,
+        TragoulCues.toward(from, player.location().add(0, 1, 0)).build(), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.8F, blood ? 0.9F : 1.3F));
     return Outcome.INSTANT;
   }
 

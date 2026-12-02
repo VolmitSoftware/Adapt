@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
@@ -36,6 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * while they glow your hits on the one that nearly killed you carry your Field Notes bonus twice.
  */
 public final class SecondLook extends GuardSave<SecondLook.Config> {
+  private static final Id CUE = Id.adapt("chronos/second_look");
+
   private static final Id GLOWING = Id.minecraft("glowing");
   private final Map<UUID, Mark> marks = new ConcurrentHashMap<>();
 
@@ -64,16 +69,19 @@ public final class SecondLook extends GuardSave<SecondLook.Config> {
       if (entity instanceof LivingRef living && !(entity instanceof PlayerRef)
           && living.location().distanceSquared(center) <= radius * radius) {
         left--;
-        AdaptApi.scheduler().runEntity(living, () -> living.addEffect(EffectInstance.of(GLOWING, ticks, 0)
-            .withAmbient(true).withParticles(false).withIcon(false)));
+        if (!ChronosFidelity.outline(player, "second-look-" + living.uuid(), living,
+            living.equals(use.target()) ? ChronosFidelity.CHRONO : ChronosFidelity.ICE, ticks)) {
+          AdaptApi.scheduler().runEntity(living, () -> living.addEffect(EffectInstance.of(GLOWING, ticks, 0)
+              .withAmbient(true).withParticles(false).withIcon(false)));
+        }
       }
     }
     LivingRef attacker = use.target();
     if (attacker != null && !(attacker instanceof PlayerRef)) {
       marks.put(player.uuid(), new Mark(attacker.uuid(), System.currentTimeMillis() + millis));
     }
-    fx(center.add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.END_ROD, 2.5D, 16, 0.2D);
+    cue(center.add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .ring(Particles.END_ROD, 2.5D, 16, 0.2D));
     return Outcome.INSTANT;
   }
 

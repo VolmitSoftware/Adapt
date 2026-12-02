@@ -3,14 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -55,8 +57,8 @@ public final class AshStance extends PairAbility<AshStance.Config> {
     if (use.level() >= getConfig().quickBurnLevel && e.cause() == DamageCause.FIRE_TICK) {
       p.setFireTicks(Math.max(0, p.fireTicks() - getConfig().extraBurnTicksSpent));
     }
-    fx(p.location().add(0, 1D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .particle(Particles.SMOKE, 4, 0, 0.3D, 0.4D, 0.3D, 0.01D);
+    GuardFx.cue(this, p.location().add(0, 1D, 0), BlockingDeclarations.CUE_ASH, GuardFx.toward(p.location().direction()),
+        FxPriority.AMBIENT, p, (FxEmitter fx) -> fx.particle(Particles.SMOKE, 4, 0, 0.3D, 0.4D, 0.3D, 0.01D));
     return Outcome.INSTANT;
   }
 

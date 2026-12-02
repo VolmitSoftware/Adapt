@@ -7,15 +7,17 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -75,7 +77,7 @@ public final class PainSharedOut extends PairAbility<PainSharedOut.Config> {
     long now = System.currentTimeMillis();
     bites.values().removeIf((Bite old) -> now - old.at() > getConfig().biteMemoryMillis);
     if (bites.size() < MAX_BITTEN || bites.containsKey(victim.uuid())) {
-      bites.put(victim.uuid(), new Bite(victim, now));
+      bites.put(victim.uuid(), new Bite(victim, now, e.damager()));
     }
   }
 
@@ -119,7 +121,7 @@ public final class PainSharedOut extends PairAbility<PainSharedOut.Config> {
     double rangeSquared = range * range;
     long now = System.currentTimeMillis();
     Loc here = player.location();
-    FxEmitter tether = fx(here.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player);
+    Loc chest = here.add(0, 1D, 0);
     int shared = 0;
     for (Bite bite : bites.values()) {
       if (shared >= getConfig().maxTargets) {
@@ -133,13 +135,17 @@ public final class PainSharedOut extends PairAbility<PainSharedOut.Config> {
       }
       ThornsHits.strike(this, player, mob, split.damage());
       Loc at = mob.location();
-      tether.line(Particles.SOUL, at.x(), at.y() + 1D, at.z(), 3);
+      Loc from = bite.pet().isValid() ? bite.pet().location().add(0, bite.pet().height() * 0.6D, 0) : chest;
+      TragoulCues.play(this, chest, TragOulDeclarations.CUE_PET_LINK,
+          TragoulCues.toward(chest, at.add(0, mob.height() * 0.6D, 0)).number("px", from.x() - chest.x())
+              .number("py", from.y() - chest.y()).number("pz", from.z() - chest.z()).build(),
+          FxPriority.COMBAT, player, (FxEmitter tether) -> tether.line(Particles.SOUL, at.x(), at.y() + 1D, at.z(), 3));
       shared++;
     }
     return shared > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private record Bite(LivingRef mob, long at) {
+  private record Bite(LivingRef mob, long at, EntityRef pet) {
   }
 
   private record Split(double damage, List<UUID> skip) {

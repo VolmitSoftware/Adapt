@@ -27,15 +27,20 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -49,6 +54,7 @@ import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -185,8 +191,37 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
         return;
       }
 
-      beginRescueTeleport(p, safe);
+      if (!hop(p, safe)) {
+        beginRescueTeleport(p, safe);
+      }
     }, 2);
+  }
+
+  private boolean hop(PlayerRef p, Loc safe) {
+    MotionPort motion = MotionLedger.port();
+    if (!motion.available()) {
+      return false;
+    }
+    Vec3 delta = safe.position().subtract(p.location().position());
+    double flat = Math.sqrt(delta.x() * delta.x() + delta.z() * delta.z());
+    int ticks = (int) Math.max(6D, Math.min(20D, flat * 2D));
+    double gravity = 0.08D;
+    Vec3 velocity = new Vec3(delta.x() / (ticks * 0.91D), (delta.y() + 0.5D * gravity * ticks * ticks) / ticks,
+        delta.z() / (ticks * 0.91D));
+    if (!motion.impulse(p, velocity)) {
+      return false;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (!canContinueRescue(p)) {
+        return;
+      }
+      if (p.location().sameWorld(safe) && p.location().distanceSquared(safe) <= 4D && !isOverLava(p.location())) {
+        finishRescueTeleport(p, true, null);
+      } else {
+        beginRescueTeleport(p, safe);
+      }
+    }, ticks + 4L);
+    return true;
   }
 
   private void beginRescueTeleport(PlayerRef p, Loc safe) {
@@ -222,10 +257,11 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
       p.setFallDistance(0F);
       addStat(p, "nether.strider-bond.lava-rescues", 1);
       xp(p, getConfig().xpPerRescue);
-      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustRing(0.8D, 12, 1.0F)
-          .particle(Particles.CLOUD, 6, 0D, 0.2D, 0D, 0.3D, 0.02D)
-          .chord(Sounds.ENTITY_STRIDER_HAPPY, 0.6F, 1.2F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.4F);
+      cue(p.location(), FxCue.of(NetherDeclarations.Cues.RESCUE), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx
+              .dustRing(0.8D, 12, 1.0F)
+              .particle(Particles.CLOUD, 6, 0D, 0.2D, 0D, 0.3D, 0.02D)
+              .chord(Sounds.ENTITY_STRIDER_HAPPY, 0.6F, 1.2F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.4F));
       if (AdaptApi.settings().advancements() && !adaptPlayer.isGranted(getId(), "challenge_nether_strider_rescue")) {
         adaptPlayer.grant(getId(), "challenge_nether_strider_rescue");
       }

@@ -4,7 +4,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -71,8 +74,10 @@ public final class ShadowRune extends PairAbility<ShadowRune.Config> {
       if (offer != null) {
         int level = Math.max(1, Math.min(3, (offer.cost() + 9) / 10));
         picks.pick(use.player(), button, offer, SWIFT_SNEAK, level);
-        fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-            .particle(Particles.SMOKE, 8, 0, 0.4D, 0, 0.4D, 0.02D);
+        picks.commit(e);
+        EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_SHADOW_OFFER, FxArgs.EMPTY, FxPriority.AMBIENT, use.player(),
+            (FxEmitter fx) -> fx
+                .particle(Particles.SMOKE, 8, 0, 0.4D, 0, 0.4D, 0.02D));
         return Outcome.INSTANT;
       }
     }

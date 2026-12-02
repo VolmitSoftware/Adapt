@@ -4,17 +4,20 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismDropToInventory;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismReplant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +28,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Taming leading Herbalism, second ability: riding one of your mounts across ripe crops harvests and replants them as
@@ -81,25 +87,47 @@ public final class ReapingRide extends PairAbility<ReapingRide.Config> {
     Vec3 side = facing.lengthSquared() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : new Vec3(-facing.z(), 0D, facing.x()).normalize();
     int width = byLevel(getConfig().widthByLevel, level);
     boolean toInventory = level >= getConfig().inventoryLevel && PetEvents.level(HerbalismDropToInventory.ID, player) > 0;
-    int reaped = 0;
+    List<BlockRef> ripe = new ArrayList<>();
     for (int lane = 0; lane < width; lane++) {
       int offset = lane - ((width - 1) / 2);
       Loc at = mount.location().add(side.x() * offset, 0D, side.z() * offset);
-      if (reap(player, at.world().blockAt(at), toInventory)) {
-        reaped++;
+      BlockRef crop = at.world().blockAt(at);
+      if (ripe(player, crop)) {
+        ripe.add(crop);
       }
     }
-    return reaped;
+    if (GuardFx.breakWave(player, ripe, (BlockRef crop) -> {
+      if (ripe(player, crop)) {
+        reap(player, crop, toInventory, true);
+      }
+    })) {
+      return ripe.size();
+    }
+    for (BlockRef crop : ripe) {
+      reap(player, crop, toInventory, false);
+    }
+    return ripe.size();
   }
 
-  private boolean reap(PlayerRef player, BlockRef crop, boolean toInventory) {
+  private boolean ripe(PlayerRef player, BlockRef crop) {
     BlockStateRef state = crop.state();
-    if (!HerbalismGrowables.isCrop(crop.type()) || state.maxAge() <= 0 || state.age() < state.maxAge()
-        || !canBlockBreak(player, crop.location())) {
-      return false;
-    }
+    return HerbalismGrowables.isCrop(crop.type()) && state.maxAge() > 0 && state.age() >= state.maxAge()
+        && canBlockBreak(player, crop.location());
+  }
+
+  /** Harvests and replants {@code crop}; in a wave the drops fly to the rider and land at the rider's feet. */
+  private void reap(PlayerRef player, BlockRef crop, boolean toInventory, boolean wave) {
+    BlockStateRef state = crop.state();
     for (ItemRef drop : crop.drops(player.inventory().mainHand(), player)) {
+      if (wave && !toInventory && GuardFx.flyIn(drop, crop.center(), player)) {
+        ItemEntityRef landed = player.world().dropItemNaturally(player.location().position(), drop);
+        if (landed != null) {
+          landed.setOwner(player.uuid());
+        }
+        continue;
+      }
       if (toInventory) {
+        GuardFx.flyIn(drop, crop.center(), player);
         for (ItemRef left : player.inventory().addItem(drop)) {
           crop.world().dropItemNaturally(crop.center().position(), left);
         }
@@ -111,8 +139,8 @@ public final class ReapingRide extends PairAbility<ReapingRide.Config> {
       }
     }
     crop.setState(state.with("age", "0"), false);
-    fx(crop.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 2, 0.3D);
-    return true;
+    GuardFx.cue(this, crop.center(), TamingDeclarations.CUE_REAP, FxArgs.builder().build(), FxPriority.TRAIL, player,
+        (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 2, 0.3D));
   }
 
   @ConfigDescription("Riding your mount over ripe crops harvests and replants them.")

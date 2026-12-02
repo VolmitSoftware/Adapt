@@ -3,10 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.AnvilCostPort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * minute, your anvil work there costs as if the item had never been worked.
  */
 public final class UnworkedIron extends PairAbility<UnworkedIron.Config> {
+  private static final Id ANCHORS = Id.adapt("chronos/unworked_iron");
   private final Map<UUID, Long> unworkedUntil = new ConcurrentHashMap<>();
 
   public UnworkedIron(MutationSlot slot) {
@@ -61,6 +68,12 @@ public final class UnworkedIron extends PairAbility<UnworkedIron.Config> {
       return Outcome.MISSED;
     }
     unworkedUntil.put(player.uuid(), System.currentTimeMillis() + getConfig().windowMillis);
+    int ticks = (int) Math.max(1L, getConfig().windowMillis / 50L);
+    if (AnchorPort.current().available()) {
+      AnchorPort.current().place(e.clickedBlock().location().add(0.5D, 1.1D, 0.5D), new AnchorSpec(ANCHORS,
+          player.uuid().toString(), new FxCue(ChronosCues.AURA, FxArgs.builder().number("ticks", ticks)
+          .number("radius", 0.6D).build()), ticks, false));
+    }
     ChronosTimeInABottle.blockUseFx(this, e.clickedBlock(), e.clickedBlock().location().add(0.5D, 1D, 0.5D), player);
     return Outcome.lasting(player, (int) (getConfig().windowMillis / 50L));
   }
@@ -76,8 +89,10 @@ public final class UnworkedIron extends PairAbility<UnworkedIron.Config> {
       unworkedUntil.remove(player.uuid(), until);
       return;
     }
-    if (e.repairCost() > getConfig().freshCostCap) {
+    int worked = e.repairCost();
+    if (worked > getConfig().freshCostCap) {
       e.setRepairCost(getConfig().freshCostCap);
+      AnvilCostPort.current().show(player, worked, getConfig().freshCostCap);
     }
   }
 

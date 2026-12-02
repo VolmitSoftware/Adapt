@@ -29,12 +29,14 @@ import java.util.Map;
  */
 public class Quiver extends MutationTool<Quiver.Data> {
   public static final Id ID = Id.adapt("ranged/tool/quiver");
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(ID, Id.minecraft("rabbit_hide"), Data.class, new Data()).build();
   private static final int STACK = 64;
 
   private final Stormshot owner;
 
   public Quiver(Stormshot owner) {
-    super(ToolItems.builder(ID, Id.minecraft("rabbit_hide"), Data.class, new Data()).build(), owner, 1);
+    super(ITEM, owner, 1);
     this.owner = owner;
   }
 

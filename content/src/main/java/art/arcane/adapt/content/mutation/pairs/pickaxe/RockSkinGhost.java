@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -85,8 +88,10 @@ public final class RockSkinGhost extends PairAbility<RockSkinGhost.Config> {
     } else {
       e.setDamage(left);
     }
-    fx(use.player().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .particle(Particles.CLOUD, 8, 0, 0.3D, 0, 0.4D, 0.02D);
+    AxeFidelity.cue(this, use.player(), PickaxesDeclarations.CUE_PLATES_SHATTER, FxArgs.EMPTY, FxPriority.COMBAT,
+        FxKind.FUNCTIONAL, use.player(),
+        () -> fx(use.player().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
+        .particle(Particles.CLOUD, 8, 0, 0.3D, 0, 0.4D, 0.02D));
     return Outcome.INSTANT;
   }
 

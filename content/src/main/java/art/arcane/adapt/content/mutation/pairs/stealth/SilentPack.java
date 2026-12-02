@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -24,7 +29,6 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -32,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * be targeted either, and a pet's first bite on a mob that was not after it lands with Assassinate's multiplier.
  */
 public final class SilentPack extends PairAbility<SilentPack.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
+  private static final int PET_VEIL_TICKS = 40;
 
   private final Set<String> bitten = ConcurrentHashMap.newKeySet();
 
@@ -52,6 +56,7 @@ public final class SilentPack extends PairAbility<SilentPack.Config> {
     PlayerRef owner = pet == null || pet instanceof PlayerRef ? null : StealthKit.online(pet.tameOwner());
     if (owner != null && sharesCover(owner, pet)) {
       e.setCancelled(true);
+      StealthFx.veil(pet, PET_VEIL_TICKS);
     }
   }
 
@@ -78,9 +83,11 @@ public final class SilentPack extends PairAbility<SilentPack.Config> {
     }
     double share = byLevel(getConfig().biteShareByLevel, use.level());
     e.setDamage(e.damage() * (1D + ((getConfig().assassinateMultiplier - 1D) * share)));
-    fx(e.entity().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(e.entity().location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("assassinate"), FxArgs.builder()
+        .vector("direction", use.player().eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 8, 0.3D)
-        .burst(Particles.SMOKE, 4, 0.2D);
+        .burst(Particles.SMOKE, 4, 0.2D));
     if (bitten.size() > getConfig().maxRememberedBites) {
       bitten.clear();
     }
@@ -97,7 +104,7 @@ public final class SilentPack extends PairAbility<SilentPack.Config> {
   }
 
   private static boolean hidden(PlayerRef owner) {
-    if (owner.hasEffect(INVISIBILITY) || owner.isInvisible()) {
+    if (StealthFx.veiled(owner) || owner.isInvisible()) {
       return true;
     }
     @Nullable StealthCore core = StealthKit.core();

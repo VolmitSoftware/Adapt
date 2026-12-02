@@ -26,17 +26,23 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.content.adaptation.PressChain;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -56,7 +62,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-
 public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartographerPulse.Config> {
   public static final Id ID = Id.adapt("discovery/cartographer_pulse");
   public static final PlayerPreference<DiscoveryPreferences.Structures> STRUCTURES = DiscoveryPreferences.structures("structures", Text.key("adapt.discovery.preferences.discoverycartographerpulse.structures"));
@@ -69,7 +74,10 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   private static final int MAX_SEARCH_RADIUS_CHUNKS = 96;
   private static final Id COMPASS = Id.minecraft("compass");
   private static final Id LINE_BLOCK = Id.minecraft("cyan_stained_glass");
+  /** The pairs that ride a pulse sent on the binding, around the pulse itself. */
+  public static final PressChain PRESSES = new PressChain();
   private final Cooldowns cooldowns = cooldowns();
+  private Subscription pulseKey = Subscription.NONE;
 
   public DiscoveryCartographerPulse() {
     super(ID);
@@ -94,7 +102,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
-    displays().clearViewer(getId().toString(), player.player().uuid());
+    MarkViews.clearViewer(getId().toString(), player.player().uuid());
   }
 
 
@@ -112,6 +120,12 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    pulseKey = BindingRoute.on(DiscoveryDeclarations.CARTOGRAPHER_PULSE, (PlayerRef p) -> PRESSES.reaches(p, this),
+        (PlayerRef p) -> PRESSES.run(this, p, this::pulse));
+  }
+
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     if (e.hand() != Hand.MAIN_HAND) {
@@ -124,33 +138,43 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     }
 
     PlayerRef p = e.player();
-    int level = getActiveLevel(p, PlayerRef::isSneaking);
-    if (level <= 0 || !COMPASS.equals(p.inventory().mainHand().type())) {
+    if (p.isSneaking() && COMPASS.equals(p.inventory().mainHand().type())
+        && BindingRoute.vanilla(p, DiscoveryDeclarations.CARTOGRAPHER_PULSE)) {
+      pulse(p);
+    }
+  }
+
+  private void pulse(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
       return;
     }
 
     long cooldownMillis = getCooldownMillis(level);
     if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
+              .number("pitch", 0.6D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F));
       return;
     }
 
     int hungerCost = Math.max(0, getConfig().hungerCost);
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
+              .number("pitch", 0.6D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F));
       return;
     }
 
     Loc target = locateNearestStructure(p, p.world(), p.location(), getSearchRange(level));
     cooldowns.mark(p.uuid(), cooldownMillis);
     if (target == null) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.BLOCK_NOTE_BLOCK_BASS)
+              .number("pitch", 0.5D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F));
       p.sendMessage(TextFormat.GRAY + Text.key("adapt.discovery.cartographer_pulse.not_found").withMarkup("range", Format.f(getSearchRange(level))).resolve());
       return;
     }
@@ -161,7 +185,10 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
 
-    timeline(p, FxKind.AESTHETIC, p)
+    Loc eye = p.eyeLocation();
+    Vec3 direction = target.position().subtract(eye.position()).normalize();
+    FxArgs ribbon = FxArgs.builder().vector("toward", direction).number("distance", Math.sqrt(target.distanceSquared(eye))).build();
+    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_WAYPOINT, ribbon, FxKind.AESTHETIC, p, 20, () -> timeline(p, FxKind.AESTHETIC, p)
         .duration(20)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(24)
@@ -171,14 +198,18 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
             f.chord(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.3F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
           }
         })
-        .start();
+        .start());
+    boolean beamed = MarkViews.beam(getId().toString(), "waypoint", p, target, preference(p, COLOR).color(new Rgb(45, 220, 235)), 1200);
 
-    Loc eye = p.eyeLocation();
-    Vec3 direction = target.position().subtract(eye.position()).normalize();
     Loc lineStart = eye.add(direction.multiply(0.65D));
     Loc lineEnd = lineStart.add(direction.multiply(8D));
-    if (preferenceEnabled(p, LINE)) {
-    displays().showLine(
+    double dx = target.x() - eye.x();
+    double dz = target.z() - eye.z();
+    double horizontal = Math.sqrt((dx * dx) + (dz * dz));
+    if (preferenceEnabled(p, LINE) && beamed && horizontal > 0.0D) {
+      DiscoverySixthSense.pointTowards(this, p, "compass-direction", dx / horizontal, dz / horizontal, horizontal, 80);
+    } else if (preferenceEnabled(p, LINE)) {
+    MarkViews.line(
         getId().toString(),
         "compass-direction",
         p,
@@ -199,12 +230,13 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   public void on(PlayerQuitEvent event) {
     UUID playerId = event.player().uuid();
     cooldowns.clear(playerId);
-    displays().clearViewer(getId().toString(), playerId);
+    MarkViews.clearViewer(getId().toString(), playerId);
   }
 
   @Override
   public void unregister() {
-    displays().clearChannel(getId().toString());
+    pulseKey.cancel();
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 
@@ -219,10 +251,6 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
 
   private static Id searchedType(DiscoveryPreferences.Structures choice) {
     return choice.type() == null ? DiscoveryStructures.JIGSAW : choice.type();
-  }
-
-  private static ViewerDisplayPort displays() {
-    return ViewerDisplayPort.current();
   }
 
   public int getSearchRange(int level) {

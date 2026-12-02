@@ -26,12 +26,18 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.skill.SkillGolemancy;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemColossus;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -41,6 +47,8 @@ import art.arcane.adapt.content.golem.GolemStatSource;
 import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.minion.MinionTargeting;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -351,6 +359,13 @@ public class GolemIronFrame extends SimpleAdaptation<GolemIronFrame.Config> {
     Resize resize = new Resize(resizeTokens.incrementAndGet(), handle, from, to, ticks, IronFrameRules.leakDeadline(AdaptApi.clock().millis(), ticks));
     resizes.put(handle.id(), resize);
     handle.setColossus(colossus);
+    MobRef body = handle.entity();
+    if (colossus) {
+      ShockPort.current().shock(body.location(), new ShockSpec(Math.max(1.5D, config.colossusScale * 2D), 0D, ticks, null));
+    }
+    cue(body, new FxCue(GolemancyDeclarations.CUE_COLOSSUS, FxArgs.builder().number("from", from).number("to", to)
+        .integer("ticks", ticks).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, null, (FxEmitter ignored) -> {
+    });
     resize(handle.entity(), from, to, 0D);
     refreshStats(handle);
     scheduleStep(resize, 1);

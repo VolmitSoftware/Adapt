@@ -5,6 +5,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +18,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -32,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class FeltBefore extends PairAbility<FeltBefore.Config> {
   private final Set<Long> armored = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Felt> felt = new ConcurrentHashMap<>();
+  private final Map<UUID, FxAttach> pips = new ConcurrentHashMap<>();
 
   public FeltBefore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("echo_shard"));
@@ -60,11 +67,15 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
       return;
     }
     e.setDamage(e.damage() * (1D - getConfig().reduction));
+    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("echo_shard")), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+        });
     if (known.left() <= 1) {
       felt.remove(player.uuid(), known);
     } else {
       felt.put(player.uuid(), new Felt(known.type(), known.left() - 1));
     }
+    showPips(player, known.left() - 1);
   }
 
   @ReceiveCancelledEvents
@@ -85,6 +96,7 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     felt.remove(e.player().uuid());
+    showPips(e.player(), 0);
   }
 
   @Override
@@ -93,8 +105,11 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
     if (type == null) {
       return Outcome.MISSED;
     }
-    felt.put(use.player().uuid(), new Felt(type, byLevel(getConfig().hitsByLevel, use.level())));
-    fx(use.player().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.END_ROD, 6, 0.3D);
+    int hits = byLevel(getConfig().hitsByLevel, use.level());
+    felt.put(use.player().uuid(), new Felt(type, hits));
+    showPips(use.player(), hits);
+    cue(use.player().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("felt_echo")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx.burst(Particles.END_ROD, 6, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -102,7 +117,33 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
   public void unregister() {
     armored.clear();
     felt.clear();
+    for (FxAttach shown : pips.values()) {
+      shown.end();
+    }
+    pips.clear();
     super.unregister();
+  }
+
+  /** The hits still cut, as pips over the player's head; none ends them. */
+  private void showPips(PlayerRef player, int left) {
+    FxAttach shown = pips.get(player.uuid());
+    if (left <= 0) {
+      if (shown != null) {
+        shown.end();
+        pips.remove(player.uuid());
+      }
+      return;
+    }
+    FxArgs args = FxArgs.builder().integer("left", left).build();
+    if (shown != null && shown.active()) {
+      shown.update(args);
+      return;
+    }
+    FxAttach started = Fx.attach(this, player, new FxCue(StealthDeclarations.cue("felt_pips"), args), FxKind.FUNCTIONAL,
+        player);
+    if (started.active()) {
+      pips.put(player.uuid(), started);
+    }
   }
 
   private record Felt(Id type, int left) {

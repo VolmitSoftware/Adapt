@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -224,7 +227,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       return;
     }
     InteractAction action = event.action();
-    if (player.isSneaking() && (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR)) {
+    if ((!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_CLEAR) ? BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_CLEAR) : player.isSneaking()) && (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR)) {
       event.setUseItem(UseResult.DENY);
       ChalkWandItem.writePlan(hand, Plan.empty());
       player.inventory().setMainHand(hand);
@@ -653,6 +656,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     visiblePreviews.put(playerId, preview);
     markerCursors.put(playerId, 0);
     wakePreviewRuntime();
+    MarkPort.current().clearViewer(getId().toString(), playerId);
     displays().clearViewer(getId().toString(), playerId);
     Loc viewerLocation = player.location();
     for (GuidePoint point : guidePoints) {
@@ -722,7 +726,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         return;
       }
       if (preview.renderedPoints().contains(point)
-          && displays().isShowing(
+          && ArchitectMarks.renders(player) || preview.renderedPoints().contains(point) && displays().isShowing(
               getId().toString(), point.key(preview.tool()), playerId, markerLocation)) {
         return;
       }
@@ -731,6 +735,9 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         return;
       }
 
+      if (ArchitectMarks.decal(player, getId().toString(), point.key(preview.tool()), markerLocation, color)) {
+        return;
+      }
       BlockStateRef displayData = AdaptApi.platform().host().items().blockState(displayMaterial(preview.tool()));
       boolean scheduled = displays().showPersistentBlock(
           getId().toString(),
@@ -751,6 +758,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   }
 
   private void clearMarker(UUID playerId, Tool tool, GuidePoint point) {
+    MarkPort.current().clearViewerKey(getId().toString(), point.key(tool), playerId);
     displays().clearViewerKey(getId().toString(), point.key(tool), playerId);
   }
 
@@ -758,7 +766,9 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     VisiblePreview removed = visiblePreviews.remove(playerId);
     markerCursors.remove(playerId);
     if (removed != null) {
-      displays().clearViewer(getId().toString(), playerId);
+      MarkPort.current().clearViewer(getId().toString(), playerId);
+      MarkPort.current().clearViewer(getId().toString(), playerId);
+    displays().clearViewer(getId().toString(), playerId);
     }
     parkPreviewRuntime();
   }
@@ -768,6 +778,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     heldPlannedWands.remove(playerId);
     visiblePreviews.remove(playerId);
     markerCursors.remove(playerId);
+    MarkPort.current().clearViewer(getId().toString(), playerId);
     displays().clearViewer(getId().toString(), playerId);
     parkPreviewRuntime();
   }
@@ -938,6 +949,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   @Override
   public void unregister() {
     super.unregister();
+    MarkPort.current().clearChannel(getId().toString());
     displays().clearChannel(getId().toString());
     visiblePreviews.clear();
     markerCursors.clear();

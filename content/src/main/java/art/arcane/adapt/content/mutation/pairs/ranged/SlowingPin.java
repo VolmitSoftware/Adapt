@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -74,6 +75,11 @@ public final class SlowingPin extends PairAbility<SlowingPin.Config> {
       return Outcome.INSTANT;
     }
     stacks.put(target.uuid(), new Stack(count, now));
+    TimePort time = TimePort.current();
+    if (time.entitiesAvailable()
+        && time.scale(target, Math.max(getConfig().leastTimeScale, time.factor(target) * 0.75D), getConfig().slownessTicks)) {
+      return Outcome.INSTANT;
+    }
     EffectInstance slow = target.effect(SLOWNESS);
     int amplifier = Math.min(getConfig().maxSlownessAmplifier, slow == null ? 0 : slow.amplifier() + 1);
     int ticks = Math.max(slow == null ? 0 : slow.durationTicks(), getConfig().slownessTicks);
@@ -100,5 +106,7 @@ public final class SlowingPin extends PairAbility<SlowingPin.Config> {
     int maxSlownessAmplifier = 3;
     @ConfigDoc(value = "Ticks of slowness each stack gives at least.", impact = "Higher values keep the slow on longer.")
     int slownessTicks = 60;
+    @ConfigDoc(value = "Lowest share of normal speed the stacks slow a creature's time to, where the server scales ticks.", impact = "Lower values slow pinned creatures further.")
+    double leastTimeScale = 0.25D;
   }
 }

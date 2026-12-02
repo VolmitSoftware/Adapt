@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
@@ -80,7 +81,9 @@ public final class ArrowHoard extends PairAbility<ArrowHoard.Config> {
       return Outcome.MISSED;
     }
     projectile.remove();
-    RiftVoidMagnet.pullFx(this, player, 1);
+    if (!RiftFidelity.intoTear(this, stack, at, RiftFidelity.hand(player), player)) {
+      RiftVoidMagnet.pullFx(this, player, 1);
+    }
     return Outcome.INSTANT;
   }
 

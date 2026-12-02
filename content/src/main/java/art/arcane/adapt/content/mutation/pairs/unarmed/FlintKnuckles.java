@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,9 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * restore food as Blaze Leech does.
  */
 public final class FlintKnuckles extends PairAbility<FlintKnuckles.Config> {
+  private static final Id EMBERS = LayerLook.declare(Id.adapt("unarmed/flint_embers"), LayerLook.aura(0xFF7A2A));
   private static final int FULL = 20;
   private final Map<UUID, Integer> punches = new ConcurrentHashMap<>();
 
@@ -57,14 +63,16 @@ public final class FlintKnuckles extends PairAbility<FlintKnuckles.Config> {
       return Outcome.MISSED;
     }
     if (victim.fireTicks() <= 0) {
+      UnarmedFx.layer(player, EMBERS, UnarmedKit.stacks(player), null, 60, null);
       if (UnarmedKit.stacks(player) < byLevel(getConfig().stacksToIgniteByLevel, use.level())) {
         return Outcome.MISSED;
       }
       victim.setFireTicks(getConfig().burnTicks);
       punches.put(player.uuid(), 0);
-      fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+      cue(victim.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("flint")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
           .particle(Particles.FLAME, 10, 0.2D, 0.4D, 0.2D, 0.03D, 0D)
-          .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.8F, 1F);
+          .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.8F, 1F));
       return Outcome.INSTANT;
     }
     int count = punches.merge(player.uuid(), 1, Integer::sum);

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -21,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -53,7 +60,9 @@ public final class CaughtVolley extends ShieldAbility<CaughtVolley.Config> {
   @Override
   protected void onBlocked(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
     if (hit.damager() instanceof ProjectileRef shot && shot.type().equals(ARROW)) {
-      primed.put(defender.uuid(), System.currentTimeMillis() + byLevel(getConfig().critWindowMillisByLevel, getActiveLevel(defender)));
+      long window = byLevel(getConfig().critWindowMillisByLevel, getActiveLevel(defender));
+      primed.put(defender.uuid(), System.currentTimeMillis() + window);
+      GuardFx.layer(defender, LayerSpec.of(BlockingDeclarations.LAYER_CHARGED).forTicks((int) (window / 50L)));
       if (ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().keepChanceByLevel, getActiveLevel(defender))) {
         fire(defender, attacker, null, Mutations.farmed(defender, attacker), shot);
       }
@@ -67,8 +76,9 @@ public final class CaughtVolley extends ShieldAbility<CaughtVolley.Config> {
       return Outcome.MISSED;
     }
     ItemRef caught = CaughtArrows.item(shot);
+    Loc at = shot.location();
     shot.remove();
-    CaughtArrows.give(use.player(), caught);
+    CaughtArrows.give(use.player(), caught, at);
     return Outcome.INSTANT;
   }
 
@@ -78,9 +88,10 @@ public final class CaughtVolley extends ShieldAbility<CaughtVolley.Config> {
       return;
     }
     Long until = primed.remove(p.uuid());
+    GuardFx.hide(p, BlockingDeclarations.LAYER_CHARGED);
     if (until != null && System.currentTimeMillis() <= until && getActiveLevel(p) > 0 && usable()) {
       arrow.setCritical(true);
-      fx(p.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, p).burst(Particles.CRIT, 6, 0.2D);
+      cue(p.eyeLocation(), new FxCue(BlockingDeclarations.CUE_VOLLEY_CRIT, FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.2D));
     }
   }
 

@@ -194,6 +194,16 @@ public interface ItemRef {
   /** A copy of this stack as another item type, keeping amount and components. */
   ItemRef copyAs(Id type);
 
+  /**
+   * Gives the stack its own tool behaviour: the mining speed and correct-drops rules per block tag, and
+   * {@code defaultSpeed} for every other block. An empty list restores the item type's own. False where the game has
+   * no per-stack tool rules.
+   */
+  @ApiStatus.Experimental
+  default boolean setTool(List<ToolRule> rules, float defaultSpeed) {
+    return false;
+  }
+
   /** Custom data (Bukkit persistent data container, vanilla custom data component). */
   DataHolder data();
 

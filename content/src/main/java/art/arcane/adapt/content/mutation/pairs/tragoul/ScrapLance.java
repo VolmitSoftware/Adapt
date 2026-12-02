@@ -5,8 +5,12 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -16,7 +20,10 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 /**
  * TragOul leading Crafting, first ability: a kill on a mob that carried a weapon or armor piece fires that piece as a
@@ -25,6 +32,8 @@ import org.jetbrains.annotations.Nullable;
 public final class ScrapLance extends LanceAbility<ScrapLance.Config> {
   private static final EquipmentSlot[] SCRAP_SLOTS = {EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND,
       EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+  private static final double THROW_SPEED = 1.2D;
 
   public ScrapLance(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
@@ -54,6 +63,9 @@ public final class ScrapLance extends LanceAbility<ScrapLance.Config> {
   @Override
   protected void launch(PlayerRef player, int level, EntityDeathEvent death, Loc from, LivingRef target, double damage) {
     ItemRef piece = scrap(death.entity());
+    if (piece != null && throwPiece(player, level, death, from, target, damage, piece.copyWithAmount(1))) {
+      return;
+    }
     if (piece != null) {
       ItemDisplayRef display = from.world().spawnItemDisplay(from, piece.copyWithAmount(1), (ItemDisplayRef shown) -> {
       });
@@ -62,6 +74,34 @@ public final class ScrapLance extends LanceAbility<ScrapLance.Config> {
       }
     }
     super.launch(player, level, death, from, target, damage);
+  }
+
+  /**
+   * The piece flies as a real thrown item with spin and collision and strikes the target on contact; false where
+   * thrown items do not exist.
+   */
+  private boolean throwPiece(PlayerRef player, int level, EntityDeathEvent death, Loc from, LivingRef target,
+                             double damage, ItemRef piece) {
+    ThrownPort thrown = ThrownPort.current();
+    if (!thrown.available()) {
+      return false;
+    }
+    UUID targetId = target.uuid();
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+        .spin(32D)
+        .gravity(0.01D)
+        .lifetimeTicks(60)
+        .onHit((ThrownHit hit) -> {
+          if (hit.entity() != null && targetId.equals(hit.entity().uuid())) {
+            AdaptApi.scheduler().runEntity(target, () -> strike(player, level, death, target, damage));
+          }
+          hit.thrown().remove();
+        })
+        .build();
+    Vec3 to = target.location().add(0D, target.height() * 0.5D, 0D).position();
+    Vec3 direction = to.subtract(from.position());
+    Vec3 velocity = direction.lengthSquared() < 1.0E-6D ? Vec3.UP : direction.normalize().multiply(THROW_SPEED);
+    return thrown.throwItem(player, piece, from, velocity, spec).isPresent();
   }
 
   @Override

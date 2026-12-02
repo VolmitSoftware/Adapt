@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectSurfaces;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -29,6 +33,8 @@ import java.util.UUID;
  * under each step, and each pane cracks away a few seconds after you pass.
  */
 public final class RunningBridge extends PairAbility<RunningBridge.Config> {
+  private static final Id CUE_SLAB = Id.adapt("agility/bridge_slab");
+  private static final Id CUE_FADE = Id.adapt("agility/bridge_fade");
   private static final Id GLASS = Id.minecraft("tinted_glass");
   private static final Id AIR = Id.minecraft("air");
   private final Map<UUID, Boolean> wasOnGround = playerState();
@@ -76,7 +82,8 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
 
   private void lay(PlayerRef player, Bridge bridge) {
     if (bridge.laid >= bridge.panes || AgilityMoves.now() - bridge.startedAt > getConfig().maxBridgeTicks
-        || (player.isOnGround() && !GLASS.equals(below(player).type()))) {
+        || (player.isOnGround() && !GLASS.equals(below(player).type())
+        && !ArchitectDeclarations.FOUNDATION.is(below(player)))) {
       bridges.remove(player.uuid());
       return;
     }
@@ -84,9 +91,14 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
     if (!under.isAir() || getActiveBlockPlaceLevel(player, under.location()) <= 0) {
       return;
     }
+    if (Declarations.registered() && slab(player, under)) {
+      bridge.laid++;
+      cue(under.center(), AgilityMoves.cue(CUE_SLAB, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+      return;
+    }
     under.setType(GLASS, false);
     bridge.laid++;
-    fx(under.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_GLASS_PLACE, 0.4F, 1.4F);
+    cue(under.center(), AgilityMoves.cue(CUE_SLAB, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.sound(Sounds.BLOCK_GLASS_PLACE, 0.4F, 1.4F));
     AdaptApi.scheduler().runAt(under.location(), () -> crack(under, player), Math.max(1L, getConfig().paneTicks));
   }
 
@@ -95,9 +107,33 @@ public final class RunningBridge extends PairAbility<RunningBridge.Config> {
       return;
     }
     pane.setType(AIR, false);
-    fx(pane.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(pane.center(), AgilityMoves.cue(CUE_FADE, this), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 4, 0.3D)
-        .sound(Sounds.BLOCK_GLASS_BREAK, 0.5F, 1.2F);
+        .sound(Sounds.BLOCK_GLASS_BREAK, 0.5F, 1.2F));
+  }
+
+  /** A registered foundation slab under the step; it flickers and fades on its own tick. */
+  private boolean slab(PlayerRef player, BlockRef under) {
+    int life = (int) Math.max(1L, getConfig().paneTicks);
+    if (!ArchitectDeclarations.FOUNDATION.place(under, life)) {
+      return false;
+    }
+    ArchitectDeclarations.FOUNDATION.setState(under, ArchitectDeclarations.VARIANT, ArchitectDeclarations.PLAIN);
+    ArchitectDeclarations.FOUNDATION.setState(under, ArchitectDeclarations.PHASE, ArchitectDeclarations.SOLID);
+    ArchitectSurfaces.add(player, under.pos());
+    AdaptApi.scheduler().runAt(under.location(), () -> phase(under, ArchitectDeclarations.FLICKERING), Math.max(1, life - 20));
+    AdaptApi.scheduler().runAt(under.location(), () -> phase(under, ArchitectDeclarations.FADING), Math.max(1, life - 5));
+    AdaptApi.scheduler().runAt(under.location(), () -> {
+      ArchitectSurfaces.remove(player, under.pos());
+      cue(under.center(), AgilityMoves.cue(CUE_FADE, this), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+    }, life);
+    return true;
+  }
+
+  private static void phase(BlockRef block, int value) {
+    if (ArchitectDeclarations.FOUNDATION.is(block)) {
+      ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, value);
+    }
   }
 
   private static BlockRef below(PlayerRef player) {

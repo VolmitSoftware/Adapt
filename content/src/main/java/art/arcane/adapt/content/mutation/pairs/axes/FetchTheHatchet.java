@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -15,11 +19,12 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Loc;
 
 /**
@@ -28,9 +33,11 @@ import art.arcane.adapt.platform.value.Loc;
  */
 public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
   private static final Id WOLF = Id.minecraft("wolf");
+  private static final Rgb PET_MARK = new Rgb(214, 120, 60);
 
   public FetchTheHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wolf_spawn_egg"));
+    AxesKit.onImpact(Id.adapt("axes/pair/fetch_the_hatchet"), this::impact);
   }
 
   @Override
@@ -41,18 +48,24 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || getActiveLevel(player) <= 0 || !player.world().uid().equals(ball.world().uid())) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (getActiveLevel(player) <= 0 || !player.world().uid().equals(impact.at().world().uid())) {
       return;
     }
-    LivingRef struck = e.hitEntity() instanceof LivingRef living && canDamageTarget(player, living) ? living : null;
-    fire(player, struck, ball.location(), false, ball);
+    LivingRef struck = impact.hitEntity() instanceof LivingRef living && canDamageTarget(player, living) ? living : null;
+    fire(player, struck, impact.at(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Impact ball = context(AxesKit.Impact.class);
     Loc impact = use.at();
     PlayerRef player = use.player();
     if (ball == null || impact == null) {
@@ -65,20 +78,32 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
     if (wolf == null) {
       return marked ? Outcome.INSTANT : Outcome.MISSED;
     }
-    Id held = AxesKit.hold(player, ball.uuid());
+    ItemRef carried = ball.modded() ? AxesKit.carriedAxe(player, ball.axe()) : null;
+    Id held = AxesKit.hold(player, ball.axe());
     if (held == null) {
       return marked ? Outcome.INSTANT : Outcome.MISSED;
     }
     wolf.pathTo(impact, getConfig().runSpeed);
     double trip = wolf.location().distance(impact) + impact.distance(player.location());
     long ticks = Math.max(1L, Math.min(getConfig().maxFetchTicks, Math.round(trip / getConfig().blocksPerTick)));
+    long pickup = Math.max(1L, ticks / 2L);
+    if (carried != null && ball.flying() != null && ball.flying().active()) {
+      ball.flying().remove();
+    }
     AdaptApi.scheduler().runEntity(player, () -> {
+      AxesKit.drop(wolf);
       if (AxesKit.deliver(player, held)) {
-        fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.HEART, 3, 0.3D);
+        cue(player.location().add(0D, 1D, 0D), new FxCue(AxesDeclarations.CUE_FETCH_DELIVER, FxArgs.builder()
+            .vector("from", wolf.location().add(0D, 0.5D, 0D).position()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> fallback.burst(Particles.HEART, 3, 0.3D));
       }
     }, ticks, () -> AxesKit.deliver(player, held));
-    AdaptApi.scheduler().runEntity(wolf, () -> wolf.pathTo(player.location(), getConfig().runSpeed),
-        Math.max(1L, ticks / 2L));
+    AdaptApi.scheduler().runEntity(wolf, () -> {
+      wolf.pathTo(player.location(), getConfig().runSpeed);
+      if (carried != null) {
+        AxesKit.carry(wolf, carried, (int) (ticks - pickup + 2L));
+      }
+    }, pickup);
     return Outcome.INSTANT;
   }
 
@@ -95,6 +120,9 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
         }, ticks);
         marked = true;
       }
+    }
+    if (marked && AxesKit.mark(this, player, target, PET_MARK, true, ticks)) {
+      return true;
     }
     if (marked) {
       target.setGlowing(true);

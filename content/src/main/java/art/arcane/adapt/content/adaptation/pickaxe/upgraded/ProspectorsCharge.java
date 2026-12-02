@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.pickaxe.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildBatches;
@@ -21,6 +24,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
@@ -43,16 +47,19 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data> {
   private static final int MAX_STACK = 16;
   static final Id ID = Id.adapt("pickaxe/tool/prospectors_charge");
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(ID, Id.minecraft("firework_star"), Data.class, new Data()).maxStackSize(MAX_STACK).build();
   private static final int HOTBAR = 9;
   private static final int GLOW_SHELL = 2;
   private static final int MAX_GLOWS = 32;
   private static final double ROUGHNESS = 0.45D;
+  private static final int CHARGE_LINGER_TICKS = 20;
 
   private final Earthshaker earthshaker;
   private final Map<UUID, Blast> live = new ConcurrentHashMap<>();
 
   ProspectorsCharge(Earthshaker earthshaker) {
-    super(ToolItems.builder(ID, Id.minecraft("firework_star"), Data.class, new Data()).maxStackSize(MAX_STACK).build(), earthshaker, 1);
+    super(ITEM, earthshaker, 1);
     this.earthshaker = earthshaker;
   }
 
@@ -113,10 +120,11 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     if (spent == null) {
       return;
     }
-    Blast blast = new Blast(wall, settings.discardStone, spent, ConcurrentHashMap.newKeySet());
-    live.put(player.uuid(), blast);
     int fuse = Math.max(1, earthshaker.getConfig().chargeFuseTicks);
-    earthshaker.fuseFx(player, wall, fuse);
+    BlockRef placed = pressCharge(wall, use.face(), fuse);
+    Blast blast = new Blast(wall, settings.discardStone, spent, ConcurrentHashMap.newKeySet(), placed);
+    live.put(player.uuid(), blast);
+    earthshaker.fuseFx(player, wall, placed, fuse);
     if (!AdaptApi.scheduler().runEntity(player, () -> detonate(player, blast), fuse, () -> live.remove(player.uuid(), blast))) {
       live.remove(player.uuid(), blast);
       BuildPayment.give(player, List.of(spent));
@@ -130,7 +138,30 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
         && blast.opening().contains(block.pos().asLong());
   }
 
+  /**
+   * Presses the registered charge against the clicked face where the platform has one and the spot is open; it
+   * removes itself a little after the fuse. Null where there is no charge block to show.
+   */
+  private static @Nullable BlockRef pressCharge(BlockRef wall, @Nullable BlockFace face, int fuse) {
+    if (face == null || !Declarations.registered()) {
+      return null;
+    }
+    BlockRef spot = wall.relative(face);
+    if (!(spot.isAir() || spot.isReplaceable()) || !AdaptApi.scheduler().owns(spot.location())) {
+      return null;
+    }
+    return PickaxesDeclarations.CHARGE.place(spot, fuse + CHARGE_LINGER_TICKS) ? spot : null;
+  }
+
+  private static void clearCharge(Blast blast) {
+    BlockRef placed = blast.charge();
+    if (placed != null) {
+      AdaptApi.scheduler().runAt(placed.location(), () -> PickaxesDeclarations.CHARGE.remove(placed));
+    }
+  }
+
   private void detonate(PlayerRef player, Blast blast) {
+    clearCharge(blast);
     BlockRef center = blast.center();
     int level = level(player);
     ItemRef pickaxe = player.inventory().mainHand();
@@ -228,6 +259,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
 
   private void fizzle(PlayerRef player, Blast blast, @Nullable Text reason) {
     live.remove(player.uuid(), blast);
+    clearCharge(blast);
     BuildPayment.give(player, List.of(blast.spent()));
     if (reason != null) {
       HudStatus.show(player, TextFormat.RED + reason.resolve());
@@ -274,6 +306,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     return (dx * dx) + (dy * dy) + (dz * dz);
   }
 
-  private record Blast(BlockRef center, boolean discardStone, ItemRef spent, Set<Long> opening) {
+  private record Blast(BlockRef center, boolean discardStone, ItemRef spent, Set<Long> opening,
+                       @Nullable BlockRef charge) {
   }
 }

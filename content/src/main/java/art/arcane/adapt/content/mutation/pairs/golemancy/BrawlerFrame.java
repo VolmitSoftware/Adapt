@@ -4,16 +4,26 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldImpact;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -22,6 +32,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,6 +41,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * run hurls the target as Grapple does.
  */
 public final class BrawlerFrame extends PairAbility<BrawlerFrame.Config> {
+  private static final double LIFT_CLEARANCE = 0.4D;
+  private static final int LIFT_SLACK_TICKS = 20;
   private final Map<UUID, Combo> combos = new ConcurrentHashMap<>();
 
   public BrawlerFrame(MutationSlot slot) {
@@ -83,9 +96,45 @@ public final class BrawlerFrame extends PairAbility<BrawlerFrame.Config> {
     Vec3 flat = new Vec3(away.x(), 0D, away.z());
     Vec3 push = flat.length() < 1.0E-3D ? Vec3.ZERO : flat.normalize().multiply(getConfig().hurlSpeed);
     Vec3 hurl = push.add(0D, getConfig().hurlLift, 0D);
+    if (overhead(hit.body(), target, hurl)) {
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(hurl));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 12, 0.4D);
+    cue(target.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_BRAWLER_HURL, FxArgs.builder()
+            .vector("direction", hurl).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 12, 0.4D));
     return Outcome.INSTANT;
+  }
+
+  /** The golem lifts the target overhead for a beat and throws it; the landing hurts it, where holds run. */
+  private boolean overhead(MobRef golem, LivingRef target, Vec3 hurl) {
+    HoldPort holds = HoldPort.current();
+    if (!holds.available()) {
+      return false;
+    }
+    Config config = getConfig();
+    HoldSpec spec = HoldSpec.builder(config.liftMass)
+        .handOffset(new Vec3(0D, golem.height() + LIFT_CLEARANCE, 0D))
+        .breakFree(HoldSpec.BreakFree.NEVER)
+        .maxTicks(config.liftTicks + LIFT_SLACK_TICKS)
+        .onImpact((HoldImpact impact) -> {
+          if (impact.thrown() instanceof LivingRef landed && landed.isValid() && !landed.isDead()) {
+            landed.damage(config.landingDamage, golem);
+          }
+        })
+        .build();
+    Optional<Hold> hold = holds.begin(golem, target, spec);
+    if (hold.isEmpty()) {
+      return false;
+    }
+    golem.swingHand(Hand.MAIN_HAND);
+    AdaptApi.scheduler().runEntity(golem, () -> {
+      if (hold.get().active()) {
+        golem.swingHand(Hand.MAIN_HAND);
+        hold.get().release(hurl);
+      }
+    }, Math.max(1, config.liftTicks));
+    return true;
   }
 
   private record Combo(int count, long at) {
@@ -101,5 +150,11 @@ public final class BrawlerFrame extends PairAbility<BrawlerFrame.Config> {
     double hurlSpeed = 1.1D;
     @ConfigDoc(value = "Upward speed of the hurl.", impact = "Higher values throw targets higher.")
     double hurlLift = 0.5D;
+    @ConfigDoc(value = "Ticks the golem holds the target overhead before the throw, where held throws run.", impact = "Higher values hold the target up longer.")
+    int liftTicks = 12;
+    @ConfigDoc(value = "Heaviest target the golem can lift overhead, in hold mass.", impact = "Higher values let it lift bigger mobs.")
+    double liftMass = 6D;
+    @ConfigDoc(value = "Damage the thrown target takes when it lands, where held throws run.", impact = "Higher values hurt more on landing.")
+    double landingDamage = 4D;
   }
 }

@@ -1,0 +1,25 @@
+{
+  "lifetime": 10,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "orbit",
+        "particle": "minecraft:reverse_portal",
+        "arms": 3,
+        "radius": 0.7,
+        "angle": "$age"
+      },
+      "every": 2,
+      "until": 8
+    },
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:entity.enderman.teleport",
+        "volume": 0.35,
+        "pitch": 1.8
+      }
+    }
+  ]
+}

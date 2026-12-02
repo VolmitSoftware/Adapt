@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
@@ -34,6 +35,8 @@ import java.util.UUID;
  * to let go and keep the momentum. Each grapple costs one durability and one of Skyrunner's mid-air charges.
  */
 public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM =
+      ToolItems.plain(Id.adapt("agility/tool/grappling_line"), Id.minecraft("fishing_rod")).build();
   private static final double ARRIVAL_DISTANCE = 1.5D;
   private static final double PLAYER_RAY_SIZE = 0.3D;
 
@@ -41,7 +44,7 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
   private final Map<UUID, Reel> reels;
 
   GrapplingLine(Skyrunner owner, Map<UUID, Reel> reels) {
-    super(ToolItems.plain(Id.adapt("agility/tool/grappling_line"), Id.minecraft("fishing_rod")).build(), owner, 1);
+    super(ITEM, owner, 1);
     this.owner = owner;
     this.reels = reels;
   }
@@ -59,7 +62,7 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
 
   @Override
   public void use(ToolUse use) {
-    if (!use.rightClick()) {
+    if (!use.rightClick() || MotionGrant.live()) {
       return;
     }
     PlayerRef p = use.player();

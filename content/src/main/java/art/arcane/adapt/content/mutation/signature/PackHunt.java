@@ -1,26 +1,29 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterRamp;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.TrackersCompass;
 import art.arcane.adapt.content.adaptation.taming.TamePackCommand;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.hunter.HunterKit;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -31,6 +34,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -43,6 +47,7 @@ import java.util.UUID;
  * and use your Apex Predator ramp.
  */
 public final class PackHunt extends Signature<PackHunt.Config> {
+  private static final int SCENT_TICKS = 200;
   private final Map<UUID, LivingRef> quarries = playerState();
   private final Map<UUID, Long> huntedAt = playerState();
 
@@ -144,7 +149,11 @@ public final class PackHunt extends Signature<PackHunt.Config> {
       return Outcome.MISSED;
     }
     quarries.put(player.uuid(), quarry);
-    fx(quarry.location().add(0, quarry.height(), 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 8, 0.3D);
+    for (LivingRef pet : HunterKit.pets(player, getConfig().leash)) {
+      HunterFidelity.layer(pet, HunterFidelity.LAYER_SCENT, 0, new Rgb(140, 190, 90), SCENT_TICKS);
+    }
+    cue(quarry.location().add(0, quarry.height(), 0), FxCue.of(HunterFidelity.CUE_PACK_HUNT), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

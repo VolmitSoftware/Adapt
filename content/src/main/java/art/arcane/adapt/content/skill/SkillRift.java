@@ -70,6 +70,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Set;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 
 public class SkillRift extends SimpleSkill<SkillRift.Config> {
   public static final Id ID = Id.adapt("rift");
@@ -289,10 +292,10 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   private void rewardEndCrystalDestruction(PlayerRef p, EntityRef crystal) {
     kill.award(p, getConfig().destroyEndCrystalXP, "end-crystal");
     addStat(p, "rift.crystals.destroyed", 1);
-    fx(crystal.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    cue(crystal.location(), FxCue.of(RiftCues.CRYSTAL_BREAK), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .column(Particles.END_ROD, 6, 1.5)
         .particle(Particles.REVERSE_PORTAL, 8, 0, 0.5, 0, 0.4, 0.05)
-        .chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4f, 1.9f);
+        .chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4f, 1.9f));
   }
 
   @Handle(priority = EventPriority.MONITOR)

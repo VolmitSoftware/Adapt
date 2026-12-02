@@ -4,13 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,6 +35,7 @@ import art.arcane.adapt.platform.world.WorldRef;
  * Cleave's cone and replants them, as Harvest &amp; Replant does. The cone is read from a bounded box.
  */
 public final class PollardCut extends PairAbility<PollardCut.Config> {
+  private Subscription keys = Subscription.NONE;
   private static final Id BERRY_BUSH = Id.minecraft("sweet_berry_bush");
   private static final Id COCOA = Id.minecraft("cocoa");
   private static final Id CAVE_VINES = Id.minecraft("cave_vines");
@@ -37,6 +43,18 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
 
   public PollardCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sweet_berries"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    keys = BindingRoute.on(this, AxesDeclarations.Bindings.POLLARD_CUT, this::swing);
+  }
+
+  @Override
+  public void unregister() {
+    keys.cancel();
+    keys = Subscription.NONE;
+    super.unregister();
   }
 
   @Override
@@ -51,9 +69,15 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
     if ((e.action() != InteractAction.LEFT_CLICK_AIR && e.action() != InteractAction.LEFT_CLICK_BLOCK)
-        || !ItemKinds.isAxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0) {
+        || !BindingRoute.vanilla(e.player(), AxesDeclarations.Bindings.POLLARD_CUT)) {
+      return;
+    }
+    swing(e.player());
+  }
+
+  private void swing(PlayerRef player) {
+    if (!ItemKinds.isAxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0) {
       return;
     }
     fire(player, null, player.eyeLocation(), false);
@@ -87,6 +111,11 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
         }
       }
     }
+    if (harvested > 0) {
+      AxesKit.cue(this, eye.add(0D, -0.4D, 0D), AxesDeclarations.CUE_POLLARD_SWEEP, AxesKit.arcArgs(player, radius),
+          FxPriority.GAMEPLAY, player, () -> {
+          });
+    }
     return harvested > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
@@ -99,25 +128,27 @@ public final class PollardCut extends PairAbility<PollardCut.Config> {
     }
     if (type.equals(BERRY_BUSH) && state.age() >= 3) {
       block.setState(state.with("age", "1"), true);
-      give(player, Id.minecraft("sweet_berries"), 2);
+      give(player, block, Id.minecraft("sweet_berries"), 2);
       return true;
     }
     if (type.equals(COCOA) && state.age() >= 2) {
       block.setState(state.with("age", "0"), true);
-      give(player, Id.minecraft("cocoa_beans"), 2);
+      give(player, block, Id.minecraft("cocoa_beans"), 2);
       return true;
     }
     if ((type.equals(CAVE_VINES) || type.equals(CAVE_VINES_PLANT)) && "true".equals(state.property("berries"))) {
       block.setState(state.with("berries", "false"), true);
-      give(player, Id.minecraft("glow_berries"), 1);
+      give(player, block, Id.minecraft("glow_berries"), 1);
       return true;
     }
     return false;
   }
 
-  private static void give(PlayerRef player, Id type, int amount) {
+  private static void give(PlayerRef player, BlockRef from, Id type, int amount) {
     ItemOps items = AdaptApi.platform().host().items();
-    for (ItemRef left : player.inventory().addItem(items.create(type, amount))) {
+    ItemRef fruit = items.create(type, amount);
+    AxeFidelity.flyIn(fruit, from.center(), player);
+    for (ItemRef left : player.inventory().addItem(fruit)) {
       player.world().dropItem(player.location().position(), left);
     }
   }

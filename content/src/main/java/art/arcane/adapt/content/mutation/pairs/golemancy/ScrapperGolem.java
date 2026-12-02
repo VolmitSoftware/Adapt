@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -13,6 +17,9 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -33,6 +40,7 @@ public final class ScrapperGolem extends PairAbility<ScrapperGolem.Config> {
       "netherite", Id.minecraft("netherite_scrap"));
   private static final Map<String, Integer> PIECES = Map.of("sword", 2, "pickaxe", 3, "axe", 3, "shovel", 1, "hoe", 2,
       "helmet", 5, "chestplate", 8, "leggings", 7, "boots", 4);
+  private static final int SCRAP_TICKS = 10;
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
 
   public ScrapperGolem(MutationSlot slot) {
@@ -75,11 +83,25 @@ public final class ScrapperGolem extends PairAbility<ScrapperGolem.Config> {
       ItemRef salvage = item == null ? null : salvage(item, byLevel(getConfig().returnByLevel, use.level()));
       if (salvage != null && golem.removeCarried(encoded)) {
         golems.start(golem.id(), System.currentTimeMillis(), (long) (60_000D / Math.max(1, byLevel(getConfig().itemsPerMinuteByLevel, use.level()))));
-        GolemWork.deliver(golem, List.of(salvage));
+        scrap(use.player(), golem, item, salvage);
         return Outcome.INSTANT;
       }
     }
     return Outcome.MISSED;
+  }
+
+  /** The gear comes apart in the golem's hands before the parts go home, where clients draw golem layers. */
+  private void scrap(PlayerRef owner, GolemHandle golem, ItemRef gear, ItemRef parts) {
+    MobRef body = golem.entity();
+    if (!GolemHands.hold(body, gear, SCRAP_TICKS)) {
+      GolemWork.deliver(golem, List.of(parts));
+      return;
+    }
+    cue(body.location().add(0, body.height() * 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_SCRAP), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        owner, (FxEmitter ignored) -> {
+        });
+    AdaptApi.scheduler().runEntity(body, () -> GolemWork.deliver(golem, List.of(parts)), SCRAP_TICKS,
+        () -> GolemWork.deliver(golem, List.of(parts)));
   }
 
   /** The materials a damaged tool or armor piece comes apart into, or null for anything else. */

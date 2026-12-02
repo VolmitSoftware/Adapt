@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,11 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.content.adaptation.crafting.CraftingIngredients;
 import art.arcane.adapt.content.adaptation.rift.RiftConduit;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -32,6 +38,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,11 +50,15 @@ import java.util.List;
  * crafters work through the delivered ingredients each second and the results come back to the near container.
  */
 public final class ConduitCrafter extends PairAbility<ConduitCrafter.Config> {
+  private static final Id CUE = Id.adapt("rift/conduit_crafter");
+
   private static final DataKey<String> RECIPE = DataKey.adapt("rift_conduit_crafter_recipe", DataCodecs.STRING);
   private static final Id CRAFTER = Id.minecraft("crafter");
   private static final BlockFace[] FACES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
   private static final int AFTER_FLOW_TICKS = 5;
   private static final int ROUND_TICKS = 20;
+  private static final int CRAFTING_TICKS = 6;
+  private static final Id CRAFT_SOUND = Id.minecraft("block.crafter.craft");
 
   public ConduitCrafter(MutationSlot slot) {
     super(slot, Config.class, ContentIds.itemOr(Id.minecraft("crafter"), Id.minecraft("dropper")));
@@ -113,17 +124,38 @@ public final class ConduitCrafter extends PairAbility<ConduitCrafter.Config> {
     for (Loc crafter : job.crafters()) {
       RecipeView recipe = recipe(crafter.world().blockAt(crafter));
       if (recipe != null) {
-        craft(storage, recipe, rate, made);
+        int before = made.size();
+        ItemRef ingredient = craft(storage, recipe, rate, made);
+        if (made.size() > before) {
+          Loc into = crafter.add(0.5D, 0.5D, 0.5D);
+          int arrive = 0;
+          if (ingredient != null && FlyInPort.current().available()
+              && FlyInPort.current().fly(ingredient, job.far().add(0.5D, 0.9D, 0.5D), into, RiftFidelity.TEAR_FLIGHT)) {
+            arrive = RiftFidelity.TEAR_FLIGHT.travelTicks();
+          }
+          ItemRef result = recipe.result().copyWithAmount(1);
+          AdaptApi.scheduler().runAt(crafter, () -> {
+            craftAnimation(crafter, player);
+            RiftFidelity.intoTear(this, result, into, job.far().add(0.5D, 1.2D, 0.5D), player);
+          }, arrive);
+        }
       }
     }
     if (made.isEmpty()) {
       return;
     }
-    fx(job.far().add(0.5D, 1D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+    cue(job.far().add(0.5D, 1D, 0.5D), new FxCue(CUE, RiftCues.facing(player.eyeLocation().direction())),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 6, 0D, 0.3D, 0D, 0.2D, 0.03D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F));
     AdaptApi.scheduler().runAt(job.near(), () -> {
       InventoryRef home = job.near().world().blockAt(job.near()).container();
+      if (home != null && !made.isEmpty()) {
+        Loc tear = job.near().add(0.5D, 1.4D, 0.5D);
+        RiftFidelity.tear(this, tear, player);
+        FlyInPort.current().fly(made.get(0), tear, job.near().add(0.5D, 0.5D, 0.5D), RiftFidelity.TEAR_FLIGHT);
+      }
       List<ItemRef> leftovers = home == null ? made : RiftItemMoves.put(home, made);
       if (!leftovers.isEmpty()) {
         AdaptApi.scheduler().runAt(job.far(), () -> RiftItemMoves.drop(job.far().add(0.5D, 1D, 0.5D), RiftItemMoves.put(storage, leftovers)));
@@ -134,7 +166,29 @@ public final class ConduitCrafter extends PairAbility<ConduitCrafter.Config> {
     }
   }
 
-  private static void craft(InventoryRef storage, RecipeView recipe, int rate, List<ItemRef> made) {
+  /**
+   * The crafter's own crafting look: its crafting face lights for a few ticks with the vanilla crafter sound, as
+   * when it crafts on a redstone pulse.
+   */
+  private void craftAnimation(Loc at, PlayerRef player) {
+    BlockRef block = at.world().blockAt(at);
+    BlockStateRef state = block.state();
+    if (!CRAFTER.equals(state.type()) || state.property("crafting") == null) {
+      return;
+    }
+    block.setState(state.with("crafting", "true"), false);
+    Fx.now(this, at.add(0.5D, 0.5D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+        .sound(CRAFT_SOUND, 0.6F, 1.0F);
+    AdaptApi.scheduler().runAt(at, () -> {
+      BlockStateRef now = block.state();
+      if (CRAFTER.equals(now.type()) && "true".equals(now.property("crafting"))) {
+        block.setState(now.with("crafting", "false"), false);
+      }
+    }, CRAFTING_TICKS);
+  }
+
+  /** Crafts up to {@code rate} times into {@code made}; returns one of the ingredients it used, or null. */
+  private static @Nullable ItemRef craft(InventoryRef storage, RecipeView recipe, int rate, List<ItemRef> made) {
     List<RecipeChoice> choices = CraftingIngredients.perCraftChoices(recipe);
     ItemRef[] slots = new ItemRef[storage.size()];
     for (int slot = 0; slot < slots.length; slot++) {
@@ -142,14 +196,18 @@ public final class ConduitCrafter extends PairAbility<ConduitCrafter.Config> {
     }
     CraftingIngredients.BatchPlan plan = CraftingIngredients.plan(choices, slots, rate, 0);
     if (plan.crafts() <= 0) {
-      return;
+      return null;
     }
+    ItemRef ingredient = null;
     for (int slot = 0; slot < slots.length; slot++) {
       int cost = plan.costs()[slot];
       if (cost <= 0) {
         continue;
       }
       ItemRef stack = storage.item(slot);
+      if (ingredient == null) {
+        ingredient = stack.copyWithAmount(1);
+      }
       ItemRef remainder = CraftingIngredients.remainder(stack.type(), cost);
       if (cost >= stack.amount()) {
         storage.clear(slot);
@@ -169,6 +227,7 @@ public final class ConduitCrafter extends PairAbility<ConduitCrafter.Config> {
       made.add(result.copyWithAmount(part));
       total -= part;
     }
+    return ingredient;
   }
 
   private static List<Loc> crafters(Loc container, int limit) {

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -59,9 +62,11 @@ public final class AirPockets extends PairAbility<AirPockets.Config> {
       return Outcome.MISSED;
     }
     player.setRemainingAir(next);
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, player.location(), SeaborneDeclarations.Cues.AIR_RISE,
+        FxArgs.builder().entity("target", player.uuid()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        () -> fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .column(Particles.BUBBLE, 4, 0.6D)
-        .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.3F, 1.6F);
+        .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.3F, 1.6F));
     return Outcome.INSTANT;
   }
 

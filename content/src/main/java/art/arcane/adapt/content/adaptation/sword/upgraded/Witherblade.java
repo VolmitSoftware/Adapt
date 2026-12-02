@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +34,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /** Poisoned Blade and Bloody Blade fused: sword hits wither and bleed the target, which cannot heal meanwhile. */
 public class Witherblade extends SkillUpgrade<Witherblade.Config> {
@@ -89,11 +93,13 @@ public class Witherblade extends SkillUpgrade<Witherblade.Config> {
     stopHealing(target, durationMillis);
 
     cue(player, MutationCue.FIGHT);
+    FidelityKit.layer(player, SwordsDeclarations.LAYER_BLADE_COAT, ASH, durationTicks, durationTicks);
+    FidelityKit.layer(target, SwordsDeclarations.LAYER_WITHER_SHROUD, ASH, 0, durationTicks);
     LingeringSound lingering = linger(target);
     AdaptApi.scheduler().runEntity(target, lingering::stop, durationTicks);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_WITHERBLADE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .dustBurst(ASH, 10, 0.3D, 1.1F)
-        .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.02D);
+        .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.02D));
   }
 
   /** {@code target} cannot heal for {@code durationMillis}; a longer wound already running is kept. */

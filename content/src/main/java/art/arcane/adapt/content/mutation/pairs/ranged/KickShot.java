@@ -10,12 +10,18 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -31,17 +37,58 @@ import java.util.UUID;
  * the wall away from your aim with Lunge Shot's recoil, a set number of times per airtime.
  */
 public final class KickShot extends PairAbility<KickShot.Config> {
+  /** Room over the kick for the run speed it starts from, so the server's speed check passes a real kick. */
+  private static final double MAX_SPEED_SLACK = 1.0D;
   private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST);
   private final Map<UUID, Integer> kicks = playerState();
 
   public KickShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
+    MotionLedger.onReset(this, (KickShot self, PlayerRef player) -> RangedFidelity.resyncHands(player, () -> {
+      if (self.getActiveLevel(player) > 0) {
+        self.predict(player, self.getActiveLevel(player));
+      }
+    }));
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().kickByLevel, level), 1), 1);
     statLore(v, byLevel(getConfig().kicksPerAirtimeByLevel, level), 2);
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    predict(player, level);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    predict(e.player(), getActiveLevel(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  /** Hands the kick to the player's client, which applies it on the release tick off the wall it touches. */
+  private boolean predict(PlayerRef player, int level) {
+    double speed = getConfig().lungePush * byLevel(getConfig().kickByLevel, Math.max(1, level));
+    return RangedFidelity.syncKernel(player, RangedFidelity.KERNEL_KICK_SHOT, level, Map.of(
+        "speed", speed,
+        "lift", getConfig().lift,
+        "maxSpeed", speed + getConfig().lift + MAX_SPEED_SLACK));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -73,6 +120,10 @@ public final class KickShot extends PairAbility<KickShot.Config> {
       return Outcome.MISSED;
     }
     kicks.put(player.uuid(), used + 1);
+    if (predict(player, use.level())) {
+      player.setFallDistance(0F);
+      return Outcome.INSTANT;
+    }
     Vec3 push = aim.normalize().multiply(-getConfig().lungePush * byLevel(getConfig().kickByLevel, use.level()));
     player.setVelocity(push.withY(Math.max(push.y(), getConfig().lift)));
     player.setFallDistance(0F);

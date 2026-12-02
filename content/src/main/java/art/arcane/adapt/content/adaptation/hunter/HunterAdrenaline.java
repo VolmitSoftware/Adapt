@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -25,12 +26,18 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -95,36 +102,50 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
       return;
     }
 
-    FxEmitter flare = fx(p.eyeLocation().add(0, -0.4D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .dustBurst(LOW_HEALTH_RED, 7, 0.25D, 1.1F)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 0.7F);
-    if (hpp < 0.2D) {
-      flare.chord(Sounds.ENTITY_ZOGLIN_ATTACK, 0.25F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.5F);
+    boolean deep = hpp < 0.2D;
+    if (deep) {
+      HunterFidelity.sustain(p, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_VIGNETTE, (float) Math.min(0.35D, 1.0D - hpp), 4,
+          (int) Math.round(2 + hpp * 16), 8, HunterFidelity.BLOOD));
     }
+    cue(p.eyeLocation().add(0, -0.4D, 0), new FxCue(HunterFidelity.CUE_ADRENALINE_PULSE,
+            FxArgs.builder().number("deep", deep ? 0.4D : 0D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter flare) -> {
+          flare.dustBurst(LOW_HEALTH_RED, 7, 0.25D, 1.1F).sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 0.7F);
+          if (deep) {
+            flare.chord(Sounds.ENTITY_ZOGLIN_ATTACK, 0.25F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.5F);
+          }
+        });
 
     if (!(e.entity() instanceof LivingRef victim)) {
       return;
     }
 
     Loc victimCenter = victim.location().add(0, victim.height() * 0.5D, 0);
-    fx(victimCenter, FxPriority.COMBAT, FxKind.AESTHETIC, p).burst(Particles.CRIT, 3, 0.2D);
+    cue(victimCenter, FxCue.of(HunterFidelity.CUE_ADRENALINE), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 3, 0.2D));
 
     if (victim.health() - e.finalDamage() > 0) {
       return;
     }
 
     addStat(p, "hunter.adrenaline.low-health-kills", 1);
-    timeline(victimCenter, FxKind.AESTHETIC, p)
-        .duration(4)
-        .priority(FxPriority.COMBAT)
-        .cullRadius(32)
-        .frame((f, tick, progress) -> {
-          f.dustRing(LOW_HEALTH_RED, 0.9D - (0.7D * progress), 10, 1.1F);
-          if (tick == 0) {
-            f.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.7F, 0.9F);
-          }
-        })
-        .start();
+    FxAttach kill = Fx.attach(this, p, new FxCue(HunterFidelity.CUE_ADRENALINE_KILL,
+        FxArgs.builder().vector("at", victimCenter.position()).build()), FxKind.AESTHETIC, p);
+    if (kill.active()) {
+      AdaptApi.scheduler().runEntity(p, kill::end, 10);
+    } else {
+      timeline(victimCenter, FxKind.AESTHETIC, p)
+          .duration(4)
+          .priority(FxPriority.COMBAT)
+          .cullRadius(32)
+          .frame((f, tick, progress) -> {
+            f.dustRing(LOW_HEALTH_RED, 0.9D - (0.7D * progress), 10, 1.1F);
+            if (tick == 0) {
+              f.sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.7F, 0.9F);
+            }
+          })
+          .start();
+    }
   }
 
 

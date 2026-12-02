@@ -14,6 +14,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.DiscoveryKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -65,7 +67,9 @@ public final class FirstFootfall extends PairAbility<FirstFootfall.Config> {
     }
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "speed", Attributes.MOVEMENT_SPEED,
         getConfig().speedBonus, AttributeOperation.ADD_MULTIPLIED_TOTAL, burstTicks(use.level()));
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.HAPPY_VILLAGER, 1D, 12, 0.1D);
+    if (!ShockPort.current().shock(player.location(), new ShockSpec(2.5D, 0D, 8, player))) {
+      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.HAPPY_VILLAGER, 1D, 12, 0.1D);
+    }
     return Outcome.INSTANT;
   }
 

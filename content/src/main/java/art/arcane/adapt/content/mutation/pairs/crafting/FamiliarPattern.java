@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +14,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,9 +88,11 @@ public final class FamiliarPattern extends PairAbility<FamiliarPattern.Config> {
     for (int refund = 0; refund < refunds; refund++) {
       Refunds.give(player, refundable.get(ThreadLocalRandom.current().nextInt(refundable.size())), 1);
     }
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.REVERSE_PORTAL, 6, 0, 0.2D, 0, 0.25D, 0.05D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.6F);
+    Loc chest = player.location().add(0, 1, 0);
+    cue(chest, new FxCue(CraftingPairCues.FAMILIAR_REWIND, FxArgs.builder().vector("bench", Refunds.bench(player).position()
+            .subtract(chest.position())).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.REVERSE_PORTAL, 6, 0, 0.2D, 0, 0.25D, 0.05D)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.6F));
     return Outcome.INSTANT;
   }
 

@@ -18,6 +18,13 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -99,21 +106,30 @@ public class AxeDropToInventory extends SimpleAdaptation<AxeDropToInventory.Conf
     double dx = to.x() - from.x();
     double dy = to.y() - from.y();
     double dz = to.z() - from.z();
-    timeline(from, FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.TRAIL)
-        .cullRadius(16)
-        .frame((fx, tick, progress) -> {
-          fx.particle(Particles.ENCHANT, 2, dx * progress, dy * progress, dz * progress, 0.05D, 0.0D);
-          if (tick == 0) {
-            fx.chord(Sounds.ENTITY_ITEM_PICKUP, 0.5F, (float) Math.min(2.0D, 1.2D + (caughtCount * 0.03D)), Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.3F, 1.8F);
-          }
-        })
-        .start();
+    if (!caught.flown()) {
+      FxAttach fly = Fx.attach(this, p, new FxCue(AxesDeclarations.CUE_DROP_FLY, FxArgs.builder().vector("from", from.position())
+          .number("pitch", Math.min(2.0D, 1.2D + (caughtCount * 0.03D))).build()), FxKind.AESTHETIC, p);
+      if (fly.active()) {
+        AdaptApi.scheduler().runEntity(p, fly::end, 6L, fly::end);
+      } else {
+        timeline(from, FxKind.AESTHETIC, p)
+            .duration(5)
+            .priority(FxPriority.TRAIL)
+            .cullRadius(16)
+            .frame((fx, tick, progress) -> {
+              fx.particle(Particles.ENCHANT, 2, dx * progress, dy * progress, dz * progress, 0.05D, 0.0D);
+              if (tick == 0) {
+                fx.chord(Sounds.ENTITY_ITEM_PICKUP, 0.5F, (float) Math.min(2.0D, 1.2D + (caughtCount * 0.03D)), Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.3F, 1.8F);
+              }
+            })
+            .start();
+      }
+    }
     if (caught.overflow()) {
-      fx(to, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-          .burst(Particles.SMOKE, 3, 0.2D)
-          .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4F, 0.8F);
+      cue(to, new FxCue(AxesDeclarations.CUE_OVERFLOW_THUD, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+          (FxEmitter fallback) -> fallback
+              .burst(Particles.SMOKE, 3, 0.2D)
+              .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4F, 0.8F));
     }
   }
 

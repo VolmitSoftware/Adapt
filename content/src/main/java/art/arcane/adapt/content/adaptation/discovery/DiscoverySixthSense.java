@@ -28,6 +28,10 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -39,7 +43,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -58,7 +63,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-
 
 public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Config> {
   public static final Id ID = Id.adapt("discovery/sixth_sense");
@@ -305,6 +309,7 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     if (newlyLocated && cueThrottle.isReady(player.uuid(), playerPulseInterval(player))) {
       cueThrottle.mark(player.uuid());
       pulseTowards(player, dx / distance, dz / distance, distance);
+      waypoint(player, target);
       addStat(player, "discovery.sixth-sense.senses", 1);
     }
   }
@@ -315,7 +320,19 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     targets.remove(player.uuid());
     HudStatus.clearAmbient(player, HUD_GROUP);
     restoreExpBar(player);
-    displays().clearViewer(getId().toString(), player.uuid());
+    MarkViews.clearViewer(getId().toString(), player.uuid());
+  }
+
+  private void waypoint(PlayerRef player, StructureTarget target) {
+    if (player.world() == null) {
+      return;
+    }
+    Loc base = new Loc(player.world(), target.x(), player.location().y(), target.z());
+    MarkViews.beam(getId().toString(), "waypoint", player, base, new Rgb(100, 225, 255), 200);
+  }
+
+  static String clip(String text) {
+    return text.length() <= FxArgs.MAX_TEXT ? text : text.substring(0, FxArgs.MAX_TEXT);
   }
 
   private void pinExpBar(PlayerRef player, double distance, double range) {
@@ -338,12 +355,14 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
 
   private void pulseTowards(PlayerRef player, double ux, double uz, double horizontal) {
     pointTowards(this, player, ux, uz, horizontal);
-    fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 1.9F);
-    fx(player.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .ring(Particles.END_ROD, 1.1D, 8, 0.1D);
+    cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_SENSE_PULSE,
+            FxArgs.builder().vector("direction", new Vec3(ux, 0D, uz)).number("distance", horizontal).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .ring(Particles.END_ROD, 1.1D, 8, 0.1D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 1.9F));
   }
 
-  /** A short glowing line only the player sees, from their eyes along the unit direction {@code (ux, uz)}. */
+  /** A compass pin on the bearing {@code (ux, uz)}; where marks are not drawn, a short glowing line from the eyes instead. */
   public static void pointTowards(Adaptation<?> owner, PlayerRef player, double ux, double uz, double horizontal) {
     pointTowards(owner, player, "structure-direction", ux, uz, horizontal, 50);
   }
@@ -351,11 +370,24 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
   /** {@link #pointTowards(Adaptation, PlayerRef, double, double, double)} under its own display key, for {@code ticks}. */
   public static void pointTowards(Adaptation<?> owner, PlayerRef player, String key, double ux, double uz, double horizontal,
                                   int ticks) {
+    FxArgs compass = FxArgs.builder()
+        .entity("viewer", player.uuid())
+        .text("key", clip(key))
+        .number("bearing", Math.toDegrees(Math.atan2(-ux, uz)))
+        .number("distance", horizontal)
+        .integer("ticks", ticks)
+        .build();
+    Fx.cue(owner, player, new FxCue(DiscoveryDeclarations.CUE_COMPASS, compass), FxPriority.AMBIENT, FxKind.FUNCTIONAL, player,
+        (FxEmitter ignored) -> {
+        });
+    if (MarkPort.current().renders(player)) {
+      return;
+    }
     double length = Math.min(6D, horizontal);
     Vec3 direction = new Vec3(ux, 0D, uz);
     Loc start = player.eyeLocation().add(direction.multiply(0.65D));
     Loc end = start.add(direction.multiply(length));
-    displays().showLine(
+    MarkViews.line(
         owner.getId().toString(),
         key,
         player,
@@ -404,13 +436,10 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
     sense.close();
     targetBounds.clear();
     targets.clear();
-    displays().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 
-  private static ViewerDisplayPort displays() {
-    return ViewerDisplayPort.current();
-  }
 
   static double detectionRange(double levelPercent, double base, double factor) {
     return detectionRange(levelPercent, base, factor, HARD_MAX_RANGE);

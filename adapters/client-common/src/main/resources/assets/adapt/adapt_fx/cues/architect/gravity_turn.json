@@ -1,0 +1,23 @@
+{
+  "lifetime": 12,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "minecraft:reverse_portal",
+        "radius": 0.8,
+        "points": 16,
+        "y": 0.1
+      }
+    },
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:block.beacon.power_select",
+        "volume": 0.5,
+        "pitch": 1.6
+      }
+    }
+  ]
+}

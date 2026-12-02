@@ -55,6 +55,7 @@ public final class CustomItem {
     private final int maxStackSize;
     private final Id dataKey;
     private final Predicate<ItemRef> claimsGestures;
+    private final boolean projectile;
 
     private Definition(Builder<D> builder) {
       this.id = builder.id;
@@ -75,6 +76,7 @@ public final class CustomItem {
       this.cooldownGroup = builder.ownCooldownGroup ? builder.id : null;
       this.maxStackSize = builder.maxStackSize;
       this.claimsGestures = builder.claimsGestures;
+      this.projectile = builder.projectile;
     }
 
     /** The item's id, which every stack of it carries. */
@@ -154,6 +156,15 @@ public final class CustomItem {
       return claimsGestures.test(Objects.requireNonNull(stack, "stack"));
     }
 
+    /**
+     * Whether a registered stack is thrown or fired like its base item: a snowball is thrown, an arrow is fired from
+     * bows. False unless {@link Builder#projectile} says so.
+     */
+    @ApiStatus.Experimental
+    public boolean projectile() {
+      return projectile;
+    }
+
     /** A stack of {@code amount} carrying the default data. */
     public ItemRef create(int amount) {
       return Engine.bridge().items().create(this, defaultData, amount);
@@ -229,6 +240,7 @@ public final class CustomItem {
     private int maxStackSize;
     private Id storedUnder;
     private Predicate<ItemRef> claimsGestures = (ItemRef stack) -> false;
+    private boolean projectile;
 
     private Builder(Id id, Id baseItem, DataCodec<D> codec, D defaultData) {
       this.id = ContentIds.require(id, "item");
@@ -327,6 +339,16 @@ public final class CustomItem {
     @ApiStatus.Experimental
     public Builder<D> claimsGestures(Predicate<ItemRef> rule) {
       this.claimsGestures = Objects.requireNonNull(rule, "rule");
+      return this;
+    }
+
+    /**
+     * Where the item is registered, its stacks are thrown or fired like the base item, a snowball or an arrow, instead
+     * of doing nothing on their own.
+     */
+    @ApiStatus.Experimental
+    public Builder<D> projectile() {
+      this.projectile = true;
       return this;
     }
 

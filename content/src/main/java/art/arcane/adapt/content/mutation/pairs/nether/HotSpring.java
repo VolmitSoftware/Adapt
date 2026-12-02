@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +11,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -60,7 +63,10 @@ public final class HotSpring extends PairAbility<HotSpring.Config> {
       player.setHealth(player.health() + heal);
     }
     NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, true);
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 6, 0.4D);
+    AxeFidelity.cue(this, player, NetherDeclarations.Cues.HOT_SPRING, FxArgs.EMPTY, FxPriority.AMBIENT,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0D, 0.5D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        player).burst(Particles.BUBBLE, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

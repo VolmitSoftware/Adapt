@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,12 +15,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BeastmastersWhistle;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -100,8 +105,13 @@ public final class FrozenQuarry extends PairAbility<FrozenQuarry.Config> {
     if (victim == null || victim.isDead()) {
       return Outcome.MISSED;
     }
-    ChronosRoot.root(victim, byLevel(getConfig().rootTicksByLevel, use.level()), getConfig().rootAmplifier);
-    fx(victim.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.END_ROD, 8, 0.4D);
+    int ticks = byLevel(getConfig().rootTicksByLevel, use.level());
+    if (!TimePort.current().scale(victim, 0D, ticks)) {
+      ChronosRoot.root(victim, ticks, getConfig().rootAmplifier);
+    }
+    cue(victim.location().add(0, 0.2D, 0), new FxCue(TamingDeclarations.CUE_FROZEN_QUARRY, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.END_ROD, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

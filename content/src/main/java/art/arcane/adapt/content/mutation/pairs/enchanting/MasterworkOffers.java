@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,16 +11,23 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+
+import java.util.List;
 
 /** Enchanting leading Crafting, second ability: enchanting table offers on Masterwork gear gain bookshelf power. */
 public final class MasterworkOffers extends PairAbility<MasterworkOffers.Config> {
+  private static final Rgb MASTERWORK_GOLD = Rgb.of(0xF2C14E);
+
   public MasterworkOffers(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("netherite_scrap"));
   }
@@ -44,8 +52,10 @@ public final class MasterworkOffers extends PairAbility<MasterworkOffers.Config>
     if (e == null || !EnchantingOffers.boost(e.offers(), byLevel(getConfig().powerByLevel, use.level()))) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 8, 0, 0.4D, 0, 0.5D, 0.05D);
+    EnchantingCues.commit(use.player(), e.offers());
+    EnchantingCues.glyphStreams(this, e.table(), List.of(EnchantingCues.handPoint(use.player(), Hand.MAIN_HAND).position()),
+        "glyph", MASTERWORK_GOLD, use.player(), (FxEmitter ignored) -> fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
+            .particle(Particles.ENCHANT, 8, 0, 0.4D, 0, 0.5D, 0.05D));
     return Outcome.INSTANT;
   }
 

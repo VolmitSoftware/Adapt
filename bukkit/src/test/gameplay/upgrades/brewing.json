@@ -6,14 +6,14 @@
       "class": "MasterDistiller",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/upgraded/MasterDistiller.java",
       "fuses": ["adapt:brewing/lingering", "adapt:brewing/super_heated"],
-      "triggers": ["InventoryMoveItemEvent", "InventoryClickEvent", "BrewEvent", "PlayerItemHeldEvent", "PrepareItemCraftEvent"]
+      "triggers": ["InventoryMoveItemEvent", "InventoryClickEvent", "BrewEvent", "PlayerItemHeldEvent", "PlayerSwapHandItemsEvent", "PrepareItemCraftEvent"]
     },
     {
       "name": "adapt:brewing/upgrade/witchs_shelf",
       "class": "WitchsShelf",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/upgraded/WitchsShelf.java",
       "fuses": ["adapt:brewing/blindness", "adapt:brewing/darkness", "adapt:brewing/decay", "adapt:brewing/fatigue", "adapt:brewing/hunger", "adapt:brewing/nausea"],
-      "triggers": ["AdaptBrewCompleteEvent", "PotionSplashEvent", "InventoryClickEvent", "BrewEvent"]
+      "triggers": ["AdaptBrewCompleteEvent", "PotionSplashEvent", "InventoryClickEvent", "BrewEvent", "PlayerInteractEvent"]
     },
     {
       "name": "adapt:brewing/upgrade/apothecary",

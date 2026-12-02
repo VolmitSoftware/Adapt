@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -42,7 +46,9 @@ public final class DecoyBlade extends PairAbility<DecoyBlade.Config> {
     if (hit == null || getActiveLevel(hit.owner()) <= 0 || !ItemKinds.isSword(hit.owner().inventory().mainHand())) {
       return;
     }
-    fire(hit.owner(), hit.attacker(), hit.decoy().location(), false);
+    if (fire(hit.owner(), hit.attacker(), hit.decoy().location(), false)) {
+      StealthKit.swingBack(hit.decoy(), Hand.MAIN_HAND);
+    }
   }
 
   @Override
@@ -55,9 +61,10 @@ public final class DecoyBlade extends PairAbility<DecoyBlade.Config> {
     if (!bleed.start(use.target(), use.player(), perPulse, pulses)) {
       return Outcome.MISSED;
     }
-    fx(use.target().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(use.target().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_counter")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
-        .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+        .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
     return Outcome.lasting(use.target(), (int) (getConfig().bleedMillis / 50L));
   }
 

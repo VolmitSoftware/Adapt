@@ -4,11 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressurePoint;
@@ -83,9 +90,15 @@ public final class PommelStrike extends PairAbility<PommelStrike.Config> {
     }
     PlayerRef player = use.player();
     e.setDamage(e.damage() + (getConfig().fistDamage * byLevel(getConfig().punchShareByLevel, use.level())));
+    if (Declarations.registered()) {
+      use.player().swingHand(Hand.OFF_HAND);
+    }
     int slow = UnarmedPressure.stack(target, UnarmedPressure.SLOWNESS, getConfig().maxSlownessAmplifier,
         getConfig().slownessTicks);
     UnarmedPressurePoint.strikeFx(this, player, target, slow, false);
+    cue(target.location().add(0, target.height() * 0.6D, 0), new FxCue(SwordsPairCues.POMMEL_STRIKE, FxArgs.builder().vector("direction", player.location().direction()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
+        });
     player.swingHand(Hand.OFF_HAND);
     UnbrokenCombo combo = combo(player);
     if (combo != null) {

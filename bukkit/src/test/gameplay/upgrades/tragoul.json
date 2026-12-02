@@ -20,7 +20,7 @@
       "class": "Deathless",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/upgraded/Deathless.java",
       "fuses": ["adapt:tragoul/marrow_armor", "adapt:tragoul/last_rites"],
-      "triggers": ["EntityDamageEvent", "PlayerInteractEvent"]
+      "triggers": ["EntityDamageEvent", "PlayerInteractEvent", "EntityTargetEvent"]
     }
   ]
 }

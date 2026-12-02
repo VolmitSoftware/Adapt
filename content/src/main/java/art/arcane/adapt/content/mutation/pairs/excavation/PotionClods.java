@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -22,6 +25,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +54,7 @@ public final class PotionClods extends PairAbility<PotionClods.Config> {
 
   public PotionClods(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -60,7 +65,10 @@ public final class PotionClods extends PairAbility<PotionClods.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       fire(hit.owner(), hit.target(), hit.impact(), false, hit);
     }
@@ -89,9 +97,10 @@ public final class PotionClods extends PairAbility<PotionClods.Config> {
       hit.target().addEffect(effect);
     }
     charges.put(player.uuid(), new Charge(charge.effects(), charge.left() - 1));
-    fx(hit.target().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 10, 0, 0.3D, 0, 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_GLASS_BREAK, 0.6F, 1.2F);
+    cue(hit.target().location().add(0D, 1D, 0D), new FxCue(Id.adapt("excavation/potion_splash"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.WITCH, 10, 0, 0.3D, 0, 0.4D, 0.05D)
+            .sound(Sounds.BLOCK_GLASS_BREAK, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

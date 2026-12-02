@@ -76,7 +76,7 @@ class VoidGrindTest {
     learn(3);
     bench.player.setSneaking(true);
     FakeItem sword = sword();
-    sword.data().set(EnchantingSoulVault.TOKEN_KEY, UUID.randomUUID().toString());
+    EnchantingSoulVault.link(sword, UUID.randomUUID().toString());
 
     assertThat(spawn(sword).isValid()).isTrue();
   }

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -30,8 +34,9 @@ import art.arcane.adapt.platform.value.Vec3;
  * smash from a set height, throwing the crowd around it and cracking the target's armor, with no climb needed.
  */
 public final class SidewaysSmash extends PairAbility<SidewaysSmash.Config> {
+  private static final Id CUE_SMASH = Id.adapt("agility/sideways_smash");
   private static final String SLOT = "sideways-smash";
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
 
   public SidewaysSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
@@ -44,17 +49,19 @@ public final class SidewaysSmash extends PairAbility<SidewaysSmash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0 && ItemKinds.isMace(e.player().inventory().mainHand())) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (!dashes.dashed(e)) {
-      return;
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0 && ItemKinds.isMace(player.inventory().mainHand());
+  }
+
+  private void onDash(PlayerRef player) {
     PathSweep.follow(player, getConfig().sweepTicks, getConfig().reach, 1,
         () -> !player.isOnGround() && ItemKinds.isMace(player.inventory().mainHand()),
         (LivingRef target) -> getActiveDamageLevel(player, target) > 0
@@ -79,11 +86,15 @@ public final class SidewaysSmash extends PairAbility<SidewaysSmash.Config> {
         living.setVelocity(new Vec3(push.x(), getConfig().throwLift, push.z()));
       }
     }
-    player.setVelocity(player.velocity().multiply(0.2D).withY(0.3D));
+    MotionPush.velocity(player, player.velocity().multiply(0.2D).withY(0.3D));
     player.setFallDistance(0F);
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    Vec3 side = player.velocity().withY(0D);
+    ShockSpec shock = new ShockSpec(getConfig().throwRadius, 0.8D, 5, player);
+    ShockPort.current().shock(target.location(), side.lengthSquared() > 1.0E-4D
+        ? shock.cone(new Vec3(-side.z(), 0D, side.x()).normalize(), 300D) : shock);
+    cue(target.location(), AgilityMoves.cue(CUE_SMASH, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.GUST, 1.5D, 12, 0.1D)
-        .chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 0.8F, Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.4F);
+        .chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 0.8F, Sounds.BLOCK_ANVIL_LAND, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

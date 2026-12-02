@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -126,7 +130,10 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
     if (laid <= 0) {
       return Outcome.MISSED;
     }
-    fx(center.center().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.SMOKE, Math.min(8, laid * 2), 0.6D);
+    int puffs = Math.min(8, laid * 2);
+    cue(center.center().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.STRIDER_PAVE, FxArgs.builder()
+            .integer("laid", laid).vector("ahead", ahead).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, puffs, 0.6D));
     return Outcome.INSTANT;
   }
 
@@ -153,6 +160,9 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
     if (!LAVA.equals(block.type()) || paved.size() >= getConfig().maxPaved || paved.containsKey(Spot.of(block))
         || !canBlockPlace(player, block.location()) || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
       return false;
+    }
+    if (NetherDeclarations.Blocks.COOLED_BASALT.place(block, Math.max(1, getConfig().pathTicks))) {
+      return true;
     }
     Spot spot = Spot.of(block);
     paved.put(spot, block.state());

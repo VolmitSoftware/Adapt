@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -29,6 +34,7 @@ import java.util.UUID;
 
 /** Kinetics leading Herbalism, second ability: seeds fall and plant the farmland below you while you hang. */
 public final class AerialSowing extends PairAbility<AerialSowing.Config> {
+  private static final Id CUE_SEED_LAND = Id.adapt("kinetics/seed_land");
   private static final int MAX_DROP = 12;
   private static final int SECOND = 20;
   private final Map<UUID, Integer> lastSow = playerState();
@@ -69,13 +75,35 @@ public final class AerialSowing extends PairAbility<AerialSowing.Config> {
   @Override
   public Outcome run(BlockUse use) {
     BlockRef farmland = context(BlockRef.class);
-    if (farmland == null || !canBlockPlace(use.player(), farmland.relative(BlockFace.UP).location())
-        || !HerbalismSowing.sow(use.player(), farmland)) {
+    PlayerRef p = use.player();
+    if (farmland == null || !canBlockPlace(p, farmland.relative(BlockFace.UP).location())) {
       return Outcome.MISSED;
     }
-    fx(farmland.center().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
-        .particle(Particles.HAPPY_VILLAGER, 3, 0, 0.1D, 0, 0.2D, 0D);
+    Id seed = HerbalismSowing.seed(p);
+    if (seed != null && FlyInPort.current().available()) {
+      Loc from = p.location().add(0D, 0.2D, 0D);
+      Loc to = farmland.center().add(0D, 0.6D, 0D);
+      int ticks = Math.max(4, (int) Math.round(Math.sqrt(Math.max(0D, from.y() - to.y()) / 0.04D)));
+      if (FlyInPort.current().fly(AdaptApi.platform().host().items().create(seed, 1), from, to,
+          new FlyInSpec(1, ticks, 0.05D, null))) {
+        AdaptApi.scheduler().runAt(to, () -> {
+          if (HerbalismSowing.sow(p, farmland)) {
+            sprout(p, farmland);
+          }
+        }, ticks);
+        return Outcome.INSTANT;
+      }
+    }
+    if (!HerbalismSowing.sow(p, farmland)) {
+      return Outcome.MISSED;
+    }
+    sprout(p, farmland);
     return Outcome.INSTANT;
+  }
+
+  private void sprout(PlayerRef p, BlockRef farmland) {
+    cue(farmland.center().add(0D, 1D, 0D), KineticsKit.cue(CUE_SEED_LAND, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .particle(Particles.HAPPY_VILLAGER, 3, 0, 0.1D, 0, 0.2D, 0D));
   }
 
   private static boolean hanging(PlayerRef p) {

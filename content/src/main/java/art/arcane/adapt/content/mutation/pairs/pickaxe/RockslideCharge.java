@@ -1,8 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +19,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedBatteringCharge;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -58,11 +67,19 @@ public final class RockslideCharge extends PairAbility<RockslideCharge.Config> {
       return Outcome.MISSED;
     }
     player.removeEffect(RESISTANCE);
+    if (Declarations.registered()) {
+      player.removeEffect(AdaptIds.Effects.STONE_SKIN);
+    }
     double blocks = stacks * byLevel(getConfig().blocksPerStackByLevel, use.level());
     UnarmedBatteringCharge.shove(player, use.target(), Math.min(getConfig().maxSpeed, blocks * getConfig().speedPerBlock));
-    fx(use.target().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    FxAttach trail = Fx.attach(this, use.target(), new FxCue(PickaxesDeclarations.CUE_ROCKSLIDE, FxArgs.builder()
+        .integer("stacks", stacks).build()), FxKind.AESTHETIC, player);
+    AdaptApi.scheduler().runEntity(player, trail::end, 10L + stacks * 4L);
+    cue(use.target().location(), new FxCue(PickaxesDeclarations.CUE_ROCKSLIDE_IMPACT, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .particle(Particles.CLOUD, 10, 0, 0.2D, 0, 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F);
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

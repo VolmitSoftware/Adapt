@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -12,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +33,8 @@ import art.arcane.adapt.platform.value.Vec3;
  * you away as a wall jump would, and the mob takes your fist with Pressure Point's slow.
  */
 public final class WallKick extends PairAbility<WallKick.Config> {
+  private static final Id CUE_KICK = Id.adapt("agility/wall_kick_off");
+  private static final Id CUE_PRINT = Id.adapt("agility/boot_print");
   private static final Id SLOWNESS = Id.minecraft("slowness");
 
   public WallKick(MutationSlot slot) {
@@ -54,15 +62,20 @@ public final class WallKick extends PairAbility<WallKick.Config> {
       return Outcome.MISSED;
     }
     sky.latch.release(player);
+    if (MotionGrant.live()) {
+      MotionLedger.port().enter(player, AgilityMotionIds.KERNEL_SKYRUNNER, AgilityKernels.IDLE, Vec3.ZERO);
+    }
     Vec3 away = player.location().position().subtract(target.location().position()).withY(0D);
     Vec3 push = away.lengthSquared() <= 1.0E-4D ? Vec3.ZERO : away.normalize().multiply(getConfig().awaySpeed);
     double share = byLevel(getConfig().launchShareByLevel, use.level());
-    player.setVelocity(new Vec3(push.x() * share, getConfig().launchVelocity * share, push.z() * share));
+    MotionPush.velocity(player, new Vec3(push.x() * share, getConfig().launchVelocity * share, push.z() * share));
     player.setFallDistance(0F);
     target.addEffect(EffectInstance.of(SLOWNESS, (int) getConfig().slowTicks, getConfig().slowAmplifier));
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), AgilityMoves.cue(CUE_PRINT, this), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+    cue(player.location(), AgilityMoves.cue(CUE_KICK, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 6, 0.3D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 1.1F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

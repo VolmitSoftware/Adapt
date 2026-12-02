@@ -3,10 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuck;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -16,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -29,6 +37,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * with blood from your Crimson Tide reservoir instead.
  */
 public final class BloodFertilizer extends PairAbility<BloodFertilizer.Config> {
+  private static final Id POLLEN = Id.adapt("pollen");
+  private static final Rgb CRIMSON = new Rgb(170, 20, 30);
   private final Map<UUID, Double> owed = new ConcurrentHashMap<>();
 
   public BloodFertilizer(MutationSlot slot) {
@@ -77,6 +87,7 @@ public final class BloodFertilizer extends PairAbility<BloodFertilizer.Config> {
     }
     double perStep = 1D / Math.max(1, byLevel(getConfig().stepsPerBloodByLevel, use.level()));
     double radius = wildgrowth.getRadius(growthLevel);
+    double bloodBefore = tide.blood(player);
     Loc center = player.location();
     ThreadLocalRandom random = ThreadLocalRandom.current();
     int grown = 0;
@@ -95,11 +106,36 @@ public final class BloodFertilizer extends PairAbility<BloodFertilizer.Config> {
           return grown > 0 ? Outcome.INSTANT : Outcome.MISSED;
         }
         owed.put(player.uuid(), debt >= 1D ? debt - 1D : debt);
-        grown += HerbalismParts.grow(this, player, crop, 1);
+        int stage = HerbalismParts.grow(this, player, crop, 1);
+        if (stage > 0) {
+          HerbalismLuck.luckySparkle(this, player, crop.location(), POLLEN, CRIMSON, Sounds.BLOCK_ROOTED_DIRT_PLACE,
+              (FxEmitter ignored) -> {
+              });
+        }
+        grown += stage;
         break;
       }
     }
+    if (grown > 0) {
+      HerbalismHungryShield.hudFlash(player, CRIMSON);
+      drain(player, tide, bloodBefore);
+    }
     return grown > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** The reservoir meter drains on the HUD from what the pulse started with to what is left. */
+  private static void drain(PlayerRef player, CrimsonTide tide, double before) {
+    ScreenPort screen = ScreenPort.current();
+    double capacity = tide.getReservoirHealth(tide.getActiveLevel(player));
+    if (capacity <= 0D || !screen.renders(player)) {
+      return;
+    }
+    screen.hud(player, HudWidgets.METER, FxArgs.builder()
+        .number(HudWidgets.FROM, Math.min(1D, before / capacity))
+        .number(HudWidgets.VALUE, Math.min(1D, tide.blood(player) / capacity))
+        .color(HudWidgets.COLOR, CRIMSON)
+        .integer(HudWidgets.TICKS, 40)
+        .build());
   }
 
   @ConfigDescription("Wildgrowth's growth is paid with blood from your reservoir once your food is too low.")

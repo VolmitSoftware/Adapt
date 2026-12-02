@@ -1,0 +1,44 @@
+{
+  "skill": "adapt:excavation",
+  "color": "#C0966B",
+  "swaps": [
+    {
+      "vanilla": "minecraft:block",
+      "particle": "adapt:dirt_clod"
+    },
+    {
+      "vanilla": "minecraft:item",
+      "particle": "adapt:dirt_clod"
+    },
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:dirt_clod",
+      "tint": "#96785A"
+    },
+    {
+      "vanilla": "minecraft:item_slime",
+      "particle": "adapt:mud"
+    },
+    {
+      "vanilla": "minecraft:splash",
+      "particle": "adapt:mud",
+      "tint": "#5A4637"
+    },
+    {
+      "vanilla": "minecraft:ash",
+      "particle": "adapt:bone_dust"
+    },
+    {
+      "vanilla": "minecraft:white_ash",
+      "particle": "adapt:bone_dust"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:ore_glint"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:ore_glint"
+    }
+  ]
+}

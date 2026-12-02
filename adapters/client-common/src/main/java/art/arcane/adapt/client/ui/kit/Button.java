@@ -24,6 +24,7 @@ public class Button extends UiNode {
     private boolean markOnly;
     private Style style;
     private Runnable action;
+    private boolean alert;
 
     public Button(String id, String text, Style style, Runnable action) {
         super(id);
@@ -63,6 +64,9 @@ public class Button extends UiNode {
     @Override
     public void describe(Map<String, String> state) {
         state.put("style", style.name());
+        if (alert) {
+            state.put("alert", "true");
+        }
     }
 
     public String text() {
@@ -98,6 +102,16 @@ public class Button extends UiNode {
     public Button setStyle(Style newStyle) {
         style = Objects.requireNonNull(newStyle, "style");
         return this;
+    }
+
+    /** Draws the text in the theme's destructive colour, as Controls draws a key two mappings share. */
+    public Button setAlert(boolean conflicting) {
+        alert = conflicting;
+        return this;
+    }
+
+    public boolean alert() {
+        return alert;
     }
 
     public Button setAction(Runnable newAction) {
@@ -192,7 +206,7 @@ public class Button extends UiNode {
             UiControl.focusRing(draw, box, theme);
         }
         String line = LegacyText.truncate(draw, text, box.width() - 4 - markRoom(draw));
-        paintText(draw, box, line, UiControl.textY(box, state), UiControl.ink(state, theme));
+        paintText(draw, box, line, UiControl.textY(box, state), alert ? theme.destructive() : UiControl.ink(state, theme));
     }
 
     /** The room the mark takes before the text, 0 without one or when no resource pack provides it. */

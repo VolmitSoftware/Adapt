@@ -12,15 +12,22 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -33,6 +40,8 @@ import java.util.Set;
 
 /** Pickaxes leading Architect, second ability: sneak-mining stone on a chalk guide bores along the guide. */
 public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
+  private static final Rgb CHALK = new Rgb(235, 235, 225);
+  private static final int GUIDE_TICKS = 60;
   public ChalkedBore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("white_dye"));
   }
@@ -50,7 +59,7 @@ public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
     }
     PlayerRef player = e.player();
     BlockRef origin = e.block();
-    if (BonusBreaks.isActive(player) || !player.isSneaking() || !PickaxeSignals.boreStone(origin.type())
+    if (BonusBreaks.isActive(player) || !stance(player) || !PickaxeSignals.boreStone(origin.type())
         || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
         || !PickaxeSignals.anyActive(player, PickaxeSignals.TUNNEL_BORE, PickaxeSignals.EARTHSHAKER)) {
       return;
@@ -112,8 +121,31 @@ public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
     return path;
   }
 
+  private boolean wave(PlayerRef player, List<BlockRef> path, int durability) {
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(player)) {
+      MarkStyle chalk = MarkStyle.outline(CHALK).seenThroughWalls();
+      for (int index = 1; index < path.size(); index++) {
+        marks.line(getId().toString(), "guide-" + index, player, path.get(index - 1).center(), path.get(index).center(),
+            chalk, GUIDE_TICKS);
+      }
+    }
+    return AxeFidelity.wave(player, path, Math.max(4, path.size()), (BlockRef cell) -> {
+      if (!player.isOnline() || !ItemKinds.isPickaxe(player.inventory().mainHand())
+          || !BonusBreaks.canCharge(player.inventory().mainHand(), durability)) {
+        return;
+      }
+      if (PickaxeSignals.boreStone(cell.type()) && !Mutations.farmed(cell) && canBlockBreak(player, cell.location())) {
+        BonusBreaks.breakBlock(player, cell, durability);
+      }
+    }, () -> marks.clearViewer(getId().toString(), player.uuid()));
+  }
+
   private void bore(PlayerRef player, List<BlockRef> path) {
     int durability = Math.max(0, getConfig().durabilityPerBlock);
+    if (BreakWavePort.current().available() && wave(player, path, durability)) {
+      return;
+    }
     for (BlockRef cell : path) {
       if (!player.isOnline() || !ItemKinds.isPickaxe(player.inventory().mainHand())
           || !BonusBreaks.canCharge(player.inventory().mainHand(), durability)) {
@@ -138,5 +170,9 @@ public final class ChalkedBore extends PairAbility<ChalkedBore.Config> {
     int[] blocksByLevel = {4, 8, 12};
     @ConfigDoc(value = "Pickaxe durability spent per guide block bored.", impact = "Higher values wear the pickaxe faster.")
     int durabilityPerBlock = 1;
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

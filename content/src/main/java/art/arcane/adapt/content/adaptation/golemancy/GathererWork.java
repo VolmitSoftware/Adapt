@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.golem.GolemActResult;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemContext;
@@ -214,6 +216,7 @@ final class GathererWork implements GolemCoreBehavior {
     if (carried <= 0) {
       return GolemActResult.FAILED;
     }
+    FlyInPort.current().fly(taken.copyWithAmount(carried), item.location(), golem.golem(), FlyInSpec.SINGLE);
     if (carried >= amount) {
       item.remove();
     } else {

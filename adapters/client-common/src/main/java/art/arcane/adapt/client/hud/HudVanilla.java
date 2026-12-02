@@ -5,11 +5,11 @@ package art.arcane.adapt.client.hud;
  * and action bar; chat left of the hotbar; two boss bars; vanilla toasts and effect icons in the top right; a 13-line
  * scoreboard at the middle right. The crosshair is covered by the protected view zone.
  */
-final class HudVanilla {
+public final class HudVanilla {
     static final double HOTBAR_HALF_WIDTH = 91.0;
     static final double HOTBAR_HEIGHT = 72.0;
-    static final double CHAT_RISE = 130.0;
-    static final double BOSS_BARS = 50.0;
+    public static final double CHAT_RISE = 130.0;
+    public static final double BOSS_BARS = 50.0;
     static final double SCOREBOARD_WIDTH = 110.0;
     static final double SCOREBOARD_HALF_HEIGHT = 60.0;
 

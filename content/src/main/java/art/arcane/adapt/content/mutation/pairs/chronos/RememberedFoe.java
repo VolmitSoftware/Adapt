@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosDejaVu;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * is already dulled as if you had felt it before, and harder than Deja Vu alone would.
  */
 public final class RememberedFoe extends PairAbility<RememberedFoe.Config> {
+  private static final Rgb FIELD_NOTES = new Rgb(196, 160, 98);
   private final Map<UUID, Map<Id, Long>> lastHit = new ConcurrentHashMap<>();
 
   public RememberedFoe(MutationSlot slot) {
@@ -80,6 +83,7 @@ public final class RememberedFoe extends PairAbility<RememberedFoe.Config> {
     double cut = Math.min(getConfig().maxCut,
         dejaVu.getReductionFraction(dejaVuLevel) * (1D + byLevel(getConfig().strongerByLevel, use.level())));
     e.setDamage(e.damage() * (1D - cut));
+    ChronosFidelity.layer(player, ChronosFidelity.DOUBLE_LAYER, 1, FIELD_NOTES, 6);
     return Outcome.INSTANT;
   }
 

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,8 +54,10 @@ public final class TidalClap extends ClapAbility<TidalClap.Config> {
       entity.setVelocity(to.normalize().multiply(-getConfig().itemPull).withY(0.1D));
       pulled++;
     }
-    fx(origin.add(look.multiply(1.5D)).add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 24, 0.8D, 0.5D, 0.8D, 0.2D, 0D);
+    cue(origin.add(look.multiply(1.5D)).add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("tidal"),
+        UnarmedFx.facing(FxArgs.builder(), UnarmedKit.flatLook(player), 120D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+        .particle(Particles.BUBBLE, 24, 0.8D, 0.5D, 0.8D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

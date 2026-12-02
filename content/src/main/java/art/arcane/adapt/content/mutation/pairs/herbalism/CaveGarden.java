@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +13,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.BlockFace;
@@ -91,8 +95,9 @@ public final class CaveGarden extends PairAbility<CaveGarden.Config> {
           random.nextInt(-3, 5), (int) Math.round(random.nextDouble(-radius, radius)));
       if (grow(player, block, amethyst)) {
         grown++;
-        fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-            .particle(Particles.HAPPY_VILLAGER, 2, 0, 0.3D, 0, 0.3D, 0.01D);
+        HerbalismFidelity.cue(this, block.center(), "cave_ripen", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx
+                .particle(Particles.HAPPY_VILLAGER, 2, 0, 0.3D, 0, 0.3D, 0.01D));
       }
     }
     return grown > 0 ? Outcome.INSTANT : Outcome.MISSED;
@@ -100,11 +105,18 @@ public final class CaveGarden extends PairAbility<CaveGarden.Config> {
 
   private boolean grow(PlayerRef player, BlockRef block, boolean amethyst) {
     Id type = block.type();
+    if (HerbalismFidelity.realGrowth() && (VINES.contains(type) || DRIPSTONE.equals(type)
+        || (amethyst && BUDDING.equals(type)))) {
+      return HerbalismGrowthPulses.mayGrow(this, player, block) && HerbalismFidelity.grow(block, 1);
+    }
     if (VINES.contains(type) && "false".equals(block.state().property("berries"))) {
       return change(player, block, () -> block.setState(block.state().with("berries", "true"), true));
     }
     if (STONE.contains(type) && block.relative(0, 1, 0).isAir() && nextTo(block, MOSS)) {
-      return change(player, block, () -> block.setType(MOSS, true));
+      return change(player, block, () -> {
+        block.setType(MOSS, true);
+        HerbalismSporeBloom.creep(this, player, block, MOSS);
+      });
     }
     if (DRIPSTONE.equals(type) && "down".equals(block.state().property("vertical_direction"))) {
       BlockRef below = block.relative(0, -1, 0);

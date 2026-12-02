@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,6 +42,7 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
 
   public FlaskAxe(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
+    AxesKit.onImpact(Id.adapt("axes/pair/flask_axe"), this::impact);
   }
 
   @Override
@@ -51,21 +53,24 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+    thrown(e.player());
+  }
+
+  private void thrown(PlayerRef player) {
     ItemRef off = player.inventory().offHand();
     if (off == null || off.isEmpty() || !(SPLASH.equals(off.type()) || LINGERING.equals(off.type()))
         || getActiveLevel(player) <= 0) {
       return;
     }
-    ProjectileRef ball = AxesKit.justThrown(player);
-    if (ball != null && !flasks.containsKey(ball.uuid())) {
+    AxesKit.Launched ball = AxesKit.justThrown(player);
+    if (ball != null && !flasks.containsKey(ball.id())) {
       fire(player, null, ball.location(), false, ball);
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Launched ball = context(AxesKit.Launched.class);
     PlayerRef player = use.player();
     ItemRef off = player.inventory().offHand();
     if (ball == null || off == null || off.isEmpty() || flasks.size() >= getConfig().maxTracked) {
@@ -78,8 +83,11 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
     } else {
       player.inventory().setOffHand(AdaptApi.platform().host().items().empty());
     }
-    flasks.put(ball.uuid(), flask);
-    Id axe = ball.item().type();
+    flasks.put(ball.id(), flask);
+    if (ball.ball() == null) {
+      AxesKit.carry(ball.entity(), flask, getConfig().strapTicks);
+    }
+    Id axe = ball.axeType();
     int extra = (int) (byLevel(getConfig().extraCooldownMillisByLevel, use.level()) / 50L);
     if (extra > 0) {
       player.setCooldown(axe, player.cooldownTicks(axe) + extra);
@@ -89,12 +97,21 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ItemRef flask = flasks.remove(e.projectile().uuid());
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    if (flask == null || player == null) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    ItemRef flask = flasks.remove(impact.axe());
+    if (flask == null) {
       return;
     }
-    shatter(player, e.projectile().location().add(0D, 0.3D, 0D), flask);
+    if (impact.modded()) {
+      AxesKit.drop(impact.entity());
+    }
+    shatter(impact.thrower(), impact.at().add(0D, 0.3D, 0D), flask);
   }
 
   private static void shatter(PlayerRef player, Loc at, ItemRef flask) {
@@ -142,6 +159,10 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+  }
+
+  @Override
   public void unregister() {
     flasks.clear();
     super.unregister();
@@ -155,5 +176,7 @@ public final class FlaskAxe extends PairAbility<FlaskAxe.Config> {
     long[] extraCooldownMillisByLevel = {2_000L, 1_000L, 0L};
     @ConfigDoc(value = "Most potion throws remembered at once.", impact = "Lower values bound memory on busy servers.")
     int maxTracked = 256;
+    @ConfigDoc(value = "Ticks the bottle shows strapped to a modded thrown axe.", impact = "Raise it if long throws lose the bottle in flight.")
+    int strapTicks = 60;
   }
 }

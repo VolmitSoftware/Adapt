@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -23,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Optional;
@@ -99,7 +102,9 @@ public final class BastionRally extends PairAbility<BastionRally.Config> {
       MobRef body = golem.entity();
       AdaptApi.scheduler().runEntity(body, () -> {
         body.heal(heal);
-        fx(body.location().add(0, body.height(), 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.HEART, 1, 0.3D);
+        Loc top = body.location().add(0, body.height(), 0);
+        cue(top, GolemCues.tether(top, use.player().location().add(0, 1.0D, 0), AdaptParticles.IMPACT_RING.type()), FxPriority.AMBIENT,
+            FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter.burst(Particles.HEART, 1, 0.3D));
       });
     }
     return Outcome.INSTANT;

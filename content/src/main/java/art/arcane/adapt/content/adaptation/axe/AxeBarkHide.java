@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -38,6 +41,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -110,17 +114,23 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     boolean refill = shouldRefill(current, next, state != null && state.ceilingLost());
     states.put(id, new BarkState(next, now, false));
     HudStatus.duration(id, this, now, graceMs, next, cap);
+    AxeFidelity.layer(p, AxesDeclarations.LAYER_BARK, next, graceTicks);
 
     if (next > current) {
       addStat(p, "axe.bark-hide.stacks-gained", 1);
       xp(p, getConfig().xpPerStack);
-      fx(p.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(OAK_WOOD)), 6, 0.3D, 0.6D, 0.3D, 0.02D, 0.0D)
-          .sound(Sounds.BLOCK_WOOD_PLACE, 0.4F, 0.7F + (next * 0.12F));
+      cue(p.location().add(0D, 1D, 0D), new FxCue(AxesDeclarations.CUE_BARK_PLATE,
+              FxArgs.builder().integer("stacks", next).id("block", OAK_WOOD).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(OAK_WOOD)), 6, 0.3D, 0.6D, 0.3D, 0.02D, 0.0D)
+              .sound(Sounds.BLOCK_WOOD_PLACE, 0.4F, 0.7F + (next * 0.12F)));
     }
 
     double points = absorptionPoints(next);
-    AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_BARK, Attributes.MAX_ABSORPTION, points, AttributeOperation.ADD_VALUE, graceTicks);
+    if (!AxeFidelity.barkHide(p, next, graceTicks)) {
+      AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_BARK, Attributes.MAX_ABSORPTION, points, AttributeOperation.ADD_VALUE, graceTicks);
+    }
     if (refill) {
       p.setAbsorption(Math.max(p.absorption(), points));
     }

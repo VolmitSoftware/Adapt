@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.HiddenDisplays;
 import art.arcane.adapt.content.golem.NodeType;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.entity.display.TextDisplayRef;
@@ -15,6 +16,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -37,15 +39,28 @@ public final class NodeRenderer {
   private final Map<NodeKey, NodeBundle> bundles = new ConcurrentHashMap<>();
   private final Map<UUID, NodeKey> entities = new ConcurrentHashMap<>();
   private final Map<NodeKey, NodeStatus> statuses = new ConcurrentHashMap<>();
+  private final Map<NodeKey, BlockRef> blocks = new ConcurrentHashMap<>();
+  private final Map<String, NodeKey> cells = new ConcurrentHashMap<>();
 
   public NodeRenderer(Function<NodeType, ItemRef> icons) {
     this.icons = Objects.requireNonNull(icons);
   }
 
-  public NodeBundle spawn(WorldRef world, NodeKey key, NodeRecord record, NodeStatus status, float labelViewRange) {
+  /** Shows the node: its registered block where the platform has one and the face is open, else its three displays. */
+  public @Nullable NodeBundle spawn(WorldRef world, NodeKey key, NodeRecord record, NodeStatus status, float labelViewRange) {
     despawn(key);
     BlockFace face = key.face();
     BlockRef anchor = world.blockAt(key.x(), key.y(), key.z());
+    BlockRef cell = anchor.relative(face);
+    if (GolemancyDeclarations.WORK_NODE.is(cell) || (cell.isAir() && GolemancyDeclarations.WORK_NODE.place(cell, 0))) {
+      GolemancyDeclarations.WORK_NODE.setState(cell, "type", record.type().ordinal());
+      GolemancyDeclarations.WORK_NODE.setState(cell, "face", face.ordinal());
+      GolemancyDeclarations.WORK_NODE.setState(cell, "channel", channelState(record.channel()));
+      blocks.put(key, cell);
+      cells.put(cellKey(cell), key);
+      statuses.put(key, status);
+      return null;
+    }
     Id iconMaterial = NodeIcons.icon(record.type());
     ItemDisplayRef icon = HiddenDisplays.spawnFaceItem(anchor, face, icons.apply(record.type()), NodeIcons.ICON_SCALE, NodeIcons.faceOffset(iconMaterial));
     applyGlow(icon, record.channel());
@@ -62,6 +77,11 @@ public final class NodeRenderer {
   }
 
   public void refresh(NodeKey key, NodeRecord record) {
+    BlockRef cell = blocks.get(key);
+    if (cell != null) {
+      GolemancyDeclarations.WORK_NODE.setState(cell, "channel", channelState(record.channel()));
+      return;
+    }
     NodeBundle bundle = bundles.get(key);
     if (bundle == null) {
       return;
@@ -87,7 +107,28 @@ public final class NodeRenderer {
     return Optional.ofNullable(entities.get(entity.uuid()));
   }
 
+  /** The node whose registered block is {@code block}. */
+  public Optional<NodeKey> nodeAt(BlockRef block) {
+    return cells.isEmpty() ? Optional.empty() : Optional.ofNullable(cells.get(cellKey(block)));
+  }
+
+  /** Forgets the node as its chunk unloads; its registered block stays in the world. */
+  public void release(NodeKey key) {
+    BlockRef cell = blocks.remove(key);
+    if (cell != null) {
+      cells.remove(cellKey(cell));
+      statuses.remove(key);
+      return;
+    }
+    despawn(key);
+  }
+
   public void despawn(NodeKey key) {
+    BlockRef cell = blocks.remove(key);
+    if (cell != null) {
+      cells.remove(cellKey(cell));
+      GolemancyDeclarations.WORK_NODE.remove(cell);
+    }
     NodeBundle bundle = bundles.remove(key);
     statuses.remove(key);
     if (bundle == null) {
@@ -100,9 +141,20 @@ public final class NodeRenderer {
   }
 
   public void shutdown() {
+    for (NodeKey key : List.copyOf(blocks.keySet())) {
+      release(key);
+    }
     for (NodeKey key : List.copyOf(bundles.keySet())) {
       despawn(key);
     }
+  }
+
+  private static int channelState(@Nullable DyeColor channel) {
+    return channel == null ? 0 : channel.ordinal() + 1;
+  }
+
+  private static String cellKey(BlockRef block) {
+    return block.world().uid() + ":" + block.x() + ":" + block.y() + ":" + block.z();
   }
 
   private static Loc labelLocation(WorldRef world, NodeKey key) {

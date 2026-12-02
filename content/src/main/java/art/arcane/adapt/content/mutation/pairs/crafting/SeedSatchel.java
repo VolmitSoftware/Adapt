@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Set;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /** Crafting leading Herbalism, third ability: when the seeds in your hand run out, sowing refills them from your backpacks. */
 public final class SeedSatchel extends PairAbility<SeedSatchel.Config> {
@@ -85,7 +86,10 @@ public final class SeedSatchel extends PairAbility<SeedSatchel.Config> {
     if (pulled <= 0) {
       return Outcome.MISSED;
     }
-    inventory.setMainHand(AdaptApi.platform().host().items().create(seed, pulled));
+    ItemRef pulledSeeds = AdaptApi.platform().host().items().create(seed, pulled);
+    FidelityKit.fly(pulledSeeds, use.player().location().add(0D, 1.2D, 0D).add(use.player().location().direction().multiply(-0.4D)),
+        use.player());
+    inventory.setMainHand(pulledSeeds);
     return Outcome.INSTANT;
   }
 

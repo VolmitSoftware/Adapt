@@ -3,13 +3,20 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -18,7 +25,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Seaborne leading Unarmed, third ability: meditating while wet fills your Tidal Ward, and the ward holds more. */
 public final class TideMeditation extends PairAbility<TideMeditation.Config> {
@@ -26,6 +35,7 @@ public final class TideMeditation extends PairAbility<TideMeditation.Config> {
 
   private final WardLayer layer = new WardLayer(getId().toString(), "tide-meditation");
   private final Map<UUID, Loc> still = playerState();
+  private final Set<UUID> settling = ConcurrentHashMap.newKeySet();
 
   public TideMeditation(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sea_pickle"));
@@ -56,11 +66,19 @@ public final class TideMeditation extends PairAbility<TideMeditation.Config> {
     int level = getActiveLevel(player);
     Loc here = player.location();
     Loc before = still.put(player.uuid(), here);
-    boolean meditating = level > 0 && player.isSneaking() && player.inventory().mainHand().isEmpty() && before != null
+    boolean meditating = level > 0 && held(player) && player.inventory().mainHand().isEmpty() && before != null
         && before.sameWorld(here) && before.distanceSquared(here) <= getConfig().stillDistance * getConfig().stillDistance
         && SeaborneKit.level(player, UnarmedMeditation.ID) > 0 && SeaborneKit.wardLevel(player) > 0;
     double seconds = TICK_MILLIS / 1000D;
+    if (!meditating) {
+      settling.remove(player.uuid());
+    }
     if (meditating && SeaborneKit.wet(player)) {
+      if (settling.add(player.uuid())) {
+        cue(player, FxCue.of(SeaborneDeclarations.Cues.TIDE_SPIRAL), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> {
+            });
+      }
       SeaborneKit.addWard(player, getConfig().wardPerSecond * seconds);
       layer.shift(player, getConfig().gainPerSecond * seconds, byLevel(getConfig().capByLevel, level));
     } else if (!SeaborneKit.wet(player) || level <= 0) {
@@ -68,10 +86,16 @@ public final class TideMeditation extends PairAbility<TideMeditation.Config> {
     }
   }
 
+  private static boolean held(PlayerRef player) {
+    return BindingRoute.vanilla(player, SeaborneDeclarations.Bindings.TIDE_MEDITATION) ? player.isSneaking()
+        : BindingRoute.down(player, SeaborneDeclarations.Bindings.TIDE_MEDITATION);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     layer.drop(e.player());
     still.remove(e.player().uuid());
+    settling.remove(e.player().uuid());
   }
 
   @Override

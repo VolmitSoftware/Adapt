@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,6 +33,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
           new PlayerPreference.Choice<>(Control.AUTOMATIC, Text.key("adapt.kineticsmeteorcadence.preferences.preference_control_automatic"), Id.minecraft("mace"), 1))).labelled(Text.key("adapt.kineticsmeteorcadence.preferences.preference_control"));
 
   private final KineticsDive dive = new KineticsDive(this, playerState(), playerState());
+  private Subscription diveKey = Subscription.NONE;
 
   public KineticsMeteorCadence() {
     super(ID);
@@ -57,15 +61,41 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     statLore(v, Format.f(getTerminalFallSpeed(), 2), 4);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    diveKey.cancel();
+    diveKey = BindingRoute.hold(this, KineticsDeclarations.METEOR_DIVE, (PlayerRef p) -> diveKey(p, true),
+        (PlayerRef p) -> diveKey(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    diveKey.cancel();
+    diveKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
-    if (!e.isSneaking() && preference(p, CONTROL) == Control.SNEAK) {
+    if (BindingRoute.vanilla(e.player(), KineticsDeclarations.METEOR_DIVE)) {
+      diveKey(e.player(), e.isSneaking());
+    }
+  }
+
+  private void diveKey(PlayerRef p, boolean down) {
+    if (!down && preference(p, CONTROL) == Control.SNEAK) {
       dive.removeModifiers(p);
       return;
     }
 
     refreshDive(p, verticalDelta(p));
+  }
+
+  /** Whether the player holds the dive: sneak while the binding follows it, else the binding on its own key. */
+  public static boolean holdsDive(PlayerRef p) {
+    return BindingRoute.vanilla(p, KineticsDeclarations.METEOR_DIVE) ? p.isSneaking()
+        : BindingRoute.down(p, KineticsDeclarations.METEOR_DIVE);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -97,7 +127,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
   }
 
   private void refreshDive(PlayerRef p, double deltaY) {
-    if (!isDiving(p.isOnGround(), deltaY, (p.isSneaking() || preference(p, CONTROL) == Control.AUTOMATIC), ItemKinds.isMace(p.inventory().mainHand()))) {
+    if (!isDiving(p.isOnGround(), deltaY, (holdsDive(p) || preference(p, CONTROL) == Control.AUTOMATIC), ItemKinds.isMace(p.inventory().mainHand()))) {
       return;
     }
 

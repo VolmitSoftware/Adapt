@@ -54,6 +54,11 @@ public final class BrickMason extends DropSwapAbility<BrickMason.Config> {
   }
 
   @Override
+  protected int look() {
+    return 1;
+  }
+
+  @Override
   protected double chance(int level) {
     return getConfig().chance;
   }

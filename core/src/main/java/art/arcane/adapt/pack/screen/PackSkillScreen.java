@@ -679,6 +679,7 @@ final class PackSkillScreen {
     if (!adaptation.description().isEmpty()) {
       lore.addAll(PackLabels.described(adaptation.description()));
     }
+    lore.addAll(PackLabels.usage(frame.screens().views().usage(frame.viewer(), adaptation.id())));
     if (level < adaptation.maxLevel()) {
       for (String stat : adaptation.statLines().get(level)) {
         lore.add(PackLabels.GREEN + PackLabels.stat(stat));

@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -53,8 +54,9 @@ public final class ArrowCatcher extends ShieldAbility<ArrowCatcher.Config> {
       return Outcome.MISSED;
     }
     ItemRef caught = CaughtArrows.item(shot);
+    Loc at = shot.location();
     shot.remove();
-    CaughtArrows.give(use.player(), caught);
+    CaughtArrows.give(use.player(), caught, at);
     return Outcome.INSTANT;
   }
 

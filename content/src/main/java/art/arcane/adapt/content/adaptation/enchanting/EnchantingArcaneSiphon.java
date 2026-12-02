@@ -25,7 +25,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -34,6 +35,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -140,18 +142,34 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
       xp(killer, getConfig().bonusXpPerEnchant * enchantCount);
     }
 
+    Loc corpse = victim.location().add(0, 1.0D, 0);
     if (ThreadLocalRandom.current().nextDouble() > getDropChance(level) || !preferenceEnabled(killer, BOOKS)) {
+      siphonCue(killer, corpse, enchantCount, false);
       return;
     }
 
     ItemRef book = makeSiphonBook(gearEnchants, getQualityBonus(level));
     if (book == null) {
+      siphonCue(killer, corpse, enchantCount, false);
       return;
     }
 
     e.drops().add(book);
     addStat(killer, "enchanting.arcane-siphon.books-siphoned", 1);
-    siphonFx(killer, victim.location().add(0, 1.0D, 0));
+    siphonCue(killer, corpse, enchantCount, true);
+  }
+
+  /** Glyphs lift off the corpse's gear and stream into the killer; a siphoned book forms from them in the air. */
+  private void siphonCue(PlayerRef killer, Loc corpse, int enchantCount, boolean book) {
+    FxArgs args = FxArgs.builder().integer("glyphs", Math.min(2 + enchantCount * 2, 16)).integer("book", book ? 8 : 0)
+        .number("x", killer.location().x() - corpse.x()).number("y", killer.location().y() + 1.2D - corpse.y())
+        .number("z", killer.location().z() - corpse.z()).build();
+    EnchantingCues.play(this, corpse, EnchantingDeclarations.CUE_SIPHON, args, FxPriority.COMBAT, killer,
+        (FxEmitter fallback) -> {
+          if (book) {
+            siphonFx(fallback);
+          }
+        });
   }
 
   static boolean isEligibleVictim(boolean playerVictim, int activeLevel, int maxLevel) {
@@ -200,8 +218,8 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     return book;
   }
 
-  private void siphonFx(PlayerRef killer, Loc location) {
-    fx(location, FxPriority.COMBAT, FxKind.AESTHETIC, killer)
+  private static void siphonFx(FxEmitter fallback) {
+    fallback
         .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0)
         .particle(Particles.CRIT, 4, 0, 0.4D, 0, 0.3D, 0.05D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.5F);

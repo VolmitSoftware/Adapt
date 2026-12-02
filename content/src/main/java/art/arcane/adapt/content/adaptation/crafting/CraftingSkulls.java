@@ -24,6 +24,10 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -53,6 +57,8 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
   private static final Id ZOMBIE_HEAD = Id.minecraft("zombie_head");
   private static final Id CREEPER_HEAD = Id.minecraft("creeper_head");
   private static final Id DRAGON_HEAD = Id.minecraft("dragon_head");
+  /** Soul thread tint per skull: skeleton, wither skeleton, zombie, creeper, dragon. */
+  private static final int[] SOUL_TINTS = {0xE6E0C8, 0x3A3A44, 0x6FA65A, 0x5DBB4A, 0x7A3FB0};
 
   public CraftingSkulls() {
     super(ID);
@@ -102,40 +108,49 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
   }
 
   private void soulForge(PlayerRef p, Loc center, Id result) {
-    timeline(center, FxKind.AESTHETIC, p)
-        .duration(10)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(20)
-        .frame((fx, tick, progress) -> {
-          double rise = 0.2D + (progress * 1.2D);
-          fx.particle(Particles.SOUL, 2, 0, rise, 0, 0.1D, 0.01D);
-          fx.particle(Particles.SMOKE, 2, 0, rise, 0, 0.12D, 0.01D);
-          if (tick == 0 || tick == 5) {
-            fx.ring(Particles.SOUL, 0.4D, 8, 1.6D);
+    int kind = result.equals(WITHER_SKELETON_SKULL) ? 1 : result.equals(ZOMBIE_HEAD) ? 2 : result.equals(CREEPER_HEAD) ? 3
+        : result.equals(DRAGON_HEAD) ? 4 : 0;
+    Rgb tint = Rgb.of(SOUL_TINTS[kind]);
+    cue(center, new FxCue(CraftingPairCues.SKULL_FORGE, FxArgs.builder().integer("kind", kind).color("tint", tint).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          if (!Declarations.registered()) {
+            timeline(center, FxKind.AESTHETIC, p)
+                .duration(10)
+                .priority(FxPriority.TRANSITION)
+                .cullRadius(20)
+                .frame((fx, tick, progress) -> {
+                  double rise = 0.2D + (progress * 1.2D);
+                  fx.particle(Particles.SOUL, 2, 0, rise, 0, 0.1D, 0.01D);
+                  fx.particle(Particles.SMOKE, 2, 0, rise, 0, 0.12D, 0.01D);
+                  if (tick == 0 || tick == 5) {
+                    fx.ring(Particles.SOUL, 0.4D, 8, 1.6D);
+                  }
+                  if (tick == 0) {
+                    fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.7F, 0.6F, Sounds.BLOCK_BONE_BLOCK_PLACE, 0.8F, 0.8F, Sounds.ENTITY_SKELETON_AMBIENT, 0.4F, 0.5F);
+                  }
+                })
+                .start();
           }
-          if (tick == 0) {
-            fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.7F, 0.6F, Sounds.BLOCK_BONE_BLOCK_PLACE, 0.8F, 0.8F, Sounds.ENTITY_SKELETON_AMBIENT, 0.4F, 0.5F);
+          if (result.equals(CREEPER_HEAD)) {
+            fallback
+                .burst(Particles.SMOKE, 6, 0.3D)
+                .sound(Sounds.ENTITY_CREEPER_PRIMED, 0.4F, 1.2F);
+          } else if (result.equals(WITHER_SKELETON_SKULL)) {
+            fallback
+                .burst(Particles.SOUL, 6, 0.3D)
+                .sound(Sounds.ENTITY_WITHER_SPAWN, 0.3F, 1.4F);
+          } else if (result.equals(DRAGON_HEAD)) {
+            fallback
+                .particle(Particles.REVERSE_PORTAL, 10, 0, 0.6D, 0, 0.4D, 0.05D)
+                .dustRing(new Rgb(30, 30, 40), 1.2D, 20, 1.2F)
+                .sound(Sounds.ENTITY_ENDER_DRAGON_GROWL, 0.3F, 0.8F);
+          } else if (result.equals(ZOMBIE_HEAD)) {
+            fallback
+                .sound(Sounds.ENTITY_ZOMBIE_AMBIENT, 0.4F, 0.6F);
           }
-        })
-        .start();
-    if (result.equals(CREEPER_HEAD)) {
-      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .burst(Particles.SMOKE, 6, 0.3D)
-          .sound(Sounds.ENTITY_CREEPER_PRIMED, 0.4F, 1.2F);
-    } else if (result.equals(WITHER_SKELETON_SKULL)) {
-      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .burst(Particles.SOUL, 6, 0.3D)
-          .sound(Sounds.ENTITY_WITHER_SPAWN, 0.3F, 1.4F);
-    } else if (result.equals(DRAGON_HEAD)) {
-      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.REVERSE_PORTAL, 10, 0, 0.6D, 0, 0.4D, 0.05D)
-          .dustRing(new Rgb(30, 30, 40), 1.2D, 20, 1.2F)
-          .sound(Sounds.ENTITY_ENDER_DRAGON_GROWL, 0.3F, 0.8F);
-    } else if (result.equals(ZOMBIE_HEAD)) {
-      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .sound(Sounds.ENTITY_ZOMBIE_AMBIENT, 0.4F, 0.6F);
-    }
+        });
   }
+
 
 
   @ConfigDescription("Craft Mob Skulls using materials surrounding a Bone Block.")

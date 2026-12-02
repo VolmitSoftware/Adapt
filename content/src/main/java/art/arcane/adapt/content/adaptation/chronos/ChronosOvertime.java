@@ -26,7 +26,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -37,6 +38,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -199,13 +201,19 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
     stretch.reapply(p, halved);
 
     addStat(p, "chronos.overtime.seconds-shortened", (duration - shortened) / 20D);
-    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(p.location(), FxCue.of(ChronosCues.OVERTIME), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.WAX_OFF, 4, 0, 0.9D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 0.8F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 0.8F));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
+    if ((e.action() == EntityPotionEffectEvent.Action.REMOVED || e.action() == EntityPotionEffectEvent.Action.CLEARED)
+        && !e.isCancelled() && e.entity() instanceof PlayerRef player && BENEFICIAL.contains(e.modifiedType())) {
+      ChronosFidelity.endHud(player, HudWidgets.EFFECT_RING, e.modifiedType().toString());
+      return;
+    }
     stretch.stretch(e, (PlayerRef p, Id type) -> preferenceEnabled(p, switch (type.path()) {
       case "speed" -> SPEED;
       case "jump_boost" -> JUMP_BOOST;
@@ -232,12 +240,14 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
   /** The shimmer of a stretched effect; {@code large} adds the ring for big extensions. */
   public static void stretchFx(Adaptation<?> owner, PlayerRef p, boolean large) {
     Loc body = p.location();
-    FxEmitter shimmer = Fx.now(owner, body, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.WAX_ON, 5, 0, 0.6D, 0, 0.25D, 0.03D)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.6F, Sounds.BLOCK_BREWING_STAND_BREW, 0.3F, 1.3F);
-    if (large) {
-      shimmer.ring(Particles.ENCHANT, 0.9D, 8, 0.1D);
-    }
+    ChronosCues.play(owner, body, ChronosCues.OVERTIME_STRETCH, FxArgs.builder().integer("ring", large ? 10 : 0).build(),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> {
+          cueFx.particle(Particles.WAX_ON, 5, 0, 0.6D, 0, 0.25D, 0.03D)
+              .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.6F, Sounds.BLOCK_BREWING_STAND_BREW, 0.3F, 1.3F);
+          if (large) {
+            cueFx.ring(Particles.ENCHANT, 0.9D, 8, 0.1D);
+          }
+        });
   }
 
   @ConfigDescription("Beneficial potion effects applied to you last longer, scaled by adaptation level. At max level, harmful effects applied to you last half as long.")

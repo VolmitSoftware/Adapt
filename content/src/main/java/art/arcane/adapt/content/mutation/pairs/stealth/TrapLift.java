@@ -1,20 +1,29 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.world.BlockScan;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Lifting a trap Trap Sense outlines: the block is taken without its trigger running and handed over as its item. */
 final class TrapLift {
   static final Set<String> WIRES = Set.of("tripwire", "tripwire_hook");
   static final Set<String> CHESTS = Set.of("trapped_chest");
   static final Set<String> SCULK = Set.of("sculk_sensor", "calibrated_sculk_sensor", "sculk_shrieker");
+  static final Rgb LIFTABLE = new Rgb(232, 196, 92);
+  private static final int MAX_SAMPLES = 2048;
+  private static final int MAX_MARKS = 24;
   private static final Map<String, String> ITEMS = Map.of("tripwire", "string");
 
   private TrapLift() {
@@ -45,11 +54,35 @@ final class TrapLift {
     return true;
   }
 
+  /**
+   * Outlines, for {@code player} alone, the blocks within {@code radius} that {@code liftable} accepts, each for
+   * {@code ticks}; does nothing where the player's client draws no marks.
+   */
+  static void outline(Object owner, String channel, PlayerRef player, int radius, Predicate<BlockRef> liftable,
+                      Rgb color, int ticks) {
+    if (!MarkPort.current().renders(player)) {
+      return;
+    }
+    BlockScan.around(player.location()).radius(radius).denseRadius(radius).maxSamples(MAX_SAMPLES).seed(0)
+        .maxResults(MAX_MARKS)
+        .matching((Id type) -> wireOrPlate(type) || SCULK.contains(type.path()) || CHESTS.contains(type.path()))
+        .onComplete((BlockScan.Result result) -> AdaptApi.scheduler().runEntity(player, () -> {
+          for (BlockScan.Match match : result.matches()) {
+            BlockRef block = result.world().blockAt(match.x(), match.y(), match.z());
+            if (liftable.test(block)) {
+              StealthFx.box(channel, player, block, color, ticks);
+            }
+          }
+        }))
+        .build().submit(owner, player.uuid());
+  }
+
   /** Clears the block without updating its neighbours and gives its item to the player. */
   static void lift(PlayerRef player, BlockRef block) {
     Id type = block.type();
     block.setType(Id.minecraft("air"), false);
     ItemRef item = AdaptApi.platform().host().items().create(item(type));
+    UnarmedFx.flyIn(item, block.center(), player);
     for (ItemRef left : player.inventory().addItem(item)) {
       player.world().dropItem(block.center().position(), left);
     }

@@ -1,18 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -20,7 +25,6 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import java.util.List;
 
 /** Axes leading Discovery, first ability: felling a tree with Timberfall lights up the chests and spawners around it. */
@@ -59,6 +63,18 @@ public final class ClearingSight extends PairAbility<ClearingSight.Config> {
       return Outcome.MISSED;
     }
     int ticks = (int) (byLevel(getConfig().glowMillisByLevel, use.level()) / 50L);
+    if (MarkPort.current().renders(player)) {
+      double range = byLevel(getConfig().rangeByLevel, use.level());
+      AxesKit.cue(this, stump, AxesDeclarations.CUE_CLEARING_RING, FxArgs.builder().number("radius", range).build(),
+          FxPriority.GAMEPLAY, player, () -> {
+          });
+      for (BlockRef block : found) {
+        int delay = Math.max(1, (int) Math.round(Math.sqrt(block.location().distanceSquared(stump)) / 2D));
+        AdaptApi.scheduler().runEntity(player, () -> KeenEyeScan.glimmer(this, player, block,
+            KeenEyeScan.isSpawner(block.type()) ? DiscoveryKeenEye.SPAWNER_COLOR : DiscoveryKeenEye.CHEST_COLOR, ticks), delay);
+      }
+      return Outcome.INSTANT;
+    }
     for (BlockRef block : found) {
       KeenEyeScan.glimmer(this, player, block,
           KeenEyeScan.isSpawner(block.type()) ? DiscoveryKeenEye.SPAWNER_COLOR : DiscoveryKeenEye.CHEST_COLOR, ticks);

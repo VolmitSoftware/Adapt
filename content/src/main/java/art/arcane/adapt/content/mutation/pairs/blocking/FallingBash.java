@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,13 +12,16 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
@@ -59,9 +63,12 @@ public final class FallingBash extends ShieldAbility<FallingBash.Config> {
     double extra = Math.min(getConfig().maxExtraDamage, drop * byLevel(getConfig().damagePerBlockByLevel, use.level()));
     hit.setDamage(hit.damage() + extra);
     LivingRef target = use.target();
-    fx(target == null ? use.player().location() : target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CLOUD, 10, 0, 0.4D, 0.1D, 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
+    Loc at = target == null ? use.player().location() : target.location();
+    GuardFx.shock(at, Math.min(6.0D, 1.5D + (drop * 0.35D)), Math.min(1.0D, drop / 10.0D), use.player());
+    GuardFx.cue(this, at, BlockingDeclarations.CUE_BASH, FxArgs.builder().number("fall", drop).build(), FxPriority.COMBAT,
+        use.player(), (FxEmitter emitter) -> emitter
+            .particle(Particles.CLOUD, 10, 0, 0.4D, 0.1D, 0.4D, 0.05D)
+            .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F));
     return Outcome.INSTANT;
   }
 

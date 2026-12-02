@@ -1,12 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -88,5 +88,18 @@ class LivingArrowTest {
     bench.advance(3);
 
     assertThat(first.damageTaken()).isZero();
+  }
+
+  @Test
+  void aBounceMirrorsOffTheStruckFaceAtTheImpactSpeed() {
+    Vec3 out = LivingArrow.mirror(new Vec3(1.0D, 0.0D, 0.5D),
+        new Vec3(-1.0D, 0.0D, 0.0D), 0.5D);
+    assertThat(out.x()).isEqualTo(-1.0D);
+    assertThat(out.z()).isEqualTo(0.5D);
+    assertThat(out.y()).isEqualTo(0.2D);
+
+    Vec3 slow = LivingArrow.mirror(new Vec3(0.1D, 0.0D, 0.0D),
+        new Vec3(-1.0D, 0.0D, 0.0D), 0.8D);
+    assertThat(slow.x()).isCloseTo(-0.8D, within(1.0E-9D));
   }
 }

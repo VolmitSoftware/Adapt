@@ -43911,3 +43911,24 @@ lore1 = "Santé par seconde"
 name = "Lancer de Golem"
 description = "Accroupissez-vous et faites un clic droit sur votre propre golem de cuivre ou de givre les deux mains vides pour le lancer là où vous regardez. Il blesse le premier monstre ou joueur qu'il touche et lui donne Lenteur, et il ne subit aucun dégât de chute à l'atterrissage."
 lore1 = "Dégâts"
+
+[adapt.client.required]
+missing = "Ce serveur nécessite le mod Adapt. Installe Adapt {version} pour {loader} {minecraft}. {url}"
+mismatch = "Les versions d'Adapt ne correspondent pas. Serveur : {server_version} build {server_build}. Toi : {client_version} build {client_build}. {url}"
+content = "Le contenu d'Adapt ne correspond pas. Absent ou différent de ton côté : {namespaces}."
+lost = "Le mod Adapt ne répond plus : {reason}. Reconnecte-toi pour continuer à jouer."
+
+[adapt.architect.gravity_shift]
+name = "Bascule de gravité"
+description = "Oriente ta propre gravité vers un mur ou le plafond avec les flèches. Maj et une flèche te tournent vers ce mur, Haut te bascule au plafond, Bas te ramène, Gauche revient d'un pas."
+lore1 = "Secondes hors de la gravité du monde"
+lore2 = "Blocs de chute pardonnés après une bascule"
+lore3 = "Bascule vers un mur à 3 blocs ou moins"
+lore4 = "Ajoute la bascule au plafond, faces à 8 blocs ou moins"
+lore5 = "Aucune face requise ; choix de face jusqu'à 16 blocs"
+lore = ["Secondes hors de la gravité du monde", "Blocs de chute pardonnés après une bascule", "Bascule vers un mur à 3 blocs ou moins", "Ajoute la bascule au plafond, faces à 8 blocs ou moins", "Aucune face requise ; choix de face jusqu'à 16 blocs"]
+
+[adapt.skill.architect.group]
+building = "Construction"
+working = "Façonnage"
+moving = "Déplacement"

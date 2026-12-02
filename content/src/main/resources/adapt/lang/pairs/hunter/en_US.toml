@@ -2,362 +2,363 @@
 
 [mutated.signature.hunter.axes.first]
 name = "Wounded Swing"
-description = "Passive: while you are below full health, your axe hits widen Sundering Cleave's arc (the side hits on targets in front of you), more the lower your health. With Blood Frenzy, those side hits also gain a share of its low-health boost, so they hit harder as your health falls."
+description = "While you are hurt, Blood Frenzy's low-health boost reaches Sundering Cleave's side hits, and its cone widens as your health falls."
 lore1 = "Blood Frenzy boost on side hits"
 lore2 = "Arc width near zero health"
 
 [mutated.signature.hunter.axes.second]
 name = "Bark Mend"
-description = "Passive: when a hit you take sets off Blood Frenzy while you carry Bark Hide absorption (a layer of absorption hearts for each log you break with an axe), one layer is spent to make Blood Frenzy's Regeneration last longer."
+description = "Taking a hit spends one Bark Hide layer to make Blood Frenzy's regeneration run longer."
 lore1 = "Regeneration added per layer"
 
 [mutated.signature.hunter.axes.third]
 name = "Big Game Sunder"
-description = "Passive: with Apex Predator, your axe hits on big game (ravagers, iron golems, wardens, elder guardians and bosses) deal extra damage for each Sundering Cleave shred stack it carries. Keep hitting it with an axe to build more shred."
+description = "With Apex Predator, each Sundering Cleave layer on a ravager, warden, iron golem or other big game adds to your damage against it."
 lore1 = "Damage per shred stack"
 
 [mutated.signature.hunter.discovery.first]
 name = "Big Game Compass"
-description = "Passive: with Omniscience, your action bar shows the nearest ravager, warden or elder guardian within range, with its distance and compass direction. The readout updates every couple of seconds while one is near."
+description = "Omniscience reads out the nearest wild ravager, warden or elder guardian with its distance and bearing."
 lore1 = "Reach in blocks"
 readout = "{name}: {distance} blocks {bearing}"
 
 [mutated.signature.hunter.discovery.second]
 name = "First Trophy"
-description = "Passive: the first time you kill each kind of mob (the kill Explorer's Luck rewards), it rolls for Stalker's Trail trophies (extra drops and sometimes the mob's head) as if you had sneaked, with a better head chance. If the kill was already a sneaking or long-range kill, you get an extra head roll instead."
+description = "The first kill of each species you note with Explorer's Luck counts as a clean Stalker's Trail trophy kill, with a better chance at its head."
 lore1 = "Head chance multiplier"
 
 [mutated.signature.hunter.discovery.third]
 name = "Snare Alarm"
-description = "Passive: with Omniscience, when one of your Stalker's Trail snares roots or catches a mob, your action bar shows that mob's direction and distance for a while, as long as you stay within range of it."
+description = "When one of your snares catches a mob, Omniscience shows its direction and distance for a while."
 lore1 = "Readout lasts"
 lore2 = "Reach in blocks"
 readout = "Snared {name}: {distance} blocks {bearing}"
 
 [mutated.signature.hunter.golemancy.first]
 name = "Shared Instinct"
-description = "Passive: when a hit you take sets off Blood Frenzy, your golems near you get Strength and Speed for a few seconds. When it sets off Hunter's Resistance, they also get your Resistance for part of its time."
+description = "When a hit sets off Blood Frenzy or Hunter's Resistance, your golems nearby get strength, speed or resistance for part of the time."
 lore1 = "Golem reach in blocks"
 lore2 = "Share of buff time for golems"
 
 [mutated.signature.hunter.golemancy.second]
 name = "Gatherer Spoils"
-description = "Passive: when you kill a mob and its drops do not all fit in your inventory, the rest land beside your nearest Gatherer golem (a golem with Forgemaster's Gatherer Core) instead of at your feet, for it to gather."
+description = "Kill drops that Items Drop to Inventory cannot fit land at your nearest Gatherer golem instead, which gathers them and carries them home."
 lore1 = "Gatherer reach in blocks"
 
 [mutated.signature.hunter.golemancy.third]
 name = "Iron Adrenaline"
-description = "Passive: with Blood Frenzy, your melee hits deal extra damage while your nearest golem is more hurt than you. The bonus grows with the gap, as if Blood Frenzy's low-health boost read the golem's health instead of yours."
+description = "Blood Frenzy's low-health boost reads the lower of your health and your nearest golem's, so a battered golem drives your hits too."
 lore1 = "Golem reach in blocks"
 lore2 = "Weight of golem's lost health"
 
 [mutated.signature.hunter.herbalism.first]
 name = "Swarm Call"
-description = "Passive: with Wildgrowth, when a mob hits you, in melee or with a projectile, while you hold a flower in your main hand, bees near you turn and attack it. Players who hit you are never targeted."
+description = "With Wildgrowth, taking a hit while you hold a flower sends nearby bees at the attacker."
 lore1 = "Most bees sent"
 
 [mutated.signature.hunter.herbalism.second]
 name = "Baited Snare"
-description = "Right-click a block with a snare while holding wheat, carrots or seeds in your off hand to bait the snare with one of them. For a while, nearby animals that eat that food (cows and sheep for wheat, pigs and horses for carrots, chickens for seeds) walk to it and are held still beside it."
+description = "The snare takes one as bait: passive animals that eat it walk to the snare and are held there."
+usage = "Set a snare with wheat, seeds or carrots in your off hand"
 lore1 = "Lure reach in blocks"
 lore2 = "Animals held for"
 
 [mutated.signature.hunter.herbalism.third]
 name = "Rooted Stand"
-description = "Passive: when a hit you take gives you Resistance from Hunter's Resistance while you stand on grass, dirt, farmland, moss or mycelium, that Resistance is one level stronger and lasts longer. Resistance you already had before the hit is not boosted."
+description = "Taking a hit while you stand on farmland, grass or moss gives Hunter's Resistance one level higher and longer."
 lore1 = "Resistance time multiplier"
 
 [mutated.signature.hunter.kinetics.first]
 name = "Wounded Charge"
-description = "Passive: when a hit you take sets off Blood Frenzy, your next melee hit with a spear within a few seconds deals extra damage, a share of Lancer's top running bonus, as if you had charged in at full speed."
+description = "The speed burst Blood Frenzy gives you after a hit counts as a charge: your next spear hit within 3 seconds deals part of Lancer's full charge damage."
 lore1 = "Charge window"
 lore2 = "Share of Lancer's top bonus"
 
 [mutated.signature.hunter.kinetics.second]
 name = "Big Game Breach"
-description = "Passive: with Apex Predator, a mace smash attack that lands on big game (ravagers, iron golems, wardens, elder guardians and bosses) strips extra armor from it for a while, on top of Comet's shred."
+description = "With Apex Predator, Comet's smash strips more armor from ravagers, wardens and other big game."
 lore1 = "Times Comet's armor strip"
 
 [mutated.signature.hunter.kinetics.third]
 name = "Trail Lunge"
-description = "Passive: when you lunge with a spear enchanted with Lunge while facing a mob on your blood trail (the trail a mob leaves once your hit leaves it badly wounded), the lunge steers you straight at it if it is within reach."
+description = "A spear lunge at a mob on your blood trail homes onto it."
 lore1 = "Homing reach in blocks"
 
 [mutated.signature.hunter.stealth.first]
 name = "Ambush Instinct"
-description = "Passive: when a hit you take turns you invisible through Vanishing Step, mobs near you that are hunting you lose track of you, and no mob can make you its target for a few seconds after."
+description = "When a hit turns you invisible with Vanishing Step, mobs hunting you drop you and new ones cannot pick you up for a moment."
 lore1 = "Mobs cannot target you for"
 
 [mutated.signature.hunter.stealth.second]
 name = "Smoke Flight"
-description = "Passive: when a hit you take sets off Blood Frenzy and you carry gunpowder, one is used to leave a smoke cloud where you stand for a few seconds. Mobs inside it lose track of any player and cannot pick a new player target."
+description = "The speed burst Blood Frenzy gives you after a hit leaves a smoke cloud behind you, spending one gunpowder. Mobs inside lose track of you."
 lore1 = "Cloud radius in blocks"
 
 [mutated.signature.hunter.stealth.third]
 name = "Shadow Mend"
-description = "Passive: when a hit you take while invisible or inside a Smoke Flight cloud sets off Blood Frenzy's Regeneration, that Regeneration is one level stronger and lasts longer. Regeneration you already had before the hit is not boosted."
+description = "Blood Frenzy's regeneration after a hit is one level stronger and lasts longer while you are invisible or inside a Smoke Flight cloud."
 lore1 = "Regeneration time multiplier"
 
 [mutated.signature.hunter.nether.first]
 name = "Fire Blooded"
-description = "Passive: burns from lava and magma blocks set off Blood Frenzy (bonus damage, a speed burst and Regeneration), which normally ignores them, at most once every few seconds. Each of these frenzies costs food as usual."
+description = "Lava and magma damage count as a hit for Blood Frenzy, so standing in flame keeps its regeneration, strength and speed running."
 lore1 = "Time between lava frenzies"
 
 [mutated.signature.hunter.nether.second]
 name = "Nether Trophies"
-description = "Passive: your Stalker's Trail trophy kills (kills made while sneaking or with a long-range shot) of blazes, ghasts and wither skeletons may drop an extra blaze rod, ghast tear or wither skeleton skull."
+description = "Clean kills of blazes, ghasts and wither skeletons can drop a blaze rod, ghast tear or wither skeleton skull."
 lore1 = "Rare drop chance"
 
 [mutated.signature.hunter.nether.third]
 name = "Ember Snare"
-description = "Passive: in the Nether, a mob your snare roots or catches (Stalker's Trail snares, set by right-clicking a block with a crafted snare) is set on fire for a few seconds."
+description = "Your snares in the Nether set fire to whatever trips them."
 lore1 = "Burns for"
 
 [mutated.signature.hunter.swords.first]
 name = "Patient Kill"
-description = "Passive: with Duelist's Verdict, a sword hit that would leave its target below a share of its maximum health kills it outright. The share grows with each Apex Predator stack you have on that target (one per hit in a row on it), up to a cap."
+description = "With Duelist's Verdict, each Apex Predator stack on a target raises a finishing threshold: a sword hit that leaves it below that share of its health finishes it."
 lore1 = "Finish threshold per stack"
 lore2 = "Highest finish threshold"
 
 [mutated.signature.hunter.swords.second]
 name = "Trail Closer"
-description = "Passive: when you sprint and hit a target on your blood trail with a sword, you are pushed farther forward on top of Lunge Strike's lunge (the dash a sprinting sword hit gives), so you stay on it."
+description = "A sprinting Lunge Strike at a creature on your blood trail lunges further and closes the gap."
 lore1 = "Extra lunge in blocks"
 
 [mutated.signature.hunter.swords.third]
 name = "Desperate Bleed"
-description = "Passive: when a sword hit gives a target Witherblade's Wither (it bleeds and cannot heal) while you are below full health, that Wither lasts longer, more the lower your health is."
+description = "Witherblade's wound lasts longer the lower your health is when you strike."
 lore1 = "Extra Wither time near zero health"
 
 [mutated.signature.hunter.blocking.first]
 name = "Cornered Quarry"
-description = "Passive: while you hold a shield in your off hand, melee hits from a target on your blood trail that stands in front of you have a chance to be stopped, without raising the shield. Each stopped hit adds an Apex Predator stack on that target, so your next hits on it deal more damage."
+description = "When a mob on your blood trail turns to fight, some of its melee hits from the front are stopped by the shield in your off hand without raising it. Each one stopped adds an Apex Predator stack on that mob."
 lore1 = "Chance to stop a front hit"
 
 [mutated.signature.hunter.blocking.second]
 name = "Tusk Guard"
-description = "Passive: with Apex Predator, when big game (ravagers, iron golems, wardens, elder guardians and bosses) hits you while your shield is raised, you take no knockback from that hit and the shield loses less durability."
+description = "With Apex Predator, blocking a ravager, warden, iron golem or other big game takes no knockback and wears your shield less."
 lore1 = "Less shield wear"
 
 [mutated.signature.hunter.blocking.third]
 name = "Trail Return"
-description = "Passive: with Mirror Guard, projectiles that strike your raised shield are steered at the nearest target on your blood trail within range, instead of going back at the shooter."
+description = "Shots Mirror Guard sends back from your raised shield bend toward the nearest mob on your blood trail instead of the shooter."
 lore1 = "Seek reach in blocks"
 
 [mutated.signature.hunter.crafting.first]
 name = "Field Dressing"
-description = "Passive: with Field Workshop, a few of the drops from each mob you kill are turned into useful items on the spot: bones into bone meal, string into white wool and rotten flesh into leather. Items Drop to Inventory then sends them to your inventory."
+description = "Kill drops that Items Drop to Inventory catches are dressed on the spot: bones become bone meal, string becomes wool by fours, rotten flesh becomes leather."
 lore1 = "Drops converted per kill"
 
 [mutated.signature.hunter.crafting.second]
 name = "Lucky Craft"
-description = "Passive: for a while after a hit you take gives you Hunter's Luck, any tool or armor you craft that comes out without a Grand Artisan masterwork bonus (extra durability and an enchantment) gets a second chance to roll one."
+description = "Hunter's Luck from a hit also raises your Masterwork rolls for a while: gear you craft plain gets a second Masterwork chance."
 lore1 = "Second Masterwork chance"
 lore2 = "Lucky time after a hit"
 
 [mutated.signature.hunter.crafting.third]
 name = "Honed Focus"
-description = "Passive: once your Apex Predator stacks on a target reach their cap, each further hit on it with a masterwork weapon (one that rolled a Grand Artisan masterwork bonus) counts as one more stack, up to a few. The more extra durability the masterwork bonus gave, the more extra stacks it allows."
+description = "Apex Predator's ramp climbs past its cap with a Masterwork weapon in your hand, one step for each share of Masterwork durability it carries."
 lore1 = "Masterwork durability per step"
 lore2 = "Most extra stacks"
 
 [mutated.signature.hunter.pickaxe.first]
 name = "Spawner Hunt"
-description = "Passive: once you have killed enough mobs that came out of one spawner, breaking that spawner with any pickaxe drops it as an item, with no Silk Touch or sneaking needed. Its kill count then starts over."
+description = "Kill enough mobs from one spawner and your next pickaxe break on it drops the spawner, as Silk-Spawner does, with no Silk Touch or sneak needed."
 lore1 = "Kills needed from one spawner"
 
 [mutated.signature.hunter.pickaxe.second]
 name = "Stone Trail"
-description = "Passive: when the nearest mob on your blood trail is hidden from you behind a few solid blocks, it glows red for you through them, so you can keep following it."
+description = "A wounded mob on your blood trail that hides behind rock glows for you through it, so it can still be followed."
 lore1 = "Solid blocks seen through"
 
 [mutated.signature.hunter.pickaxe.third]
 name = "Hard Hide"
-description = "Passive: with Eternal Pick, a hit you take within a few seconds of breaking a block with a pickaxe adds one of its mining stacks, the stacks that raise your Resistance every few steps."
+description = "A hit you take while mining adds a Stone Skin stack from Eternal Pick."
 lore1 = "Mining window after a break"
 
 [mutated.signature.hunter.taming.second]
 name = "Pack Adrenaline"
-description = "Passive: when a hit you take sets off Blood Frenzy, your pets near you get Speed and Strength for a few seconds, so they fight harder alongside you."
+description = "When a hit sets off Blood Frenzy, pets near you get speed and strength at half its length."
 lore1 = "Pet reach in blocks"
 
 [mutated.signature.hunter.taming.third]
 name = "Trophy Treats"
-description = "Passive: when you make a Stalker's Trail trophy kill (a kill made while sneaking or with a long-range shot), your tamed wolves near the body heal some health and get Strength for a few seconds."
+description = "A clean kill drops scraps your pets eat on the spot: wolves near the body heal and get a short Strength."
 lore1 = "Half hearts healed per wolf"
 lore2 = "Strength lasts"
 
 [mutated.signature.hunter.architect.first]
 name = "Sudden Blind"
-description = "Passive: when a mob hits you in melee, a wall of tinted glass two blocks high rises in the open space between you and it, then vanishes after a few seconds. Killing that mob before the wall vanishes rolls for Stalker's Trail trophies (extra drops, sometimes a head) as if you had sneaked."
+description = "When a mob hits you, a short wall of tinted glass rises between you and fades after a few seconds. Killing that mob while the wall stands counts as a clean trophy kill."
 lore1 = "Wall width"
 lore2 = "Wall lasts"
 
 [mutated.signature.hunter.architect.second]
 name = "Chalked Trail"
-description = "Passive: while a mob is on your blood trail, white ash marks are left on the ground along its path. Each mark stays for a while, so you can still follow the path after the blood trail itself has ended."
+description = "Your blood trail is chalked on the ground as marks only you see, so it stays readable after the mob turns a corner. The marks fade a while after the trail ends."
 lore1 = "Each mark lasts"
 
 [mutated.signature.hunter.architect.third]
 name = "Home Ground"
-description = "Passive: your hits on a target standing on a block you placed add extra Apex Predator stacks, so your damage bonus on it climbs faster. Placed blocks stop counting after a while."
+description = "Mobs standing on blocks you placed are on your ground: your hits on them build Apex Predator's ramp faster."
 lore1 = "Extra stacks per hit"
 lore2 = "Placed blocks count for"
 
 [mutated.signature.hunter.brewing.first]
 name = "Trophy Reagents"
-description = "Passive: your Stalker's Trail trophy kills (kills made while sneaking or with a long-range shot) of spiders, blazes, ghasts, rabbits, phantoms, magma cubes and big game may drop an extra brewing item, such as a spider eye or blaze powder. At the top level, big game drops two."
+description = "Clean trophy kills can drop that species' brewing ingredient: spider eyes, blaze powder, ghast tears, rabbit feet, phantom membranes, magma cream. At the top level, big game drops two."
 lore1 = "Ingredient chance"
 
 [mutated.signature.hunter.brewing.second]
 name = "Reflex Swig"
-description = "Passive: when a hit leaves you below a share of your health, you instantly drink the first Potion of Healing or Regeneration in your hotbar, without switching to it or stopping. The empty bottle stays in its slot."
+description = "A hit that drops you below half health makes you drink the first healing or regeneration potion in your hotbar, without stopping to do it."
 lore1 = "Drinks when health falls below"
 
 [mutated.signature.hunter.brewing.third]
 name = "Blooded Vial"
-description = "Passive: killing a mob on your blood trail may drop a Blooded Vial, a honey bottle that gives you Strength for a while when you drink it, along with what honey normally does."
+description = "Killing a mob on your blood trail can leave a vial of its blood. Drinking it gives you strength for a while."
 lore1 = "Vial chance"
 lore2 = "Strength lasts"
 vial = "Blooded Vial"
 
 [mutated.signature.hunter.chronos.first]
 name = "Patient Predator"
-description = "Passive: Apex Predator remembers your stacks on your last few targets for a while. If you switch targets or stop hitting, then come back to one of them in time, your next hit on it picks up its old stacks again."
+description = "Apex Predator's ramp no longer resets when you break off or switch targets: each mob keeps its own stacks for a while, so you can back away, heal and return to the same ramp."
 lore1 = "Stacks kept for"
 lore2 = "Targets remembered"
 
 [mutated.signature.hunter.chronos.second]
 name = "Hunted Mark"
-description = "Passive: when a hit leaves you below half health, the spot where you stood a moment before is marked for a while. Your next Second Chance rewind input (sneak and press swap hands) takes you back to that spot instead, restoring the health you had there if it was higher."
+description = "A hit that drops you below half health marks where you stood just before it, so your next Second Chance rewind takes you back there with the health you had."
 lore1 = "Mark reaches back by"
 
 [mutated.signature.hunter.chronos.third]
 name = "Clean Hour"
-description = "Passive: with Time Lord, each Stalker's Trail trophy kill (a kill made while sneaking or with a long-range shot) adds stored time to the first chrono bottle you carry that is not full. Big game (ravagers, iron golems, wardens, elder guardians and bosses) adds extra time."
+description = "Every clean trophy kill adds stored time to the Time Lord bottle you carry; big game adds more."
 lore1 = "Seconds per trophy kill"
 lore2 = "Extra seconds for big game"
 
 [mutated.signature.hunter.enchanting.first]
 name = "Enchanted Quarry"
-description = "Passive: killing a mob on your blood trail that wears or holds enchanted gear may drop one of that gear's enchantments as an enchanted book, on top of Arcane Siphon's own chance."
+description = "Killing a mob on your blood trail that wears enchanted gear can drop one of its enchantments as a book, as Arcane Siphon does."
 lore1 = "Book chance"
 
 [mutated.signature.hunter.enchanting.second]
 name = "Trophy Tome"
-description = "Passive: a Stalker's Trail trophy kill (made while sneaking or with a long-range shot) of big game may drop an enchanted book for hunting its kind. Big game is ravagers, iron golems, wardens, elder guardians and bosses. Smite is for undead, Impaling for elder guardians, Sharpness for the rest."
+description = "A clean kill of big game can leave an enchanted book made for that kind of quarry: Smite for the undead, Bane of Arthropods for spiders, Impaling for sea beasts, Sharpness for the rest."
 lore1 = "Book chance"
 lore2 = "Book level"
 
 [mutated.signature.hunter.enchanting.third]
 name = "Rune Trail"
-description = "Passive: while the nearest mob on your blood trail wears or holds enchanted gear, your action bar names the enchantments on that gear, with their levels. Higher levels name more of them."
+description = "While you follow a mob on your blood trail, the action bar names the enchantments on its gear."
 lore1 = "Enchantments named"
 readout = "{name}: {runes}"
 all = "All"
 
 [mutated.signature.hunter.ranged.second]
 name = "Spooked Draw"
-description = "Passive: after any hit you take, the next arrow you shoot within a few seconds flies faster, and the target it strikes is rooted (stopped in place) for a moment."
+description = "A hit you take puts your next arrow on edge. Shot within a few seconds, it flies faster and pins whatever it strikes."
 lore1 = "Time to shoot after a hit"
 
 [mutated.signature.hunter.ranged.third]
 name = "Long Game"
-description = "Passive: with Apex Predator, your arrows and other projectiles deal extra damage to big game (ravagers, iron golems, wardens, elder guardians and bosses)."
+description = "With Apex Predator, ravagers, wardens and other big game take extra damage from your arrows too."
 lore1 = "Projectile damage on big game"
 
 [mutated.signature.hunter.tragoul.first]
 name = "Bleeding Kin"
-description = "Passive: each melee hit on a mob on your blood trail also hurts the nearest other mob of the same kind near it, for a share of the hit's damage."
+description = "While a mob carries your blood trail, each melee hit on it also strikes the nearest mob of its kind for part of the hit."
 lore1 = "Kin reach in blocks"
 lore2 = "Share of the hit dealt"
 
 [mutated.signature.hunter.tragoul.second]
 name = "Bleeding Snare"
-description = "Passive: a mob your snare roots or catches bleeds for a few seconds, losing some health every second, and you heal for whatever it loses."
+description = "A mob caught in your snare bleeds each second while it is held, and you heal for what it loses."
 lore1 = "Half hearts drained per second"
 lore2 = "Bleeds for"
 
 [mutated.signature.hunter.tragoul.third]
 name = "Trophy Bones"
-description = "Passive: a Stalker's Trail trophy kill (made while sneaking or with a long-range shot) may also drop a Bone Harvest globe, a blood or bone globe that gives you a buff when you pick it up."
+description = "Clean trophy kills can drop a Bone Harvest globe along with the trophy."
 lore1 = "Globe chance"
 
 [mutated.signature.hunter.rift.first]
 name = "Pearl Yank"
-description = "Passive: when an ender pearl you throw lands, the nearest mob on your blood trail within range is teleported to the landing spot too, so it arrives right beside you."
+description = "A mob you wound into a blood trail is tagged while the trail lasts. Throw a plain ender pearl and it is pulled to where the pearl lands."
 lore1 = "Pull reach in blocks"
 
 [mutated.signature.hunter.rift.second]
 name = "Hunted Blink"
-description = "Passive: when a hit you take sets off Blood Frenzy, Phase Step's blink (double jump to teleport ahead) is ready again at once, at most once every few seconds."
+description = "A hit that sets off Blood Frenzy's speed burst also makes Phase Step's blink ready again, so the burst can end in a blink away."
 lore1 = "Time between blink resets"
 
 [mutated.signature.hunter.rift.third]
 name = "Pearl Snare"
-description = "Passive: when your snare roots or catches a mob, it is tagged for a while, and the next ender pearl you throw teleports it to where the pearl lands, beside you."
+description = "A mob caught in your snare is tagged, so your next ender pearl moves it to where the pearl lands."
 lore1 = "Tag lasts"
 
 [mutated.signature.hunter.unarmed.first]
 name = "Cornered Brawler"
-description = "Passive: with Blood Frenzy, your hits without a weapon deal extra damage the lower your health is. With Unbroken Combo, a hit you take that sets off Blood Frenzy also adds a few combo stacks."
+description = "Blood Frenzy's low-health boost drives your bare-hand hits, and a hit that sets off Blood Frenzy adds Unbroken Combo stacks."
 lore1 = "Blood Frenzy boost on punches"
 lore2 = "Combo stacks per hit taken"
 
 [mutated.signature.hunter.unarmed.second]
 name = "Trail Pounce"
-description = "Passive: a sprinting hit without a weapon on a target on your blood trail deals extra damage and starts its blood trail over at full length."
+description = "A sprinting punch on a mob on your blood trail lands harder and keeps the trail going."
 lore1 = "Extra punch damage"
 
 [mutated.signature.hunter.unarmed.third]
 name = "Clean Fist"
-description = "Passive: a kill you make with a hit without a weapon rolls for Stalker's Trail trophies (extra drops and sometimes a head) even if you were not sneaking, at a share of the usual trophy chance."
+description = "A bare-hand kill counts as a clean trophy kill, so brawling can bring in trophies and heads."
 lore1 = "Share of the trophy chance"
 
 [mutated.signature.hunter.agility.first]
 name = "Startle Leap"
-description = "Passive: when a mob or player hits you in melee while you sprint, you are thrown clear, away from the attacker. With Blood Frenzy, the Regeneration from that hit lasts longer and you also get a short burst of Speed."
+description = "A hit that lands on you mid sprint throws you clear of the attacker, and Blood Frenzy's regeneration and speed from that hit last longer."
 lore1 = "Thrown in blocks"
 lore2 = "Blood Frenzy buffs last longer by"
 
 [mutated.signature.hunter.agility.second]
 name = "Running Kill"
-description = "Passive: a kill you make while running at Slipstream's top speed rolls for Stalker's Trail trophies (extra drops and sometimes a head) as if you had sneaked, and may also drop a feather or a rabbit's foot."
+description = "A kill made at Slipstream's top running speed counts as a clean trophy kill, and can add a feather or a rabbit's foot."
 lore1 = "Feather or rabbit's foot chance"
 
 [mutated.signature.hunter.agility.third]
 name = "Ghost Slide"
-description = "Passive: when you start a Slipstream slide (sprint, then sneak) while invisible, the slide carries you farther, and mobs hunting you that you pass close by during it lose track of you."
+description = "While Vanishing Step keeps you invisible, a Slipstream slide carries you further, and every mob you slide past loses track of you."
 lore1 = "Extra slide distance"
 
 [mutated.signature.hunter.excavation.first]
 name = "Go to Ground"
-description = "Passive: when you survive a hit while standing on dirt, grass, sand, gravel or other soft ground, you sink two blocks into it and the ground closes over you for a few seconds, then you return to the surface. Mobs hunting you lose track of you, and any Regeneration you have becomes one level stronger."
+description = "A hit you take on dirt, sand or gravel sinks you 2 blocks into the earth, which closes over you for a moment. Mobs lose you, and Blood Frenzy's regeneration runs faster while you are under."
 lore1 = "Under for"
 
 [mutated.signature.hunter.excavation.second]
 name = "Ambush Shaft"
-description = "Passive: while a solid block is just above your head, as in a shaft you dug, each hit you land adds several Apex Predator stacks at once instead of one. Kills you make from there roll for Stalker's Trail trophies (extra drops, sometimes a head) as if you had sneaked."
+description = "Hits you make from a shaft, with your head below the ground, land several Apex Predator stacks at once, and kills from there count as clean trophy kills."
 lore1 = "Stacks per hit from cover"
 
 [mutated.signature.hunter.excavation.third]
 name = "Lucky Sifting"
-description = "Passive: for a while after a hit you take gives you Hunter's Luck, sand and gravel you break may drop a small extra treasure, such as a gold nugget, flint or an emerald."
+description = "For a while after a hit, Hunter's Luck gives sand and gravel you dig an extra treasure roll."
 lore1 = "Extra treasure chance"
 lore2 = "Lucky time after a hit"
 
 [mutated.signature.hunter.seaborne.first]
 name = "Blood in the Water"
-description = "Passive: when you hit a mob on your blood trail while it is in water, nearby dolphins and axolotls attack it, and it gets Slowness for a few seconds so it cannot outswim you."
+description = "A wounded mob leaving a blood trail in water draws the sea on it: nearby dolphins and axolotls hunt it down, and it can no longer outswim you."
 lore1 = "Dolphins and axolotls sent"
 lore2 = "Hunter reach in blocks"
 
 [mutated.signature.hunter.seaborne.second]
 name = "Shark Burst"
-description = "Passive: when you take a hit while in water, you are thrown forward where you look and get Dolphin's Grace for a moment, so you can dart away."
+description = "A hit taken while swimming throws you forward in a burst of swim speed."
 lore1 = "Swim speed of the burst"
 
 [mutated.signature.hunter.seaborne.third]
 name = "Sea Trophies"
-description = "Passive: your Stalker's Trail trophy kills (made while sneaking or with a long-range shot) of mobs in water may drop a prismarine shard or an ink sac, and rarely a nautilus shell, or a trident from a drowned."
+description = "Clean kills in water roll sea trophies: prismarine or ink sacs, and rarely a nautilus shell or a drowned's trident."
 lore1 = "Rare trophy chance"

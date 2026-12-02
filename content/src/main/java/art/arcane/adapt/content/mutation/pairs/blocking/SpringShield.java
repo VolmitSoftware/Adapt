@@ -4,10 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -16,7 +18,9 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPerfectGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -70,6 +74,7 @@ public final class SpringShield extends ShieldAbility<SpringShield.Config> {
     double speed = byLevel(getConfig().arrowSpeedByLevel, getActiveLevel(p));
     if (mirror.reflect(p, shot, new BlockingMirror.Shot(speed, 1D, 0L, 0.08D, 1.2D * speed))) {
       sprung.put(p.uuid(), System.currentTimeMillis() + getConfig().arrowCooldownMillis);
+      HudStatus.cooldown(p, this, getConfig().arrowCooldownMillis);
       e.setCancelled(true);
     }
   }
@@ -90,9 +95,11 @@ public final class SpringShield extends ShieldAbility<SpringShield.Config> {
     }
     double push = byLevel(getConfig().pushBlocksByLevel, use.level()) * getConfig().speedPerBlock;
     AdaptApi.scheduler().runEntity(attacker, () -> BlockingPerfectGuard.push(attacker, p.location(), push), 1);
-    fx(attacker.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.ITEM_SLIME, 6, 0, 0.3D, 0.3D, 0.3D, 0.05D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.6F);
+    GuardFx.accent(this, p, BlockingDeclarations.CUE_SPRING, FxArgs.EMPTY, p);
+    GuardFx.cue(this, attacker.location().add(0, 1D, 0), BlockingDeclarations.CUE_SPRING,
+        FxArgs.builder().flag("struck", true).build(), FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter
+            .particle(Particles.ITEM_SLIME, 6, 0, 0.3D, 0.3D, 0.3D, 0.05D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.6F));
     return Outcome.INSTANT;
   }
 

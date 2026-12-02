@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -44,7 +45,12 @@ public final class RootedPrey extends PairAbility<RootedPrey.Config> {
         || getActiveLevel(player) <= 0 || !AuraKit.touches(player)) {
       return;
     }
-    if (stacks.add(player.uuid(), target.uuid(), 1, getConfig().stackResetMillis) >= rootAt(getActiveLevel(player))) {
+    int count = stacks.add(player.uuid(), target.uuid(), 1, getConfig().stackResetMillis);
+    int needed = rootAt(getActiveLevel(player));
+    ChronosFidelity.layer(target, ChronosFidelity.STACK_LAYER, Math.min(count, needed) * 100 / Math.max(1, needed),
+        ChronosFidelity.CHRONO, (int) Math.max(1L, getConfig().stackResetMillis / 50L));
+    if (count >= needed) {
+      ChronosFidelity.hideLayer(target, ChronosFidelity.STACK_LAYER);
       fire(player, target, target.location(), Mutations.farmed(player, target));
     }
   }

@@ -8,6 +8,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BreakSoundPort;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -28,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the falling wood alerts nothing: mobs hunting you drop the hunt. A few logs per meld.
  */
 public final class QuietWoodcutter extends PairAbility<QuietWoodcutter.Config> {
+  private static final int SILENCED_TICKS = 40;
   private final Map<UUID, Integer> chopped = new ConcurrentHashMap<>();
 
   public QuietWoodcutter(MutationSlot slot) {
@@ -66,6 +68,7 @@ public final class QuietWoodcutter extends PairAbility<QuietWoodcutter.Config> {
     PlayerRef player = use.player();
     chopped.merge(player.uuid(), 1, Integer::sum);
     StealthVeil.veil(player);
+    BreakSoundPort.current().silence(player, SILENCED_TICKS);
     StealthSmoke.shakeOff(player, getConfig().hushRadius);
     AdaptApi.scheduler().runEntity(player, () -> {
       if (player.isOnline() && player.isSneaking()) {

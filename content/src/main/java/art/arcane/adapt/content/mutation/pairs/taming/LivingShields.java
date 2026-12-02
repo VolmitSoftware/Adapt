@@ -1,19 +1,29 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,11 +37,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Optional;
+
 /**
  * Taming leading Blocking, first ability: a pet that takes a shot for you sends it back at the shooter, as Mirror Guard
  * returns a shot, and each save puts durability back on your shield.
  */
 public final class LivingShields extends PairAbility<LivingShields.Config> {
+  private static final Id SPARK = Id.minecraft("glowstone_dust");
   public LivingShields(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
   }
@@ -76,14 +89,24 @@ public final class LivingShields extends PairAbility<LivingShields.Config> {
         double speed = Math.max(0.5D, shot.velocity().length()) * byLevel(getConfig().speedShareByLevel, use.level());
         Loc from = pet.location().add(direction.x(), 1D, direction.z());
         shot.setShooter(player);
-        shot.teleport(from, TeleportCause.PLUGIN);
-        shot.setVelocity(direction.multiply(speed));
+        Optional<Bolt> bolt = BoltPort.current().adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).build());
+        if (bolt.isPresent()) {
+          bolt.get().steer(direction.multiply(speed));
+        } else {
+          shot.teleport(from, TeleportCause.PLUGIN);
+          shot.setVelocity(direction.multiply(speed));
+        }
         landed = true;
       }
     }
-    landed |= mend(player, byLevel(getConfig().durabilityByLevel, use.level()));
+    boolean mended = mend(player, byLevel(getConfig().durabilityByLevel, use.level()));
+    if (mended) {
+      GuardFx.flyIn(AdaptApi.platform().host().items().create(SPARK, 1), pet.location().add(0, 1, 0), player);
+    }
+    landed |= mended;
     if (landed) {
-      fx(pet.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
+      cue(pet.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_SHIELD_MEND, FxArgs.EMPTY),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.3D));
     }
     return landed ? Outcome.INSTANT : Outcome.MISSED;
   }
@@ -91,7 +114,7 @@ public final class LivingShields extends PairAbility<LivingShields.Config> {
   private static boolean mend(PlayerRef player, int amount) {
     for (EquipmentSlot hand : new EquipmentSlot[]{EquipmentSlot.OFF_HAND, EquipmentSlot.MAIN_HAND}) {
       ItemRef shield = hand == EquipmentSlot.OFF_HAND ? player.inventory().offHand() : player.inventory().mainHand();
-      if (ItemKinds.isShield(shield) && shield.damage() > 0) {
+      if (BlockingShields.isShield(shield) && shield.damage() > 0) {
         shield.setDamage(Math.max(0, shield.damage() - amount));
         if (hand == EquipmentSlot.OFF_HAND) {
           player.inventory().setOffHand(shield);

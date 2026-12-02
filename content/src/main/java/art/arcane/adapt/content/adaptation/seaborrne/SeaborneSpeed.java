@@ -18,20 +18,32 @@
 
 package art.arcane.adapt.content.adaptation.seaborrne;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -59,6 +71,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
   private final Cooldowns swimSound = cooldowns();
   private final Cooldowns eligibilityCheck = cooldowns();
   private final Cooldowns swimTrail = cooldowns();
+  private Subscription kicked = Subscription.NONE;
 
   public SeaborneSpeed() {
     super(ID);
@@ -83,6 +96,27 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    if (PredictedMotion.available()) {
+      kicked = MotionLedger.port().onAct(SeaborneDeclarations.Kernels.DOLPHIN_KICK, this::kicked);
+    }
+  }
+
+  @Override
+  public void unregister() {
+    kicked.cancel();
+    kicked = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void kicked(PlayerRef p, MotionResult result) {
+    if (result.cue() == null) {
+      return;
+    }
+    withPlayerThread(p, () -> HudStatus.cooldown(p, this, getConfig().kickCooldownTicks * 50L));
+  }
+
+  @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     endSession(player.player());
   }
@@ -95,6 +129,9 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerMoveEvent e) {
+    if (PredictedMotion.available()) {
+      syncKernels(e.player());
+    }
     if (!hasPositionChanged(e.from(), e.to())) {
       return;
     }
@@ -136,6 +173,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
   @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     endSession(e.player());
+    PredictedMotion.forget(e.player().uuid());
   }
 
   private void handleMovement(PlayerRef player, double horizontalDistance) {
@@ -193,11 +231,34 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
     SeaborneSwim.applyBoost(this, player, SeaborneSwim.waterEfficiencyAmount(level, getMaxLevel()));
   }
 
+  private void syncKernels(PlayerRef player) {
+    int level = isPlayerEnabled(player) ? resolveEligibleLevel(player) : 0;
+    if (level <= 0) {
+      PredictedMotion.sync(player, SeaborneDeclarations.Kernels.SWIM, null);
+      PredictedMotion.sync(player, SeaborneDeclarations.Kernels.DOLPHIN_KICK, null);
+      return;
+    }
+    double share = (double) level / Math.max(1, getMaxLevel());
+    PredictedMotion.sync(player, SeaborneDeclarations.Kernels.SWIM, new MotionTuning(level, Map.of(
+        "accel", getConfig().swimAccel * share, "cap", getConfig().swimCapBase + (getConfig().swimCapFactor * share))));
+    PredictedMotion.sync(player, SeaborneDeclarations.Kernels.DOLPHIN_KICK, new MotionTuning(level, Map.of(
+        "kick", getConfig().kickStrength * (0.5D + (0.5D * share)), "cooldown", (double) getConfig().kickCooldownTicks,
+        "cap", getConfig().swimCapBase + (getConfig().swimCapFactor * share) + getConfig().kickStrength)));
+  }
+
   private void applySwimGrace(PlayerRef player, int level) {
+    if (PredictedMotion.available()) {
+      return;
+    }
     SeaborneSwim.applyGrace(player, SeaborneSwim.graceDurationTicks(level, getMaxLevel()));
   }
 
   private void playEntryEffect(PlayerRef player) {
+    FxAttach entry = Fx.attach(this, player, FxCue.of(SeaborneDeclarations.Cues.GRACE_ENTRY), FxKind.AESTHETIC, player);
+    if (entry.active()) {
+      AdaptApi.scheduler().runEntity(player, entry::end, 10L);
+      return;
+    }
     timeline(player, FxKind.AESTHETIC, player)
         .duration(10)
         .priority(FxPriority.TRANSITION)
@@ -225,12 +286,13 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
     }
 
     int count = Math.min(6, 3 + (int) (speedSquared * 2D));
-    FxEmitter emitter = fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .trail(Particles.BUBBLE, -movement.x(), -movement.y(), -movement.z(), 1.4D, count)
-        .particle(Particles.GLOW, 1, 0D, 0.4D, 0D, 0.1D, 0D);
+    cue(player.location(), new FxCue(SeaborneDeclarations.Cues.GRACE_TRAIL, FxArgs.builder().vector("direction", movement).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .trail(Particles.BUBBLE, -movement.x(), -movement.y(), -movement.z(), 1.4D, count)
+            .particle(Particles.GLOW, 1, 0D, 0.4D, 0D, 0.1D, 0D));
     if (swimSound.isReady(playerId, 2000L)) {
       swimSound.mark(playerId);
-      emitter.sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.25F, 1.1F);
+      fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.25F, 1.1F);
     }
   }
 
@@ -266,6 +328,17 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
 
   @ConfigDescription("Swim faster with dolphin-like grace.")
   protected static class Config extends AdaptationConfig {
+    @ConfigDoc(value = "Speed added along the look each tick of a predicted sprint-swim at the top level.", impact = "Higher values make swimmers reach top speed sooner.")
+    double swimAccel = 0.03;
+    @ConfigDoc(value = "Top swim speed of a predicted swimmer at level 0, in blocks per tick.", impact = "Higher values raise every level's top speed.")
+    double swimCapBase = 0.35;
+    @ConfigDoc(value = "Top swim speed added between level 0 and the top level, in blocks per tick.", impact = "Higher values reward higher levels more.")
+    double swimCapFactor = 0.35;
+    @ConfigDoc(value = "Speed a predicted dolphin kick adds at the top level, in blocks per tick.", impact = "Higher values make each kick stronger.")
+    double kickStrength = 0.6;
+    @ConfigDoc(value = "Ticks between two predicted dolphin kicks.", impact = "Lower values allow kicks more often.")
+    int kickCooldownTicks = 30;
+
     public Config() {
       initialCost = 2;
       baseCost = 3;

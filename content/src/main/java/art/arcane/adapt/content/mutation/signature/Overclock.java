@@ -1,24 +1,34 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -40,6 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * at triple speed for a while, paid with stored time from a chrono bottle.
  */
 public final class Overclock extends Signature<Overclock.Config> {
+  private Subscription triggerHook = Subscription.NONE;
   private final Map<UUID, Clocked> clocked = new ConcurrentHashMap<>();
   private final GolemWorkSpeed.Source speed = new GolemWorkSpeed.Source() {
     @Override
@@ -71,11 +82,13 @@ public final class Overclock extends Signature<Overclock.Config> {
   @Override
   protected void onRuntimeActivated() {
     GolemWorkSpeed.register(speed);
+    triggerHook = ChronosRewind.PRESSES.takeover(this, this::triggered);
   }
 
   @Override
   public void unregister() {
     GolemWorkSpeed.unregister(speed);
+    triggerHook.cancel();
     clocked.clear();
     super.unregister();
   }
@@ -100,6 +113,10 @@ public final class Overclock extends Signature<Overclock.Config> {
     }
   }
 
+  private boolean triggered(PlayerRef player) {
+    return getActiveLevel(player) > 0 && SignatureKit.taken(player, fire(player, null, player.location(), false));
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     clocked.remove(e.player().uuid());
@@ -116,8 +133,38 @@ public final class Overclock extends Signature<Overclock.Config> {
     }
     long millis = durationMillis(use.level());
     clocked.put(player.uuid(), new Clocked(System.currentTimeMillis() + millis, Set.copyOf(golems)));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.ELECTRIC_SPARK, 16, 0.5D, 0.6D, 0.5D, 0.1D, 0D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(ChronosCues.OVERCLOCK), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx.particle(Particles.ELECTRIC_SPARK, 16, 0.5D, 0.6D, 0.5D, 0.1D, 0D));
+    hasten(player, golems, (int) (millis / 50L));
     return Outcome.lasting(player, (int) (millis / 50L));
+  }
+
+  /** Where entity ticks scale, each clocked golem really runs at the overclocked pace, walk and swing included. */
+  private void hasten(PlayerRef owner, Set<UUID> golems, int ticks) {
+    Optional<GolemRegistry> registry = GolemancyRuntime.registry();
+    if (registry.isEmpty() || !ChronosTime.real()) {
+      return;
+    }
+    double factor = Math.max(1D, getConfig().speedMultiplier);
+    for (GolemHandle handle : registry.get().loadedOf(owner.uuid())) {
+      MobRef golem = handle.entity();
+      if (golem != null && golems.contains(handle.id())
+          && AdaptApi.scheduler().runEntity(golem, () -> ChronosFidelity.hasten(golem, factor, ticks))) {
+        ring(owner, golem, ticks);
+      }
+    }
+  }
+
+  /** The clock ring over a clocked golem, held for as long as it runs fast. */
+  private void ring(PlayerRef owner, MobRef golem, int ticks) {
+    FxAttach ring = Fx.attach(this, golem, FxCue.of(ChronosCues.OVERCLOCK_GOLEM), FxKind.AESTHETIC, owner);
+    if (!ring.active()) {
+      ChronosFidelity.accent(this, golem, ChronosCues.OVERCLOCK, FxArgs.EMPTY, owner);
+      return;
+    }
+    if (!AdaptApi.scheduler().runEntity(golem, ring::end, Math.max(1L, ticks), ring::end)) {
+      ring.end();
+    }
   }
 
   private static Set<UUID> golemsNear(PlayerRef owner, Loc center, double radius) {

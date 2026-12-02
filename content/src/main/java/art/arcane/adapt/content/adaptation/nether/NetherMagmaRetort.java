@@ -26,7 +26,7 @@ public final class NetherMagmaRetort {
     }
 
     burn(attacker, ticks);
-    NetherMagmaSkin.retortFx(owner, p);
+    NetherMagmaSkin.retortFx(owner, p, attacker);
     return true;
   }
 

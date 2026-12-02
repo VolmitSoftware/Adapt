@@ -25,7 +25,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +35,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -123,16 +126,18 @@ public class TamingSharedPain extends SimpleAdaptation<TamingSharedPain.Config> 
   }
 
   static void redirectFx(Adaptation<?> owner, PlayerRef p, Loc ownerChest) {
-    Fx.now(owner, ownerChest, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.15D, 0)
-        .dustBurst(Rgb.of(0xF2C14E), 2, 0.3D, 1.0F)
-        .chord(Sounds.BLOCK_AMETHYST_CLUSTER_HIT, 0.55F, 0.8F, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.3F, 1.5F);
+    GuardFx.cue(owner, ownerChest, TamingDeclarations.CUE_PAIN_SPLIT, FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.15D, 0)
+            .dustBurst(Rgb.of(0xF2C14E), 2, 0.3D, 1.0F)
+            .chord(Sounds.BLOCK_AMETHYST_CLUSTER_HIT, 0.55F, 0.8F, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.3F, 1.5F));
   }
 
   static void petPainFx(Adaptation<?> owner, PlayerRef p, Loc petChest, Loc ownerChest) {
-    Fx.now(owner, petChest, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .line(Particles.CRIT, ownerChest.x(), ownerChest.y(), ownerChest.z(), 6)
-        .sound(Sounds.ENTITY_WOLF_WHINE, 0.4F, 1.35F);
+    GuardFx.cue(owner, petChest, TamingDeclarations.CUE_TETHER, FxArgs.builder().vector("to", ownerChest.position()).build(),
+        FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter
+            .line(Particles.CRIT, ownerChest.x(), ownerChest.y(), ownerChest.z(), 6)
+            .sound(Sounds.ENTITY_WOLF_WHINE, 0.4F, 1.35F));
   }
 
   @ConfigDescription("Spread part of your incoming damage across nearby owned companions without reducing them below their health floor.")

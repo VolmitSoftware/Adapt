@@ -1,10 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +18,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +29,8 @@ import art.arcane.adapt.platform.value.Id;
  * gives you Armor-Up's sprint armor at once, both for a few seconds.
  */
 public final class EscapeHour extends GuardSave<EscapeHour.Config> {
+  private static final Id CUE = Id.adapt("chronos/escape_hour");
+  private static final Id TRAIL_CUE = Id.adapt("chronos/escape_hour_trail");
   private static final String SPEED_SLOT = "escape-speed";
   private static final String ARMOR_SLOT = "escape-armor";
 
@@ -45,9 +53,15 @@ public final class EscapeHour extends GuardSave<EscapeHour.Config> {
         AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().durationTicks);
     attributes.applyTimed(player, getId().toString(), ARMOR_SLOT, Attributes.ARMOR,
         byLevel(getConfig().armorByLevel, use.level()), AttributeOperation.ADD_VALUE, getConfig().durationTicks);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .ring(Particles.CLOUD, 0.9D, 10, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.4F);
+        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.4F));
+    FxAttach trail = Fx.attach(this, player, FxCue.of(TRAIL_CUE), FxKind.AESTHETIC, player);
+    if (trail.active() && !AdaptApi.scheduler().runEntity(player, trail::end, Math.max(1L, getConfig().durationTicks),
+        trail::end)) {
+      trail.end();
+    }
+    ChronosFidelity.layer(player, ChronosFidelity.SHIMMER_LAYER, 1, ChronosFidelity.CHRONO, getConfig().durationTicks);
     return Outcome.lasting(player, getConfig().durationTicks);
   }
 

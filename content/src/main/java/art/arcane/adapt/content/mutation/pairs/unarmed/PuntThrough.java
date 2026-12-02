@@ -3,6 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,10 +30,12 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /** Unarmed leading Rift, first ability: a Sucker Punch knocks the mob through a rift to land further along your look. */
 public final class PuntThrough extends PairAbility<PuntThrough.Config> {
+  private static final int GATE_TICKS = 12;
   public PuntThrough(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
   }
@@ -57,10 +66,19 @@ public final class PuntThrough extends PairAbility<PuntThrough.Config> {
       return Outcome.MISSED;
     }
     Loc from = victim.location();
+    Loc exit = landing.add(0D, getConfig().dropBlocks, 0D);
+    FxArgs entry = FxArgs.builder().number("alpha", 0D).build();
+    FxArgs drop = FxArgs.builder().id("look", UnarmedDeclarations.cue("punt_gate")).vector("direction", UnarmedKit.flatLook(player))
+        .build();
+    for (Loc gate : List.of(from, exit)) {
+      FieldPort.current().open(gate, FieldSpec.builder(AdaptIds.EntityStyles.RIFT_GATE, 1.2D)
+          .shape(FieldSpec.Shape.CYLINDER, 2.2D).lifetimeTicks(GATE_TICKS).owner(player).args(gate == from ? entry : drop).build());
+    }
     victim.teleport(landing.add(0D, getConfig().dropBlocks, 0D), TeleportCause.PLUGIN);
-    fx(from.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(from.add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("punt_gate")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .particle(Particles.REVERSE_PORTAL, 20, 0.3D, 0.5D, 0.3D, 0.05D, 0D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 1.2F);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,14 +12,18 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * TragOul leading Axes, first ability: Corpse Explosion bursts into bone splinters that put Sunder stacks on each mob
@@ -26,6 +31,7 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class SplinteredBones extends PairAbility<SplinteredBones.Config> {
   private static final Id SHIELD = Id.minecraft("shield");
+  private static final int SPLINTER_TICKS = 40;
   private final AxeSunderMarks sunder = new AxeSunderMarks(this, Id.adapt("tragoul-splintered-bones"),
       (LivingRef target) -> {
       }, (PlayerRef attacker) -> {
@@ -76,8 +82,12 @@ public final class SplinteredBones extends PairAbility<SplinteredBones.Config> {
       fx(victim.location().add(0, victim.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .sound(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F);
     }
-    fx(victim.location().add(0, victim.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.WHITE_ASH, 8, 0.3D);
+    Loc hit = victim.location().add(0, victim.height() * 0.5D, 0);
+    TragoulCues.play(this, hit, TragOulDeclarations.CUE_SPLINTERS,
+        TragoulCues.toward(hit, player.location().add(0, 1D, 0)).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.WHITE_ASH, 8, 0.3D));
+    TragoulCues.layer(victim, LayerSpec.of(TragOulDeclarations.LAYER_SPLINTERS).value(stacks)
+        .forTicks(SPLINTER_TICKS));
     return Outcome.INSTANT;
   }
 

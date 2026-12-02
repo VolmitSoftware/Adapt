@@ -5,12 +5,17 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismReplant;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
@@ -85,6 +90,13 @@ public final class EchoHarvest extends PairAbility<EchoHarvest.Config> {
   }
 
   private void echo(PlayerRef player, HerbalismHarvest harvest, Row row, BlockRef from, int left) {
+    BlockRef ahead = next(row, from);
+    if (ahead != null) {
+      HerbalismFidelity.cue(this, ahead.location().add(0.5D, 0.8D, 0.5D), "echo_swing", FxArgs.builder()
+              .integer("ticks", getConfig().echoTicks).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter ignored) -> {
+          });
+    }
     AdaptApi.scheduler().runAt(from.location(), () -> {
       BlockRef next = next(row, from);
       ItemRef hoe = hoe(player);

@@ -25,8 +25,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -141,22 +146,29 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     targetProcTimes.put(target.uuid(), now);
     int durationTicks = getDurationTicks(level);
     RangedSnares.pin(this, target, getAmplifier(level), durationTicks);
+    LayerPort layers = LayerPort.current();
+    if (layers.available()) {
+      layers.show(target, LayerSpec.of(RangedFidelity.LAYER_PIN_TETHER).forTicks(durationTicks));
+    }
 
     PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
     if (getConfig().dampenVelocityOnProc
         && !"false".equals(projectile.data().get(shotDampenKey))) {
       RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
-      fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, owner).dustBurst(new Rgb(140, 120, 100), 6, 0.2D, 1.0F);
+      cue(target, new FxCue(RangedFidelity.CUE_PIN_DRAG, FxArgs.builder().vector("direction", projectile.velocity()).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback.dustBurst(new Rgb(140, 120, 100), 6, 0.2D, 1.0F));
     }
 
     Loc center = target.location();
     double ringRadius = 0.6D + Math.min(0.4D, durationTicks / 300.0D);
-    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, owner)
+    cue(center, new FxCue(RangedFidelity.CUE_PIN_TETHER, FxArgs.builder().integer("ticks", durationTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter
         .column(Particles.CRIT, 6, 1.6D)
         .dustRing(new Rgb(120, 120, 140), ringRadius, 12, 1.0F)
         .particle(Particles.ENCHANT, 8, 0, 1.0D, 0, 0.35D, 0.0D)
         .chord(Sounds.BLOCK_BELL_USE, 1.1F, 0.48F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.7F, 0.55F)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 0.6F);
+        .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 0.6F));
     rewardProc(authorization.ownerId());
   }
 

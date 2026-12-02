@@ -4,13 +4,13 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -87,8 +88,12 @@ public final class DrownedLibrary extends PairAbility<DrownedLibrary.Config> {
     if (!changed) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.BUBBLE, 10, 0, 0.4D, 0, 0.5D, 0.05D);
+    picks.commit(e);
+    List<Vec3> sources = EnchantingCues.realOffers() && shelves > 0
+        ? scans.sources(e.table(), getConfig().radius, (BlockRef block) -> SEA_BLOCKS.contains(block.type()), shelves)
+        : List.of();
+    EnchantingCues.glyphStreams(this, e.table(), sources, "bubble", null, use.player(), (FxEmitter fx) -> fx
+        .particle(Particles.BUBBLE, 10, 0, 0.4D, 0, 0.5D, 0.05D));
     return Outcome.INSTANT;
   }
 

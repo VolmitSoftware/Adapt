@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
@@ -27,6 +28,7 @@ final class Erasing {
   }
 
   static void give(PlayerRef player, ItemRef item, BlockRef at) {
+    ArchitectFlyIns.toPlayer(item, at.center(), player);
     for (ItemRef overflow : player.inventory().addItem(item)) {
       if (overflow != null && !overflow.isEmpty()) {
         at.world().dropItemNaturally(at.center().position(), overflow);

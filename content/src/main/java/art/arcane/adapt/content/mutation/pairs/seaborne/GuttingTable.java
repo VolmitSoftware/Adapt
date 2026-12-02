@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -82,9 +87,12 @@ public final class GuttingTable extends PairAbility<GuttingTable.Config> {
     } else {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, caught.location(), SeaborneDeclarations.Cues.CATCH_FLY,
+        FxArgs.builder().integer("kind", 4).entity("target", player.uuid()).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
+        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F));
     return Outcome.INSTANT;
   }
 

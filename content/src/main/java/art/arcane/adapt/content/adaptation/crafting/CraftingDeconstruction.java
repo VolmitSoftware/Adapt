@@ -56,12 +56,24 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.PressChain;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruction.Config> {
   public static final Id ID = Id.adapt("crafting/deconstruction");
   private static final Id SHEARS = Id.minecraft("shears");
   public static final PlayerPreference<CraftingPreferences.Category> MATERIALS = CraftingPreferences.categories("materials", Text.key("adapt.crafting.preferences.craftingdeconstruction.materials"));
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.crafting.preferences.craftingdeconstruction.confirmation"), CommonPreferences.Toggle.OFF);
+  /** Salvage pairs take the deconstruction key press ahead of the adaptation. */
+  public static final PressChain PRESSES = new PressChain();
+  private Subscription deconstructKey = Subscription.NONE;
 
   public CraftingDeconstruction() {
     super(ID);
@@ -95,6 +107,9 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     List<ItemRef> best = List.of();
     int bestIngredientCount = 0;
     for (RecipeView recipe : AdaptApi.platform().recipes().recipesFor(recipeLookupItem(forStuff))) {
+      if (!reversible(recipe)) {
+        continue;
+      }
       List<ItemRef> offering = getDeconstructionOfferings(forStuff, recipe);
       int ingredientCount = ingredientCount(recipe);
       if (isLowerValue(forStuff, offering) && ingredientCount > bestIngredientCount) {
@@ -103,6 +118,14 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       }
     }
     return best;
+  }
+
+  /**
+   * Whether salvage may run the recipe backwards. Adapt's own recipes are ability recipes, such as Ossuary Repair's
+   * armor mending, whose shown result is a placeholder rather than what the ingredients make.
+   */
+  public static boolean reversible(RecipeView recipe) {
+    return !Id.ADAPT.equals(recipe.key().namespace());
   }
 
   static boolean salvageable(ItemRef source) {
@@ -265,13 +288,27 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
 
 
 
+  @Override
+  protected void onRuntimeActivated() {
+    deconstructKey = BindingRoute.on(CraftingDeclarations.BIND_DECONSTRUCTION, (PlayerRef p) -> PRESSES.reaches(p, this),
+        (PlayerRef p) -> PRESSES.run(this, p, (PlayerRef pressed) -> deconstruct(pressed, false)));
+  }
+
+  @Override
+  public void unregister() {
+    deconstructKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() == Hand.OFF_HAND) {
+    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
       return;
     }
+    deconstruct(e.player(), true);
+  }
 
-    PlayerRef player = e.player();
+  private void deconstruct(PlayerRef player, boolean gesture) {
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(player)) {
       return;
     }
@@ -280,7 +317,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       return;
     }
 
-    if (!player.isSneaking() || !mainHandItem.type().equals(SHEARS)) {
+    if ((gesture && !player.isSneaking()) || !mainHandItem.type().equals(SHEARS)) {
       return;
     }
 
@@ -343,10 +380,11 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       for (int index = 1; index < offerings.size(); index++) {
         itemLocation.world().dropItem(itemLocation.position(), offerings.get(index));
       }
-      fx(itemLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.itemCrack(forStuff), 18, 0, 0, 0, 0.15D, 0.15D)
-          .ring(Particles.WAX_ON, 0.5D, 10, 0.2D)
-          .chord(Sounds.BLOCK_BASALT_BREAK, 1F, 0.2F, Sounds.BLOCK_BEEHIVE_SHEAR, 1F, 0.7F, Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F);
+      cue(itemLocation, deconstructCue(forStuff, false, false, null), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
+              .particle(Particles.itemCrack(forStuff), 18, 0, 0, 0, 0.15D, 0.15D)
+              .ring(Particles.WAX_ON, 0.5D, 10, 0.2D)
+              .chord(Sounds.BLOCK_BASALT_BREAK, 1F, 0.2F, Sounds.BLOCK_BEEHIVE_SHEAR, 1F, 0.7F, Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F));
       xp(player, salvageValue, "deconstruct");
       addStat(player, "crafting.deconstruction.items-deconstructed", 1);
       Mutations.landed(this, player);
@@ -355,25 +393,41 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       int maxDurability = items().maxDurability(mainHandItem.type());
       if (newDamage >= maxDurability) {
         player.inventory().setMainHand(items().empty());
-        fx(itemLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .particle(Particles.itemCrack(items().create(SHEARS, 1)), 6, 0, 0.1D, 0, 0.2D, 0.05D)
-            .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 1.0F);
+        cue(itemLocation, new FxCue(CraftingPairCues.SHEARS_BREAK, FxArgs.builder().vector("direction", player.location().direction()).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+                .particle(Particles.itemCrack(items().create(SHEARS, 1)), 6, 0, 0.1D, 0, 0.2D, 0.05D)
+                .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 1.0F));
       } else {
         mainHandItem.setDamage(newDamage);
         player.inventory().setMainHand(mainHandItem);
         if (newDamage >= maxDurability * 0.9D) {
-          fx(itemLocation, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-              .particle(Particles.ELECTRIC_SPARK, 6, 0, 0.1D, 0, 0.2D, 0.05D)
-              .burst(Particles.CRIT, 3, 0.15D)
-              .sound(Sounds.ENTITY_ITEM_BREAK, 0.4F, 1.6F);
+          cue(itemLocation, new FxCue(CraftingPairCues.SHEARS_WORN, FxArgs.builder().vector("direction", player.location().direction()).build()),
+              FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx
+                  .particle(Particles.ELECTRIC_SPARK, 6, 0, 0.1D, 0, 0.2D, 0.05D)
+                  .burst(Particles.CRIT, 3, 0.15D)
+                  .sound(Sounds.ENTITY_ITEM_BREAK, 0.4F, 1.6F));
         }
       }
     } else {
-      fx(itemLocation, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-          .burst(Particles.SMOKE, 4, 0.15D)
-          .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.06D, 0.02D)
-          .chord(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 1F, 1F, Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.5F);
+      cue(itemLocation, deconstructCue(forStuff, true, false, null), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+          (FxEmitter fx) -> fx
+              .burst(Particles.SMOKE, 4, 0.15D)
+              .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.06D, 0.02D)
+              .chord(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 1F, 1F, Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.5F));
     }
+  }
+
+  /**
+   * The deconstruct cue: the shears snip and {@code item} comes apart into part sprites, shedding glyphs when
+   * enchanted. {@code failed} shakes it and leaves it whole; {@code reverse} plays the parts reassembling.
+   */
+  public static FxCue deconstructCue(ItemRef item, boolean failed, boolean reverse, @Nullable Rgb tint) {
+    FxArgs.Builder args = FxArgs.builder().id("item", item.type()).flag("failed", failed).flag("reverse", reverse)
+        .flag("enchanted", !item.enchantments().isEmpty()).id("sound", CraftingDeclarations.DECONSTRUCT_SOUND.id());
+    if (tint != null) {
+      args.color("tint", tint);
+    }
+    return new FxCue(CraftingDeclarations.CUE_DECONSTRUCT, args.build());
   }
 
   private boolean isLowerValue(ItemRef source, List<ItemRef> offerings) {

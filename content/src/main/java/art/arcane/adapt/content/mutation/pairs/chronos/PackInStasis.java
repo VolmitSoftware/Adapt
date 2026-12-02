@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,13 +14,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -28,7 +31,7 @@ import java.util.UUID;
  * the caster's own pets free to move.
  */
 public final class PackInStasis extends PairAbility<PackInStasis.Config> {
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, null);
 
   public PackInStasis(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cookie"));
@@ -37,16 +40,6 @@ public final class PackInStasis extends PairAbility<PackInStasis.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().biteDamageByLevel, level), 1), 1);
-  }
-
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    fields.landed(e);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -74,8 +67,8 @@ public final class PackInStasis extends PairAbility<PackInStasis.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + byLevel(getConfig().biteDamageByLevel, use.level()));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CRIT, 6, 0D, 0.3D, 0D, 0.3D, 0.05D);
+    cue(e.entity().location().add(0D, 1D, 0D), new FxCue(ChronosCues.FREEZE, FxArgs.builder().number("radius", 0.4D).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter cueFx) -> cueFx.particle(Particles.CRIT, 6, 0D, 0.3D, 0D, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

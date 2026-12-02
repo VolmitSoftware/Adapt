@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -24,7 +26,9 @@ import art.arcane.adapt.platform.value.Vec3;
  * through the slide and carrying on past its end.
  */
 public final class SlickSlide extends PairAbility<SlickSlide.Config> {
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private static final Id CUE_FROST = Id.adapt("agility/slick_slide");
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
 
   public SlickSlide(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("packed_ice"));
@@ -37,16 +41,20 @@ public final class SlickSlide extends PairAbility<SlickSlide.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    if (slides.started(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onSlide(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -92,10 +100,10 @@ public final class SlickSlide extends PairAbility<SlickSlide.Config> {
         double kept = speed * getConfig().keepPerTick;
         double horizontal = now.withY(0D).length();
         if (horizontal < kept) {
-          player.setVelocity(new Vec3(direction.x() * kept, now.y(), direction.z() * kept));
+          MotionPush.velocity(player, new Vec3(direction.x() * kept, now.y(), direction.z() * kept));
         }
         if ((slid + extra) % 4 == 0) {
-          fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.SNOWFLAKE, 2, 0.2D);
+          cue(player.location(), AgilityMoves.cue(CUE_FROST, SlickSlide.this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SNOWFLAKE, 2, 0.2D));
         }
       }
       AdaptApi.scheduler().runEntity(player, this::step, 1L);

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,13 +13,18 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Brewing leading Nether, third ability: drinking your own brew while burning turns the burn into Regeneration. */
 public final class QuenchingDraught extends PairAbility<QuenchingDraught.Config> {
@@ -58,12 +65,17 @@ public final class QuenchingDraught extends PairAbility<QuenchingDraught.Config>
     int regen = Math.min(getConfig().maxRegenerationTicks,
         (int) Math.round(burn / byLevel(getConfig().burnSecondsPerRegenSecondByLevel, use.level())));
     player.setFireTicks(0);
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      screen.play(player, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.6F, 3, 3, 12, Rgb.of(0xE8E8E8)));
+    }
     if (regen > 0) {
       Brews.give(player, EffectInstance.of(REGENERATION, regen, 0));
       Potions.recordApplied(player, REGENERATION);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 10, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.QUENCH_STEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.CLOUD, 10, 0.3D, 0.5D, 0.3D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

@@ -3,19 +3,30 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
 import art.arcane.adapt.content.adaptation.sword.SwordsPoisonedBlade;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * TragOul leading Swords, first ability: while you hold a sword, a kill fires a Corpse Lance that carries your Bloody
@@ -23,6 +34,7 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class BloodLance extends LanceAbility<BloodLance.Config> {
   private static final Id POISON = Id.minecraft("poison");
+  private static final Rgb LANCE_TINT = new Rgb(128, 40, 36);
   private final SwordBleed bleed = new SwordBleed(this, (PlayerRef player, double dealt) -> {
   });
 
@@ -42,7 +54,23 @@ public final class BloodLance extends LanceAbility<BloodLance.Config> {
   }
 
   @Override
+  protected LayerSpec stuck(PlayerRef player, int level) {
+    return LayerSpec.of(TragOulDeclarations.LAYER_STUCK_LANCE).tint(LANCE_TINT);
+  }
+
+  @Override
+  protected void flight(PlayerRef player, int level, Bolt lance, LivingRef target) {
+    Fx.attach(this, lance.entity(), FxCue.of(TragOulDeclarations.CUE_BLOOD_LANCE), FxKind.AESTHETIC, player);
+  }
+
+  @Override
   protected void landed(PlayerRef player, int level, EntityDeathEvent death, LivingRef target, boolean killed) {
+    if (!killed) {
+      TragoulCues.play(this, target, TragOulDeclarations.CUE_BLEED_DRIPS,
+          FxArgs.builder().number("h", target.height() * 0.6D).build(), FxPriority.COMBAT, player,
+          (FxEmitter ignored) -> {
+          });
+    }
     double length = byLevel(getConfig().lengthByLevel, level);
     SwordsBloodyBlade bloody = PairAbility.owned(SwordsBloodyBlade.ID, SwordsBloodyBlade.class);
     int bloodyLevel = LanceShots.level(player, SwordsBloodyBlade.ID);

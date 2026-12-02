@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -11,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,6 +66,9 @@ public final class SiftingFists extends PairAbility<SiftingFists.Config> {
     String find = FINDS.get(random.nextInt(FINDS.size()));
     block.world().dropItemNaturally(block.center().position(),
         AdaptApi.platform().host().items().create(Id.minecraft(find), 1 + random.nextInt(2)));
+    cue(block.center(), FxCue.of(UnarmedDeclarations.cue("sift")), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> {
+        });
     return Outcome.INSTANT;
   }
 

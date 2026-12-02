@@ -1,0 +1,40 @@
+{
+  "lifetime": 10,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:shade",
+        "radius": 0.8,
+        "points": 12,
+        "y": 0.1
+      },
+      "sound": {
+        "id": "minecraft:block.sculk_sensor.clicking",
+        "volume": 0.3,
+        "pitch": 1.6
+      }
+    },
+    {
+      "at": 3,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:shade",
+        "radius": 1.6,
+        "points": 18,
+        "y": 0.1
+      }
+    },
+    {
+      "at": 6,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:shade",
+        "radius": 2.4,
+        "points": 24,
+        "y": 0.1
+      }
+    }
+  ]
+}

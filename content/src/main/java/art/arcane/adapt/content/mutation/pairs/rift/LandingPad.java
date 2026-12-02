@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,12 +36,17 @@ import art.arcane.adapt.platform.world.WorldRef;
 
 /** Rift leading Architect, first ability: a pearl that sets you down over a drop lays a tinted glass floor under you. */
 public final class LandingPad extends PairAbility<LandingPad.Config> {
+  private static final Id CUE = Id.adapt("rift/landing_pad");
+
   private static final Id LAVA = Id.minecraft("lava");
 
   private final ArchitectTemporaryBlocks floor = new ArchitectTemporaryBlocks(this, "rift-landing-pad",
-      (BlockRef block) -> fx(block.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRAIL, FxKind.AESTHETIC, null)
+      (BlockRef block) -> RiftCues.play(this, block.location().add(0.5D, 0.5D, 0.5D), RiftCues.GLASS_SHATTER,
+          FxPriority.TRAIL, FxKind.AESTHETIC, null, (FxEmitter cueFx) -> cueFx
           .burst(Particles.ASH, 4, 0.2D)
-          .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6F, 1F));
+          .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6F, 1F)));
+
+  private static final int CRACK_TICKS = 20;
 
   public LandingPad(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tinted_glass"));
@@ -104,8 +115,9 @@ public final class LandingPad extends PairAbility<LandingPad.Config> {
     int half = width / 2;
     int y = at.blockY() - 1;
     int ticks = (int) Math.max(1L, getConfig().floorMillis / 50L);
-    int placed = 0;
-    for (int dx = -half; dx <= half; dx++) {
+    int placed = RiftFidelity.registered() ? voidGlass(player, at, half, y, ticks) : 0;
+    boolean registered = placed > 0;
+    for (int dx = -half; !registered && dx <= half; dx++) {
       for (int dz = -half; dz <= half; dz++) {
         if (floor.raise(player, at.world().blockAt(at.blockX() + dx, y, at.blockZ() + dz), ticks)) {
           placed++;
@@ -118,10 +130,58 @@ public final class LandingPad extends PairAbility<LandingPad.Config> {
     player.setFallDistance(0F);
     Vec3 velocity = player.velocity();
     player.setVelocity(new Vec3(velocity.x(), Math.max(0D, velocity.y()), velocity.z()));
-    fx(at, FxPriority.TRAIL, FxKind.AESTHETIC, player)
+    cue(at, new FxCue(CUE, RiftCues.radius(0.4D + half)), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, 0.4D + half, 12, 0D)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 1.2F);
+        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 1.2F));
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Where registered blocks exist the floor is void glass that removes itself, so no chunk journal is kept: it
+   * spreads out from the tile under the feet one ring a tick, cracks through its last second and breaks into shards.
+   */
+  private int voidGlass(PlayerRef player, Loc at, int half, int y, int ticks) {
+    BlockRef center = at.world().blockAt(at.blockX(), y, at.blockZ());
+    if (!center.isAir() || !canBlockPlace(player, center.location())
+        || !RiftDeclarations.VOID_GLASS.place(center, ticks)) {
+      return 0;
+    }
+    crack(center, ticks);
+    int placed = 1;
+    for (int dx = -half; dx <= half; dx++) {
+      for (int dz = -half; dz <= half; dz++) {
+        int ring = Math.max(Math.abs(dx), Math.abs(dz));
+        BlockRef block = at.world().blockAt(at.blockX() + dx, y, at.blockZ() + dz);
+        if (ring == 0 || !block.isAir() || !canBlockPlace(player, block.location())) {
+          continue;
+        }
+        if (AdaptApi.scheduler().runAt(block.location(), () -> {
+          if (block.isAir() && RiftDeclarations.VOID_GLASS.place(block, Math.max(1, ticks - ring))) {
+            crack(block, ticks - ring);
+          }
+        }, ring)) {
+          placed++;
+        }
+      }
+    }
+    return placed;
+  }
+
+  private void crack(BlockRef block, int ticks) {
+    int stages = 4;
+    int last = Math.min(CRACK_TICKS, ticks);
+    for (int stage = 1; stage < stages; stage++) {
+      int phase = stages - stage;
+      long delay = Math.max(1L, ticks - last + ((long) last * stage / stages));
+      AdaptApi.scheduler().runAt(block.location(), () -> {
+        if (RiftDeclarations.VOID_GLASS.is(block)) {
+          RiftDeclarations.VOID_GLASS.setState(block, "phase", phase);
+        }
+      }, delay);
+    }
+    AdaptApi.scheduler().runAt(block.location(), () -> RiftCues.play(this, block.center(), RiftCues.TEAR, null,
+        (FxEmitter cueFx) -> cueFx.burst(Particles.REVERSE_PORTAL, 4, 0.3D)), Math.max(1L, ticks - 1L));
   }
 
   private boolean overDrop(Loc at) {

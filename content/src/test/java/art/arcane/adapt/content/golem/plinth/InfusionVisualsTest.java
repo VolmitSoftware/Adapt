@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem.plinth;
 
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -26,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
@@ -61,6 +63,8 @@ class InfusionVisualsTest {
       timelines.add(timeline);
       return timeline;
     });
+    lenient().doCallRealMethod().when(host).cue(any(Loc.class), any(FxCue.class), any(FxPriority.class), any(FxKind.class),
+        any(), any());
   }
 
   @Test

@@ -7,8 +7,11 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -54,6 +57,11 @@ public final class TrailReturn extends PairAbility<TrailReturn.Config> {
         || prey.location().distanceSquared(player.location()) > seek * seek) {
       return Outcome.MISSED;
     }
+    if (RangedFidelity.seek(projectile, prey, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .damage(projectile.damage())
+        .build(), getConfig().homeDegreesPerTick).isPresent()) {
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(projectile, () -> bend(projectile, prey), 1L);
     return Outcome.INSTANT;
   }
@@ -77,5 +85,7 @@ public final class TrailReturn extends PairAbility<TrailReturn.Config> {
     double[] seekByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Slowest speed a bent shot flies at.", impact = "Higher values keep slow shots dangerous.")
     double minSpeed = 1.2D;
+    @ConfigDoc(value = "Degrees a sent-back bolt turns toward the trailed mob each tick, where the server flies bolts.", impact = "Higher values bend harder onto the prey.")
+    double homeDegreesPerTick = 15D;
   }
 }

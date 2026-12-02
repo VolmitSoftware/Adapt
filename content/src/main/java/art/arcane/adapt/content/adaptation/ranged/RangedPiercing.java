@@ -24,6 +24,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -123,9 +126,10 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
       emitPierceSpark(player, target, arrow, hits);
     }
     if (hits >= 3) {
-      fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .column(Particles.ENCHANT, 8, 1.5D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
+      cue(target, new FxCue(RangedFidelity.CUE_PIERCE_STREAK, FxArgs.builder().integer("hits", hits).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+              .column(Particles.ENCHANT, 8, 1.5D)
+              .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
     }
   }
 
@@ -165,16 +169,22 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
       Vec3 offset = velocity.normalize().multiply(0.6D);
       Loc entry = center.add(offset.multiply(-1D));
       Loc exit = center.add(offset);
-      fx(entry, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+      cue(entry, new FxCue(RangedFidelity.CUE_PIERCING, FxArgs.builder()
+              .vector("exit", exit.position())
+              .integer("hits", hits)
+              .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
           .line(Particles.CRIT, exit.x(), exit.y(), exit.z(), 6)
           .dustBurst(WHITE, 4, 0.2D, 0.4F)
-          .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);
+          .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch));
       return;
     }
-    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(center, new FxCue(RangedFidelity.CUE_PIERCING, FxArgs.builder()
+            .vector("exit", center.add(0D, 0.6D, 0D).position())
+            .integer("hits", hits)
+            .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 6, 0.25D)
         .dustBurst(WHITE, 4, 0.2D, 0.4F)
-        .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);
+        .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch));
   }
 
 

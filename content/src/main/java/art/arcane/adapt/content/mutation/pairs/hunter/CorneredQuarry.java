@@ -1,16 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -40,7 +44,7 @@ public final class CorneredQuarry extends PairAbility<CorneredQuarry.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker)
-        || getActiveLevel(player) <= 0 || !ItemKinds.isShield(player.inventory().offHand())
+        || getActiveLevel(player) <= 0 || !BlockingShields.isShield(player.inventory().offHand())
         || !HunterKit.trailed(player, attacker) || !inFront(player, attacker)) {
       return;
     }
@@ -61,9 +65,12 @@ public final class CorneredQuarry extends PairAbility<CorneredQuarry.Config> {
     if (apex != null) {
       long now = System.currentTimeMillis();
       int stacks = apex.ramps.stacks(player.uuid(), attacker.uuid(), apex.getDecayMillis(), now);
-      apex.ramps.set(player.uuid(), attacker.uuid(), Math.min(apex.getRampCap(apex.getActiveLevel(player)), stacks + 1), now);
+      int ramped = Math.min(apex.getRampCap(apex.getActiveLevel(player)), stacks + 1);
+      apex.ramps.set(player.uuid(), attacker.uuid(), ramped, now);
+      apex.reticle(player, attacker, ramped);
     }
-    fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 5, 0.3D);
+    cue(player.eyeLocation(), new FxCue(HunterFidelity.CUE_CORNERED_QUARRY, FxArgs.builder().vector("direction", attacker.location().position().subtract(player.location().position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 5, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -26,14 +26,14 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -119,14 +119,19 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
   }
 
   public static void temperGlint(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1.2D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    temperGlint(owner, p, BlockingDeclarations.CUE_TEMPER);
+  }
+
+  /** The repair flash on the shield, drawn as {@code cue} where the client can play it. */
+  public static void temperGlint(Adaptation<?> owner, PlayerRef p, Id cue) {
+    GuardFx.cue(owner, p.location().add(0, 1.2D, 0), cue, GuardFx.toward(p.location().direction()), FxPriority.AMBIENT, p, (FxEmitter fx) -> fx
         .particle(Particles.WAX_ON, 3, 0, 0.2D, 0, 0.15D, 0.02D)
         .particle(Particles.ENCHANT, 2, 0, 0.3D, 0, 0.1D, 0.05D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.8F);
+        .sound(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.8F));
   }
 
   public static boolean isShieldDamage(ItemRef item) {
-    return item != null && BlockingShields.SHIELD.equals(item.type());
+    return item != null && BlockingShields.isShield(item);
   }
 
   private double getRepairChance(int level) {

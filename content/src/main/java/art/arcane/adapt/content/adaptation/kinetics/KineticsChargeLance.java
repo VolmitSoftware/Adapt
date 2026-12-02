@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import java.util.UUID;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -29,11 +37,14 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("iron_spear"));
     setInterval(9999);
+    pulseOwners(() -> 500L, KineticsLanceSpeed::hasGrants, (UUID id) -> MotionGrant.live(),
+        (PlayerRef p) -> KineticsLanceSpeed.grant(p, ID, getActiveLevel(p)));
   }
 
   @Override
   public void unregister() {
     stride.clear();
+    KineticsLanceSpeed.withdraw(ID);
     super.unregister();
   }
 
@@ -71,7 +82,7 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
       return;
     }
 
-    double bonus = chargeBonus(stride.speed(p), getConfig().minSpeed, getSpeedDamageFactor(combat.level()), getBonusCap(combat.level()));
+    double bonus = chargeBonus(KineticsLanceSpeed.speed(p, stride.speed(p)), getConfig().minSpeed, getSpeedDamageFactor(combat.level()), getBonusCap(combat.level()));
     if (bonus <= 0D) {
       return;
     }
@@ -79,6 +90,8 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
     cooldowns.mark(p.uuid(), getConfig().cooldownMs);
     e.setDamage(e.damage() * (1D + bonus));
     addStat(p, "kinetics.lance.charges", 1);
+    cue(p, new FxCue(KineticsMotionIds.CUE_CHARGE, FxArgs.builder().number("bonus", bonus).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+        });
   }
 
   private double getSpeedDamageFactor(int level) {

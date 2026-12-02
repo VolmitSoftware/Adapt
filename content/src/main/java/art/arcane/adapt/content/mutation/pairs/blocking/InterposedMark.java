@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,12 +22,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
 
 /** Blocking leading Swords, second ability: what Interpose covers an ally from is marked for your sword. */
 public final class InterposedMark extends ShieldAbility<InterposedMark.Config> {
+  private static final Rgb SIGIL = Rgb.of(0xD9DEE8);
   private final Map<UUID, Mark> marks = playerState();
 
   public InterposedMark(MutationSlot slot) {
@@ -56,8 +59,10 @@ public final class InterposedMark extends ShieldAbility<InterposedMark.Config> {
       return Outcome.MISSED;
     }
     marks.put(use.player().uuid(), new Mark(attacker.uuid(), System.currentTimeMillis() + getConfig().markMillis));
-    fx(attacker.location().add(0, attacker.height() + 0.3D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .particle(Particles.CRIT, 8, 0, 0.2D, 0.1D, 0.2D, 0.05D);
+    if (!GuardFx.outline("blocking-interposed-mark", use.player(), attacker, SIGIL, (int) (getConfig().markMillis / 50L))) {
+      fx(attacker.location().add(0, attacker.height() + 0.3D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
+          .particle(Particles.CRIT, 8, 0, 0.2D, 0.1D, 0.2D, 0.05D);
+    }
     return Outcome.lasting(attacker, (int) (getConfig().markMillis / 50L));
   }
 

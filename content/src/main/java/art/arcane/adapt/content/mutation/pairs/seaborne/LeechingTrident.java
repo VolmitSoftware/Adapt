@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTridents;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -65,8 +69,10 @@ public final class LeechingTrident extends PairAbility<LeechingTrident.Config> {
     if (e.damager() instanceof ProjectileRef trident) {
       SeaborneTridents.release(trident);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.HEART, 2, 0D, 0.3D, 0D, 0.3D, 0D);
+    cue(player.location().add(0D, 1D, 0D),
+        new FxCue(SeaborneDeclarations.Cues.BLOOD_RETURN, FxArgs.builder().entity("target", player.uuid()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.HEART, 2, 0D, 0.3D, 0D, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

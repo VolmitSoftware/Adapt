@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.platform.item.ItemRef;
+import java.util.ArrayList;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,6 +35,7 @@ import java.util.List;
 
 /** Kinetics leading Excavation, first ability: a smash on soft ground blows out a crater and flings clods. */
 public final class CraterSmash extends PairAbility<CraterSmash.Config> {
+  private static final Id CUE_CRATER = Id.adapt("kinetics/crater_smash");
   public CraterSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rooted_dirt"));
   }
@@ -68,6 +76,7 @@ public final class CraterSmash extends PairAbility<CraterSmash.Config> {
       return Outcome.MISSED;
     }
     Loc origin = ground.center().add(0D, 0.6D, 0D);
+    ShockPort.current().shock(origin, new ShockSpec(byLevel(getConfig().widthByLevel, use.level()) * 0.5D + 1D, 1D, 6, p));
     List<LivingRef> foes = KineticsKit.foes(this, p, origin, getConfig().clodRange,
         Math.min(broken, byLevel(getConfig().clodsByLevel, use.level())));
     for (LivingRef foe : foes) {
@@ -76,18 +85,37 @@ public final class CraterSmash extends PairAbility<CraterSmash.Config> {
       if (away.lengthSquared() > 1.0E-6D) {
         foe.setVelocity(foe.velocity().add(away.normalize().multiply(0.3D).withY(0.2D)));
       }
-      fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, p).line(Particles.POOF, foe.location().x() - origin.x(),
-          foe.location().y() + 1D - origin.y(), foe.location().z() - origin.z(), 8);
+      cue(origin, KineticsKit.cue(CUE_CRATER, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.line(Particles.POOF, foe.location().x() - origin.x(),
+          foe.location().y() + 1D - origin.y(), foe.location().z() - origin.z(), 8));
     }
-    fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(origin, KineticsKit.cue(CUE_CRATER, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.POOF, 10, 0, 0.2D, 0, 0.6D, 0.05D)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F);
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 
   private int crater(PlayerRef p, BlockRef ground, int width) {
     int low = -((width - 1) / 2);
     int high = width / 2;
+    if (BreakWavePort.current().available()) {
+      ItemRef tool = ItemKinds.isShovel(p.inventory().offHand()) ? p.inventory().offHand() : p.inventory().mainHand();
+      List<BlockRef> soft = new ArrayList<>();
+      for (int ring = 0; ring <= Math.max(-low, high); ring++) {
+        for (int dx = low; dx <= high; dx++) {
+          for (int dz = low; dz <= high; dz++) {
+            BlockRef block = ground.relative(dx, 0, dz);
+            if (Math.max(Math.abs(dx), Math.abs(dz)) == ring && KineticsKit.soft(block.type())
+                && !Mutations.farmed(block) && canBlockBreak(p, block.location())) {
+              soft.add(block);
+            }
+          }
+        }
+      }
+      if (!soft.isEmpty() && BreakWavePort.current().start(p, soft, new BreakWaveSpec(Math.max(1, width), 1,
+          (BlockRef block) -> block.breakNaturally(tool), null))) {
+        return soft.size();
+      }
+    }
     int broken = 0;
     for (int dx = low; dx <= high; dx++) {
       for (int dz = low; dz <= high; dz++) {

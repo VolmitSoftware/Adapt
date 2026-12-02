@@ -25,6 +25,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +35,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -141,9 +144,11 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
     addStat(p, "stealth.cutpurse.pockets-picked", 1);
     xp(p, getConfig().xpOnSteal);
     Loc eye = p.eyeLocation();
-    fx(targetLocation.add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-        .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5)
-        .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_VILLAGER_NO, 0.3F, 1.2F);
+    Loc belt = targetLocation.add(0, 1.0D, 0);
+    cue(belt, new FxCue(StealthDeclarations.cue("snatch"), StealthFx.toward(belt, eye).build()), FxPriority.TRAIL,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5)
+            .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_VILLAGER_NO, 0.3F, 1.2F));
   }
 
   private double getStealChance(int level) {

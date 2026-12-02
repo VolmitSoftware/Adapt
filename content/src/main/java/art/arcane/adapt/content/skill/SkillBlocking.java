@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -262,8 +263,8 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
       if (passiveXp <= 0) {
         return;
       }
-      if (!SHIELD.equals(player.inventory().offHand().type())
-          && !SHIELD.equals(player.inventory().mainHand().type())) {
+      if (!BlockingShields.isShield(player.inventory().offHand())
+          && !BlockingShields.isShield(player.inventory().mainHand())) {
         return;
       }
 

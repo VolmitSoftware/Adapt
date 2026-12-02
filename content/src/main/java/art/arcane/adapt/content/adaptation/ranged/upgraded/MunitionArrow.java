@@ -26,9 +26,14 @@ public abstract class MunitionArrow extends MutationTool<CustomItem.Plain> {
 
   private final Id catalyst;
 
-  protected MunitionArrow(Id id, Adaptation<?> owner, Id catalyst) {
-    super(ToolItems.plain(id, RangedProjectiles.ARROW).maxStackSize(MAX_STACK).build(), owner, 1);
+  protected MunitionArrow(CustomItem.Definition<CustomItem.Plain> item, Adaptation<?> owner, Id catalyst) {
+    super(item, owner, 1);
     this.catalyst = catalyst;
+  }
+
+  /** The registered arrow {@code id}: fired from bows like a plain arrow. */
+  protected static CustomItem.Definition<CustomItem.Plain> item(Id id) {
+    return ToolItems.plain(id, RangedProjectiles.ARROW).maxStackSize(MAX_STACK).projectile().build();
   }
 
   @Override

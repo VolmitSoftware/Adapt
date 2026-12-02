@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.adaptation.axe.upgraded;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -37,8 +41,9 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
   private static final Rgb RUST = Rgb.of(0x8A3B12);
   private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> getConfig().ignorePassiveMobs);
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "upgraded-axes-sundering-cleave"),
-      (LivingRef target) -> fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
-          .dustRing(RUST, 0.8D, 12, 1.1F),
+      (LivingRef target) -> cue(target.location().add(0D, target.height() * 0.6D, 0D),
+          new FxCue(AxesDeclarations.CUE_SUNDER_SHRED, FxArgs.builder().color("color", RUST).number("radius", 0.8D).build()),
+          FxPriority.COMBAT, FxKind.FUNCTIONAL, null, (FxEmitter fallback) -> fallback.dustRing(RUST, 0.8D, 12, 1.1F)),
       (PlayerRef attacker) -> addStat(attacker, "axes.sundering-cleave.stacks-applied", 1));
 
   public SunderingCleave() {
@@ -100,8 +105,10 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
         xpOnMobs(p, targets, getConfig().xpPerTarget);
       });
       Loc eye = p.eyeLocation();
-      fx(eye.add(eye.direction().normalize().multiply(1.8D)), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .burst(Particles.SCRAPE, Math.min(12, (total * 2) + 2), 0.6D);
+      cue(eye.add(eye.direction().normalize().multiply(1.8D)),
+          AxeCleaveArc.cue(eye.direction(), getConfig().radius, getHalfArcDegrees(level), total),
+          FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .burst(Particles.SCRAPE, Math.min(12, (total * 2) + 2), 0.6D));
     }
   }
 

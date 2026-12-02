@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +16,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +32,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -38,6 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Smoke Pellet had hit them.
  */
 public final class MortarDust extends PairAbility<MortarDust.Config> {
+  private static final Rgb MORTAR = Rgb.of(0xD8D0C0);
   private final PlacedBlocks placed = new PlacedBlocks(256);
   private final Map<UUID, Blinded> blinded = new ConcurrentHashMap<>();
 
@@ -127,10 +136,14 @@ public final class MortarDust extends PairAbility<MortarDust.Config> {
       return Outcome.MISSED;
     }
     blinded.values().removeIf((Blinded dust) -> dust.untilMillis() < now);
-    fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
+    int ticks = (int) Math.max(1L, (until - now) / 50L);
+    StealthFx.openSmoke(this, center, FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(ticks).owner(player).blocksSight(), radius, ticks,
+        StealthFx.smokeTint(MORTAR), player);
+    cue(center, new FxCue(ArchitectDeclarations.Cues.MORTAR_PUFF, FxArgs.builder().number("radius", radius).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
         .particle(Particles.CLOUD, 18, 0D, 0D, 0D, radius * 0.5D, 0.02D)
         .particle(Particles.WHITE_ASH, 24, 0D, 0D, 0D, radius * 0.6D, 0.01D)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F);
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

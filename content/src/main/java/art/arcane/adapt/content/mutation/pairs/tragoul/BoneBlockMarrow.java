@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -68,12 +72,25 @@ public final class BoneBlockMarrow extends PairAbility<BoneBlockMarrow.Config> {
       }
       charges = CHARGES_PER_BLOCK;
     }
+    boolean cracked = charges == CHARGES_PER_BLOCK;
     player.data().set(CHARGES, charges - 1);
+    notches(player, charges - 1);
     MarrowSpends.soften(e, Math.min(getConfig().maximumShare, share + byLevel(getConfig().extraShareByLevel, use.level())));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WHITE_ASH, 12, 0D, 0D, 0D, 0.4D, 0.02D)
-        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.7F, 0.9F);
+    TragoulCues.play(this, player.location().add(0D, 1D, 0D),
+        cracked ? TragOulDeclarations.CUE_BONE_BLOCK_CRACK : TragOulDeclarations.CUE_MARROW_CRACK, FxArgs.EMPTY,
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .particle(Particles.WHITE_ASH, 12, 0D, 0D, 0D, 0.4D, 0.02D)
+            .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.7F, 0.9F));
     return Outcome.INSTANT;
+  }
+
+  /** The heavy bone-block plate set on the marrow layer, one notch per charge left. */
+  private static void notches(PlayerRef player, int left) {
+    if (left <= 0) {
+      TragoulCues.hideLayer(player, TragOulDeclarations.LAYER_BONE_BLOCK_MARROW);
+    } else {
+      TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_BONE_BLOCK_MARROW).value(left));
+    }
   }
 
   static int charges(PlayerRef player) {

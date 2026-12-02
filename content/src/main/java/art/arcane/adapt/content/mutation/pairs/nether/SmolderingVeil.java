@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * spent. Mobs inside the cloud lose track of you.
  */
 public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
+  private static final Rgb SMOLDER = new Rgb(112, 74, 52);
   private final Map<UUID, Cloud> clouds = new ConcurrentHashMap<>();
 
   public SmolderingVeil(MutationSlot slot) {
@@ -81,6 +84,10 @@ public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
       if (nearby instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())) {
         mob.setTarget(null);
       }
+    }
+    if (NetherKit.smoke(this, center.add(0D, 0.6D, 0D), NetherDeclarations.Cues.SMOLDER, SMOLDER, radius,
+        (int) (millis / 50L), player).isPresent()) {
+      return Outcome.lasting(player, (int) (millis / 50L));
     }
     fx(center.add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
         .dome(Particles.CAMPFIRE_COSY_SMOKE, radius, 24)

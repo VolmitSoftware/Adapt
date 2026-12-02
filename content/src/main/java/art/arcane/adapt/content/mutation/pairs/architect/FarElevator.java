@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -31,6 +36,7 @@ import java.util.List;
  */
 public final class FarElevator extends PairAbility<FarElevator.Config> {
   private final PlacedBlocks elevators = new PlacedBlocks(2);
+  private Subscription descendKey = Subscription.NONE;
 
   public FarElevator(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
@@ -50,8 +56,25 @@ public final class FarElevator extends PairAbility<FarElevator.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (!e.isSneaking() || elevators.isEmpty() || getActiveLevel(player) <= 0) {
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_ELEVATOR_DOWN)) {
+      descend(e.player());
+    }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    descendKey = BindingRoute.on(this, ArchitectDeclarations.BIND_ELEVATOR_DOWN, this::descend);
+  }
+
+  @Override
+  public void unregister() {
+    descendKey.cancel();
+    descendKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void descend(PlayerRef player) {
+    if (elevators.isEmpty() || getActiveLevel(player) <= 0) {
       return;
     }
     BlockRef from = Elevators.under(elevators, player.world().blockAt(player.location()), player.uuid());
@@ -70,11 +93,12 @@ public final class FarElevator extends PairAbility<FarElevator.Config> {
     }
     Loc facing = player.location();
     Loc arrive = new Loc(to.world(), to.x() + 0.5D, to.y() + 1D, to.z() + 0.5D, facing.yaw(), facing.pitch());
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 16, 0.6D);
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.PORTAL, 16, 0.6D));
     player.teleport(arrive, TeleportCause.PLUGIN);
-    fx(arrive, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(arrive, FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .burst(Particles.REVERSE_PORTAL, 16, 0.6D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.2F);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

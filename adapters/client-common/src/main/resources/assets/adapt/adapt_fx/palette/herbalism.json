@@ -1,0 +1,44 @@
+{
+  "skill": "adapt:herbalism",
+  "color": "#4DB344",
+  "swaps": [
+    {
+      "vanilla": "minecraft:happy_villager",
+      "particle": "adapt:sprout"
+    },
+    {
+      "vanilla": "minecraft:composter",
+      "particle": "adapt:sprout",
+      "tint": "#78AA3C"
+    },
+    {
+      "vanilla": "minecraft:spore_blossom_air",
+      "particle": "adapt:pollen"
+    },
+    {
+      "vanilla": "minecraft:falling_spore_blossom",
+      "particle": "adapt:pollen"
+    },
+    {
+      "vanilla": "minecraft:mycelium",
+      "particle": "adapt:spore"
+    },
+    {
+      "vanilla": "minecraft:crimson_spore",
+      "particle": "adapt:spore"
+    },
+    {
+      "vanilla": "minecraft:warped_spore",
+      "particle": "adapt:spore"
+    },
+    {
+      "vanilla": "minecraft:cherry_leaves",
+      "particle": "adapt:leaf_fall"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:leaf_fall",
+      "tint": "#96C850"
+    }
+  ]
+}

@@ -18,6 +18,11 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -82,6 +87,8 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
 
   private final Map<UUID, Double> armedBonuses = playerState();
 
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_VAULT);
+
   public AgilityVault() {
     super(ID);
     needs(PlatformNeed.attribute(Attributes.JUMP_STRENGTH));
@@ -104,11 +111,25 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
         .build());
     registerMilestone("challenge_agility_vault_250", "agility.vault.vaults", 250, 300);
     registerMilestone("challenge_agility_vault_2500", "agility.vault.vaults", 2500, 1200);
+    kernel.onAct(ID, this::vaulted);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    kernel.sync(p, ID, new MotionTuning(getActiveLevel(p), Map.of(
+        "fenceLift", AgilityHighJump.launchVelocity(vaultHeight(getConfig().jumpHeight)),
+        "ledgeLift", AgilityHighJump.launchVelocity(1.2D))));
+  }
+
+  private void vaulted(PlayerRef p, MotionResult result) {
+    if (getActiveLevel(p) > 0) {
+      addStat(p, "agility.vault.vaults", 1);
+    }
   }
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, TRIGGER);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, TRIGGER), TRIGGER);
   }
 
   @Override
@@ -124,12 +145,13 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   @Override
   public void unregister() {
     armedBonuses.clear();
+    kernel.clear(ID);
     super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    if (e.to() == null) {
+    if (e.to() == null || MotionGrant.live()) {
       return;
     }
 
@@ -149,7 +171,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerJumpEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p)) {
+    if (MotionGrant.live() || !hasActiveAdaptation(p)) {
       return;
     }
 

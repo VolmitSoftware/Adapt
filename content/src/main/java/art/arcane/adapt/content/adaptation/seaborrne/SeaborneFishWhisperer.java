@@ -25,6 +25,10 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +37,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -148,7 +153,11 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
   }
 
   private void nudgeAndCreditFish(PlayerRef player, EntityRef fish, Loc target, int level) {
-    if (!nudgeFish(player, fish, target, level)) {
+    if (realGoals()) {
+      if (!school(player, fish, level)) {
+        return;
+      }
+    } else if (!nudgeFish(player, fish, target, level)) {
       return;
     }
     UUID fishId = fish.uuid();
@@ -169,6 +178,21 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
     addStat(player, "seaborne.fish-whisperer.charmed", 1);
   }
 
+  /** Whether creatures here get real follow and assist goals instead of velocity nudges. */
+  static boolean realGoals() {
+    return Declarations.registered();
+  }
+
+  /** Gives the fish a goal to school after the player; false when it already has one or cannot take one. */
+  private boolean school(PlayerRef player, EntityRef fish, int level) {
+    if (!(fish instanceof MobRef mob) || !mob.isValid() || mob.isDead() || mob.goals().has(SeaborneSchoolGoal.KEY)) {
+      return false;
+    }
+    mob.goals().add(3, new SeaborneSchoolGoal(mob, player, getSchoolRange(level) * 1.5D, 1D + getSchoolPull(level),
+        (PlayerRef whisperer) -> getActiveLevel(whisperer) > 0));
+    return true;
+  }
+
   private boolean nudgeFish(PlayerRef player, EntityRef fish, Loc target, int level) {
     if (!fish.isValid() || fish.isDead() || !target.sameWorld(fish.location())) {
       return false;
@@ -187,8 +211,8 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
       return false;
     }
     fish.setVelocity(updated);
-    fx(fish.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 2, 0D, 0D, 0D, 0.1D, 0.02D);
+    cue(fish.location(), new FxCue(SeaborneDeclarations.Cues.FISH_NUDGE, FxArgs.builder().vector("direction", updated).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.BUBBLE, 2, 0D, 0D, 0D, 0.1D, 0.02D));
     return true;
   }
 

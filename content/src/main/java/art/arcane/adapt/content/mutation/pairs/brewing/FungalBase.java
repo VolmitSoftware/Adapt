@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -24,6 +29,7 @@ import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 
 import java.util.ArrayList;
@@ -40,6 +46,8 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
   private static final Id AWKWARD = Id.minecraft("awkward");
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
+  private static final int CRIMSON_TINT = 0xA8323A;
+  private static final int WARPED_TINT = 0x2E9C8C;
   private final BrewingRecipe crimson;
   private final BrewingRecipe warped;
 
@@ -76,11 +84,12 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
     for (int slot = 0; slot < inputs.size() && slot < results.size(); slot++) {
       ItemRef input = inputs.get(slot);
       ItemRef result = results.get(slot);
-      Id extra = input.isEmpty() ? null : Id.tryParse(input.data().get(EXTRA));
+      String[] carried = carried(input);
+      Id extra = carried == null ? null : Id.tryParse(carried[0]);
       if (extra == null || result == null || result.isEmpty() || result.data().has(EXTRA)) {
         continue;
       }
-      int ticks = input.data().getOrDefault(EXTRA_TICKS, 0);
+      int ticks = parseTicks(carried[1]);
       carry(result, extra, ticks);
       results.set(slot, result);
     }
@@ -99,15 +108,20 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
     List<Integer> slots = StandBrews.filled(stand.get(), recipe);
     for (int slot : slots) {
       ItemRef bottle = stand.get().bottle(slot);
-      bottle.setPotionContents(PotionContents.of(AWKWARD));
+      PotionContents base = PotionContents.of(AWKWARD);
+      bottle.setPotionContents(BrewingDeclarations.registered()
+          ? base.withColor(Rgb.of(recipe == crimson ? CRIMSON_TINT : WARPED_TINT)) : base);
       carry(bottle, extra, ticks);
+      ItemVariants.apply(bottle, ItemVariants.SPORE_FLECKED);
       stand.get().setBottle(slot, bottle);
     }
     if (slots.isEmpty()) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(recipe == crimson ? Particles.CRIMSON_SPORE : Particles.WARPED_SPORE, 12, 0.3D, 0.3D, 0.3D, 0.02D, 0D);
+    cue(use.center(), new FxCue(BrewingDeclarations.Cues.FUNGAL_SPORES, FxArgs.builder()
+            .color("color", Rgb.of(recipe == crimson ? CRIMSON_TINT : WARPED_TINT)).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+            .particle(recipe == crimson ? Particles.CRIMSON_SPORE : Particles.WARPED_SPORE, 12, 0.3D, 0.3D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -123,6 +137,28 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
     potion.setPotionContents(contents.get().withCustomEffects(effects));
     potion.data().set(EXTRA, extra.toString());
     potion.data().set(EXTRA_TICKS, ticks);
+    BrewingDeclarations.FUNGAL_EXTRA.write(potion, extra + ";" + ticks);
+  }
+
+  private static String[] carried(ItemRef input) {
+    if (input == null || input.isEmpty()) {
+      return null;
+    }
+    String marked = input.data().get(EXTRA);
+    if (marked != null) {
+      return new String[]{marked, String.valueOf(input.data().getOrDefault(EXTRA_TICKS, 0))};
+    }
+    String component = BrewingDeclarations.FUNGAL_EXTRA.read(input).orElse(null);
+    int split = component == null ? -1 : component.indexOf(';');
+    return split <= 0 ? null : new String[]{component.substring(0, split), component.substring(split + 1)};
+  }
+
+  private static int parseTicks(String ticks) {
+    try {
+      return Integer.parseInt(ticks);
+    } catch (NumberFormatException malformed) {
+      return 0;
+    }
   }
 
   private BrewingRecipe recipe(String name, Id fungus, Id extra) {

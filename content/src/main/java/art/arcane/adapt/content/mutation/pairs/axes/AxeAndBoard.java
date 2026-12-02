@@ -1,14 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -31,6 +33,17 @@ public final class AxeAndBoard extends PairAbility<AxeAndBoard.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().capByLevel, level), 1);
     statLore(v, Format.f(byLevel(getConfig().damagePerStackByLevel, level), 1), 2);
@@ -39,7 +52,7 @@ public final class AxeAndBoard extends PairAbility<AxeAndBoard.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
-    if (hit != null && ItemKinds.isShield(hit.attacker().inventory().offHand())) {
+    if (hit != null && BlockingShields.isShield(hit.attacker().inventory().offHand())) {
       GuardStacks.add(hit.attacker(), byLevel(getConfig().capByLevel, hit.level()));
     }
   }
@@ -70,7 +83,9 @@ public final class AxeAndBoard extends PairAbility<AxeAndBoard.Config> {
     if (smash == null || stacks <= 0) {
       return Outcome.MISSED;
     }
-    landing.smash(use.player(), use.center(), smash.harder(stacks * byLevel(getConfig().damagePerStackByLevel, use.level())));
+    landing.smash(use.player(), use.center(), smash.harder(stacks * byLevel(getConfig().damagePerStackByLevel, use.level())),
+        (ShockSpec ring) -> new ShockSpec(ring.radius(), ring.strength() * (1D + 0.35D * stacks), ring.travelTicks(),
+            ring.cause(), ring.direction(), ring.coneDegrees()));
     return Outcome.INSTANT;
   }
 

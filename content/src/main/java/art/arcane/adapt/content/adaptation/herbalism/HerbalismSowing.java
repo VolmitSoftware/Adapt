@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -21,6 +22,7 @@ import java.util.List;
  * taken from one stack, paying the seed cost and rolling everything back when the cost cannot settle.
  */
 public final class HerbalismSowing {
+  private static final long SEED_FLIGHT_TICKS = 8L;
   private final Adaptation<?> owner;
 
   /** The stack seeds come from. */
@@ -128,8 +130,45 @@ public final class HerbalismSowing {
       return 0;
     }
 
-    emitPlantingFx(p, targets);
+    if (!scatter(p, targets, request.seedType(), request.cropType())) {
+      emitPlantingFx(p, targets);
+    }
     return planted;
+  }
+
+  /**
+   * Seeds leave the hand as sprites and each crop is set as its seed lands; a cell taken in the meantime gets its seed
+   * back as a drop. False, with the crops left in place, where sprites are not drawn.
+   */
+  private boolean scatter(PlayerRef p, List<BlockRef> targets, Id seedType, Id cropType) {
+    if (!ExcavationFidelity.flies()) {
+      return false;
+    }
+    Loc hand = p.eyeLocation().add(0D, -0.3D, 0D);
+    ItemRef seed = AdaptApi.platform().host().items().create(seedType);
+    int index = 0;
+    for (BlockRef crop : targets) {
+      if (!crop.type().equals(cropType)) {
+        continue;
+      }
+      crop.setType(HerbalismSeedSower.AIR, false);
+      Loc cell = crop.center();
+      ExcavationFidelity.flyTo(seed, hand, cell, null);
+      long landing = SEED_FLIGHT_TICKS + (index++ / 2L);
+      if (!AdaptApi.scheduler().runAt(cell, () -> land(p, crop, seed, cropType), landing)) {
+        land(p, crop, seed, cropType);
+      }
+    }
+    return true;
+  }
+
+  private void land(PlayerRef p, BlockRef crop, ItemRef seed, Id cropType) {
+    if (crop.isAir()) {
+      crop.setType(cropType, true);
+      HerbalismSeedSower.plantFx(owner, p, crop);
+    } else {
+      crop.world().dropItemNaturally(crop.center().position(), seed.copy());
+    }
   }
 
   private List<BlockRef> findPlantingTargets(PlayerRef p, BlockRef origin, Id seedType, int radius, int limit) {

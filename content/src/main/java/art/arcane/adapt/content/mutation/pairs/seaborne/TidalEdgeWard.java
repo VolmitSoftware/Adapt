@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -51,8 +54,10 @@ public final class TidalEdgeWard extends PairAbility<TidalEdgeWard.Config> {
     if (SeaborneKit.addWard(player, byLevel(getConfig().wardByLevel, use.level())) <= 0D) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.BUBBLE, 0.7D, 10, 0D);
+    AxeFidelity.cue(this, player, SeaborneDeclarations.Cues.SHELL_THICKEN, FxArgs.EMPTY, FxPriority.COMBAT,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .ring(Particles.BUBBLE, 0.7D, 10, 0D));
     return Outcome.INSTANT;
   }
 

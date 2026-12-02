@@ -3,12 +3,20 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,7 +87,16 @@ public final class PocketStand extends PairAbility<PocketStand.Config> {
         || !player.uuid().equals(BlockOwners.owner(stand).orElse(null))) {
       return Outcome.MISSED;
     }
-    return player.openBlockInventory(stand) == null ? Outcome.MISSED : Outcome.INSTANT;
+    if (player.openBlockInventory(stand) == null) {
+      return Outcome.MISSED;
+    }
+    ScreenPort.current().hud(player, HudWidgets.MENU_HEADER, FxArgs.builder().id(HudWidgets.ICON_ID, BREWING_STAND)
+        .number(HudWidgets.VALUE, stand.center().distance(player.location())).text(HudWidgets.KEY, "pocket_stand")
+        .build());
+    cue(stand.center(), FxCue.of(BrewingDeclarations.Cues.STAND_PREVIEW), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+        });
+    return Outcome.INSTANT;
   }
 
   @ConfigDescription("A brewing stand in hand opens the last stand of yours you used, from a distance.")

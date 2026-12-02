@@ -1,14 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.agility.AgilityDodge;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -27,6 +33,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * more shots, and every shot sidestepped in that gear drops a little experience.
  */
 public final class WardedReflexes extends PairAbility<WardedReflexes.Config> {
+  private static final Id CUE_WARD = Id.adapt("agility/warded_reflexes");
+  private static final Id LAYER_WARD = LayerLook.declare(Id.adapt("agility/ward_shimmer"), LayerLook.aura(0x3F5FE0));
   private static final Id PROJECTILE_PROTECTION = Id.minecraft("projectile_protection");
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
 
@@ -81,6 +89,10 @@ public final class WardedReflexes extends PairAbility<WardedReflexes.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     player.world().spawnExperience(player.location().position(), byLevel(getConfig().xpByLevel, use.level()));
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(LAYER_WARD).forTicks(12));
+    }
+    cue(player.location(), AgilityMoves.cue(CUE_WARD, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

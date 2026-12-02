@@ -1,5 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -31,7 +42,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * shield without raising it, sometimes sending them back at the shooter, for the wear a normal block costs.
  */
 public final class KiteShield extends PairAbility<KiteShield.Config> {
-  private static final Id SHIELD = Id.minecraft("shield");
+  private static final Id CUE = Id.adapt("agility/kite_shield");
   private static final Id ARROW = Id.minecraft("arrow");
 
   public KiteShield(MutationSlot slot) {
@@ -44,10 +55,24 @@ public final class KiteShield extends PairAbility<KiteShield.Config> {
     statLore(v, Format.pc(byLevel(getConfig().reflectByLevel, level), 0), 2);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSprintEvent e) {
+    if (!LayerPort.current().available()) {
+      return;
+    }
+    PlayerRef player = e.player();
+    ItemRef shield = player.inventory().offHand();
+    if (e.isSprinting() && BlockingShields.isShield(shield) && getActiveLevel(player) > 0) {
+      LayerPort.current().show(player, LayerSpec.of(AgilityMotionIds.LAYER_BACK_SHIELD).item(shield));
+    } else {
+      LayerPort.current().hide(player, AgilityMotionIds.LAYER_BACK_SHIELD);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof ProjectileRef shot)
-        || !player.isSprinting() || !SHIELD.equals(player.inventory().offHand().type())) {
+        || !player.isSprinting() || !BlockingShields.isShield(player.inventory().offHand())) {
       return;
     }
     int level = getActiveLevel(player);
@@ -66,9 +91,9 @@ public final class KiteShield extends PairAbility<KiteShield.Config> {
     e.setCancelled(true);
     ItemRef shield = player.inventory().offHand();
     player.damageEquipment(EquipmentSlot.OFF_HAND, 1 + (int) Math.floor(e.damage()));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 1D, 0D), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", -player.location().direction().x()).number("dz", -player.location().direction().z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 6, 0.3D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F));
     EntityRef shooter = use.target();
     if (shooter != null && shooter.isValid() && !shield.isEmpty()
         && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().reflectByLevel, use.level())) {
@@ -76,7 +101,11 @@ public final class KiteShield extends PairAbility<KiteShield.Config> {
           .subtract(player.eyeLocation().position());
       if (toward.lengthSquared() > 1.0E-4D) {
         Vec3 velocity = toward.normalize().multiply(getConfig().reflectSpeed);
-        player.launchProjectile(ARROW, (ProjectileRef arrow) -> arrow.setVelocity(velocity));
+        if (!BoltPort.current().available() || BoltPort.current().fire(player, player.eyeLocation(), velocity,
+            BoltSpec.builder(AdaptIds.EntityStyles.BOLT).damage(getConfig().reflectSpeed * 2D).lifetimeTicks(60)
+                .trail(Id.adapt("arrow_wake")).build()).isEmpty()) {
+          player.launchProjectile(ARROW, (ProjectileRef arrow) -> arrow.setVelocity(velocity));
+        }
       }
     }
     return Outcome.INSTANT;

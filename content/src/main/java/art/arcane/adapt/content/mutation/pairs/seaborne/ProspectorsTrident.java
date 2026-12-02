@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,8 +17,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -73,10 +79,13 @@ public final class ProspectorsTrident extends PairAbility<ProspectorsTrident.Con
         drops.replaceAll((ItemRef drop) -> drop.type().path().startsWith("raw_") ? drop.copyAs(ingot) : drop);
       }
     }
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(block.center(), new FxCue(SeaborneDeclarations.Cues.ORE_STRIKE, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.CRIT, 10, 0D, 0D, 0D, 0.4D, 0.1D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.9F, 1.1F);
-    block.setType(AIR, true);
+        .sound(Sounds.BLOCK_STONE_BREAK, 0.9F, 1.1F));
+    if (!BreakWavePort.current().available() || !BreakWavePort.current().start(player, List.of(block),
+        new BreakWaveSpec(1, 4, (BlockRef cracked) -> cracked.setType(AIR, true), null))) {
+      block.setType(AIR, true);
+    }
     if (!AdaptApi.scheduler().runEntity(player, () -> deliver(player, drops), getConfig().returnTicks)) {
       deliver(player, drops);
     }

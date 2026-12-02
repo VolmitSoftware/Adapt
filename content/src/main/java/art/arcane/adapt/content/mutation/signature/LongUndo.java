@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
@@ -11,6 +13,8 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.api.world.BuildBatches;
@@ -24,6 +28,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.Set;
 
@@ -35,6 +41,7 @@ import java.util.Set;
  * spot places the undone build back, paid again from your inventory.
  */
 public final class LongUndo extends Signature<LongUndo.Config> {
+  private Subscription triggerHook = Subscription.NONE;
   private static final Set<Id> BUILDS = Set.of(MasterBuilder.ID, Skyhook.ID, WreckingHand.ID, ArchitectPlacement.ID);
 
   public LongUndo(MutationSlot slot) {
@@ -54,12 +61,27 @@ public final class LongUndo extends Signature<LongUndo.Config> {
     return Math.max(0L, getConfig().cooldownMillis);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    triggerHook = ChronosRewind.PRESSES.takeover(this, this::triggered);
+  }
+
+  @Override
+  public void unregister() {
+    triggerHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
     if (SignatureKit.clockSwap(e) && getActiveLevel(player) > 0) {
       SignatureKit.settle(e, fire(player, null, player.location(), false));
     }
+  }
+
+  private boolean triggered(PlayerRef player) {
+    return getActiveLevel(player) > 0 && SignatureKit.taken(player, fire(player, null, player.location(), false));
   }
 
   @Override
@@ -71,7 +93,10 @@ public final class LongUndo extends Signature<LongUndo.Config> {
       return Outcome.MISSED;
     }
     boolean started = BuildBatches.undo(player, BUILDS, windowMillis(use.level()), getConfig().blocksPerTick,
-        (long) (getConfig().redoMinutes * 60_000D), (BuildResult result) -> {
+        (long) (getConfig().redoMinutes * 60_000D), (BlockRef block, BlockStateRef state) ->
+            ChronosFidelity.accent(this, block.location().add(0.5D, 0.5D, 0.5D), ChronosCues.LONG_UNDO_BLOCK,
+                FxArgs.builder().id("block", state.type()).build(), player),
+        (BuildResult result) -> {
           WreckingHand wreckingHand = WreckingHand.find();
           if (wreckingHand != null) {
             wreckingHand.forget(player, result.blocks());
@@ -79,7 +104,9 @@ public final class LongUndo extends Signature<LongUndo.Config> {
           HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.upgrade.architect.wrecking_hand.undone").withMarkup("count", String.valueOf(result.undone())).resolve());
           ChronosRewind.arriveFx(this, player);
         });
-    if (!started) {
+    if (started) {
+      ChronosFidelity.accent(this, player.location().add(0D, 1D, 0D), ChronosCues.LONG_UNDO, FxArgs.EMPTY, player);
+    } else {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.wrecking_hand.nothing_to_undo").resolve());
       ChronosSoundFX.playClockReject(this, player);
       SignatureKit.refuse(player);

@@ -4,9 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mob.NavigationPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -24,6 +28,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
   private final Set<UUID> climbing = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, MobRef> pathing = new ConcurrentHashMap<>();
 
   public ClimbingFrames(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
@@ -74,12 +81,17 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
     for (GolemHandle golem : Golems.near(player, getConfig().radius, (GolemHandle h) -> true)) {
       MobRef body = golem.entity();
       AdaptApi.scheduler().runEntity(body, () -> {
+        if (!pathing.containsKey(body.uuid()) && NavigationPort.current().climbNodes(body, true)) {
+          pathing.put(body.uuid(), body);
+        }
         if (!body.isClimbing() || !body.hasPath()) {
           climbing.remove(body.uuid());
           return;
         }
-        Vec3 velocity = body.velocity();
-        body.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), speed), velocity.z()));
+        if (!pathing.containsKey(body.uuid())) {
+          Vec3 velocity = body.velocity();
+          body.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), speed), velocity.z()));
+        }
         if (climbing.add(body.uuid())) {
           Loc at = body.location();
           AdaptApi.scheduler().runEntity(player, () -> fire(player, null, at, false));
@@ -107,7 +119,8 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
       if (use.at() == null) {
         return Outcome.MISSED;
       }
-      fx(use.at(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 4, 0.3D);
+      cue(use.at(), FxCue.of(GolemancyDeclarations.CUE_CLIMB_CATCH), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fx) -> fx.burst(Particles.CLOUD, 4, 0.3D));
       return Outcome.INSTANT;
     }
     double safe = byLevel(getConfig().safeDropByLevel, use.level());
@@ -123,6 +136,10 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
   @Override
   public void unregister() {
     climbing.clear();
+    for (MobRef body : List.copyOf(pathing.values())) {
+      AdaptApi.scheduler().runEntity(body, () -> NavigationPort.current().climbNodes(body, false));
+    }
+    pathing.clear();
     super.unregister();
   }
 

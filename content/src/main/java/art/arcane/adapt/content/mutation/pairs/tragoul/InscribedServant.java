@@ -3,20 +3,24 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 
 /**
@@ -68,9 +72,15 @@ public final class InscribedServant extends ServantRaiseAbility<InscribedServant
     }
     servant.setEquipment(EquipmentSlot.MAIN_HAND, inscribed);
     servant.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 0F);
-    fx(servant.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .burst(Particles.ENCHANT, 20, 0.5D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.7F, 1.2F);
+    PlayerRef player = use.player();
+    Vec3 facing = player.eyeLocation().direction();
+    Loc offHand = player.location().add((-facing.z() * 0.4D) + (facing.x() * 0.3D), 1.1D,
+        (facing.x() * 0.4D) + (facing.z() * 0.3D));
+    Loc blade = servant.location().add(0, 1.2D, 0);
+    TragoulCues.play(this, blade, TragOulDeclarations.CUE_INSCRIBE, TragoulCues.toward(blade, offHand).build(),
+        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .burst(Particles.ENCHANT, 20, 0.5D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 

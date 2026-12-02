@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
   private static final Id GLOWING = Id.minecraft("glowing");
+  private static final Rgb BLOOD_TRAIL = new Rgb(168, 24, 24);
 
   private final Map<UUID, Ramp> ramps = new ConcurrentHashMap<>();
 
@@ -80,9 +86,12 @@ public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
     int stacks = Math.max(1, (int) Math.round(getConfig().rampCap * byLevel(getConfig().startShareByLevel, use.level())));
     ramps.put(use.player().uuid(), new Ramp(target.uuid(), stacks, System.currentTimeMillis() + getConfig().decayMillis));
     e.setDamage(e.damage() * multiplier(stacks));
-    target.addEffect(EffectInstance.of(GLOWING, getConfig().trailTicks, 0).withParticles(false));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D);
+    if (!UnarmedFx.outline("stealth/stalkers_ramp", use.player(), target, BLOOD_TRAIL, getConfig().trailTicks)) {
+      target.addEffect(EffectInstance.of(GLOWING, getConfig().trailTicks, 0).withParticles(false));
+    }
+    cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pilfer")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
+        .burst(Particles.DAMAGE_INDICATOR, 6, 0.3D));
     return Outcome.lasting(target, getConfig().trailTicks);
   }
 

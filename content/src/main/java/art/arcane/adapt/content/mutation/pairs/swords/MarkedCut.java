@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Ranged, first ability: a sword hit locks the creature as Heartseeker's target, which Trueflight
@@ -95,7 +96,9 @@ public final class MarkedCut extends PairAbility<MarkedCut.Config> {
     }
     long millis = byLevel(getConfig().lockMillisByLevel, use.level());
     marks.put(use.player().uuid(), new Mark(target, System.currentTimeMillis() + millis));
-    fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, use.player()).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+    if (!FidelityKit.outline("adapt:swords/marked_cut", use.player(), target, LOCK_RED, (int) Math.max(1L, millis / 50L))) {
+      fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, use.player()).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+    }
     int ticks = (int) Math.max(1L, millis / 50L);
     return Outcome.lasting(target, ticks);
   }

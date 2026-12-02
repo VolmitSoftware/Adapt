@@ -7,6 +7,8 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeDeepCore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
@@ -34,6 +36,7 @@ import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 /** What the Pickaxes abilities read from the pickaxe originals they build on, without touching those originals. */
 final class PickaxeSignals {
+  private static final int XP_FLIGHT_TICKS = 12;
   static final Id VEINMINER = Id.adapt("pickaxe/veinminer");
   static final Id TUNNEL_BORE = Id.adapt("pickaxe/tunnel_bore");
   static final Id UNBREAKABLE_PACT = Id.adapt("pickaxe/unbreakable_pact");
@@ -53,6 +56,20 @@ final class PickaxeSignals {
   static final String ETERNAL_PICK_STAT = "pickaxe.eternal-pick.durability-restored";
   private static final Id RESISTANCE = Id.minecraft("resistance");
   private static final int MAX_SCAN_SAMPLES = 2048;
+
+  /**
+   * Flies {@code experience} as orb sprites from {@code from} into {@code player} and grants it when they land. False
+   * where no client draws it; the caller then drops orbs as before.
+   */
+  static boolean flyExperience(PlayerRef player, Loc from, int experience) {
+    FlyInPort port = FlyInPort.current();
+    if (experience <= 0 || !port.available()
+        || !port.flyExperience(experience, from, player, new FlyInSpec(Math.min(6, experience), XP_FLIGHT_TICKS, 0.6D, null))) {
+      return false;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> player.giveExp(experience), XP_FLIGHT_TICKS);
+    return true;
+  }
 
   private PickaxeSignals() {
   }
@@ -142,6 +159,16 @@ final class PickaxeSignals {
     return type.isMinecraft() && (type.path().endsWith("_head") || type.path().endsWith("_skull"))
         && ItemKinds.isPickaxe(e.player().inventory().mainHand()) && !Mutations.farmed(e.block())
         && active(TROPHY_POLISH, e.player()) != null;
+  }
+
+  /** A press of the Quarry Sense key that its mutations act on: a pickaxe in the main hand of a holder of it. */
+  static boolean quarryKey(PlayerRef player) {
+    return ItemKinds.isPickaxe(player.inventory().mainHand()) && active(QUARRY_SENSE, player) != null;
+  }
+
+  /** A press of the Ore Chisel key that its mutations act on: a pickaxe in the main hand of a holder of it. */
+  static boolean chiselKey(PlayerRef player) {
+    return ItemKinds.isPickaxe(player.inventory().mainHand()) && active(ORE_CHISEL, player) != null;
   }
 
   /** Quarry Sense took this click for a scan: a cancelled main-hand right click with a pickaxe by a holder of it. */

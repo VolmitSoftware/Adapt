@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -56,8 +56,8 @@ public final class CatchEcho extends PairAbility<CatchEcho.Config> {
     if (!EnchantingPairKit.charge(player, hand, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 4, 0, 0, 0, 0.3D, 0.03D);
+    EnchantingPairKit.feedBook(this, e.hook() == null ? player.location() : e.hook().location(), player, hand, AdaptParticles.TIDE_GLINT, AdaptParticles.XP_GLINT, null,
+        (FxEmitter fx) -> fx.particle(Particles.BUBBLE, 4, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

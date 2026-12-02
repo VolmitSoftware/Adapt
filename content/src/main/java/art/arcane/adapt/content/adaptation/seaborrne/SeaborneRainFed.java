@@ -5,13 +5,16 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBoonFood;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -132,9 +135,11 @@ public class SeaborneRainFed extends SimpleAdaptation<SeaborneRainFed.Config> {
     }
     if (!feed.shown) {
       feed.shown = true;
-      fx(player.location().add(0D, 1.2D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+      AxeFidelity.cue(this, player, SeaborneDeclarations.Cues.RAIN_FEED, FxArgs.EMPTY, FxPriority.AMBIENT,
+          FxKind.AESTHETIC, player,
+          () -> fx(player.location().add(0D, 1.2D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.3D, 0.05D)
-          .sound(Sounds.ENTITY_GENERIC_EAT, 0.25F, 1.6F);
+          .sound(Sounds.ENTITY_GENERIC_EAT, 0.25F, 1.6F));
     }
   }
 

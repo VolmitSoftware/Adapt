@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,12 +17,14 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * Golemancy leading Chronos, third ability: while one of your golems is close, part of what Borrowed Time would hold
@@ -70,7 +75,9 @@ public final class GolemCollateral extends PairAbility<GolemCollateral.Config> {
     }
     e.setDamage(e.damage() - paid);
     AdaptApi.scheduler().runEntity(golem, () -> golem.damage(paid, PAID));
-    fx(golem.location().add(0, golem.height(), 0), FxPriority.TRANSITION, FxKind.AESTHETIC, owner).burst(Particles.SOUL, 4, 0.3D);
+    Loc top = golem.location().add(0, golem.height(), 0);
+    cue(top, GolemCues.tether(top, owner.location().add(0, 1.0D, 0), AdaptParticles.CLOCK_TICK.type()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.burst(Particles.SOUL, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

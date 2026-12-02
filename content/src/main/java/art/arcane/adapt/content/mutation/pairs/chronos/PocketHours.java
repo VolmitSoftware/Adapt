@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -33,10 +34,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * time aura's reach while you are nearby, cooking faster even out of the aura's own radius.
  */
 public final class PocketHours extends AuraPulse<PocketHours.Config> {
+  private static final int PULSE_TICKS = 100;
   private final Map<UUID, Deque<Opened>> opened = new ConcurrentHashMap<>();
 
   public PocketHours(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("smoker"), 5000L);
+    super(slot, Config.class, Id.minecraft("smoker"), PULSE_TICKS * 50L);
   }
 
   @Override
@@ -96,8 +98,18 @@ public final class PocketHours extends AuraPulse<PocketHours.Config> {
     boolean cooked = false;
     for (BlockRef block : stations.blocks()) {
       FurnaceRef furnace = block.furnace().orElse(null);
-      if (furnace != null && ChronosAura.advanceFurnace(this, use.player(), block, furnace,
-          (int) Math.round(furnace.cookTimeTotal() * getConfig().cookShare * byLevel(getConfig().paceByLevel, use.level())))) {
+      if (furnace == null) {
+        continue;
+      }
+      int jump = (int) Math.round(furnace.cookTimeTotal() * getConfig().cookShare
+          * byLevel(getConfig().paceByLevel, use.level()));
+      if (ChronosFidelity.accelerate(block, 1D + (jump / (double) PULSE_TICKS), PULSE_TICKS)) {
+        ChronosFidelity.line(use.player(), "pocket-hours-" + block.x() + "," + block.y() + "," + block.z(),
+            use.player().location().add(0D, 1D, 0D), block.location().add(0.5D, 0.5D, 0.5D), ChronosFidelity.CHRONO,
+            PULSE_TICKS);
+        ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), true, use.player());
+        cooked = true;
+      } else if (ChronosAura.advanceFurnace(this, use.player(), block, furnace, jump)) {
         ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), true, use.player());
         cooked = true;
       }

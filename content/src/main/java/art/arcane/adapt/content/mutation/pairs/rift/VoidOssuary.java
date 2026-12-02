@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -57,6 +58,7 @@ public final class VoidOssuary extends PairAbility<VoidOssuary.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(Math.max(0D, e.damage() * (1D - share)));
+    RiftFidelity.toPlayer(this, player, bone, player.eyeLocation().add(0D, 0.6D, 0D));
     TragoulMarrowArmor.shieldFx(this, player);
     return Outcome.INSTANT;
   }

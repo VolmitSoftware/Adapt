@@ -4,6 +4,9 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,9 +67,10 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
     }
     PlayerRef player = use.player();
     SeaborneKit.bolt(player, target, SeaborneKit.stormDamage(player));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.THUNDER_FIST, FxArgs.EMPTY),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .burst(Particles.ELECTRIC_SPARK, 12, 0.4D)
-        .sound(Sounds.ITEM_TRIDENT_THUNDER, 0.4F, 1.6F);
+        .sound(Sounds.ITEM_TRIDENT_THUNDER, 0.4F, 1.6F));
     return Outcome.INSTANT;
   }
 

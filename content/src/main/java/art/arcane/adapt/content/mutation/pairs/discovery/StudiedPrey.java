@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -19,6 +20,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +30,7 @@ import java.util.UUID;
  * Blood Trail from full health and takes more of your Field Notes bonus.
  */
 public final class StudiedPrey extends PairAbility<StudiedPrey.Config> {
+  private static final Rgb PREY = new Rgb(190, 30, 30);
   private final GazeTimer gaze = new GazeTimer();
   private final Map<UUID, Mark> marks = playerState();
   private final HunterWounds wounds = new HunterWounds(this, (PlayerRef hunter) -> {
@@ -115,6 +118,7 @@ public final class StudiedPrey extends PairAbility<StudiedPrey.Config> {
     long millis = markMillis(use.level());
     marks.put(player.uuid(), new Mark(target.uuid(), System.currentTimeMillis() + millis, bonusMultiplier(use.level())));
     wounds.mark(player, target, millis / 50L, getConfig().trailRange, getConfig().maxTracked);
+    MarkViews.entity(getId().toString(), "prey", player, target, PREY, (int) (millis / 50L));
     return Outcome.lasting(target, (int) (millis / 50L));
   }
 

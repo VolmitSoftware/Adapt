@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -21,11 +23,15 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Kinetics leading Brewing, third ability: a smash drives the harmful effects on a mob deeper, adding to their time. */
 public final class DrivenIn extends PairAbility<DrivenIn.Config> {
+  private static final Rgb POISON = new Rgb(135, 163, 99);
+  private static final Id CUE_DRIVEN = Id.adapt("kinetics/driven_in");
+  private static final Rgb WITHER = new Rgb(115, 72, 125);
   public DrivenIn(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spider_eye"));
   }
@@ -56,9 +62,14 @@ public final class DrivenIn extends PairAbility<DrivenIn.Config> {
       target.addEffect(EffectInstance.of(effect.type(), effect.durationTicks() + added, effect.amplifier())
           .withAmbient(effect.ambient()).withParticles(effect.particles()));
     }
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.WITCH, 8, 0, 0.3D, 0, 0.4D, 0D);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_DRIVEN, KineticsKit.args(this).color("tint", tint(effects)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+        .particle(Particles.WITCH, 8, 0, 0.3D, 0, 0.4D, 0D));
     return Outcome.INSTANT;
+  }
+
+  private static Rgb tint(List<EffectInstance> effects) {
+    Id type = effects.get(0).type();
+    return Id.minecraft("poison").equals(type) ? POISON : WITHER;
   }
 
   private static List<EffectInstance> harmful(LivingRef target) {

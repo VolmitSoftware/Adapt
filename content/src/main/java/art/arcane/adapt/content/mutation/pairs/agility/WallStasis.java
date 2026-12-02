@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.TimePort;
+import java.util.ArrayList;
+import java.util.List;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -31,7 +35,10 @@ import java.util.UUID;
  * a Stasis Field, and fly on when you let go.
  */
 public final class WallStasis extends PairAbility<WallStasis.Config> {
-  private final Map<UUID, Boolean> latchedBefore = playerState();
+  private static final Id CUE_STASIS = Id.adapt("agility/wall_stasis");
+  private static final Id CUE_CLOCK = Id.adapt("agility/stasis_clock");
+  private final AgilityMoves.LatchSpotter latches = new AgilityMoves.LatchSpotter(
+      this, this::watchesLatch, this::onLatch);
 
   public WallStasis(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone_wall"));
@@ -45,18 +52,20 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (e.isSneaking() && getActiveLevel(e.player()) > 0) {
-      latchedBefore.put(e.player().uuid(), AgilityMoves.latched(e.player()));
-    }
+    latches.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    Boolean was = latchedBefore.remove(player.uuid());
-    if (was != null && !was && AgilityMoves.latched(player)) {
-      fire(player, null, player.location(), false);
-    }
+    latches.after(e);
+  }
+
+  private boolean watchesLatch(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onLatch(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -64,9 +73,9 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
     PlayerRef player = use.player();
     int ticks = (int) byLevel(getConfig().holdTicksByLevel, use.level());
     new Stasis(player, byLevel(getConfig().radiusByLevel, use.level()), ticks).step();
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), AgilityMoves.cue(CUE_STASIS, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.REVERSE_PORTAL, byLevel(getConfig().radiusByLevel, use.level()), 16, 1D)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.8F);
+        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.8F));
     return Outcome.lasting(player, ticks);
   }
 
@@ -75,6 +84,7 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
     private final PlayerRef player;
     private final double radius;
     private final Map<UUID, Frozen> frozen = new HashMap<>();
+    private final List<ProjectileRef> scaled = new ArrayList<>();
     private int ticksLeft;
 
     private Stasis(PlayerRef player, double radius, int ticks) {
@@ -91,19 +101,31 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
       for (EntityRef nearby : player.nearbyEntities(radius, radius, radius)) {
         if (nearby instanceof ProjectileRef shot && !shot.isInBlock() && !frozen.containsKey(shot.uuid())
             && frozen.size() < getConfig().maxProjectiles && shot.velocity().lengthSquared() > 1.0E-4D) {
-          frozen.put(shot.uuid(), new Frozen(shot, shot.velocity(), shot.hasGravity()));
+          if (TimePort.current().scale(shot, 0.0D, Math.max(1, ticksLeft + 1))) {
+            scaled.add(shot);
+            cue(shot, AgilityMoves.cue(CUE_CLOCK, WallStasis.this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+            frozen.put(shot.uuid(), new Frozen(shot, shot.velocity(), shot.hasGravity(), true));
+            continue;
+          }
+          frozen.put(shot.uuid(), new Frozen(shot, shot.velocity(), shot.hasGravity(), false));
           shot.setGravity(false);
         }
       }
       for (Frozen held : frozen.values()) {
-        held.shot().setVelocity(Vec3.ZERO);
+        if (!held.ticked()) {
+          held.shot().setVelocity(Vec3.ZERO);
+        }
       }
       AdaptApi.scheduler().runEntity(player, this::step, 1L);
     }
 
     private void release() {
+      for (ProjectileRef shot : scaled) {
+        TimePort.current().clear(shot);
+      }
+      scaled.clear();
       for (Frozen held : frozen.values()) {
-        if (held.shot().isValid()) {
+        if (held.shot().isValid() && !held.ticked()) {
           held.shot().setGravity(held.gravity());
           held.shot().setVelocity(held.velocity());
         }
@@ -112,7 +134,7 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
     }
   }
 
-  private record Frozen(ProjectileRef shot, Vec3 velocity, boolean gravity) {
+  private record Frozen(ProjectileRef shot, Vec3 velocity, boolean gravity, boolean ticked) {
   }
 
   @ConfigDescription("Projectiles near you stop while you hang on a wall, and fly on when you let go.")

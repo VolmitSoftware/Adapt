@@ -5,6 +5,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +14,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,6 +30,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -34,6 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
   private static final String SLOT = "brace";
+  private static final Rgb BRACED = new Rgb(111, 168, 220);
+  private static final int FULL_PLATES = 10;
 
   private final Set<UUID> braced = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Long> nextCheck = new ConcurrentHashMap<>();
@@ -68,7 +78,7 @@ public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    unbrace(e.player());
+    unbrace(e.player(), 0);
     nextCheck.remove(e.player().uuid());
   }
 
@@ -78,15 +88,19 @@ public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
     boolean full = umbralLevel > 0 && getActiveLevel(player) > 0
         && StealthKit.ghostArmor(player) >= umbral.getMaxArmor(umbralLevel) - 1.0E-3D;
     if (!full) {
-      unbrace(player);
+      unbrace(player, umbral == null || umbralLevel <= 0 ? 0
+          : StealthArmorLayer.plates(StealthKit.ghostArmor(player), umbral.getMaxArmor(umbralLevel)));
     } else if (!braced.contains(player.uuid())) {
       fire(player, null, player.location(), false);
     }
   }
 
-  private void unbrace(PlayerRef player) {
+  private void unbrace(PlayerRef player, int plates) {
     if (braced.remove(player.uuid())) {
       AdaptAttributeService.get().remove(player, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE);
+      if (plates > 0 && LayerPort.current().showing(player, AdaptIds.Layers.STEALTH_GHOST_PLATES)) {
+        UnarmedFx.layer(player, AdaptIds.Layers.STEALTH_GHOST_PLATES, plates, null, 0, null);
+      }
     }
   }
 
@@ -96,7 +110,11 @@ public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
     AdaptAttributeService.get().apply(player, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE,
         byLevel(getConfig().resistanceByLevel, use.level()), AttributeOperation.ADD_VALUE);
     braced.add(player.uuid());
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).ring(Particles.CRIT, 0.6D, 8, 0.05D);
+    if (LayerPort.current().showing(player, AdaptIds.Layers.STEALTH_GHOST_PLATES)) {
+      UnarmedFx.layer(player, AdaptIds.Layers.STEALTH_GHOST_PLATES, FULL_PLATES, BRACED, 0, null);
+    }
+    cue(player.location(), FxCue.of(StealthDeclarations.cue("grounded_brace")), FxPriority.TRAIL, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx.ring(Particles.CRIT, 0.6D, 8, 0.05D));
     return Outcome.INSTANT;
   }
 

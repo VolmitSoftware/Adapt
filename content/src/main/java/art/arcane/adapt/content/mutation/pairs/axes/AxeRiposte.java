@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -64,9 +66,10 @@ public final class AxeRiposte extends PairAbility<AxeRiposte.Config> {
         cleave.shred(player, target);
       }
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SWEEP_ATTACK, 2, 0D, 0D, 0D, 0.1D, 0.02D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F, Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.2F);
+    AxesKit.cue(this, player, AxesDeclarations.CUE_RIPOSTE_GLINT, FxArgs.EMPTY, FxPriority.COMBAT, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+            .particle(Particles.SWEEP_ATTACK, 2, 0D, 0D, 0D, 0.1D, 0.02D)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F, Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.2F));
     return Outcome.INSTANT;
   }
 

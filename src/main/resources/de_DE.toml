@@ -43915,3 +43915,24 @@ lore1 = "Gesundheit pro Sekunde"
 name = "Golem-Wurf"
 description = "Schleiche und klicke mit rechts auf deinen eigenen Kupfer- oder Frostgolem mit beiden Händen leer, um ihn dorthin zu werfen, wohin du schaust. Er verletzt den ersten Mob oder Spieler, den er trifft, und gibt ihm Langsamkeit, und er erleidet beim Landen keinen Fallschaden."
 lore1 = "Schaden"
+
+[adapt.client.required]
+missing = "Dieser Server erfordert die Adapt-Mod. Installiere Adapt {version} für {loader} {minecraft}. {url}"
+mismatch = "Adapt-Versionen passen nicht zusammen. Server: {server_version} Build {server_build}. Du: {client_version} Build {client_build}. {url}"
+content = "Adapt-Inhalte passen nicht zusammen. Bei dir fehlend oder anders: {namespaces}."
+lost = "Die Adapt-Mod antwortet nicht mehr: {reason}. Verbinde dich neu, um weiterzuspielen."
+
+[adapt.architect.gravity_shift]
+name = "Schwerkraftwechsel"
+description = "Lenke deine eigene Schwerkraft mit den Pfeiltasten auf eine Wand oder die Decke. Shift und ein Pfeil dreht dich auf diese Wand, Hoch kippt dich an die Decke, Runter kehrt zurück, Links geht einen Schritt zurück."
+lore1 = "Sekunden ohne Weltschwerkraft"
+lore2 = "Vergebene Fallblöcke nach einem Wechsel"
+lore3 = "Dreht dich auf eine Wand in bis zu 3 Blöcken"
+lore4 = "Fügt den Deckenwechsel hinzu, Flächen in bis zu 8 Blöcken"
+lore5 = "Keine Fläche nötig; Flächenwahl bis 16 Blöcke"
+lore = ["Sekunden ohne Weltschwerkraft", "Vergebene Fallblöcke nach einem Wechsel", "Dreht dich auf eine Wand in bis zu 3 Blöcken", "Fügt den Deckenwechsel hinzu, Flächen in bis zu 8 Blöcken", "Keine Fläche nötig; Flächenwahl bis 16 Blöcke"]
+
+[adapt.skill.architect.group]
+building = "Bauen"
+working = "Formen"
+moving = "Bewegen"

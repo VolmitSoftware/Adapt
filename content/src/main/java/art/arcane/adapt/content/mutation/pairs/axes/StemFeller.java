@@ -9,10 +9,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,15 +24,13 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
+import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 /**
  * Axes leading Nether, first ability: a sneaking Timberfall swing at a crimson or warped stem fells the whole fungus.
@@ -60,7 +62,7 @@ public final class StemFeller extends PairAbility<StemFeller.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     BlockRef origin = e.block();
-    if (e.protectionProbe() || VEIN_MINED.get(origin) || !player.isSneaking() || !isStem(origin.type())
+    if (e.protectionProbe() || VEIN_MINED.get(origin) || !(BindingRoute.vanilla(player, AxesDeclarations.Bindings.VEINMINE) ? player.isSneaking() : BindingRoute.down(player, AxesDeclarations.Bindings.VEINMINE)) || !isStem(origin.type())
         || !ItemKinds.isAxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
         || AxesKit.level(player, Timberfall.ID) <= 0) {
       return;
@@ -88,6 +90,11 @@ public final class StemFeller extends PairAbility<StemFeller.Config> {
       return;
     }
     int stems = 1;
+    if (ThrownPort.current().available() && !fungus.isEmpty()) {
+      BlockRef base = fungus.get(0);
+      AxeFelling.fall(player, base.location().add(0.5D, 0D, 0.5D), fungus.stream()
+          .filter((BlockRef block) -> isStem(block.type()) || CAP.contains(block.type().path())).toList());
+    }
     for (BlockRef block : fungus) {
       Id type = block.type();
       if (!isStem(type) && !CAP.contains(type.path())) {

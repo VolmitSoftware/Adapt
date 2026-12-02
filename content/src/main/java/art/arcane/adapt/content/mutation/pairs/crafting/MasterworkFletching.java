@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.declare.AdaptIds;
 
 /** Crafting leading Ranged, first ability: crafted arrows roll Masterwork and fly faster for it. */
 public final class MasterworkFletching extends PairAbility<MasterworkFletching.Config> {
@@ -88,6 +90,7 @@ public final class MasterworkFletching extends PairAbility<MasterworkFletching.C
       return Outcome.MISSED;
     }
     arrow.setVelocity(arrow.velocity().multiply(1D + byLevel(getConfig().speedByLevel, use.level())));
+    FidelityKit.bolt(arrow, AdaptIds.EntityStyles.BOLT, Id.adapt("fletch"));
     int pierce = byLevel(getConfig().pierceByLevel, use.level());
     if (pierce > 0) {
       arrow.setPierceLevel(arrow.pierceLevel() + pierce);

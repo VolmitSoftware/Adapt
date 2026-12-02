@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -11,12 +13,14 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTreasureHunter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -24,7 +28,6 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -76,6 +79,7 @@ public final class StumpPuller extends PairAbility<StumpPuller.Config> {
         break;
       }
       for (ItemRef drop : soil.drops(tool, player)) {
+        AxeFidelity.flyIn(drop, soil.center(), player);
         give(player, drop);
       }
       soil.setType(AIR, true);
@@ -84,6 +88,9 @@ public final class StumpPuller extends PairAbility<StumpPuller.Config> {
     if (lifted == 0) {
       return Outcome.MISSED;
     }
+    AxesKit.cue(this, origin.center(), AxesDeclarations.CUE_STUMP_LIFT, FxArgs.builder().number("depth", lifted).build(),
+        FxPriority.GAMEPLAY, player, () -> {
+        });
     roll(player, use.level());
     return Outcome.INSTANT;
   }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -18,7 +19,6 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Seaborne leading Blocking, second ability: a shield in the off hand gives your Tidal Ward extra room that builds in rain. */
 public final class WardShell extends PairAbility<WardShell.Config> {
-  private static final Id SHIELD = Id.minecraft("shield");
   private static final long TICK_MILLIS = 500L;
 
   private final WardLayer layer = new WardLayer(getId().toString(), "ward-shell");
@@ -50,7 +50,7 @@ public final class WardShell extends PairAbility<WardShell.Config> {
 
   void tick(PlayerRef player) {
     int level = getActiveLevel(player);
-    boolean shielded = level > 0 && SHIELD.equals(player.inventory().offHand().type()) && SeaborneKit.wardLevel(player) > 0;
+    boolean shielded = level > 0 && BlockingShields.isShield(player.inventory().offHand()) && SeaborneKit.wardLevel(player) > 0;
     double seconds = TICK_MILLIS / 1000D;
     if (shielded && SeaborneWet.isRainingOn(player)) {
       layer.shift(player, getConfig().gainPerSecond * seconds, byLevel(getConfig().capByLevel, level));

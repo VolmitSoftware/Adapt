@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -90,6 +91,7 @@ public final class QuiverRift extends PairAbility<QuiverRift.Config> {
       if (RiftItemMoves.total(left) > 0) {
         break;
       }
+      RiftFidelity.toPlayer(this, player, item.copyWithAmount(1), arrow.location());
       arrow.remove();
       moved++;
     }
@@ -113,6 +115,7 @@ public final class QuiverRift extends PairAbility<QuiverRift.Config> {
       player.world().dropItem(player.location().position(), spill);
     }
     RiftVoidMagnet.pullFx(this, player, RiftItemMoves.total(taken));
+    RiftFidelity.outOfTear(this, player, taken.getFirst().copyWithAmount(1));
     return Outcome.INSTANT;
   }
 

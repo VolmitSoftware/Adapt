@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -75,8 +78,9 @@ public final class CleansingSplash extends PairAbility<CleansingSplash.Config> {
       }
       if (changed) {
         dropped.setItem(item);
-        fx(dropped.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-            .particle(Particles.END_ROD, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D);
+        cue(dropped.location(), FxCue.of(BrewingDeclarations.Cues.CURSE_BURN), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+            (FxEmitter fallback) -> fallback
+            .particle(Particles.END_ROD, 6, 0.2D, 0.2D, 0.2D, 0.02D, 0D));
         washed++;
       }
     }

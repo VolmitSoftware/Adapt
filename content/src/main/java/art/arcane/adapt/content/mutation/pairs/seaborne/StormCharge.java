@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -72,9 +76,10 @@ public final class StormCharge extends PairAbility<StormCharge.Config> {
         continue;
       }
       Loc at = golem.location();
-      fx(strike.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .line(Particles.ELECTRIC_SPARK, at.x(), at.y() + 1D, at.z(), 12);
+      cue(strike.add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.STORM_CHAIN, FxArgs.builder().vector("to", at.position().add(0D, 1D, 0D)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+          .line(Particles.ELECTRIC_SPARK, at.x(), at.y() + 1D, at.z(), 12));
       golem.world().strikeLightningEffect(at.position());
+      SeaborneKit.layer(golem, SeaborneDeclarations.Layers.CHARGED, 0, byLevel(getConfig().overdriveTicksByLevel, level));
       AdaptApi.scheduler().runEntity(golem, () -> golem.addEffect(EffectInstance.of(SPEED,
           byLevel(getConfig().overdriveTicksByLevel, level), getConfig().speedAmplifier)));
       charged++;

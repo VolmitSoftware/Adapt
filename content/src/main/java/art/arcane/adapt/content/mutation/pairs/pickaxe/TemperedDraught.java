@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -66,9 +69,11 @@ public final class TemperedDraught extends PairAbility<TemperedDraught.Config> {
     }
     pickaxe.setDamage(Math.max(0, pickaxe.damage() - byLevel(getConfig().repairByLevel, use.level())));
     player.inventory().setHand(hand, pickaxe);
-    fx(player.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_POTION_RUN, FxArgs.EMPTY, FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.WAX_ON, 6, 0, 0.3D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F));
     return Outcome.INSTANT;
   }
 

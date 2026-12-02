@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -14,6 +18,7 @@ import art.arcane.adapt.content.adaptation.hunter.HunterTrophySkinner;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -75,6 +80,11 @@ public final class CleanCull extends PairAbility<CleanCull.Config> {
       ItemRef head = HunterTrophies.headDrop(victim.type());
       e.drops().add(head != null ? head : AdaptApi.platform().host().items().create(Id.minecraft("bone"), 1 + random.nextInt(2)));
       paid = true;
+    }
+    if (paid) {
+      cue(victim.location().add(0, 0.3D, 0), FxCue.of(GolemancyDeclarations.CUE_TROPHY_GLINT), FxPriority.AMBIENT, FxKind.AESTHETIC,
+          use.player(), (FxEmitter ignored) -> {
+          });
     }
     return paid ? Outcome.INSTANT : Outcome.MISSED;
   }

@@ -26,12 +26,15 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Text;
@@ -63,6 +66,8 @@ import art.arcane.adapt.content.adaptation.golemancy.upgraded.Forgemaster;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.GrandOverseer;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.Runeforged;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.golem.gui.CrookGestures;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.golemancy.GolemancyGuide;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
 import art.arcane.adapt.content.skill.golemancy.GolemBuildAttribution;
@@ -139,8 +144,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import org.jetbrains.annotations.Nullable;
+
 public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   public static final Id ID = Id.adapt("golemancy");
+  private volatile @Nullable CrookInteractions crook;
+  private Subscription crookKeys = Subscription.NONE;
   private final XpSource build = xpSource("build", Text.key("adapt.xp_guide.golemancy.build"));
   private final XpSource bind = xpSource("bind", Text.key("adapt.xp_guide.golemancy.build"));
   private final XpSource firstBind = xpSource("first_bind", Text.key("adapt.xp_guide.golemancy.build"));
@@ -455,11 +464,40 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    Subscription send = BindingRoute.on(GolemancyDeclarations.OVERSEER_SIGNAL,
+        (PlayerRef player) -> crook(player, CrookGestures.Action.SEND_SIGNAL));
+    Subscription cycle = BindingRoute.on(GolemancyDeclarations.OVERSEER_CYCLE,
+        (PlayerRef player) -> crook(player, CrookGestures.Action.CYCLE_SIGNAL));
+    Subscription roster = BindingRoute.on(GolemancyDeclarations.ROSTER,
+        (PlayerRef player) -> crook(player, CrookGestures.Action.ROSTER_GUI));
+    crookKeys = () -> {
+      send.cancel();
+      cycle.cancel();
+      roster.cancel();
+    };
+  }
+
+  @Override
+  public void unregister() {
+    crookKeys.cancel();
+    super.unregister();
+  }
+
+  private void crook(PlayerRef player, CrookGestures.Action action) {
+    CrookInteractions listener = crook;
+    if (listener != null) {
+      listener.pressed(player, action);
+    }
+  }
+
+  @Override
   protected List<?> createCompanionListeners() {
     NodeAreaSelector areas = new NodeAreaSelector();
     NodeTagPrompt prompt = new NodeTagPrompt(areas);
     NodeInteractions nodes = new NodeInteractions(prompt, areas);
     CrookInteractions crook = new CrookInteractions(areas);
+    this.crook = crook;
     return List.of(areas, crook, nodes, prompt, new NodeItemTags.ReloadListener(), new CopperCareListener());
   }
 
@@ -596,10 +634,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
       return;
     }
     build.award(builder, at, granted, GolemBuildAttribution.bodyKey(reason));
-    fx(at, FxPriority.AMBIENT, FxKind.AESTHETIC, builder)
-        .column(Particles.END_ROD, 5, 1.2D)
-        .particle(Particles.VILLAGER_HAPPY, 4, 0D, 0.8D, 0D, 0.3D, 0D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.8F);
+    cue(at, new FxCue(GolemancyDeclarations.CUE_BUILT, FxArgs.builder().text("body", GolemBuildAttribution.bodyKey(reason))
+            .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, builder, (FxEmitter fx) -> fx
+            .column(Particles.END_ROD, 5, 1.2D)
+            .particle(Particles.VILLAGER_HAPPY, 4, 0D, 0.8D, 0D, 0.3D, 0D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.8F));
   }
 
   private double buildXp(Reason reason) {
@@ -626,9 +665,10 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   }
 
   void repairFx(Loc at, PlayerRef cause) {
-    fx(at.add(0D, 1.5D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
+    cue(at.add(0D, 1.5D, 0D), FxCue.of(GolemancyDeclarations.CUE_REPAIR), FxPriority.AMBIENT, FxKind.AESTHETIC, cause,
+        (FxEmitter fx) -> fx
         .burst(Particles.VILLAGER_HAPPY, 5, 0.6D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.5F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.5F));
   }
 
   private void rewardWitnesses(LivingRef victim, MobRef golem) {
@@ -927,6 +967,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     @Override
     public FxTimeline timeline(Loc at, FxKind kind, PlayerRef cause) {
       return SkillGolemancy.this.timeline(at, kind, cause);
+    }
+
+    @Override
+    public void cue(Loc at, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause, Consumer<FxEmitter> fallback) {
+      SkillGolemancy.this.cue(at, cue, priority, kind, cause, fallback);
     }
 
     @Override

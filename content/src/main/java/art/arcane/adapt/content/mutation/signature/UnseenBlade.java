@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -34,6 +36,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Stealth, first ability: a sword critical hit on a creature that cannot see you stops its
@@ -137,20 +144,23 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
     witherblade.stopHealing(target, noHeal);
     marks.values().removeIf((Mark mark) -> mark.until() < now);
     marks.put(target.uuid(), new Mark(player, now + getConfig().killWindowMillis));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .dustBurst(ASH, 14, 0.35D, 1.2F)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+    SwordsBloodyBlade.applyBleed(target, (int) (getConfig().bleedMillis / 50L), 1);
+    cue(target.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_UNSEEN_BLADE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT,
+        FxKind.FUNCTIONAL, player, (FxEmitter fx) -> fx
+            .dustBurst(ASH, 14, 0.35D, 1.2F)
+            .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
     return Outcome.lasting(target, (int) Math.max(1L, noHeal / 50L));
   }
 
   private void vanish(PlayerRef player) {
     int ticks = (int) Math.max(1L, getConfig().vanishMillis / 50L);
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
+    player.addEffect(EffectInstance.of(Declarations.registered() ? AdaptIds.Effects.VEIL : INVISIBILITY,
+        ticks, 0).withParticles(false).withIcon(false));
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + getConfig().vanishMillis);
     StealthSmoke.shakeOff(player, getConfig().huntRadius);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_UNSEEN_VANISH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .burst(Particles.SMOKE, 12, 0.4D)
-        .ring(Particles.SQUID_INK, 0.7D, 10, 0.05D);
+        .ring(Particles.SQUID_INK, 0.7D, 10, 0.05D));
   }
 
   /** Witherblade, whose no-healing the strike borrows; null when it is missing or disabled. */

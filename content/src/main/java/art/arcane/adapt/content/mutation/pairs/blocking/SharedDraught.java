@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -19,6 +24,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Blocking leading Brewing, third ability: covering an ally with Interpose shares your helpful potion effects with them. */
 public final class SharedDraught extends ShieldAbility<SharedDraught.Config> {
+  private static final Rgb DRAUGHT = Rgb.of(0x7FD36B);
   private final Map<UUID, Map<UUID, Long>> shared = playerState();
 
   public SharedDraught(MutationSlot slot) {
@@ -77,8 +84,10 @@ public final class SharedDraught extends ShieldAbility<SharedDraught.Config> {
         ally.addEffect(effect);
       }
     });
-    fx(ally.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, guard)
-        .particle(Particles.HAPPY_VILLAGER, 12, 0, 0.3D, 0.6D, 0.3D, 0.05D);
+    GuardFx.tether(this, guard, ally, BlockingDeclarations.CUE_INTERPOSE, DRAUGHT, guard, (FxEmitter none) -> {
+    });
+    cue(ally.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_DRAUGHT_SHARE, FxArgs.builder().color("tint", DRAUGHT).build()), FxPriority.COMBAT, FxKind.AESTHETIC, guard, (FxEmitter fallback) -> fallback
+        .particle(Particles.HAPPY_VILLAGER, 12, 0, 0.3D, 0.6D, 0.3D, 0.05D));
     return Outcome.lasting(ally, ticks);
   }
 

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +20,7 @@ import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -82,10 +86,15 @@ public final class BurningCleave extends PairAbility<BurningCleave.Config> {
     if (cone.isEmpty() && !sundered) {
       return Outcome.MISSED;
     }
-    fx(primary.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    FxCue sweep = new FxCue(NetherDeclarations.Cues.FLAME_SWEEP, FxArgs.builder()
+        .number("yaw", player.location().yaw())
+        .number("radius", getConfig().radius)
+        .number("arc", getConfig().halfArcDegrees * 2D)
+        .build());
+    cue(primary.location().add(0D, 1D, 0D), sweep, FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .arc(Particles.FLAME, getConfig().radius, 12, Math.toRadians(player.location().yaw() + 90D),
             Math.toRadians(getConfig().halfArcDegrees * 2D), 0D)
-        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.2F);
+        .sound(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.2F));
     return Outcome.INSTANT;
   }
 

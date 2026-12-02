@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import java.util.Map;
+import java.util.UUID;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,6 +46,7 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
   private static final long RECONCILE_INTERVAL_MS = 1000L;
 
   private final KineticsJumpBoost boost = new KineticsJumpBoost(this, cooldowns());
+  private final MotionGrant kernel = MotionGrant.of(KineticsMotionIds.KERNEL_MOON_HOP);
 
   public KineticsMoonJump() {
     super(ID);
@@ -47,6 +55,20 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
     setIcon(Id.minecraft("rabbit_foot"));
     setInterval(RECONCILE_INTERVAL_MS);
     pulseOwners(this::getInterval, this::reconcileBaseJump);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    Hop hop = preference(p, HOP);
+    double jump = preferenceEnabled(p, BASE_JUMP) && level > 0
+        ? KineticsJumpPhysics.strengthForHeight(baseJumpHeight(level)) : KineticsJumpPhysics.VANILLA_JUMP_STRENGTH;
+    kernel.sync(p, ID, new MotionTuning(hop == Hop.NEVER ? 0 : level, Map.of(
+        "jump", jump,
+        "hop", getJumpBonus(level),
+        "gravity", 1.0D - getGravityReduction(level),
+        "floatTicks", (double) getFloatWindowTicks(level),
+        "sneakOnly", hop == Hop.SNEAK ? 1.0D : 0.0D)));
   }
 
   @Override
@@ -71,6 +93,7 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
   @Override
   public void unregister() {
     super.unregister();
+    kernel.clear(ID);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -84,7 +107,7 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
       }
 
       applyBaseJump(p, level);
-      if (preference(p, HOP) == Hop.NEVER || (preference(p, HOP) == Hop.SNEAK && !p.isSneaking()) || !canUse(p)) {
+      if (MotionGrant.live() || preference(p, HOP) == Hop.NEVER || (preference(p, HOP) == Hop.SNEAK && !p.isSneaking()) || !canUse(p)) {
         return;
       }
 
@@ -159,9 +182,10 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
   }
 
   public static void hopFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .ring(Particles.CLOUD, 0.6D, 8, 0.05D)
-        .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 0.7F);
+    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_MOON_HOP), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx
+            .ring(Particles.CLOUD, 0.6D, 8, 0.05D)
+            .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 0.7F));
   }
 
   @ConfigDescription("Each level raises every jump by 0.5 blocks; sneak-jump for an additional floaty, low-gravity hop.")

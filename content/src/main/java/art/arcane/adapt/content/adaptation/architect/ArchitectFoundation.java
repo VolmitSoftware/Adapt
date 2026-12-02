@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -40,6 +44,8 @@ import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -58,6 +64,8 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +83,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
   private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
   public final Map<UUID, Integer> blockPower;
   public final Map<UUID, Long> cooldowns;
+  private Subscription foundationKey = Subscription.NONE;
   private final Map<UUID, Boolean> active;
   private final ArchitectTemporaryBlocks temporaryBlocks;
 
@@ -87,9 +96,9 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     cooldowns = playerState();
     active = playerState();
     temporaryBlocks = new ArchitectTemporaryBlocks(this, "architect-foundation", (BlockRef block) ->
-        fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.AESTHETIC, null)
+        cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_FADE), FxPriority.TRAIL, FxKind.AESTHETIC, null, (FxEmitter fallback) -> fallback
             .burst(Particles.ASH, 4, 0.2D)
-            .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.0f));
+            .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.0f)));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("scaffolding"))
         .key("challenge_architect_foundation_1k")
@@ -108,7 +117,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, EMPTY_HAND, DURATION, CONTROL);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, EMPTY_HAND, DURATION, CONTROL), EMPTY_HAND);
   }
 
   @Override
@@ -119,6 +128,8 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
   @Override
   protected void onRuntimeActivated() {
     temporaryBlocks.recoverLoadedChunks();
+    foundationKey = BindingRoute.hold(this, ArchitectDeclarations.BIND_FOUNDATION,
+        (PlayerRef player) -> toggled(player, true, null), (PlayerRef player) -> toggled(player, false, null));
   }
 
   @Override
@@ -139,7 +150,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() && preference(p, CONTROL) == Control.HOLD) {
+    if (!holding(p) && preference(p, CONTROL) == Control.HOLD) {
       return;
     }
 
@@ -149,7 +160,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     }
 
     withPlayerThread(p, e, () -> {
-      if ((!p.isSneaking() && preference(p, CONTROL) == Control.HOLD) || !active.containsKey(id) || !isPlayerEnabled(p)) {
+      if ((!holding(p) && preference(p, CONTROL) == Control.HOLD) || !active.containsKey(id) || !isPlayerEnabled(p)) {
         return;
       }
       placeFoundation(p, to);
@@ -200,9 +211,10 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
     if (power != startPower) {
       float pitch = (float) (0.8D + (0.8D * (power / (double) Math.max(1, getConfig().maxBlocks))));
-      fx(location, FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .dustRing(new Rgb(120, 255, 200), 0.6D, 12, 0.8F)
-          .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7f, pitch);
+      cue(location, FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_FORM), FxPriority.TRAIL, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .dustRing(new Rgb(120, 255, 200), 0.6D, 12, 0.8F)
+              .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7f, pitch));
     }
 
     blockPower.put(id, power);
@@ -241,9 +253,20 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
+    if (!BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_FOUNDATION)) {
+      return;
+    }
+    toggled(e.player(), e.isSneaking(), e);
+  }
+
+  /** Whether the player holds the foundation down: its binding where keys are reported, else sneaking. */
+  public static boolean holding(PlayerRef player) {
+    return !BindingRoute.vanilla(player, ArchitectDeclarations.BIND_FOUNDATION) ? BindingRoute.down(player, ArchitectDeclarations.BIND_FOUNDATION) : player.isSneaking();
+  }
+
+  private void toggled(PlayerRef p, boolean pressed, @Nullable Cancellable e) {
     UUID id = p.uuid();
-    if (active.containsKey(id) && (preference(p, CONTROL) == Control.LATCH ? e.isSneaking() : !e.isSneaking())) {
+    if (active.containsKey(id) && (preference(p, CONTROL) == Control.LATCH ? pressed : !pressed)) {
       withPlayerThread(p, e, () -> deactivateFoundation(p, id));
       return;
     }
@@ -257,8 +280,8 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
       boolean ready = !hasCooldown(id);
       boolean activeNow = active.containsKey(id);
 
-      if (e.isSneaking() && ready && !activeNow
-          && (!preferenceEnabled(p, EMPTY_HAND) || p.inventory().mainHand().type().isAir())) {
+      if (pressed && ready && !activeNow
+          && (!BindingRoute.inputOn(this, p, EMPTY_HAND) || p.inventory().mainHand().type().isAir())) {
         active.put(id, Boolean.TRUE);
         int power = getBlockPower(getLevelPercent(p));
         blockPower.put(id, power);
@@ -295,9 +318,9 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     } else {
       cooldowns.remove(playerId);
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_SPENT), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
         .dustRing(new Rgb(128, 128, 128), 1.0D, 16, 1.0F)
-        .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_SCULK_CATALYST_BREAK, 1.0f, 0.81f);
+        .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_SCULK_CATALYST_BREAK, 1.0f, 0.81f));
   }
 
   private void scheduleCooldownReady(PlayerRef player, UUID playerId, long deadline) {
@@ -321,9 +344,9 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
     cooldowns.remove(playerId, deadline);
     if (player.isOnline() && hasActiveAdaptation(player)) {
-      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+      cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_READY), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
           .dustRing(new Rgb(120, 255, 200), 1.2D, 16, 1.0F)
-          .chord(Sounds.BLOCK_BEACON_ACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.81f);
+          .chord(Sounds.BLOCK_BEACON_ACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.81f));
     }
   }
 
@@ -334,6 +357,8 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
   @Override
   public void unregister() {
+    foundationKey.cancel();
+    foundationKey = Subscription.NONE;
     super.unregister();
     temporaryBlocks.clear();
     active.clear();

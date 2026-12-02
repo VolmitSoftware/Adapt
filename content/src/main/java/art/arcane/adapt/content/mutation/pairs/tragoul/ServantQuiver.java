@@ -4,11 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.tragoul.ServantRise;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -59,6 +65,8 @@ public final class ServantQuiver extends PairAbility<ServantQuiver.Config> {
     if (level <= 0 || !draw(owner, servant)) {
       return;
     }
+    Fx.attach(this, arrow, new FxCue(TragOulDeclarations.CUE_OWNER_TRAIL,
+        FxArgs.builder().color("tint", ServantRise.ownerTint(owner.uuid())).build()), FxKind.AESTHETIC, owner);
     if (windows.isOpen(owner)) {
       stamp(arrow, level);
     } else {

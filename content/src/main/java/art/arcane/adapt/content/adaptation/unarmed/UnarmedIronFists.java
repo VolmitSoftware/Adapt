@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -37,6 +40,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -114,10 +118,12 @@ public class UnarmedIronFists extends SimpleAdaptation<UnarmedIronFists.Config> 
     addStat(p, "unarmed.iron-fists.iron-hits", 1);
     double levelPercent = getLevelPercent(attack.level());
     if (levelPercent >= 0.4) {
-      fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.15D, 0.0D)
-          .particle(Particles.ELECTRIC_SPARK, 1, 0, 1.0D, 0, 0.1D, 0.0D)
-          .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, (float) (1.4D + (levelPercent * 0.3D)));
+      float pitch = (float) (1.4D + (levelPercent * 0.3D));
+      cue(e.entity().location().add(0, 1.0D, 0), new FxCue(UnarmedDeclarations.cue("iron_fists"),
+              FxArgs.builder().number("pitch", pitch).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx.particle(Particles.CRIT, 3, 0, 0, 0, 0.15D, 0.0D)
+              .particle(Particles.ELECTRIC_SPARK, 1, 0, 0, 0, 0.1D, 0.0D)
+              .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, pitch));
     }
   }
 
@@ -149,10 +155,10 @@ public class UnarmedIronFists extends SimpleAdaptation<UnarmedIronFists.Config> 
     Long last = lastPunchedBlock.get(p.uuid());
     if (last == null || last != key) {
       lastPunchedBlock.put(p.uuid(), key);
-      fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .particle(Particles.blockCrack(block.state()), 4, 0, 0, 0, 0.1D, 0.02D)
-          .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.1D, 0.0D)
-          .sound(Sounds.BLOCK_STONE_HIT, 0.35F, 0.8F);
+      cue(block.center(), FxCue.of(UnarmedDeclarations.cue("stage_spark")), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx.particle(Particles.blockCrack(block.state()), 4, 0, 0, 0, 0.1D, 0.02D)
+              .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.1D, 0.0D)
+              .sound(Sounds.BLOCK_STONE_HIT, 0.35F, 0.8F));
     }
   }
 

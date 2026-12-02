@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,9 +64,11 @@ public final class FieldMend extends PairAbility<FieldMend.Config> {
     }
     ItemRef pickaxe = e.item();
     pickaxe.setDamage(Math.max(0, pickaxe.damage() - byLevel(getConfig().repairByLevel, use.level())));
-    fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_INGOT_PATCH, FxArgs.EMPTY, FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.WAX_ON, 8, 0, 0.3D, 0, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.4F);
+        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

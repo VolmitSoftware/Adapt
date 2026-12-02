@@ -1,5 +1,16 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -36,6 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class MomentumBank extends Signature<MomentumBank.Config> {
   private static final double SPRINT_FACTOR = 1.3D;
   private static final String CARRY_SLOT = "momentum-carry";
+  private static final int BAR_FILL_TICKS = 6;
   private final Map<UUID, Deposit> deposits = playerState();
   private final Map<UUID, Carry> carries = playerState();
   private final Map<UUID, EntityAttemptSmashAttackEvent> smashes = new ConcurrentHashMap<>();
@@ -113,6 +125,11 @@ public final class MomentumBank extends Signature<MomentumBank.Config> {
     }
     double carry = Math.min(getConfig().carryCap, deposit.bonus());
     int ticks = carryTicks(level);
+    LayerPort.current().hide(p, KineticsMotionIds.LAYER_COILS);
+    ScreenPort.current().clearHud(p, HudWidgets.CHARGE_BAR);
+    cue(p.location(), new FxCue(KineticsMotionIds.CUE_MOMENTUM_BANK, FxArgs.builder().number("bank", deposit.bonus())
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+        });
     AdaptAttributeService.get().applyTimed(p, getId().toString(), CARRY_SLOT, Attributes.MOVEMENT_SPEED, carry,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     carries.put(p.uuid(), new Carry(carry, System.currentTimeMillis() + (ticks * 50L)));
@@ -128,7 +145,25 @@ public final class MomentumBank extends Signature<MomentumBank.Config> {
     double bonus = banked(p.attributeValue(Attributes.MOVEMENT_SPEED) / (1D + own),
         p.attributeBase(Attributes.MOVEMENT_SPEED), p.isSprinting());
     if (bonus >= getConfig().minimumBonus) {
-      deposits.put(p.uuid(), new Deposit(bonus, System.currentTimeMillis()));
+      Deposit previous = deposits.get(p.uuid());
+      Deposit banked = new Deposit(bonus, System.currentTimeMillis());
+      deposits.put(p.uuid(), banked);
+      LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_COILS)
+          .value((int) Math.min(5, Math.ceil(bonus * 10D))).forTicks((int) (getConfig().bankMillis / 50L)));
+      showBar(p, previous == null ? 0D : previous.bonus(), bonus, banked);
+    }
+  }
+
+  private void showBar(PlayerRef p, double from, double bonus, Deposit banked) {
+    double cap = Math.max(1.0E-6D, getConfig().carryCap);
+    FxArgs bar = FxArgs.builder().number(HudWidgets.FROM, Math.min(1D, from / cap)).number(HudWidgets.VALUE,
+        Math.min(1D, bonus / cap)).integer(HudWidgets.TICKS, BAR_FILL_TICKS).build();
+    if (ScreenPort.current().hud(p, HudWidgets.CHARGE_BAR, bar)) {
+      AdaptApi.scheduler().runEntity(p, () -> {
+        if (deposits.get(p.uuid()) == banked) {
+          ScreenPort.current().clearHud(p, HudWidgets.CHARGE_BAR);
+        }
+      }, getConfig().bankMillis / 50L);
     }
   }
 

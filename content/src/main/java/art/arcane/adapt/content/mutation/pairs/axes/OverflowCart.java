@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -8,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -17,7 +19,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,8 +70,19 @@ public final class OverflowCart extends PairAbility<OverflowCart.Config> {
         sent.add(drop);
       }
     }
+    LivingRef cart = gatherer;
+    boolean flown = false;
     for (ItemEntityRef drop : sent) {
-      drop.teleport(gatherer.location().add(0D, 0.5D, 0D), TeleportCause.PLUGIN);
+      if (AxeFidelity.flyIn(drop.item(), drop.location(), cart)) {
+        flown = true;
+        AdaptApi.scheduler().runEntity(drop, () -> drop.teleport(cart.location().add(0D, 0.5D, 0D), TeleportCause.PLUGIN),
+            AxeFidelity.FLY_IN_TICKS);
+      } else {
+        drop.teleport(cart.location().add(0D, 0.5D, 0D), TeleportCause.PLUGIN);
+      }
+    }
+    if (flown && !sent.isEmpty()) {
+      AxesKit.carry(cart, sent.get(0).item(), getConfig().cargoTicks);
     }
     return sent.isEmpty() ? Outcome.MISSED : Outcome.INSTANT;
   }
@@ -89,5 +101,7 @@ public final class OverflowCart extends PairAbility<OverflowCart.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks around you the Gatherer golem is found in at levels 1, 2 and 3.", impact = "Higher values reach golems farther off.")
     double[] rangeByLevel = {8D, 12D, 16D};
+    @ConfigDoc(value = "Ticks the Gatherer shows overflow as carried cargo on modded servers.", impact = "Higher values keep the cargo in view longer.")
+    int cargoTicks = 100;
   }
 }

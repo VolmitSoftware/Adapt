@@ -1,7 +1,11 @@
 package art.arcane.adapt.content.adaptation.pickaxe;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -40,7 +44,13 @@ public final class PickaxeHardening {
       return step;
     }
 
-    p.addEffect(EffectInstance.of(RESISTANCE, effectDurationTicks, tier - 1).withParticles(false));
+    if (Declarations.registered()) {
+      p.addEffect(EffectInstance.of(RESISTANCE, effectDurationTicks, tier - 1).withParticles(false).withIcon(false));
+      p.addEffect(EffectInstance.of(AdaptIds.Effects.STONE_SKIN, effectDurationTicks, tier - 1).withParticles(false));
+    } else {
+      p.addEffect(EffectInstance.of(RESISTANCE, effectDurationTicks, tier - 1).withParticles(false));
+    }
+    AxeFidelity.layer(p, PickaxesDeclarations.LAYER_STONE_PLATES, tier, effectDurationTicks);
     return step;
   }
 

@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftRemoteContainers;
 import art.arcane.adapt.content.item.BoundEnderPearl;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -23,6 +27,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
@@ -32,14 +38,21 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Rift leading Seaborne, second ability: sneak-left-click air with a Reliquary Portkey to bind the sunken chest or
  * barrel you look at through the water, up to the level's reach. Remote Access then opens it as any bound container.
  */
 public final class SalvagePortkey extends PairAbility<SalvagePortkey.Config> {
+  private static final Id CUE = Id.adapt("rift/salvage_portkey");
+
   private static final Id WATER = Id.minecraft("water");
+  private static final int AIM_TICKS = 6;
+  private final Map<UUID, Long> aimed = new ConcurrentHashMap<>();
   private static final Set<Id> SUNKEN = Set.of(Id.minecraft("chest"), Id.minecraft("trapped_chest"), Id.minecraft("barrel"));
   private static final BlockFace[] FACES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
   private static final double STEP = 0.25D;
@@ -102,11 +115,40 @@ public final class SalvagePortkey extends PairAbility<SalvagePortkey.Config> {
         player.world().dropItemNaturally(player.location().position(), leftover);
       }
     }
-    fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    RiftFidelity.tether(player, "salvage-bind", RiftFidelity.hand(player), target.location().add(0.5D, 0.5D, 0.5D), 30);
+    RiftFidelity.outlineBlock(player, "salvage-aim", target.location(), RiftFidelity.TEAR, 40);
+    cue(target.location().add(0.5D, 0.5D, 0.5D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, 0.7D, 10, 0.0D)
         .particle(Particles.BUBBLE, 10, 0D, 0.6D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F));
     return Outcome.INSTANT;
+  }
+
+  /** While sneaking with a Portkey, the sunken container the look would bind stays outlined through the water. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (!player.isSneaking() || !MarkPort.current().renders(player)
+        || !BoundEnderPearl.isBindableItem(player.inventory().mainHand())) {
+      return;
+    }
+    long tick = AdaptApi.platform().host().currentTick();
+    Long last = aimed.get(player.uuid());
+    if (last != null && tick - last < AIM_TICKS) {
+      return;
+    }
+    aimed.put(player.uuid(), tick);
+    int level = getActiveLevel(player);
+    BlockRef target = level <= 0 ? null : sunkenTarget(player, reach(level));
+    if (target != null) {
+      RiftFidelity.outlineBlock(player, "salvage-aim", target.location(), RiftFidelity.TEAR, AIM_TICKS + 2);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    aimed.remove(e.player().uuid());
   }
 
   /** The first block past air and water along the player's look, when it is a chest or barrel touching water. */

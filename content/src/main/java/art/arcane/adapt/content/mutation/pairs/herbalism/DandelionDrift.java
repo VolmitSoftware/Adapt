@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismMotion;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class DandelionDrift extends PairAbility<DandelionDrift.Config> {
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
   private static final int HOLD_TICKS = 10;
+  private static final double DRIFT_RATE = 0.08D;
   private final Map<UUID, Drift> drifting = new ConcurrentHashMap<>();
 
   public DandelionDrift(MutationSlot slot) {
@@ -65,8 +73,8 @@ public final class DandelionDrift extends PairAbility<DandelionDrift.Config> {
   private void tend(PlayerRef player) {
     int level = getActiveLevel(player);
     Drift drift = drifting.get(player.uuid());
-    boolean falling = level > 0 && player.isSneaking() && !player.isOnGround() && !player.isFlying()
-        && player.velocity().y() < 0D && player.foodLevel() > 0 && HerbalismParts.holdsFlower(player);
+    boolean falling = level > 0 && drifts(player) && !player.isOnGround() && !player.isFlying()
+        && player.velocity().y() < 0D && player.foodLevel() > 0;
     if (!falling) {
       if (drift != null) {
         drifting.remove(player.uuid());
@@ -93,17 +101,30 @@ public final class DandelionDrift extends PairAbility<DandelionDrift.Config> {
     hold(player);
   }
 
+  /** Sneaking with a flower in hand while the drift binding follows Sneak; else holding the binding. */
+  private static boolean drifts(PlayerRef player) {
+    return BindingRoute.vanilla(player, HerbalismDeclarations.DRIFT)
+        ? player.isSneaking() && HerbalismParts.holdsFlower(player)
+        : BindingRoute.down(player, HerbalismDeclarations.DRIFT);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     drifting.put(player.uuid(), new Drift(player.location().y()));
     hold(player);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.SPORE_BLOSSOM_AIR, 10, 0, 0.6D, 0, 0.6D, 0.01D);
+    HerbalismFidelity.cue(this, player.location(), "drift_lift", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.SPORE_BLOSSOM_AIR, 10, 0, 0.6D, 0, 0.6D, 0.01D));
     return Outcome.lasting(player, HOLD_TICKS);
   }
 
-  private static void hold(PlayerRef player) {
+  /** Food is paid: the client glides on the drift binding where it predicts motion, else Slow Falling holds. */
+  private void hold(PlayerRef player) {
+    if (ExcavationFidelity.charge(player, HerbalismMotion.DANDELION_DRIFT, getActiveLevel(player),
+        Map.of("rate", DRIFT_RATE), 1)) {
+      return;
+    }
     player.addEffect(EffectInstance.of(SLOW_FALLING, HOLD_TICKS, 0).withParticles(false).withIcon(false));
   }
 

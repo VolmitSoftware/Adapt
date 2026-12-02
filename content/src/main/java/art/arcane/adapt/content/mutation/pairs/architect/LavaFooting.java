@@ -1,6 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.world.SurfaceSpec;
+import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -33,10 +41,13 @@ import java.util.UUID;
  * no cost to its budget, and you never catch fire standing on it. It melts back after you step off.
  */
 public final class LavaFooting extends PairAbility<LavaFooting.Config> {
+  private static final Id SURFACE = Id.adapt("architect/lava_footing");
+  private static final int SURFACE_TICKS = 40;
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id BASALT = Id.minecraft("smooth_basalt");
   private final ArchitectBlockMarks basalt = new ArchitectBlockMarks();
   private final Map<UUID, Integer> laid = playerState();
+  private Subscription resetKey = Subscription.NONE;
 
   public LavaFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("smooth_basalt"));
@@ -48,7 +59,14 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    resetKey = BindingRoute.on(this, ArchitectDeclarations.BIND_FOUNDATION, (PlayerRef player) -> laid.remove(player.uuid()));
+  }
+
+  @Override
   public void unregister() {
+    resetKey.cancel();
+    resetKey = Subscription.NONE;
     for (BlockRef block : basalt.clear()) {
       if (BASALT.equals(block.type())) {
         block.setType(LAVA, true);
@@ -59,7 +77,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking()) {
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_FOUNDATION)) {
       laid.remove(e.player().uuid());
     }
   }
@@ -75,7 +93,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
       player.setFireTicks(0);
       return;
     }
-    if (player.isSneaking() && LAVA.equals(under.type()) && Footing.using(player)) {
+    if (ArchitectFoundation.holding(player) && LAVA.equals(under.type()) && Footing.using(player)) {
       fire(player, null, under.center(), false, under);
     }
   }
@@ -115,6 +133,14 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
     if (lava == null || !LAVA.equals(lava.type()) || used >= byLevel(getConfig().blocksByLevel, use.level())
         || !canBlockPlace(player, lava.location())) {
       return Outcome.MISSED;
+    }
+    SurfacePort surfaces = SurfacePort.current();
+    if (surfaces.available() && surfaces.grant(player, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, 1.5D,
+        SURFACE_TICKS)).isPresent()) {
+      laid.put(player.uuid(), used + 1);
+      cue(lava.center(), FxCue.of(ArchitectDeclarations.Cues.BASALT_CRUST), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_BASALT_BREAK, 0.6F, 1.2F));
+      return Outcome.INSTANT;
     }
     lava.setType(BASALT, false);
     basalt.add(lava);

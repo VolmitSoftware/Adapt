@@ -6,6 +6,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,12 +20,15 @@ import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
 import art.arcane.adapt.content.adaptation.sword.SwordBladeLore;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.item.ItemVariants;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -63,6 +69,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
   private static final String CURRENT_BLADE = "awakenedBladeAt";
   private static final String LAST_AWAKENING = "awakenedBladeIssued";
   private static final double VANILLA_CRIT = 1.5D;
+  private static final KernelGrants GAP_CLOSER = new KernelGrants(SwordsDeclarations.KERNEL_VERDICT);
 
   private final Map<UUID, Long> riposteUntil = playerState();
   private final Cooldowns lungeCooldowns = cooldowns();
@@ -158,10 +165,14 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
 
     lungeCooldowns.mark(p.uuid(), (long) getConfig().lungeCooldownMillis);
     double surge = Math.min(getConfig().lungeMaxSurge, (distance - getConfig().lungeStopShort) * getConfig().lungeSurgePerBlock);
-    SwordsLungeStrike.surge(p, surge, getConfig().lungeVerticalBoost);
-    fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-        .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F);
+    SwordsLungeStrike.surge(p, surge, getConfig().lungeVerticalBoost, GAP_CLOSER);
+    if (!GAP_CLOSER.granted(p)) {
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_VERDICT_LUNGE,
+              FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter emitter) -> emitter
+              .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
+              .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F));
+    }
     addStat(p, "swords.duelists-verdict.lunges", 1);
     cue(p, MutationCue.FIGHT);
   }
@@ -200,9 +211,11 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
       damage = Math.max(damage, target.health() + target.absorption() + 1D);
       e.setIgnoreReductions(true);
       addStat(attacker, "swords.duelists-verdict.verdicts", 1);
-      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
-          .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D)
-          .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F);
+      cue(target.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_VERDICT_STRIKE, FxArgs.builder()
+              .vector("direction", attacker.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
+          (FxEmitter emitter) -> emitter
+              .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D)
+              .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F));
     }
     if (damage != e.damage()) {
       e.setDamage(damage);
@@ -283,7 +296,21 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
     return item.data().getOrDefault(KILLS_KEY, 0);
   }
 
+  @Override
+  public void unregister() {
+    GAP_CLOSER.close();
+    super.unregister();
+  }
+
   private void applyBladeLore(ItemRef item) {
+    int kills = kills(item);
+    int tier = kills >= getConfig().verdictKills ? 3 : kills >= getConfig().lungeKills ? 2 : kills >= getConfig().riposteKills ? 1 : 0;
+    if (SwordsDeclarations.AWAKENED.write(item, new SwordsDeclarations.Awakened(kills, tier))) {
+      if (!ItemVariants.shows(item, ItemVariants.BLAZE_HEIRLOOM)) {
+        ItemVariants.apply(item, ItemVariants.AWAKENED);
+      }
+      return;
+    }
     SwordBladeLore.replace(item, LORE_KEY, null,
         TextFormat.GOLD + Text.key("adapt.upgrade.swords.duelists_verdict.blade").withMarkup("kills", String.valueOf(kills(item))).resolve());
   }

@@ -55,8 +55,8 @@ public final class ChronoTimeBombItem {
       return false;
     }
 
-    if (stack.type().equals(LINGERING_POTION)) {
-      return STORED.has(stack);
+    if (STORED.has(stack)) {
+      return true;
     }
 
     if (stack.type().equals(CLOCK)) {

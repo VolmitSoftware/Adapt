@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -33,12 +37,15 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -53,6 +60,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.UUID;
@@ -67,6 +75,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   private static final int SUPER_JUMP_LEVELS = 4;
 
   private final Cooldowns cooldowns = cooldowns();
+  private Subscription chargeKey = Subscription.NONE;
 
   public AgilitySuperJump() {
     super(ID);
@@ -89,6 +98,23 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
         .build());
     registerMilestone("challenge_agility_super_jump_100", "agility.super-jump.jumps", 100, 300);
     registerMilestone("challenge_agility_super_jump_5k", "agility.super-jump.jumps", 5000, 1500);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    chargeKey = BindingRoute.hold(this, AgilityDeclarations.SUPER_JUMP, this::chargeStart, this::chargeEnd);
+  }
+
+  @Override
+  public void unregister() {
+    chargeKey.cancel();
+    super.unregister();
+  }
+
+  /** Whether the player holds the charge: sneak, or the Super Jump binding once it has a key of its own. */
+  public static boolean charging(PlayerRef p) {
+    return BindingRoute.vanilla(p, AgilityDeclarations.SUPER_JUMP) ? p.isSneaking()
+        : BindingRoute.down(p, AgilityDeclarations.SUPER_JUMP);
   }
 
   static double jumpHeight(double minimumHeight, double maximumHeight, int level) {
@@ -123,7 +149,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     PlayerRef p = player.player();
     AgilityHighJump.remove(this, p);
-    if (hasActiveAdaptation(p) && (p.isSneaking() || preference(p, CONTROL) == Control.EVERY_JUMP)) {
+    if (hasActiveAdaptation(p) && (charging(p) || preference(p, CONTROL) == Control.EVERY_JUMP)) {
       applyBoost(p);
     }
   }
@@ -135,7 +161,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   }
 
   private void reconcileJump(PlayerRef p) {
-    if (isPlayerEnabled(p) && getActiveLevel(p) > 0 && (p.isSneaking() || preference(p, CONTROL) == Control.EVERY_JUMP)) {
+    if (isPlayerEnabled(p) && getActiveLevel(p) > 0 && (charging(p) || preference(p, CONTROL) == Control.EVERY_JUMP)) {
       applyBoost(p);
     } else {
       AgilityHighJump.remove(this, p);
@@ -154,20 +180,35 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
+    if (!BindingRoute.vanilla(p, AgilityDeclarations.SUPER_JUMP)) {
+      return;
+    }
     if (!e.isSneaking() && preference(p, CONTROL) == Control.SNEAK) {
       AgilityHighJump.remove(this, p);
       return;
     }
+    withAdaptedPlayer(p, e, () -> charge(p));
+  }
 
-    withAdaptedPlayer(p, e, () -> {
-      if (hasActiveAdaptation(p) && canUse(p)) {
-        applyBoost(p);
-      }
+  private void chargeEnd(PlayerRef p) {
+    if (preference(p, CONTROL) == Control.SNEAK) {
+      AgilityHighJump.remove(this, p);
+      return;
+    }
+    withAdaptedPlayer(p, () -> charge(p));
+  }
 
-      if (p.isOnGround()) {
-        AgilityHighJump.crouch(this, p);
-      }
-    });
+  private void chargeStart(PlayerRef p) {
+    withAdaptedPlayer(p, () -> charge(p));
+  }
+
+  private void charge(PlayerRef p) {
+    if (hasActiveAdaptation(p) && canUse(p)) {
+      applyBoost(p);
+    }
+    if (p.isOnGround()) {
+      AgilityHighJump.crouch(this, p);
+    }
   }
 
   @Handle
@@ -189,7 +230,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerJumpEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p) || (preference(p, CONTROL) == Control.SNEAK && !p.isSneaking())) {
+    if (!hasActiveAdaptation(p) || (preference(p, CONTROL) == Control.SNEAK && !charging(p))) {
       return;
     }
 
@@ -237,18 +278,22 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
 
 
   static void crouchFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-        .ring(Particles.CLOUD, 0.5D, 6, 0.05D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.35F);
+    Fx.cue(owner, p, FxCue.of(AgilityMotionIds.CUE_SUPER_JUMP_CHARGE), FxPriority.GAMEPLAY,
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+            .ring(Particles.CLOUD, 0.5D, 6, 0.05D)
+            .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.35F));
   }
 
   static void burstFx(Adaptation<?> owner, PlayerRef p, double apexHeight) {
     float topPitch = (float) Math.min(2.0D, 1.4D + apexHeight);
     double shockRadius = Math.max(0.6D, apexHeight * 1.5D);
     Loc at = p.location();
-    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+    FxCue cue = new FxCue(AgilityMotionIds.CUE_SUPER_JUMP, FxArgs.builder().number("apex", apexHeight)
+        .number("radius", shockRadius).vector("ground", new Vec3(at.x(), at.y(), at.z()))
+        .id("floor", at.world().blockAt(at).relative(BlockFace.DOWN).state().type()).build());
+    Fx.cue(owner, p, cue, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .column(Particles.CLOUD, 8, 1.2D)
         .ring(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), shockRadius, 10, 0.05D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, 0.7F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, topPitch, Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.3F, 0.7F);
+        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, 0.7F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, topPitch, Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.3F, 0.7F));
   }
 }

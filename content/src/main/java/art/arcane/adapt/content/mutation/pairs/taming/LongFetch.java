@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -20,12 +21,14 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Taming leading Hunter, second ability: Fetch wolves also go after the drops of mobs you killed far away, such as with
  * a bow, and bring them back to you.
  */
 public final class LongFetch extends PairAbility<LongFetch.Config> {
+  private static final Rgb PATH = Rgb.of(0xE8C468);
   private final WolfErrands errands = new WolfErrands();
 
   public LongFetch(MutationSlot slot) {
@@ -80,6 +83,8 @@ public final class LongFetch extends PairAbility<LongFetch.Config> {
       MobRef wolf = errands.idleWolf(player, reach, item.location(), (MobRef candidate) -> true);
       if (wolf != null && errands.send(player, wolf, item.location(), item.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
           WolfErrands.item(item, WolfErrands.toOwner()))) {
+        GuardFx.line("taming-long-fetch", item.uuid().toString(), player, player.location().add(0, 0.1D, 0),
+            item.location().add(0, 0.1D, 0), PATH, (int) (getConfig().tripMillis / 50L));
         sent++;
       }
     }

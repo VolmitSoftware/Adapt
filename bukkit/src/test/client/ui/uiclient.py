@@ -58,11 +58,13 @@ screenshot {path} | wait-screen {class?,title?,none?,timeoutMs} | connect {addre
 rejoin after a kick) | quit. Coordinates are GUI-scaled; input is
 synthetic and never touches the real pointer. Gameplay input (works with no grabbed pointer):
 hold {action: attack|use|forward|back|left|right|jump|sneak|sprint, down: true|false, ticks?} keeps that key mapping
-down every client tick until released or for `ticks` ticks (a held attack mines the block under the crosshair) |
+down every client tick until released or for `ticks` ticks (a held attack mines the block under the crosshair) and
+reports its bound key or mouse button as physically down (InputConstants.isKeyDown, MouseHandler.isLeftPressed) |
 press-action {action} queues one press of that mapping, as a click would (attack hits the crosshair entity or
-swings at the air) | release (lets go of every held action) | jump-sequence {presses: [tick offsets], tap} presses jump for tap
-ticks at each offset (client ticks from the call) and records player.jumpTrace (per tick: jump key, ground, x/y/z,
-mayfly, flying) until landing | look {yaw, pitch} turns the player (pitch 90 = straight down) |
+swings at the air), with the bound key or button physically down for 2 ticks | release (lets go of every held
+action) | jump-sequence {presses: [tick offsets], tap, action?} presses jump or the named action (mapping and physical key or
+button) for tap ticks at each offset (client ticks from the call) and records player.jumpTrace (per tick: jump key, ground, x/y/z, mayfly, flying)
+until landing | look {yaw, pitch} turns the player (pitch 90 = straight down) |
 clear-events (empties the recorded vanilla action bar messages and toasts) |
 trace-entities {ticks, radius} records arrows and living entities within radius blocks every client tick for ticks
 ticks as the client simulates them (player.entityTrace: t, id, arrow, x/y/z, vx/vy/vz, glowing, hurt, health), plus the
@@ -537,8 +539,8 @@ class Session:
     def release(self) -> dict:
         return self.op('release')
 
-    def jump_sequence(self, presses: list[int], tap: int = 2) -> dict:
-        return self.op('jump-sequence', presses=presses, tap=tap)
+    def jump_sequence(self, presses: list[int], tap: int = 2, action: str = 'jump') -> dict:
+        return self.op('jump-sequence', presses=presses, tap=tap, action=action)
 
     def look(self, yaw: float, pitch: float) -> dict:
         return self.op('look', yaw=yaw, pitch=pitch)
@@ -796,6 +798,21 @@ def wait_server(server: Path, timeout: float = 600) -> None:
     raise TimeoutError('Server did not start within ' + str(timeout) + ' s')
 
 
+def wait_ticking(console: Rcon, timeout: float = 600) -> None:
+    """Returns once the server thread answers a console command. Fabric and Forge run their server-started hooks after
+    "Done" and before the tick loop, and a client that connects in that window gets a bare "Disconnected"."""
+    deadline: float = time.monotonic() + timeout
+    while True:
+        try:
+            console.command('list')
+            return
+        except (OSError, ConnectionError) as failure:
+            console.close()
+            if time.monotonic() >= deadline:
+                raise TimeoutError('Server thread did not answer within ' + str(timeout) + ' s') from failure
+            time.sleep(0.5)
+
+
 @contextlib.contextmanager
 def launch(target: Target, output: Path | None = None, client_adapt: Path | None = None,
            server_adapt: Path | None = None, properties: list[str] | None = None,
@@ -931,6 +948,7 @@ def start_server(target: Target, mux: Multiplexor, server_name: str, server_jar:
         subprocess.run([str(MULTIPLEXOR / 'start.sh'), '--consumer', mux.consumer, 'runtime', 'start', server_name, '--no-console'],
                        cwd=MULTIPLEXOR, env=environment, check=True, capture_output=True, timeout=300)
     wait_server(server)
+    wait_ticking(console)
     server_port = int(server_properties(server / 'server.properties')['server-port'])
     log(f'Server ready on {server_port}')
     return server_port

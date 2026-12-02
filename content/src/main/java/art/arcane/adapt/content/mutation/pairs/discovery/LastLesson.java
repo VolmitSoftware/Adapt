@@ -3,13 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +32,7 @@ import java.util.UUID;
  * next sword hit within a few seconds heals you for part of its damage.
  */
 public final class LastLesson extends PairAbility<LastLesson.Config> {
+  private static final Rgb LIFE_GOLD = new Rgb(255, 200, 60);
   private final StatWatch saves = new StatWatch();
   private final Map<UUID, Long> ready = playerState();
 
@@ -89,8 +92,8 @@ public final class LastLesson extends PairAbility<LastLesson.Config> {
       return Outcome.MISSED;
     }
     player.heal(amount);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.HEART, Math.max(1, (int) Math.round(amount / 2D)), 0.4D);
+    int hearts = Math.max(1, (int) Math.round(amount / 2D));
+    DrawnLines.draw(this, hit.entity(), player, LIFE_GOLD, player, (FxEmitter emitter) -> emitter.burst(Particles.HEART, hearts, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -1,0 +1,30 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:brewing/drip",
+        "color": "$tint",
+        "count": 8,
+        "spread": 0.3
+      },
+      "sound": {
+        "id": "minecraft:entity.splash_potion.break",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:brewing/bubble_pop",
+        "color": "$tint",
+        "count": 3,
+        "spread": 0.2
+      }
+    }
+  ]
+}

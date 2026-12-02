@@ -25,6 +25,10 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.integration.TreeFelling;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -34,13 +38,20 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -51,8 +62,14 @@ import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
   public static final Id ID = Id.adapt("axe/iris_feller");
+  private static final BlockFace[] NEIGHBOURS = {BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST,
+      BlockFace.WEST, BlockFace.DOWN};
+  private static final int CRACK_STAGE = 6;
+  private static final int CRACK_TICKS = 10;
+  private static final int POUR_TICKS = 10;
   private final Map<UUID, IrisFellerRunHooks> activeRuns = playerState();
   private final Cooldowns activationCooldown = cooldowns();
+  private Subscription keys = Subscription.NONE;
 
   public AxeIrisFeller() {
     super(ID);
@@ -71,13 +88,29 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
     };
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    keys = BindingRoute.on(this, AxesDeclarations.Bindings.VEINMINE, this::stopRun);
+  }
+
+  @Override
+  public void unregister() {
+    keys.cancel();
+    keys = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle
   public void on(PlayerToggleSneakEvent event) {
-    if (event.isSneaking()) {
-      IrisFellerRunHooks run = activeRuns.remove(event.player().uuid());
-      if (run != null) {
-        run.cancelled = true;
-      }
+    if (event.isSneaking() && BindingRoute.vanilla(event.player(), AxesDeclarations.Bindings.VEINMINE)) {
+      stopRun(event.player());
+    }
+  }
+
+  private void stopRun(PlayerRef player) {
+    IrisFellerRunHooks run = activeRuns.remove(player.uuid());
+    if (run != null) {
+      run.cancelled = true;
     }
   }
 
@@ -103,6 +136,34 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
     statLore(element, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(), 1), 5);
     element.addLore(TextFormat.ITALIC + Text.key("adapt.axe.iris_feller.lore6").resolve());
     element.addLore(TextFormat.ITALIC + Text.key("adapt.axe.iris_feller.lore7").resolve());
+  }
+
+  /**
+   * Each log Iris erodes during a run pops in woodchips, and the logs touching it take a crack, so the erosion reads
+   * as a wave climbing the tree.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void onEroded(BlockBreakEvent event) {
+    PlayerRef player = event.player();
+    if (event.isCancelled() || !activeRuns.containsKey(player.uuid()) || !Integrations.isFellingBreak(event)) {
+      return;
+    }
+    BlockRef log = event.block();
+    AxeFidelity.cue(this, log.center(), AxesDeclarations.CUE_IRIS_POP, FxArgs.builder().id("block", log.type()).build(),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player, () -> {
+        });
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(player)) {
+      return;
+    }
+    for (BlockFace face : NEIGHBOURS) {
+      BlockRef next = log.relative(face);
+      if (ItemKinds.isLog(next.type())) {
+        Loc at = next.location();
+        marks.crack(getId().toString(), "erode-" + at.blockX() + ":" + at.blockY() + ":" + at.blockZ(), player,
+            new Loc(at.world(), at.blockX(), at.blockY(), at.blockZ()), CRACK_STAGE, CRACK_TICKS);
+      }
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -159,7 +220,8 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
 
   private boolean meetsTrigger(PlayerRef player) {
     ItemRef tool = player.inventory().mainHand();
-    return player.isSneaking() && ItemKinds.isAxe(tool);
+    return (BindingRoute.vanilla(player, AxesDeclarations.Bindings.VEINMINE) ? player.isSneaking() : BindingRoute.down(player, AxesDeclarations.Bindings.VEINMINE))
+        && ItemKinds.isAxe(tool);
   }
 
   private int getHungerCost() {
@@ -242,8 +304,15 @@ public class AxeIrisFeller extends SimpleAdaptation<AxeIrisFeller.Config> {
         return;
       }
 
-      cost.player().setFoodLevel(Math.max(0, cost.player().foodLevel() - reservedHunger));
+      int before = cost.player().foodLevel();
+      int after = Math.max(0, before - reservedHunger);
+      cost.player().setFoodLevel(after);
       reservedHunger = 0;
+      ScreenPort screen = ScreenPort.current();
+      if (screen.renders(cost.player())) {
+        screen.hud(cost.player(), HudWidgets.FOOD_POUR, FxArgs.builder().number(HudWidgets.FROM, before / 20.0D)
+            .number(HudWidgets.VALUE, after / 20.0D).integer(HudWidgets.TICKS, POUR_TICKS).build());
+      }
     }
 
     @Override

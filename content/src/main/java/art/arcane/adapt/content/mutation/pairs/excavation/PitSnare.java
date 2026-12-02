@@ -4,14 +4,20 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,6 +28,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -36,6 +44,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * cell a few times a second until it springs or closes.
  */
 public final class PitSnare extends PairAbility<PitSnare.Config> {
+  private static final Rgb BLOOD = new Rgb(170, 20, 20);
   private final Map<UUID, AtomicInteger> open = new ConcurrentHashMap<>();
 
   public PitSnare(MutationSlot slot) {
@@ -72,16 +81,25 @@ public final class PitSnare extends PairAbility<PitSnare.Config> {
     AtomicInteger checks = new AtomicInteger(getConfig().pitTicks / Math.max(1, getConfig().checkTicks));
     AtomicReference<TaskHandle> task = new AtomicReference<>();
     Box cell = new Box(pit.x(), pit.y(), pit.z(), pit.x() + 1D, pit.y() + 1.5D, pit.z() + 1D);
+    AdaptApi.scheduler().runAt(pit.location(), () -> arm(pit), 1L);
     task.set(AdaptApi.scheduler().repeatAt(pit.location(), () -> {
       LivingRef caught = caught(player, pit, cell);
       if (caught != null) {
-        ChronosRoot.root(caught, hold, 6);
-        caught.setGlowing(true);
-        AdaptApi.scheduler().runEntity(caught, () -> caught.setGlowing(false), getConfig().trailTicks);
-        fx(pit.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0.5D, 0, 0.3D, 0.02D);
+        if (!sink(caught, pit, hold)) {
+          ChronosRoot.root(caught, hold, 6);
+        }
+        if (!ExcavationFidelity.outline(getId().toString(), player, caught, BLOOD, getConfig().trailTicks)) {
+          caught.setGlowing(true);
+          AdaptApi.scheduler().runEntity(caught, () -> caught.setGlowing(false), getConfig().trailTicks);
+        }
+        spring(pit, hold);
+        ExcavationFidelity.cue(this, pit.center(), "pit_snare", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter emitter) -> emitter.particle(Particles.DAMAGE_INDICATOR, 6, 0, 0.5D, 0, 0.3D, 0.02D));
       }
       if (caught != null || checks.decrementAndGet() <= 0) {
+        if (caught == null && HunterFidelity.SNARE.is(pit)) {
+          HunterFidelity.SNARE.remove(pit);
+        }
         count.decrementAndGet();
         TaskHandle handle = task.get();
         if (handle != null) {
@@ -90,6 +108,40 @@ public final class PitSnare extends PairAbility<PitSnare.Config> {
       }
     }, getConfig().checkTicks, getConfig().checkTicks));
     return Outcome.INSTANT;
+  }
+
+  /** Lays the registered snare in the open pit where content is registered; the pit works the same without it. */
+  private void arm(BlockRef pit) {
+    if (HunterFidelity.registered() && pit.isAir()) {
+      HunterFidelity.SNARE.place(pit, getConfig().pitTicks);
+    }
+  }
+
+  /** Shuts the pit's snare on the catch and clears it once the hold ends. */
+  private static void spring(BlockRef pit, int hold) {
+    if (!HunterFidelity.SNARE.is(pit)) {
+      return;
+    }
+    HunterFidelity.SNARE.setState(pit, "sprung", 1);
+    AdaptApi.scheduler().runAt(pit.location(), () -> {
+      if (HunterFidelity.SNARE.is(pit)) {
+        HunterFidelity.SNARE.remove(pit);
+      }
+    }, Math.max(1, hold));
+  }
+
+  /** Holds the caught mob sunk to the waist in the pit for {@code ticks}, where real holds exist. */
+  private static boolean sink(LivingRef caught, BlockRef pit, int ticks) {
+    HoldPort holds = HoldPort.current();
+    if (!holds.available()) {
+      return false;
+    }
+    Loc waist = new Loc(pit.world(), pit.x() + 0.5D, pit.y() - caught.height() * 0.45D, pit.z() + 0.5D);
+    return holds.beginFixed(caught, waist, HoldSpec.builder(Double.MAX_VALUE)
+        .breakFree(HoldSpec.BreakFree.NEVER)
+        .targetMayAct()
+        .maxTicks(Math.max(1, ticks))
+        .build()).isPresent();
   }
 
   private LivingRef caught(PlayerRef owner, BlockRef pit, Box cell) {

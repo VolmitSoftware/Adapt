@@ -2,18 +2,26 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.content.PlatformNeed;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,6 +43,7 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
 
   private final MarrowSpends spends = new MarrowSpends();
   private final Map<UUID, Ballast> stored = new ConcurrentHashMap<>();
+  private final Map<UUID, FxAttach> gauges = new ConcurrentHashMap<>();
 
   public PainBallast(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
@@ -66,6 +75,37 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
     double blocks = Math.min(byLevel(getConfig().maxBlocksByLevel, level),
         before + byLevel(getConfig().blocksPerAbsorbByLevel, level));
     stored.put(player.uuid(), new Ballast(blocks, now + getConfig().heldMillis));
+    showGauge(player, blocks, byLevel(getConfig().maxBlocksByLevel, level));
+  }
+
+  /** The stored fall as a timed glyph counting blocks on the modded HUD, or the attached gauge elsewhere. */
+  private void showGauge(PlayerRef player, double blocks, double max) {
+    if (TragoulCues.registered() && HudStatus.capable(player.uuid())) {
+      HudStatus.duration(player.uuid(), this, System.currentTimeMillis(), getConfig().heldMillis,
+          (int) Math.ceil(blocks), (int) Math.ceil(max));
+      return;
+    }
+    FxArgs args = FxArgs.builder().number("blocks", blocks).number("max", max)
+        .integer("ticks", (int) (getConfig().heldMillis / 50L)).build();
+    FxAttach gauge = gauges.get(player.uuid());
+    if (gauge != null && gauge.active()) {
+      gauge.update(args);
+      return;
+    }
+    FxAttach started = Fx.attach(this, player, new FxCue(TragOulDeclarations.CUE_BALLAST, args), FxKind.FUNCTIONAL, player);
+    if (started.active()) {
+      gauges.put(player.uuid(), started);
+    }
+  }
+
+  private void dropGauge(PlayerRef player) {
+    if (TragoulCues.registered() && HudStatus.capable(player.uuid())) {
+      HudStatus.clear(player.uuid(), this, HudGlyph.DURATION);
+    }
+    FxAttach gauge = gauges.remove(player.uuid());
+    if (gauge != null) {
+      gauge.end();
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -83,6 +123,7 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     PlayerRef player = use.player();
     Ballast held = stored.remove(player.uuid());
+    dropGauge(player);
     if (e == null || held == null || held.until() < System.currentTimeMillis()) {
       return Outcome.MISSED;
     }
@@ -93,7 +134,10 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
     }
     e.setDamage(e.damage() + extra);
     LivingRef target = use.target();
-    if (target != null) {
+    if (target != null && TragoulCues.shock(target.location(), 1.2D + held.blocks() * 0.4D, 0.5D + held.blocks() * 0.1D,
+        player)) {
+      fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
+    } else if (target != null) {
       fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .ring(Particles.CLOUD, 1.2D, 14, 0.1D)
           .sound(Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
@@ -104,6 +148,8 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
   @Override
   public void unregister() {
     stored.clear();
+    gauges.values().forEach(FxAttach::end);
+    gauges.clear();
     super.unregister();
   }
 

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -71,7 +75,8 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
         living.addEffect(EffectInstance.of(WITHER, ticks, getConfig().witherAmplifier));
       }
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SOUL, 12, 0.6D);
+    cue(at, FxCue.of(RangedPairCues.SKULL_ARROW), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.SOUL, 12, 0.6D));
   }
 
   @Override
@@ -82,12 +87,15 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
     if (shot == null || !ArrowShots.holds(skull, NetherSkullToss.WITHER_SKELETON_SKULL)) {
       return Outcome.MISSED;
     }
+    ArrowShots.tip(ArrowShots.arrow(shot), skull);
     if (player.gameMode() != GameMode.CREATIVE) {
       skull.setAmount(skull.amount() - 1);
       player.inventory().setOffHand(skull.amount() <= 0 ? AdaptApi.platform().host().items().empty() : skull);
     }
     SKULLS.set(ArrowShots.arrow(shot), byLevel(getConfig().strengthByLevel, use.level()));
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.3D);
+    cue(player.location(), new FxCue(RangedPairCues.SKULL_NOCK, FxArgs.builder()
+            .vector("direction", player.eyeLocation().direction()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

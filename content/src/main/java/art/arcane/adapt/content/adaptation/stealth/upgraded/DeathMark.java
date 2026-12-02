@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,9 +14,13 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
 import art.arcane.adapt.content.adaptation.stealth.StealthPockets;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,13 +43,15 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
   public static final Id ID = Id.adapt("stealth/upgrade/death_mark");
 
   private static final Rgb MARK_BLACK = Rgb.of(0x14081C);
+  private static final int SIGIL_GRACE_TICKS = 20;
 
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, Opening> openings = playerState();
   private final StealthPockets pockets = new StealthPockets((PlayerRef thief, Loc from) -> {
     addStat(thief, "stealth.death-mark.pockets-picked", 1);
     cue(thief, MutationCue.FIGHT);
-    fx(from.add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, thief).burst(Particles.WAX_OFF, 8, 0.3D);
+    cue(from.add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("pilfer")), FxPriority.TRAIL, FxKind.AESTHETIC, thief,
+        (FxEmitter fx) -> fx.burst(Particles.WAX_OFF, 8, 0.3D));
   });
 
   public DeathMark() {
@@ -80,9 +89,12 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
     if (maxHealth > 0D && maxHealth <= getHealthCap(level) && cooldowns.isReady(attacker.uuid(), cooldown)) {
       cooldowns.mark(attacker.uuid(), cooldown);
       StealthExecution.applyExecutionDamage(e, target.health());
-      fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
-          .burst(Particles.SCULK_SOUL, 12, 0.4D)
-          .dustBurst(MARK_BLACK, 10, 0.4D, 1.2F);
+      LayerPort.current().hide(target, AdaptIds.Layers.STEALTH_DEATH_MARK);
+      cue(target.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("death_mark_burn"), FxArgs.builder()
+              .number("height", target.eyeLocation().y() - target.location().y()).build()), FxPriority.COMBAT,
+          FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
+              .burst(Particles.SCULK_SOUL, 12, 0.4D)
+              .dustBurst(MARK_BLACK, 10, 0.4D, 1.2F));
       xpOn(attacker, target, getConfig().xpOnExecution);
       addStat(attacker, "stealth.death-mark.executions", 1);
       cue(attacker, MutationCue.FIGHT);
@@ -98,6 +110,8 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
   /** Makes the player's first hit on {@code target} within {@code windowMillis} an opening strike, seen or not. */
   public void open(PlayerRef player, LivingRef target, long windowMillis) {
     openings.put(player.uuid(), new Opening(target.uuid(), System.currentTimeMillis() + windowMillis));
+    UnarmedFx.layer(target, AdaptIds.Layers.STEALTH_DEATH_MARK, 1, null, (int) (windowMillis / 50L) + SIGIL_GRACE_TICKS,
+        player);
   }
 
   private boolean opened(PlayerRef attacker, LivingRef target) {

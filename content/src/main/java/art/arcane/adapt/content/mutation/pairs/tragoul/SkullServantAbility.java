@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -8,7 +12,9 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -69,9 +75,11 @@ abstract class SkullServantAbility<C extends PairAbility.Config> extends Servant
     }
     crowned.put(servant.uuid(), use.level());
     crown(servant, use.level());
-    fx(servant.location().add(0, 1.6D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.SOUL_FIRE_FLAME, 10, 0.3D)
-        .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.8F, 0.7F);
+    Fx.attach(this, servant, FxCue.of(aura()), FxKind.AESTHETIC, player);
+    TragoulCues.play(this, servant.location().add(0, 1.6D, 0), TragOulDeclarations.CUE_SKULL_CROWN, FxArgs.EMPTY,
+        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .burst(Particles.SOUL_FIRE_FLAME, 10, 0.3D)
+            .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 
@@ -84,8 +92,14 @@ abstract class SkullServantAbility<C extends PairAbility.Config> extends Servant
     int ticks = level == null ? 0 : witherTicks(level);
     if (ticks > 0 && !victim.isDead()) {
       victim.addEffect(EffectInstance.of(WITHER, ticks, 0));
+      TragoulCues.play(this, victim.location().add(0, victim.height() * 0.6D, 0), TragOulDeclarations.CUE_WITHER_FLASH,
+          FxArgs.EMPTY, FxPriority.COMBAT, null, (FxEmitter ignored) -> {
+          });
     }
   }
+
+  /** The cue the worn skull carries on the servant while it lives. */
+  protected abstract Id aura();
 
   /** What else the crowned servant gains at {@code level}; nothing by default. */
   protected void crown(MobRef servant, int level) {

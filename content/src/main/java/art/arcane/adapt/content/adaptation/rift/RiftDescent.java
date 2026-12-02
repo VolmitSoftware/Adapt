@@ -29,17 +29,20 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -53,8 +56,8 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
 
-
 public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
+  private Subscription bound = Subscription.NONE;
   public static final Id ID = Id.adapt("rift/descent");
   public static final PlayerPreference<Control> CONTROL = PlayerPreference.of("control", Control.class, Control.SNEAK, List.of(
           new PlayerPreference.Choice<>(Control.SNEAK, Text.key("adapt.riftdescent.preferences.preference_control_sneak"), Id.minecraft("leather_boots"), 1),
@@ -96,10 +99,21 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
     v.addLore(TextFormat.GREEN + Text.key("adapt.rift.descent.cooldown").withMarkup("duration", TextFormat.WHITE + Format.f(getConfig().cooldown, 1) + "s").resolve());
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, RiftDeclarations.DESCENT, this::cancelLevitation);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if (!e.isSneaking()) {
+    if (!e.isSneaking() || !BindingRoute.vanilla(p, RiftDeclarations.DESCENT)) {
       return;
     }
     cancelLevitation(p);
@@ -124,9 +138,9 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
 
   /** The release effects, then fall protection for {@code cooldownSeconds} and a ready ping when it ends. */
   public static void release(Adaptation<?> owner, PlayerRef p, double cooldownSeconds) {
-    Fx.now(owner, p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    RiftCues.play(owner, p, RiftCues.DESCENT, FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 8, 0, 1.2, 0, 0.12, 0.02)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5f, 1.7f);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5f, 1.7f));
 
     int protectionTicks = fallProtectionTicks(cooldownSeconds);
     if (protectionTicks > 0) {
@@ -136,10 +150,11 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
 
     AdaptApi.scheduler().runEntity(p, () -> FxPresets.readyPing(owner, p), Math.max(1, (int) Math.round(cooldownSeconds * 20D)));
 
-    AdaptApi.scheduler().runEntity(p, () -> Fx.now(owner, p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    AdaptApi.scheduler().runEntity(p, () -> RiftCues.play(owner, p, RiftCues.DESCENT_WAKE, FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .particle(Particles.DRAGON_BREATH, 14, 0, -0.2, 0, 0.2, 0.04, new ParticleData.Power(1.0F))
         .particle(Particles.CLOUD, 6, 0, -0.1, 0, 0.25, 0.02)
-        .chord(Sounds.ENTITY_ENDER_DRAGON_FLAP, 1f, 1f, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5f, 1.2f));
+        .chord(Sounds.ENTITY_ENDER_DRAGON_FLAP, 1f, 1f, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5f, 1.2f)));
   }
 
   @ConfigDescription("Sneak to descend and negate levitation effects.")

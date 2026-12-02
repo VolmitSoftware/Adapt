@@ -27,6 +27,7 @@ import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.value.MaterialValue;
 import art.arcane.adapt.engine.xp.Curves;
+import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.pack.hud.HudPlacement;
 import art.arcane.adapt.pack.link.PackOffers;
 import art.arcane.adapt.platform.value.Id;
@@ -154,7 +155,9 @@ public class AdaptConfig {
   private AbilityApi abilityApi = new AbilityApi();
   private LearningEconomy learningEconomy = new LearningEconomy();
   private PermissionXpMultipliers permissionXpMultipliers = new PermissionXpMultipliers();
+  @ConfigDoc(value = "Bukkit only: the resource pack for players without the Adapt client mod.", impact = "Fabric, Forge and NeoForge servers require the client mod, so they neither write nor read this section.")
   private Pack pack = new Pack();
+  private Client client = new Client();
   private Addons addons = new Addons();
   private Armor armor = new Armor();
   private Map<String, List<String>> adaptationUsageConflicts = defaultAdaptationUsageConflicts();
@@ -385,8 +388,12 @@ public class AdaptConfig {
     xpEarningLimits.normalize();
     mutations = mutations == null ? new Mutations() : mutations;
     mutations.normalize();
-    pack = pack == null ? new Pack() : pack;
-    pack.normalize();
+    pack = ClientUiService.modded() ? null : pack == null ? new Pack() : pack;
+    if (pack != null) {
+      pack.normalize();
+    }
+    client = client == null ? new Client() : client;
+    client.normalize();
     effects = effects == null ? new Effects() : effects;
     effects.aestheticPreference = AestheticEffects.normalize(effects.aestheticPreference);
     gui = gui == null ? new Gui() : gui;
@@ -514,10 +521,8 @@ public class AdaptConfig {
     private boolean menuNudge = true;
     @ConfigDoc(value = "Puts a Get the book menus item into the chest menus of players without the pack; clicking it offers the pack again or prints how to accept server packs.", impact = "Applies on config reload.")
     private boolean menuItem = true;
-    @ConfigDoc(value = "Names the Adapt client mod next to the pack in the prompt, the chat lines, the menu item and the required-pack message.", impact = "Applies on config reload.")
+    @ConfigDoc(value = "Names the Adapt client mod next to the pack in the prompt, the chat lines, the menu item and the required-pack message.", impact = "client.modUrl is the link. Applies on config reload.")
     private boolean mentionMod = true;
-    @ConfigDoc(value = "Download page of the Adapt client mod linked from the chat lines.", impact = "Blank names the mod without a link. Applies on config reload.")
-    private String modUrl = "https://github.com/VolmitSoftware/Adapt/releases";
     @ConfigDoc(value = "Shows the full pack prompt text that describes the book menus.", impact = "Off shows only the short promptKey text. Applies on config reload.")
     private boolean strongPrompt = true;
     @ConfigDoc(value = "Sends the pack as required: the client prompts even with server packs disabled for this server, and declining disconnects the player.", impact = "Players with the Adapt client mod are never sent the pack; players with adapt.pack.optional get it as optional. With nothing to host the pack nobody is required to load it. Applies on config reload for later offers.")
@@ -585,8 +590,17 @@ public class AdaptConfig {
       externalUrl = externalUrl == null ? "" : externalUrl.trim();
       releaseUrl = releaseUrl == null ? "" : releaseUrl.trim();
       promptKey = promptKey == null || promptKey.isBlank() ? "adapt.pack.prompt" : promptKey.trim();
-      modUrl = modUrl == null ? "" : modUrl.trim();
       bakeThreads = Math.max(0, Math.min(16, bakeThreads));
+    }
+  }
+
+  @Getter
+  public static class Client {
+    @ConfigDoc(value = "Download page of the Adapt client mod.", impact = "Fabric, Forge and NeoForge servers put it in the message that disconnects a player without the matching mod; Bukkit links it from the pack chat lines. Blank names the mod without a link. Applies on config reload.")
+    private String modUrl = "https://github.com/VolmitSoftware/Adapt/releases";
+
+    private void normalize() {
+      modUrl = modUrl == null ? "" : modUrl.trim();
     }
   }
 

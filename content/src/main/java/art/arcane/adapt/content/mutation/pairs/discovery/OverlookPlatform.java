@@ -5,10 +5,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
@@ -66,7 +67,9 @@ public final class OverlookPlatform extends PairAbility<OverlookPlatform.Config>
       return Outcome.MISSED;
     }
     UUID id = player.uuid();
-    foundation.cooldowns.remove(id);
+    if (foundation.cooldowns.remove(id) != null) {
+      HudStatus.clear(id, foundation, HudGlyph.COOLDOWN);
+    }
     Integer power = foundation.blockPower.get(id);
     if (power != null) {
       int full = foundation.getBlockPower(foundation.getLevelPercent(foundationLevel));

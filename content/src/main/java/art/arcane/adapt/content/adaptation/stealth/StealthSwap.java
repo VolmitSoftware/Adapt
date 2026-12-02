@@ -67,9 +67,9 @@ public final class StealthSwap {
     swapsInFlight.clear();
   }
 
-  /** Runs on the player's thread once both legs landed: where the decoy stood, and where the player now stands. */
+  /** Runs on the player's thread once both legs landed: where the player stood, and where it now stands. */
   public interface Swapped {
-    void swapped(PlayerRef player, Loc anchorOrigin, Loc playerDestination);
+    void swapped(PlayerRef player, Loc playerOrigin, Loc playerDestination);
   }
 
   private void startAnchorTeleport(PlayerRef p, EntityRef anchor, Loc anchorOrigin, Loc playerOrigin,
@@ -93,6 +93,7 @@ public final class StealthSwap {
           p,
           anchor,
           anchorOrigin,
+          playerOrigin,
           playerDestination,
           playerId
       ))) {
@@ -101,10 +102,14 @@ public final class StealthSwap {
     });
   }
 
-  private void startPlayerTeleport(PlayerRef p, EntityRef anchor, Loc anchorOrigin,
+  private void startPlayerTeleport(PlayerRef p, EntityRef anchor, Loc anchorOrigin, Loc playerOrigin,
                                    Loc playerDestination, UUID playerId) {
     if (!canStartPlayerLeg(swapsInFlight.contains(playerId), owner.isRuntimeRegistered()) || !p.isOnline()) {
       rollbackAnchor(anchor, anchorOrigin, playerId);
+      return;
+    }
+    if (StealthFx.blink(p, playerDestination)) {
+      commitSwap(p, playerOrigin, playerDestination, playerId);
       return;
     }
     CompletableFuture<Boolean> teleport = beginTeleport(p, playerDestination, "player");
@@ -118,7 +123,7 @@ public final class StealthSwap {
         rollbackAnchor(anchor, anchorOrigin, playerId);
         return;
       }
-      if (!AdaptApi.scheduler().runEntity(p, () -> commitSwap(p, anchorOrigin, playerDestination, playerId))) {
+      if (!AdaptApi.scheduler().runEntity(p, () -> commitSwap(p, playerOrigin, playerDestination, playerId))) {
         swapsInFlight.remove(playerId);
         AdaptApi.log().warn(name + " completed both teleports but could not schedule rewards for "
             + playerId + ".");
@@ -126,13 +131,13 @@ public final class StealthSwap {
     });
   }
 
-  private void commitSwap(PlayerRef p, Loc anchorOrigin, Loc playerDestination, UUID playerId) {
+  private void commitSwap(PlayerRef p, Loc playerOrigin, Loc playerDestination, UUID playerId) {
     if (!p.isOnline() || !owner.isRuntimeRegistered()) {
       swapsInFlight.remove(playerId);
       return;
     }
     swapsInFlight.remove(playerId);
-    onSwapped.swapped(p, anchorOrigin, playerDestination);
+    onSwapped.swapped(p, playerOrigin, playerDestination);
   }
 
   private void rollbackAnchor(EntityRef anchor, Loc anchorOrigin, UUID playerId) {

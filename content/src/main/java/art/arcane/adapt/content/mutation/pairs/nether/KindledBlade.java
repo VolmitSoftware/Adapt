@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -77,16 +82,19 @@ public final class KindledBlade extends PairAbility<KindledBlade.Config> {
     long millis = byLevel(getConfig().kindledMillisByLevel, use.level());
     kindledUntil.put(player.uuid(), System.currentTimeMillis() + millis);
     e.setDamage(e.damage() + NetherKit.magmaBonus(player));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .helix(Particles.FLAME, 0.5D, 1.8D, 10, 0D)
-        .sound(Sounds.ITEM_FIRECHARGE_USE, 0.4F, 1.4F);
+    AxeFidelity.cue(this, player, NetherDeclarations.Cues.BLADE_FLAME, FxArgs.builder().integer("stacks", 3).build(),
+        FxPriority.COMBAT, FxKind.FUNCTIONAL, player, () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT,
+            FxKind.FUNCTIONAL, player)
+            .helix(Particles.FLAME, 0.5D, 1.8D, 10, 0D)
+            .sound(Sounds.ITEM_FIRECHARGE_USE, 0.4F, 1.4F));
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 
   private void scorch(EntityDamageByEntityEvent e, Adaptation.MeleeContext hit, PlayerRef player) {
     e.setDamage(e.damage() + NetherKit.magmaBonus(player));
-    fx(hit.target().location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.FLAME, 4, 0.3D);
+    cue(hit.target().location().add(0D, 0.8D, 0D), new FxCue(NetherDeclarations.Cues.SCALD, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 4, 0.3D));
   }
 
   @ConfigDescription("Fire Aspect hits make you count as burning for Magma Skin for a short time.")

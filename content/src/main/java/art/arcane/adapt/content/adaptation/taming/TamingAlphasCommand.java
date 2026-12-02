@@ -26,16 +26,20 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -52,6 +56,7 @@ import java.util.List;
 
 public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Config> {
   public static final Id ID = Id.adapt("tame/alphas_command");
+  private Subscription commandKey = Subscription.NONE;
   private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
     addStat(p, "taming.alphas-command.commands", 1);
     xp(p, getConfig().xpPerCommand);
@@ -118,21 +123,24 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking() || !TamePackCommand.BONE.equals(p.inventory().mainHand().type())) {
-      return;
+    if (p.isSneaking() && TamePackCommand.BONE.equals(p.inventory().mainHand().type())
+        && BindingRoute.vanilla(p, TamingDeclarations.COMMAND) && command(p)) {
+      e.setCancelled(true);
     }
+  }
 
+  @Override
+  protected void onRuntimeActivated() {
+    commandKey = BindingRoute.on(this, TamingDeclarations.COMMAND, this::command);
+  }
+
+  private boolean command(PlayerRef p) {
     int level = getActiveLevel(p);
     if (level <= 0) {
-      return;
+      return false;
     }
-
     LivingRef target = pack.aim(p, getCommandRange(level));
-    if (target == null || !pack.command(p, target, this::tuning)) {
-      return;
-    }
-
-    e.setCancelled(true);
+    return target != null && pack.command(p, target, this::tuning);
   }
 
   @Handle
@@ -142,6 +150,7 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
 
   @Override
   public void unregister() {
+    commandKey.cancel();
     if (pack.close()) {
       super.unregister();
     }
@@ -160,16 +169,23 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     return Math.max(20, (int) Math.round(getConfig().focusTicksBase + (getLevelPercent(level) * getConfig().focusTicksFactor)));
   }
 
+  /** The ping where the owner pointed, seen by the owner's capable client alone. */
+  static void pingFx(Adaptation<?> owner, PlayerRef p, LivingRef target) {
+    GuardFx.accent(owner, target, TamingDeclarations.CUE_COMMAND, FxArgs.builder().flag("ping", true).build(), p);
+  }
+
   static void commandFx(Adaptation<?> owner, PlayerRef p, Loc origin) {
-    Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .ring(Particles.VILLAGER_HAPPY, 1.2D, 12, 0.3D)
-        .chord(Sounds.ENTITY_WOLF_GROWL, 0.8F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.7F);
+    GuardFx.cue(owner, origin, TamingDeclarations.CUE_COMMAND, FxArgs.EMPTY, FxPriority.COMBAT, p,
+        (FxEmitter emitter) -> emitter
+            .ring(Particles.VILLAGER_HAPPY, 1.2D, 12, 0.3D)
+            .chord(Sounds.ENTITY_WOLF_GROWL, 0.8F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.7F));
   }
 
   static void focusFx(Adaptation<?> owner, PlayerRef p, LivingRef pet) {
-    Fx.now(owner, pet, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 4, 0.25D)
-        .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F);
+    GuardFx.cue(owner, pet, TamingDeclarations.CUE_GROWL, FxArgs.EMPTY, FxPriority.COMBAT, p,
+        (FxEmitter emitter) -> emitter
+            .burst(Particles.CRIT, 4, 0.25D)
+            .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F));
   }
 
   @ConfigDescription("Sneak-left-click a target while holding a bone to make your nearby pets focus it.")

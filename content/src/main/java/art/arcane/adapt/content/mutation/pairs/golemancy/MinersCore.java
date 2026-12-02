@@ -32,6 +32,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Golemancy leading Pickaxe, first ability: a Breaker golem with a pickaxe in its home chest vein-mines the ore
@@ -78,9 +79,29 @@ public final class MinersCore extends PairAbility<MinersCore.Config> {
     ItemRef pickaxe = chest.item(slot);
     boolean smelt = use.level() >= getConfig().smeltLevel;
     boolean floor = use.level() >= getConfig().durabilityFloorLevel;
+    List<BlockRef> veinBlocks = vein(world, use.center().blockX(), use.center().blockY(), use.center().blockZ(), byLevel(getConfig().veinByLevel, use.level()));
+    AtomicBoolean worn = new AtomicBoolean();
+    if (GolemWork.breakWave(this, owner, veinBlocks, (BlockRef ore) -> {
+      if (worn.get() || Mutations.farmed(ore)) {
+        return List.of();
+      }
+      Id type = ore.type();
+      List<ItemRef> drops = GolemWork.breakFor(this, owner, ore, pickaxe);
+      if (!drops.isEmpty() && !wear(chest, slot, pickaxe, floor)) {
+        worn.set(true);
+      }
+      Id ingot = smelt ? PickaxeAutosmelt.getIngotFor(type) : null;
+      List<ItemRef> smelted = new ArrayList<>();
+      for (ItemRef drop : drops) {
+        smelted.add(ingot != null && drop.type().path().startsWith("raw_") ? AdaptApi.platform().host().items().create(ingot, drop.amount()) : drop);
+      }
+      return smelted;
+    }, (List<ItemRef> haul) -> GolemWork.deliver(golem, haul))) {
+      return Outcome.INSTANT;
+    }
     List<ItemRef> haul = new ArrayList<>();
     int mined = 0;
-    for (BlockRef ore : vein(world, use.center().blockX(), use.center().blockY(), use.center().blockZ(), byLevel(getConfig().veinByLevel, use.level()))) {
+    for (BlockRef ore : veinBlocks) {
       if (Mutations.farmed(ore)) {
         continue;
       }

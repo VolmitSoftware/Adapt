@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,7 +24,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,6 +39,17 @@ public final class HangingMoment extends PairAbility<HangingMoment.Config> {
 
   public HangingMoment(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("daylight_detector"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -88,6 +101,13 @@ public final class HangingMoment extends PairAbility<HangingMoment.Config> {
 
   private void freeze(PlayerRef player, LivingRef target, int hold) {
     if (!target.isValid() || target.isDead()) {
+      return;
+    }
+    TimePort time = TimePort.current();
+    if (time.entitiesAvailable() && time.scale(target, 0D, hold)) {
+      AxesKit.cue(this, target, AxesDeclarations.CUE_CLOCK_RING, FxArgs.builder().number("ticks", hold).build(),
+          FxPriority.COMBAT, player, () -> {
+          });
       return;
     }
     target.setGravity(false);

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.adaptation.rift.RiftPearlBounce;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -23,7 +30,9 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,11 +42,14 @@ import java.util.List;
  * inventory and you arrive inside.
  */
 public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
+  private static final Id CUE = Id.adapt("rift/burrowing_pearl");
+
   private static final Id AIR = Id.minecraft("air");
   private static final Id STAND_IN_PICKAXE = Id.minecraft("stone_pickaxe");
 
   public BurrowingPearl(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
+    RiftPearlBounce.onLanding(getId(), this::boltLanded);
   }
 
   @Override
@@ -66,34 +78,107 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
+    BlockRef hit = e.hitBlock();
     BlockFace face = e.hitFace();
-    Plug plug = plug(e.hitBlock(), face, use.level());
-    for (BlockRef room : plug.room()) {
-      if (!room.isPassable() && !boreable(player, room)) {
-        return Outcome.MISSED;
-      }
-    }
-    ItemRef tool = tool(player);
-    for (BlockRef cell : plug.cells()) {
-      if (!boreable(player, cell)) {
-        continue;
-      }
-      List<ItemRef> drops = Mutations.farmed(cell) ? List.of() : cell.drops(tool, player);
-      fx(cell.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-          .particle(Particles.blockCrack(cell.state()), 3, 0, 0, 0, 0.2D, 0D);
-      cell.setType(AIR, true);
-      for (ItemRef drop : drops) {
-        for (ItemRef leftover : player.inventory().addItem(drop)) {
-          player.world().dropItemNaturally(player.location().position(), leftover);
-        }
-      }
+    Plug plug = plug(hit, face, use.level());
+    if (!roomy(player, plug)) {
+      return Outcome.MISSED;
     }
     e.setCancelled(true);
     e.projectile().remove();
     Loc origin = player.location();
-    player.teleport(plug.feet().location().add(0.5D, 0D, 0.5D).withRotation(origin.yaw(), origin.pitch()),
-        TeleportCause.ENDER_PEARL);
+    Loc arrival = plug.feet().location().add(0.5D, 0D, 0.5D).withRotation(origin.yaw(), origin.pitch());
+    if (BreakWavePort.current().available() && wave(player, plug, width(use.level()),
+        () -> AdaptApi.scheduler().runEntity(player, () -> player.teleport(arrival, TeleportCause.ENDER_PEARL)))) {
+      return Outcome.INSTANT;
+    }
+    ItemRef tool = tool(player);
+    for (BlockRef cell : plug.cells()) {
+      bore(player, cell, tool);
+    }
+    player.teleport(arrival, TeleportCause.ENDER_PEARL);
     return Outcome.INSTANT;
+  }
+
+  /**
+   * A Pearl Rebound bolt landing on stone: the bolt cannot wait for a staged bore before its teleport, so the plug
+   * opens at once and the stone flies to the player as they arrive inside it.
+   */
+  private @Nullable Loc boltLanded(PlayerRef player, BoltHit hit, Loc destination) {
+    BlockRef block = hit.block();
+    int level = getActiveLevel(player);
+    if (block == null || level <= 0 || !PickaxeBore.STONE.contains(block.type()) || Mutations.farmed(block)
+        || !canInteract(player, block.location())) {
+      return null;
+    }
+    Plug plug = plug(block, face(hit.velocity()), level);
+    if (!roomy(player, plug)) {
+      return null;
+    }
+    ItemRef tool = tool(player);
+    for (BlockRef cell : plug.cells()) {
+      bore(player, cell, tool);
+    }
+    return plug.feet().location().add(0.5D, 0D, 0.5D);
+  }
+
+  private boolean roomy(PlayerRef player, Plug plug) {
+    for (BlockRef room : plug.room()) {
+      if (!room.isPassable() && !boreable(player, room)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** The plug breaks one depth layer a tick with staged cracking, then the player arrives inside it. */
+  private boolean wave(PlayerRef player, Plug plug, int perLayer, Runnable arrive) {
+    ItemRef tool = tool(player);
+    List<BlockRef> cells = new ArrayList<>();
+    for (BlockRef cell : plug.cells()) {
+      if (boreable(player, cell)) {
+        cells.add(cell);
+      }
+    }
+    if (cells.isEmpty()) {
+      return false;
+    }
+    return BreakWavePort.current().start(player, cells, new BreakWaveSpec(Math.max(1, perLayer), 2,
+        (BlockRef cell) -> bore(player, cell, tool), arrive));
+  }
+
+  private void bore(PlayerRef player, BlockRef cell, ItemRef tool) {
+    if (!boreable(player, cell)) {
+      return;
+    }
+    List<ItemRef> drops = Mutations.farmed(cell) ? List.of() : cell.drops(tool, player);
+    cue(cell.center(), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.blockCrack(cell.state()), 3, 0, 0, 0, 0.2D, 0D));
+    Loc from = cell.center();
+    cell.setType(AIR, true);
+    for (ItemRef drop : drops) {
+      RiftFidelity.toPlayer(this, player, drop, from);
+      for (ItemRef leftover : player.inventory().addItem(drop)) {
+        player.world().dropItemNaturally(player.location().position(), leftover);
+      }
+    }
+  }
+
+  private static BlockFace face(Vec3 velocity) {
+    double ax = Math.abs(velocity.x());
+    double ay = Math.abs(velocity.y());
+    double az = Math.abs(velocity.z());
+    if (ay >= ax && ay >= az) {
+      return velocity.y() > 0D ? BlockFace.DOWN : BlockFace.UP;
+    }
+    if (ax >= az) {
+      return velocity.x() > 0D ? BlockFace.WEST : BlockFace.EAST;
+    }
+    return velocity.z() > 0D ? BlockFace.NORTH : BlockFace.SOUTH;
+  }
+
+  private int width(int level) {
+    return size(level, 0) * size(level, 2);
   }
 
   private boolean boreable(PlayerRef player, BlockRef block) {

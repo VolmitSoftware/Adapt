@@ -2,11 +2,15 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.content.golem.overseer.GolemSignal;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 
@@ -30,7 +34,8 @@ final class OverseerFeedback {
   }
 
   static void pulse(Adaptation<?> source, PlayerRef owner, EntityRef golem) {
-    Fx.now(source, golem, FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner).ring(Particles.END_ROD, PULSE_RADIUS, PULSE_POINTS, golem.height() * PULSE_LIFT);
+    Fx.cue(source, golem, new FxCue(GolemancyDeclarations.CUE_COMMAND, FxArgs.builder().entity("from", owner.uuid()).build()),
+        FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner, (FxEmitter emitter) -> emitter.ring(Particles.END_ROD, PULSE_RADIUS, PULSE_POINTS, golem.height() * PULSE_LIFT));
   }
 
   static float pitch(GolemSignal signal) {

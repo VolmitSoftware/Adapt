@@ -26,17 +26,21 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudGlyph;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -52,7 +56,6 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 import java.util.concurrent.ThreadLocalRandom;
 public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.Config> {
   public static final Id ID = Id.adapt("blocking/counter_guard");
@@ -179,15 +182,15 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
     Loc chest = defender.location().add(0, 1.0D, 0);
     int points = Math.min(8, Math.max(1, stacks));
     if (maxed) {
-      fx(chest, FxPriority.COMBAT, FxKind.FUNCTIONAL, defender)
+      cue(chest, new FxCue(BlockingDeclarations.CUE_COUNTER_PIP, FxArgs.builder().vector("direction", defender.eyeLocation().direction()).integer("stacks", stacks).integer("max", maxStacks).flag("maxed", true).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> fallback
           .ring(Particles.END_ROD, 0.5D, points, 0)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
       return;
     }
     float pitch = (float) (0.8D + (0.6D * ((double) stacks / maxStacks)));
-    fx(chest, FxPriority.COMBAT, FxKind.FUNCTIONAL, defender)
+    cue(chest, new FxCue(BlockingDeclarations.CUE_COUNTER_PIP, FxArgs.builder().vector("direction", defender.eyeLocation().direction()).integer("stacks", stacks).integer("max", maxStacks).number("pitch", pitch).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender, (FxEmitter fallback) -> fallback
         .ring(Particles.CRIT, 0.5D, points, 0)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, pitch);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, pitch));
   }
 
   private void completeReflectionOnDefender(
@@ -246,6 +249,7 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
   }
 
   private void displayStacks(PlayerRef defender, int stacks, int maxStacks) {
+    GuardFx.pips(defender, stacks, maxStacks);
     if (HudStatus.capable(defender.uuid())) {
       if (stacks > 0) {
         HudStatus.charges(defender.uuid(), this, stacks, maxStacks);
@@ -261,16 +265,21 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
   public static void reflectDischarge(Adaptation<?> owner, PlayerRef defender, Loc attackerLocation) {
     Loc from = defender.eyeLocation();
     Loc to = attackerLocation.add(0, 1.0D, 0);
-    if (from.sameWorld(to)) {
-      int points = (int) Math.min(8, Math.max(3, from.distance(to) * 2));
-      Fx.now(owner, from, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-          .line(Particles.CRIT, to.x(), to.y(), to.z(), points);
-    } else {
-      Fx.now(owner, from, FxPriority.COMBAT, FxKind.AESTHETIC, defender).burst(Particles.CRIT, 3, 0.2D);
-    }
-    Fx.now(owner, to, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-        .burst(Particles.END_ROD, 6, 0.2D)
-        .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.3F, Sounds.ENTITY_ARROW_HIT, 0.5F, 0.9F);
+    FxArgs args = FxArgs.builder().vector("to", to.position()).build();
+    GuardFx.cue(owner, from, BlockingDeclarations.CUE_COUNTER, args, FxPriority.COMBAT, defender, (FxEmitter emitter) -> {
+      if (from.sameWorld(to)) {
+        int points = (int) Math.min(8, Math.max(3, from.distance(to) * 2));
+        emitter.line(Particles.CRIT, to.x(), to.y(), to.z(), points);
+      } else {
+        emitter.burst(Particles.CRIT, 3, 0.2D);
+      }
+      if (emitter.viewerCount() == 0) {
+        return;
+      }
+      Fx.now(owner, to, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+          .burst(Particles.END_ROD, 6, 0.2D)
+          .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.3F, Sounds.ENTITY_ARROW_HIT, 0.5F, 0.9F);
+    });
   }
 
   private double getReflectChance(int level) {

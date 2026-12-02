@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -41,10 +45,15 @@ public final class BrimstoneSkin extends MasonAbility<BrimstoneSkin.Config> {
     if (!step.gained()) {
       return Outcome.MISSED;
     }
+    NetherKit.layer(player, NetherDeclarations.Layers.BRIMSTONE_CRUST, step.tier(),
+        (int) (getConfig().stackDurationMillis / 50L));
     if (step.rose()) {
-      fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-          .dome(Particles.ASH, 1.2D, Math.min(20, step.tier() * 4))
-          .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((step.tier() - 1) * 0.2F));
+      int tier = step.tier();
+      cue(player.location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.BRIMSTONE_HARDEN, FxArgs.builder()
+              .integer("tier", tier).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+          (FxEmitter fallback) -> fallback
+              .dome(Particles.ASH, 1.2D, Math.min(20, tier * 4))
+              .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((tier - 1) * 0.2F)));
     }
     return Outcome.INSTANT;
   }

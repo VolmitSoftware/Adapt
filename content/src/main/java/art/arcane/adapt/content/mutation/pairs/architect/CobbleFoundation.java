@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -30,6 +36,7 @@ import java.util.UUID;
 public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config> {
   private static final List<Id> STONES = List.of(Id.minecraft("cobblestone"), Id.minecraft("cobbled_deepslate"));
   private final Map<UUID, Integer> laid = playerState();
+  private Subscription resetKey = Subscription.NONE;
 
   public CobbleFoundation(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone"));
@@ -40,9 +47,21 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
     statLore(v, byLevel(getConfig().blocksByLevel, level), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    resetKey = BindingRoute.on(this, ArchitectDeclarations.BIND_FOUNDATION, (PlayerRef player) -> laid.remove(player.uuid()));
+  }
+
+  @Override
+  public void unregister() {
+    resetKey.cancel();
+    resetKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    if (e.isSneaking()) {
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_FOUNDATION)) {
       laid.remove(e.player().uuid());
     }
   }
@@ -50,7 +69,7 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isSneaking() || getActiveLevel(player) <= 0 || !Footing.using(player)
+    if (!ArchitectFoundation.holding(player) || getActiveLevel(player) <= 0 || !Footing.using(player)
         || !Footing.under(player).isAir() || stone(player) == null) {
       return;
     }
@@ -67,6 +86,7 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
         || !Footing.lay(this, player, under, stone)) {
       return Outcome.MISSED;
     }
+    ArchitectFlyIns.toPlayer(AdaptApi.platform().host().items().create(stone, 1), player.location().add(0D, 1D, 0D), player);
     player.inventory().removeItem(stone, 1);
     laid.put(player.uuid(), used + 1);
     fx(under.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_STONE_PLACE, 0.6F, 1.0F);

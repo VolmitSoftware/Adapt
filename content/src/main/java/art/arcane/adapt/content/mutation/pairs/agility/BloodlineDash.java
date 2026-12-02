@@ -1,5 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,7 +38,10 @@ import java.util.UUID;
  * and a dash that drained enough of them gives the charge straight back.
  */
 public final class BloodlineDash extends PairAbility<BloodlineDash.Config> {
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private static final Id CUE = Id.adapt("agility/bloodline_drain");
+  private static final Rgb BLOOD = new Rgb(150, 18, 24);
+  private static final long PIP_HOLD_TICKS = 30L;
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Long> refilledAt = playerState();
 
   public BloodlineDash(MutationSlot slot) {
@@ -49,17 +62,20 @@ public final class BloodlineDash extends PairAbility<BloodlineDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (dashes.dashed(e)) {
-      fire(player, null, player.location(), false);
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onDash(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -77,16 +93,33 @@ public final class BloodlineDash extends PairAbility<BloodlineDash.Config> {
           if (!Mutations.farmed(player, target)) {
             player.heal(drain);
           }
-          fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          if (MarkPort.current().renders(player)) {
+            MarkPort.current().line(getId().toString(), target.uuid().toString(), player,
+                target.location().add(0D, target.height() / 2D, 0D), player.location().add(0D, 1D, 0D),
+                MarkStyle.outline(BLOOD), getConfig().threadTicks);
+          }
+          Vec3 toDasher = player.location().position().subtract(target.location().position());
+          cue(target.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", toDasher.x()).number("dy", toDasher.y() + 1D).number("dz", toDasher.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
               .line(Particles.DAMAGE_INDICATOR, player.location().x() - target.location().x(),
                   1D, player.location().z() - target.location().z(), 5)
-              .sound(Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
-          if (++drained[0] == byLevel(getConfig().refillAfterByLevel, level)) {
+              .sound(Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F));
+          int needed = byLevel(getConfig().refillAfterByLevel, level);
+          showPips(player, Math.min(++drained[0], needed), needed);
+          if (drained[0] == needed) {
             refill(player, level);
           }
           return true;
         });
     return Outcome.INSTANT;
+  }
+
+  private void showPips(PlayerRef player, int count, int needed) {
+    FxArgs pips = FxArgs.builder().integer(HudWidgets.COUNT, count).integer(HudWidgets.MAX, needed)
+        .color(HudWidgets.COLOR, BLOOD).flag(HudWidgets.PULSE, count == needed).build();
+    if (ScreenPort.current().hud(player, HudWidgets.PIPS, pips) && count == 1) {
+      AdaptApi.scheduler().runEntity(player, () -> ScreenPort.current().clearHud(player, HudWidgets.PIPS),
+          getConfig().sweepTicks + PIP_HOLD_TICKS);
+    }
   }
 
   private void refill(PlayerRef player, int level) {
@@ -111,5 +144,7 @@ public final class BloodlineDash extends PairAbility<BloodlineDash.Config> {
     int sweepTicks = 10;
     @ConfigDoc(value = "How close a creature must come to be drained, in blocks.", impact = "Higher values drain wider.")
     double reach = 1.4D;
+    @ConfigDoc(value = "Ticks a blood thread from a drained creature stays drawn.", impact = "Higher values keep the threads up longer.")
+    int threadTicks = 12;
   }
 }

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,8 +66,10 @@ public final class KillDraught extends PairAbility<KillDraught.Config> {
     if (stretched <= 0) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 10, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
+    Brews.fly(Id.minecraft("redstone"), use.center(), player);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(BrewingDeclarations.Cues.RED_WISP), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.WITCH, 10, 0.3D, 0.5D, 0.3D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

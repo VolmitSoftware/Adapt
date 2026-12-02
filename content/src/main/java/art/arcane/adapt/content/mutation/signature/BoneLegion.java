@@ -1,15 +1,22 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -19,10 +26,8 @@ import art.arcane.adapt.content.golem.GolemWorkStatus;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.golem.item.GolemItems;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -139,7 +144,8 @@ public final class BoneLegion extends Signature<BoneLegion.Config> {
     servant.data().set(REMAINING, life);
     ServantFrame.enlist(handle.entityId(), player.uuid());
     legion.put(handle.entityId(), new Legionnaire(handle, player.uuid(), life, System.currentTimeMillis(), life));
-    fx(servant.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.SOUL, 10, 0.4D);
+    cue(servant.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_BONE_LEGION, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.SOUL, 10, 0.4D));
+    LayerPort.current().show(servant, LayerSpec.of(GolemancyDeclarations.LAYER_CORE_GLOW).forTicks((int) (life / 50L)));
     return Outcome.lasting(servant, 20);
   }
 

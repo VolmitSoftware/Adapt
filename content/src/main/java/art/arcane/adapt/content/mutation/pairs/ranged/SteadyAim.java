@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterRamp;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +32,7 @@ import java.util.UUID;
  * hits, and your melee on that mob picks the stacks up as extra damage when you close in.
  */
 public final class SteadyAim extends PairAbility<SteadyAim.Config> {
+  private static final long RETICLE_MILLIS = 6000L;
   private final Map<UUID, Focus> focus = playerState();
 
   public SteadyAim(MutationSlot slot) {
@@ -53,7 +59,8 @@ public final class SteadyAim extends PairAbility<SteadyAim.Config> {
     if (held != null && held.target().equals(e.entity().uuid()) && held.stacks() > 0) {
       focus.remove(player.uuid());
       e.setDamage(e.damage() * (1D + (held.stacks() * getConfig().perStackBonus)));
-      fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 4 + held.stacks(), 0.3D);
+      cue(e.entity(), new FxCue(RangedPairCues.STEADY_AIM, FxArgs.builder().integer("stacks", held.stacks()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4 + held.stacks(), 0.3D));
     }
   }
 
@@ -69,6 +76,7 @@ public final class SteadyAim extends PairAbility<SteadyAim.Config> {
     int perStack = Math.max(1, byLevel(getConfig().hitsPerStackByLevel, use.level()));
     int stacks = Math.min(byLevel(getConfig().maxStacksByLevel, use.level()), hits / perStack);
     focus.put(use.player().uuid(), new Focus(target, hits, stacks));
+    HunterRamp.reticle(use.player(), use.target(), stacks, byLevel(getConfig().maxStacksByLevel, use.level()), RETICLE_MILLIS);
     if (stacks <= 0) {
       return Outcome.MISSED;
     }

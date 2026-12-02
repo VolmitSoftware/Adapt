@@ -8,7 +8,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -60,7 +62,7 @@ public final class SapMending extends PairAbility<SapMending.Config> {
     } else {
       return Outcome.MISSED;
     }
-    AdaptApi.scheduler().runEntity(p, () -> ShieldWear.mend(this, p, repair), 1);
+    AdaptApi.scheduler().runEntity(p, () -> ShieldWear.mend(this, p, repair, BlockingDeclarations.CUE_SAP), 1);
     return Outcome.INSTANT;
   }
 

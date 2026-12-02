@@ -13,13 +13,18 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -29,6 +34,7 @@ import java.util.Map;
 public final class BenchGolem extends PairAbility<BenchGolem.Config> {
   private static final Id CRAFTING_TABLE = Id.minecraft("crafting_table");
   private static final Map<Id, Id> COMPACTS = compacts();
+  private static final int CARRY_BACK_TICKS = 40;
 
   public BenchGolem(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stonecutter"));
@@ -50,34 +56,51 @@ public final class BenchGolem extends PairAbility<BenchGolem.Config> {
   public Outcome run(BlockUse use) {
     GolemHandle golem = context(GolemHandle.class);
     InventoryRef chest = golem == null ? null : Golems.homeChest(golem);
-    if (chest == null || !besideTable(golem.entity().location())) {
+    BlockRef table = chest == null ? null : table(golem.entity().location());
+    if (table == null) {
       return Outcome.MISSED;
     }
     int left = byLevel(getConfig().stacksByLevel, use.level());
     int compacted = 0;
+    Map.Entry<Id, Id> shown = null;
     for (Map.Entry<Id, Id> compact : COMPACTS.entrySet()) {
       while (compacted < left && chest.contains(compact.getKey(), 64)) {
+        shown = shown == null ? compact : shown;
         chest.removeItem(compact.getKey(), 63);
         chest.addItem(AdaptApi.platform().host().items().create(compact.getValue(), 7));
         compacted++;
       }
     }
+    if (shown != null) {
+      carry(golem.entity(), table.center(), shown);
+    }
     return compacted > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private boolean besideTable(Loc at) {
+  /** The stack goes over to the table in the golem's hands and the block comes back in them, where clients draw layers. */
+  private static void carry(MobRef golem, Loc table, Map.Entry<Id, Id> compact) {
+    ItemRef stack = AdaptApi.platform().host().items().create(compact.getKey(), 64);
+    if (!GolemHands.ferry(golem, table, List.of(stack))) {
+      return;
+    }
+    ItemRef block = AdaptApi.platform().host().items().create(compact.getValue());
+    AdaptApi.scheduler().runEntity(golem, () -> GolemHands.hold(golem, block, CARRY_BACK_TICKS), GolemHands.STEP_TICKS);
+  }
+
+  private @Nullable BlockRef table(Loc at) {
     WorldRef world = at.world();
     int r = getConfig().tableReach;
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -r; dx <= r; dx++) {
         for (int dz = -r; dz <= r; dz++) {
-          if (world != null && CRAFTING_TABLE.equals(world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz).type())) {
-            return true;
+          BlockRef block = world == null ? null : world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz);
+          if (block != null && CRAFTING_TABLE.equals(block.type())) {
+            return block;
           }
         }
       }
     }
-    return false;
+    return null;
   }
 
   private static Map<Id, Id> compacts() {

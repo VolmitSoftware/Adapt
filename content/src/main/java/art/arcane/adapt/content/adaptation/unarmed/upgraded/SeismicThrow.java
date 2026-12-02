@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hold.HoldImpact;
+import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -42,7 +44,7 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     addStat(player, "unarmed.seismic-throw.mobs-shaken", hits.size());
   });
   public final UnarmedGrab grab = new UnarmedGrab(this, playerState(), playerState(), cooldowns(),
-      () -> getConfig().grabTimeoutMillis, this::getThrow, this::hurled);
+      () -> getConfig().grabTimeoutMillis, this::getThrow, this::hurled, this::impacted);
 
   public SeismicThrow() {
     super(ID);
@@ -99,11 +101,33 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     return false;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    grab.open();
+  }
+
+  @Override
+  public void unregister() {
+    grab.close();
+    super.unregister();
+  }
+
   private void hurled(PlayerRef player, LivingRef target) {
     addStat(player, "unarmed.seismic-throw.throws", 1);
     int level = getActiveLevel(player);
-    if (level > 0) {
+    if (level > 0 && !HoldPort.current().available()) {
       AdaptApi.scheduler().runEntity(target, () -> new Flight(player, target, level).start());
+    }
+  }
+
+  /** The real landing of a held and thrown creature. */
+  private void impacted(HoldImpact impact) {
+    if (!(impact.hold().holder() instanceof PlayerRef player) || !(impact.thrown() instanceof LivingRef target)) {
+      return;
+    }
+    int level = getActiveLevel(player);
+    if (level > 0) {
+      AdaptApi.scheduler().runEntity(target, () -> land(player, target, level));
     }
   }
 
@@ -119,7 +143,8 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
 
   private UnarmedGrab.Throw getThrow(int level) {
     return new UnarmedGrab.Throw(getForce(level), getConfig().upwardBoost, getConfig().maxHurlRange,
-        getCooldownMillis(level), getConfig().exhaustionPerThrow);
+        getCooldownMillis(level), getConfig().exhaustionPerThrow,
+        getConfig().maxHoldMassBase + (level * getConfig().maxHoldMassPerLevel));
   }
 
   double getForce(int level) {
@@ -227,5 +252,9 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     int maxTargetFxPerActivation = 8;
     @ConfigDoc(value = "Skill XP for each target the shockwave pushes.", impact = "Higher values reward throwing into groups.")
     double xpPerTargetHit = 10;
+    @ConfigDoc(value = "Heaviest creature a real hold can lift before level scaling, where holds exist.", impact = "Higher values let low levels hold bigger creatures.")
+    double maxHoldMassBase = 40;
+    @ConfigDoc(value = "Holdable mass added per level, where holds exist.", impact = "Higher values let high levels hold bigger creatures.")
+    double maxHoldMassPerLevel = 25;
   }
 }

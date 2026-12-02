@@ -5,10 +5,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeDeepCore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeMiningBoost;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeObsidianRush;
@@ -19,6 +25,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Crafting leading Pickaxe, second ability: a Masterwork pickaxe digs deepslate and obsidian faster. */
 public final class DeepMasterwork extends PairAbility<DeepMasterwork.Config> {
@@ -53,6 +60,12 @@ public final class DeepMasterwork extends PairAbility<DeepMasterwork.Config> {
   @Override
   public Outcome run(BlockUse use) {
     boost.surge(use.player(), byLevel(getConfig().speedByLevel, use.level()), getConfig().durationTicks);
+    Loc block = use.center();
+    Id type = block.world().blockAt(block.blockX(), block.blockY(), block.blockZ()).type();
+    cue(block.add(0.5D, 1.0D, 0.5D), new FxCue(CraftingPairCues.DEEP_MASTERWORK, FxArgs.builder().id("block", type).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

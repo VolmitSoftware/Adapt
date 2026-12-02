@@ -3,6 +3,8 @@ package art.arcane.adapt.content.adaptation.rift;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -36,6 +38,13 @@ public final class RiftMagnet {
   private final Settings settings;
   private final RiftVoidMagnet.MagnetCoordinator<PlayerRef> coordinator =
       new RiftVoidMagnet.MagnetCoordinator<>(HARD_MAX_ACTIVE_SESSIONS);
+  /** A pulled drop flying into the small void at the player's chest before the insert shows. */
+  private static final FlyInSpec PULL = new FlyInSpec(1, 8, 0.4D, null);
+
+  /** The pull flight seen by {@code player} alone, with no arrival sound. */
+  public static FlyInSpec quietPull(PlayerRef player) {
+    return PULL.onlyFor(player);
+  }
   private final RiftVoidMagnet.MagnetWorkBudget workBudget = new RiftVoidMagnet.MagnetWorkBudget(
       HARD_MAX_SESSION_VISITS_PER_WINDOW,
       HARD_MAX_SCAN_OWNER_HANDOFFS_PER_WINDOW,
@@ -238,6 +247,12 @@ public final class RiftMagnet {
    */
   public static int collect(PlayerRef player, ItemEntityRef item, ItemRef original,
                             RiftVoidMagnet.Destination destination) {
+    return collect(player, item, original, destination, PULL);
+  }
+
+  /** As the collect above, the pulled sprite flying as {@code flight}. */
+  public static int collect(PlayerRef player, ItemEntityRef item, ItemRef original,
+                            RiftVoidMagnet.Destination destination, FlyInSpec flight) {
     int remaining = remainingAfterMagnetPickup(player, original, destination);
     if (!ProtectionProbes.attemptItemPickup(player, item, remaining)
         || !item.isValid()
@@ -253,6 +268,9 @@ public final class RiftMagnet {
     int moved = depositIntoInventories(player, stack, stack.amount(), destination);
     if (moved <= 0) {
       return 0;
+    }
+    if (FlyInPort.current().available()) {
+      FlyInPort.current().fly(stack.copyWithAmount(moved), item.location(), player, flight);
     }
     if (moved >= stack.amount()) {
       item.remove();

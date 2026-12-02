@@ -68,7 +68,7 @@ public final class SignalArrow extends PairAbility<SignalArrow.Config> {
       if (sent >= most) {
         break;
       }
-      if (Remotes.pulse(use.player(), remote)) {
+      if (Remotes.pulse(use.player(), remote, use.center().position())) {
         sent++;
       }
     }

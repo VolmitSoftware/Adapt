@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -18,6 +21,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /** Excavation leading Enchanting, second ability: Clod Hurler's clods hit harder for each Efficiency level on the shovel. */
 public final class EnchantedClods extends PairAbility<EnchantedClods.Config> {
@@ -26,6 +30,7 @@ public final class EnchantedClods extends PairAbility<EnchantedClods.Config> {
 
   public EnchantedClods(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -35,7 +40,10 @@ public final class EnchantedClods extends PairAbility<EnchantedClods.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit == null || getActiveLevel(hit.owner()) <= 0) {
       return;
     }
@@ -66,8 +74,9 @@ public final class EnchantedClods extends PairAbility<EnchantedClods.Config> {
     }
     EntityDamageByEntityEvent e = boost.event();
     e.setDamage(e.damage() + (boost.efficiency() * byLevel(getConfig().damagePerLevelByLevel, use.level())));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 8, 0, 0.3D, 0, 0.3D, 0.2D);
+    cue(e.entity().location().add(0D, 1D, 0D), new FxCue(Id.adapt("excavation/enchant_clod"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.ENCHANT, 8, 0, 0.3D, 0, 0.3D, 0.2D));
     return Outcome.INSTANT;
   }
 

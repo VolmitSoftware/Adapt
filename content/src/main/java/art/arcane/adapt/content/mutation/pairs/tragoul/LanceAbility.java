@@ -2,6 +2,9 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +13,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +28,8 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * A pair lance: a kill by a player who has Corpse Lances fires one lance of this ability from the corpse. It flies to
@@ -90,26 +100,48 @@ abstract class LanceAbility<C extends PairAbility.Config> extends PairAbility<C>
 
   /** Sends the lance at {@code target}: it lands after the flight and calls {@link #landed} when it hurt. */
   protected void launch(PlayerRef player, int level, EntityDeathEvent death, Loc from, LivingRef target, double damage) {
+    Runnable strike = () -> strike(player, level, death, target, damage);
+    Optional<Bolt> lance = CorpseLanceBolts.lance(stuck(player, level), AdaptParticles.BLOOD_MOTE.type(), player, from,
+        target, strike, () -> {
+        });
+    if (lance.isPresent()) {
+      fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
+      flight(player, level, lance.get(), target);
+      return;
+    }
     Loc to = target.location().add(0D, target.height() * 0.5D, 0D);
     fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.SCULK_SOUL, 6, 0.3D)
         .line(Particles.END_ROD, to.x() - from.x(), to.y() - from.y(), to.z() - from.z(), 12)
         .sound(Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
-    AdaptApi.scheduler().runEntity(target, () -> {
-      if (!target.isValid() || target.isDead() || !canDamageTarget(player, target)) {
-        return;
-      }
-      double before = target.health() + target.absorption();
-      target.setNoDamageTicks(0);
-      AbilityDamage.deal(target, damage, player);
-      boolean killed = target.isDead();
-      if (killed || target.health() + target.absorption() < before) {
-        fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .burst(Particles.CRIT, 8, 0.4D)
-            .sound(Sounds.ITEM_TRIDENT_HIT, 0.7F, 1.0F);
-        landed(player, level, death, target, killed);
-      }
-    }, DELAY_TICKS);
+    AdaptApi.scheduler().runEntity(target, strike, DELAY_TICKS);
+  }
+
+  /** How the lance looks once stuck in its target; the plain stuck lance by default. */
+  protected LayerSpec stuck(PlayerRef player, int level) {
+    return LayerSpec.of(TragOulDeclarations.LAYER_STUCK_LANCE);
+  }
+
+  /** Runs once a real lance bolt is in flight; nothing by default. */
+  protected void flight(PlayerRef player, int level, Bolt lance, LivingRef target) {
+  }
+
+  /** Runs on the target's thread when the lance arrives: deals the damage and calls {@link #landed} when it hurt. */
+  protected final void strike(PlayerRef player, int level, EntityDeathEvent death, LivingRef target, double damage) {
+    if (!target.isValid() || target.isDead() || !canDamageTarget(player, target)) {
+      return;
+    }
+    double before = target.health() + target.absorption();
+    target.setNoDamageTicks(0);
+    AbilityDamage.deal(target, damage, player);
+    boolean killed = target.isDead();
+    if (killed || target.health() + target.absorption() < before) {
+      TragoulCues.play(this, target.location().add(0D, target.height() * 0.5D, 0D), TragOulDeclarations.CUE_LANCE_HIT,
+          FxArgs.builder().number("pitch", 1D).build(), FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+              .burst(Particles.CRIT, 8, 0.4D)
+              .sound(Sounds.ITEM_TRIDENT_HIT, 0.7F, 1.0F));
+      landed(player, level, death, target, killed);
+    }
   }
 
   /** Corpse Lances' chain spacing, the default cooldown of every pair lance. */

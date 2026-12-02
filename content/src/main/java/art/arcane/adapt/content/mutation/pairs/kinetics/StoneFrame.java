@@ -1,13 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
@@ -24,10 +33,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Kinetics leading Pickaxe, second ability: bracing in Heavy Frame holds your Stone Skin Resistance on you. */
 public final class StoneFrame extends PairAbility<StoneFrame.Config> {
+  private static final Id CUE_SKIN = Id.adapt("kinetics/stone_frame");
   private static final Id RESISTANCE = Id.minecraft("resistance");
   private static final int PERIOD_TICKS = 20;
   private static final int REFRESH_TICKS = 40;
   private final Map<UUID, TaskHandle> holds = playerState();
+  private Subscription braceKey = Subscription.NONE;
 
   public StoneFrame(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("polished_andesite"));
@@ -39,7 +50,16 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    braceKey.cancel();
+    braceKey = BindingRoute.on(this, KineticsDeclarations.HEAVY_FRAME, (PlayerRef p) -> braced(p));
+  }
+
+  @Override
   public void unregister() {
+    braceKey.cancel();
+    braceKey = Subscription.NONE;
     holds.values().forEach(TaskHandle::cancel);
     holds.clear();
     super.unregister();
@@ -47,8 +67,14 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
-    if (!e.isSneaking() || getActiveLevel(p) <= 0 || holds.containsKey(p.uuid())
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), KineticsDeclarations.HEAVY_FRAME)) {
+      braced(e.player());
+    }
+  }
+
+  /** Called as Heavy Frame's brace starts; holds Stone Skin once the stance is on. */
+  private void braced(PlayerRef p) {
+    if (getActiveLevel(p) <= 0 || holds.containsKey(p.uuid())
         || KineticsKit.learned(PickaxeStoneSkin.ID, p) <= 0) {
       return;
     }
@@ -80,11 +106,16 @@ public final class StoneFrame extends PairAbility<StoneFrame.Config> {
       }
     }, 0L, PERIOD_TICKS, () -> holds.remove(p.uuid()));
     holds.put(p.uuid(), task);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_STONE_SKIN).forTicks(hold));
+    }
+    cue(p.location(), KineticsKit.cue(CUE_SKIN, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     return Outcome.lasting(p, hold);
   }
 
   private void stop(PlayerRef p) {
     TaskHandle task = holds.remove(p.uuid());
+    LayerPort.current().hide(p, KineticsMotionIds.LAYER_STONE_SKIN);
     if (task != null) {
       task.cancel();
     }

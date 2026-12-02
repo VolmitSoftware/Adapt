@@ -3,12 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,8 +52,13 @@ public final class CleanFist extends PairAbility<CleanFist.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDeathEvent e = context(EntityDeathEvent.class);
-    return e != null && HunterKit.trophyRoll(e, use.player(), byLevel(getConfig().shareByLevel, use.level()), 1D)
-        ? Outcome.INSTANT : Outcome.MISSED;
+    if (e == null || !HunterKit.trophyRoll(e, use.player(), byLevel(getConfig().shareByLevel, use.level()), 1D)) {
+      return Outcome.MISSED;
+    }
+    cue(e.entity().location().add(0D, e.entity().height() * 0.5D, 0D), FxCue.of(HunterPairCues.CLEAN_FIST), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
+    return Outcome.INSTANT;
   }
 
   @ConfigDescription("A bare-hand kill counts as a clean trophy kill.")

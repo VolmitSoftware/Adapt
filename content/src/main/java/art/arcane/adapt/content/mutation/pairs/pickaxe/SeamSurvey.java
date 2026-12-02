@@ -5,12 +5,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -40,6 +43,8 @@ public final class SeamSurvey extends PairAbility<SeamSurvey.Config> {
   private static final Rgb GREY = new Rgb(150, 150, 150);
   private static final Rgb BLUE = new Rgb(80, 170, 255);
 
+  private Subscription key = Subscription.NONE;
+
   public SeamSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
   }
@@ -49,14 +54,32 @@ public final class SeamSurvey extends PairAbility<SeamSurvey.Config> {
     statLore(v, Format.pc(byLevel(getConfig().radiusShareByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.QUARRY_SENSE, (PlayerRef player) -> pressed(player));
+  }
+
+  @Override
+  public void unregister() {
+    key.cancel();
+    key = Subscription.NONE;
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !PickaxeSignals.quarryScan(e)) {
+    if (!BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.QUARRY_SENSE) || getActiveLevel(player) <= 0 || !PickaxeSignals.quarryScan(e)) {
       return;
     }
     fire(player, null, player.location(), false);
+  }
+
+  private void pressed(PlayerRef player) {
+    if (player.isOnline() && getActiveLevel(player) > 0 && PickaxeSignals.quarryKey(player)) {
+      fire(player, null, player.location(), false);
+    }
   }
 
   @Override

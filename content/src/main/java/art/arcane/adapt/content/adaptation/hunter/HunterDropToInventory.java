@@ -18,12 +18,18 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -106,6 +112,7 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
         if (!e.items().remove(i)) {
           continue;
         }
+        HunterFidelity.flyTo(stack, e.block().center(), p);
         dropLeftovers(p, p.inventory().addItem(stack));
         caught++;
       }
@@ -134,6 +141,7 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
         if (!preference(p, HunterPreferences.ITEMS).accepts(item.type())) {
           continue;
         }
+        HunterFidelity.flyTo(item, k.location().add(0, k.height() * 0.5D, 0), p);
         dropLeftovers(p, p.inventory().addItem(item));
         drops.remove();
         itemCount++;
@@ -160,12 +168,18 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
     catchFx.mark(id);
 
     Loc to = p.location().add(0, 1.0D, 0);
-    fx(origin, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    cue(origin, new FxCue(HunterFidelity.CUE_DROP_CATCH, FxArgs.builder().vector("to", to.position()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
         .particle(Particles.WAX_ON, 4, 0, 0.2D, 0, 0.15D, 0)
         .line(Particles.GLOW, to.x(), to.y(), to.z(), 3)
-        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.8F);
+        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.8F));
 
-    if (itemCount >= 6) {
+    if (itemCount < 6) {
+      return;
+    }
+    FxAttach haul = Fx.attach(this, p, FxCue.of(HunterFidelity.CUE_DROP_HAUL), FxKind.AESTHETIC, p);
+    if (haul.active()) {
+      AdaptApi.scheduler().runEntity(p, haul::end, 8);
+    } else {
       timeline(p, FxKind.AESTHETIC, p)
           .duration(3)
           .priority(FxPriority.AMBIENT)

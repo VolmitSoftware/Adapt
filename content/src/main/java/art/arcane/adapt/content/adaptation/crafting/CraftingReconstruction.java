@@ -24,6 +24,10 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -130,29 +134,36 @@ public class CraftingReconstruction extends SimpleAdaptation<CraftingReconstruct
         || result.equals(ANCIENT_DEBRIS);
     boolean debris = result.equals(ANCIENT_DEBRIS);
     float chimePitch = rare ? 1.8F : 1.2F;
-    timeline(center, FxKind.AESTHETIC, p)
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(20)
-        .frame((fx, tick, progress) -> {
-          fx.ring(oreCrack, 0.9D - (0.9D * progress), 10, 0.0D);
-          if (tick == 0) {
-            fx.chord(Sounds.BLOCK_STONE_PLACE, 0.8F, 0.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch, Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.4F, 0.8F);
-            if (debris) {
-              fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 0.5F);
-            }
+    cue(center, new FxCue(CraftingPairCues.RECONSTRUCT, FxArgs.builder().id("ore", result).flag("rare", rare)
+        .flag("debris", debris).number("pitch", chimePitch).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> {
+          if (Declarations.registered()) {
+            return;
           }
-          if (tick >= 5) {
-            fx.burst(Particles.CRIT, 8, 0.2D);
-            if (rare) {
-              fx.column(Particles.END_ROD, 5, 1.0D);
-            }
-            if (debris) {
-              fx.particle(Particles.REVERSE_PORTAL, 8, 0, 0.4D, 0, 0.3D, 0.05D);
-            }
-          }
-        })
-        .start();
+          timeline(center, FxKind.AESTHETIC, p)
+              .duration(6)
+              .priority(FxPriority.TRANSITION)
+              .cullRadius(20)
+              .frame((fx, tick, progress) -> {
+                fx.ring(oreCrack, 0.9D - (0.9D * progress), 10, 0.0D);
+                if (tick == 0) {
+                  fx.chord(Sounds.BLOCK_STONE_PLACE, 0.8F, 0.6F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch, Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.4F, 0.8F);
+                  if (debris) {
+                    fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 0.5F);
+                  }
+                }
+                if (tick >= 5) {
+                  fx.burst(Particles.CRIT, 8, 0.2D);
+                  if (rare) {
+                    fx.column(Particles.END_ROD, 5, 1.0D);
+                  }
+                  if (debris) {
+                    fx.particle(Particles.REVERSE_PORTAL, 8, 0, 0.4D, 0, 0.3D, 0.05D);
+                  }
+                }
+              })
+              .start();
+        });
   }
 
   private static ItemOps items() {

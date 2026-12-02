@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -54,6 +55,7 @@ public final class TimberMasterwork extends PairAbility<TimberMasterwork.Config>
       if (isLog(item.type())) {
         ItemRef marked = item.copy();
         marked.data().set(CHOPPED, player.uuid());
+        ItemVariants.apply(marked, ItemVariants.TIMBER_STAMP);
         drop.setItem(marked);
       }
     }
@@ -66,6 +68,7 @@ public final class TimberMasterwork extends PairAbility<TimberMasterwork.Config>
         && getActiveLevel(e.player()) > 0) {
       ItemRef marked = result.copy();
       marked.data().set(CHOPPED, e.player().uuid());
+      ItemVariants.apply(marked, ItemVariants.TIMBER_STAMP);
       e.setResult(marked);
       return;
     }

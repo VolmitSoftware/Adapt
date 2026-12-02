@@ -5,6 +5,13 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
@@ -30,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 
 /**
@@ -83,8 +91,16 @@ public final class SeaborneKit {
    */
   public static boolean jetted(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    return e.isSneaking() && player.isSwimming() && player.velocity().lengthSquared() >= JET_SPEED * JET_SPEED
+    return !PredictedMotion.available() && e.isSneaking() && player.isSwimming() && player.velocity().lengthSquared() >= JET_SPEED * JET_SPEED
         && jetLevel(player) > 0;
+  }
+
+  /**
+   * Runs {@code jet} for every jet a predicted client makes, with the player and the jet's heading, once per ability
+   * class. Where movement is not predicted the sneak handlers see the jet through {@link #jetted} instead.
+   */
+  public static void onJet(PairAbility<?> ability, BiConsumer<PlayerRef, Vec3> jet) {
+    SeaborneHydroJet.onJet(ability.getClass().getName(), jet);
   }
 
   /**
@@ -169,6 +185,25 @@ public final class SeaborneKit {
     ward.points = next;
     tidal.apply(player, ward, before);
     return next - before;
+  }
+
+  /** Shows a static layer on {@code entity} for {@code ticks}, 0 until hidden; nothing where layers are not drawn. */
+  public static void layer(EntityRef entity, Id layer, int value, int ticks) {
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(entity, LayerSpec.of(layer).value(value).forTicks(ticks));
+    }
+  }
+
+  /** A shockwave ring with client knockback preview; false where the platform draws none. */
+  public static boolean shock(Loc at, double radius, double strength, PlayerRef cause) {
+    return ShockPort.current().available() && ShockPort.current().shock(at, new ShockSpec(radius, strength, 8, cause));
+  }
+
+  /** Puts {@code item} with the player, flying from {@code from} first where the client draws it. */
+  public static void flyTo(PlayerRef player, ItemRef item, Loc from) {
+    if (FlyInPort.current().available()) {
+      FlyInPort.current().fly(item, from, player, FlyInSpec.SINGLE);
+    }
   }
 
   /** The item a reeled-in catch brought up, or null when the event is no caught fish. */

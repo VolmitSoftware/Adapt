@@ -4,16 +4,22 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +33,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -75,7 +82,8 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
       return;
     }
     Lock previous = locks.put(player.uuid(), new Lock(look.target(), now + lockMillis(level)));
-    if (previous == null || !previous.target().uuid().equals(look.target().uuid())) {
+    if ((previous == null || !previous.target().uuid().equals(look.target().uuid()))
+        && !MarkViews.entity(getId().toString(), "lock", player, look.target(), LOCK, (int) (lockMillis(level) / 50L))) {
       fx(look.target(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).dustRing(LOCK, 0.7D, 14, 1F);
     }
   }
@@ -109,6 +117,11 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
     ProjectileRef arrow = shots.get(use.player().uuid());
     if (target == null || arrow == null) {
       return Outcome.MISSED;
+    }
+    Optional<Bolt> bolt = BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.INK.type()).build());
+    if (bolt.isPresent()) {
+      bolt.get().home(target, getConfig().homingDegreesPerTick);
+      return Outcome.lasting(target, 20);
     }
     Vec3 launch = arrow.velocity();
     Flight flight = new Flight(arrow, target, HeartseekerGuidance.seekSpeed(arrow), arrow.location().position(),
@@ -180,6 +193,8 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
 
   @ConfigDescription("A creature you study stays locked, and your next arrow seeks it.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How fast the seeking arrow turns toward the target where it flies as a bolt, in degrees per tick.", impact = "Higher values curve harder.")
+    double homingDegreesPerTick = 12D;
     @ConfigDoc(value = "How long you study a creature at levels 1, 2 and 3, in milliseconds.", impact = "Lower values lock faster.")
     long[] gazeMillisByLevel = {1500L, 1250L, 1000L};
     @ConfigDoc(value = "Farthest a creature can be locked from at levels 1, 2 and 3, in blocks.", impact = "Higher values lock from farther away.")

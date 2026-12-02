@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -76,7 +81,8 @@ public final class AnchorShot extends PairAbility<AnchorShot.Config> {
       anchors.put(enderman.uuid(), new Anchor(enderman, enderman.location(),
           AdaptApi.clock().tick() + byLevel(getConfig().anchorTicksByLevel, use.level())));
     }
-    fx(enderman, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.REVERSE_PORTAL, 14, 0.5D);
+    cue(enderman, FxCue.of(RangedPairCues.ANCHOR_LODGE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.REVERSE_PORTAL, 14, 0.5D));
     return Outcome.INSTANT;
   }
 
@@ -101,7 +107,8 @@ public final class AnchorShot extends PairAbility<AnchorShot.Config> {
     double drift = getConfig().driftAllowed;
     if (!at.world().uid().equals(anchor.spot().world().uid()) || at.distanceSquared(anchor.spot()) > drift * drift) {
       enderman.teleport(anchor.spot(), TeleportCause.PLUGIN);
-      fx(anchor.spot(), FxPriority.COMBAT, FxKind.AESTHETIC, null).burst(Particles.PORTAL, 8, 0.4D);
+      cue(anchor.spot(), new FxCue(RangedFidelity.CUE_ANCHOR_SHOT, FxArgs.builder().vector("from", at.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, null,
+          (FxEmitter emitter) -> emitter.burst(Particles.PORTAL, 8, 0.4D));
     }
   }
 

@@ -1,18 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -52,11 +57,15 @@ public final class MinersBulwark extends PairAbility<MinersBulwark.Config> {
     }
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level <= 0 || !PickaxeSignals.boreBreak(e) || !ItemKinds.isShield(player.inventory().offHand())) {
+    if (level <= 0 || !PickaxeSignals.boreBreak(e) || !BlockingShields.isShield(player.inventory().offHand())) {
       return;
     }
     boring.put(player.uuid(), System.currentTimeMillis() + getConfig().guardMillis);
     ItemRef shield = player.inventory().offHand();
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(PickaxesDeclarations.LAYER_SLUNG_SHIELD).item(shield.copy())
+          .forTicks((int) Math.max(1L, getConfig().guardMillis / 50L)));
+    }
     if (shield.damage() > 0 && !e.isCancelled() && !Mutations.farmed(e.block())) {
       shield.setDamage(Math.max(0, shield.damage() - byLevel(getConfig().repairPerFaceByLevel, level)));
       player.inventory().setOffHand(shield);
@@ -71,7 +80,7 @@ public final class MinersBulwark extends PairAbility<MinersBulwark.Config> {
     Long until = boring.get(player.uuid());
     EntityRef attacker = e.causingEntity() != null ? e.causingEntity() : e.damager();
     if (until == null || until < System.currentTimeMillis() || attacker == null
-        || !ItemKinds.isShield(player.inventory().offHand()) || !behind(player, attacker)) {
+        || !BlockingShields.isShield(player.inventory().offHand()) || !behind(player, attacker)) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -89,6 +98,11 @@ public final class MinersBulwark extends PairAbility<MinersBulwark.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D - byLevel(getConfig().reductionByLevel, use.level())));
+    if (LayerPort.current().available() && LayerPort.current().showing(use.player(), PickaxesDeclarations.LAYER_SLUNG_SHIELD)) {
+      cue(use.player().location().add(0, 1.2D, 0), FxCue.of(PickaxesDeclarations.CUE_SHIELD_PROP), FxPriority.COMBAT,
+          FxKind.FUNCTIONAL, use.player(), (FxEmitter fx) -> fx.sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F));
+      return Outcome.INSTANT;
+    }
     fx(use.player().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F);
     return Outcome.INSTANT;

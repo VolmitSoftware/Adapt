@@ -1,6 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -31,15 +38,23 @@ public final class Graves {
         && ThreadLocalRandom.current().nextDouble() < chance;
   }
 
-  /** Raises a zombie or skeleton from the dug block, marked as dug by {@code digger}; null when nothing spawned. */
-  static @Nullable EntityRef raise(PlayerRef digger, Loc at, boolean hunts) {
+  /** Raises a zombie or skeleton from the dug block (clawing up where clients draw it, for hunting graves), marked as dug by {@code digger}; null when nothing spawned. */
+  static @Nullable EntityRef raise(ContentComponent owner, PlayerRef digger, Loc at, boolean hunts) {
     Id type = ThreadLocalRandom.current().nextBoolean() ? Id.minecraft("zombie") : Id.minecraft("skeleton");
-    return at.world().spawn(type, at.add(0.5D, 0D, 0.5D), (EntityRef entity) -> {
+    EntityRef raised = at.world().spawn(type, at.add(0.5D, 0D, 0.5D), (EntityRef entity) -> {
       mark(entity, digger);
       if (hunts && entity instanceof MobRef mob) {
         mob.setTarget(digger);
       }
     });
+    if (raised != null && hunts) {
+      ExcavationGraveDigger.rise(raised, digger);
+      ExcavationFidelity.cue(owner, raised, "grave_rise",
+          FxArgs.builder().entity("mob", raised.uuid()).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, digger,
+          (FxEmitter ignored) -> {
+          });
+    }
+    return raised;
   }
 
   static void mark(EntityRef entity, PlayerRef digger) {

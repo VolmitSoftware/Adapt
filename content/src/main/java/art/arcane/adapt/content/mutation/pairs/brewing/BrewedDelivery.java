@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,6 +64,7 @@ public final class BrewedDelivery extends PairAbility<BrewedDelivery.Config> {
         continue;
       }
       Brews.stamp(potion, use.player().uuid());
+      Brews.fly(potion, use.center(), use.center().add(0D, 1.4D, 0D));
       if (use.player().enderChest().addItem(potion.copy()).isEmpty()) {
         results.set(slot, AdaptApi.platform().host().items().empty());
         sent++;
@@ -69,8 +73,9 @@ public final class BrewedDelivery extends PairAbility<BrewedDelivery.Config> {
     if (sent <= 0) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.PORTAL, 16, 0.3D, 0.4D, 0.3D, 0.3D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.ENDER_DROP), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.PORTAL, 16, 0.3D, 0.4D, 0.3D, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

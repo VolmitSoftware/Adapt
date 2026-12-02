@@ -5,19 +5,20 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.GolemMending;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,8 +29,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
-import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * Taming leading Golemancy, third ability: when Last Breath saves one of your pets, it is sent to your nearest golem's
@@ -79,7 +81,8 @@ public final class LastBreathHome extends PairAbility<LastBreathHome.Config> {
         }
       }, getConfig().delayTicks + (second * 20L));
     }
-    fx(pet.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.HAPPY_VILLAGER, 10, 0.5D);
+    PetFx.recall(this, pet.location().add(0, 1, 0), home, TamingDeclarations.CUE_RECALL, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 10, 0.5D));
     return Outcome.INSTANT;
   }
 

@@ -27,6 +27,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +37,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -137,9 +140,10 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
   }
 
   static void pickupFx(Adaptation<?> owner, PlayerRef p, Loc itemLocation) {
-    Fx.now(owner, itemLocation, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .burst(Particles.VILLAGER_HAPPY, 6, 0.25D)
-        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F);
+    Fx.cue(owner, itemLocation, FxCue.of(TamingDeclarations.CUE_FETCH_PICKUP), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.VILLAGER_HAPPY, 6, 0.25D)
+            .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F));
   }
 
   static void deliverFx(Adaptation<?> owner, PlayerRef p, Loc from) {

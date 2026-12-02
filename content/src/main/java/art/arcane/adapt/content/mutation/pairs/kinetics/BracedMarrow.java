@@ -8,6 +8,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -72,10 +74,23 @@ public final class BracedMarrow extends PairAbility<BracedMarrow.Config> {
       return Outcome.MISSED;
     }
     freeLeft.put(p.uuid(), left - 1);
+    ItemRef bones = AdaptApi.platform().host().items().create(BONE, spent);
+    if (FlyInPort.current().available() && FlyInPort.current().fly(bones, p.location().add(0D, 0.4D, 0D), p,
+        new FlyInSpec(Math.min(6, spent), 10, 0.8D, null))) {
+      AdaptApi.scheduler().runEntity(p, () -> refund(p, spent), 10L);
+      return Outcome.INSTANT;
+    }
+    refund(p, spent);
+    return Outcome.INSTANT;
+  }
+
+  private static void refund(PlayerRef p, int spent) {
+    if (!p.isOnline()) {
+      return;
+    }
     for (ItemRef extra : p.inventory().addItem(AdaptApi.platform().host().items().create(BONE, spent))) {
       p.world().dropItem(p.location().position(), extra);
     }
-    return Outcome.INSTANT;
   }
 
   private static int bones(PlayerRef p) {

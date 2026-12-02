@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.AdaptApi;
@@ -18,6 +23,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -117,6 +123,11 @@ public final class TimberFrame extends Signature<TimberFrame.Config> {
     if (!AdaptApi.scheduler().runEntity(player, () -> fellings.remove(player.uuid(), felling), Math.max(2, getConfig().fellWindowTicks))) {
       fellings.remove(player.uuid(), felling);
       return Outcome.MISSED;
+    }
+    if (use.center() != null) {
+      cue(use.center(), new FxCue(AxesDeclarations.CUE_TIMBER_FRAME, FxArgs.builder().flag("planks", planks).build()),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          });
     }
     return Outcome.INSTANT;
   }

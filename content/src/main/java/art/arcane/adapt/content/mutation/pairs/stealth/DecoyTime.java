@@ -7,8 +7,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Lengthens a decoy Phantom Decoy just left. A standing decoy's end time is fixed, so the decoy is left again at once
- * where it stands, for {@code factor} times Phantom Decoy's lifetime.
+ * Lengthens a decoy Phantom Decoy just left to {@code factor} times Phantom Decoy's lifetime. A registered decoy is
+ * stretched where it stands; the Bukkit stand's end time is fixed, so it is left again at once instead.
  */
 final class DecoyTime {
   static final double AGGRO_RADIUS = 12D;
@@ -25,6 +25,10 @@ final class DecoyTime {
       return null;
     }
     int ticks = (int) Math.round(phantom.getDecoyTicks(level) * Math.max(1D, factor));
+    EntityRef stretched = decoys.extendRegistered(owner.uuid(), ticks);
+    if (stretched != null) {
+      return stretched;
+    }
     return decoys.spawnDecoy(phantom, owner, ticks, AGGRO_RADIUS, (PlayerRef distracted) -> {
     });
   }

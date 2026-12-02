@@ -1,14 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -49,6 +55,9 @@ public final class TuskGuard extends PairAbility<TuskGuard.Config> {
   public Outcome run(BlockUse use) {
     guards.put(use.player().uuid(), new Guard(System.currentTimeMillis() + getConfig().windowMillis,
         byLevel(getConfig().wearCutByLevel, use.level())));
+    cue(use.player().eyeLocation(), new FxCue(HunterPairCues.TUSK_GUARD, FxArgs.builder().vector("direction", use.player().eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 
@@ -61,7 +70,7 @@ public final class TuskGuard extends PairAbility<TuskGuard.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerItemDamageEvent e) {
-    Guard guard = ItemKinds.isShield(e.item()) ? guard(e.player()) : null;
+    Guard guard = BlockingShields.isShield(e.item()) ? guard(e.player()) : null;
     if (guard != null && e.damage() > 0) {
       e.setDamage((int) Math.floor((e.damage() * (1D - guard.cut())) + 1.0E-9D));
     }

@@ -1,5 +1,10 @@
 package art.arcane.adapt.client.link;
 
+import art.arcane.adapt.testkit.TestBuilds;
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.ClientCapability;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
@@ -23,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ClientSessionsTest {
   private static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-00000000000a");
-  private static final ServerInfo SERVER = new ServerInfo("neoforge", "26.3",
-      ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.HUD);
+  private static final BuildStamp MODDED_BUILD = new BuildStamp("3.0.0", "abc", "neoforge", "26.3", Map.of("adapt", "1", "example", "2"));
+  private static final ServerInfo SERVER = new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "neoforge", "26.3", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.HUD);
 
   private final RecordingLink link = new RecordingLink();
   private final RecordingHandler handler = new RecordingHandler();
@@ -33,11 +38,11 @@ class ClientSessionsTest {
 
   @Test
   void helloNegotiatesAndAcceptsWithTheSharedMask() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
 
     int shared = ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.HUD;
     assertThat(handler.negotiated).containsExactly(new ClientCapability(ClientProtocol.VERSION, shared));
-    assertThat(link.decoded()).containsExactly(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo("neoforge", "26.3", shared)));
+    assertThat(link.decoded()).containsExactly(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "neoforge", "26.3", Map.of()), shared)));
     assertThat(sessions.has(PLAYER, ClientProtocol.HUD)).isTrue();
     assertThat(sessions.has(PLAYER, ClientProtocol.TOASTS)).isFalse();
   }
@@ -49,15 +54,15 @@ class ClientSessionsTest {
     sessions.receive(PLAYER, FrameCodec.encodeClient(open));
     assertThat(handler.frames).isEmpty();
 
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     sessions.receive(PLAYER, FrameCodec.encodeClient(open));
     assertThat(handler.frames).containsExactly(open);
   }
 
   @Test
   void helloZeroWithdrawsAndStopsDispatch() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0, TestBuilds.CLIENT)));
     sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.PanelClosed(1)));
 
     assertThat(handler.withdrawn).containsExactly(PLAYER);
@@ -68,7 +73,7 @@ class ClientSessionsTest {
 
   @Test
   void withdrawingWithoutNegotiatingReportsNothing() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0, TestBuilds.CLIENT)));
     sessions.quit(PLAYER);
 
     assertThat(handler.withdrawn).isEmpty();
@@ -76,7 +81,7 @@ class ClientSessionsTest {
 
   @Test
   void quitForgetsTheCapability() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     sessions.quit(PLAYER);
 
     assertThat(sessions.has(PLAYER, ClientProtocol.SCREENS)).isFalse();
@@ -85,7 +90,7 @@ class ClientSessionsTest {
 
   @Test
   void repeatedMalformedFramesResetThePlayerToTheFallback() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
 
     sessions.receive(PLAYER, new byte[] {(byte) 99});
     sessions.receive(PLAYER, new byte[] {(byte) 99});
@@ -98,7 +103,7 @@ class ClientSessionsTest {
 
   @Test
   void floodsBeyondTheRateAreDropped() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     byte[] closed = FrameCodec.encodeClient(new ClientFrame.PanelClosed(1));
     for (int index = 0; index < 100; index++) {
       sessions.receive(PLAYER, closed);
@@ -112,7 +117,7 @@ class ClientSessionsTest {
     ServerFrame toast = new ServerFrame.HudClear("adapt:xp");
     assertThat(sessions.send(PLAYER, toast)).isFalse();
 
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     assertThat(sessions.send(PLAYER, toast)).isTrue();
 
     link.open.remove(PLAYER);
@@ -122,7 +127,7 @@ class ClientSessionsTest {
 
   @Test
   void aFrameOverTheLinkLimitIsSentAsBackToBackFragmentsThatReassemble() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     link.maxPayload = 64;
     ServerFrame feedback = new ServerFrame.Feedback(FeedbackKind.INFO, "x".repeat(300));
     int before = link.sent.size();
@@ -144,7 +149,7 @@ class ClientSessionsTest {
 
   @Test
   void aFrameThatFitsIsSentUnchanged() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     ServerFrame clear = new ServerFrame.HudClear("adapt:xp");
 
     sessions.send(PLAYER, clear);
@@ -154,7 +159,7 @@ class ClientSessionsTest {
 
   @Test
   void fragmentedClientFramesAreJoinedBeforeDispatch() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     ClientFrame input = new ClientFrame.PanelInput(3, 4, 5, "y".repeat(500));
 
     for (byte[] payload : FrameFragments.split(FrameCodec.encodeClient(input), 100)) {
@@ -166,7 +171,7 @@ class ClientSessionsTest {
 
   @Test
   void aFrameBetweenFragmentsIsAViolationAndTheNextFrameStillWorks() throws ClientProtocolException {
-    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL)));
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, TestBuilds.CLIENT)));
     List<byte[]> pieces = FrameFragments.split(FrameCodec.encodeClient(new ClientFrame.PanelInput(3, 4, 5, "z".repeat(500))), 100);
     ClientFrame closed = new ClientFrame.PanelClosed(9);
 
@@ -179,6 +184,105 @@ class ClientSessionsTest {
   }
 
   @Test
+  void aModdedServerAcceptsItsOwnBuild() throws ClientProtocolException {
+    ClientSessions modded = modded();
+
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, MODDED_BUILD)));
+    modded.requireClient(PLAYER);
+
+    assertThat(modded.capability(PLAYER)).isPresent();
+    assertThat(link.refusals).isEmpty();
+  }
+
+  @Test
+  void aModdedServerRefusesAnotherBuild() throws ClientProtocolException {
+    ClientSessions modded = modded();
+    BuildStamp older = new BuildStamp("3.0.0", "older", "neoforge", "26.3", Map.of());
+
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, older)));
+
+    assertThat(modded.capability(PLAYER)).isEmpty();
+    assertThat(link.refusals).containsExactly(ClientRefusal.mismatch(MODDED_BUILD, older));
+    assertThat(link.decoded()).isEmpty();
+  }
+
+  @Test
+  void aModdedServerRefusesAClientWithoutEveryFidelityCapability() throws ClientProtocolException {
+    ClientSessions modded = modded();
+
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION,
+        ClientProtocol.ALL & ~FidelityProtocol.GRAVITY, MODDED_BUILD)));
+
+    assertThat(modded.capability(PLAYER)).isEmpty();
+    assertThat(link.refusals).extracting(ClientRefusal::kind).containsExactly(ClientRefusal.Kind.MISMATCH);
+  }
+
+  @Test
+  void aModdedServerRefusesAnotherWireVersion() throws ClientProtocolException {
+    ClientSessions modded = modded();
+
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION + 1, ClientProtocol.ALL, MODDED_BUILD)));
+
+    assertThat(link.refusals).extracting(ClientRefusal::kind).containsExactly(ClientRefusal.Kind.MISMATCH);
+  }
+
+  @Test
+  void aModdedServerNamesTheNamespacesWhoseDeclarationsDiffer() throws ClientProtocolException {
+    ClientSessions modded = modded();
+    BuildStamp other = new BuildStamp("3.0.0", "abc", "neoforge", "26.3", Map.of("adapt", "1", "extra", "9"));
+
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, other)));
+
+    assertThat(link.refusals).extracting(ClientRefusal::namespaces).containsExactly(List.of("example", "extra"));
+  }
+
+  @Test
+  void aModdedServerDisconnectsInsteadOfFallingBack() throws ClientProtocolException {
+    ClientSessions modded = modded();
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, MODDED_BUILD)));
+
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(0, 0, MODDED_BUILD)));
+
+    assertThat(handler.withdrawn).containsExactly(PLAYER);
+    assertThat(link.refusals).extracting(ClientRefusal::kind).containsExactly(ClientRefusal.Kind.MISSING);
+  }
+
+  @Test
+  void aModdedServerDisconnectsAfterRepeatedMalformedFrames() throws ClientProtocolException {
+    ClientSessions modded = modded();
+    modded.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, MODDED_BUILD)));
+
+    for (int index = 0; index < 3; index++) {
+      modded.receive(PLAYER, new byte[] {(byte) 99});
+    }
+
+    assertThat(link.refusals).extracting(ClientRefusal::kind).containsExactly(ClientRefusal.Kind.LOST);
+  }
+
+  @Test
+  void aModdedServerDisconnectsAPlayerWhoseClientNeverSaidHello() {
+    ClientSessions modded = modded();
+
+    modded.requireClient(PLAYER);
+
+    assertThat(link.refusals).containsExactly(ClientRefusal.missing(MODDED_BUILD));
+  }
+
+  @Test
+  void aBukkitServerKeepsPlayersWithoutTheClient() throws ClientProtocolException {
+    BuildStamp older = new BuildStamp("2.9.0", "older", "fabric", "26.1", Map.of());
+    sessions.receive(PLAYER, FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, older)));
+    sessions.requireClient(UUID.randomUUID());
+
+    assertThat(sessions.capability(PLAYER)).isPresent();
+    assertThat(link.refusals).isEmpty();
+  }
+
+  private ClientSessions modded() {
+    return new ClientSessions(new ServerInfo(ServerTier.MODDED, MODDED_BUILD, ClientProtocol.ALL), handler, () -> link, () -> now);
+  }
+
+  @Test
   void theNoneLinkIsClosed() {
     assertThat(ClientLink.NONE.open(PLAYER)).isFalse();
     assertThat(ClientLink.current()).isSameAs(ClientLink.NONE);
@@ -187,6 +291,7 @@ class ClientSessionsTest {
   private static final class RecordingLink implements ClientLink {
     private final Set<UUID> open = new HashSet<>(Set.of(PLAYER));
     private final List<byte[]> sent = new ArrayList<>();
+    private final List<ClientRefusal> refusals = new ArrayList<>();
     private int maxPayload = FrameLimits.MAX_S2C_BYTES;
 
     @Override
@@ -202,6 +307,11 @@ class ClientSessionsTest {
     @Override
     public void send(UUID playerId, byte[] frame) {
       sent.add(frame);
+    }
+
+    @Override
+    public void disconnect(UUID playerId, ClientRefusal refusal) {
+      refusals.add(refusal);
     }
 
     List<ServerFrame> decoded() throws ClientProtocolException {

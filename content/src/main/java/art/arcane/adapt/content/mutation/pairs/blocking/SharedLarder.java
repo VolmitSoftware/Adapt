@@ -4,20 +4,26 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Blocking leading Herbalism, third ability: part of the damage Interpose pulls onto your shield is paid from your food
  * instead, as Hungry Shield pays for your own hits, so the shield is spared that wear.
  */
 public final class SharedLarder extends ShieldAbility<SharedLarder.Config> {
+  private static final Rgb LARDER = Rgb.of(0xA0703A);
+  private static final int POUR_TICKS = 10;
   public SharedLarder(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bread"), Hook.INTERPOSE);
   }
@@ -51,7 +57,11 @@ public final class SharedLarder extends ShieldAbility<SharedLarder.Config> {
     if (food <= 0) {
       return Outcome.MISSED;
     }
-    guard.setFoodLevel(guard.foodLevel() - food);
+    int before = guard.foodLevel();
+    guard.setFoodLevel(before - food);
+    ScreenPort.current().hud(guard, HudWidgets.FOOD_POUR, FxArgs.builder().number(HudWidgets.FROM, before / 20D)
+        .number(HudWidgets.VALUE, (before - food) / 20D).integer(HudWidgets.TICKS, POUR_TICKS)
+        .color(HudWidgets.COLOR, LARDER).build());
     int spared = (int) Math.floor(food / getConfig().foodPerDamage);
     AdaptApi.scheduler().runEntity(guard, () -> ShieldWear.mend(this, guard, spared), 1);
     return Outcome.INSTANT;

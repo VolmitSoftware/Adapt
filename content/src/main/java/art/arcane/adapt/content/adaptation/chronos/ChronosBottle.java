@@ -2,10 +2,19 @@ package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
+import art.arcane.adapt.content.item.TimeBottleFill;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
@@ -28,18 +37,6 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 import art.arcane.adapt.platform.world.CampfireRef;
 import art.arcane.adapt.platform.world.FurnaceRef;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.BiConsumer;
-import java.util.function.DoubleSupplier;
-import java.util.function.Supplier;
-
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.ANIMALS;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.BREWING;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.CAMPFIRES;
@@ -47,6 +44,18 @@ import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.C
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.FURNACES;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.GROWTH;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.TREES;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 /**
  * Time in a Bottle's bottle: carried chrono bottles fill with time on a pulse, and right-clicking a furnace, brewing
@@ -73,6 +82,7 @@ public final class ChronosBottle {
   private final BiConsumer<PlayerRef, TimeSpendResult> onSpent;
   private final Map<UUID, Long> nextChargeAt;
   private final Map<UUID, Boolean> pendingCharges;
+  private final Map<Loc, Field> clocks = new ConcurrentHashMap<>();
   private int playerCursor;
 
   /**
@@ -220,6 +230,11 @@ public final class ChronosBottle {
 
   private static boolean isAgeable(BlockStateRef state) {
     return state.maxAge() >= 0;
+  }
+
+  /** Crops, saplings and other aged plants keep their per-target growth steps where blocks tick for real too. */
+  private static boolean grows(BlockStateRef state) {
+    return isSapling(state) || isAgeable(state);
   }
 
   private static boolean isGrowthBlacklisted(Id type) {
@@ -378,6 +393,10 @@ public final class ChronosBottle {
       return;
     }
     double storedSeconds = ChronoTimeBottle.getStoredSeconds(hand);
+    if (storedSeconds > 0 && TimePort.current().blocksAvailable() && !grows(clicked.state())) {
+      accelerateReal(e, p, handSlot, hand, clicked, storedSeconds, level);
+      return;
+    }
     if (storedSeconds <= 0 || !supportsBlockAcceleration(clicked, storedSeconds, level)) {
       return;
     }
@@ -398,6 +417,7 @@ public final class ChronosBottle {
     e.setCancelled(true);
     double newStored = Math.max(0, storedSeconds - result.spentSeconds());
     ChronoTimeBottle.setStoredSeconds(hand, newStored);
+    TimeBottleFill.mark(hand, newStored / Math.max(1D, getMaxStoredSeconds(level)));
     inventory.setHand(handSlot, hand);
     onSpent.accept(p, result);
 
@@ -411,6 +431,78 @@ public final class ChronosBottle {
     }
 
     owner.xp(p, burstAt, Math.min(config.get().maxXPPerUse, result.xpGain()));
+  }
+
+  /**
+   * The bottle on a server that runs real block ticks: any ticking block or block entity, outside the exempt tag, runs
+   * at a factor that doubles with each use up to the level's cap, for as long as the stored time pays for.
+   */
+  private void accelerateReal(PlayerInteractEvent e, PlayerRef p, Hand handSlot, ItemRef hand, BlockRef clicked,
+                              double storedSeconds, int level) {
+    TimePort time = TimePort.current();
+    if (time.exempt(clicked) || !owner.preferenceEnabled(p, GROWTH) && clicked.furnace().isEmpty()
+        && clicked.brewingStand().isEmpty() && clicked.campfire().isEmpty()) {
+      return;
+    }
+    if (e.action() == InteractAction.RIGHT_CLICK_AIR && !ProtectionProbes.attemptBlockUse(p, clicked)) {
+      return;
+    }
+    if ((clicked.furnace().isPresent() || clicked.brewingStand().isPresent())
+        && !owner.canAccessChest(p, clicked.location())) {
+      return;
+    }
+    ChronosTimeInABottle.Config tuning = config.get();
+    double cap = ChronosAcceleration.cap(tuning.baseFactorCap, tuning.factorCapPerLevel, level,
+        tuning.maxAccelerationFactor);
+    double factor = ChronosAcceleration.nextFactor(time.factor(clicked), cap);
+    int ticks = ChronosAcceleration.affordableTicks(factor, storedSeconds, tuning.secondsPerExtraSecond,
+        Math.max(1, tuning.accelerationTicks));
+    if (ticks <= 0 || !time.accelerate(clicked, factor, ticks)) {
+      return;
+    }
+    double spent = Math.min(storedSeconds, ChronosAcceleration.cost(factor, ticks, tuning.secondsPerExtraSecond));
+    e.setCancelled(true);
+    e.setUseItem(UseResult.DENY);
+    double newStored = Math.max(0, storedSeconds - spent);
+    ChronoTimeBottle.setStoredSeconds(hand, newStored);
+    TimeBottleFill.mark(hand, newStored / Math.max(1D, getMaxStoredSeconds(level)));
+    p.inventory().setHand(handSlot, hand);
+    double xp = Math.min(tuning.maxXPPerUse, ticks * (factor - 1D) * tuning.xpPerAcceleratedTick);
+    onSpent.accept(p, new TimeSpendResult(spent, ticks, xp));
+
+    Loc burstAt = clicked.location().add(0.5, 1.0, 0.5);
+    clockField(p, clicked, factor, ticks);
+    if ((tuning.playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
+      ChronosSoundFX.playBottleUse(owner, p, burstAt, ticks);
+    }
+    ChronosCues.play(owner, burstAt, ChronosCues.ACCEL,
+        FxArgs.builder().number("factor", factor).integer("ticks", ticks).build(), p,
+        (FxEmitter fallback) -> {
+          if (!Declarations.registered()) {
+            ChronosTimeInABottle.blockUseFx(owner, clicked, burstAt, p);
+          }
+        });
+    if (newStored <= 0) {
+      ChronosTimeInABottle.bottleEmptyFx(owner, burstAt);
+    }
+    owner.xp(p, burstAt, xp);
+  }
+
+  /** The clock over a sped-up block: hands orbit at the factor and the ring drains with the time left. */
+  private void clockField(PlayerRef p, BlockRef block, double factor, int ticks) {
+    Loc center = block.location().add(0.5D, 0.5D, 0.5D);
+    Field previous = clocks.remove(center);
+    if (previous != null && previous.active()) {
+      previous.close();
+    }
+    clocks.values().removeIf((Field field) -> !field.active());
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.TIME_FIELD, 0.8D)
+        .shape(FieldSpec.Shape.SPHERE, 0.8D)
+        .lifetimeTicks(ticks)
+        .owner(p)
+        .args(FxArgs.builder().number("factor", factor).integer("ticks", ticks).build())
+        .build();
+    FieldPort.current().open(center, spec).ifPresent((Field field) -> clocks.put(center, field));
   }
 
   public void interactEntity(PlayerInteractEntityEvent e) {
@@ -452,6 +544,7 @@ public final class ChronosBottle {
     e.setCancelled(true);
     double newStored = Math.max(0, storedSeconds - result.spentSeconds());
     ChronoTimeBottle.setStoredSeconds(hand, newStored);
+    TimeBottleFill.mark(hand, newStored / Math.max(1D, getMaxStoredSeconds(level)));
     p.inventory().setMainHand(hand);
     onSpent.accept(p, result);
 
@@ -873,6 +966,7 @@ public final class ChronosBottle {
       }
 
       ChronoTimeBottle.setStoredSeconds(stack, capped);
+      TimeBottleFill.mark(stack, capped / Math.max(1D, maximum));
       inventory.setItem(slot, stack);
       reachedFull = reachedFull || (stored < maximum && capped >= maximum);
     }

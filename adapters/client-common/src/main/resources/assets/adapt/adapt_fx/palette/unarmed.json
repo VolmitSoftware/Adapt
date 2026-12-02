@@ -1,0 +1,26 @@
+{
+  "skill": "adapt:unarmed",
+  "color": "#CC8F7A",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:knuckle_spark"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:shock_arc"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:chi"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:knuckle_spark"
+    },
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:chi"
+    }
+  ]
+}

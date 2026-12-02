@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -75,9 +76,11 @@ public final class DiveBurrow extends PairAbility<DiveBurrow.Config> {
     }
     e.setCancelled(true);
     player.setFallDistance(0F);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.CLOUD, 1.2D, 12, 0.1D)
-        .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.6F);
+    if (!ExcavationFidelity.shock(player.location(), 2.5D, 0.4D, 6, player)) {
+      fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+          .ring(Particles.CLOUD, 1.2D, 12, 0.1D)
+          .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.6F);
+    }
     return Outcome.INSTANT;
   }
 

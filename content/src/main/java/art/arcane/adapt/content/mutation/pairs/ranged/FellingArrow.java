@@ -11,6 +11,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -89,10 +91,14 @@ public final class FellingArrow extends PairAbility<FellingArrow.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    for (BlockRef log : felled) {
-      log.setType(Id.minecraft("air"), true);
-      fx(log.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 4, 0.3D);
+    BreakWaveSpec wave = new BreakWaveSpec(1, 2, (BlockRef log) -> log.setType(Id.minecraft("air"), true), null);
+    if (!BreakWavePort.current().available() || !BreakWavePort.current().start(player, felled, wave)) {
+      for (BlockRef log : felled) {
+        log.setType(Id.minecraft("air"), true);
+        fx(log.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 4, 0.3D);
+      }
     }
+    ArrowShots.flyHome(AdaptApi.platform().host().items().create(type, felled.size()), felled.getFirst().center(), player);
     for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(type, felled.size()))) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }

@@ -6,9 +6,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -16,8 +18,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
+import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,9 +28,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -87,6 +90,17 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     double heal = Math.min(byLevel(getConfig().healCapByLevel, use.level()),
         side.size() * byLevel(getConfig().healPerTargetByLevel, use.level()));
     player.regainHealth(heal, EntityRegainHealthEvent.Reason.MAGIC);
+    Loc eye = player.location().add(0D, 1D, 0D);
+    AxesKit.cue(this, eye, AxesDeclarations.CUE_BLOOD_ARC, AxesKit.arcArgs(player, AxesKit.cleaveRadius(player)),
+        FxPriority.COMBAT, player, () -> {
+        });
+    for (LivingRef target : side) {
+      Loc from = target.location().add(0D, target.height() * 0.6D, 0D);
+      AxesKit.cue(this, from, AxesDeclarations.CUE_HEAL_MOTES, FxArgs.builder()
+          .number("x", eye.x() - from.x()).number("y", eye.y() - from.y()).number("z", eye.z() - from.z()).build(),
+          FxPriority.COMBAT, player, () -> {
+          });
+    }
     return Outcome.INSTANT;
   }
 
@@ -110,7 +124,14 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     if (aim == null) {
       return;
     }
-    lanceReady.put(mark.player(), now + byLevel(getConfig().lanceCooldownMillisByLevel, mark.level()));
+    long lanceCooldown = byLevel(getConfig().lanceCooldownMillisByLevel, mark.level());
+    lanceReady.put(mark.player(), now + lanceCooldown);
+    HudStatus.cooldown(player, this, lanceCooldown);
+    if (CorpseLanceBolts.fire(player, body.add(0D, 0.5D, 0D), aim,
+        () -> AbilityDamage.deal(aim, getConfig().lanceDamage, player), () -> {
+        })) {
+      return;
+    }
     AdaptApi.scheduler().runEntity(aim, () -> AbilityDamage.deal(aim, getConfig().lanceDamage, player));
     fx(body.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .line(Particles.CRIT, aim.location().x(), aim.location().y() + aim.height() * 0.5D, aim.location().z(), 10);

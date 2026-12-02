@@ -11,6 +11,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.tragoul.ServantRise;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -18,6 +21,7 @@ import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.minion.ServantOrder;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +29,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.RayHit;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,6 +40,9 @@ import java.util.Optional;
  * you look at and holds that spot, already at its post.
  */
 public final class RaisedByIron extends ServantRaiseAbility<RaisedByIron.Config> {
+  private static final MarkStyle TIE = new MarkStyle(new Rgb(196, 188, 170), 0.7F, 1.5F, false, false);
+  private static final int TIE_TICKS = 200;
+
   public RaisedByIron(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_ingot"));
   }
@@ -67,10 +75,20 @@ public final class RaisedByIron extends ServantRaiseAbility<RaisedByIron.Config>
     double dz = from.z() - at.z();
     double length = Math.max(0.01D, Math.sqrt((dx * dx) + (dz * dz)));
     Loc beside = at.add((dx / length) * getConfig().besideBlocks, 0D, (dz / length) * getConfig().besideBlocks);
-    servant.teleport(beside, TeleportCause.PLUGIN);
+    boolean risen = ServantRise.rise(this, servant, beside, player, false);
+    if (!risen) {
+      servant.teleport(beside, TeleportCause.PLUGIN);
+    }
     TragoulSkeletalServant pack = ServantRaises.pack();
     if (pack != null) {
       pack.order(servant, ServantOrder.hold(beside));
+    }
+    TragoulCues.markLine(TragOulDeclarations.MARK_CHANNEL_IRON_POST, servant.uuid().toString(), player,
+        beside.add(0, 1D, 0), at.add(0, golem.height() * 0.5D, 0), TIE, TIE_TICKS);
+    if (risen) {
+      fx(beside.add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+          .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.8F, 0.8F);
+      return Outcome.INSTANT;
     }
     fx(beside.add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .burst(Particles.SOUL, 10, 0.4D)

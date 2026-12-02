@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.BlockTagSet;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -52,7 +57,6 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.api.world.BlockTagSet;
 
 import java.util.List;
 import java.util.Map;
@@ -153,9 +157,11 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
       if (coral && preferenceEnabled(p, PRESERVATION)) {
         trackCoral(location, level);
         addStat(p, "seaborne.coral-gardener.coral-placed", 1);
-        fx(location.add(0.5D, 0.6D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+        cue(location.add(0.5D, 0.6D, 0.5D),
+            new FxCue(SeaborneDeclarations.Cues.CORAL_GROW, FxArgs.builder().id("block", e.block().type()).build()),
+            FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
             .particle(Particles.HAPPY_VILLAGER, 4, 0D, 0.2D, 0D, 0.35D, 0D)
-            .sound(Sounds.BLOCK_CORAL_BLOCK_PLACE, 0.5F, 1.3F);
+            .sound(Sounds.BLOCK_CORAL_BLOCK_PLACE, 0.5F, 1.3F));
       }
     });
   }
@@ -231,10 +237,10 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
       if (!growCoral(p, target, coral, level)) {
         return;
       }
-      fx(clicked.location().add(0.5D, 1.0D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+      cue(clicked.location().add(0.5D, 1.0D, 0.5D), new FxCue(SeaborneDeclarations.Cues.CORAL_BLOOM, FxArgs.builder().id("block", coral).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .particle(Particles.HAPPY_VILLAGER, 8, 0D, 0.4D, 0D, 0.5D, 0D)
           .particle(Particles.BUBBLE, 6, 0D, 0.3D, 0D, 0.4D, 0.02D)
-          .chord(Sounds.BLOCK_CORAL_BLOCK_PLACE, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+          .chord(Sounds.BLOCK_CORAL_BLOCK_PLACE, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
     });
   }
 
@@ -263,9 +269,9 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
     }
 
     trackCoral(target.location(), level);
-    fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(target.location().add(0.5D, 0.5D, 0.5D), new FxCue(SeaborneDeclarations.Cues.CORAL_SET, FxArgs.builder().id("block", coral).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .ring(Particles.HAPPY_VILLAGER, 0.5D, 8, 0.2D)
-        .sound(Sounds.BLOCK_CORAL_BLOCK_BREAK, 0.4F, 1.8F);
+        .sound(Sounds.BLOCK_CORAL_BLOCK_BREAK, 0.4F, 1.8F));
     AdaptApi.scheduler().runEntity(p, () -> {
       if (!p.isOnline()) {
         return;

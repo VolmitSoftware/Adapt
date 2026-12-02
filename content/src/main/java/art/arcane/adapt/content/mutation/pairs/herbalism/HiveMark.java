@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.mutation.pairs.BeeFlight;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -24,6 +28,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +38,7 @@ import java.util.List;
  * sting it for a while, and come back to you after.
  */
 public final class HiveMark extends PairAbility<HiveMark.Config> {
+  private static final Rgb SWARM = new Rgb(240, 200, 60);
   private static final int STING_TICKS = 10;
   private static final double STING_REACH = 1.8D;
   private static final double HOME_REACH = 2D;
@@ -101,10 +107,12 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
         BeeFlight.fly(bee, target::location, 1.2D, STING_REACH * 0.8D, STING_TICKS);
         continue;
       }
+      ExcavationFidelity.outline(getId().toString(), player, target, SWARM, STING_TICKS);
       target.damage(getConfig().stingDamage, player);
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.02D)
-          .sound(Sounds.ENTITY_BEE_STING, 0.5F, 1.2F);
+      HerbalismFidelity.cue(this, target.location().add(0D, target.height() * 0.6D, 0D), "sting", FxArgs.builder().vector("direction", target.location().position().subtract(bee.location().position())).build(), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx
+              .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.02D)
+              .sound(Sounds.ENTITY_BEE_STING, 0.5F, 1.2F));
     }
     AdaptApi.scheduler().runEntity(target, () -> chase(player, target, bees, left - 1), STING_TICKS);
   }

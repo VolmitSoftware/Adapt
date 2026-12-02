@@ -3,8 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -67,7 +66,7 @@ public final class SneakRations extends PairAbility<SneakRations.Config> {
     owed.put(player.uuid(), total - whole);
     if (whole > 0) {
       player.setFoodLevel(Math.min(20, player.foodLevel() + whole));
-      fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.VILLAGER_HAPPY, 2, 0.3D);
+      StealthKit.drawIn(use, "sneak_rations", null, (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 2, 0.3D));
     }
     return Outcome.INSTANT;
   }

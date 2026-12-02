@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -88,7 +91,8 @@ public final class GhastBulwark extends PairAbility<GhastBulwark.Config> {
     }
     windows.put(player.uuid(), new Window(window.untilMillis(), window.left() - 1));
     proof.add(block, System.currentTimeMillis() + byLevel(getConfig().proofMillisByLevel, use.level()));
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WHITE_ASH, 6, 0.4D);
+    cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.WARD_OVERLAY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.WHITE_ASH, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

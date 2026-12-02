@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +28,8 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Hunter, first ability: a target Witherblade keeps bleeding leaves you a Blood Trail at any health,
@@ -112,8 +118,8 @@ public final class BleedingTrack extends PairAbility<BleedingTrack.Config> {
     EntityDamageByEntityEvent hit = context(EntityDamageByEntityEvent.class);
     if (hit != null) {
       hit.setDamage(hit.damage() * (1D + byLevel(getConfig().bonusByLevel, use.level())));
-      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 6, 0.2D, 0.3D, 0.2D, 0.1D, 0D);
+      cue(target.location().add(0, 1, 0), new FxCue(SwordsPairCues.BLEEDING_TRACK, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+          .particle(Particles.CRIT, 6, 0.2D, 0.3D, 0.2D, 0.1D, 0D));
       return Outcome.INSTANT;
     }
     long now = System.currentTimeMillis();
@@ -122,7 +128,9 @@ public final class BleedingTrack extends PairAbility<BleedingTrack.Config> {
       return Outcome.MISSED;
     }
     long ticks = Math.max(1L, getConfig().trailMillis / 50L);
-    wounds.mark(player, target, ticks, getConfig().trailRange, getConfig().maxTrails);
+    if (!FidelityKit.privateLayer(target, SwordsDeclarations.LAYER_BLOOD_TRACK, player, null, 0, (int) ticks)) {
+      wounds.mark(player, target, ticks, getConfig().trailRange, getConfig().maxTrails);
+    }
     trails.put(target.uuid(), new Trail(player.uuid(), now + getConfig().trailMillis));
     return Outcome.lasting(target, (int) ticks);
   }

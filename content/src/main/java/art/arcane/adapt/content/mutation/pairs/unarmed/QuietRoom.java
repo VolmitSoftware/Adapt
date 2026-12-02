@@ -5,19 +5,27 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 /** Unarmed leading Architect, third ability: Meditation builds faster inside a small room of placed blocks. */
 public final class QuietRoom extends MeditationAbility<QuietRoom.Config> {
+  private static final Rgb ROOM_TINT = new Rgb(214, 200, 160);
   private static final int[][] SIDES = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}};
 
   public QuietRoom(MutationSlot slot) {
@@ -40,8 +48,12 @@ public final class QuietRoom extends MeditationAbility<QuietRoom.Config> {
     if (UnarmedKit.absorb(player, extra, UnarmedKit.meditationCap(player)) <= 0D) {
       return false;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.END_ROD, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D);
+    if (MarkPort.current().renders(player)) {
+      outline(player);
+    }
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("quiet_room")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+        .particle(Particles.END_ROD, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D));
     return true;
   }
 
@@ -60,6 +72,26 @@ public final class QuietRoom extends MeditationAbility<QuietRoom.Config> {
       }
     }
     return walls;
+  }
+
+  /** Outlines, for the player alone, the placed blocks that close the room in. */
+  private void outline(PlayerRef player) {
+    Loc at = player.location();
+    for (int[] side : SIDES) {
+      for (int step = 1; step <= getConfig().reach; step++) {
+        int height = side[1] == 0 ? 0 : 1;
+        BlockRef block = at.world().blockAt(at.blockX() + (side[0] * step), at.blockY() + height + (side[1] * step),
+            at.blockZ() + (side[2] * step));
+        if (block.isSolid()) {
+          if (Mutations.farmed(block)) {
+            MarkPort.current().box("unarmed/quiet_room", side[0] + "," + side[1] + "," + side[2], player,
+                Loc.of(at.world(), new Vec3(block.x(), block.y(), block.z())), new Vec3(1D, 1D, 1D),
+                MarkStyle.outline(ROOM_TINT), 25);
+          }
+          break;
+        }
+      }
+    }
   }
 
   @ConfigDescription("Meditation builds absorption faster when blocks you placed close in around you.")

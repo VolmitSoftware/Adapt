@@ -23,6 +23,10 @@ import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.api.decoy.DecoyHit;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -30,6 +34,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -42,8 +49,12 @@ import art.arcane.adapt.api.service.ServiceRegistration;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -80,6 +91,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Config> {
@@ -88,14 +100,15 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
           new PlayerPreference.Choice<>(Gesture.RELEASE, Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture_release"), Id.minecraft("leather_boots"), 1),
           new PlayerPreference.Choice<>(Gesture.DOUBLE, Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture_double"), Id.minecraft("rabbit_foot"), 1),
           new PlayerPreference.Choice<>(Gesture.ARMED_RELEASE, Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture_armed_release"), Id.minecraft("shield"), 1))).labelled(Text.key("adapt.stealthshadowdecoy.preferences.preference_gesture"));
+  private static final double REGISTERED_WANDER = 1.5D;
   public static final MinionKind MINION_KIND = new DecoyMinionKind();
   private final ServiceRegistration minionKind = Minions.register(MINION_KIND);
 
   private final Map<UUID, Long> lastGesturePress = playerState();
   private final Map<UUID, Boolean> armedRelease = playerState();
   private final Map<UUID, Long> gestureSpawnEvents = playerState();
+  private Subscription decoyKey = Subscription.NONE;
   private static final DataKey<String> DECOY_OWNER_KEY = DataKey.adapt("shadow_decoy_owner", DataCodecs.STRING);
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final EquipmentSlot[] BODY_SLOTS = {
       EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND
   };
@@ -135,9 +148,13 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   }
 
   public static boolean isDecoy(EntityRef target) {
-    return target != null
-        && target.has(EntityTrait.ARMOR_STAND)
-        && target.data().has(DECOY_OWNER_KEY);
+    if (target == null) {
+      return false;
+    }
+    if (target.has(EntityTrait.ARMOR_STAND) && target.data().has(DECOY_OWNER_KEY)) {
+      return true;
+    }
+    return DecoyPort.current().of(target).isPresent();
   }
 
   public EntityRef activeDecoyAnchor(UUID ownerId) {
@@ -166,7 +183,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, GESTURE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, GESTURE), GESTURE);
   }
 
   @Override
@@ -203,7 +220,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     UUID ownerId = anchorOwners.get(e.entity().uuid());
-    if (ownerId == null) {
+    if (ownerId == null || registeredDecoy(ownerId)) {
       return;
     }
 
@@ -243,7 +260,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     }
 
     UUID ownerId = anchorOwners.get(hit.uuid());
-    if (ownerId == null) {
+    if (ownerId == null || registeredDecoy(ownerId)) {
       return;
     }
 
@@ -271,17 +288,23 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     }
 
     push = push.normalize().multiply(Math.max(0, getConfig().decoyHitKnockback)).withY(Math.max(0, getConfig().decoyHitLift));
-    stand.setVelocity(push);
-    fx(stand.location().add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner)
+    if (state.registered == null) {
+      stand.setVelocity(push);
+    }
+    cue(stand.location().add(0, 1.2D, 0), new FxCue(StealthDeclarations.cue("decoy_flinch"), FxArgs.builder()
+            .vector("direction", push).build()), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner, (FxEmitter fx) -> fx
         .burst(Particles.SMOKE, 6, 0.25D)
         .burst(Particles.CRIT, 3, 0.2D)
-        .chord(Sounds.ENTITY_PLAYER_HURT, 0.6F, 1.2F, Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 1.4F);
+        .chord(Sounds.ENTITY_PLAYER_HURT, 0.6F, 1.2F, Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 1.4F));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    Gesture gesture = preference(p, GESTURE);
+    if (!BindingRoute.vanilla(p, StealthDeclarations.SHADOW_DECOY)) {
+      return;
+    }
+    Gesture gesture = BindingRoute.input(this, p, GESTURE);
     if (gesture == Gesture.DOUBLE) {
       if (!e.isSneaking() || swapReservesGesture(p)) {
         return;
@@ -301,6 +324,14 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
       }
     }
 
+    if (gesture == Gesture.DOUBLE && getActiveLevel(p) > 0
+        && decoyCooldowns.isReady(p.uuid(), getCooldownMillis(getActiveLevel(p)))) {
+      gestureSpawnEvents.put(p.uuid(), e.dispatchId());
+    }
+    leaveDecoy(p);
+  }
+
+  private void leaveDecoy(PlayerRef p) {
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;
@@ -312,9 +343,6 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
       return;
     }
 
-    if (gesture == Gesture.DOUBLE) {
-      gestureSpawnEvents.put(id, e.dispatchId());
-    }
     spawnDecoy(this, p, getDecoyTicks(level), getDecoyRadius(level),
         (PlayerRef owner) -> addStat(owner, "stealth.shadow-decoy.mobs-distracted", 1));
     decoyCooldowns.mark(id, cooldownMillis);
@@ -341,7 +369,8 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     PlayerRef p = e.player();
     if (e.hand() == Hand.MAIN_HAND && e.action() == InteractAction.RIGHT_CLICK_AIR
         && p.isSneaking() && p.inventory().mainHand().type().isAir()
-        && preference(p, GESTURE) == Gesture.ARMED_RELEASE && hasActiveAdaptation(p)) {
+        && BindingRoute.input(this, p, GESTURE) == Gesture.ARMED_RELEASE && hasActiveAdaptation(p)
+        && BindingRoute.vanilla(p, StealthDeclarations.SHADOW_DECOY)) {
       armedRelease.put(p.uuid(), true);
     }
   }
@@ -353,16 +382,49 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
    */
   public EntityRef spawnDecoy(Adaptation<?> source, PlayerRef owner, int durationTicks, double radius,
                               Consumer<PlayerRef> onDistract) {
+    return spawnDecoy(source, owner, owner.location(), durationTicks, radius, onDistract);
+  }
+
+  /** As {@link #spawnDecoy(Adaptation, PlayerRef, int, double, Consumer)}, standing at {@code at}. */
+  public EntityRef spawnDecoy(Adaptation<?> source, PlayerRef owner, Loc at, int durationTicks, double radius,
+                              Consumer<PlayerRef> onDistract) {
+    return spawnDecoy(source, owner, at, durationTicks, radius, onDistract, (DecoySpec.Builder spec) -> {
+    });
+  }
+
+  /** As {@link #spawnDecoy(Adaptation, PlayerRef, int, double, Consumer)}, with {@code style} shaping the registered decoy. */
+  public EntityRef spawnDecoy(Adaptation<?> source, PlayerRef owner, int durationTicks, double radius,
+                              Consumer<PlayerRef> onDistract, Consumer<DecoySpec.Builder> style) {
+    return spawnDecoy(source, owner, owner.location(), durationTicks, radius, onDistract, style);
+  }
+
+  /** As {@link #spawnDecoy(Adaptation, PlayerRef, int, double, Consumer)}, standing at {@code at} and shaped by {@code style}. */
+  public EntityRef spawnDecoy(Adaptation<?> source, PlayerRef owner, Loc at, int durationTicks, double radius,
+                              Consumer<PlayerRef> onDistract, Consumer<DecoySpec.Builder> style) {
     DecoySession previous = activeDecoys.get(owner.uuid());
     if (previous != null) {
       terminateDecoy(previous, false);
     }
 
-    Loc location = owner.location();
-    VirtualPlayer nativePlayer = AdaptApi.platform().viewers().createVirtualPlayer(owner, location, getConfig().decoySkinLayerMask);
-    PacketPlayerDecoy packetDecoy = nativePlayer == null ? null : new PacketPlayerDecoy(nativePlayer, getConfig().tabListRemoveDelayTicks);
-    boolean legacyVisual = packetDecoy == null && getConfig().legacyFallbackEnabled;
-    EntityRef anchor = spawnAnchor(owner, location, legacyVisual);
+    Loc location = at;
+    Decoy registered = null;
+    PacketPlayerDecoy packetDecoy = null;
+    boolean legacyVisual = false;
+    EntityRef anchor;
+    AtomicReference<DecoySession> session = new AtomicReference<>();
+    if (DecoyPort.current().available()) {
+      registered = DecoyPort.current().spawn(owner, location, registeredSpec(durationTicks, radius, session, style))
+          .orElse(null);
+      anchor = registered == null ? null : registered.entity();
+      if (anchor != null) {
+        anchor.data().set(DECOY_OWNER_KEY, owner.uuid().toString());
+      }
+    } else {
+      VirtualPlayer nativePlayer = AdaptApi.platform().viewers().createVirtualPlayer(owner, location, getConfig().decoySkinLayerMask);
+      packetDecoy = nativePlayer == null ? null : new PacketPlayerDecoy(nativePlayer, getConfig().tabListRemoveDelayTicks);
+      legacyVisual = packetDecoy == null && getConfig().legacyFallbackEnabled;
+      anchor = spawnAnchor(owner, location, legacyVisual);
+    }
     if (anchor == null) {
       return null;
     }
@@ -375,11 +437,19 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     long now = System.currentTimeMillis();
     long expiresAt = now + (durationTicks * 50L);
     UUID ownerId = owner.uuid();
-    DecoySession state = new DecoySession(source, owner, anchor, packetDecoy, expiresAt, radius, onDistract);
+    DecoySession state = new DecoySession(source, owner, anchor, packetDecoy, registered, expiresAt, radius,
+        onDistract);
+    session.set(state);
     activeDecoys.put(ownerId, state);
     HudStatus.duration(ownerId, source, now, expiresAt - now);
 
     refreshOwner(state);
+    if (registered != null) {
+      cue(location, FxCue.of(StealthDeclarations.cue("decoy_split")), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, owner, (FxEmitter fx) -> {
+          });
+      return anchor;
+    }
     fx(owner.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
         .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.7F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.5F, 1.0F);
@@ -389,6 +459,63 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
           fx.particle(Particles.SOUL, 1, 0, 0.2D + (progress * 1.5D), 0, 0.08D, 0.02D);
         }).start();
     return anchor;
+  }
+
+  /**
+   * The registered {@code adapt:shadow_decoy}: wearing the owner's skin and gear, luring within {@code radius} through
+   * its own target goal and never broken by hits, reporting hits and its end to the session.
+   */
+  private DecoySpec registeredSpec(int durationTicks, double radius, AtomicReference<DecoySession> session,
+                                   Consumer<DecoySpec.Builder> style) {
+    DecoySpec.Builder spec = DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
+        .lifetimeTicks(durationTicks)
+        .wander(REGISTERED_WANDER)
+        .mimicEquipment()
+        .lureRadius(radius)
+        .hitsToBreak(Integer.MAX_VALUE)
+        .onHit((DecoyHit hit) -> {
+          DecoySession state = session.get();
+          if (state != null && hit.attacker() != null) {
+            reactToDecoyHit(state, hit.decoy().entity(), hit.attacker().location());
+          }
+        })
+        .onEnd((Decoy ended) -> {
+          DecoySession state = session.get();
+          if (state != null) {
+            terminateDecoy(state, true);
+          }
+        });
+    style.accept(spec);
+    return spec.build();
+  }
+
+  private boolean registeredDecoy(UUID ownerId) {
+    DecoySession state = activeDecoys.get(ownerId);
+    return state != null && state.registered != null;
+  }
+
+  /** The registered decoy that {@code anchor} is, when Shadow Decoy spawned one; null for the Bukkit stand. */
+  public Decoy registeredDecoy(EntityRef anchor) {
+    UUID ownerId = anchor == null ? null : anchorOwners.get(anchor.uuid());
+    DecoySession state = ownerId == null ? null : activeDecoys.get(ownerId);
+    return state == null ? null : state.registered;
+  }
+
+  /**
+   * Stretches the owner's standing registered decoy so it lasts {@code ticks} from now, keeping it where it stands;
+   * null for the Bukkit stand or when none stands.
+   */
+  public EntityRef extendRegistered(UUID ownerId, int ticks) {
+    DecoySession state = activeDecoys.get(ownerId);
+    long now = System.currentTimeMillis();
+    if (!isActive(state, now) || state.registered == null) {
+      return null;
+    }
+    long remaining = (state.expiresAt - now) / 50L;
+    state.registered.extend((int) Math.max(0L, ticks - remaining));
+    state.expiresAt = Math.max(state.expiresAt, now + (ticks * 50L));
+    HudStatus.duration(ownerId, state.source, now, state.expiresAt - now);
+    return state.anchor;
   }
 
   EntityRef spawnAnchor(PlayerRef owner, Loc location, boolean legacyVisual) {
@@ -453,8 +580,10 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
           mob.setTarget(decoy);
           if (newlyDistracted) {
             AdaptApi.scheduler().runEntity(owner, () -> state.onDistract.accept(owner));
-            fx(mob.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, owner)
-                .line(Particles.SMOKE, decoyLocation.x(), decoyLocation.y() + 1.0D, decoyLocation.z(), 4);
+            Loc eye = mob.eyeLocation();
+            cue(eye, new FxCue(StealthDeclarations.cue("decoy_lure"), StealthFx.toward(eye,
+                    decoyLocation.add(0, 1.0D, 0)).build()), FxPriority.TRAIL, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+                .line(Particles.SMOKE, decoyLocation.x(), decoyLocation.y() + 1.0D, decoyLocation.z(), 4));
           }
         }
       });
@@ -546,24 +675,27 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   private void applyOwnerInvisibility(DecoySession state) {
     PlayerRef owner = state.owner;
     int duration = Math.max(20, getConfig().ownerInvisibilityRefreshTicks);
-    EffectInstance current = owner.effect(INVISIBILITY);
+    EffectInstance current = owner.effect(StealthFx.hide());
     if (current != null && current.durationTicks() > duration + 5) {
       state.ownerInvisibilityApplied = false;
       return;
     }
 
-    owner.addEffect(EffectInstance.of(INVISIBILITY, duration, getConfig().ownerInvisibilityAmplifier).withParticles(false).withIcon(false));
+    owner.addEffect(EffectInstance.of(StealthFx.hide(), duration, getConfig().ownerInvisibilityAmplifier).withParticles(false).withIcon(false));
     state.ownerInvisibilityApplied = true;
   }
 
   private void spawnOwnerTrail(PlayerRef owner) {
-    fx(owner.location().add(0, getConfig().ownerTrailYOffset, 0), FxPriority.TRAIL, FxKind.AESTHETIC, owner)
-        .particle(
-            Particles.SMOKE,
-            Math.max(1, getConfig().ownerTrailParticles),
-            0, 0, 0,
-            Math.max(0, getConfig().ownerTrailHorizontalSpread),
-            Math.max(0, getConfig().ownerTrailSpeed));
+    cue(owner.location().add(0, getConfig().ownerTrailYOffset, 0), new FxCue(StealthDeclarations.cue("owner_trail"),
+            FxArgs.builder().integer("count", Math.max(1, getConfig().ownerTrailParticles))
+                .number("spread", Math.max(0, getConfig().ownerTrailHorizontalSpread)).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .particle(
+                Particles.SMOKE,
+                Math.max(1, getConfig().ownerTrailParticles),
+                0, 0, 0,
+                Math.max(0, getConfig().ownerTrailHorizontalSpread),
+                Math.max(0, getConfig().ownerTrailSpeed)));
   }
 
   private void syncOwnerEquipmentHidden(DecoySession state, long now) {
@@ -582,20 +714,21 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     }
 
     if (state.ownerInvisibilityApplied) {
-      EffectInstance current = owner.effect(INVISIBILITY);
+      EffectInstance current = owner.effect(StealthFx.hide());
       int duration = Math.max(20, getConfig().ownerInvisibilityRefreshTicks);
       if (current != null
           && current.amplifier() == getConfig().ownerInvisibilityAmplifier
           && current.durationTicks() <= duration + 5) {
-        owner.removeEffect(INVISIBILITY);
+        owner.removeEffect(StealthFx.hide());
       }
     }
     state.ownerInvisibilityApplied = false;
     sendOwnerEquipment(owner, false, Math.max(1, getConfig().maxPacketViewers));
     if (feedback) {
-      fx(owner.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
+      cue(owner.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("veil_break")), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
           .ring(Particles.END_ROD, 0.6D, 6, 1.0D)
-          .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 1.0F);
+          .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 1.0F));
     }
   }
 
@@ -614,20 +747,29 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     AdaptApi.scheduler().runEntity(state.owner, () -> restoreOwnerState(state, feedback));
     AdaptApi.scheduler().runEntity(state.anchor, () -> {
       Loc decoyLocation = state.anchor.location();
-      if (state.anchor.isValid()) {
+      if (state.registered != null) {
+        state.registered.remove();
+      } else if (state.anchor.isValid()) {
         state.anchor.remove();
       }
 
       if (feedback) {
-        fx(decoyLocation.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner)
+        cue(decoyLocation.add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("decoy_dissolve")), FxPriority.TRANSITION, FxKind.AESTHETIC,
+            state.owner, (FxEmitter fx) -> fx
             .burst(Particles.SMOKE, 10, 0.3D)
-            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 0.8F);
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 0.8F));
       }
     });
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    decoyKey = BindingRoute.on(this, StealthDeclarations.SHADOW_DECOY, this::leaveDecoy);
+  }
+
+  @Override
   public void unregister() {
+    decoyKey.cancel();
     super.unregister();
     minionKind.withdraw();
     for (DecoySession state : activeDecoys.values()) {
@@ -721,7 +863,8 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     private final UUID ownerId;
     private final EntityRef anchor;
     private final PacketPlayerDecoy packetDecoy;
-    private final long expiresAt;
+    private final Decoy registered;
+    private volatile long expiresAt;
     private final double radius;
     private final Consumer<PlayerRef> onDistract;
     private final AtomicBoolean active = new AtomicBoolean(true);
@@ -731,12 +874,13 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     private boolean ownerInvisibilityApplied;
 
     private DecoySession(Adaptation<?> source, PlayerRef owner, EntityRef anchor, PacketPlayerDecoy packetDecoy,
-                         long expiresAt, double radius, Consumer<PlayerRef> onDistract) {
+                         Decoy registered, long expiresAt, double radius, Consumer<PlayerRef> onDistract) {
       this.source = source;
       this.owner = owner;
       ownerId = owner.uuid();
       this.anchor = anchor;
       this.packetDecoy = packetDecoy;
+      this.registered = registered;
       this.expiresAt = expiresAt;
       this.radius = radius;
       this.onDistract = onDistract;

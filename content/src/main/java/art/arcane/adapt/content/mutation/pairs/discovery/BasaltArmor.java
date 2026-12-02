@@ -9,6 +9,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Set;
 
@@ -32,6 +33,11 @@ public final class BasaltArmor extends WorldArmorBonus<BasaltArmor.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(share(level), 0), 1);
+  }
+
+  @Override
+  protected Rgb moteTint() {
+    return new Rgb(73, 70, 78);
   }
 
   @Override

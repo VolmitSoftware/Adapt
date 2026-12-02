@@ -73,7 +73,9 @@ function customItems(frame) {
   })
 }
 
-const hello = mask => Buffer.concat([Buffer.from([32]), varint(1), varint(mask)])
+const text = value => { const bytes = Buffer.from(value, 'utf8'); return Buffer.concat([varint(bytes.length), bytes]) }
+const build = () => Buffer.concat([text('3.0.0'), text('bot'), text('mineflayer'), text('26.1'), varint(0)])
+const hello = mask => Buffer.concat([Buffer.from([32]), varint(4), varint(mask), build()])
 
 /**
  * A bot that negotiates ITEMS gets the recipe viewer items after Accept, Catalog and Player, as CustomItems chunks ended

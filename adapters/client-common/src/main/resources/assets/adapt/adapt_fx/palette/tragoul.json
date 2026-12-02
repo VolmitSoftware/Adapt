@@ -1,0 +1,58 @@
+{
+  "skill": "adapt:tragoul",
+  "color": "#E08292",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:bone_shard"
+    },
+    {
+      "vanilla": "minecraft:dust",
+      "particle": "adapt:blood_mote"
+    },
+    {
+      "vanilla": "minecraft:dust_color_transition",
+      "particle": "adapt:blood_mote"
+    },
+    {
+      "vanilla": "minecraft:damage_indicator",
+      "particle": "adapt:blood_drop"
+    },
+    {
+      "vanilla": "minecraft:soul",
+      "particle": "adapt:soul_wisp"
+    },
+    {
+      "vanilla": "minecraft:sculk_soul",
+      "particle": "adapt:soul_wisp"
+    },
+    {
+      "vanilla": "minecraft:white_ash",
+      "particle": "adapt:bone_dust"
+    },
+    {
+      "vanilla": "minecraft:ash",
+      "particle": "adapt:bone_dust"
+    },
+    {
+      "vanilla": "minecraft:spore_blossom_air",
+      "particle": "adapt:plague"
+    },
+    {
+      "vanilla": "minecraft:warped_spore",
+      "particle": "adapt:plague"
+    },
+    {
+      "vanilla": "minecraft:witch",
+      "particle": "adapt:plague"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:bone_shard"
+    },
+    {
+      "vanilla": "minecraft:totem_of_undying",
+      "particle": "adapt:blood_mote"
+    }
+  ]
+}

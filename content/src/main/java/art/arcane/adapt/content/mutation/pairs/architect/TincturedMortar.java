@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -28,6 +33,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -44,6 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TincturedMortar extends PairAbility<TincturedMortar.Config> {
   private static final DataKey<Integer> SET = DataKey.adapt("tinctured-mortar-set", DataCodecs.INT);
   private static final Id GLASS_BOTTLE = Id.minecraft("glass_bottle");
+  private static final Rgb STAIN = Rgb.of(0x8A4FA0);
   private final Map<BlockRef, Tincture> tinctured = new ConcurrentHashMap<>();
 
   public TincturedMortar(MutationSlot slot) {
@@ -65,7 +72,7 @@ public final class TincturedMortar extends PairAbility<TincturedMortar.Config> {
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
     ItemRef off = player.inventory().offHand();
-    if (!player.isSneaking() || e.hand() != Hand.MAIN_HAND || !thrown(off)
+    if (!(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SNEAK_PLACE) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SNEAK_PLACE) : player.isSneaking()) || e.hand() != Hand.MAIN_HAND || !thrown(off)
         || getActiveLevel(player) <= 0) {
       return;
     }
@@ -134,9 +141,11 @@ public final class TincturedMortar extends PairAbility<TincturedMortar.Config> {
       off.data().set(SET, set);
       player.inventory().setOffHand(off);
     }
-    fx(e.block().center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    Rgb stain = contents.get().color() == null ? STAIN : contents.get().color();
+    cue(e.block().center(), new FxCue(ArchitectDeclarations.Cues.TINCTURE_STAIN, FxArgs.builder().color("color", stain).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .burst(Particles.WITCH, 6, 0.4D)
-        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.5F, 1.4F);
+        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 

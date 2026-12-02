@@ -4,13 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -97,7 +101,9 @@ public final class SnatchAndPack extends PairAbility<SnatchAndPack.Config> {
         player.inventory().addItem(AdaptApi.platform().host().items().create(count.getKey()).copyWithAmount(removed % 9));
       }
       if (made > 0) {
-        for (ItemRef left : player.inventory().addItem(AdaptApi.platform().host().items().create(known.get(count.getKey())).copyWithAmount(made))) {
+        ItemRef block = AdaptApi.platform().host().items().create(known.get(count.getKey())).copyWithAmount(made);
+        UnarmedFx.flyIn(block, player.location().add(0, 1, 0).add(player.location().direction().multiply(0.7D)), player);
+        for (ItemRef left : player.inventory().addItem(block)) {
           player.world().dropItem(player.location().position(), left);
         }
         packed += made;
@@ -107,7 +113,8 @@ public final class SnatchAndPack extends PairAbility<SnatchAndPack.Config> {
       return Outcome.MISSED;
     }
     counts.put(player.uuid(), tally(player.inventory(), known));
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CRIT, 4, 0.3D);
+    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("compress")), FxPriority.TRAIL,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.CRIT, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

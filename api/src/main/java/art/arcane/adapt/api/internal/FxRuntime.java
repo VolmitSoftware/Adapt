@@ -2,6 +2,8 @@ package art.arcane.adapt.api.internal;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -11,6 +13,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.ApiStatus;
+
+import java.util.function.Consumer;
 
 /** Effects for an owner given by the caller; an owner the engine did not build draws nothing. */
 @ApiStatus.Internal
@@ -22,6 +26,16 @@ public interface FxRuntime {
   FxTimeline at(ContentComponent owner, Loc location, FxKind kind, PlayerRef cause);
 
   FxTimeline follow(ContentComponent owner, EntityRef entity, FxKind kind, PlayerRef cause);
+
+  /** Sends the cue to viewers whose client plays it and runs {@code fallback} for everyone else. */
+  void cue(ContentComponent owner, Loc location, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause,
+           Consumer<FxEmitter> fallback);
+
+  void cue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause,
+           Consumer<FxEmitter> fallback);
+
+  /** A cue that follows {@code entity}; inactive when no viewer's client can play it. */
+  FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause);
 
   boolean particlesAllowed(ContentComponent owner, FxKind kind, PlayerRef cause);
 

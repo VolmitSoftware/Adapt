@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -26,6 +31,8 @@ import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
@@ -37,6 +44,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * crops grown from those seeds drop as if harvested with Fortune.
  */
 public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
+  private static final Rgb GLINT = new Rgb(170, 120, 255);
+  private static final int GLINT_TICKS = 24_000;
   private static final Id FORTUNE = Id.minecraft("fortune");
   private static final Set<Id> SEEDS = Set.of(Id.minecraft("wheat_seeds"), Id.minecraft("beetroot_seeds"),
       Id.minecraft("carrot"), Id.minecraft("potato"), Id.minecraft("melon_seeds"), Id.minecraft("pumpkin_seeds"),
@@ -80,6 +89,16 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
     int fortune = placed == null ? 0 : placed.data().getOrDefault(SEEDED, 0);
     if (fortune > 0) {
       e.block().data().set(SEEDED, fortune);
+      glint(e.player(), e.block());
+    }
+  }
+
+  /** A faint glint on the planted crop for its planter, while it grows. */
+  private static void glint(PlayerRef player, BlockRef crop) {
+    MarkPort marks = MarkPort.current();
+    if (player != null && marks.renders(player)) {
+      marks.box(EnchantingDeclarations.MARK_CHANNEL_FORTUNE, crop.x() + "," + crop.y() + "," + crop.z(), player,
+          crop.location(), new Vec3(1D, 0.25D, 1D), MarkStyle.outline(GLINT).filled(0.12F), GLINT_TICKS);
     }
   }
 
@@ -129,17 +148,25 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
     ItemRef seeded = seeds.copy();
     seeded.data().set(SEEDED, fortune);
     seeded.setGlintOverride(true);
+    if (EnchantingCues.registered()) {
+      EnchantingDeclarations.FORTUNE_SEED.write(seeded, "fortune:" + fortune);
+    }
     e.setCancelled(true);
     e.setCurrentItem(seeded);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    fx(use.player().eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.HAPPY_VILLAGER, 8, 0, 0, 0, 0.4D, 0.02D)
-        .sound(Sounds.ITEM_CROP_PLANT, 0.8F, 1.3F);
+    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_SEED_FORTUNE, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx
+            .particle(Particles.HAPPY_VILLAGER, 8, 0, 0, 0, 0.4D, 0.02D)
+            .sound(Sounds.ITEM_CROP_PLANT, 0.8F, 1.3F));
     return Outcome.INSTANT;
   }
 
   private Outcome harvest(BlockDropItemEvent e) {
     BlockRef crop = e.block();
+    if (e.player() != null) {
+      MarkPort.current().clearViewerKey(EnchantingDeclarations.MARK_CHANNEL_FORTUNE,
+          crop.x() + "," + crop.y() + "," + crop.z(), e.player().uuid());
+    }
     int fortune = crop.data().getOrDefault(SEEDED, 0);
     crop.data().remove(SEEDED);
     boolean added = false;

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherWard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,8 +53,10 @@ public final class WitheringBash extends ShieldAbility<WitheringBash.Config> {
     }
     int ticks = byLevel(getConfig().ticksPerPieceByLevel, use.level()) * pieces;
     target.addEffect(EffectInstance.of(WITHER, ticks, 0));
-    fx(target.location().add(0, target.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SMOKE, 10, 0, 0.3D, 0.4D, 0.3D, 0.02D);
+    GuardFx.layer(target, LayerSpec.of(BlockingDeclarations.LAYER_WITHER).forTicks(ticks));
+    GuardFx.shock(target.location(), 2.0D, 0.5D, use.player());
+    cue(target.location().add(0, target.height() * 0.6D, 0), new FxCue(BlockingDeclarations.CUE_WITHER_BASH, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.SMOKE, 10, 0, 0.3D, 0.4D, 0.3D, 0.02D));
     return Outcome.lasting(target, ticks);
   }
 

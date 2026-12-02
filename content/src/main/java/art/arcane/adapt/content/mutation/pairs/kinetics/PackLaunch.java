@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -25,6 +28,8 @@ import java.util.List;
 
 /** Kinetics leading Taming, first ability: a smash throws your pets at the nearest enemy; from level 2 they land with a burst. */
 public final class PackLaunch extends PairAbility<PackLaunch.Config> {
+  private static final Id CUE_LAUNCH = Id.adapt("kinetics/pack_launch");
+  private static final Id CUE_LAND = Id.adapt("kinetics/pack_land");
   public PackLaunch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
   }
@@ -64,6 +69,7 @@ public final class PackLaunch extends PairAbility<PackLaunch.Config> {
       double distance = toward.length();
       Vec3 flat = distance < 1.0E-6D ? new Vec3(0D, 0D, 0D) : toward.normalize();
       pet.setVelocity(flat.multiply(Math.min(getConfig().maxLaunch, 0.25D + (distance * 0.12D))).withY(getConfig().lift));
+      cue(pet, KineticsKit.cue(CUE_LAUNCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
       if (burst) {
         AdaptApi.scheduler().runEntity(pet, () -> landingBurst(p, pet), getConfig().burstDelayTicks);
       }
@@ -76,12 +82,13 @@ public final class PackLaunch extends PairAbility<PackLaunch.Config> {
       return;
     }
     Loc at = pet.location();
+    ShockPort.current().shock(at, new ShockSpec(getConfig().burstRadius, getConfig().burstForce, 5, p));
     for (LivingRef foe : KineticsKit.foes(this, p, at, getConfig().burstRadius, KineticsKit.MAX_CREATURES)) {
       Vec3 away = foe.location().position().subtract(at.position()).withY(0D);
       Vec3 push = away.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 0D) : away.normalize().multiply(getConfig().burstForce);
       foe.setVelocity(foe.velocity().multiply(0.2D).add(push.withY(0.25D)));
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.GUST, 1, 0, 0, 0, 0.1D, 0.02D);
+    cue(at, KineticsKit.cue(CUE_LAND, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.GUST, 1, 0, 0, 0, 0.1D, 0.02D));
   }
 
   @ConfigDescription("A mace smash throws your pets nearby toward the nearest enemy; from level 2 they land with a burst.")

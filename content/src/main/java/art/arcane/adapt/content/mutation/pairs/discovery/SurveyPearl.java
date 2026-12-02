@@ -3,13 +3,19 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,7 +51,7 @@ public final class SurveyPearl extends PairAbility<SurveyPearl.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -55,6 +61,9 @@ public final class SurveyPearl extends PairAbility<SurveyPearl.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
+    cue(landing, new FxCue(DiscoveryDeclarations.CUE_GROUND_RIPPLE, FxArgs.builder().number("radius", reach(use.level())).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+        });
     List<BlockRef> found = KeenEyeFinds.around(landing, reach(use.level()), getConfig().maxOutlines, KeenEyeScan::isTarget);
     for (BlockRef block : found) {
       KeenEyeScan.glimmer(this, player, block,
@@ -65,7 +74,7 @@ public final class SurveyPearl extends PairAbility<SurveyPearl.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

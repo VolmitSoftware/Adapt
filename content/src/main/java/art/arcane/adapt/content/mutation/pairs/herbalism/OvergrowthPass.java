@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -84,7 +88,9 @@ public final class OvergrowthPass extends PairAbility<OvergrowthPass.Config> {
       if (weathered >= getConfig().maxBlocks || !HerbalismGrowthPulses.mayGrow(this, player, block)) {
         continue;
       }
-      block.setType(MOSSY.get(block.type()), true);
+      Id mossy = MOSSY.get(block.type());
+      block.setType(mossy, true);
+      HerbalismSporeBloom.creep(this, player, block, mossy);
       weathered++;
       BlockRef below = block.relative(0, -1, 0);
       if (below.isAir() && ThreadLocalRandom.current().nextDouble() < vineChance
@@ -92,8 +98,9 @@ public final class OvergrowthPass extends PairAbility<OvergrowthPass.Config> {
         below.setType(VINE, false);
         below.setState(below.state().with("up", "true"), false);
       }
-      fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .particle(Particles.SPORE_BLOSSOM_AIR, 3, 0, 0.3D, 0, 0.3D, 0.01D);
+      cue(block.center(), new FxCue(Id.adapt("herbalism/moss_creep"), FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+              .particle(Particles.SPORE_BLOSSOM_AIR, 3, 0, 0.3D, 0, 0.3D, 0.01D));
     }
     if (weathered <= 0) {
       return Outcome.MISSED;

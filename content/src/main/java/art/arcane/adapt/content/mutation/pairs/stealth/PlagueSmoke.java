@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,11 +11,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,6 +27,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * inside carrying either passes it to every other mob in the cloud, once per pellet.
  */
 public final class PlagueSmoke extends SmokeAbility<PlagueSmoke.Config> {
+  private static final Id WITHER = Id.minecraft("wither");
+  private static final Rgb WITHER_TINT = new Rgb(36, 30, 30);
+  private static final Rgb POISON_TINT = new Rgb(96, 168, 60);
   private static final List<Id> PLAGUES = List.of(Id.minecraft("wither"), Id.minecraft("poison"));
 
   public PlagueSmoke(MutationSlot slot) {
@@ -55,12 +61,15 @@ public final class PlagueSmoke extends SmokeAbility<PlagueSmoke.Config> {
           continue;
         }
         spread.set(true);
+        cloud.look(StealthFx.smokeTint(WITHER.equals(plague.type()) ? WITHER_TINT : POISON_TINT));
         for (LivingRef other : inside) {
           if (other != carrier && !(other instanceof PlayerRef) && canDamageTarget(player, other)) {
             other.addEffect(EffectInstance.of(plague.type(), ticks, plague.amplifier()));
           }
         }
-        fx(cloud.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.SCULK_SOUL, 10, cloud.radius() * 0.5D);
+        cue(cloud.center(), StealthFx.smokeLace(cloud.radius(), WITHER.equals(plague.type()) ? WITHER_TINT : POISON_TINT),
+            FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx.burst(Particles.SCULK_SOUL, 10, cloud.radius() * 0.5D));
         return;
       }
     });

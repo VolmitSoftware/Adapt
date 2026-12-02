@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,8 +16,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -69,24 +74,26 @@ public final class EarthenRampart extends WallMoves<EarthenRampart.Config> {
     }
     Id type = ground.type();
     List<BlockRef> heaped = new ArrayList<>();
+    int ticks = byLevel(getConfig().standTicksByLevel, use.level());
     for (BlockRef block : front(p, byLevel(getConfig().widthByLevel, use.level()), byLevel(getConfig().heightByLevel, use.level()), 2)) {
-      if (wall.raise(this, p, block, type)) {
+      if (wall.raise(this, p, block, type, ticks)) {
         heaped.add(block);
       }
     }
     if (heaped.isEmpty()) {
       return Outcome.MISSED;
     }
-    int ticks = byLevel(getConfig().standTicksByLevel, use.level());
     for (BlockRef block : heaped) {
       AdaptApi.scheduler().runAt(block.location(), () -> {
         if (wall.lower(block, type)) {
-          fx(block.location().add(0.5D, 0.5D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-              .particle(Particles.blockCrack(ground.state()), 6, 0, 0.3D, 0.3D, 0.3D, 0.02D);
+          cue(block.location().add(0.5D, 0.5D, 0.5D), new FxCue(BlockingDeclarations.CUE_RAMPART_SINK, FxArgs.builder().id("block", type).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.blockCrack(ground.state()), 6, 0, 0.3D, 0.3D, 0.3D, 0.02D));
         }
       }, ticks);
     }
-    fx(heaped.get(0).location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_GRAVEL_BREAK, 1F, 0.8F);
+    GuardFx.cue(this, heaped.get(0).location(), BlockingDeclarations.CUE_RAMPART,
+        FxArgs.builder().id("block", type).integer("count", heaped.size()).build(), FxPriority.COMBAT, p,
+        (FxEmitter emitter) -> emitter.sound(Sounds.BLOCK_GRAVEL_BREAK, 1F, 0.8F));
     return Outcome.INSTANT;
   }
 

@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,7 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -52,6 +56,8 @@ public final class MarrowJab extends PairAbility<MarrowJab.Config> {
   public void after(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && spends.after(player, e) > 0D) {
       loaded.put(player.uuid(), System.currentTimeMillis() + getConfig().loadedMillis);
+      TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_MARROW_JAB)
+          .forTicks((int) (getConfig().loadedMillis / 50L)));
     }
   }
 
@@ -70,15 +76,17 @@ public final class MarrowJab extends PairAbility<MarrowJab.Config> {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     PlayerRef player = use.player();
     Long until = loaded.remove(player.uuid());
+    TragoulCues.hideLayer(player, TragOulDeclarations.LAYER_MARROW_JAB);
     if (e == null || until == null || until < System.currentTimeMillis()) {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + byLevel(getConfig().damageByLevel, use.level()));
     LivingRef target = use.target();
     if (target != null) {
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .burst(Particles.CRIT, 8, 0.3D)
-          .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.9F, 0.8F);
+      TragoulCues.play(this, target.location().add(0D, target.height() * 0.6D, 0D), TragOulDeclarations.CUE_MARROW_JAB,
+          FxArgs.EMPTY, FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+              .burst(Particles.CRIT, 8, 0.3D)
+              .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.9F, 0.8F));
     }
     return Outcome.INSTANT;
   }

@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -61,9 +62,12 @@ public final class SnaringFinish extends PairAbility<SnaringFinish.Config> {
     if (!GRASS.equals(ground.type()) || !feet.isAir() || !canBlockPlace(player, feet.location())) {
       return Outcome.MISSED;
     }
+    int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
+    if (UnarmedDeclarations.SNARE_WEB.place(feet, ticks)) {
+      return Outcome.lasting(victim, ticks);
+    }
     feet.setType(COBWEB, false);
     fx(feet.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 0.8F);
-    int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
     AdaptApi.scheduler().runAt(feet.location(), () -> {
       if (COBWEB.equals(feet.type())) {
         feet.setType(AIR, false);

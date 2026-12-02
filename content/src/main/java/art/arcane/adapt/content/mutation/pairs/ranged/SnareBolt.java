@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -30,6 +34,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Iterator;
 import java.util.List;
@@ -86,6 +91,11 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
     }
     if (armed.size() < SNARE_LIMIT) {
       armed.add(new Armed(e.projectile().location(), player, ticks, AdaptApi.clock().tick() + getConfig().armedTicks));
+      BlockRef landing = e.projectile().location().world().blockAt(e.projectile().location());
+      if (HunterFidelity.registered() && landing.isAir()
+          && HunterFidelity.SNARE.place(landing, getConfig().armedTicks)) {
+        return;
+      }
       fx(e.projectile().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.CRIT, 0.8D, 8, 0D);
     }
   }
@@ -98,6 +108,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
     if (shot == null || !HunterSnares.isSnareItem(snare)) {
       return Outcome.MISSED;
     }
+    ArrowShots.tip(ArrowShots.arrow(shot), snare);
     if (player.gameMode() != GameMode.CREATIVE) {
       snare.setAmount(snare.amount() - 1);
       player.inventory().setOffHand(snare.amount() <= 0 ? AdaptApi.platform().host().items().empty() : snare);
@@ -124,6 +135,10 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
     double radius = getConfig().triggerRadius;
     for (EntityRef entity : snare.at().world().nearbyEntities(snare.at().position(), radius, radius, radius)) {
       if (entity instanceof LivingRef mob && mob.has(EntityTrait.MONSTER) && !mob.isDead() && armed.remove(snare)) {
+        BlockRef block = snare.at().world().blockAt(snare.at());
+        if (HunterFidelity.SNARE.is(block)) {
+          HunterFidelity.SNARE.setState(block, "sprung", 1);
+        }
         hold(mob, snare.holdTicks(), snare.owner());
         return;
       }
@@ -134,7 +149,8 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "snare", Attributes.MOVEMENT_SPEED, -1D,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     target.setVelocity(Vec3.ZERO);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, owner).ring(Particles.CRIT, 0.7D, 10, 0.1D);
+    cue(target, new FxCue(HunterFidelity.CUE_SNARE_SNAP, FxArgs.builder().integer("ticks", ticks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.ring(Particles.CRIT, 0.7D, 10, 0.1D));
   }
 
   private record Armed(Loc at, PlayerRef owner, int holdTicks, long untilTick) {

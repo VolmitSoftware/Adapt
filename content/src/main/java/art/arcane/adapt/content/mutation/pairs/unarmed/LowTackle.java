@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -46,12 +51,16 @@ public final class LowTackle extends PairAbility<LowTackle.Config> {
     if (victim == null) {
       return Outcome.MISSED;
     }
-    victim.addEffect(EffectInstance.of(SLOWNESS, byLevel(getConfig().slowTicksByLevel, use.level()), getConfig().slowAmplifier));
+    int ticks = byLevel(getConfig().slowTicksByLevel, use.level());
+    if (!UnarmedFx.effect(victim, AdaptIds.Effects.HAMSTRUNG, ticks, getConfig().slowAmplifier)) {
+      victim.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().slowAmplifier));
+    }
     if (victim instanceof PlayerRef runner && runner.isSprinting()) {
       runner.setSprinting(false);
     }
-    fx(victim.location().add(0D, 0.3D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CRIT, 8, 0.3D, 0.1D, 0.3D, 0.2D, 0D);
+    cue(victim.location().add(0D, 0.3D, 0D), FxCue.of(UnarmedDeclarations.cue("low_tackle")), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx
+        .particle(Particles.CRIT, 8, 0.3D, 0.1D, 0.3D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

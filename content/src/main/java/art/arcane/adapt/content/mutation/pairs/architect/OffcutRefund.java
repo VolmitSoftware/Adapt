@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,13 +14,13 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.value.Id;
-
 
 /**
  * Architect leading Crafting, third ability: Mason's Eraser works on your older placements too. A shape you placed past
@@ -74,7 +76,8 @@ public final class OffcutRefund extends PairAbility<OffcutRefund.Config> {
     e.setDropItems(false);
     e.setExperience(0);
     Erasing.giveBack(use.player(), e.block().type(), e.block());
-    fx(e.block().center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.SCRAPE, 6, 0.4D);
+    cue(e.block().center(), FxCue.of(ArchitectDeclarations.Cues.CRUMBLE), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.SCRAPE, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

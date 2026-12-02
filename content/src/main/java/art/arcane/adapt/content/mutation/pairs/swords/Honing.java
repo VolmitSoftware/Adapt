@@ -79,6 +79,7 @@ final class Honing {
       ritual.ritualCooldown.mark(player.uuid(), cooldownMillis);
     }
     ritual.ritualFx(player, ritualLevel(player));
+    SwordsWhetstoneRitual.glint(player, ticks, 0);
   }
 
   /** The ritual's sharpness steps at the player's level, the first step being 1. */

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * carries Executioner's Edge's bonus.
  */
 public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
+  private static final Id CUE = Id.adapt("chronos/last_second_parry");
+  private static final String HUD_KEY = "riposte";
+
   private final Map<UUID, Long> armedUntil = new ConcurrentHashMap<>();
 
   public LastSecondParry(MutationSlot slot) {
@@ -45,10 +55,18 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    armedUntil.put(player.uuid(), System.currentTimeMillis() + byLevel(getConfig().windowMillisByLevel, use.level()));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
+    long window = byLevel(getConfig().windowMillisByLevel, use.level());
+    armedUntil.put(player.uuid(), System.currentTimeMillis() + window);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(ChronosFidelity.GLINT_LAYER).tint(ChronosFidelity.CHRONO)
+          .item(player.inventory().mainHand()).forTicks((int) Math.max(1L, window / 50L)));
+    }
+    ChronosFidelity.hud(player, HudWidgets.CLOSING_ARC, HUD_KEY, (int) Math.max(1L, window / 50L), FxArgs.builder()
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.FUNCTIONAL, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.6F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.6F));
     return Outcome.INSTANT;
   }
 
@@ -69,10 +87,13 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
       return;
     }
     armedUntil.remove(attacker.uuid(), until);
+    ChronosFidelity.hideLayer(attacker, ChronosFidelity.GLINT_LAYER);
+    ChronosFidelity.endHud(attacker, HudWidgets.CLOSING_ARC, HUD_KEY);
     e.setDamage(e.damage() * (1D + getConfig().riposteBonus + getConfig().executionBonus));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
+    cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.CRIT, 12, 0D, 0D, 0D, 0.3D, 0.1D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 0.8F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 0.8F));
   }
 
   @Handle(priority = EventPriority.MONITOR)

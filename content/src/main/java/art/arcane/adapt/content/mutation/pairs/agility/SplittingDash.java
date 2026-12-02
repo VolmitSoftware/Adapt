@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -28,8 +32,9 @@ import art.arcane.adapt.platform.value.Id;
  * pass taking a cleave hit and a sunder that cracks its armor.
  */
 public final class SplittingDash extends PairAbility<SplittingDash.Config> {
+  private static final Id CUE_CLEAVE = Id.adapt("agility/splitting_dash");
   private static final String SLOT = "splitting-dash";
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
 
   public SplittingDash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
@@ -43,17 +48,20 @@ public final class SplittingDash extends PairAbility<SplittingDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0 && ItemKinds.isAxe(e.player().inventory().mainHand())) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (dashes.dashed(e)) {
-      fire(player, null, player.location(), false);
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0 && ItemKinds.isAxe(player.inventory().mainHand());
+  }
+
+  private void onDash(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -73,9 +81,12 @@ public final class SplittingDash extends PairAbility<SplittingDash.Config> {
     target.damage(damage, player);
     AdaptAttributeService.get().applyTimed(target, getId().toString(), SLOT, Attributes.ARMOR, -getConfig().sunderArmor,
         AttributeOperation.ADD_VALUE, getConfig().sunderTicks);
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(AgilityMotionIds.LAYER_SHRED).forTicks((int) getConfig().sunderTicks));
+    }
+    cue(target.location(), AgilityMoves.cue(CUE_CLEAVE, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0D, 1D, 0D, 0D, 0D)
-        .sound(Sounds.ITEM_AXE_STRIP, 0.7F, 0.8F);
+        .sound(Sounds.ITEM_AXE_STRIP, 0.7F, 0.8F));
     return true;
   }
 

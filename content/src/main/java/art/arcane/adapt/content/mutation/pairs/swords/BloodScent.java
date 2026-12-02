@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -27,6 +31,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Taming, first ability: a sword hit on a target Witherblade keeps bleeding sends your nearby pets at it;
@@ -101,8 +107,8 @@ public final class BloodScent extends PairAbility<BloodScent.Config> {
       LivingRef current = mob.target();
       if (current == null || !current.uuid().equals(target.uuid())) {
         mob.setTarget(target);
-        fx(pet.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .particle(Particles.ANGRY_VILLAGER, 1, 0.2D, 0.2D, 0.2D, 0D, 0D);
+        cue(pet.location().add(0, 1, 0), new FxCue(SwordsPairCues.BLOOD_SCENT, FxArgs.builder().vector("to", target.location().add(0, 1, 0).position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .particle(Particles.ANGRY_VILLAGER, 1, 0.2D, 0.2D, 0.2D, 0D, 0D));
       }
     }
     return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;
@@ -122,8 +128,10 @@ public final class BloodScent extends PairAbility<BloodScent.Config> {
     }
     target.addEffect(EffectInstance.of(WITHER, ticks, wither == null ? 0 : wither.amplifier()));
     witherblade.stopHealing(target, millis);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.DAMAGE_INDICATOR, 3, 0.2D, 0.2D, 0.2D, 0.05D, 0D);
+    if (!FidelityKit.outline("adapt:swords/blood_scent", player, target, Rgb.of(0xB01818), ticks)) {
+      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .particle(Particles.DAMAGE_INDICATOR, 3, 0.2D, 0.2D, 0.2D, 0.05D, 0D);
+    }
     return Outcome.lasting(target, ticks);
   }
 

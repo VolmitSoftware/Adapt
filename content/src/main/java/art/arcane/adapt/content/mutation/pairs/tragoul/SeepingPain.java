@@ -3,13 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDrain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -21,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * TragOul leading Architect, second ability: when Will of Pain drains an attacker, it also drains the mobs hunting
@@ -94,14 +100,29 @@ public final class SeepingPain extends PairAbility<SeepingPain.Config> {
         continue;
       }
       if (drain.drain(player, mob, amount)) {
+        stain(player, mob);
         drained++;
       }
     }
     return drained;
   }
 
+  private void stain(PlayerRef player, MobRef mob) {
+    Loc face = wall(player.eyeLocation(), mob.location().add(0D, mob.height() / 2D, 0D));
+    if (face != null) {
+      TragoulCues.play(this, face, TragOulDeclarations.CUE_SEEP_STAIN, FxArgs.EMPTY, FxPriority.TRAIL, player,
+          (FxEmitter ignored) -> {
+          });
+    }
+  }
+
   /** Whether a solid block a player placed stands on the straight line between the two points. */
   static boolean walled(Loc from, Loc to) {
+    return wall(from, to) != null;
+  }
+
+  /** Where the straight line first enters a solid block a player placed, or null when none stands on it. */
+  static @Nullable Loc wall(Loc from, Loc to) {
     WorldRef world = from.world();
     double dx = to.x() - from.x();
     double dy = to.y() - from.y();
@@ -113,10 +134,10 @@ public final class SeepingPain extends PairAbility<SeepingPain.Config> {
       BlockRef block = world.blockAt((int) Math.floor(from.x() + (dx * t)), (int) Math.floor(from.y() + (dy * t)),
           (int) Math.floor(from.z() + (dz * t)));
       if (block.isSolid() && Mutations.farmed(block)) {
-        return true;
+        return from.add(dx * t, dy * t, dz * t);
       }
     }
-    return false;
+    return null;
   }
 
   @ConfigDescription("Will of Pain also drains mobs hunting you from behind blocks a player placed.")

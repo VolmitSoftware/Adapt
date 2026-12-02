@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,7 +25,6 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockFromToEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -36,11 +41,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * cannot swim or ride currents and bubble columns, and tridents hang in place, for part of the field's time.
  */
 public final class StoppedTide extends PairAbility<StoppedTide.Config> {
+  private static final Id CUE = Id.adapt("chronos/stopped_tide");
+
   private static final Id WATER = Id.minecraft("water");
   private static final Id TRIDENT = Id.minecraft("trident");
   private static final int PULSE_TICKS = 2;
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
   private final Set<Tide> tides = ConcurrentHashMap.newKeySet();
 
   public StoppedTide(MutationSlot slot) {
@@ -52,14 +59,7 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     statLore(v, Format.pc(byLevel(getConfig().heldShareByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    StasisKit.Field field = fields.landed(e);
+  private void opened(StasisKit.Field field) {
     PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
     if (owner != null && inWater(field.center())) {
       fire(owner, null, field.center(), false, field);
@@ -94,10 +94,15 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     int heldTicks = (int) Math.max(1L, Math.round(field.ticks() * byLevel(getConfig().heldShareByLevel, use.level())));
     Tide tide = new Tide(field, use.player(), heldTicks);
     tides.add(tide);
+    tide.stilled = TimePort.current().scaleFluids(field.center(), field.radius(), 0D, heldTicks);
     tide.task = AdaptApi.scheduler().repeatAt(field.center(), tide::pulse, 0L, PULSE_TICKS);
     field.onEnd(tide::stop);
-    fx(field.center(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .ring(Particles.BUBBLE, field.radius(), 16, 0.05D);
+    double radius = field.radius();
+    FxArgs size = FxArgs.builder().number("radius", radius).number("inner", radius * 0.35D)
+        .number("mid", radius * 0.6D).number("outer", radius * 0.82D).number("edge", radius * 0.95D).build();
+    cue(field.center(), new FxCue(CUE, size), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter cueFx) -> cueFx
+        .ring(Particles.BUBBLE, field.radius(), 16, 0.05D));
     return Outcome.lasting(use.player(), heldTicks);
   }
 
@@ -112,6 +117,7 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     private final Map<UUID, Held> tridents = new ConcurrentHashMap<>();
     private final AtomicBoolean stopped = new AtomicBoolean();
     private volatile TaskHandle task;
+    private volatile boolean stilled;
     private int ticksLeft;
 
     private Tide(StasisKit.Field field, PlayerRef owner, int ticks) {
@@ -127,16 +133,25 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
       }
       ticksLeft -= PULSE_TICKS;
       for (LivingRef living : StasisKit.pinned(StoppedTide.this, field, StasisKit.MAX_PINNED)) {
-        if (living.isInWater() && canPVE(owner, living.location())) {
+        if (living.isInWater() && canPVE(owner, living.location())
+            && !ChronosTime.freeze(living, PULSE_TICKS + 2)) {
           living.setVelocity(Vec3.ZERO);
         }
       }
       for (ProjectileRef trident : StasisKit.projectiles(field, StasisKit.MAX_PINNED,
           (ProjectileRef projectile) -> projectile.type().equals(TRIDENT))) {
-        tridents.computeIfAbsent(trident.uuid(), (UUID unused) -> new Held(trident, trident.velocity(),
-            trident.hasGravity()));
-        trident.setGravity(false);
-        trident.setVelocity(Vec3.ZERO);
+        if (tridents.containsKey(trident.uuid())) {
+          if (!tridents.get(trident.uuid()).frozen()) {
+            trident.setVelocity(Vec3.ZERO);
+          }
+          continue;
+        }
+        boolean frozen = ChronosFidelity.hang(trident, Math.max(1, ticksLeft + PULSE_TICKS));
+        tridents.put(trident.uuid(), new Held(trident, trident.velocity(), trident.hasGravity(), frozen));
+        if (!frozen) {
+          trident.setGravity(false);
+          trident.setVelocity(Vec3.ZERO);
+        }
       }
     }
 
@@ -145,12 +160,21 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
         return;
       }
       tides.remove(this);
+      if (stilled) {
+        TimePort.current().scaleFluids(field.center(), field.radius(), 1D, 1);
+      }
       TaskHandle running = task;
       if (running != null) {
         running.cancel();
       }
       for (Held held : tridents.values()) {
-        if (held.trident().isValid() && !held.trident().isDead()) {
+        if (!held.trident().isValid() || held.trident().isDead()) {
+          continue;
+        }
+        if (held.frozen()) {
+          ProjectileRef trident = held.trident();
+          AdaptApi.scheduler().runEntity(trident, () -> ChronosTime.release(trident));
+        } else {
           held.trident().setGravity(held.gravity());
           held.trident().setVelocity(held.velocity());
         }
@@ -159,7 +183,7 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     }
   }
 
-  private record Held(ProjectileRef trident, Vec3 velocity, boolean gravity) {
+  private record Held(ProjectileRef trident, Vec3 velocity, boolean gravity, boolean frozen) {
   }
 
   @ConfigDescription("A stasis field opened in water stops the water inside it for part of the field's time.")

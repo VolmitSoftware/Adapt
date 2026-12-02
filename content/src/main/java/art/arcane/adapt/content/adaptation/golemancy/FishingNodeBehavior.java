@@ -112,12 +112,12 @@ final class FishingNodeBehavior implements NodeBehavior {
     }
     Loc splash = splash(golem, key, water, seat, target);
     if (golem.actIndex() == 0) {
-      AnglerFeedback.play(core, golem.owner(), splash, AnglerFeedback.Kind.CAST);
+      AnglerFeedback.play(core, golem, splash, AnglerFeedback.Kind.CAST);
       return GolemActResult.WORKING;
     }
     int caught = reel(golem, config, level, AnglerRules.discardJunk(config, level, record));
     golem.wearTool();
-    AnglerFeedback.play(core, golem.owner(), splash, AnglerFeedback.Kind.CATCH);
+    AnglerFeedback.play(core, golem, splash, AnglerFeedback.Kind.CATCH);
     if (caught > 0) {
       golem.workXp(config.workXpPerCatch * caught);
     }

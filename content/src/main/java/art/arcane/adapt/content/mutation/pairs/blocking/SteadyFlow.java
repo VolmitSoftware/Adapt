@@ -4,6 +4,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,8 +15,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.SwordFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,8 +67,10 @@ public final class SteadyFlow extends ShieldAbility<SteadyFlow.Config> {
     if (step.stacks() <= step.previous()) {
       return Outcome.MISSED;
     }
-    fx(p.location().add(0, 1D, 0), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 0.9F + (0.12F * step.stacks()));
+    float pitch = 0.9F + (0.12F * step.stacks());
+    GuardFx.cue(this, p.location().add(0, 1D, 0), BlockingDeclarations.CUE_SHIELD_FLOW,
+        FxArgs.builder().number("stacks", step.stacks()).number("pitch", pitch).vector("dir", p.location().direction()).build(),
+        FxPriority.AMBIENT, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, pitch));
     return Outcome.INSTANT;
   }
 

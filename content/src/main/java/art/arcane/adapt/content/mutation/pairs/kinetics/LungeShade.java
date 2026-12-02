@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -12,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -29,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Kinetics leading Stealth, second ability: a spear lunge leaves a shadow where it started that the mobs you passed turn to. */
 public final class LungeShade extends PairAbility<LungeShade.Config> {
+  private static final Id CUE_SHADE = Id.adapt("kinetics/lunge_shade");
   private static final int MAX_FOOLED = 32;
   private final Map<UUID, Fooled> fooled = new ConcurrentHashMap<>();
 
@@ -78,6 +84,10 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
     int ticks = byLevel(getConfig().decoyTicksByLevel, use.level());
     long until = System.currentTimeMillis() + (ticks * 50L);
     int turned = 0;
+    if (DecoyPort.current().available() && DecoyPort.current().spawn(p, origin, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
+        .lifetimeTicks(ticks).lureRadius(getConfig().radius).mimicEquipment().hitsToBreak(1).build()).isPresent()) {
+      turned++;
+    }
     for (LivingRef living : KineticsKit.foes(this, p, origin, getConfig().radius, MAX_FOOLED)) {
       if (living instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())
           && fooled.size() < MAX_FOOLED) {
@@ -91,7 +101,7 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
         turned++;
       }
     }
-    fx(origin.add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).particle(Particles.SMOKE, 12, 0, 0.5D, 0, 0.3D, 0.02D);
+    cue(origin.add(0D, 1D, 0D), new FxCue(CUE_SHADE, KineticsKit.args(this).integer("ticks", ticks).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.SMOKE, 12, 0, 0.5D, 0, 0.3D, 0.02D));
     return turned > 0 ? Outcome.lasting(p, ticks) : Outcome.MISSED;
   }
 

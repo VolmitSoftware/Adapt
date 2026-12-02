@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -9,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -34,6 +38,9 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
 
   /** Chance each matching drop is swapped at {@code level}. */
   protected abstract double chance(int level);
+
+  /** How the swapped drop looks leaving the block: 0 fired glow, 1 cooling brick, 2 charred puff, 3 forge glow. */
+  protected abstract int look();
 
   @Override
   public boolean paysOut() {
@@ -74,9 +81,11 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
     if (swapped <= 0) {
       return Outcome.MISSED;
     }
-    fx(e.block().center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.FLAME, 4, 0D, 0.1D, 0D, 0.15D, 0.02D)
-        .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.5F, 1.2F);
+    cue(e.block().center(),
+        new FxCue(NetherDeclarations.Cues.DROP_FIRED, FxArgs.builder().integer("kind", look()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+            .particle(Particles.FLAME, 4, 0D, 0.1D, 0D, 0.15D, 0.02D)
+            .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.5F, 1.2F));
     return Outcome.INSTANT;
   }
 }

@@ -24,17 +24,22 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -54,6 +59,8 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM = CommonPreferences.toggle("confirmation", Text.key("adapt.enchanting.preferences.enchantingofferreroll.confirmation"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<EnchantingPreferences.Reserve> XP_RESERVE = EnchantingPreferences.reserve("xp-reserve", Text.key("adapt.enchanting.preferences.enchantingofferreroll.xp-reserve"));
   public static final PlayerPreference<EnchantingPreferences.Reserve> LAPIS_RESERVE = EnchantingPreferences.reserve("lapis-reserve", Text.key("adapt.enchanting.preferences.enchantingofferreroll.lapis-reserve"));
+
+  private Subscription rerollKey = Subscription.NONE;
 
   public EnchantingOfferReroll() {
     super(ID);
@@ -91,8 +98,24 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    rerollKey.cancel();
+    rerollKey = BindingRoute.on(this, EnchantingDeclarations.REROLL, (PlayerRef p) -> reroll(p, p.targetBlock(5)));
+  }
+
+  @Override
+  public void unregister() {
+    rerollKey.cancel();
+    rerollKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
+    if (!BindingRoute.vanilla(e.player(), EnchantingDeclarations.REROLL)) {
+      return;
+    }
     InteractAction action = e.action();
     if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
       return;
@@ -107,47 +130,51 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
       return;
     }
 
-    int level = getActiveLevel(p, PlayerRef::isSneaking);
+    if (reroll(p, action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5))) {
+      e.setCancelled(true);
+    }
+  }
+
+  private boolean reroll(PlayerRef p, BlockRef table) {
+    int level = getActiveLevel(p);
     if (level <= 0 || p.hasCooldown(EnchantingRerolls.ENCHANTING_TABLE)) {
-      return;
+      return false;
     }
 
-    BlockRef table = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
     if (table == null || !table.type().equals(EnchantingRerolls.ENCHANTING_TABLE)) {
-      return;
+      return false;
     }
 
     Loc tableTop = table.location().add(0.5D, 1.0D, 0.5D);
     if (p.level() - getConfig().xpLevelCost < preference(p, XP_RESERVE).amount()) {
       FxPresets.failFizzle(this, tableTop);
-      return;
+      return false;
     }
 
     int lapisCost = getLapisCost(level);
     if (!EnchantingRerolls.hasLapis(p, lapisCost + preference(p, LAPIS_RESERVE).amount())) {
-      return;
+      return false;
     }
     if (preferenceEnabled(p, CONFIRM) && !confirm(p, "reroll:" + blockKey(table), p.inventory().mainHand())) {
-      e.setCancelled(true);
-      return;
+      return true;
     }
     EnchantingRerolls.Outcome outcome = EnchantingRerolls.reroll(this, p, lapisCost, getConfig().xpLevelCost);
     if (outcome == EnchantingRerolls.Outcome.UNPAID) {
       FxPresets.failFizzle(this, tableTop);
-      return;
+      return false;
     }
     if (outcome == EnchantingRerolls.Outcome.FAILED) {
-      return;
+      return false;
     }
 
     int cooldownTicks = getCooldownTicks(level);
     p.setCooldown(EnchantingRerolls.ENCHANTING_TABLE, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
-    e.setCancelled(true);
 
     rerollSurgeFx(p, tableTop);
     xp(p, getConfig().xpGainOnReroll);
     addStat(p, "enchanting.offer-reroll.rerolls", 1);
+    return true;
   }
 
   private static String blockKey(BlockRef block) {
@@ -155,6 +182,14 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
   }
 
   private void rerollSurgeFx(PlayerRef p, Loc tableTop) {
+    EnchantingCues.reroll(this, tableTop, AdaptParticles.LAPIS_MOTE.type(), p, (FxEmitter ignored) -> {
+      if (!EnchantingCues.registered()) {
+        rerollSurgeParticles(p, tableTop);
+      }
+    });
+  }
+
+  private void rerollSurgeParticles(PlayerRef p, Loc tableTop) {
     timeline(tableTop, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)

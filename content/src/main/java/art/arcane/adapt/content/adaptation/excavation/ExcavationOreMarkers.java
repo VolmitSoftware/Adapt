@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -39,8 +40,45 @@ public final class ExcavationOreMarkers {
   }
 
   public void show(PlayerRef p, WorldRef world, BlockScan.Match match, Style style) {
+    show(p, world, match, style, 0);
+  }
+
+  /**
+   * As {@link #show(PlayerRef, WorldRef, BlockScan.Match, Style)}. A viewer whose client draws marks gets a
+   * through-wall outline after {@code delayTicks}, when the sonar shell reaches the ore, and no entity at all.
+   */
+  public void show(PlayerRef p, WorldRef world, BlockScan.Match match, Style style, int delayTicks) {
     Loc markerLocation = new Loc(world, match.x(), match.y(), match.z());
+    if (ExcavationFidelity.marks(p)) {
+      if (delayTicks <= 0) {
+        AdaptApi.scheduler().runAt(markerLocation, () -> outlineAtRegion(p, world, match, markerLocation, style));
+      } else {
+        AdaptApi.scheduler().runAt(markerLocation, () -> outlineAtRegion(p, world, match, markerLocation, style),
+            delayTicks);
+      }
+      return;
+    }
     AdaptApi.scheduler().runAt(markerLocation, () -> showAtRegion(p, world, match, markerLocation, style));
+  }
+
+  private void outlineAtRegion(PlayerRef p, WorldRef world, BlockScan.Match match, Loc markerLocation, Style style) {
+    if (!acceptingMarkers.get() || !p.isOnline() || !viewerQualifies.test(p)
+        || !world.isChunkLoaded(match.x() >> 4, match.z() >> 4)) {
+      return;
+    }
+    String key = "ore-" + match.x() + ":" + match.y() + ":" + match.z();
+    if (match.supplied()) {
+      ExcavationFidelity.ghostOutline(channel(), key, p, markerLocation, style.glow(), style.durationTicks());
+      return;
+    }
+    if (style.verify() && !world.blockAt(match.x(), match.y(), match.z()).type().equals(match.block())) {
+      return;
+    }
+    ExcavationFidelity.outline(channel(), key, p, markerLocation, style.glow(), style.durationTicks());
+  }
+
+  private String channel() {
+    return owner.getId().toString();
   }
 
   private void showAtRegion(PlayerRef p, WorldRef world, BlockScan.Match match, Loc markerLocation,
@@ -113,6 +151,7 @@ public final class ExcavationOreMarkers {
 
   /** Removes every marker shown to {@code playerId}. */
   public void clearFor(UUID playerId) {
+    MarkPort.current().clearViewer(channel(), playerId);
     for (Map.Entry<UUID, DisplayHandle> entry : activeMarkers.entrySet()) {
       if (entry.getValue().owner().equals(playerId)) {
         remove(entry.getKey());
@@ -128,6 +167,7 @@ public final class ExcavationOreMarkers {
   /** Refuses new markers and removes every live one. */
   public void close() {
     acceptingMarkers.set(false);
+    MarkPort.current().clearChannel(channel());
     List<DisplayHandle> handles;
     synchronized (markerLifecycleLock) {
       handles = List.copyOf(activeMarkers.values());

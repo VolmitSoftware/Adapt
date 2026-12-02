@@ -1,0 +1,28 @@
+{
+  "lifetime": 10,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:ember",
+        "count": 4,
+        "spread": 0.3
+      },
+      "sound": {
+        "id": "minecraft:block.fire.extinguish",
+        "volume": 0.4,
+        "pitch": 1.2
+      }
+    },
+    {
+      "at": 3,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:shade",
+        "count": 6,
+        "spread": 0.35
+      }
+    }
+  ]
+}

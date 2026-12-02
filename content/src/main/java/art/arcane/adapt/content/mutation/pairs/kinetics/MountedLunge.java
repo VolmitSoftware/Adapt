@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -12,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import java.util.Map;
 
 /** Kinetics leading Taming, second ability: a Lunge spear jab on your own horse carries the horse with you. */
 public final class MountedLunge extends PairAbility<MountedLunge.Config> {
@@ -59,13 +66,21 @@ public final class MountedLunge extends PairAbility<MountedLunge.Config> {
     if (mount == null || !mount.isValid() || look.lengthSquared() < 1.0E-6D) {
       return Outcome.MISSED;
     }
-    Vec3 dash = look.normalize().multiply(byLevel(getConfig().dashBlocksByLevel, use.level()) / GROUND_CARRY);
+    double speed = byLevel(getConfig().dashBlocksByLevel, use.level()) / GROUND_CARRY;
+    MotionPort port = MotionLedger.port();
+    if (port.available()) {
+      AccentPort.current().play(mount, AccentPort.Accent.REAR);
+      port.grant(p, KineticsMotionIds.KERNEL_MOUNT_LUNGE, new MotionTuning(use.level(), Map.of("speed", speed)));
+      port.charge(p, KineticsMotionIds.KERNEL_MOUNT_LUNGE, 1, 0);
+      return Outcome.INSTANT;
+    }
+    Vec3 dash = look.normalize().multiply(speed);
     AdaptApi.scheduler().runEntity(mount, () -> {
       if (mount.isValid()) {
         mount.setVelocity(new Vec3(dash.x(), Math.max(0.1D, mount.velocity().y()), dash.z()));
       }
     });
-    fx(mount.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).particle(Particles.CLOUD, 8, 0, 0.2D, 0, 0.4D, 0.03D);
+    cue(mount.location(), KineticsKit.cue(KineticsMotionIds.CUE_MOUNT_SURGE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.CLOUD, 8, 0, 0.2D, 0, 0.4D, 0.03D));
     return Outcome.INSTANT;
   }
 

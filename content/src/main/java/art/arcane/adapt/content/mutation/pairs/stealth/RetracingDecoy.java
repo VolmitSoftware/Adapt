@@ -4,15 +4,20 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class RetracingDecoy extends PairAbility<RetracingDecoy.Config> {
   private final DecoyWatch watch = new DecoyWatch();
+  private Subscription decoyKey = Subscription.NONE;
   private final Map<UUID, Deque<Mark>> paths = new ConcurrentHashMap<>();
 
   public RetracingDecoy(MutationSlot slot) {
@@ -72,7 +78,15 @@ public final class RetracingDecoy extends PairAbility<RetracingDecoy.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
+    spotted(e.player());
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    decoyKey = DecoyWatch.onKey(this, this::spotted);
+  }
+
+  private void spotted(PlayerRef player) {
     if (getActiveLevel(player) <= 0) {
       return;
     }
@@ -128,15 +142,21 @@ public final class RetracingDecoy extends PairAbility<RetracingDecoy.Config> {
       return;
     }
     Loc to = route.get(index);
-    decoy.teleport(to, TeleportCause.PLUGIN);
+    if (StealthKit.registeredDecoy(decoy) && decoy instanceof MobRef walker) {
+      walker.pathTo(to, 1D);
+    } else {
+      decoy.teleport(to, TeleportCause.PLUGIN);
+    }
     if (index % 4 == 0) {
-      fx(to.add(0, 0.2D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 2, 0.2D);
+      cue(to.add(0, 0.2D, 0), FxCue.of(StealthDeclarations.cue("rewind_trail")), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 2, 0.2D));
     }
     AdaptApi.scheduler().runEntity(decoy, () -> step(player, decoy, route, index + 1), getConfig().stepTicks);
   }
 
   @Override
   public void unregister() {
+    decoyKey.cancel();
     watch.clear();
     paths.clear();
     super.unregister();

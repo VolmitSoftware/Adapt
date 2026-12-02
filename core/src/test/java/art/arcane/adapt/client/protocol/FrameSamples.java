@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.protocol;
 
+import art.arcane.adapt.testkit.TestBuilds;
 import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.client.view.AdaptationView;
@@ -49,7 +50,7 @@ final class FrameSamples {
 
   static Map<String, ServerFrame> server() {
     Map<String, ServerFrame> frames = new LinkedHashMap<>();
-    frames.put("server-accept", new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo("paper", "26.3", ClientProtocol.ALL)));
+    frames.put("server-accept", new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo(ServerTier.MODDED, new BuildStamp("3.0.0", "1a2b3c", "fabric", "26.3", Map.of("adapt", "d4e5")), ClientProtocol.ALL)));
     frames.put("server-catalog", new ServerFrame.Catalog(catalog()));
     frames.put("server-player", new ServerFrame.Player(player()));
     frames.put("server-player-update", new ServerFrame.PlayerUpdate(new PlayerDelta(
@@ -149,8 +150,8 @@ final class FrameSamples {
 
   static Map<String, ClientFrame> client() {
     Map<String, ClientFrame> frames = new LinkedHashMap<>();
-    frames.put("client-hello", new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL));
-    frames.put("client-hello-withdraw", new ClientFrame.Hello(0, 0));
+    frames.put("client-hello", new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.ALL, new BuildStamp("3.0.0", "1a2b3c", "fabric", "26.3", Map.of("adapt", "d4e5", "example", "f6"))));
+    frames.put("client-hello-withdraw", new ClientFrame.Hello(0, 0, TestBuilds.CLIENT));
     frames.put("client-learn", new ClientFrame.Learn("adapt:agility/wall_jump", 3, 42L));
     frames.put("client-unlearn", new ClientFrame.Unlearn("adapt:agility/wall_jump", 1, 42L));
     frames.put("client-set-preference", new ClientFrame.SetPreference(PreferenceOwner.ADAPTATION, "adapt:rift/blink",

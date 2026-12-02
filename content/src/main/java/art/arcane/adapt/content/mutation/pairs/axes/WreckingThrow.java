@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -11,6 +15,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,10 +27,10 @@ import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -36,6 +42,7 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
 
   public WreckingThrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tnt"));
+    AxesKit.onImpact(Id.adapt("axes/pair/wrecking_throw"), this::impact);
   }
 
   @Override
@@ -52,9 +59,16 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    BlockRef block = e.hitBlock();
-    if (player == null || block == null || getActiveLevel(player) <= 0 || !Placements.placedBy(player, block)) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    BlockRef block = impact.hitBlock();
+    if (block == null || getActiveLevel(player) <= 0 || !Placements.placedBy(player, block)) {
       return;
     }
     fire(player, null, block.location(), false, block);
@@ -69,6 +83,22 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     PlayerRef player = use.player();
     Id type = origin.type();
     int left = 1 + byLevel(getConfig().extraBlocksByLevel, use.level());
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> build = AxesKit.connected(origin, left, (BlockRef block) -> block.type().equals(type)
+          && Placements.placedBy(player, block) && canBlockBreak(player, block.location()));
+      if (AxeFidelity.wave(player, build, Math.max(4, build.size() * 2), (BlockRef block) -> {
+        if (!block.type().equals(type)) {
+          return;
+        }
+        AxeFidelity.flyIn(AdaptApi.platform().host().items().isItem(type)
+            ? AdaptApi.platform().host().items().create(type, 1) : null, block.center(), player);
+        giveBack(player, type);
+        block.setType(AIR, true);
+        Placements.forget(block);
+      }, null)) {
+        return Outcome.INSTANT;
+      }
+    }
     Set<BlockRef> seen = new HashSet<>();
     Deque<BlockRef> open = new ArrayDeque<>();
     open.add(origin);
@@ -97,9 +127,11 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     if (broken == 0) {
       return Outcome.MISSED;
     }
-    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 1.1F);
+    cue(origin.center(), new FxCue(AxesDeclarations.CUE_WRECK_RING, FxArgs.builder().id("block", type).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
+            .sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 1.1F));
     return Outcome.INSTANT;
   }
 

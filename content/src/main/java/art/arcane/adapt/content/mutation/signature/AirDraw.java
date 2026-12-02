@@ -1,22 +1,25 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,8 +30,12 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -53,6 +60,11 @@ public final class AirDraw extends Signature<AirDraw.Config> {
 
   public AirDraw(MutationSlot slot) {
     super(slot);
+    MotionLedger.onReset(this, (AirDraw self, PlayerRef player) -> RangedFidelity.resyncHands(player, () -> {
+      if (self.getActiveLevel(player) > 0) {
+        self.predict(player, self.getActiveLevel(player));
+      }
+    }));
     setLocalizationKey(PairMessages.signatureKey(slot));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("phantom_membrane"));
@@ -72,6 +84,37 @@ public final class AirDraw extends Signature<AirDraw.Config> {
   @Override
   public boolean hasTickDemand() {
     return !drawing.isEmpty();
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    predict(player, level);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    predict(e.player(), getActiveLevel(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player(), getActiveLevel(e.player())));
+  }
+
+  /** Hands the slow fall to the player's client, which scales gravity while the draw is held in the air. */
+  private boolean predict(PlayerRef player, int level) {
+    return RangedFidelity.syncKernel(player, RangedFidelity.KERNEL_AIR_DRAW, level,
+        Map.of("budget", (double) budgetTicks(Math.max(1, level))));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -141,6 +184,9 @@ public final class AirDraw extends Signature<AirDraw.Config> {
       spent.remove(id);
       return;
     }
+    if (RangedFidelity.predicts(player)) {
+      return;
+    }
     int used = spent.getOrDefault(id, 0);
     if (!airborne(player) || used >= budgetTicks(level)) {
       return;
@@ -164,7 +210,8 @@ public final class AirDraw extends Signature<AirDraw.Config> {
       arrow.setVelocity(velocity.multiply(getConfig().fullDrawSpeed / speed));
     }
     arrow.setCritical(true);
-    fx(use.player().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 6, 0.4D);
+    cue(use.player().location(), FxCue.of(RangedFidelity.CUE_AIR_DRAW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 6, 0.4D));
     return Outcome.INSTANT;
   }
 
@@ -176,7 +223,8 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     Skyrunner skyrunner = PairAbility.owned(Id.adapt("agility/upgrade/skyrunner"), Skyrunner.class);
     if (skyrunner != null && skyrunner.refreshCharge(shooter)) {
       refreshed.put(shooter.uuid(), true);
-      fx(shooter.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, shooter).burst(Particles.CLOUD, 4, 0.3D);
+      cue(shooter.location(), FxCue.of(RangedFidelity.CUE_AIR_DRAW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, shooter,
+          (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 4, 0.3D));
     }
   }
 

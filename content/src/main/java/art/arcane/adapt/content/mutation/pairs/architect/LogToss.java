@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,12 +15,14 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /** Architect leading Axes, second ability: a log thrown with Brickbat lands like an axe blow, adding damage. */
 public final class LogToss extends PairAbility<LogToss.Config> {
@@ -26,6 +30,7 @@ public final class LogToss extends PairAbility<LogToss.Config> {
 
   public LogToss(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
+    BrickbatHits.onModded(Id.adapt("architect/log_toss"), this::seen);
   }
 
   @Override
@@ -35,7 +40,10 @@ public final class LogToss extends PairAbility<LogToss.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && hit.target() != null && ItemKinds.isLog(hit.block()) && getActiveLevel(hit.thrower()) > 0) {
       hits.expect(hit);
     }
@@ -61,9 +69,10 @@ public final class LogToss extends PairAbility<LogToss.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + byLevel(getConfig().damageByLevel, use.level()));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.SPLINTER), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 6, 0.3D)
-        .sound(Sounds.BLOCK_WOOD_BREAK, 0.8F, 0.7F);
+        .sound(Sounds.BLOCK_WOOD_BREAK, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,6 +43,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * kill's death comes first there; either order pairs up.
  */
 public final class GraveSmash extends PairAbility<GraveSmash.Config> {
+  private static final Id CUE_BLAST = Id.adapt("kinetics/bone_blast");
   private static final int MAX_TRACKED = 64;
   private static final long KILL_WINDOW_MILLIS = 1000L;
   private final Map<UUID, UUID> globes = new ConcurrentHashMap<>();
@@ -172,7 +177,9 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
         hit++;
       }
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).ring(Particles.DAMAGE_INDICATOR, radius, 32, 0.5D);
+    ShockPort.current().shock(at, new ShockSpec(radius, 0.6D, 6, p));
+    cue(at, new FxCue(CUE_BLAST, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.DAMAGE_INDICATOR, radius, 32, 0.5D));
   }
 
   /** The widest nova the player's own Corpse Explosion or Plague Nova sets off on a kill; 0 when neither is held. */

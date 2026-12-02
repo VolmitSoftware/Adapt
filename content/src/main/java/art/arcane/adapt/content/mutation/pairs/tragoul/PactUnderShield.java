@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,12 +13,16 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBloodPact;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 /**
  * TragOul leading Blocking, third ability: a heavy hit stopped on a shield still counts toward Blood Pact's trigger.
@@ -60,8 +65,11 @@ public final class PactUnderShield extends PairAbility<PactUnderShield.Config> {
       return Outcome.MISSED;
     }
     AdaptApi.scheduler().runEntity(player, () -> pact.applyRandomBuffs(player, pactLevel, counted), 1);
-    fx(player.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.DAMAGE_INDICATOR, 6, 0.4D);
+    Vec3 facing = player.eyeLocation().direction();
+    Loc shield = player.location().add(facing.x() * 0.6D, 1.1D, facing.z() * 0.6D);
+    TragoulCues.play(this, shield, TragOulDeclarations.CUE_PACT_SHIELD, FxArgs.EMPTY, FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 6, -facing.x() * 0.6D, -0.1D, -facing.z() * 0.6D,
+            0.4D, 0D));
     return Outcome.INSTANT;
   }
 

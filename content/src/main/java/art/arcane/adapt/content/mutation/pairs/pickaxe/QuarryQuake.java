@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,8 +60,9 @@ public final class QuarryQuake extends PairAbility<QuarryQuake.Config> {
     int ticks = Math.max(1, getConfig().braceTicks);
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.ARMOR_TOUGHNESS, toughness,
         AttributeOperation.ADD_VALUE, ticks);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-        .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.6D, 0.02D);
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_QUAKE_BRACE, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, player, () -> fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+        .particle(Particles.CLOUD, 8, 0, 0.1D, 0, 0.6D, 0.02D));
     return Outcome.lasting(player, ticks);
   }
 

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -33,6 +34,8 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -263,15 +266,20 @@ public class TamingHealthRegeneration extends SimpleAdaptation<TamingHealthRegen
   static void regenerationFx(Adaptation<?> owner, PlayerRef cause, LivingRef pet, double actualHealing) {
     int duration = Math.max(4, Math.min(7, 4 + (int) Math.ceil(actualHealing / 2D)));
     int heartCount = Math.max(1, Math.min(2, (int) Math.ceil(actualHealing / 3D)));
+    GuardFx.cue(owner, pet, TamingDeclarations.CUE_MEND, GuardFx.args("heal", actualHealing), FxPriority.TRANSITION, cause,
+        (FxEmitter fx) -> fx.particle(Particles.HEART, heartCount, 0, 0.4D, 0, 0.12D, 0.01D)
+            .particle(Particles.VILLAGER_HAPPY, 3, 0, 0.1D, 0, 0.25D, 0)
+            .chord(Sounds.ENTITY_WOLF_PANT, 0.5F, 1.3F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.3F, 1.8F));
+    if (GuardFx.registered()) {
+      return;
+    }
     FxTimeline.follow(owner, pet, FxKind.AESTHETIC, cause)
         .duration(duration)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
-          fx.particle(Particles.HEART, heartCount, 0, 0.4D + progress, 0, 0.12D, 0.01D);
-          if (tick == 0) {
-            fx.particle(Particles.VILLAGER_HAPPY, 3, 0, 0.1D, 0, 0.25D, 0)
-                .chord(Sounds.ENTITY_WOLF_PANT, 0.5F, 1.3F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.3F, 1.8F);
+          if (tick > 0) {
+            fx.particle(Particles.HEART, heartCount, 0, 0.4D + progress, 0, 0.12D, 0.01D);
           }
         })
         .start();

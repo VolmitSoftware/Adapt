@@ -4,10 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -16,12 +21,14 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Excavation leading Hunter, second ability: a shovel dig also listens for hostile mobs hidden in the rock and caves
  * near you, outlining the ones you cannot see for two seconds.
  */
 public final class GroundListener extends PairAbility<GroundListener.Config> {
+  private static final Rgb HOSTILE_RED = new Rgb(220, 70, 60);
   public GroundListener(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sculk_sensor"));
   }
@@ -48,6 +55,12 @@ public final class GroundListener extends PairAbility<GroundListener.Config> {
         break;
       }
       if (entity instanceof LivingRef living && Digging.hostile(living) && !player.hasLineOfSight(living)
+          && ExcavationFidelity.outline(getId().toString(), player, living, HOSTILE_RED, getConfig().glowTicks)) {
+        ExcavationFidelity.cue(this, living.location(), "ground_listener", FxArgs.EMPTY, FxPriority.COMBAT,
+            FxKind.FUNCTIONAL, player, (FxEmitter ignored) -> {
+            });
+        marked++;
+      } else if (entity instanceof LivingRef living && Digging.hostile(living) && !player.hasLineOfSight(living)
           && !living.isGlowing()) {
         living.setGlowing(true);
         AdaptApi.scheduler().runEntity(living, () -> living.setGlowing(false), getConfig().glowTicks);

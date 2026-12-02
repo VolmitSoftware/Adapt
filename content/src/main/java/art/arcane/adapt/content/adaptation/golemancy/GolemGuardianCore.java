@@ -25,12 +25,18 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.golem.GolemBrain;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -43,6 +49,7 @@ import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.node.NodeBehaviors;
 import art.arcane.adapt.content.minion.MinionTargeting;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -57,10 +64,12 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,6 +80,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   static final String NODE_RECIPE = "golemancy-guard-node";
   private static final int RECIPE_LEVEL = 1;
   private static final int MAX_LAST_STAND_AMPLIFIER = 3;
+  private static final long STANCE_GAP_MILLIS = 2_000L;
   private static final int TICKS_PER_SECOND = 20;
   private static final long SWEEP_INTERVAL_MILLIS = 5_000L;
   private static final Id RESISTANCE = Id.minecraft("resistance");
@@ -82,6 +92,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   private final GuardianTargetPolicy targets = new GuardianTargetPolicy(this, guard, () -> AdaptApi.clock().millis());
   private final Map<UUID, Attack> attacks = new ConcurrentHashMap<>();
   private final Map<UUID, Long> lastStands = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> stances = new ConcurrentHashMap<>();
 
   public GolemGuardianCore() {
     super(ID);
@@ -159,7 +170,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
 
   @Override
   public boolean hasTickDemand() {
-    return !attacks.isEmpty() || !lastStands.isEmpty() || targets.pending();
+    return !attacks.isEmpty() || !lastStands.isEmpty() || !stances.isEmpty() || targets.pending();
   }
 
   @Override
@@ -169,6 +180,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     attacks.values().removeIf(attack -> now - attack.at() >= window);
     lastStands.values().removeIf(readyAt -> now >= readyAt);
     targets.sweep(now);
+    stances.values().removeIf((Long at) -> now - at >= STANCE_GAP_MILLIS);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -184,6 +196,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
       attacks.put(owner.uuid(), new Attack(attacker, AdaptApi.clock().millis()));
     }
     alertGuardians(owner.uuid());
+    stances(owner.uuid(), attacker);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -191,10 +204,14 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     LivingRef target = e.target();
     if (target instanceof PlayerRef owner) {
       alertGuardians(owner.uuid());
+      stances(owner.uuid(), e.entity());
       return;
     }
     if (target instanceof MobRef golem) {
-      GolemancyRuntime.handle(golem).filter(GolemGuardianCore::awakeGuardian).ifPresent(GolemGuardianCore::alert);
+      GolemancyRuntime.handle(golem).filter(GolemGuardianCore::awakeGuardian).ifPresent((GolemHandle handle) -> {
+        alert(handle);
+        stance(handle, e.entity());
+      });
     }
   }
 
@@ -293,6 +310,38 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
         alert(handle);
       }
     }
+  }
+
+  private void stances(UUID owner, @Nullable EntityRef threat) {
+    if (threat == null) {
+      return;
+    }
+    GolemancyRuntime.registry().ifPresent((GolemRegistry registry) -> {
+      for (GolemHandle handle : registry.loadedOf(owner)) {
+        if (awakeGuardian(handle)) {
+          stance(handle, threat);
+        }
+      }
+    });
+  }
+
+  /** The guardian plants its feet with a faint shield arc toward the threat, on clients that play cues. */
+  private void stance(GolemHandle handle, @Nullable EntityRef threat) {
+    MobRef golem = handle.entity();
+    if (!LayerPort.current().available() || threat == null || golem == null || !golem.isValid() || threat.world() == null || golem.world() == null
+        || !Objects.equals(threat.world().uid(), golem.world().uid())) {
+      return;
+    }
+    long now = AdaptApi.clock().millis();
+    Long last = stances.get(golem.uuid());
+    if (last != null && now - last < STANCE_GAP_MILLIS) {
+      return;
+    }
+    stances.put(golem.uuid(), now);
+    double yaw = Math.toDegrees(Math.atan2(threat.location().z() - golem.location().z(), threat.location().x() - golem.location().x()));
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, FxArgs.builder().number("yaw", yaw).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, null, (FxEmitter ignored) -> {
+        });
   }
 
   private static void alert(GolemHandle handle) {

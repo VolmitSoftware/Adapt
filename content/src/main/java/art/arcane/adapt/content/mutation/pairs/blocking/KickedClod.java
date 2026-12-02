@@ -13,8 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -51,6 +53,14 @@ public final class KickedClod extends ShieldAbility<KickedClod.Config> {
       return Outcome.MISSED;
     }
     double damage = byLevel(getConfig().damageByLevel, use.level());
+    if (GuardFx.lob(p, ground.state(), p.location().add(0, 0.3D, 0), attacker, (EntityRef struck) -> {
+      if (attacker.isValid() && !attacker.isDead()) {
+        attacker.setNoDamageTicks(0);
+        AbilityDamage.deal(attacker, damage, p);
+      }
+    })) {
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (attacker.isValid() && !attacker.isDead()) {
         attacker.setNoDamageTicks(0);

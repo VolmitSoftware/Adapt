@@ -142,6 +142,20 @@ public interface LivingRef extends EntityRef {
   /** True when an effect of the type is active. */
   boolean hasEffect(Id type);
 
+  /**
+   * Sets the remaining ticks of the active effect of the type in place, keeping its amplifier and flags. False when no
+   * such effect is active.
+   */
+  default boolean setEffectDuration(Id type, int ticks) {
+    EffectInstance active = effect(type);
+    if (active == null) {
+      return false;
+    }
+    removeEffect(type);
+    return addEffect(EffectInstance.of(type, ticks, active.amplifier()).withAmbient(active.ambient())
+        .withParticles(active.particles()).withIcon(active.icon()));
+  }
+
   /** Removes the active effect of the type; no-op when none is active. */
   void removeEffect(Id type);
 

@@ -159,7 +159,7 @@ final class RancherBehavior implements NodeBehavior, GolemCoreBehavior {
     }
     GolemRancherCore.Config config = core.config();
     actions.feed(golem, animal, GolemancyRules.unlocked(level, config.husbandryLevel));
-    RancherFeedback.play(core, golem.owner(), animal.location(), RancherFeedback.Kind.BREED);
+    RancherFeedback.play(core, golem, animal.location(), RancherFeedback.Kind.BREED);
     golem.workXp(config.workXpPerPair / 2D);
     return GolemActResult.DONE;
   }
@@ -169,7 +169,7 @@ final class RancherBehavior implements NodeBehavior, GolemCoreBehavior {
       return GolemActResult.FAILED;
     }
     actions.shear(golem, animal);
-    RancherFeedback.play(core, golem.owner(), animal.location(), RancherFeedback.Kind.SHEAR);
+    RancherFeedback.play(core, golem, animal.location(), RancherFeedback.Kind.SHEAR);
     golem.workXp(core.config().workXpPerShear);
     return GolemActResult.DONE;
   }
@@ -182,7 +182,7 @@ final class RancherBehavior implements NodeBehavior, GolemCoreBehavior {
     actions.fill(golem, animal, container);
     RancherFeedback.Kind kind = container.equals(RancherActions.BOWL) ? RancherFeedback.Kind.STEW
         : animal.type().equals(RancherActions.GOAT) ? RancherFeedback.Kind.GOAT_MILK : RancherFeedback.Kind.MILK;
-    RancherFeedback.play(core, golem.owner(), animal.location(), kind);
+    RancherFeedback.play(core, golem, animal.location(), kind);
     golem.workXp(core.config().workXpPerMilk);
     return GolemActResult.DONE;
   }
@@ -192,7 +192,7 @@ final class RancherBehavior implements NodeBehavior, GolemCoreBehavior {
     int extraRolls = GolemancyRules.unlocked(level, config.husbandryLevel) ? config.husbandryExtraLootRolls : 0;
     return switch (actions.cull(golem, animal, extraRolls)) {
       case KILLED -> {
-        RancherFeedback.play(core, golem.owner(), animal.location(), RancherFeedback.Kind.CULL);
+        RancherFeedback.play(core, golem, animal.location(), RancherFeedback.Kind.CULL);
         golem.workXp(config.workXpPerCull);
         yield GolemActResult.DONE;
       }

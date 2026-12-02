@@ -26,10 +26,14 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.HiddenVein;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -37,9 +41,13 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.MaxDurability;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -54,6 +62,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.api.world.BlockScan;
@@ -70,6 +79,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   private static final int MAX_SCAN_RADIUS = 32;
   private static final int MAX_BLOCK_CHECKS_PER_ACTIVATION = 4096;
   private static final int MAX_HIGHLIGHTS_PER_ACTIVATION = 16;
+  private static final int SONAR_TICKS = 20;
+  private static final Vec3 ORE_BOX = new Vec3(1D, 1D, 1D);
   private static final Id DIAMOND_ORE = Id.minecraft("diamond_ore");
   private static final Set<String> ELIGIBLE_PICKAXES = Set.of("iron_pickaxe", "diamond_pickaxe", "netherite_pickaxe");
   private static final Set<String> QUARRY_ORES = Set.of(
@@ -81,6 +92,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       "deepslate_redstone_ore");
   private final Map<UUID, Long> markerGenerations = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
+  private Subscription scanKey = Subscription.NONE;
 
   public PickaxeQuarrySense() {
     super(ID);
@@ -98,7 +110,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, PickaxePreferences.TRIGGER, PickaxePreferences.MATERIALS, PickaxePreferences.GLOW);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, PickaxePreferences.TRIGGER, PickaxePreferences.MATERIALS, PickaxePreferences.GLOW),
+        PickaxePreferences.TRIGGER);
   }
 
   @Override
@@ -108,8 +121,16 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    scanKey = BindingRoute.on(this, PickaxesDeclarations.Bindings.QUARRY_SENSE, (PlayerRef p) -> scan(p));
+  }
+
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
+    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.QUARRY_SENSE)) {
+      return;
+    }
     InteractAction action = e.action();
     if (action != InteractAction.RIGHT_CLICK_BLOCK && action != InteractAction.RIGHT_CLICK_AIR) {
       return;
@@ -120,7 +141,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
 
     PlayerRef p = e.player();
-    if (!preference(p, PickaxePreferences.TRIGGER).accepts(p.isSneaking())) {
+    if (!BindingRoute.input(this, p, PickaxePreferences.TRIGGER).accepts(p.isSneaking())) {
       return;
     }
     if (!p.isSneaking()) {
@@ -133,34 +154,41 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
         }
       }
     }
+    if (scan(p)) {
+      e.setCancelled(true);
+    }
+  }
+
+  private boolean scan(PlayerRef p) {
     int level = getActiveLevel(p);
     if (level <= 0) {
-      return;
+      return false;
     }
 
     ItemRef hand = p.inventory().mainHand();
     if (!isEligiblePickaxe(hand) || p.hasCooldown(hand.type())) {
-      return;
+      return false;
     }
 
     if (activeScans.containsKey(p.uuid())) {
-      e.setCancelled(true);
-      return;
+      return true;
     }
 
-    fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+    cue(p.eyeLocation(), new FxCue(PickaxesDeclarations.CUE_SENSE_DRAW, FxArgs.builder()
+            .vector("direction", p.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
         .particle(Particles.ENCHANT, 14, 0, 0, 0, 0.22, 0.15)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.35f);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.35f));
 
     int durabilityCost = getDurabilityCost(hand, level);
     if (!canApplyPickaxeCost(hand, durabilityCost)) {
       showPickaxeCostFailure(p);
-      return;
+      return false;
     }
 
     int scanRadius = getScanRadius(level);
     startScan(p, p.location(), hand.type(), level, scanRadius);
-    e.setCancelled(true);
+    return true;
   }
 
   private void startScan(PlayerRef p, Loc origin, Id pickaxeType, int level, int radius) {
@@ -242,7 +270,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
       int highlightTicks = getHighlightTicks(activeLevel);
       for (BlockScan.Match ore : ores) {
-        showOreMarker(p, result.world(), ore, highlightTicks);
+        showOreMarker(p, result.world(), ore, highlightTicks, scanRadius);
       }
       p.setCooldown(pickaxeType, cooldownTicks);
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
@@ -259,13 +287,23 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   }
 
   private void showEmptyScan(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    cue(p.eyeLocation(), new FxCue(PickaxesDeclarations.CUE_SENSE_EMPTY, FxArgs.EMPTY), FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
         .particle(Particles.SMOKE, 12, 0, 0, 0, 0.22, 0.02)
         .ring(Particles.SMOKE, 0.6D, 10, 0)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.75f);
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.75f));
   }
 
   private void showSuccessfulScan(PlayerRef p, int scanRadius, int oreCount) {
+    if (MarkPort.current().renders(p)) {
+      cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_SONAR, FxArgs.builder().number("radius", scanRadius)
+              .integer("ticks", SONAR_TICKS).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p,
+          (FxEmitter fallback) -> fallback.ring(Particles.GLOW, 1.0D, 12, 0));
+      fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.9f, 1.6f);
+      xp(p, oreCount * getConfig().xpPerFoundOre);
+      addStat(p, "pickaxe.quarry-sense.scans", 1);
+      return;
+    }
     timeline(p.location().add(0, 1, 0), FxKind.FUNCTIONAL, p)
         .duration(8)
         .priority(FxPriority.GAMEPLAY)
@@ -282,16 +320,30 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     addStat(p, "pickaxe.quarry-sense.scans", 1);
   }
 
-  private void showOreMarker(PlayerRef p, WorldRef world, BlockScan.Match ore, int durationTicks) {
+  /** Ticks until the sonar ring, sweeping out to {@code radius} in {@link #SONAR_TICKS}, reaches {@code distance}. */
+  static int sonarDelay(double distance, double radius) {
+    if (radius <= 0D || distance <= 0D) {
+      return 0;
+    }
+    return (int) Math.round(Math.min(1D, distance / radius) * SONAR_TICKS);
+  }
+
+  private void showOreMarker(PlayerRef p, WorldRef world, BlockScan.Match ore, int durationTicks, int scanRadius) {
     Loc location = new Loc(world, ore.x(), ore.y(), ore.z());
     Rgb color = preference(p, PickaxePreferences.GLOW).color(oreColor(ore.block()));
     UUID playerId = p.uuid();
     long generation = markerGenerations.getOrDefault(playerId, 0L);
-    AdaptApi.scheduler().runAt(location, () -> {
+    Runnable show = () -> {
       if (generation == markerGenerations.getOrDefault(playerId, 0L)) {
         showOreMarkerAtRegion(p, world, ore, location, durationTicks, color);
       }
-    });
+    };
+    int delay = MarkPort.current().renders(p) ? sonarDelay(Math.sqrt(ore.distanceSquared()), scanRadius) : 0;
+    if (delay > 0) {
+      AdaptApi.scheduler().runAt(location, show, delay);
+    } else {
+      AdaptApi.scheduler().runAt(location, show);
+    }
   }
 
   private void showOreMarkerAtRegion(PlayerRef p, WorldRef world, BlockScan.Match ore, Loc location,
@@ -308,6 +360,13 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   /** Shows {@code material} at {@code location} as a glowing block only {@code viewer} sees, on the owner's channel. */
   public static boolean showOre(Adaptation<?> owner, PlayerRef viewer, Loc location, Id material, Rgb color,
                                 int durationTicks) {
+    MarkPort marks = MarkPort.current();
+    String key = "ore-" + location.blockX() + ":" + location.blockY() + ":" + location.blockZ();
+    if (marks.renders(viewer) && marks.box(owner.getId().toString(), key, viewer,
+        new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ()), ORE_BOX,
+        MarkStyle.outline(color).filled(0.18F).seenThroughWalls(), durationTicks)) {
+      return true;
+    }
     BlockStateRef block = items().blockState(material);
     if (block == null) {
       return false;
@@ -343,6 +402,8 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
   @Override
   public void unregister() {
+    scanKey.cancel();
+    scanKey = Subscription.NONE;
     activeScans.clear();
     BlockScan.cancelAll(this);
     displays().clearChannel(getId().toString());
@@ -398,10 +459,12 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   }
 
   private void showPickaxeCostFailure(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    cue(p.eyeLocation(), new FxCue(PickaxesDeclarations.CUE_COST_FAIL, FxArgs.builder()
+            .vector("direction", p.location().direction()).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fallback) -> fallback
         .particle(Particles.SMOKE, 8, 0, 0, 0, 0.2, 0.03)
         .dustBurst(Rgb.of(0x555555), 6, 0.2, 1.0f)
-        .sound(Sounds.BLOCK_ANVIL_PLACE, 0.5f, 0.55f);
+        .sound(Sounds.BLOCK_ANVIL_PLACE, 0.5f, 0.55f));
   }
 
   private boolean applyPickaxeCost(PlayerRef p, ItemRef hand, int durabilityCost) {

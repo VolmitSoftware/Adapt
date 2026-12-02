@@ -271,8 +271,12 @@ public final class TragoulLances {
 
     chain.hitIds().add(selected.entityId());
     TragoulLance.launchFx(adaptation, pass.source(), chain.owner());
-    TragoulLance.travelFx(adaptation, pass.source(), selected.location(), chain.delayTicks(), chain.owner());
     TargetSnapshot target = selected;
+    if (CorpseLanceBolts.fire(chain.owner(), pass.source().add(0, 1.0, 0), target.entity(),
+        () -> prepareImpactTargetOwned(pass, target), () -> finishChain(chain))) {
+      return;
+    }
+    TragoulLance.travelFx(adaptation, pass.source(), selected.location(), chain.delayTicks(), chain.owner());
     if (!AdaptApi.scheduler().runEntity(target.entity(), () -> prepareImpactTargetOwned(pass, target), chain.delayTicks())) {
       finishChain(chain);
     }

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -60,7 +64,10 @@ public final class TripShot extends PairAbility<TripShot.Config> {
         return Outcome.MISSED;
       }
       trap.setType(Id.minecraft("air"), false);
-      fx(trap.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).only(player).burst(Particles.SMOKE, 4, 0.2D);
+      cue(trap.center(), new FxCue(RangedPairCues.TRIP_DISARM, FxArgs.builder()
+              .vector("direction", trap.center().position().subtract(player.location().position())).build()),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.only(player).burst(Particles.SMOKE, 4, 0.2D));
       return Outcome.INSTANT;
     }
     if (!canInteract(player, trap.location())) {
@@ -75,7 +82,8 @@ public final class TripShot extends PairAbility<TripShot.Config> {
     } else {
       trap.setState(state.with("powered", "true"), true);
     }
-    fx(trap.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.ELECTRIC_SPARK, 4, 0.2D);
+    cue(trap.center(), FxCue.of(RangedPairCues.TRIP_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ELECTRIC_SPARK, 4, 0.2D));
     return Outcome.INSTANT;
   }
 

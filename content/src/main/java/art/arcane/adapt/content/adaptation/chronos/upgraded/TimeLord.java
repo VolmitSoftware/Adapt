@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
@@ -18,6 +19,8 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -49,6 +52,7 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
   private static final Id CLOCK = Id.minecraft("clock");
   private static final int REDO_PACE = 8;
 
+  private Subscription bound = Subscription.NONE;
   private final ChronosBottle bottle = new ChronosBottle(this, this::bottleConfig,
       () -> getConfig().bottleCapacityMultiplier, () -> getConfig().bottleChargeMultiplier,
       (PlayerRef p, ChronosBottle.TimeSpendResult result) -> {
@@ -201,6 +205,17 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
     restore(e);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityExplodeEvent e) {
     restoration.exploded(e.blocks(), null, System.currentTimeMillis());
@@ -230,14 +245,28 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
     PlayerRef p = e.player();
     BlockRef clicked = e.clickedBlock();
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || clicked == null
-        || !p.isSneaking() || e.useBlock() == UseResult.DENY || !CLOCK.equals(p.inventory().mainHand().type())) {
+        || !BindingRoute.vanilla(p, ChronosDeclarations.CLOCK) || !p.isSneaking() || e.useBlock() == UseResult.DENY
+        || !CLOCK.equals(p.inventory().mainHand().type())) {
       return;
     }
+    if (restore(p, clicked)) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** The clock binding on its own key restores around the block the player looks at. */
+  private void bound(PlayerRef p) {
+    BlockRef target = p.targetBlock(5);
+    if (target != null && !target.type().isAir()) {
+      restore(p, target);
+    }
+  }
+
+  private boolean restore(PlayerRef p, BlockRef clicked) {
     Adaptation.BlockActionContext context = resolveInteractContext(p, clicked.location());
     if (context == null || restoration.isRestoring(p) || BuildBatches.isRunning(p)) {
-      return;
+      return false;
     }
-    e.setCancelled(true);
     int level = context.level();
     restoration.restore(p, clicked, level, System.currentTimeMillis(), (ChronosRestoration.Outcome outcome) -> {
       boolean redoing = BuildBatches.redo(p, this, clicked, getRestoreRadius(level), REDO_PACE,
@@ -246,6 +275,7 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
         report(p, clicked, outcome);
       }
     });
+    return true;
   }
 
   /** A build the player undid with Long Undo, placed back by the same restoration. */

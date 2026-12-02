@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -68,8 +69,18 @@ public final class InkEscape extends PairAbility<InkEscape.Config> {
     for (Object entry : blinded) {
       if (entry instanceof LivingRef monster && lost.size() < getConfig().maxTracked) {
         lost.put(monster.uuid(), new Lost(player.uuid(), until));
-        if (monster instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())) {
-          AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));
+        if (monster instanceof MobRef mob) {
+          boolean search = FieldPort.current().available();
+          AdaptApi.scheduler().runEntity(mob, () -> {
+            if (mob.target() != null && mob.target().uuid().equals(player.uuid())) {
+              mob.setTarget(null);
+            }
+            if (search && !mob.goals().has(InkSearchGoal.KEY)) {
+              mob.goals().add(1, new InkSearchGoal(mob, until));
+              AdaptApi.scheduler().runEntity(mob, () -> mob.goals().removeAll(InkSearchGoal.KEY),
+                  Math.max(1L, (until - System.currentTimeMillis()) / 50L) + 2L);
+            }
+          });
         }
       }
     }

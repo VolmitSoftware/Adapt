@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -8,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -29,6 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * can drop extra loot when it dies.
  */
 public final class SnatchedWeapon extends DisarmAbility<SnatchedWeapon.Config> {
+  private static final Id TROPHY = LayerLook.declare(Id.adapt("unarmed/trophy"), LayerLook.pips(0xE8C15A));
   private static final DataKey<Byte> DISARMED = DataKey.adapt("unarmed_snatched_weapon", DataCodecs.BYTE);
 
   public SnatchedWeapon(MutationSlot slot) {
@@ -60,6 +63,7 @@ public final class SnatchedWeapon extends DisarmAbility<SnatchedWeapon.Config> {
       return Outcome.MISSED;
     }
     int amount = dropped.item().amount();
+    UnarmedFx.flyIn(dropped.item(), dropped.location(), player);
     List<ItemRef> left = player.inventory().addItem(dropped.item().copy());
     if (!left.isEmpty() && left.get(0).amount() >= amount) {
       return Outcome.MISSED;
@@ -72,6 +76,7 @@ public final class SnatchedWeapon extends DisarmAbility<SnatchedWeapon.Config> {
     LivingRef victim = use.target();
     if (victim != null) {
       victim.data().set(DISARMED, (byte) use.level());
+      UnarmedFx.layer(victim, TROPHY, use.level(), null, 0, player);
     }
     return Outcome.INSTANT;
   }

@@ -7,11 +7,16 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Thrown;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +25,8 @@ import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Map;
+
 /**
  * Nether leading Agility, second ability: a wither skull thrown at the ground while you are in the air bursts under
  * you and throws you along your look like an Air Dash.
@@ -27,6 +34,11 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class SkullLaunch extends PairAbility<SkullLaunch.Config> {
   public SkullLaunch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("firework_rocket"));
+    NetherSkullToss.onThrow(getClass().getName(), (PlayerRef player, Thrown skull) -> {
+      if (!player.isOnGround() && player.location().pitch() >= getConfig().minimumPitch && getActiveLevel(player) > 0) {
+        fire(player, null, player.location(), false, skull);
+      }
+    });
   }
 
   @Override
@@ -46,11 +58,24 @@ public final class SkullLaunch extends PairAbility<SkullLaunch.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    Thrown real = context(Thrown.class);
+    if (real != null) {
+      real.remove();
+      double blocks = byLevel(getConfig().launchBlocksByLevel, use.level());
+      if (PredictedMotion.available()) {
+        PredictedMotion.arm(player, NetherDeclarations.Kernels.SKULL_LAUNCH, new MotionTuning(use.level(), Map.of(
+            "speed", blocks * 0.18D, "lift", getConfig().lift, "flat", 1D)));
+      } else {
+        player.setVelocity(launch(player.location().yaw(), blocks, getConfig().lift));
+      }
+      player.setFallDistance(0F);
+      return Outcome.INSTANT;
+    }
     ProjectileLaunchEvent e = context(ProjectileLaunchEvent.class);
     if (e == null) {
       return Outcome.MISSED;
     }
-    PlayerRef player = use.player();
     ProjectileRef skull = e.projectile();
     e.setCancelled(true);
     skull.remove();

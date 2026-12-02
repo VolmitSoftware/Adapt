@@ -29,11 +29,14 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -55,6 +58,7 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, Boolean> armedPlayers = playerState();
   private final AxeSmash smasher = new AxeSmash(this, this::rewardSmash);
+  private Subscription keys = Subscription.NONE;
 
   public AxeGroundSmash() {
     super(ID);
@@ -90,11 +94,29 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTime(getLevelPercent(level)) * 50D, 1), 4);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    keys = BindingRoute.hold(this, AxesDeclarations.Bindings.GROUND_SMASH, (PlayerRef p) -> arm(p, true), (PlayerRef p) -> arm(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    keys.cancel();
+    keys = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
+    if (!BindingRoute.vanilla(e.player(), AxesDeclarations.Bindings.GROUND_SMASH)) {
+      return;
+    }
+    arm(e.player(), e.isSneaking());
+  }
+
+  private void arm(PlayerRef p, boolean down) {
     UUID playerId = p.uuid();
-    if (!e.isSneaking()) {
+    if (!down) {
       armedPlayers.remove(playerId);
       return;
     }
@@ -102,10 +124,14 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     ItemRef mainHand = p.inventory().mainHand();
     int level = getActiveLevel(p);
     long cooldownMs = getCooldownTime(getLevelPercent(level)) * 50L;
-    if (shouldArm(e.isSneaking(), p.isOnGround(), ItemKinds.isAxe(mainHand), level,
+    if (shouldArm(true, p.isOnGround(), ItemKinds.isAxe(mainHand), level,
         cooldowns.isReady(playerId, cooldownMs))) {
       armedPlayers.put(playerId, Boolean.TRUE);
     }
+  }
+
+  private static boolean held(PlayerRef p) {
+    return BindingRoute.vanilla(p, AxesDeclarations.Bindings.GROUND_SMASH) ? p.isSneaking() : BindingRoute.down(p, AxesDeclarations.Bindings.GROUND_SMASH);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -116,7 +142,7 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
 
     PlayerRef p = e.player();
     UUID playerId = p.uuid();
-    if (!p.isSneaking()) {
+    if (!held(p)) {
       armedPlayers.remove(playerId);
       return;
     }
@@ -126,7 +152,7 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
 
     ItemRef mainHand = p.inventory().mainHand();
     int level = getActiveLevel(p);
-    if (!preference(p, AxePreferences.RESERVE).permits(p.foodLevel()) || !shouldActivate(p.isOnGround(), p.isSneaking(), ItemKinds.isAxe(mainHand), level)) {
+    if (!preference(p, AxePreferences.RESERVE).permits(p.foodLevel()) || !shouldActivate(p.isOnGround(), held(p), ItemKinds.isAxe(mainHand), level)) {
       return;
     }
 
@@ -153,9 +179,14 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     double f = getLevelPercent(level);
     double radius = getRadius(f);
     Loc center = p.location();
-    renderSmash(p, center, radius);
-    smasher.smash(p, center, radius, getDamage(f), getFalloffDamage(f), getForce(f),
+    boolean rippled = smasher.smash(p, center, radius, getDamage(f), getFalloffDamage(f), getForce(f),
         getConfig().ignorePassiveMobs || preferenceEnabled(p, AxePreferences.IGNORE_PASSIVE));
+    if (rippled) {
+      fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+          .chord(Sounds.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 0.6F, 0.4F, Sounds.ENTITY_TURTLE_EGG_CRACK, 1.0F, 0.4F);
+    } else {
+      renderSmash(p, center, radius);
+    }
   }
 
   private void rewardSmash(PlayerRef player, List<LivingRef> hits) {

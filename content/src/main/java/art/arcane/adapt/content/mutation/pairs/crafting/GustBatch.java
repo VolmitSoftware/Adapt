@@ -30,6 +30,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * Crafting leading Kinetics, second ability: wind charges come off the bench in bigger batches, and the ones you
@@ -125,6 +131,11 @@ public final class GustBatch extends PairAbility<GustBatch.Config> {
       }
       entity.setVelocity(entity.velocity().add(away.normalize().multiply(getConfig().push).withY(getConfig().lift)));
       pushed++;
+    }
+    if (pushed > 0) {
+      cue(at, new FxCue(CraftingDeclarations.CUE_GUST_BURST, FxArgs.builder().number("radius", outer).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter unused) -> {
+          });
     }
     return pushed > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

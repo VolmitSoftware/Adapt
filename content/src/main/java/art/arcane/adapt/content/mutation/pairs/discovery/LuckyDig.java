@@ -3,17 +3,20 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.adaptation.hunter.HunterLuck;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -56,8 +59,9 @@ public final class LuckyDig extends PairAbility<LuckyDig.Config> {
     if (ThreadLocalRandom.current().nextDouble() >= extra) {
       return Outcome.MISSED;
     }
-    PairFinds.give(player, DiscoveryArchaeologist.rollReward(true));
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WAX_ON, 10, 0.4D);
+    PairFinds.give(player, DiscoveryArchaeologist.rollReward(true), use.center());
+    cue(use.center(), FxCue.of(DiscoveryDeclarations.CUE_CLOVER_GLINT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WAX_ON, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

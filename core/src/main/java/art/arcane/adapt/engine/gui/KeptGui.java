@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.gui;
 
+import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -95,6 +96,7 @@ public final class KeptGui {
         .setEnchanted(true)
         .addLore(TextFormat.GREEN + entry.state())
         .addLore(TextFormat.GRAY + adaptation.getDescription())
+        .addLore(AdaptationUsage.lore(adaptation))
         .setRole(MenuRole.ENTRY)
         .setValue(AdaptLanguage.text(MutationMessages.LEVEL, trusted("level", entry.level())))
         .onLeftClick((MenuClick e) -> ComponentHost.of(adaptation).openGui(player));

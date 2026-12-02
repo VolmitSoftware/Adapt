@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,12 +20,14 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -35,6 +40,7 @@ public final class RiptideCut extends PairAbility<RiptideCut.Config> {
 
   public RiptideCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
+    SeaborneKit.onJet(this, this::jet);
   }
 
   @Override
@@ -45,9 +51,14 @@ public final class RiptideCut extends PairAbility<RiptideCut.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
+    if (SeaborneKit.jetted(e)) {
+      jet(e.player(), e.player().velocity().normalize());
+    }
+  }
+
+  private void jet(PlayerRef player, Vec3 heading) {
     int level = getActiveLevel(player);
-    if (level <= 0 || !SeaborneKit.jetted(e) || !ItemKinds.isSword(player.inventory().mainHand())) {
+    if (level <= 0 || !ItemKinds.isSword(player.inventory().mainHand())) {
       return;
     }
     int most = byLevel(getConfig().mobsByLevel, level);
@@ -74,9 +85,11 @@ public final class RiptideCut extends PairAbility<RiptideCut.Config> {
     double damage = Math.max(1D, sword) * byLevel(getConfig().shareByLevel, use.level());
     AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, player));
     bleed.start(target, player, getConfig().bleedPerPulse, SwordBleed.procCount(getConfig().bleedMillis));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 1.2F);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.RIPTIDE_CUT,
+            FxArgs.builder().vector("heading", player.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 1.2F));
     return Outcome.INSTANT;
   }
 

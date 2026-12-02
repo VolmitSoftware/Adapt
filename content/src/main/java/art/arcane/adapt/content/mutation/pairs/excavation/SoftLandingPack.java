@@ -68,6 +68,11 @@ public final class SoftLandingPack extends PairAbility<SoftLandingPack.Config> {
     } else {
       e.setDamage(left);
     }
+    if (use.target() != null) {
+      BlockRef feet = use.target().world().blockAt(use.target().location());
+      Id ground = ExcavationSoftFall.isSoftGround(feet.type()) ? feet.type() : feet.relative(BlockFace.DOWN).type();
+      ExcavationSoftFall.cushion(this, use.target().location(), ground, left <= 0.01D, "soft_cushion", use.player());
+    }
     return Outcome.INSTANT;
   }
 

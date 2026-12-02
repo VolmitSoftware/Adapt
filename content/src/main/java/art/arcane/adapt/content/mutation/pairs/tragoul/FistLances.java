@@ -3,11 +3,19 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -34,6 +42,17 @@ public final class FistLances extends LanceAbility<FistLances.Config> {
   @Override
   protected double damage(PlayerRef player, int level, EntityDeathEvent death, double base) {
     return base + (stacks(player) * byLevel(getConfig().damagePerStackByLevel, level));
+  }
+
+  @Override
+  protected LayerSpec stuck(PlayerRef player, int level) {
+    return LayerSpec.of(TragOulDeclarations.LAYER_STUCK_LANCE).value(stacks(player));
+  }
+
+  @Override
+  protected void flight(PlayerRef player, int level, Bolt lance, LivingRef target) {
+    Fx.attach(this, lance.entity(), new FxCue(TragOulDeclarations.CUE_FIST_LANCE,
+        FxArgs.builder().integer("stacks", Math.max(1, stacks(player))).build()), FxKind.AESTHETIC, player);
   }
 
   /** Unbroken Combo's live stacks: on a mutated Unarmed line Combo Chain only builds through it. */

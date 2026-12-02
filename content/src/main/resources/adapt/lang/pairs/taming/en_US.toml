@@ -2,362 +2,366 @@
 
 [mutated.signature.taming.enchanting.first]
 name = "Pet Siphon"
-description = "Passive: when one of your pets kills a mob that wears or holds enchanted gear, the mob drops extra experience orbs for each enchantment on that gear. It may also drop an enchanted book with one of those enchantments."
+description = "Creatures in enchanted gear your pets kill drop part of Arcane Siphon's experience as orbs and can drop one of their enchantments as a book."
 lore1 = "Experience payout"
 lore2 = "Book chance"
 
 [mutated.signature.taming.ranged.third]
 name = "Pack Volley"
-description = "Passive: each mob one of your pets kills charges your next arrows, and each charged arrow you shoot pierces through one more mob. A new pet kill refills the charges instead of adding to them."
+description = "Each kill your pets land makes your next arrows pierce one more mob."
 lore1 = "Piercing arrows"
 
 [mutated.signature.taming.agility.third]
 name = "Kill Rush"
-description = "Passive: when one of your pets kills a mob, you gain Speed for a few seconds and dash forward in the direction you face."
+description = "When one of your pets lands a kill, you dash forward with a burst of speed to chase the next target behind the pack."
 lore1 = "Speed tier"
 lore2 = "Speed time"
 
 [mutated.signature.taming.axes.second]
 name = "Pack Edge"
-description = "Passive: after one of your pets kills a mob, your next axe hit within a few seconds also strikes the nearest hostile mob beside your target for part of the damage. Works only while you hold Sundering Cleave."
+description = "When one of your pets lands a kill, your next axe hit cleaves one more creature beside the one you strike."
 lore1 = "Time to strike"
 
 [mutated.signature.taming.nether.third]
 name = "Pack Harvest"
-description = "Passive: wither skeletons your pets kill drop part of Wither King's harvest: extra bones and coal, and a chance at a skull. Works only while you hold Wither King."
+description = "Wither skeletons your pets kill count as yours for Wither Harvest, so the pack brings home bones, coal and skulls."
 lore1 = "Share of Wither King's harvest"
 
 [mutated.signature.taming.tragoul.first]
 name = "Pack Carrion"
-description = "Passive: when one of your pets kills a mob, the body bursts in Plague Nova's blood nova (a blast that hurts hostile mobs around it) at part of its damage. The pet heals by part of the damage the blast deals. Works only while you hold Plague Nova."
+description = "A kill by one of your pets sets off Corpse Explosion at the corpse, and the pet heals for part of what the blast deals."
 lore1 = "Share of Plague Nova damage"
 lore2 = "Damage returned as pet healing"
 
 [mutated.signature.taming.crafting.second]
 name = "Hunting Spoils"
-description = "Passive: each raw meat an animal drops when one of your pets kills it may come out already cooked. Hide animals (cows, mooshrooms, horses, donkeys, mules, llamas, hoglins and camels) may also drop one extra leather."
+description = "Animals your pets kill drop cooked meat, and hide animals now and then drop extra leather, with Craftable Leather."
 lore1 = "Chance meat drops cooked"
 lore2 = "Leather chance"
 
 [mutated.signature.taming.pickaxe.third]
 name = "Den Strength"
-description = "Passive: when one of your pets kills a mob deep underground, you gain a stack, and every few stacks raise your Resistance by a level, up to a cap. The stacks fade a few seconds after the last such kill. Works only while you hold Eternal Pick."
+description = "When one of your pets lands a kill below ground, you gain a Stone Skin stack."
 lore1 = "Most stacks"
 
 [mutated.signature.taming.seaborne.third]
 name = "Drowned Glory"
-description = "Passive: when one of your pets kills a mob while the pet or the mob is in water, you gain Dolphin's Grace and Conduit Power for a few seconds."
+description = "When one of your pets lands a kill in water, you gain Dolphin's Grace and Conduit Power."
 lore1 = "Effect time"
 
 [mutated.signature.taming.hunter.first]
 name = "Hound's Quarry"
-description = "Passive: when your pet's bite leaves a mob badly wounded, the mob leaves Stalker's Trail's blood trail that only you can see. Mobs your pets kill may also drop its trophies, such as extra leather, bones or a head. Works only while you hold Stalker's Trail."
+description = "A bite from your pet that leaves a mob badly wounded starts your Stalker's Trail blood trail on it, and a kill your pet makes can roll your trophies as a precise kill."
 lore1 = "Health share counted as wounded"
 lore2 = "Trophy roll chance"
 
 [mutated.signature.taming.ranged.first]
 name = "Llama Artillery"
-description = "Passive: your llamas near you spit at any mob or player you hit with a projectile, and at any mob that hurts you. While you hold Hunter's Web, the spit slows its target, and from level 3 it also lifts it with Levitation."
+description = "Your llamas spit at whatever you shoot or whatever hurts you. The spit carries your Pinning Shot, plus Floaters at level 3."
 lore1 = "Time between spits per llama"
 
 [mutated.signature.taming.swords.first]
 name = "Blade Pack"
-description = "Passive: your pets' bites slow a target that is running away. While you hold Duelist's Verdict, their bites also deal extra damage to a target at low health."
+description = "Your pets' bites carry Hamstring and Executioner's Edge: fleeing targets are slowed and wounded ones take extra damage."
 lore1 = "Slow and bonus damage strength"
 
 [mutated.signature.taming.axes.first]
 name = "Sundering Bite"
-description = "Passive: while you hold Sundering Cleave, each bite from your pets adds a shred stack (it lowers the target's armor for a few seconds), up to part of Sundering Cleave's cap. A bite on a player raising a shield disables the shield for a few seconds."
+description = "Your pets' bites strip armor as Sunder stacks, up to part of its cap. A bite on a target holding up a shield knocks the shield out for a few seconds."
 lore1 = "Share of Sundering Cleave's cap"
 lore2 = "Shield knocked out"
 
 [mutated.signature.taming.tragoul.third]
 name = "Frailty Bite"
-description = "Passive: each bite from your pets gives the target Weakness for a few seconds. From level 3 the bite also gives Slowness."
+description = "Your pets' bites carry Curse of Frailty, so what they bite is weakened just as an attacker of yours would be. At level 3 it is slowed too."
 lore1 = "Weakness time"
 
 [mutated.signature.taming.unarmed.first]
 name = "Brawling Pack"
-description = "Passive: while you hold Unbroken Combo, your pets' bites may knock the held item out of a mob's hand. From level 2 each bite also slows the target, building up to a stronger Slowness, and from level 3 each pet's repeated bites on one target deal more damage with every bite."
+description = "Your pets' bites can disarm what they bite. From level 2 they press a Pressure Point, and at level 3 each pet builds its own Combo Chain on its target."
 lore1 = "Disarm chance"
 
 [mutated.signature.taming.stealth.first]
 name = "Flanking Pack"
-description = "Passive: while you hold Death Mark, a mob bitten by one of your pets loses track of you for a moment. Your next melee hit on it counts as an unseen Death Mark strike even if you are not sneaking: it kills a mob under the health cap outright, or steals an item from a tougher one."
+description = "A mob your pet bites loses you for a moment, so your next hit on it lands as an Assassinate opening."
 lore1 = "Time to strike unseen"
 lore2 = "Per-mob cooldown"
 
 [mutated.signature.taming.chronos.second]
 name = "Frozen Quarry"
-description = "Send your pets at a mob with the Beastmaster's Whistle (One Mind's right-click), and the first bite on it within a few seconds roots it (stops it in place) for a moment. Works only while you hold Frozen Moment."
+description = "The creature you send your pack at with the whistle is rooted, as Aberrant Touch roots, the moment the first pet bites it."
 lore1 = "Root time"
 
 [mutated.signature.taming.brewing.first]
 name = "Dosed Bite"
-description = "Right-click one of your pets with a drinkable potion to feed it to the pet, leaving you the empty bottle. A harmful potion coats its next few bites, each giving the target that effect for a few seconds, and a helpful one stays on the pet for a few minutes."
+description = "Use a potion on your pet to feed it. A harmful potion rides its next bites onto what it attacks, and a helpful one stays on the pet for a few minutes."
 lore1 = "Dosed bites"
 lore2 = "Helpful potion time"
 
 [mutated.signature.taming.swords.third]
 name = "Whetted Fangs"
-description = "Sneak and right-click a grindstone while holding a bone to sharpen every pet of yours nearby, so their bites deal extra damage for several minutes. Each sharpening costs experience levels."
+description = "Sharpen your pets for ten minutes, as Whetstone Ritual sharpens a sword, paid in levels."
+usage = "Sneak + right-click a grindstone with a bone."
 lore1 = "Bite damage"
 lore2 = "Experience level cost"
 
 [mutated.signature.taming.herbalism.third]
 name = "Pet Rations"
-description = "Passive: when one of your pets near you takes a hit, it eats one crop from your inventory (wheat, carrots, potatoes, beetroot, berries or melon slices) and heals again by the amount Alpha heals it. Works only while you hold Alpha."
+description = "A pet of yours that gets hurt eats a crop from your inventory, and Tame Regeneration heals it twice as much from that hit."
 lore1 = "Per-pet cooldown"
 
 [mutated.signature.taming.pickaxe.first]
 name = "Stonebacked Pets"
-description = "Passive: while you hold Alpha, a pet of yours hit while standing on stone, deepslate or similar rock heals extra on top of Alpha's heal. From level 3, your pets deep underground near you also have Resistance."
+description = "Tame Regeneration heals your pets more while they stand on stone or deepslate. At level 3 every pet of yours below Y 40 has Resistance I."
 lore1 = "Alpha heal multiplier on stone"
 lore2 = "Resistance deep underground"
 
 [mutated.signature.taming.pickaxe.second]
 name = "Cave Warning"
-description = "Passive: for a few seconds after you break a block with a pickaxe, a creeper coming near you makes your nearest wolf growl, and the creeper glows red for you for a moment. Needs one of your wolves nearby."
+description = "While you mine, your nearest wolf growls when a creeper comes close, and the creeper glows for you."
 lore1 = "Creeper range"
 
 [mutated.signature.taming.brewing.third]
 name = "Splash Guard Pet"
-description = "Passive: while you hold Blood Bond, when someone else's harmful splash potion hits you, your nearest pet leaps in and takes it, so you get none of its effects. The pet gets the effects for a shorter time."
+description = "A pet near you leaps into a harmful splash potion thrown at you and takes it in your place, as Guardian Instinct takes shots, with the effect cut short on the pet."
 lore1 = "Leaping pet range"
 lore2 = "Effect time cut on the pet"
 
 [mutated.signature.taming.enchanting.third]
 name = "Warded Guardian"
-description = "Passive: when a pet leaps in front of a shot for you through Blood Bond, it takes less damage for each level of Protection on the armor you wear, up to a cap."
+description = "A pet that takes a shot for you with Guardian Instinct uses your armor's Protection levels to cut the damage."
 lore1 = "Cut per Protection level"
 
 [mutated.signature.taming.kinetics.third]
 name = "Lunging Guard"
-description = "Passive: while you hold Blood Bond, a shot that no pet leapt in front of gets a second roll at Blood Bond's intercept chance, and this time a pet from farther away can dash in and take it."
+description = "Your pets intercept shots with Guardian Instinct from farther away, dashing in as Lunge Conductor dashes."
 lore1 = "Extra reach"
 
 [mutated.signature.taming.agility.first]
 name = "Light Footed Pack"
-description = "Passive: while you hold Untouchable, a projectile that hits one of your pets while it runs may miss, and the pet hops aside. While you hold Blood Bond, a shot that no pet leapt in front of gets a second intercept roll, and a pet from farther away can take it."
+description = "An arrow aimed at a running pet of yours can miss and nudge it aside, as Cat Reflexes does for you. Guardian Instinct leaps reach you from farther away."
 lore1 = "Miss chance"
 lore2 = "Intercept reach"
 
 [mutated.signature.taming.excavation.third]
 name = "Dirt Shield"
-description = "Passive: when a pet leaps in front of a shot for you through Blood Bond, it kicks a clod of dirt back at the shooter, damaging it."
+description = "When Guardian Instinct sends a pet to take a shot for you, the pet kicks a Clod Hurler clod back at the shooter."
 lore1 = "Clod damage"
 
 [mutated.signature.taming.stealth.third]
 name = "Covering Smoke"
-description = "Passive: while you hold Phantom Decoy, when a pet leaps in front of a shot for you through Blood Bond, it bursts into smoke. You turn invisible for a few seconds, and mobs hunting you nearby lose track of you."
+description = "When one of your pets takes an arrow for you with Guardian Instinct, it bursts into a Smoke Pellet cloud and you slip from sight inside it."
 lore1 = "Invisibility time"
 
 [mutated.signature.taming.blocking.first]
 name = "Living Shields"
-description = "Passive: while you hold Mirror Guard, when a pet leaps in front of a shot for you through Blood Bond, it sends the shot back at the shooter. Each such save also repairs a little of a shield you hold."
+description = "A pet that takes a projectile for you sends it back at the shooter, as Mirror Guard returns a shot, and each save puts durability back on your shield."
 lore1 = "Return speed"
 lore2 = "Shield durability restored"
 
 [mutated.signature.taming.crafting.third]
 name = "Armored Interception"
-description = "Passive: when a pet wearing Masterwork body armor leaps in front of a shot for you through Blood Bond, the armor loses durability instead of the pet losing health."
+description = "A pet in Masterwork armor that takes a shot for you through Guardian Instinct spends armor durability instead of its own health."
 lore1 = "Armor durability per shot"
 
 [mutated.signature.taming.blocking.second]
 name = "Shield Hound"
-description = "Passive: while you hold Living Wall, your wolves wearing wolf armor take less damage from hits in front of them and are not knocked back by those hits."
+description = "Wolves wearing wolf armor hold their ground like Bastion Stance: hits from the front hurt them less and do not knock them back."
 lore1 = "Less frontal damage"
 
 [mutated.signature.taming.architect.first]
 name = "Safe Footing"
-description = "Passive: while you hold Skyhook, when one of your pets near you falls from a height or ends up in lava, a tinted glass block forms under it to catch it and turns back after a few seconds."
+description = "When your pet would fall far or step into lava, a tinted glass block forms under it for 10 seconds. Wolves following you along a cliff stop dying at the edge."
 lore1 = "Fall height caught, in blocks"
 lore2 = "Per-pet cooldown"
 
 [mutated.signature.taming.kinetics.first]
 name = "Bouncing Pack"
-description = "Passive: while you hold Featherweight, your pets take less fall damage and bounce when they land. A pet that bites while dropping from a few blocks up hits harder, like a small mace smash."
+description = "Your pets bounce like Rubber Soul and take less fall damage. A pet that pounces from 3 or more blocks up hits like a small mace smash."
 lore1 = "Less fall damage"
 lore2 = "Pounce smash height, in blocks"
 
 [mutated.signature.taming.chronos.third]
 name = "Lingering Aura"
-description = "Passive: while you hold Alpha, a pet that leaves your aura keeps the aura's Speed and Regeneration for a few seconds afterward."
+description = "Pack Leader Aura's Speed and Regeneration stay on your pets for a while after they leave its radius."
 lore1 = "Lingers for"
 
 [mutated.signature.taming.rift.third]
 name = "Gate Home"
-description = "Passive: when Blood Bond saves one of your pets from death, the pet is sent on to the spot your bound Rift Gate recall gate leads to, out of the fight. You must carry a bound gate, which is not used up."
+description = "A pet Last Breath saves is sent to the spot your bound Rift Gate eye points at instead of beside you, out of the fight."
 lore1 = "Per-pet cooldown"
 
 [mutated.signature.taming.hunter.third]
 name = "Wounded Pack"
-description = "Passive: while you hold Blood Frenzy, when Blood Bond saves one of your pets from death, your melee hits deal extra damage for a few seconds, as if Blood Frenzy had set off at low health."
+description = "When Last Breath saves one of your pets, Adrenaline fires for you as if you were at half health."
 lore1 = "Damage boost time"
 
 [mutated.signature.taming.golemancy.third]
 name = "Last Breath Home"
-description = "Passive: while you hold Grand Overseer, when Blood Bond saves one of your pets from death, the pet is sent to the home spot of your nearest golem and heals there over several seconds."
+description = "When Last Breath saves one of your pets, it is sent to your nearest golem's home instead of beside you, and Golem Mending heals it there."
 lore1 = "Pet healing per second"
 
 [mutated.signature.taming.tragoul.second]
 name = "Bone Collar"
-description = "Passive: while you hold Blood Bond, when one of your pets dies anyway (its Blood Bond save was still on cooldown), a skeletal servant rises where it fell and fights for you for a while. Each pet can rise at most once every several minutes."
+description = "A pet that dies with Last Breath spent rises as one of your Skeletal Servants for a short while, still fighting at your side."
 lore1 = "Servant lasts"
 
 [mutated.signature.taming.unarmed.third]
 name = "Avenged Pet"
-description = "Passive: while you hold Titan Fists, when Blood Bond saves one of your pets from death, your next punch with an empty main hand within a few seconds deals extra damage."
+description = "When Last Breath saves one of your pets, your next bare hand hit within 5 seconds is a Sucker Punch at extra damage."
 lore1 = "Punch damage multiplier"
 
 [mutated.signature.taming.blocking.third]
 name = "Behind the Line"
-description = "Passive: when Blood Bond saves one of your pets from death, the pet is set down just behind you instead of beside you. If you are blocking with a shield when it lands, it also heals."
+description = "Last Breath sets your pet down behind your shield instead of beside you. If you are blocking when it lands, it heals at once."
 lore1 = "Healing while you block"
 
 [mutated.signature.taming.brewing.second]
 name = "Pain Draught"
-description = "Passive: when Blood Bond moves part of a hit you take onto your pets, a pet with any helpful potion effect on it gets back a share of the damage it took."
+description = "Shared Pain hurts a pet less while it carries a helpful effect."
 lore1 = "Less shared damage"
 
 [mutated.signature.taming.chronos.first]
 name = "Pack Debt"
-description = "Passive: when Blood Bond moves part of a hit you take onto your pets, each pet takes that damage slowly instead of all at once, up to a cap. It loses a little health each second until the debt is paid, never below half a heart, and healing the pet pays the debt first."
+description = "The share of your damage that Shared Pain puts on your pets is taken as Borrowed Time debt, paid back at 1 health a second instead of all at once. Healing pays the debt first."
 lore1 = "Most debt per pet (health)"
 
 [mutated.signature.taming.axes.third]
 name = "Bark Shared Pain"
-description = "Passive: when Blood Bond moves part of a hit you take onto your pets, your Bark Hide stacks (absorption from breaking logs with an axe) take that damage off your pets instead. Each stack soaks a little and then breaks."
+description = "Damage that Shared Pain would pass to your pets is soaked up by your Bark Hide stacks first, so a stocked woodsman spares his dogs."
 lore1 = "Pet damage soaked per stack"
 
 [mutated.signature.taming.kinetics.second]
 name = "Catapult Recall"
-description = "Sneak and right-click with the Beastmaster's Whistle to recall your nearest pet within range (One Mind's recall). The pet lands beside you with a gust that throws hostile mobs near you away. Works only while you hold Comet."
+description = "Beast Recall reaches farther, and the pet lands beside you with a small Windburst that clears mobs away from you."
 lore1 = "Recall reach"
 
 [mutated.signature.taming.rift.first]
 name = "Blinking Pets"
-description = "Passive: while you hold Phase Step, a pet of yours that is far from the mob it is chasing, or lagging behind you, teleports a short way toward it and arrives with Resistance for a moment. Sitting pets stay put."
+description = "Your pets blink to reach a target or catch up with you, and arrive with Rift Resistance."
 lore1 = "Blink distance"
 lore2 = "Per-pet cooldown"
 
 [mutated.signature.taming.unarmed.second]
 name = "Shared Stillness"
-description = "Passive: while you sneak and have absorption hearts, such as from Meditation, your pets near you get Absorption worth a share of yours, lasting a few seconds after you stop."
+description = "While you meditate, your pets nearby gain absorption with you."
 lore1 = "Absorption shared"
 
 [mutated.signature.taming.architect.third]
 name = "Tidy Hounds"
-description = "Passive: while you hold One Mind and either Skyhook or Wrecking Hand, block items that drop near you, such as leftovers from building, are fetched by your idle wolves and put straight into your inventory."
+description = "Your idle wolves fetch the Scaffolder refunds and Mason's Eraser overflow that fall while you build and bring them back to you."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.enchanting.second]
 name = "Orb Fetch"
-description = "Passive: while you hold One Mind, your idle wolves run to experience orbs near you that are out of your pickup reach and bring the experience back to you."
+description = "Experience orbs out of your reach are picked up by your idle wolves and carried back to you."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.ranged.second]
 name = "Arrow Hounds"
-description = "Passive: while you hold One Mind, your idle wolves fetch arrows you shot that are stuck in blocks near you and put them back in your inventory. Arrows you could not pick up anyway, such as Infinity arrows, are left."
+description = "Idle wolves fetch your arrows that missed and bring them back."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.rift.second]
 name = "Void Fetch"
-description = "Passive: while you hold One Mind and Pocket Realm, your idle wolves fetch items lying near you and put them straight into your ender chest, up to a number of items each minute. What does not fit is dropped beside you."
+description = "Drops near you that your wolves fetch go straight into your ender chest instead of being carried back."
 lore1 = "Items a minute"
 
 [mutated.signature.taming.excavation.first]
 name = "Truffle Hound"
-description = "Passive: while you hold One Mind and Gravekeeper, every so often an idle wolf of yours digs at dirt, sand or gravel near it and brings you a treasure find from Gravekeeper's loot. The ground is left as it was."
+description = "Now and then an idle wolf near you paws up a dirt, sand or gravel block, rolls your Treasure Hunter loot and fetches it to you."
 lore1 = "Time between digs"
 
 [mutated.signature.taming.hunter.second]
 name = "Long Fetch"
-description = "Passive: while you hold One Mind, when you kill a mob too far away for One Mind's fetch, such as with a bow, your idle wolves run out to its drops and bring them back to your feet."
+description = "Fetch wolves also go after the drops of mobs you killed far away, such as with a bow, and bring them back to you."
 lore1 = "Farthest kill fetched, in blocks"
 
 [mutated.signature.taming.discovery.second]
 name = "Relic Hound"
-description = "Passive: while you hold One Mind, every so often an idle wolf of yours finds suspicious sand or gravel near it, digs it up and brings you one of Archaeologist's bonus rewards. The block turns to plain sand or gravel, so its normal brushing loot is lost."
+description = "An idle wolf of yours sniffs out suspicious sand and gravel nearby, digs it up, and brings you what Archaeologist would have found."
 lore1 = "Sniff radius"
 lore2 = "Time between digs"
 
 [mutated.signature.taming.nether.second]
 name = "Lava Fetch"
-description = "Passive: while you hold One Mind and Hellwalker, an idle wolf of yours wades into lava near you, with Fire Resistance, for an item still floating there, such as netherite gear, and brings it back to your feet."
+description = "Your idle wolves wade into lava for a dropped item and bring it back, safe from the heat while they do. An item they go for does not burn."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.stealth.second]
 name = "Cutpurse Hound"
-description = "Passive: while you hold Death Mark, your pet's first bite on a pillager, vindicator, evoker, piglin or piglin brute may steal an item from that mob's loot, and the pet carries it back to you. Each mob can be robbed only once."
+description = "A pet's first bite on a pillager, vindicator or piglin can roll Cutpurse's steal, and the pet brings what it took back to you."
 lore1 = "Steal chance"
 
 [mutated.signature.taming.crafting.first]
 name = "Saddlebag Pets"
-description = "Right-click a wolf, llama, horse, donkey or mule you own with an empty Boutilier backpack to strap it on as a saddlebag. Sneak and right-click the pet with an empty hand to open the bag. While you hold One Mind, a bagged wolf puts the drops it fetches near you into its bag. Contents are lost if the pet dies."
+description = "Strap an empty Boutilier backpack onto a wolf, llama or horse you own as a saddlebag. Whatever your bagged wolf fetches goes into its bag."
+usage = "Click the pet with the backpack. Sneak-click with an empty hand to take it out."
 lore1 = "Bag slots"
 title = "Saddlebag"
 
 [mutated.signature.taming.excavation.second]
 name = "Pack Mule"
-description = "Passive: when you dig with a shovel and a drop does not fit in your inventory, a donkey, mule or llama of yours nearby catches it in its saddlebag instead. Sneak and right-click the animal with an empty hand to take everything out. Contents are lost if it dies."
+description = "A donkey, mule or llama you own near you catches what Shovel Drop to Inventory cannot fit and carries it."
+usage = "Sneak-click it with an empty hand to take it all."
 lore1 = "Pack animal reach, in blocks"
 
 [mutated.signature.taming.architect.second]
 name = "Pen Breeding"
-description = "Passive: an animal you tame or breed inside a pen of fences, gates or walls you placed, closed on at least three sides, gets extra speed, jump and health on top of Stable Hand's bonus."
+description = "Animals you tame or breed inside a fenced pen you built get a stronger Stable Hand bias."
 lore1 = "Stable Hand bonus multiplier"
 
 [mutated.signature.taming.discovery.first]
 name = "Pedigree Breeding"
-description = "Passive: while you hold Omniscience, a baby from animals you breed gets its speed, jump and health raised toward the better parent's, closing part of the gap."
+description = "When you breed animals, the young take after the best speed, jump and health of either parent, as Insight would show them, before Stable Hand's bias is added."
 lore1 = "Gap to better parent closed"
 
 [mutated.signature.taming.agility.second]
 name = "Sure Hooves"
-description = "Passive: while you ride a mount you own, it hops over fences and walls in its path, never tramples farmland and is not slowed by berry bushes. Higher levels clear taller walls and add powder snow, then cobwebs, honey blocks and soul sand."
+description = "Mounts you own use Vault and Featherfoot: a fence in their path is cleared in a hop, and they never trample crops or slow in berry bushes or powder snow."
 lore1 = "Tallest wall hopped, in blocks"
 lore2 = "Surfaces crossed"
 
 [mutated.signature.taming.discovery.third]
 name = "Scout Mount"
-description = "Passive: while you hold Explorer's Luck and ride a mount you own, any Speed effect on you is shared with the mount, up to a Speed level that rises with this ability's level."
+description = "Riding one of your mounts, Trailblazer's speed reward goes to the mount as well."
 lore1 = "Mount Speed level cap"
 
 [mutated.signature.taming.golemancy.second]
 name = "Iron Steed"
-description = "Right-click one of your iron golems with a saddle to ride it, keeping the saddle. It walks where you look, slower than a horse, your melee hits from its back deal extra damage, and the golem attacks whatever you hit. Works only while you hold Forgemaster."
+description = "Ride your iron golems. They walk where you look, slower than a horse, Mounted Tactics' damage applies from its back, and it fights what you hit."
+usage = "Click an iron golem you own with a saddle."
 lore1 = "Speed as a share of a horse's"
 
 [mutated.signature.taming.herbalism.first]
 name = "Pasture Watch"
-description = "Passive: while you hold Wildgrowth, your sitting pets make the crops around them grow every few seconds, up to a number of pets that rises with level. Your pets never trample farmland."
+description = "Each of your sitting pets runs a small Wildgrowth pulse of its own around it, and no pet of yours tramples farmland. Sit a wolf in each field to keep it growing."
 lore1 = "Growth radius around each pet"
 lore2 = "Sitting pets that grow crops"
 
 [mutated.signature.taming.herbalism.second]
 name = "Reaping Ride"
-description = "Passive: while you hold Harvest Moon and ride a mount you own, ripe crops it walks over are harvested and replanted, in a row that widens with level. From level 2 the harvest goes straight into your inventory."
+description = "Riding one of your mounts across ripe crops harvests and replants them as you pass, with Harvest & Replant doing the work from the saddle. From level 2 the harvest goes into your inventory with Hoe Drop to Inventory."
 lore1 = "Row width"
 
 [mutated.signature.taming.nether.first]
 name = "Hoglin Tamer"
-description = "Right-click a hoglin with crimson fungus to try to bond it, using one fungus per try. A bonded hoglin follows you, never attacks you or your pets, and fights mobs that hurt you or that you hit. Like any hoglin, it turns into a zoglin outside the Nether."
+description = "Wild Empathy works on hoglins with crimson fungus. A bonded hoglin follows you and fights what hurts you or what you hit."
 lore1 = "Bond chance"
 lore2 = "Most bonded hoglins"
 
 [mutated.signature.taming.seaborne.first]
 name = "Sea Legs"
-description = "Passive: a horse, donkey, mule or camel you own swims where you look while you ride it in water, and does not throw you off unless you sneak. While you hold Leviathan, from level 2 your pets in water never run out of air, and from level 3 they also regenerate there."
+description = "Your horse type mounts swim well and never throw you in deep water. From level 2 your pets breathe underwater, and at level 3 they heal with Brine Skin's regeneration in water."
 lore1 = "Swim speed"
 
 [mutated.signature.taming.seaborne.second]
 name = "Tide Empathy"
-description = "Right-click an axolotl with a bucket of tropical fish, or a turtle with seagrass, to try to bond it. Each try uses the fish (you keep a water bucket) or one seagrass. A bonded axolotl or turtle follows you around."
+description = "Wild Empathy also bonds axolotls with a bucket of tropical fish and turtles with seagrass. They follow you in water."
 lore1 = "Bond chance"
 
 [mutated.signature.taming.swords.second]
 name = "Flowing Pack"
-description = "Passive: while you have Tempest Flow stacks (built by your sword hits), each bite from your pets near you deals extra damage for every stack."
+description = "Your Blade Flow stacks also flow into your pets nearby: each stack makes their bites hit harder."
 lore1 = "Pet range, in blocks"
 lore2 = "Stacks shared"

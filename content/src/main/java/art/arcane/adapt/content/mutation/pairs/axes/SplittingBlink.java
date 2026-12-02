@@ -1,18 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -21,6 +26,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -30,6 +36,7 @@ import art.arcane.adapt.platform.world.WorldRef;
  * backward through the void to the farthest safe spot in reach, breaking its footing.
  */
 public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
+  private static final Rgb GHOST = new Rgb(150, 90, 210);
   public SplittingBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
   }
@@ -65,6 +72,16 @@ public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
     }
     Loc from = target.location();
     target.teleport(spot, TeleportCause.PLUGIN);
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(player)) {
+      marks.line(getId().toString(), target.uuid().toString(), player, from.add(0D, target.height() * 0.5D, 0D),
+          spot.add(0D, target.height() * 0.5D, 0D), MarkStyle.outline(GHOST), 20);
+      AxesKit.cue(this, from, AxesDeclarations.CUE_TEAR, FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+      });
+      AxesKit.cue(this, spot, AxesDeclarations.CUE_TEAR, FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+      });
+      return Outcome.INSTANT;
+    }
     fx(from.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.PORTAL, 16, 0.4D)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 0.9F);
@@ -88,7 +105,7 @@ public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
     if (target instanceof PlayerRef player) {
       return player.isBlocking();
     }
-    return target.isHandRaised() && target.activeItem() != null && ItemKinds.isShield(target.activeItem());
+    return target.isHandRaised() && target.activeItem() != null && BlockingShields.isShield(target.activeItem());
   }
 
   @ConfigDescription("An axe hit on a raised shield blinks the blocker backward to a safe spot.")

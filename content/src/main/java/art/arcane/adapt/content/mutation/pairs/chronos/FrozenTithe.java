@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDrain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
@@ -16,9 +17,9 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +27,9 @@ import java.util.List;
 /** Chronos leading Trag'Oul, second ability: mobs pinned in your field are drained into your health every second. */
 public final class FrozenTithe extends PairAbility<FrozenTithe.Config> {
   private static final int PULSE_TICKS = 20;
+  private static final Rgb THREAD = new Rgb(170, 30, 40);
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
   private final TragoulDrain drain = new TragoulDrain(this, (PlayerRef player, double healed) -> {
   });
 
@@ -52,14 +54,7 @@ public final class FrozenTithe extends PairAbility<FrozenTithe.Config> {
     super.unregister();
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    StasisKit.Field field = fields.landed(e);
+  private void opened(StasisKit.Field field) {
     if (field == null) {
       return;
     }
@@ -100,8 +95,14 @@ public final class FrozenTithe extends PairAbility<FrozenTithe.Config> {
     }
     double amount = byLevel(getConfig().drainPerSecondByLevel, use.level());
     boolean any = false;
+    PlayerRef player = use.player();
     for (LivingRef living : tithe.pinned()) {
-      any |= drain.drain(use.player(), living, amount);
+      boolean drained = drain.drain(player, living, amount);
+      any |= drained;
+      if (drained) {
+        ChronosFidelity.line(player, "frozen-tithe-" + living.uuid(), living.location().add(0D, living.height() * 0.5D, 0D),
+            player.location().add(0D, player.height() * 0.5D, 0D), THREAD, PULSE_TICKS - 4);
+      }
     }
     return any ? Outcome.INSTANT : Outcome.MISSED;
   }

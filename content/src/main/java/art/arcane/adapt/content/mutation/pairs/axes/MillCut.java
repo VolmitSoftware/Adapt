@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeDropCatch;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -83,6 +87,10 @@ public final class MillCut extends PairAbility<MillCut.Config> {
         sticks += getConfig().sticksPerRoll;
       }
     }
+    AxesKit.cue(this, e.block().center(), AxesDeclarations.CUE_MILL_SPLIT,
+        FxArgs.builder().entity("target", player.uuid()).build(),
+        FxPriority.TRAIL, player, () -> {
+        });
     AxeDropCatch.transfer(e, player, (Id type) -> true);
     if (sticks > 0) {
       for (ItemRef left : player.inventory().addItem(items.create(STICK, sticks))) {

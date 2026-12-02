@@ -19,6 +19,7 @@
 package art.arcane.adapt.engine.item;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.xp.XpAward;
@@ -81,6 +82,9 @@ public class ExperienceOrb implements DataBoundItem<ExperienceOrb.Data> {
 
   @Override
   public ItemRef blank() {
+    if (Declarations.registered()) {
+      return ITEM.create(1);
+    }
     CustomModel model = model();
     ItemRef item = model.toItemStack();
     ItemLooks.applyUnlessCustom(item, "experience-orb", model);

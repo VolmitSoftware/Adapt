@@ -1,13 +1,19 @@
 package art.arcane.adapt.content.golem.plinth;
 
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.ParticleData;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -38,15 +44,28 @@ final class InfusionVisuals {
     if (active == null) {
       return;
     }
-    FxEmitter fx = active.fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, ritual.player());
-    if (fx.viewerCount() <= 0) {
-      return;
-    }
     int elapsed = ritual.elapsed();
     int duration = ritual.infusion().durationTicks();
     double progress = InfusionVortex.progress(elapsed, duration);
     InfusionVortex.Phase phase = InfusionVortex.phase(progress);
     InfusionTint tint = ritual.tint();
+    FxArgs.Builder args = FxArgs.builder().number("progress", progress).integer("phase", phase.ordinal())
+        .number("radius", InfusionVortex.radius(progress)).number("angle", InfusionVortex.angle(elapsed, duration))
+        .number("height", InfusionVortex.height(progress)).number("trail", InfusionVortex.angle(elapsed - 1D, duration))
+        .color("tint", tint.color());
+    Hum hum = hum(phase, elapsed, progress);
+    if (hum != null) {
+      args.id("hum", hum.sound()).number("volume", hum.volume()).number("pitch", hum.pitch());
+    }
+    active.cue(center, new FxCue(GolemancyDeclarations.CUE_INFUSION_SWIRL, args.build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, ritual.player(), (FxEmitter fx) -> swirlFallback(fx, elapsed, duration, progress, phase, tint, hum));
+  }
+
+  private static void swirlFallback(FxEmitter fx, int elapsed, int duration, double progress, InfusionVortex.Phase phase,
+                                    InfusionTint tint, @Nullable Hum hum) {
+    if (fx.viewerCount() <= 0) {
+      return;
+    }
     int points = InfusionVortex.streamPoints(phase);
     for (int sample = 0; sample < points; sample++) {
       double ticks = elapsed - ((double) sample / points);
@@ -61,12 +80,20 @@ final class InfusionVisuals {
     if (core > 0) {
       fx.particle(Particles.ENCHANT, core, 0D, InfusionVortex.CORE_HEIGHT, 0D, 0D, CORE_PULL);
     }
-    hum(fx, phase, elapsed, progress);
+    if (hum != null) {
+      fx.sound(hum.sound(), hum.volume(), hum.pitch());
+    }
   }
 
   void collide(Loc center, InfusionTint tint, PlayerRef cause) {
     PlinthHost active = host.get();
     if (active == null) {
+      return;
+    }
+    if (Declarations.registered()) {
+      active.cue(center, new FxCue(GolemancyDeclarations.CUE_INFUSION_BURST, FxArgs.builder().color("tint", tint.color())
+          .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, cause, (FxEmitter ignored) -> {
+          });
       return;
     }
     FxEmitter fx = active.fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
@@ -91,6 +118,14 @@ final class InfusionVisuals {
     }
     int duration = ritual.infusion().durationTicks();
     double progress = InfusionVortex.progress(ritual.elapsed(), duration);
+    if (Declarations.registered()) {
+      active.cue(center, new FxCue(GolemancyDeclarations.CUE_INFUSION_FIZZLE, FxArgs.builder()
+          .number("radius", InfusionVortex.radius(progress)).number("angle", InfusionVortex.angle(ritual.elapsed(), duration))
+          .number("height", InfusionVortex.height(progress)).color("tint", ritual.tint().color()).build()),
+          FxPriority.TRANSITION, FxKind.FUNCTIONAL, ritual.player(), (FxEmitter ignored) -> {
+          });
+      return;
+    }
     Scatter scatter = new Scatter(InfusionVortex.radius(progress), InfusionVortex.angle(ritual.elapsed(), duration), InfusionVortex.height(progress),
         ritual.tint());
     active.timeline(center, FxKind.FUNCTIONAL, ritual.player())
@@ -100,24 +135,17 @@ final class InfusionVisuals {
         .start();
   }
 
-  private static void hum(FxEmitter fx, InfusionVortex.Phase phase, int elapsed, double progress) {
-    switch (phase) {
-      case LIFT -> {
-        if (elapsed % HUM_INTERVAL_TICKS == 1) {
-          fx.sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 0.8F);
-        }
-      }
-      case SWIRL -> {
-        if (elapsed % SWELL_INTERVAL_TICKS == 0) {
-          fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, InfusionVortex.swellVolume(progress), InfusionVortex.swellPitch(progress));
-        }
-      }
-      case COLLIDE -> {
-        if (elapsed % SHIMMER_INTERVAL_TICKS == 0) {
-          fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, 2F);
-        }
-      }
-    }
+  private static @Nullable Hum hum(InfusionVortex.Phase phase, int elapsed, double progress) {
+    return switch (phase) {
+      case LIFT -> elapsed % HUM_INTERVAL_TICKS == 1 ? new Hum(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 0.8F) : null;
+      case SWIRL -> elapsed % SWELL_INTERVAL_TICKS == 0
+          ? new Hum(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, InfusionVortex.swellVolume(progress), InfusionVortex.swellPitch(progress))
+          : null;
+      case COLLIDE -> elapsed % SHIMMER_INTERVAL_TICKS == 0 ? new Hum(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, 2F) : null;
+    };
+  }
+
+  private record Hum(Id sound, float volume, float pitch) {
   }
 
   private record Scatter(double radius, double angle, double height, InfusionTint tint) {

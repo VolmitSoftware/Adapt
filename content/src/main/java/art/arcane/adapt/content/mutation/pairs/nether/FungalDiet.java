@@ -3,12 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -43,6 +49,10 @@ public final class FungalDiet extends FeastAbility<FungalDiet.Config> {
     HerbalismHungryHippo.feed(player, LeechFeast.hippoBonus(player));
     player.addEffect(EffectInstance.of(FIRE_RESISTANCE, byLevel(getConfig().fireResistTicksByLevel, use.level()), 0)
         .withParticles(false));
+    cue(player, new FxCue(NetherDeclarations.Cues.FUNGAL_FEAST, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        player,
+        (FxEmitter fallback) -> {
+        });
     return Outcome.INSTANT;
   }
 

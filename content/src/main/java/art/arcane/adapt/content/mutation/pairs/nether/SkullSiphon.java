@@ -5,6 +5,10 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,8 +18,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -34,6 +42,13 @@ import art.arcane.adapt.platform.value.Loc;
 public final class SkullSiphon extends PairAbility<SkullSiphon.Config> {
   public SkullSiphon(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("crying_obsidian"));
+    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
+      PlayerRef player = impact.thrower();
+      if (impact.entity() instanceof LivingRef victim && !victim.uuid().equals(player.uuid())
+          && getActiveLevel(player) > 0 && canDamageTarget(player, victim)) {
+        fire(player, victim, victim.location(), Mutations.farmed(player, victim), impact);
+      }
+    });
   }
 
   @Override
@@ -59,25 +74,35 @@ public final class SkullSiphon extends PairAbility<SkullSiphon.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
+    NetherSkullToss.Impact impact = context(NetherSkullToss.Impact.class);
     LivingRef victim = use.target();
-    if (e == null || victim == null) {
+    if ((e == null && impact == null) || victim == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    double drunk = Math.min(e.finalDamage(), victim.health() + victim.absorption())
+    double dealt = e != null ? e.finalDamage() : NetherSkullToss.DIRECT_DAMAGE;
+    boolean lethal = e != null ? e.finalDamage() >= victim.health() + victim.absorption() : victim.isDead();
+    double drunk = Math.min(dealt, e != null ? victim.health() + victim.absorption() : dealt)
         * byLevel(getConfig().siphonByLevel, use.level());
     double heal = Math.min(drunk, Math.max(0D, player.maxHealth() - player.health()));
     if (heal > 0D) {
       player.setHealth(player.health() + heal);
     }
     double stored = TragoulBlood.fill(AdaptApi.content().skill(Id.adapt("tragoul")).orElse(null), player, drunk - heal);
-    if (use.level() >= getConfig().novaFromLevel && e.finalDamage() >= victim.health() + victim.absorption()) {
+    if (impact != null && heal > 0D) {
+      Fx.cue(this, victim.location().add(0D, victim.height() * 0.5D, 0D), new FxCue(NetherDeclarations.Cues.SKULL_SIPHON,
+              FxArgs.builder().entity("to", player.uuid()).number("heal", heal).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          });
+    }
+    if (use.level() >= getConfig().novaFromLevel && lethal) {
       nova(player, victim);
     }
     if (heal <= 0D && stored <= 0D) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SOUL, 6, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(NetherDeclarations.Cues.SIPHON_DRINK), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.SOUL, 6, 0.4D));
     return Outcome.INSTANT;
   }
 
@@ -95,6 +120,10 @@ public final class SkullSiphon extends PairAbility<SkullSiphon.Config> {
         AdaptApi.scheduler().runEntity(living, () -> AbilityDamage.deal(living, damage, player));
         hit++;
       }
+    }
+    if (ShockPort.current().available()
+        && ShockPort.current().shock(at, new ShockSpec(radius, 0.4D, 8, player))) {
+      return;
     }
     fx(at.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .ring(Particles.SOUL, radius, 18, 0.2D)

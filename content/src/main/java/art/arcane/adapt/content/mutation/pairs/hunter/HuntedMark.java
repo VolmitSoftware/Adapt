@@ -2,8 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +16,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -20,9 +28,10 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -31,12 +40,14 @@ import java.util.UUID;
 
 /**
  * Hunter leading Chronos, second ability: a hit that drops you below half health sets a mark from just before it
- * landed; your next Second Chance rewind, the upgrade that stands in for Rewind, takes you back there with that health.
+ * landed; your next Second Chance rewind, the upgrade that stands in for Rewind, takes you back there with that health,
+ * whether the Chronos trigger came from the vanilla gesture or its own key.
  */
 public final class HuntedMark extends PairAbility<HuntedMark.Config> {
   private static final long SAMPLE_MILLIS = 500L;
   private final Map<UUID, Deque<Sample>> history = playerState();
   private final Map<UUID, Mark> marks = playerState();
+  private Subscription recallHook = Subscription.NONE;
 
   public HuntedMark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lodestone"));
@@ -95,22 +106,39 @@ public final class HuntedMark extends PairAbility<HuntedMark.Config> {
       }
     }
     marks.put(use.player().uuid(), new Mark(chosen.where(), chosen.health(), System.currentTimeMillis() + getConfig().markMillis));
+    MarkPort ghosts = MarkPort.current();
+    if (ghosts.renders(use.player())) {
+      ghosts.box(HunterFidelity.MARKS, "hunted-mark", use.player(), chosen.where().add(-0.3D, 0D, -0.3D),
+          new Vec3(0.6D, 1.8D, 0.6D), new MarkStyle(new Rgb(150, 200, 255), 0.35F, 1.5F, true, true),
+          (int) (getConfig().markMillis / 50L));
+    }
     return Outcome.INSTANT;
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void on(PlayerSwapHandItemsEvent e) {
-    PlayerRef player = e.player();
-    Mark mark = player.isSneaking() ? marks.get(player.uuid()) : null;
+  @Override
+  protected void onRuntimeActivated() {
+    recallHook = SecondChance.REWINDS.takeover(this, this::recall);
+  }
+
+  @Override
+  public void unregister() {
+    recallHook.cancel();
+    super.unregister();
+  }
+
+  /** Takes a triggered Second Chance rewind back to the live mark instead. */
+  boolean recall(PlayerRef player) {
+    Mark mark = marks.get(player.uuid());
     if (mark == null || mark.until() < System.currentTimeMillis() || HunterKit.level(player, SecondChance.ID) <= 0
         || !mark.where().sameWorld(player.location())) {
-      return;
+      return false;
     }
     marks.remove(player.uuid());
-    e.setCancelled(true);
+    Vec3 left = player.location().add(0D, 1D, 0D).position();
     player.teleport(mark.where(), TeleportCause.PLUGIN);
     player.setHealth(Math.min(player.maxHealth(), Math.max(player.health(), mark.health())));
-    fx(mark.where().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 12, 0.4D);
+    cue(mark.where().add(0D, 1D, 0D), new FxCue(HunterPairCues.HUNTED_MARK, FxArgs.builder().vector("from", left).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.REVERSE_PORTAL, 12, 0.4D));
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)

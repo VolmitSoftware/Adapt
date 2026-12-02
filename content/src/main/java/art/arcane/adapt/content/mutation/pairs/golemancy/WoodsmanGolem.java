@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,12 +15,16 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.GolemFirstChopEvent;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -28,6 +35,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -94,7 +102,9 @@ public final class WoodsmanGolem extends PairAbility<WoodsmanGolem.Config> {
       if (foe != null) {
         AdaptApi.scheduler().runEntity(foe, () -> foe.damage(getConfig().throwDamage, CHOP, body));
         Vec3 path = foe.location().position().subtract(body.location().position());
-        fx(body.location().add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).line(Particles.CRIT, path.x(), path.y(), path.z(), 8);
+        cue(body.location().add(0, 1.2D, 0), new FxCue(GolemancyDeclarations.CUE_AXE_THROW, FxArgs.builder().vector("span", path)
+                .build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+            (FxEmitter fx) -> fx.line(Particles.CRIT, path.x(), path.y(), path.z(), 8));
       }
     }
   }
@@ -122,6 +132,18 @@ public final class WoodsmanGolem extends PairAbility<WoodsmanGolem.Config> {
         byLevel(getConfig().logsByLevel, use.level()), true);
     List<BlockRef> crown = use.level() >= getConfig().leafLevel && !logs.isEmpty()
         ? connected(world, logs.getLast().x(), logs.getLast().y(), logs.getLast().z(), getConfig().maxLeaves, false) : List.of();
+    if (axe != null && !logs.isEmpty()) {
+      Loc hand = golem.entity().location().add(0D, golem.entity().height() * 0.7D, 0D);
+      Vec3 toward = logs.getLast().center().position().subtract(hand.position());
+      ThrownPort.current().throwItem(golem.entity(), axe.copyWithAmount(1), hand, toward.multiply(0.12D),
+          ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_AXE).gravity(0D).returns(ThrownSpec.Return.AFTER_TICKS, 10).build());
+    }
+    List<BlockRef> ordered = new ArrayList<>(crown);
+    ordered.addAll(logs.reversed());
+    if (GolemWork.breakWave(this, owner, ordered, (BlockRef block) -> GolemWork.breakFor(this, owner, block,
+        logs.contains(block) ? axe : null), (List<ItemRef> felled) -> GolemWork.deliver(golem, felled))) {
+      return Outcome.INSTANT;
+    }
     List<ItemRef> haul = new ArrayList<>();
     for (BlockRef block : logs) {
       haul.addAll(GolemWork.breakFor(this, owner, block, axe));

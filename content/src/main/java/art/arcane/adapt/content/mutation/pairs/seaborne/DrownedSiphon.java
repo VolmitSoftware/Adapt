@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,9 +71,12 @@ public final class DrownedSiphon extends PairAbility<DrownedSiphon.Config> {
       trident.setDamage(Math.min(trident.damage(), trident.maxDamage() / 2));
     }
     e.drops().add(trident);
-    fx(drowned.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    cue(drowned.location().add(0D, 1D, 0D),
+        new FxCue(SeaborneDeclarations.Cues.TRIDENT_WRENCH,
+        FxArgs.builder().entity("target", use.player().uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fallback) -> fallback
         .particle(Particles.ENCHANT, 16, 0D, 0D, 0D, 0.5D, 0.4D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 1.3F);
+        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 1.3F));
     return Outcome.INSTANT;
   }
 

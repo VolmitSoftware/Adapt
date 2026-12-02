@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -76,7 +80,7 @@ public final class ExplorersEscort extends PairAbility<ExplorersEscort.Config> {
       body.heal(heal(use.level()));
       AdaptAttributeService.get().applyTimed(body, getId().toString(), "speed", Attributes.MOVEMENT_SPEED,
           getConfig().speedBonus, AttributeOperation.ADD_MULTIPLIED_TOTAL, speedTicks(use.level()));
-      fx(body.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 6, 0.5D);
+      cue(body.location().add(0D, 1D, 0D), new FxCue(GolemancyDeclarations.CUE_BIND, FxArgs.builder().entity("from", player.uuid()).integer("ticks", speedTicks(use.level())).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 6, 0.5D));
       escorted++;
     }
     return escorted > 0 ? Outcome.INSTANT : Outcome.MISSED;

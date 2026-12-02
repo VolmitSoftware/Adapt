@@ -27,6 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -43,6 +47,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
@@ -96,9 +101,13 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
       }
     }
 
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 8, 0.3D)
-        .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F);
+    Loc facing = p.location();
+    FxArgs split = facing == null ? FxArgs.EMPTY : FxArgs.builder().vector("direction", facing.direction()).build();
+    cue(target.location().add(0D, target.height() * 0.6D, 0D),
+        new FxCue(AxesDeclarations.CUE_SHIELD_SPLIT, split), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.CRIT, 8, 0.3D)
+            .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F));
 
     AdaptApi.scheduler().runEntity(p, () -> rewardBreak(p));
   }

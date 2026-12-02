@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Iterator;
@@ -35,8 +40,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * that still wither, a step toward you.
  */
 public final class BleedingPull extends PairAbility<BleedingPull.Config> {
+  private static final Id CUE = Id.adapt("rift/bleeding_pull");
+
   private static final Id WITHER = Id.minecraft("wither");
   private static final int MAX_MARKS = 16;
+  private static final double DRAG_SHARE = 0.45D;
   private final Map<UUID, Map<UUID, LivingRef>> bled = new ConcurrentHashMap<>();
 
   public BleedingPull(MutationSlot slot) {
@@ -105,6 +113,10 @@ public final class BleedingPull extends PairAbility<BleedingPull.Config> {
       }
       if (drag(player, target, step)) {
         pulled++;
+        RiftFidelity.tether(player, "bleeding_pull:" + target.uuid(), player.location().add(0D, 1D, 0D),
+            target.location().add(0D, target.height() * 0.5D, 0D), (int) Math.max(4L, RiftMagnetPulls.PULSE_MILLIS / 50L));
+        RiftFidelity.outline(player, "bleeding_pull:mark:" + target.uuid(), target, RiftFidelity.RIFT,
+            (int) Math.max(4L, RiftMagnetPulls.PULSE_MILLIS / 50L), false);
       }
     }
     if (marks.isEmpty()) {
@@ -129,9 +141,15 @@ public final class BleedingPull extends PairAbility<BleedingPull.Config> {
     if (!feet.isPassable() || !feet.relative(0, 1, 0).isPassable()) {
       return false;
     }
-    target.teleport(dest, TeleportCause.PLUGIN);
-    fx(from.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.PORTAL, 6, 0, 0.3D, 0, 0.3D, 0.05D);
+    if (RiftFidelity.registered()) {
+      double speed = move * DRAG_SHARE;
+      target.setVelocity(new Vec3((dx / distance) * speed, Math.max(0.05D, target.velocity().y()), (dz / distance) * speed));
+    } else {
+      target.teleport(dest, TeleportCause.PLUGIN);
+    }
+    cue(from.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.path(from, dest)), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.PORTAL, 6, 0, 0.3D, 0, 0.3D, 0.05D));
     return true;
   }
 

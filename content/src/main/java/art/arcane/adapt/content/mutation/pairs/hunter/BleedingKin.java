@@ -1,10 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -58,10 +63,12 @@ public final class BleedingKin extends PairAbility<BleedingKin.Config> {
       return Outcome.MISSED;
     }
     double damage = e.finalDamage() * byLevel(getConfig().shareByLevel, use.level());
+    Vec3 from = struck.location().add(0D, struck.height() * 0.5D, 0D).position();
     AdaptApi.scheduler().runEntity(kin, () -> {
       AbilityDamage.deal(kin, damage, use.player());
-      fx(kin.location().add(0D, kin.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-          .burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
+      cue(kin.location().add(0D, kin.height() * 0.5D, 0D), new FxCue(HunterFidelity.CUE_BLEEDING_KIN, FxArgs.builder().vector("from", from).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter
+          .burst(Particles.DAMAGE_INDICATOR, 3, 0.3D));
     });
     return Outcome.INSTANT;
   }

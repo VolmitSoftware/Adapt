@@ -6,15 +6,22 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -26,7 +33,8 @@ import art.arcane.adapt.platform.value.Id;
  * multiplier on a share of your Unarmed fist damage, and makes no sound, so a Shadowmeld veil you wore is put back.
  */
 public final class SilentChokehold extends PairAbility<SilentChokehold.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
+  private static final double CHOKE_MASS = 60D;
+  private static final int CHOKE_TICKS = 12;
 
   public SilentChokehold(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
@@ -60,7 +68,16 @@ public final class SilentChokehold extends PairAbility<SilentChokehold.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(choke);
-    boolean veiled = player.hasEffect(INVISIBILITY);
+    if (use.target() != null && HoldPort.current().available()) {
+      HoldPort.current().begin(player, use.target(), HoldSpec.builder(CHOKE_MASS).breakFree(HoldSpec.BreakFree.BY_MASS)
+          .maxTicks(CHOKE_TICKS).build()).ifPresent((Hold hold) ->
+          AdaptApi.scheduler().runEntity(player, () -> {
+            if (hold.active()) {
+              hold.drop();
+            }
+          }, CHOKE_TICKS));
+    }
+    boolean veiled = StealthFx.veiled(player);
     if (veiled && player.isSneaking()) {
       AdaptApi.scheduler().runEntity(player, () -> {
         if (player.isOnline() && player.isSneaking()) {
@@ -68,8 +85,9 @@ public final class SilentChokehold extends PairAbility<SilentChokehold.Config> {
         }
       }, 1);
     }
-    fx(use.target() == null ? player.location() : use.target().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SMOKE, 4, 0.2D);
+    cue(use.target() == null ? player.location() : use.target().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("veil_enter")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+        .burst(Particles.SMOKE, 4, 0.2D));
     return Outcome.INSTANT;
   }
 

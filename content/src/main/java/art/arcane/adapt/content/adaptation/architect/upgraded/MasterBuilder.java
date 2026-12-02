@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.architect.upgraded;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -102,7 +105,7 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
       return;
     }
     PlayerRef player = e.player();
-    if (!player.isSneaking()) {
+    if (!(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_FILL) ? BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_FILL) : player.isSneaking())) {
       return;
     }
     WandData wand = ChalkWandItem.read(player.inventory().mainHand());
@@ -154,11 +157,19 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
           HudStatus.show(player, ArchitectBuilds.report(result));
           WreckingHand.site(player, result.blocks());
         });
-    for (BlockRef block : laid) {
+    int pace = Math.max(1, getConfig().blocksPerTick);
+    for (int index = 0; index < laid.size(); index++) {
+      BlockRef block = laid.get(index);
       batch.place(block, state, unit);
+      ArchitectMarks.ghost(player, getId().toString(), "fill:" + index, block.location(), state, ArchitectMarks.GHOST,
+          index / pace + 2);
     }
     if (BuildBatches.start(batch.build())) {
-      fills.computeIfAbsent(player.uuid(), (UUID ignored) -> new ArrayDeque<>()).addLast(now);
+      Deque<Long> recent = fills.computeIfAbsent(player.uuid(), (UUID ignored) -> new ArrayDeque<>());
+      recent.addLast(now);
+      if (waitMillis(player.uuid(), now) > 0L) {
+        HudStatus.cooldown(player.uuid(), this, recent.peekFirst(), (long) (getConfig().fillWindowSeconds * 1000D));
+      }
       cue(player, MutationCue.WORK);
     }
   }

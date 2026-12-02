@@ -30,15 +30,25 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -94,6 +104,8 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
   private final Cooldowns hitCd = cooldowns();
   private final Queue<UUID> activeQueue = new ConcurrentLinkedQueue<>();
   private final Set<UUID> queuedPlayers = ConcurrentHashMap.newKeySet();
+  private Subscription charges = Subscription.NONE;
+  private boolean hearingCharges;
 
   public TamingMountedTactics() {
     super(ID);
@@ -115,6 +127,12 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         .build());
     registerMilestone("challenge_taming_mounted_200", "taming.mounted-tactics.mounted-kills", 200, 400);
     registerMilestone("challenge_taming_mounted_50k", "taming.mounted-tactics.distance", 50000, 1000);
+  }
+
+  /** A rider who learns or levels this mid-ride gets the charge kernel now, not on the next mount. */
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    withPlayerThread(player, () -> refreshFromEvent(player, null, null));
   }
 
   @Override
@@ -172,6 +190,30 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     }
   }
 
+  @Override
+  public void unregister() {
+    synchronized (this) {
+      charges.cancel();
+      charges = Subscription.NONE;
+      hearingCharges = false;
+    }
+    super.unregister();
+  }
+
+  private synchronized void hearCharges() {
+    if (!hearingCharges) {
+      charges = MotionLedger.port().onAct(TamingDeclarations.KERNEL_MOUNT, this::charged);
+      hearingCharges = true;
+    }
+  }
+
+  private void charged(PlayerRef p, MotionResult result) {
+    MotionState state = result.state();
+    if (state.phase() == MountKernels.CHARGING && state.phaseTicks() == 0) {
+      HudStatus.cooldown(p, this, state.cooldownTicks() * 50L);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     refreshFromEvent(e.player(), null, null);
@@ -216,6 +258,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     if (e.entity() instanceof PlayerRef p) {
       removeMountBuffs(e.dismounted());
       clearPlayerState(p.uuid());
+      GuardFx.grant(p, TamingDeclarations.KERNEL_MOUNT, 0);
     }
   }
 
@@ -252,6 +295,10 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     if (vehicle == null) {
       return false;
     }
+    boolean predicted = GuardFx.grant(p, TamingDeclarations.KERNEL_MOUNT, level);
+    if (predicted) {
+      hearCharges();
+    }
 
     Loc current = p.location();
     Loc last = lastMountedLocation.put(id, current);
@@ -265,10 +312,11 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     boolean sprinting = sprintingOverride == null ? p.isSprinting() : sprintingOverride;
     Boolean sprintingBefore = wasSprinting.put(id, sprinting);
     if (sprinting && (sprintingBefore == null || !sprintingBefore)) {
-      fx(vehicle.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .particle(Particles.POOF, 3, 0, 0.1D, 0, 0.15D, 0.02D)
-          .dustBurst(Rgb.of(0x9A7B4F), 4, 0.25D, 1.0F)
-          .sound(Sounds.ENTITY_HORSE_GALLOP, 0.4F, 1.1F);
+      GuardFx.cue(this, vehicle.location(), TamingDeclarations.CUE_CHARGE, FxArgs.EMPTY, FxPriority.TRAIL, p,
+          (FxEmitter emitter) -> emitter
+              .particle(Particles.POOF, 3, 0, 0.1D, 0, 0.15D, 0.02D)
+              .dustBurst(Rgb.of(0x9A7B4F), 4, 0.25D, 1.0F)
+              .sound(Sounds.ENTITY_HORSE_GALLOP, 0.4F, 1.1F));
     }
 
     if (vehicle instanceof LivingRef horse && vehicle.has(EntityTrait.HORSE)) {
@@ -276,7 +324,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         applyMountBuff(horse, SLOT_SPEED, Attributes.MOVEMENT_SPEED, getHorseSpeedBonus(level), AttributeOperation.ADD_MULTIPLIED_TOTAL);
         applyMountBuff(horse, SLOT_JUMP, Attributes.JUMP_STRENGTH, getHorseJumpBonus(level), AttributeOperation.ADD_MULTIPLIED_BASE);
       }
-      if (sprinting) {
+      if (sprinting && !predicted) {
         applyHorizontalPush(horse, current.direction(), 0.8D, getHorsePush(level));
       }
       return true;
@@ -293,9 +341,10 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         AdaptApi.platform().host().animals().setShivering(strider, false);
         if (emberCd.isReady(id, 1000)) {
           emberCd.mark(id);
-          fx(strider, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+          cue(strider, new FxCue(TamingDeclarations.CUE_STRIDER_EMBER, FxArgs.EMPTY),
+              FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
               .particle(Particles.FLAME, 2, 0, 0.3D, 0, 0.1D, 0.01D)
-              .particle(Particles.SCRAPE, 1, 0, 0.4D, 0, 0.1D, 0);
+              .particle(Particles.SCRAPE, 1, 0, 0.4D, 0, 0.1D, 0));
         }
       }
       return true;
@@ -303,7 +352,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
 
     if (PIG.equals(vehicle.type())) {
       p.addEffect(EffectInstance.of(RESISTANCE, 25, getPigResistanceAmplifier(level)).withParticles(false));
-      if (sprinting) {
+      if (sprinting && !predicted) {
         applyHorizontalPush(vehicle, current.direction(), 0.7D, getPigPush(level));
       }
     }
@@ -399,10 +448,12 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         if (hitCd.isReady(attacker.uuid(), 200)) {
           hitCd.mark(attacker.uuid());
           int count = Math.min(9, 4 + level);
-          fx(e.entity().location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
+          cue(e.entity().location().add(0, 0.8D, 0), new FxCue(TamingDeclarations.CUE_MOUNTED_STRIKE,
+                  FxArgs.builder().vector("direction", attacker.location().direction()).number("power", count).build()),
+              FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fallback) -> fallback
               .burst(Particles.CRIT, count, 0.35D)
               .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-              .chord(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 0.9F, Sounds.ITEM_TRIDENT_RETURN, 0.35F, 1.3F);
+              .chord(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 0.9F, Sounds.ITEM_TRIDENT_RETURN, 0.35F, 1.3F));
         }
       }
     }
@@ -416,9 +467,10 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         if (face.lengthSquared() > 1.0E-6D) {
           front = front.add(face.normalize().multiply(0.6D));
         }
-        fx(front, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
+        cue(front, new FxCue(TamingDeclarations.CUE_MOUNT_GUARD, FxArgs.builder().vector("direction", face).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
             .dustBurst(Rgb.of(0x8FA3B0), 4, 0.35D, 1.0F)
-            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3F, 1.4F);
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3F, 1.4F));
       }
     }
   }

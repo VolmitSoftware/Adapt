@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,8 +15,10 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -29,7 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Taming leading Architect, first ability: when your pet would fall far or step into lava, a tinted glass block forms
- * under it for a few seconds, as Magic Foundation places its blocks.
+ * under it for a few seconds, as Magic Foundation places its blocks. Where blocks are registered it is Magic
+ * Foundation's own block, forming, holding, flickering and fading before it removes itself.
  */
 public final class SafeFooting extends PairAbility<SafeFooting.Config> {
   private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
@@ -99,17 +104,40 @@ public final class SafeFooting extends PairAbility<SafeFooting.Config> {
     if (caughtAt.size() > 512) {
       caughtAt.values().removeIf((Long at) -> now - at > 600_000L);
     }
-    Id was = floor.type();
-    floor.setType(TINTED_GLASS, false);
     Loc spot = floor.location();
-    AdaptApi.scheduler().runAt(spot, () -> restore(spot, was), getConfig().holdTicks);
+    int ticks = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, getConfig().holdTicks));
+    if (!foundation(floor, ticks)) {
+      Id was = floor.type();
+      floor.setType(TINTED_GLASS, false);
+      AdaptApi.scheduler().runAt(spot, () -> restore(spot, was), getConfig().holdTicks);
+    }
     pet.setFallDistance(0F);
     if (lava) {
       pet.setFireTicks(0);
       pet.teleport(spot.add(0.5D, 1D, 0.5D), TeleportCause.PLUGIN);
     }
-    fx(spot.add(0.5D, 1D, 0.5D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, use.player()).burst(Particles.END_ROD, 6, 0.4D);
+    GuardFx.cue(this, spot.add(0.5D, 1D, 0.5D), ArchitectDeclarations.Cues.FOUNDATION_FORM, FxArgs.builder().build(),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, use.player(), (FxEmitter fx) -> fx.burst(Particles.END_ROD, 6, 0.4D));
     return Outcome.INSTANT;
+  }
+
+  /** Raises Magic Foundation's registered block at {@code floor} and steps it through its phases; false where unregistered. */
+  private static boolean foundation(BlockRef floor, int ticks) {
+    if (!ArchitectDeclarations.FOUNDATION.place(floor, ticks)) {
+      return false;
+    }
+    ArchitectDeclarations.FOUNDATION.setState(floor, ArchitectDeclarations.PHASE, ArchitectDeclarations.FORMING);
+    Loc spot = floor.location();
+    AdaptApi.scheduler().runAt(spot, () -> phase(floor, ArchitectDeclarations.SOLID), Math.min(4, ticks));
+    AdaptApi.scheduler().runAt(spot, () -> phase(floor, ArchitectDeclarations.FLICKERING), Math.max(1, ticks - 20));
+    AdaptApi.scheduler().runAt(spot, () -> phase(floor, ArchitectDeclarations.FADING), Math.max(1, ticks - 5));
+    return true;
+  }
+
+  private static void phase(BlockRef floor, int value) {
+    if (ArchitectDeclarations.FOUNDATION.is(floor)) {
+      ArchitectDeclarations.FOUNDATION.setState(floor, ArchitectDeclarations.PHASE, value);
+    }
   }
 
   private static boolean falling(LivingRef pet, double fall) {

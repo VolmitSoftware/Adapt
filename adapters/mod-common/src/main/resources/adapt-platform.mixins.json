@@ -29,7 +29,6 @@
     "MushroomCowAccess",
     "PlayerAccess",
     "ProjectileAccess",
-    "ResourcePackResponseMixin",
     "ServerPlayerDataMixin",
     "SpectralArrowAccess",
     "UiPayloadOrderMixin",

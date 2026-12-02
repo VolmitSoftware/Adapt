@@ -1,21 +1,30 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,12 +35,16 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Pickaxes leading Golemancy, second ability: chipping iron or copper ore with Ore Chisel near a hurt golem sends the
  * chips straight into mending it instead of to you.
  */
 public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
+  private static final int CHIP_FLIGHT_TICKS = 10;
+  private Subscription key = Subscription.NONE;
+
   public ChiselFeed(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
   }
@@ -47,14 +60,31 @@ public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player, player.targetBlock(5)));
+  }
+
+  @Override
+  public void unregister() {
+    key.cancel();
+    key = Subscription.NONE;
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    BlockRef ore = e.clickedBlock();
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || ore == null || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
-        || !feeds(ore.type()) || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
-        || PickaxeSignals.active(PickaxeSignals.ORE_CHISEL, player) == null) {
+    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_BLOCK
+        || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
+      return;
+    }
+    pressed(e.player(), e.clickedBlock());
+  }
+
+  private void pressed(PlayerRef player, @Nullable BlockRef ore) {
+    if (!player.isOnline() || ore == null || !feeds(ore.type()) || getActiveLevel(player) <= 0
+        || !PickaxeSignals.chiselKey(player)) {
       return;
     }
     GolemHandle golem = OwnedGolems.nearest(player, ore.center(), byLevel(getConfig().golemRadiusByLevel, getActiveLevel(player)),
@@ -77,7 +107,19 @@ public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
     }
     hand.setDamage(hand.damage() + getConfig().durability);
     player.inventory().setMainHand(hand);
-    body.setHealth(Math.min(body.maxHealth(), body.health() + byLevel(getConfig().healByLevel, use.level())));
+    double heal = byLevel(getConfig().healByLevel, use.level());
+    ItemRef chip = use.at() == null ? null : PickaxeChisel.getDropFor(player.world().blockAt(use.at()).type());
+    if (chip != null && !chip.isEmpty() && FlyInPort.current().available()
+        && FlyInPort.current().fly(chip, use.at(), body, new FlyInSpec(3, CHIP_FLIGHT_TICKS, 0.5D, null))) {
+      AdaptApi.scheduler().runEntity(body, () -> {
+        body.setHealth(Math.min(body.maxHealth(), body.health() + heal));
+        cue(body, FxCue.of(PickaxesDeclarations.CUE_CHIP_MEND), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> {
+            });
+      }, CHIP_FLIGHT_TICKS);
+      return Outcome.INSTANT;
+    }
+    body.setHealth(Math.min(body.maxHealth(), body.health() + heal));
     fx(body.location().add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.4D, 0, 0.4D, 0D)
         .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.6F, 1.3F);

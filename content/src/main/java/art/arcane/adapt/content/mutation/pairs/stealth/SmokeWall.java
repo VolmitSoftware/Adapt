@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,13 +27,20 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Stealth leading Blocking, second ability: a Smoke Pellet cloud you throw works as a Shield Wall for anyone behind it:
  * projectiles that pass through the smoke lose most of their damage.
  */
 public final class SmokeWall extends SmokeAbility<SmokeWall.Config> {
+  private static final double DRAG = 0.55D;
+  private static final double WOBBLE = 0.08D;
+  private static final int DRAG_PERIOD_TICKS = 2;
   private final List<Wall> walls = new CopyOnWriteArrayList<>();
 
   public SmokeWall(MutationSlot slot) {
@@ -54,7 +66,8 @@ public final class SmokeWall extends SmokeAbility<SmokeWall.Config> {
     for (Wall wall : walls) {
       if (wall.center().sameWorld(to) && crosses(from.position(), to.position(), wall.center().position(), wall.radius())) {
         e.setDamage(e.damage() * (1D - wall.cut()));
-        fx(to, FxPriority.COMBAT, FxKind.AESTHETIC, null).burst(Particles.SMOKE, 4, 0.2D);
+        cue(to, FxCue.of(StealthDeclarations.cue("pellet_burst")), FxPriority.COMBAT, FxKind.AESTHETIC, null,
+            (FxEmitter fx) -> fx.burst(Particles.SMOKE, 4, 0.2D));
         return;
       }
     }
@@ -70,9 +83,33 @@ public final class SmokeWall extends SmokeAbility<SmokeWall.Config> {
     if (walls.size() >= getConfig().maxWalls) {
       walls.remove(0);
     }
-    walls.add(new Wall(cloud.center(), cloud.radius(), byLevel(getConfig().cutByLevel, use.level()),
-        System.currentTimeMillis() + millis));
+    Wall wall = new Wall(cloud.center(), cloud.radius(), byLevel(getConfig().cutByLevel, use.level()),
+        System.currentTimeMillis() + millis);
+    walls.add(wall);
+    if (cloud.volume() != null) {
+      drag(cloud.volume(), wall, ConcurrentHashMap.newKeySet());
+    }
     return Outcome.INSTANT;
+  }
+
+  /** Slows and wobbles each projectile that enters the smoke volume, once, while the wall stands. */
+  private void drag(Field volume, Wall wall, Set<UUID> slowed) {
+    if (!volume.active() || System.currentTimeMillis() > wall.until() || !walls.contains(wall)) {
+      return;
+    }
+    for (EntityRef entity : volume.inside()) {
+      if (entity instanceof ProjectileRef projectile && slowed.add(projectile.uuid())) {
+        Vec3 velocity = projectile.velocity();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        double wobble = velocity.length() * WOBBLE;
+        projectile.setVelocity(velocity.multiply(DRAG).add(new Vec3((random.nextDouble() - 0.5D) * wobble,
+            (random.nextDouble() - 0.5D) * wobble, (random.nextDouble() - 0.5D) * wobble)));
+        cue(projectile.location(), FxCue.of(StealthDeclarations.cue("pellet_burst")), FxPriority.COMBAT,
+            FxKind.AESTHETIC, null, (FxEmitter fx) -> {
+            });
+      }
+    }
+    AdaptApi.scheduler().runAt(wall.center(), () -> drag(volume, wall, slowed), DRAG_PERIOD_TICKS);
   }
 
   /** Whether the segment from {@code from} to {@code to} passes within {@code radius} of {@code center}. */

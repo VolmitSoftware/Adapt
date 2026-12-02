@@ -3,12 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressurePoint;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -17,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +37,7 @@ public final class BrickFists extends PairAbility<BrickFists.Config> {
 
   public BrickFists(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobblestone"));
+    BrickbatHits.onModded(Id.adapt("architect/brick_fists"), this::seen);
   }
 
   @Override
@@ -40,7 +47,10 @@ public final class BrickFists extends PairAbility<BrickFists.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && hit.target() != null && getActiveLevel(hit.thrower()) > 0) {
       hits.expect(hit);
     }
@@ -79,6 +89,11 @@ public final class BrickFists extends PairAbility<BrickFists.Config> {
       acted = true;
     }
     thrown.put(player.uuid(), count);
+    if (acted) {
+      cue(victim.location().add(0D, victim.height() * 0.6D, 0D), FxCue.of(ArchitectDeclarations.Cues.COMBO_POP),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter unchanged) -> {
+          });
+    }
     return acted ? Outcome.INSTANT : Outcome.MISSED;
   }
 

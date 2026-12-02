@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +16,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -34,6 +42,7 @@ import java.util.List;
  * and is held as if caught in a Hunter's Snare, and the scaffold comes back to you.
  */
 public final class PitfallScaffolds extends PairAbility<PitfallScaffolds.Config> {
+  private static final Id ROPE = LayerLook.declare(Id.adapt("architect/pitfall_rope"), LayerLook.tint(Id.minecraft("cobweb"), 0xE0FFFFFF));
   private static final Id SCAFFOLDING = Id.minecraft("scaffolding");
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private final PlacedBlocks armed = new PlacedBlocks(5);
@@ -58,7 +67,7 @@ public final class PitfallScaffolds extends PairAbility<PitfallScaffolds.Config>
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level > 0 && player.isSneaking() && SCAFFOLDING.equals(e.block().type())) {
+    if (level > 0 && (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SCAFFOLD) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SCAFFOLD) : player.isSneaking()) && SCAFFOLDING.equals(e.block().type())) {
       List<BlockRef> mine = armed.recent(player.uuid(), Long.MAX_VALUE);
       if (mine.size() >= byLevel(getConfig().armedByLevel, level)) {
         armed.forget(mine.getLast());
@@ -109,6 +118,19 @@ public final class PitfallScaffolds extends PairAbility<PitfallScaffolds.Config>
     scaffold.setType(Id.minecraft("air"), true);
     Erasing.giveBack(owner, SCAFFOLDING, scaffold);
     int ticks = (int) (byLevel(getConfig().holdMillisByLevel, use.level()) / 50L);
+    if (ArchitectDeclarations.registered()) {
+      AdaptApi.scheduler().runEntity(mob, () -> {
+        mob.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().holdAmplifier).withIcon(false).withParticles(false));
+        mob.addEffect(EffectInstance.of(AdaptIds.Effects.PINNED, ticks, 0));
+        if (LayerPort.current().available()) {
+          LayerPort.current().show(mob, LayerSpec.of(ROPE).forTicks(ticks));
+        }
+      });
+      cue(scaffold.center(), FxCue.of(ArchitectDeclarations.Cues.ROPE_SNARE), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> {
+          });
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(mob, () -> mob.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().holdAmplifier)));
     fx(scaffold.center(), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
         .burst(Particles.CLOUD, 8, 0.4D)

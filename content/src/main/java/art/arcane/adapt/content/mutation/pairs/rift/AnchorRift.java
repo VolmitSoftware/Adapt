@@ -6,18 +6,31 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.chronos.KernelGrants;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsDive;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftDescent;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +42,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -38,11 +52,17 @@ import java.util.UUID;
  * becomes a Meteor Cadence dive, and landing it smashes the ground around you with the height you fell.
  */
 public final class AnchorRift extends PairAbility<AnchorRift.Config> {
+  private static final Id CUE = Id.adapt("rift/anchor_rift");
+  private static final Id DIVE = AnchorRiftKernel.CUE;
+
   private static final int AUTOMATIC_CHECK_TICKS = 2;
+  private Subscription bound = Subscription.NONE;
   private static final long DIVE_TIMEOUT_MILLIS = 15_000L;
   private final Map<UUID, Boolean> levitating = playerState();
   private final Map<UUID, Dive> dives = playerState();
   private final KineticsDive dive = new KineticsDive(this, playerState(), playerState());
+  private final Map<UUID, Boolean> armed = playerState();
+  private final KernelGrants kernel = new KernelGrants(AnchorRiftKernel.ID, this::dived);
 
   public AnchorRift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
@@ -54,11 +74,30 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
     statLore(v, Format.f(byLevel(getConfig().fallCapByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, RiftDeclarations.DESCENT, this::descended);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (e.isSneaking() && player.effect(RiftDescent.LEVITATION) != null && getActiveLevel(player) > 0) {
+    if (e.isSneaking() && BindingRoute.vanilla(player, RiftDeclarations.DESCENT)
+        && player.effect(RiftDescent.LEVITATION) != null && getActiveLevel(player) > 0) {
       levitating.put(player.uuid(), Boolean.TRUE);
+    }
+  }
+
+  /** The descent binding on its own key: the dive follows once Rift Descent has dropped the levitation. */
+  private void descended(PlayerRef player) {
+    if (player.effect(RiftDescent.LEVITATION) != null && getActiveLevel(player) > 0) {
+      AdaptApi.scheduler().runEntity(player, () -> released(player), 1L);
     }
   }
 
@@ -74,8 +113,48 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
   public void on(EntityPotionEffectEvent e) {
     if (e.entity() instanceof PlayerRef player && e.newEffect() != null && e.action() == EntityPotionEffectEvent.Action.ADDED
         && RiftDescent.LEVITATION.equals(e.newEffect().type()) && getActiveLevel(player) > 0) {
+      arm(player);
       AdaptApi.scheduler().runEntity(player, () -> released(player), AUTOMATIC_CHECK_TICKS);
     }
+  }
+
+  /**
+   * Where the client predicts motion, a levitating player with a mace in hand gets one dive charge, so the descent
+   * press starts the dive on their client the same tick.
+   */
+  private void arm(PlayerRef player) {
+    if (!KernelGrants.available()) {
+      return;
+    }
+    kernel.sync(player, new MotionTuning(getActiveLevel(player), Map.of(
+        AnchorRiftKernel.ACCEL, getConfig().acceleration,
+        AnchorRiftKernel.TERMINAL, getConfig().terminalFallSpeed,
+        AnchorRiftKernel.GRAVITY, 1D + getConfig().gravityBoost)));
+    boolean mace = ItemKinds.isMace(player.inventory().mainHand());
+    MotionLedger.port().charge(player, AnchorRiftKernel.ID, mace ? 1 : 0, 0);
+    if (mace) {
+      armed.put(player.uuid(), Boolean.TRUE);
+    }
+  }
+
+  private void disarm(PlayerRef player) {
+    if (armed.remove(player.uuid()) != null) {
+      MotionLedger.port().charge(player, AnchorRiftKernel.ID, 0, 0);
+    }
+  }
+
+  /** The client started the dive on the descent press: the server books it from the same height. */
+  private void dived(PlayerRef player, MotionResult result) {
+    if (result.cue() == null || !AnchorRiftKernel.CUE.equals(result.cue().id())) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> {
+      disarm(player);
+      if (player.isOnline() && !dives.containsKey(player.uuid()) && getActiveLevel(player) > 0
+          && ItemKinds.isMace(player.inventory().mainHand())) {
+        fire(player, null, player.location(), false);
+      }
+    });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -83,6 +162,10 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
     PlayerRef player = e.player();
     Dive current = dives.get(player.uuid());
     Loc to = e.to();
+    if (current == null && to != null && player.isOnGround() && armed.containsKey(player.uuid())
+        && player.effect(RiftDescent.LEVITATION) == null) {
+      disarm(player);
+    }
     if (current == null || to == null) {
       return;
     }
@@ -95,7 +178,7 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
       smash(player, current, to);
       return;
     }
-    if (to.y() < e.from().y()) {
+    if (!current.predicted() && to.y() < e.from().y()) {
       dive.refresh(player, pull());
     }
   }
@@ -103,6 +186,8 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     end(e.player());
+    armed.remove(e.player().uuid());
+    kernel.forget(e.player().uuid());
   }
 
   @Override
@@ -111,12 +196,22 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
     if (player.isOnGround()) {
       return Outcome.MISSED;
     }
+    boolean predicted = kernel.granted(player);
     dives.put(player.uuid(), new Dive(player.location().y(), byLevel(getConfig().fallCapByLevel, use.level()),
-        System.currentTimeMillis()));
-    dive.refresh(player, pull());
-    fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        System.currentTimeMillis(), predicted));
+    if (predicted) {
+      MotionLedger.port().enter(player, AnchorRiftKernel.ID, AnchorRiftKernel.DIVING, Vec3.ZERO);
+      RiftFidelity.tear(this, player.location().add(0D, player.height() + 1D, 0D), player);
+    } else {
+      dive.refresh(player, pull());
+      if (MotionLedger.port().available()) {
+        MotionLedger.port().impulse(player, new Vec3(0D, -getConfig().acceleration, 0D));
+        RiftFidelity.tear(this, player.location().add(0D, player.height() + 1D, 0D), player);
+      }
+    }
+    cue(player, FxCue.of(DIVE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 12, 0, 0.5D, 0, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 0.6F);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 0.6F));
     return Outcome.INSTANT;
   }
 
@@ -136,21 +231,28 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
     }
     double damage = fallen * getConfig().damagePerBlock;
     double radius = getConfig().radius;
+    double share = fallen / Math.max(1D, landed.cap());
+    if (ShockPort.current().available()) {
+      ShockPort.current().shock(at, new ShockSpec(radius * (0.5D + (0.5D * share)), 0.4D + share, 6, player));
+    }
     for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
       if (entity instanceof LivingRef living && !living.uuid().equals(player.uuid()) && living.isValid()
           && !living.isDead() && living.location().distanceSquared(at) <= radius * radius
           && canDamageTarget(player, living)) {
+        RiftFidelity.outline(player, "anchor_rift:" + living.uuid(), living, RiftFidelity.TEAR, 10, false);
         living.damage(damage, player);
       }
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(at, new FxCue(CUE, RiftCues.radius(radius)), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, radius, 24, 0.1D)
         .particle(Particles.EXPLOSION, 2, 0, 0.2D, 0, 0.4D, 0D)
-        .sound(Sounds.BLOCK_ANVIL_LAND, 0.7F, 0.6F);
+        .sound(Sounds.BLOCK_ANVIL_LAND, 0.7F, 0.6F));
   }
 
   private void end(PlayerRef player) {
-    if (dives.remove(player.uuid()) != null) {
+    Dive ended = dives.remove(player.uuid());
+    if (ended != null && !ended.predicted()) {
       dive.end(player);
     }
   }
@@ -160,7 +262,7 @@ public final class AnchorRift extends PairAbility<AnchorRift.Config> {
         getConfig().terminalFallSpeed);
   }
 
-  private record Dive(double startY, double cap, long startedAt) {
+  private record Dive(double startY, double cap, long startedAt, boolean predicted) {
   }
 
   @ConfigDescription("Anti-Levitation with a mace in hand turns the fall into a dive that smashes the ground on landing.")

@@ -25,12 +25,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,6 +41,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.UUID;
 
@@ -90,10 +94,16 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
       return;
     }
 
-    cooldown.mark(id);
+    cooldown.mark(id, getConfig().cooldownMillis);
     p.world().spawnExperience(p.location().position(), xpAmount);
     addStat(p, "enchanting.xp-return.levels-saved", xpAmount);
-    xpRefundFx(p, level);
+    Loc tableTop = e.table().location().add(0.5D, 1.0D, 0.5D);
+    EnchantingCues.play(this, tableTop, EnchantingDeclarations.CUE_XP_SWIRL, FxArgs.builder().integer("rods", Math.min(level, 5)).build(),
+        FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            xpRefundFx(p, level);
+          }
+        });
   }
 
   static int rewardXp(int level, int atLevelOne, int perAdditionalLevel, int maximum) {

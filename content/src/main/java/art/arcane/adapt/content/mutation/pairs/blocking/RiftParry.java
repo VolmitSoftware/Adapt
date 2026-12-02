@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -27,6 +32,7 @@ import java.util.List;
 
 /** Blocking leading Rift, first ability: a parried shot blinks you to the side of the one who fired it, facing them. */
 public final class RiftParry extends ShieldAbility<RiftParry.Config> {
+  private static final long BLINK_TICKS = 3L;
   public RiftParry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("popped_chorus_fruit"), Hook.PARRY);
   }
@@ -58,8 +64,17 @@ public final class RiftParry extends ShieldAbility<RiftParry.Config> {
       return Outcome.MISSED;
     }
     Loc from = p.location();
+    GuardFx.cue(this, from.add(0, 1D, 0), BlockingDeclarations.CUE_RIFT_TEAR, FxArgs.builder().vector("to", spot.position()).build(),
+        FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter.particle(Particles.PORTAL, 20, 0, 0.3D, 0.6D, 0.3D, 0.2D));
+    if (GuardFx.fire(p, BlockingDeclarations.KERNEL_BLINK, use.level())) {
+      AdaptApi.scheduler().runEntity(p, () -> {
+        p.teleport(spot, TeleportCause.PLUGIN);
+        GuardFx.cue(this, spot.add(0, 1D, 0), BlockingDeclarations.CUE_RIFT_TEAR, FxArgs.EMPTY, FxPriority.COMBAT, p,
+            (FxEmitter emitter) -> emitter.sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 1.2F));
+      }, BLINK_TICKS);
+      return Outcome.INSTANT;
+    }
     p.teleport(spot, TeleportCause.PLUGIN);
-    fx(from.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.PORTAL, 20, 0, 0.3D, 0.6D, 0.3D, 0.2D);
     fx(spot.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 1.2F);
     return Outcome.INSTANT;
   }

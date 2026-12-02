@@ -25,6 +25,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * grow near you, and from level 2 turtle eggs crack toward hatching.
  */
 public final class TideAccelerate extends AuraPulse<TideAccelerate.Config> {
+  private static final Id CUE = Id.adapt("chronos/tide_accelerate");
   private static final Id TURTLE_EGG = Id.minecraft("turtle_egg");
   private static final Set<Id> SEA_PLANTS = Set.of(Id.minecraft("kelp"), Id.minecraft("kelp_plant"),
       Id.minecraft("seagrass"), Id.minecraft("sea_pickle"));
@@ -69,7 +70,7 @@ public final class TideAccelerate extends AuraPulse<TideAccelerate.Config> {
       if (TURTLE_EGG.equals(block.type())) {
         grew |= use.level() >= getConfig().turtleEggLevel && crack(block);
       } else if (block.applyBoneMeal(BlockFace.UP)) {
-        ChronosAccelerate.cropFx(this, block.world(), block.x(), block.y(), block.z(), player);
+        ChronosAccelerate.cropFx(this, block.world(), block.x(), block.y(), block.z(), player, CUE);
         grew = true;
       }
     }

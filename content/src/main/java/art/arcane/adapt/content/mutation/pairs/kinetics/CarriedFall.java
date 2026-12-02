@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -19,6 +22,7 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Kinetics leading Rift, first ability: your fall distance carries through an ender pearl or Rift Blink. */
 public final class CarriedFall extends PairAbility<CarriedFall.Config> {
+  private static final Id CUE_ARRIVE = Id.adapt("kinetics/carried_fall");
   public CarriedFall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("end_stone"));
   }
@@ -46,6 +50,9 @@ public final class CarriedFall extends PairAbility<CarriedFall.Config> {
       return Outcome.MISSED;
     }
     float carried = (float) Math.min(byLevel(getConfig().carryBlocksByLevel, use.level()), fall);
+    if (use.at() != null) {
+      cue(use.at(), KineticsKit.cue(CUE_ARRIVE, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+    }
     AdaptApi.scheduler().runEntity(p, () -> {
       if (p.isOnline() && !p.isOnGround()) {
         p.setFallDistance(p.fallDistance() + carried);

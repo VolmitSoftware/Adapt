@@ -66,7 +66,7 @@ public final class UnarmedShockwave {
   /** Plays the wave and pushes its targets. Call it on the thread that owns {@code wave.origin()}. */
   public void release(Wave wave) {
     List<LivingRef> candidates = collectCandidates(wave);
-    UnarmedShockwaveClap.waveFx(owner, wave.player(), wave.origin(), wave.look(), wave.range());
+    UnarmedShockwaveClap.waveFx(owner, wave.player(), wave.origin(), wave.look(), wave.range(), wave.coneDotThreshold());
     if (candidates.isEmpty()) {
       return;
     }

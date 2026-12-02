@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationEarthMover;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -39,15 +43,33 @@ final class Launches {
       return false;
     }
     PlayerRef player = e.player();
-    return player.isSneaking() && ItemKinds.isShovel(player.inventory().mainHand())
+    return player.isSneaking() && sets(player) && BindingRoute.vanilla(player, ExcavationDeclarations.EARTH_MOVER);
+  }
+
+  /** Whether Earth Mover's binding, pressed now, sends a wave for {@code player}. */
+  static boolean sets(PlayerRef player) {
+    return ItemKinds.isShovel(player.inventory().mainHand())
         && Digging.level(ExcavationEarthMover.ID, ExcavationEarthMover.class, player) > 0;
   }
 
   /** Opens a wave for the clicking player when {@code e} sets off Earth Mover. */
   void watch(PlayerInteractEvent e) {
     if (clicked(e)) {
-      waves.put(e.player().uuid(), new Wave(e.player().location(), System.currentTimeMillis()));
+      open(e.player());
     }
+  }
+
+  /** Opens a wave on each press of Earth Mover's binding by a player {@code owner} may act for. */
+  Subscription follow(Adaptation<?> owner) {
+    return ExcavationEarthMover.PRESSES.before(owner, (PlayerRef player) -> {
+      if (sets(player)) {
+        open(player);
+      }
+    });
+  }
+
+  private void open(PlayerRef player) {
+    waves.put(player.uuid(), new Wave(player.location(), System.currentTimeMillis()));
   }
 
   /** The player whose wave launches the mob {@code e} hurts, or null when the hit is something else. */

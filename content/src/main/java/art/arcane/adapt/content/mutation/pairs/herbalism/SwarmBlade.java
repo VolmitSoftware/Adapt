@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -102,9 +105,10 @@ public final class SwarmBlade extends PairAbility<SwarmBlade.Config> {
       if (poison != null) {
         target.addEffect(poison);
       }
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.02D)
-          .sound(Sounds.ENTITY_BEE_STING, 0.5F, 1.2F);
+      cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(Id.adapt("herbalism/sting"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+              .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.02D)
+              .sound(Sounds.ENTITY_BEE_STING, 0.5F, 1.2F));
     }
     AdaptApi.scheduler().runEntity(target, () -> sting(player, target, bees, poison, left - 1), STING_TICKS);
   }

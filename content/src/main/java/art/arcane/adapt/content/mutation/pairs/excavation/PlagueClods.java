@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -20,6 +23,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * poisoned the rot jumps once to the nearest hostile, as Plague Bearer spreads it.
  */
 public final class PlagueClods extends PairAbility<PlagueClods.Config> {
+  private static final Rgb PLAGUE = new Rgb(110, 190, 60);
   private static final Id POISON = Id.minecraft("poison");
   private static final int MAX_TRACKED = 4096;
   private final Map<UUID, Rot> rotting = new ConcurrentHashMap<>();
@@ -42,6 +48,7 @@ public final class PlagueClods extends PairAbility<PlagueClods.Config> {
 
   public PlagueClods(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rotten_flesh"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -51,7 +58,10 @@ public final class PlagueClods extends PairAbility<PlagueClods.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       fire(hit.owner(), hit.target(), hit.impact(), false, hit);
     }
@@ -92,6 +102,8 @@ public final class PlagueClods extends PairAbility<PlagueClods.Config> {
     if (next == null) {
       return Outcome.MISSED;
     }
+    ExcavationFidelity.line(getId().toString(), next.uuid().toString(), use.player(),
+        jump.from().location().add(0D, 0.8D, 0D), next.location().add(0D, 0.8D, 0D), PLAGUE, 20);
     poison(use.player(), next, jump.ticks(), false);
     return Outcome.INSTANT;
   }
@@ -101,8 +113,8 @@ public final class PlagueClods extends PairAbility<PlagueClods.Config> {
     if (carries && rotting.size() < MAX_TRACKED) {
       rotting.put(target.uuid(), new Rot(owner.uuid(), ticks, System.currentTimeMillis() + (ticks * 50L)));
     }
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-        .particle(Particles.ITEM_SLIME, 8, 0, 0.3D, 0, 0.3D, 0.02D);
+    ExcavationFidelity.cue(this, target.location().add(0D, 1D, 0D), "plague_seep", FxArgs.EMPTY, FxPriority.COMBAT,
+        FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx.particle(Particles.ITEM_SLIME, 8, 0, 0.3D, 0, 0.3D, 0.02D));
   }
 
   private LivingRef nearest(PlayerRef owner, LivingRef from) {

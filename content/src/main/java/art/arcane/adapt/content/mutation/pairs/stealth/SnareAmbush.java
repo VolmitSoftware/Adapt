@@ -6,6 +6,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,13 +17,16 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnareLine;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SnareAmbush extends PairAbility<SnareAmbush.Config> {
   private static final String ROOT = "root";
+  private static final Rgb SNARE_LINE = new Rgb(122, 143, 74);
+  private static final int LINE_TICKS = 20;
   private static final List<Id> SNARE_OWNERS = List.of(HunterSnareLine.ID, StalkersTrail.ID);
 
   private final Set<String> opened = ConcurrentHashMap.newKeySet();
@@ -68,7 +75,10 @@ public final class SnareAmbush extends PairAbility<SnareAmbush.Config> {
     opened.add(use.player().uuid() + ":" + target.uuid());
     double share = byLevel(getConfig().multiplierShareByLevel, use.level());
     e.setDamage(e.damage() * (1D + ((getConfig().assassinateMultiplier - 1D) * share)));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 12, 0.35D);
+    UnarmedFx.line(getId().toString(), target.uuid().toString(), use.player(), target.location().add(0, 0.2D, 0),
+        use.player().location().add(0, 1, 0), SNARE_LINE, LINE_TICKS);
+    cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("snare_open")), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.CRIT, 12, 0.35D));
     return Outcome.INSTANT;
   }
 

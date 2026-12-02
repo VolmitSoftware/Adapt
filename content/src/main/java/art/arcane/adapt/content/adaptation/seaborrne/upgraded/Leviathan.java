@@ -6,6 +6,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +23,11 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneBreath;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneCoralGardener;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneDeepSalvager;
@@ -27,9 +38,8 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneSwim;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTurtlesMiningSpeed;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
-import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildBatches;
-import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -47,6 +57,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -56,6 +67,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Organic Oxygen Tank, Dolphin's Grace, Tidal Ward, Brine Skin and Rain-Fed fused: more air, a faster swim and
@@ -65,7 +77,9 @@ import java.util.UUID;
  */
 public class Leviathan extends SkillUpgrade<Leviathan.Config> {
   private static final Id WATER = Id.minecraft("water");
+  private static final Rgb TIDE_HAZE = Rgb.of(0x2A6F8F);
   private static final Id SEA_LANTERN = Id.minecraft("sea_lantern");
+  private final Map<String, Field> domes = new ConcurrentHashMap<>();
   private static final Id NAUTILUS_SHELL = Id.minecraft("nautilus_shell");
   private static final Id NIGHT_VISION = Id.minecraft("night_vision");
   private static final Id WATER_BREATHING = Id.minecraft("water_breathing");
@@ -195,6 +209,10 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
 
   @Override
   public void unregister() {
+    for (Field dome : domes.values()) {
+      dome.close();
+    }
+    domes.clear();
     outline.clear();
     super.unregister();
   }
@@ -225,7 +243,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       WorldRef world = AdaptApi.platform().host().world(shrine.world());
       if (world != null && world.isChunkLoaded(shrine.x() >> 4, shrine.z() >> 4)
           && AdaptApi.scheduler().owns(world, shrine.x() >> 4, shrine.z() >> 4)
-          && !SEA_LANTERN.equals(world.blockAt(shrine.x(), shrine.y(), shrine.z()).type())) {
+          && !shrineBlock(world.blockAt(shrine.x(), shrine.y(), shrine.z()))) {
         shrines.remove(shrine);
       }
     }
@@ -233,6 +251,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
 
   private void placed(PlayerRef player, BlockRef target, int level, BuildResult result) {
     if (result.placed() > 0) {
+      SeaborneDeclarations.TIDE_SHRINE.place(target, 0);
       SeaborneShrines.Shrine shrine = new SeaborneShrines.Shrine(player.uuid(), target.world().uid(), target.x(),
           target.y(), target.z());
       shrines.add(shrine);
@@ -254,7 +273,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       if (!shrine.covers(player.location(), radius)) {
         continue;
       }
-      if (SEA_LANTERN.equals(player.world().blockAt(shrine.x(), shrine.y(), shrine.z()).type())) {
+      if (shrineBlock(player.world().blockAt(shrine.x(), shrine.y(), shrine.z()))) {
         return shrine;
       }
       shrines.remove(shrine);
@@ -267,7 +286,12 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
   }
 
   private SeaborneShrines.Shrine shrineAt(BlockRef block) {
-    return SEA_LANTERN.equals(block.type()) ? shrines.at(block) : null;
+    return shrineBlock(block) ? shrines.at(block) : null;
+  }
+
+  /** Whether {@code block} is a shrine's body: the registered Tide Shrine where it exists, else a sea lantern. */
+  private static boolean shrineBlock(BlockRef block) {
+    return SEA_LANTERN.equals(block.type()) || SeaborneDeclarations.TIDE_SHRINE.is(block);
   }
 
   private void showShrine(PlayerRef player, SeaborneShrines.Shrine shrine, int level) {
@@ -277,7 +301,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       outline.outline(player, "shrine-" + shrine.x() + ":" + shrine.y() + ":" + shrine.z(), center.add(-0.5D, -0.5D, -0.5D),
           lantern, OUTLINE_TICKS);
     }
-    fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player).ring(Particles.GLOW, getShrineRadius(level), 48, 0D);
+    cue(center, new FxCue(SeaborneDeclarations.Cues.SHRINE_BOUNDS, FxArgs.builder().number("radius", getShrineRadius(level)).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback.ring(Particles.GLOW, getShrineRadius(level), 48, 0D));
   }
 
   private void refreshShrine(PlayerRef player, int level, boolean submerged) {
@@ -287,6 +311,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       return;
     }
     calm(player, level);
+    dome(player, shrine, level);
     if (inShrine.put(player.uuid(), true) == null) {
       showShrine(player, shrine, level);
       cue(player, MutationCue.BOON);
@@ -309,6 +334,40 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
         SeaborneTurtlesMiningSpeed.removeFloating(this, player);
       }
     }
+  }
+
+  /**
+   * The shrine's breathable dome of clear water, where fields exist: the owner inside sees no water fog. Opened when
+   * the owner first comes near and kept while it stands.
+   */
+  private void dome(PlayerRef player, SeaborneShrines.Shrine shrine, int level) {
+    if (!FieldPort.current().available()) {
+      return;
+    }
+    String key = shrine.world() + ":" + shrine.x() + ":" + shrine.y() + ":" + shrine.z();
+    Field open = domes.get(key);
+    if (open != null && open.active()) {
+      return;
+    }
+    Loc center = new Loc(player.world(), shrine.x() + 0.5D, shrine.y() + 0.5D, shrine.z() + 0.5D);
+    double radius = getShrineRadius(level);
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.TIDE_DOME, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius)
+        .owner(player)
+        .args(FxArgs.builder().id("look", SeaborneDeclarations.Cues.TIDE_SHRINE).build())
+        .onEnter((Field field, EntityRef entered) -> {
+          if (entered instanceof PlayerRef visitor && visitor.uuid().equals(shrine.owner())
+              && ScreenPort.current().renders(visitor)) {
+            ScreenPort.current().play(visitor, ScreenFx.held(AdaptIds.ScreenEffects.SCREEN_HAZE, 0.35F).color(TIDE_HAZE));
+          }
+        })
+        .onLeave((Field field, EntityRef left) -> {
+          if (left instanceof PlayerRef visitor) {
+            ScreenPort.current().stop(visitor, AdaptIds.ScreenEffects.SCREEN_HAZE);
+          }
+        })
+        .build();
+    FieldPort.current().open(center, spec).ifPresent((Field field) -> domes.put(key, field));
   }
 
   private void calm(PlayerRef player, int level) {

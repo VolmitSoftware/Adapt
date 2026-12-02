@@ -5,11 +5,14 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -18,10 +21,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+
 import java.util.Map;
 
 /** Taming leading Brewing, second ability: Shared Pain hurts a pet less while it carries a helpful effect. */
 public final class PainDraught extends PairAbility<PainDraught.Config> {
+  private static final Rgb DRAUGHT = Rgb.of(0x7FD36B);
   private final SharedPainWatch watch = new SharedPainWatch();
 
   public PainDraught(MutationSlot slot) {
@@ -72,6 +78,8 @@ public final class PainDraught extends PairAbility<PainDraught.Config> {
       LivingRef pet = loss.getKey();
       if (helped(pet)) {
         pet.heal(loss.getValue() * cut);
+        GuardFx.tether(this, use.player(), pet, TamingDeclarations.CUE_TETHER, DRAUGHT, use.player(), (FxEmitter none) -> {
+        });
         eased++;
       }
     }

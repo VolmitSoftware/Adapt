@@ -3,8 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -39,7 +38,7 @@ public final class HiddenForage extends PairAbility<HiddenForage.Config> {
     if (killer == null || getActiveLevel(killer) <= 0 || !PlantCover.covered(killer)) {
       return;
     }
-    fire(killer, null, killer.location(), Mutations.farmed(killer, e.entity()));
+    fire(killer, null, e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()));
   }
 
   @Override
@@ -51,7 +50,7 @@ public final class HiddenForage extends PairAbility<HiddenForage.Config> {
     }
     player.setFoodLevel(Math.min(20, player.foodLevel() + food));
     player.setSaturation(Math.min(player.foodLevel(), player.saturation() + food));
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.VILLAGER_HAPPY, 5, 0.4D);
+    StealthKit.drawIn(use, "growth", null, (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 5, 0.4D));
     return Outcome.INSTANT;
   }
 

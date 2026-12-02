@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwave;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,13 +21,14 @@ import java.util.Set;
 
 /**
  * An ability that is a Shockwave Clap. A mutated player no longer has Shockwave Clap itself (Seismic Throw took it
- * in), so the ability claps on the clap's own input, a sneaking bare-hand swing, and only when its condition holds;
+ * in), so the ability claps on the clap's own input (a sneaking bare-hand swing, or the clap binding), and only when its condition holds;
  * {@link #run} decides that and calls {@link #release}.
  *
  * @param <C> the ability's config
  */
 public abstract class ClapAbility<C extends ClapAbility.Config> extends PairAbility<C> {
   private final UnarmedShockwave wave = new UnarmedShockwave(this, this::pushed);
+  private Subscription clapKey = Subscription.NONE;
 
   protected ClapAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
@@ -37,8 +41,25 @@ public abstract class ClapAbility<C extends ClapAbility.Config> extends PairAbil
       return;
     }
     PlayerRef player = e.player();
-    if (player.isSneaking() && UnarmedKit.bareHanded(player) && getActiveLevel(player) > 0) {
-      fire(player, null, player.location(), false, e);
+    if (player.isSneaking() && BindingRoute.vanilla(player, UnarmedDeclarations.CLAP)) {
+      clap(player);
+    }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    clapKey = BindingRoute.on(this, UnarmedDeclarations.CLAP, this::clap);
+  }
+
+  @Override
+  public void unregister() {
+    clapKey.cancel();
+    super.unregister();
+  }
+
+  private void clap(PlayerRef player) {
+    if (UnarmedKit.bareHanded(player) && getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
     }
   }
 

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -28,6 +29,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +39,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -57,6 +63,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
+  private static final Id FIST_AURA = LayerLook.declare(Id.adapt("unarmed/fist_aura"), LayerLook.aura(0xFF7A2A));
   public static final Id ID = Id.adapt("unarmed/power");
   static final String SLOT_POWER = "power";
   private static final long REFRESH_DURATION_TICKS = 180L;
@@ -169,9 +176,12 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     reconcileWith(p, mainHand, offHand);
     xp(p, 0.321 * factor * e.damage(), "unarmed-hit");
     if (factor >= 0.5) {
-      fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.1D, 0.0D)
-          .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.35F, (float) (0.9D + (factor * 0.3D)));
+      float pitch = (float) (0.9D + (factor * 0.3D));
+      cue(e.entity(), new FxCue(UnarmedDeclarations.cue("power_hit"), FxArgs.builder().number("pitch", pitch)
+          .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.1D, 0.0D)
+              .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.35F, pitch));
     }
   }
 
@@ -185,9 +195,10 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
         && !ItemKinds.isTool(p.inventory().mainHand())
         && !ItemKinds.isTool(p.inventory().offHand())) {
       addStat(p, "unarmed.power.unarmed-kills", 1);
-      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .particle(Particles.SOUL, 5, 0, 0.4D, 0, 0.2D, 0.03D)
-          .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.3F);
+      cue(victim, FxCue.of(UnarmedDeclarations.cue("power_kill")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .particle(Particles.SOUL, 5, 0, 0.4D, 0, 0.2D, 0.03D)
+              .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.3F));
     }
   }
 
@@ -208,8 +219,10 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     boolean bareHanded = !ItemKinds.isTool(mainHand) && !ItemKinds.isTool(offHand);
     if (shouldApplyPower(level, bareHanded, scalar)) {
       AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_POWER, Attributes.ATTACK_DAMAGE, scalar, AttributeOperation.ADD_MULTIPLIED_TOTAL, REFRESH_DURATION_TICKS);
+      UnarmedFx.layer(p, FIST_AURA, level, null, (int) REFRESH_DURATION_TICKS, null);
     } else {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT_POWER, Attributes.ATTACK_DAMAGE);
+      LayerPort.current().hide(p, FIST_AURA);
     }
   }
 

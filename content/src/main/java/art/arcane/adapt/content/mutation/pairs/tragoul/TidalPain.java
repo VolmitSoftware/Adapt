@@ -7,7 +7,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -16,8 +17,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -83,9 +87,10 @@ public final class TidalPain extends PairAbility<TidalPain.Config> {
     }
     later(player, use.level(), overflow.health());
     window.start(player.uuid(), getConfig().quietTicks);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.BUBBLE, 0.7D, 12, 0D)
-        .sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.5F);
+    TragoulCues.play(this, player.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_TIDE_WARD, FxArgs.EMPTY,
+        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .ring(Particles.BUBBLE, 0.7D, 12, 0D)
+            .sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.5F));
     return Outcome.lasting(player, getConfig().quietTicks);
   }
 
@@ -120,6 +125,8 @@ public final class TidalPain extends PairAbility<TidalPain.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MAX_ABSORPTION, points,
         AttributeOperation.ADD_VALUE, getConfig().wardTicks);
     player.setAbsorption(player.absorption() + (points - before));
+    TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_TIDE_WARD).value((int) Math.round(points * 10D))
+        .forTicks((int) getConfig().wardTicks));
   }
 
   private record Overflow(double health) {

@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -112,15 +114,16 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
   static void unearthFx(Adaptation<?> owner, Loc drop, ItemRef find, boolean rare, PlayerRef cause) {
     int sparkle = rare ? 14 : 6;
     float pling = rare ? 1.9f : 1.4f;
-    Fx.now(owner, drop, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .particle(Particles.WAX_ON, sparkle, 0, 0.1D, 0, 0.25D, 0.02D)
-        .particle(Particles.itemCrack(find), 3, 0, 0.15D, 0, 0.15D, 0.02D)
-        .chord(Sounds.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, 0.8f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.6f, pling);
-    if (rare) {
-      Fx.now(owner, drop, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-          .particle(Particles.END_ROD, 4, 0, 0.2D, 0, 0.2D, 0.03D)
-          .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.3f, 2.0f);
-    }
+    ExcavationFidelity.cue(owner, drop, "treasure", FxArgs.builder().flag("rare", rare).id("item", find.type()).build(),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, cause, (FxEmitter fx) -> {
+          fx.particle(Particles.WAX_ON, sparkle, 0, 0.1D, 0, 0.25D, 0.02D)
+              .particle(Particles.itemCrack(find), 3, 0, 0.15D, 0, 0.15D, 0.02D)
+              .chord(Sounds.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, 0.8f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.6f, pling);
+          if (rare) {
+            fx.particle(Particles.END_ROD, 4, 0, 0.2D, 0, 0.2D, 0.03D)
+                .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.3f, 2.0f);
+          }
+        });
   }
 
   @ConfigDescription("Digging sand, gravel, mud, or clay with a shovel can unearth archaeology treasure.")

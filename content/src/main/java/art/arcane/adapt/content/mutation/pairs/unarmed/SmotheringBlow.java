@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -48,7 +51,8 @@ public final class SmotheringBlow extends PairAbility<SmotheringBlow.Config> {
     }
     player.setFireTicks(0);
     player.addEffect(EffectInstance.of(FIRE_RESISTANCE, byLevel(getConfig().resistanceTicksByLevel, use.level()), 0));
-    fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.8F, 1.2F);
+    cue(player.location(), FxCue.of(UnarmedDeclarations.cue("smother")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 

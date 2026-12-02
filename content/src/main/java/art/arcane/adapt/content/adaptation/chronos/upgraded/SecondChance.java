@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.chronos.upgraded;
 
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,6 +9,8 @@ import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -18,8 +21,9 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosDebt;
 import art.arcane.adapt.content.adaptation.chronos.ChronosGesture;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglass;
@@ -28,6 +32,8 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMassShift;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -57,6 +63,9 @@ import java.util.concurrent.CompletableFuture;
  * Borrowed Time owes it, and any rewind clears what is still owed.
  */
 public class SecondChance extends SkillUpgrade<SecondChance.Config> implements DeathSave {
+  /** Abilities that answer a triggered rewind in place of the history rewind, such as a Hunted Mark recall. */
+  public static final PressChain REWINDS = new PressChain();
+  private Subscription triggerHook = Subscription.NONE;
   public static final Id ID = Id.adapt("chronos/upgrade/second_chance");
 
   private static final DataKey<String> DEBT_STAMP = DataKey.adapt("chronos_second_chance_debt", DataCodecs.STRING);
@@ -77,7 +86,8 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
 
     @Override
     public void paid(PlayerRef player, double damage, boolean cleared) {
-      fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.SOUL, cleared ? 6 : 2, 0D, 0.1D, 0D, 0.2D, 0.02D);
+      cue(player.location().add(0D, 1D, 0D), FxCue.of(ChronosCues.DEBT), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx.particle(Particles.SOUL, cleared ? 6 : 2, 0D, 0.1D, 0D, 0.2D, 0.02D));
     }
   });
 
@@ -117,11 +127,13 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   @Override
   protected void onRuntimeActivated() {
     debt.start();
+    triggerHook = ChronosRewind.PRESSES.fallback(this, this::triggered);
   }
 
   @Override
   public void unregister() {
     debt.stop();
+    triggerHook.cancel();
     super.unregister();
   }
 
@@ -185,7 +197,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || KineticsMassShift.claimsSwap(p)) {
+    if (!BindingRoute.vanilla(p, ChronosDeclarations.TRIGGER) || !p.isSneaking() || KineticsMassShift.claimsSwap(p)) {
       return;
     }
     Adaptation.BlockActionContext context = resolveInteractContext(p, p.location());
@@ -194,6 +206,23 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     }
 
     ChronosGesture.use(e);
+    trigger(p, context);
+  }
+
+  private boolean triggered(PlayerRef p) {
+    Adaptation.BlockActionContext context = resolveInteractContext(p, p.location());
+    if (context == null) {
+      return false;
+    }
+    trigger(p, context);
+    return true;
+  }
+
+  private void trigger(PlayerRef p, Adaptation.BlockActionContext context) {
+    REWINDS.run(this, p, (PlayerRef pressed) -> rewindNow(pressed, context));
+  }
+
+  private void rewindNow(PlayerRef p, Adaptation.BlockActionContext context) {
     long now = System.currentTimeMillis();
     long cooldownMillis = getCooldownMillis(context.level());
     ChronosRecallHistory.Snapshot snapshot = history.find(p, getRewindMillis(context.level()));
@@ -204,7 +233,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
       }
       return;
     }
-    HudStatus.cooldown(p.uuid(), this, now, cooldownMillis);
+    ChronosHourglass.showCooldown(p.uuid(), this, now, cooldownMillis);
     rewind(p, new Rewind(snapshot, 0D));
   }
 

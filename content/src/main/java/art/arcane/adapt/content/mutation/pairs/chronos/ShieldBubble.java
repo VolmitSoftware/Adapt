@@ -1,19 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -23,7 +32,6 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -39,12 +47,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * the shield that walks with you, carrying the shots it stopped. The thrown bubble itself cannot move.
  */
 public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
+  private static final Id CUE = Id.adapt("chronos/shield_bubble");
+
   private static final int PULSE_TICKS = 2;
   private static final int SLOWNESS = 4;
   private static final int JUMP_LOCK = -6;
   private static final double SHIELD_REACH = 0.8D;
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
   private final Map<UUID, Carry> carries = new ConcurrentHashMap<>();
 
   public ShieldBubble(MutationSlot slot) {
@@ -57,16 +67,9 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 1), 2);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    StasisKit.Field field = fields.landed(e);
+  private void opened(StasisKit.Field field) {
     PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
-    if (owner != null && ItemKinds.isShield(owner.inventory().offHand())) {
+    if (owner != null && BlockingShields.isShield(owner.inventory().offHand())) {
       fire(owner, null, owner.location(), false, field);
     }
   }
@@ -90,6 +93,15 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
       previous.stop();
     }
     carry.task = AdaptApi.scheduler().repeatEntity(player, carry::pulse, 1L, PULSE_TICKS, carry::stop);
+    if (FieldPort.current().available()) {
+      carry.field = FieldPort.current().attach(player, FieldSpec.builder(AdaptIds.EntityStyles.STASIS,
+              byLevel(getConfig().radiusByLevel, use.level()))
+          .shape(FieldSpec.Shape.SPHERE, byLevel(getConfig().radiusByLevel, use.level()))
+          .lifetimeTicks(followTicks)
+          .owner(player)
+          .args(FxArgs.builder().id("look", AdaptIds.Cues.CHRONOS_STOPPED_AIR).flag("shield", true).build())
+          .build()).orElse(null);
+    }
     return Outcome.lasting(player, followTicks);
   }
 
@@ -107,6 +119,7 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
     private int ticksLeft;
     private Loc last;
     private volatile TaskHandle task;
+    private volatile Field field;
 
     private Carry(PlayerRef player, double radius, int ticks) {
       this.player = player;
@@ -133,10 +146,14 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
         if (moved.lengthSquared() > 0D) {
           projectile.teleport(projectile.location().add(moved), TeleportCause.PLUGIN);
         }
-        projectile.setVelocity(Vec3.ZERO);
+        if (!shot.frozen()) {
+          projectile.setVelocity(Vec3.ZERO);
+        }
       }
       catchAround(center);
-      fx(center, FxPriority.TRAIL, FxKind.AESTHETIC, player).ring(Particles.END_ROD, radius, 8, 0D);
+      cue(center, new FxCue(CUE, FxArgs.builder().number("radius", radius).build()), FxPriority.TRAIL, FxKind.AESTHETIC,
+          player,
+          (FxEmitter cueFx) -> cueFx.ring(Particles.END_ROD, radius, 8, 0D));
     }
 
     private void catchAround(Loc center) {
@@ -149,9 +166,15 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
         if (entity instanceof ProjectileRef projectile) {
           if (held.size() < StasisKit.MAX_PINNED && !held.containsKey(projectile.uuid())
               && !player.uuid().equals(projectile.shooterId())) {
-            held.put(projectile.uuid(), new Held(projectile, projectile.velocity(), projectile.hasGravity()));
-            projectile.setGravity(false);
-            projectile.setVelocity(Vec3.ZERO);
+            if (ChronosFidelity.hang(projectile, ticksLeft + PULSE_TICKS * 2)) {
+              held.put(projectile.uuid(), new Held(projectile, projectile.velocity(), projectile.hasGravity(), true));
+              ChronosFidelity.accent(ShieldBubble.this, projectile, CUE, FxArgs.builder().number("radius", 0.3D).build(),
+                  player);
+            } else {
+              held.put(projectile.uuid(), new Held(projectile, projectile.velocity(), projectile.hasGravity(), false));
+              projectile.setGravity(false);
+              projectile.setVelocity(Vec3.ZERO);
+            }
           }
         } else if (entity instanceof LivingRef living && !(living instanceof PlayerRef)
             && !isProtectedFriendlyOwned(player.uuid(), living) && !Minions.isMinion(living)
@@ -167,9 +190,19 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
         running.cancel();
       }
       carries.remove(player.uuid(), this);
+      Field shown = field;
+      field = null;
+      if (shown != null) {
+        shown.close();
+      }
       for (Held shot : held.values()) {
         ProjectileRef projectile = shot.projectile();
-        if (projectile.isValid() && !projectile.isDead()) {
+        if (!projectile.isValid() || projectile.isDead()) {
+          continue;
+        }
+        if (shot.frozen()) {
+          AdaptApi.scheduler().runEntity(projectile, () -> ChronosTime.release(projectile));
+        } else {
           projectile.setGravity(shot.gravity());
           projectile.setVelocity(shot.velocity());
         }
@@ -178,7 +211,8 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
     }
   }
 
-  private record Held(ProjectileRef projectile, Vec3 velocity, boolean gravity) {
+  /** A caught shot; {@code frozen} when its ticks stopped for real and it resumes on its own momentum. */
+  private record Held(ProjectileRef projectile, Vec3 velocity, boolean gravity, boolean frozen) {
   }
 
   @ConfigDescription("A field thrown with a shield in your off hand also raises a bubble on the shield that follows you.")

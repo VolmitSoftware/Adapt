@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -19,6 +23,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Architect leading Nether, second ability: Brickbat throws of magma blocks set what they hit alight, and netherrack
@@ -30,6 +35,8 @@ public final class MagmaBrick extends PairAbility<MagmaBrick.Config> {
 
   public MagmaBrick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nether_bricks"));
+    BrickbatHits.onModded(Id.adapt("architect/magma_brick"), this::seen);
+    BrickbatHits.onLaunch(Id.adapt("architect/magma_brick"), this::launched);
   }
 
   @Override
@@ -39,9 +46,18 @@ public final class MagmaBrick extends PairAbility<MagmaBrick.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && (MAGMA.equals(hit.block()) || NETHERRACK.equals(hit.block())) && getActiveLevel(hit.thrower()) > 0) {
       fire(hit.thrower(), hit.target(), hit.impact(), false, hit);
+    }
+  }
+
+  private void launched(BrickbatHits.Launch launch) {
+    if ((MAGMA.equals(launch.block()) || NETHERRACK.equals(launch.block())) && getActiveLevel(launch.thrower()) > 0) {
+      Fx.attach(this, launch.flying(), FxCue.of(ArchitectDeclarations.Cues.BRICK_EMBERS), FxKind.AESTHETIC, launch.thrower());
     }
   }
 
@@ -55,7 +71,8 @@ public final class MagmaBrick extends PairAbility<MagmaBrick.Config> {
     int ticks = (int) (byLevel(getConfig().burnMillisByLevel, use.level()) / 50L);
     if (MAGMA.equals(hit.block()) && hit.target() != null && canDamageTarget(player, hit.target())) {
       hit.target().setFireTicks(Math.max(hit.target().fireTicks(), ticks));
-      fx(hit.target().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.FLAME, 8, 0.3D);
+      cue(hit.target().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.EMBER_TRAIL), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 8, 0.3D));
       return Outcome.INSTANT;
     }
     if (NETHERRACK.equals(hit.block())) {

@@ -7,11 +7,17 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -23,6 +29,10 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBrace;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPreferences;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -94,10 +104,12 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   private static final double STILL_TOLERANCE_SQUARED = 0.04D;
   private final Map<UUID, LingeringSound> lingering = playerState();
   private final Map<UUID, Stance> stances = new ConcurrentHashMap<>();
+  private Subscription plantKey = Subscription.NONE;
   private final Map<UUID, Planted> planted = new ConcurrentHashMap<>();
   private final Map<Spot, Long> takenDown = new ConcurrentHashMap<>();
   private final Cooldowns plantCooldowns = cooldowns();
   private final ArchitectTemporaryBlocks wallBlocks;
+  private final Map<UUID, Field> shelters = new ConcurrentHashMap<>();
   private final BlockingBrace brace = new BlockingBrace(this, playerState(), Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, new BlockingBrace.Stance() {
     @Override
     public boolean holds(PlayerRef p, int level) {
@@ -148,6 +160,11 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   @Override
   protected void onRuntimeActivated() {
     wallBlocks.recoverLoadedChunks();
+    plantKey = BindingRoute.on(this, BlockingDeclarations.PLANT, (PlayerRef p) -> {
+      if (p.isBlocking()) {
+        plant(p);
+      }
+    });
   }
 
   @Override
@@ -183,6 +200,9 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
     UUID id = p.uuid();
+    if (!BindingRoute.vanilla(p, BlockingDeclarations.PLANT)) {
+      return;
+    }
     if (e.isSneaking()) {
       if (planted.containsKey(id) || getActiveLevel(p) <= 0) {
         return;
@@ -327,6 +347,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
 
   @Override
   public void unregister() {
+    plantKey.cancel();
     super.unregister();
     stances.clear();
     for (Planted wall : new ArrayList<>(planted.values())) {
@@ -335,6 +356,8 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     planted.clear();
     takenDown.clear();
     wallBlocks.clear();
+    shelters.values().forEach(Field::close);
+    shelters.clear();
     lingering.values().forEach(LingeringSound::stop);
     lingering.clear();
     brace.clear();
@@ -347,9 +370,9 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       return;
     }
     stance.armed = true;
-    fx(p.location().add(0, 1.0D, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+    cue(p.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_PLANT_READY, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
         .ring(Particles.CRIT, 0.8D, 10, 0)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.6F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.6F));
   }
 
   private void plant(PlayerRef p) {
@@ -363,10 +386,10 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     long now = System.currentTimeMillis();
     takenDown.values().removeIf((Long until) -> until <= now);
     PlayerInventoryRef inventory = p.inventory();
-    boolean offHand = ItemKinds.isShield(inventory.offHand());
+    boolean offHand = BlockingShields.isShield(inventory.offHand());
     ItemRef shield = offHand ? inventory.offHand() : inventory.mainHand();
     int cost = getConfig().plantDurability;
-    if (!ItemKinds.isShield(shield) || !affords(shield, cost)
+    if (!BlockingShields.isShield(shield) || !affords(shield, cost)
         || !preference(p, BlockingPreferences.RESERVE).permits(shield, cost)) {
       return;
     }
@@ -381,7 +404,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     for (int offset = -(width / 2); offset <= width / 2; offset++) {
       for (int up = 0; up < WALL_HEIGHT; up++) {
         BlockRef block = origin.world().blockAt(base.offset((int) lateral.x() * offset, up, (int) lateral.z() * offset));
-        if (wallBlocks.raise(p, block, timerTicks)) {
+        if (raiseWall(p, block, timerTicks)) {
           raised.add(block);
         }
       }
@@ -400,7 +423,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     } catch (Throwable error) {
       AdaptApi.log().error("Failed to store a planted shield for " + p.name() + ".", null);
       AdaptApi.log().error("LivingWall failed", error);
-      raised.forEach((BlockRef block) -> wallBlocks.remove(block, false));
+      raised.forEach(this::lowerWall);
       return;
     }
     p.data().set(PLANTED_SHIELD, encoded);
@@ -414,14 +437,49 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     Planted wall = new Planted(p, Loc.of(origin.world(), center), facing, lateral, width, raised, level,
         getDurationTicks(level), System.currentTimeMillis() + (timerTicks * 50L));
     planted.put(id, wall);
-    plantCooldowns.mark(id);
+    plantCooldowns.mark(id, getCooldownMillis(level));
     addStat(p, "blocking.living-wall.walls-planted", 1);
     cue(p, MutationCue.WORK);
     lingering.put(id, linger(p));
-    fx(wall.center.add(0, 1.0D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 12, 0.8D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.4F);
+    FxArgs args = FxArgs.builder().integer("width", width).vector("facing", facing).build();
+    GuardFx.cue(this, wall.center.add(0, 1.0D, 0), BlockingDeclarations.CUE_WARD_WALL, args, FxPriority.GAMEPLAY, p,
+        (FxEmitter emitter) -> emitter
+            .burst(Particles.CRIT, 12, 0.8D)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.4F));
+    shelter(p, wall, timerTicks);
     AdaptApi.scheduler().runEntity(p, () -> tick(p, wall), TICK_INTERVAL);
+  }
+
+  /**
+   * Where declared blocks are registered the wall is {@code adapt:ward_wall}, which nobody else can break, push or
+   * blow up and which removes itself on its own scheduled tick, so it needs no chunk journal.
+   */
+  private boolean raiseWall(PlayerRef p, BlockRef block, int ticks) {
+    if (!GuardFx.registered()) {
+      return wallBlocks.raise(p, block, ticks);
+    }
+    return block.type().isAir() && canBlockPlace(p, block.location())
+        && BlockingDeclarations.WARD_WALL.place(block, ticks);
+  }
+
+  private void lowerWall(BlockRef block) {
+    if (!BlockingDeclarations.WARD_WALL.remove(block)) {
+      wallBlocks.remove(block, false);
+    }
+  }
+
+  /** The shelter behind the wall as a field drawn for allies, where fields exist. */
+  private void shelter(PlayerRef p, Planted wall, int ticks) {
+    FieldPort fields = FieldPort.current();
+    if (!fields.available()) {
+      return;
+    }
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.FIELD, (wall.width / 2D) + 1.5D)
+        .shape(FieldSpec.Shape.DOME, WALL_HEIGHT + 1.0D).owner(p).lifetimeTicks(ticks)
+        .args(FxArgs.builder().id("look", AdaptIds.Cues.BLOCKING_WARD_SHELTER).flag("allies", true)
+            .vector("facing", wall.facing).integer("width", wall.width).build()).build();
+    fields.open(wall.center.add(wall.facing.multiply(-1.5D)), spec)
+        .ifPresent((Field field) -> shelters.put(p.uuid(), field));
   }
 
   private void tick(PlayerRef p, Planted wall) {
@@ -467,11 +525,15 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     }
     for (BlockRef block : wall.blocks) {
       takenDown.put(Spot.of(block), wall.timerEndsAt);
-      AdaptApi.scheduler().runAt(block.location(), () -> wallBlocks.remove(block, false));
+      AdaptApi.scheduler().runAt(block.location(), () -> lowerWall(block));
     }
-    fx(wall.center.add(0, 1.0D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, wall.owner)
+    Field shelter = shelters.remove(wall.owner.uuid());
+    if (shelter != null) {
+      shelter.close();
+    }
+    cue(wall.center.add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_WALL_FALL, FxArgs.builder().vector("facing", wall.facing).integer("width", wall.width).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, wall.owner, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 8, 0.6D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.2F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.2F));
   }
 
   private void returnShield(PlayerRef p) {
@@ -540,9 +602,9 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   }
 
   private void shieldFx(PlayerRef victim, PlayerRef cause) {
-    fx(victim.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
+    cue(victim.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_WALL_ABSORB, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, cause, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 4, 0.2D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F));
   }
 
   private static boolean affords(ItemRef shield, int cost) {

@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,8 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.item.multiItems.OmniTool;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -76,10 +79,35 @@ public final class OmniBinding extends PairAbility<OmniBinding.Config> {
     e.setCurrentItem(showing);
     e.setCursor(AdaptApi.platform().host().items().empty());
     PlayerRef player = use.player();
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.6F);
+    if (EnchantingCues.registered()) {
+      EnchantingDeclarations.BOUND_TOOLS.write(showing, boundList(showing, inside));
+      e.setCurrentItem(showing);
+    }
+    EnchantingCues.play(this, player.eyeLocation(), EnchantingDeclarations.CUE_OMNI_BIND, EnchantingCues.facing(player), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.6F));
     return Outcome.INSTANT;
+  }
+
+  /** Each inner tool and its enchantments, for the OMNI tool's tooltip: {@code tool: enchant level, ...; tool: ...}. */
+  private static String boundList(ItemRef showing, List<ItemRef> inside) {
+    StringBuilder list = new StringBuilder();
+    List<ItemRef> all = new ArrayList<>(inside.size() + 1);
+    all.add(showing);
+    all.addAll(inside);
+    for (ItemRef tool : all) {
+      if (tool.enchantments().isEmpty()) {
+        continue;
+      }
+      if (list.length() > 0) {
+        list.append("; ");
+      }
+      list.append(tool.type().path().replace('_', ' ')).append(':');
+      tool.enchantments().forEach((Id enchant, Integer level) ->
+          list.append(' ').append(enchant.path().replace('_', ' ')).append(' ').append(level));
+    }
+    return list.toString();
   }
 
   /** Writes what the tool can take from the book onto it; true when it took anything. */

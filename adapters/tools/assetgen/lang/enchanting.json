@@ -1,0 +1,23 @@
+{
+  "en_us": {
+    "key.adapt.enchanting.grindstone_spring": "Grindstone Spring",
+    "key.adapt.enchanting.reroll": "Reroll Offers",
+    "key.adapt.enchanting.soul_link": "Soul Link",
+    "key.adapt.enchanting.ascend": "Ascend",
+    "key.adapt.enchanting.tome_split": "Split Tome at Anvil",
+    "key.adapt.enchanting.hand_split": "Split Tome in Hand",
+    "key.adapt.enchanting.fate_glimpse": "Fate Glimpse",
+    "key.adapt.enchanting.knuckle_script": "Knuckle Script",
+    "component.adapt.soul_link": "Soul Linked",
+    "component.adapt.echo_charge": "Echo charge",
+    "component.adapt.ascension": "Ascended",
+    "component.adapt.trophy_bane": "Bane of %s",
+    "component.adapt.steeped": "Steeped in %s",
+    "component.adapt.fortune_seed": "Fortune %s",
+    "component.adapt.seeking": "Seeking %s",
+    "component.adapt.relic": "Relic of %s",
+    "component.adapt.landing_stamp": "Landing roll: %s",
+    "component.adapt.bound_tools": "Bound: %s",
+    "item.adapt.mutated.enchanting.adapt.crafting.tool.runed_book": "Runed Book"
+  }
+}

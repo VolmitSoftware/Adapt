@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -65,12 +69,10 @@ public final class TrenchMachete extends PairAbility<TrenchMachete.Config> {
     if (dug.isEmpty()) {
       return Outcome.MISSED;
     }
-    for (BlockRef block : dug) {
-      Cuttings.harvest(player, block, swing.sword());
-    }
+    Cuttings.each(player, dug, (BlockRef block) -> Cuttings.harvest(player, block, swing.sword()));
     damageHand(player, dug.size());
-    fx(swing.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, Math.min(10, dug.size() * 2), 0, 0, 0, 0.3D, 0.02D);
+    cue(swing.center(), new FxCue(SwordsPairCues.TRENCH_MACHETE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.CLOUD, Math.min(10, dug.size() * 2), 0, 0, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

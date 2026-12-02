@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -33,7 +37,8 @@ import java.util.UUID;
  * side, when there is room to stand there.
  */
 public final class PhaseDash extends PairAbility<PhaseDash.Config> {
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private static final Id CUE_PHASE = Id.adapt("agility/phase_dash");
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Boolean> phased = playerState();
 
   public PhaseDash(MutationSlot slot) {
@@ -47,16 +52,20 @@ public final class PhaseDash extends PairAbility<PhaseDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0 && !phased.containsKey(e.player().uuid())) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    if (dashes.dashed(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0 && !phased.containsKey(player.uuid());
+  }
+
+  private void onDash(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -80,11 +89,23 @@ public final class PhaseDash extends PairAbility<PhaseDash.Config> {
     }
     Loc from = player.location();
     phased.put(player.uuid(), true);
-    RiftTeleports.phasing(player, far);
-    player.teleport(far, TeleportCause.PLUGIN).thenRun(() -> player.setVelocity(thrown));
-    fx(from, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    double speed = Math.max(0.4D, direction.length());
+    int ticks = (int) Math.ceil(from.distance(far) / speed) + 2;
+    if (MotionPush.phase(player, new Vec3(direction.x(), Math.max(0D, thrown.y()), direction.z()), ticks)) {
+      AdaptApi.scheduler().runEntity(player, () -> {
+        if (player.isOnline() && !player.world().blockAt(player.location()).isPassable()) {
+          player.teleport(far, TeleportCause.PLUGIN);
+        }
+      }, ticks + 1L);
+    } else {
+      RiftTeleports.phasing(player, far);
+      player.teleport(far, TeleportCause.PLUGIN).thenRun(() -> MotionPush.velocity(player, thrown));
+    }
+    Vec3 path = far.position().subtract(from.position());
+    cue(from, new FxCue(CUE_PHASE, AgilityMoves.args(this).number("dx", path.x()).number("dy", path.y()).number("dz", path.z())
+        .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.PORTAL, 12, 0.4D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.4F);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 

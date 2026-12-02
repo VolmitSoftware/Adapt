@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -65,7 +69,10 @@ public final class HellfireBurial extends PairAbility<HellfireBurial.Config> {
     }
     Loc at = use.at();
     if (at != null) {
-      fx(at.add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SOUL, 8, 0.4D);
+      cue(at.add(0D, 0.6D, 0D),
+          new FxCue(NetherDeclarations.Cues.SOUL_TO_GAUGE,
+          FxArgs.builder().entity("target", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+          use.player(), (FxEmitter fallback) -> fallback.burst(Particles.SOUL, 8, 0.4D));
     }
     return Outcome.INSTANT;
   }

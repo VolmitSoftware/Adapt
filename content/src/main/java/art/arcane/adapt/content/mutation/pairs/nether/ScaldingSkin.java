@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -60,9 +64,12 @@ public final class ScaldingSkin extends PairAbility<ScaldingSkin.Config> {
     double bonus = NetherKit.magmaBonus(player) * byLevel(getConfig().bonusShareByLevel, use.level());
     e.setDamage(e.damage() + bonus);
     NetherMagmaRetort.burn(target, byLevel(getConfig().burnTicksByLevel, use.level()));
-    fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, 0.8D, 0D),
+        new FxCue(NetherDeclarations.Cues.SCALD,
+        FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .burst(Particles.CLOUD, 6, 0.3D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.3F);
+        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.3F));
     return Outcome.INSTANT;
   }
 

@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -55,9 +58,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-
 public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.Config> {
   public static final Id ID = Id.adapt("chronos/aberrant_touch");
+  /** How long the root cue runs, as its definition draws it. */
+  private static final long ROOT_CUE_TICKS = 20L;
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronosaberranttouch.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> PASSIVE = CommonPreferences.toggle("passive-targets", Text.key("adapt.chronos.preferences.chronosaberranttouch.passive-targets"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> PLAYERS = CommonPreferences.toggle("player-targets", Text.key("adapt.chronos.preferences.chronosaberranttouch.player-targets"), CommonPreferences.Toggle.ON);
@@ -146,14 +150,17 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     int amplifierCap = target instanceof PlayerRef ? getConfig().playerAmplifierCap : getPvEAmplifierCap(level);
     int durationCap = target instanceof PlayerRef ? getConfig().playerDurationCapTicks : getPvEDurationCapTicks(level);
 
-    EffectInstance existing = target.effect(SLOWNESS);
+    Id slowEffect = ChronosTime.slowEffect();
+    EffectInstance existing = target.effect(slowEffect);
     int currentAmplifier = existing == null ? -1 : existing.amplifier();
     int currentDuration = existing == null ? 0 : existing.durationTicks();
 
     int newAmplifier = Math.min(amplifierCap, currentAmplifier + 1);
     int newDuration = Math.min(durationCap, currentDuration + getDurationAddedTicks(level));
 
-    target.addEffect(EffectInstance.of(SLOWNESS, Math.max(20, newDuration), Math.max(0, newAmplifier)).withAmbient(true));
+    if (!ChronosTime.slow(target, Math.max(20, newDuration), Math.max(0, newAmplifier))) {
+      target.addEffect(EffectInstance.of(SLOWNESS, Math.max(20, newDuration), Math.max(0, newAmplifier)).withAmbient(true));
+    }
     addStat(attacker, "chronos.aberrant-touch.slowness-stacks-applied", 1);
 
     StackState state = targetStacks.getOrDefault(target.uuid(), new StackState(0, 0L));
@@ -179,7 +186,15 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
 
   /** The flash and collapsing ring of a root. */
   public static void rootFx(Adaptation<?> owner, LivingRef target) {
-    Fx.now(owner, target.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, null).particle(Particles.FLASH, 1, 0, 0.1D, 0, 0, 0);
+    FxAttach root = Fx.attach(owner, target, FxCue.of(ChronosCues.ROOT), FxKind.FUNCTIONAL, null);
+    if (root.active()) {
+      if (!AdaptApi.scheduler().runEntity(target, root::end, ROOT_CUE_TICKS, root::end)) {
+        root.end();
+      }
+      return;
+    }
+    ChronosCues.play(owner, target.location(), ChronosCues.SLOWED, FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
+        (FxEmitter cueFx) -> cueFx.particle(Particles.FLASH, 1, 0, 0.1D, 0, 0, 0));
     FxTimeline.follow(owner, target, FxKind.FUNCTIONAL, null)
         .duration(4)
         .priority(FxPriority.COMBAT)
@@ -204,9 +219,9 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     float ratio = Math.min(1F, (float) stacks / rootAt);
     Rgb charge = new Rgb((int) (90 + (165 * ratio)), (int) (120 + (135 * ratio)), 255);
     Loc body = target.location().add(0, target.height() * 0.55D, 0);
-    fx(body, FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
+    cue(body, FxCue.of(ChronosCues.SLOWED), FxPriority.COMBAT, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
         .particle(Particles.SCULK_SOUL, motes, 0, 0.15D, 0, 0.3D, 0.02D)
-        .dustRing(charge, 0.5D, 6, 0.8F);
+        .dustRing(charge, 0.5D, 6, 0.8F));
   }
 
   @Override

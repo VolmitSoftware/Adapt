@@ -3,10 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedIronFists;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -53,6 +59,11 @@ public final class QuickRewrap extends PairAbility<QuickRewrap.Config> {
     player.inventory().removeItem(STRING, string);
     int punches = (int) Math.round(Wraps.max(wraps) * byLevel(getConfig().restoredByLevel, use.level()));
     player.inventory().setOffHand(Wraps.withLeft(wraps, Math.max(1, punches)));
+    Wraps.show(player, player.inventory().offHand());
+    cue(player.location().add(0, 1, 0), new FxCue(CraftingPairCues.REWRAP, FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter unused) -> {
+        });
     return Outcome.INSTANT;
   }
 

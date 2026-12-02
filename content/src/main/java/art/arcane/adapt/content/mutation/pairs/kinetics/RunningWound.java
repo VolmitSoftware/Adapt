@@ -5,12 +5,18 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -27,6 +33,7 @@ import java.util.UUID;
 
 /** Kinetics leading Swords, first ability: a Charge Lance hit at speed opens a bleed that ignores armor; faster hits bleed longer. */
 public final class RunningWound extends PairAbility<RunningWound.Config> {
+  private static final Id CUE_DRIP = Id.adapt("kinetics/running_wound");
   private static final Id MAGIC = Id.minecraft("magic");
   private static final int SECOND = 20;
   private final Map<UUID, KineticsKit.Run> runs = playerState();
@@ -84,8 +91,12 @@ public final class RunningWound extends PairAbility<RunningWound.Config> {
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead()) {
           target.damage(getConfig().damagePerSecond, MAGIC, p.isOnline() ? p : null);
+          cue(target, KineticsKit.cue(CUE_DRIP, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
         }
       }, (long) i * SECOND);
+    }
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(KineticsMotionIds.LAYER_BLEED).forTicks(seconds * SECOND));
     }
     return Outcome.lasting(target, seconds * SECOND);
   }

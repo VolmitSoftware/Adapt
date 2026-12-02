@@ -1,9 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionState;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityFeatherfoot;
 import art.arcane.adapt.content.adaptation.agility.AgilityLadderSlide;
@@ -11,7 +22,9 @@ import art.arcane.adapt.content.adaptation.agility.AgilityVault;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -25,20 +38,37 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * What the abilities Agility leads read from the agility moves they build on. A player who mutated Agility runs Wind
  * Up, Slipstream Slide and Marathoner as Slipstream; Wall Jump, Super Jump and Air Dash as Skyrunner; Cat Reflexes,
  * Roll Landing and Kip-Up as Untouchable; those originals read level 0. Armor-Up, Vault, Ladder Slide and Featherfoot
- * keep running as themselves. Each spotter takes a reading in a LOWEST handler, before the move's own handler, and
- * compares it in a MONITOR handler after it ran.
+ * keep running as themselves. Spotters report the moves a pair ability reacts to; see {@link Spotter}.
  */
 final class AgilityMoves {
   private static final long KIP_PRIMED_MILLIS = 5_000L;
   private static final double FULL_SPEED_SHARE = 0.98D;
+  private static final Id LISTENER = Id.adapt("agility/moves");
+  private static final Map<Id, List<Spotter>> SPOTTERS = new ConcurrentHashMap<>();
+
+  static {
+    for (Id kernel : new Id[] {AgilityMotionIds.KERNEL_SKYRUNNER, AgilityMotionIds.KERNEL_SLIDE,
+        AgilityMotionIds.KERNEL_KIP_UP, AgilityMotionIds.KERNEL_AIR_DASH, AgilityMotionIds.KERNEL_WALL_JUMP}) {
+      MotionGrant.of(kernel).onAct(LISTENER, (PlayerRef player, MotionResult result) -> {
+        List<Spotter> spotters = result.cue() == null ? null : SPOTTERS.get(result.cue().id());
+        if (spotters != null) {
+          spotters.removeIf((Spotter spotter) -> !spotter.heard(player));
+        }
+      });
+    }
+  }
 
   private AgilityMoves() {
   }
@@ -76,6 +106,16 @@ final class AgilityMoves {
     return parent == null || !parent.isEnabled() ? 0 : parent.getActiveLevel(player);
   }
 
+  /** A named cue of an Agility pair ability; the ability id lets pair palettes apply. */
+  static FxCue cue(Id cue, Adaptation<?> ability) {
+    return new FxCue(cue, args(ability).build());
+  }
+
+  /** Cue arguments that start with the ability id. */
+  static FxArgs.Builder args(Adaptation<?> ability) {
+    return FxArgs.builder().id("ability", ability.getId());
+  }
+
   /** The server tick, the clock every timer here runs on. */
   static long now() {
     return AdaptApi.clock().tick();
@@ -103,14 +143,39 @@ final class AgilityMoves {
     return true;
   }
 
+  /** Whether the player holds the latch: sneak, or the Wall Jump binding once it is on a key of its own. */
+  static boolean latchHeld(PlayerRef player) {
+    return BindingRoute.vanilla(player, AgilityDeclarations.WALL_JUMP) ? player.isSneaking()
+        : BindingRoute.down(player, AgilityDeclarations.WALL_JUMP);
+  }
+
+  /** Whether the player holds Roll Landing: sneak, or its binding once it is on a key of its own. */
+  static boolean rollHeld(PlayerRef player) {
+    return BindingRoute.vanilla(player, AgilityDeclarations.ROLL) ? player.isSneaking()
+        : BindingRoute.down(player, AgilityDeclarations.ROLL);
+  }
+
   /** Whether Skyrunner holds the player on a wall. */
   static boolean latched(PlayerRef player) {
+    if (MotionGrant.live()) {
+      return MotionGrant.of(AgilityMotionIds.KERNEL_SKYRUNNER).state(player).phase() == AgilityKernels.LATCHED;
+    }
     Skyrunner sky = skyrunner();
     return sky != null && sky.latch.latched(player.uuid());
   }
 
   /** The wall Skyrunner holds the player on, or null. */
   static @Nullable BlockRef latchedWall(PlayerRef player) {
+    if (MotionGrant.live()) {
+      MotionState state = MotionGrant.of(AgilityMotionIds.KERNEL_SKYRUNNER).state(player);
+      if (state.phase() != AgilityKernels.LATCHED) {
+        return null;
+      }
+      Vec3 normal = state.memory();
+      Loc at = player.location().add(-normal.x() * 0.6D, 0.9D, -normal.z() * 0.6D);
+      BlockRef wall = at.world().blockAt(at);
+      return wall.isAir() ? null : wall;
+    }
     Skyrunner sky = skyrunner();
     return sky == null ? null : sky.latch.wall(player.uuid());
   }
@@ -118,7 +183,7 @@ final class AgilityMoves {
   /** Whether Slipstream holds the player in a slide. */
   static boolean sliding(PlayerRef player) {
     Slipstream stream = slipstream();
-    return stream != null && stream.slide.sliding(player.uuid());
+    return stream != null && stream.sliding(player);
   }
 
   /** The run speed bonus Slipstream gives the player now, as a share of walking speed. */
@@ -156,74 +221,163 @@ final class AgilityMoves {
     return guard != null && guard.struckAt.remaining(player.uuid(), KIP_PRIMED_MILLIS) > 0L;
   }
 
-  /** Spots Skyrunner's air dash from the left click that throws it. */
-  static final class DashSpotter {
-    private final Map<UUID, Integer> before = new ConcurrentHashMap<>();
+  /**
+   * One pair ability's watch on an Agility move. Where kernels run, the move's kernel act reports it, so the pair fires
+   * whatever key the move is bound to; elsewhere the vanilla event that throws the move does, checked in a LOWEST
+   * handler and confirmed in a MONITOR handler of the same event. {@code watching} is the pair's own condition, read
+   * when the move starts; {@code spotted} runs once per move.
+   */
+  abstract static class Spotter {
+    private final ContentComponent owner;
+    private final Predicate<PlayerRef> watching;
+    private final Consumer<PlayerRef> spotted;
+    private volatile boolean registered;
 
-    /** Call from a LOWEST {@link PlayerInteractEvent} handler. */
-    void before(PlayerInteractEvent e) {
-      if (e.action() == InteractAction.LEFT_CLICK_AIR && !e.player().isOnGround()) {
-        before.put(e.player().uuid(), airCharges(e.player()));
-      }
+    Spotter(ContentComponent owner, Id cue, Predicate<PlayerRef> watching, Consumer<PlayerRef> spotted) {
+      this.owner = owner;
+      this.watching = watching;
+      this.spotted = spotted;
+      SPOTTERS.computeIfAbsent(cue, (Id key) -> new CopyOnWriteArrayList<>()).add(this);
     }
 
-    /** Call from a MONITOR handler of the same event: true when that click threw a dash. */
-    boolean dashed(PlayerInteractEvent e) {
-      Integer was = before.remove(e.player().uuid());
-      return was != null && airCharges(e.player()) < was;
+    /** Whether the vanilla path should take a reading for {@code player}. */
+    final boolean watches(PlayerRef player) {
+      return !MotionGrant.live() && watching.test(player);
+    }
+
+    final void spot(PlayerRef player) {
+      spotted.accept(player);
+    }
+
+    /** Hears a kernel act; false once the owner was retired, so the spotter is dropped. */
+    final boolean heard(PlayerRef player) {
+      if (!owner.isRuntimeRegistered()) {
+        return !registered;
+      }
+      registered = true;
+      if (watching.test(player)) {
+        spotted.accept(player);
+      }
+      return true;
     }
   }
 
-  /** Spots Skyrunner's wall jump, the launch off a wall that letting go of sneak throws. */
-  static final class ReleaseSpotter {
+  /** Spots Skyrunner's air dash, which a left click throws. */
+  static final class DashSpotter extends Spotter {
     private final Map<UUID, Integer> before = new ConcurrentHashMap<>();
 
-    /** Call from a LOWEST {@link PlayerToggleSneakEvent} handler. */
-    void before(PlayerToggleSneakEvent e) {
-      if (!e.isSneaking() && latched(e.player())) {
+    DashSpotter(ContentComponent owner, Predicate<PlayerRef> watching, Consumer<PlayerRef> spotted) {
+      super(owner, AgilityMotionIds.CUE_DASH, watching, spotted);
+    }
+
+    /** Call from a LOWEST {@link PlayerInteractEvent} handler. */
+    void before(PlayerInteractEvent e) {
+      if (e.action() == InteractAction.LEFT_CLICK_AIR && !e.player().isOnGround() && watches(e.player())) {
         before.put(e.player().uuid(), airCharges(e.player()));
       }
     }
 
-    /** Call from a MONITOR handler of the same event: true when that toggle launched the player off the wall. */
-    boolean released(PlayerToggleSneakEvent e) {
+    /** Call from a MONITOR handler of the same event. */
+    void after(PlayerInteractEvent e) {
       Integer was = before.remove(e.player().uuid());
-      return was != null && !latched(e.player()) && airCharges(e.player()) < was;
+      if (was != null && airCharges(e.player()) < was) {
+        spot(e.player());
+      }
+    }
+  }
+
+  /** Spots Skyrunner's wall jump, the launch off a wall that letting go of the latch throws. */
+  static final class ReleaseSpotter extends Spotter {
+    private final Map<UUID, Integer> before = new ConcurrentHashMap<>();
+
+    ReleaseSpotter(ContentComponent owner, Predicate<PlayerRef> watching, Consumer<PlayerRef> spotted) {
+      super(owner, AgilityMotionIds.CUE_WALL_KICK, watching, spotted);
+    }
+
+    /** Call from a LOWEST {@link PlayerToggleSneakEvent} handler. */
+    void before(PlayerToggleSneakEvent e) {
+      if (!e.isSneaking() && latched(e.player()) && watches(e.player())) {
+        before.put(e.player().uuid(), airCharges(e.player()));
+      }
+    }
+
+    /** Call from a MONITOR handler of the same event. */
+    void after(PlayerToggleSneakEvent e) {
+      Integer was = before.remove(e.player().uuid());
+      if (was != null && !latched(e.player()) && airCharges(e.player()) < was) {
+        spot(e.player());
+      }
+    }
+  }
+
+  /** Spots Skyrunner's latch onto a wall, which holding the latch in the air beside one starts. */
+  static final class LatchSpotter extends Spotter {
+    private final Map<UUID, Boolean> before = new ConcurrentHashMap<>();
+
+    LatchSpotter(ContentComponent owner, Predicate<PlayerRef> watching, Consumer<PlayerRef> spotted) {
+      super(owner, AgilityMotionIds.CUE_WALL_LATCH, watching, spotted);
+    }
+
+    /** Call from a LOWEST {@link PlayerToggleSneakEvent} handler. */
+    void before(PlayerToggleSneakEvent e) {
+      if (e.isSneaking() && watches(e.player())) {
+        before.put(e.player().uuid(), latched(e.player()));
+      }
+    }
+
+    /** Call from a MONITOR handler of the same event. */
+    void after(PlayerToggleSneakEvent e) {
+      Boolean was = before.remove(e.player().uuid());
+      if (was != null && !was && latched(e.player())) {
+        spot(e.player());
+      }
     }
   }
 
   /** Spots the start of Slipstream's slide, which a sneak toggle starts. */
-  static final class SlideSpotter {
+  static final class SlideSpotter extends Spotter {
     private final Map<UUID, Boolean> before = new ConcurrentHashMap<>();
+
+    SlideSpotter(ContentComponent owner, Predicate<PlayerRef> watching, Consumer<PlayerRef> spotted) {
+      super(owner, AgilityMotionIds.CUE_SLIDE, watching, spotted);
+    }
 
     /** Call from a LOWEST {@link PlayerToggleSneakEvent} handler. */
     void before(PlayerToggleSneakEvent e) {
-      if (e.isSneaking()) {
+      if (e.isSneaking() && watches(e.player())) {
         before.put(e.player().uuid(), sliding(e.player()));
       }
     }
 
-    /** Call from a MONITOR handler of the same event: true when that toggle started a slide. */
-    boolean started(PlayerToggleSneakEvent e) {
+    /** Call from a MONITOR handler of the same event. */
+    void after(PlayerToggleSneakEvent e) {
       Boolean was = before.remove(e.player().uuid());
-      return was != null && !was && sliding(e.player());
+      if (was != null && !was && sliding(e.player())) {
+        spot(e.player());
+      }
     }
   }
 
   /** Spots Untouchable's recovery jump, the Kip-Up that leaving the ground soon after a hit throws. */
-  static final class KipSpotter {
+  static final class KipSpotter extends Spotter {
     private final Map<UUID, Boolean> before = new ConcurrentHashMap<>();
+
+    KipSpotter(ContentComponent owner, Predicate<PlayerRef> watching, Consumer<PlayerRef> spotted) {
+      super(owner, AgilityMotionIds.CUE_KIP_UP, watching, spotted);
+    }
 
     /** Call from a LOWEST {@link PlayerMoveEvent} handler. */
     void before(PlayerMoveEvent e) {
-      if (kipPrimed(e.player())) {
+      if (kipPrimed(e.player()) && watches(e.player())) {
         before.put(e.player().uuid(), true);
       }
     }
 
-    /** Call from a MONITOR handler of the same event: true when that move launched the recovery jump. */
-    boolean kipped(PlayerMoveEvent e) {
-      return before.remove(e.player().uuid()) != null && !kipPrimed(e.player());
+    /** Call from a MONITOR handler of the same event. */
+    void after(PlayerMoveEvent e) {
+      if (before.remove(e.player().uuid()) != null && !kipPrimed(e.player())) {
+        spot(e.player());
+      }
     }
   }
 

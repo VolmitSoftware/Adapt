@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,9 +15,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -23,6 +29,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * hurt, heals there for a few seconds, then climbs back out where it went down.
  */
 public final class SinkholeRetreat extends PairAbility<SinkholeRetreat.Config> {
+  private static final Rgb MOUND = new Rgb(120, 90, 60);
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
   private final Map<UUID, Burrowed> burrowed = new ConcurrentHashMap<>();
 
@@ -91,7 +100,10 @@ public final class SinkholeRetreat extends PairAbility<SinkholeRetreat.Config> {
     burrowed.put(body.uuid(), hole);
     long buried = byLevel(getConfig().buriedMillisByLevel, use.level());
     double heal = byLevel(getConfig().healPerSecondByLevel, use.level());
-    fx(surface, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.POOF, 12, 0.6D);
+    cue(surface, new FxCue(GolemancyDeclarations.CUE_SINK, FxArgs.builder().integer("ticks", 20).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter.burst(Particles.POOF, 12, 0.6D));
+    MarkPort.current().box(getId().toString(), "mound-" + body.uuid(), use.player(), new Loc(surface.world(), surface.blockX(),
+        surface.blockY(), surface.blockZ()), new Vec3(1D, 0.2D, 1D), MarkStyle.outline(MOUND).filled(0.3F), (int) (buried / 50L));
     AdaptApi.scheduler().runEntity(body, () -> {
       body.setInvulnerable(true);
       body.teleport(surface.add(0, -getConfig().depth, 0), TeleportCause.PLUGIN);

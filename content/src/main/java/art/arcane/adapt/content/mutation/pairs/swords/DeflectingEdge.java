@@ -3,12 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -32,6 +36,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.declare.AdaptIds;
 
 /**
  * Swords leading Blocking, first ability: a sword swing at a projectile reaching you sends it back at the shooter, as
@@ -104,9 +110,10 @@ public final class DeflectingEdge extends PairAbility<DeflectingEdge.Config> {
     projectile.setShooter(player);
     projectile.setVelocity(aim.normalize().multiply(speed));
     projectile.data().set(DEFLECTED, (byte) 1);
-    fx(projectile.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    FidelityKit.bolt(projectile, AdaptIds.EntityStyles.BOLT, Id.adapt("steel_spark"));
+    cue(projectile.location(), new FxCue(SwordsPairCues.DEFLECTING_EDGE, FxArgs.builder().vector("direction", aim).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
-        .particle(Particles.CRIT, 8, 0.2D, 0.2D, 0.2D, 0.2D, 0D);
+        .particle(Particles.CRIT, 8, 0.2D, 0.2D, 0.2D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

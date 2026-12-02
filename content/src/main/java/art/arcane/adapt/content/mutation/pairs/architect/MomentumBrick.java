@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -19,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Architect leading Kinetics, second ability: a Brickbat thrown while you move fast hits harder, the way Charge Lance
@@ -30,6 +34,8 @@ public final class MomentumBrick extends PairAbility<MomentumBrick.Config> {
 
   public MomentumBrick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("piston"));
+    BrickbatHits.onModded(Id.adapt("architect/momentum_brick"), this::seen);
+    BrickbatHits.carriesMotion(Id.adapt("architect/momentum_brick"), (PlayerRef thrower) -> getActiveLevel(thrower) > 0 && bonus(thrower, getActiveLevel(thrower)) > 0D);
   }
 
   @Override
@@ -40,7 +46,10 @@ public final class MomentumBrick extends PairAbility<MomentumBrick.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && hit.target() != null && getActiveLevel(hit.thrower()) > 0 && bonus(hit.thrower(), getActiveLevel(hit.thrower())) > 0D) {
       hits.expect(hit);
     }
@@ -67,7 +76,8 @@ public final class MomentumBrick extends PairAbility<MomentumBrick.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + bonus);
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+    cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.SPEED_STREAK), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

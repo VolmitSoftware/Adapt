@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -17,7 +18,6 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -65,6 +65,9 @@ public final class LeafLitter extends PairAbility<LeafLitter.Config> {
     }
     composted.remove(player.uuid());
     ItemRef meal = AdaptApi.platform().host().items().create(BONE_MEAL, 1);
+    if (use.at() != null) {
+      AxeFidelity.flyIn(meal, use.at().add(0.5D, 0.5D, 0.5D), player);
+    }
     for (ItemRef left : player.inventory().addItem(meal)) {
       player.world().dropItem(player.location().position(), left);
     }

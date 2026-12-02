@@ -1,0 +1,204 @@
+{
+  "ramp": [
+    "#2f3e4e",
+    "#4f6783",
+    "#8a9fb9",
+    "#c9d0d7"
+  ],
+  "accent": "#aa313b",
+  "emissive": false,
+  "sprites": [],
+  "particles": {
+    "slash": {
+      "family": "ribbon",
+      "motion": "decal",
+      "lifetime": 6,
+      "size": [
+        0.7,
+        0.95
+      ],
+      "ramp": [
+        "#4f6783",
+        "#8a9fb9",
+        "#dfe6ee",
+        "#ffffff"
+      ],
+      "emissive": true,
+      "fallback": "minecraft:sweep_attack"
+    },
+    "crescent": {
+      "family": "ribbon",
+      "motion": "decal",
+      "lifetime": 8,
+      "size": [
+        0.7,
+        1.0
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "emissive": true,
+      "fallback": "minecraft:sweep_attack"
+    },
+    "execute_slash": {
+      "family": "ribbon",
+      "motion": "decal",
+      "lifetime": 6,
+      "size": [
+        0.9,
+        1.0
+      ],
+      "ramp": [
+        "#6e0c1c",
+        "#d8404f",
+        "#ffd9dc",
+        "#ffffff"
+      ],
+      "emissive": true,
+      "fallback": "minecraft:sweep_attack"
+    },
+    "glint": {
+      "family": "spark",
+      "motion": "glint",
+      "lifetime": 10,
+      "size": [
+        0.24,
+        0.02
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "emissive": true,
+      "fallback": "minecraft:crit"
+    },
+    "spark": {
+      "family": "spark",
+      "motion": "spark",
+      "lifetime": 9,
+      "size": [
+        0.12,
+        0.03
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "emissive": true,
+      "fallback": "minecraft:crit"
+    },
+    "shard": {
+      "family": "shard",
+      "motion": "spark",
+      "lifetime": 14,
+      "size": [
+        0.14,
+        0.05
+      ],
+      "ramp": [
+        "#4f6783",
+        "#8a9fb9",
+        "#dfe6ee",
+        "#ffffff"
+      ],
+      "emissive": true,
+      "fallback": "minecraft:crit"
+    },
+    "drip": {
+      "family": "droplet",
+      "motion": "fall",
+      "lifetime": 22,
+      "size": [
+        0.1,
+        0.08
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:dripping_water"
+    },
+    "splat": {
+      "family": "droplet",
+      "motion": "decal",
+      "lifetime": 40,
+      "size": [
+        0.2,
+        0.28
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:damage_indicator"
+    },
+    "mist": {
+      "family": "puff",
+      "motion": "drift",
+      "lifetime": 26,
+      "size": [
+        0.3,
+        0.5
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:white_smoke"
+    },
+    "wither_wisp": {
+      "family": "wisp",
+      "motion": "fall",
+      "lifetime": 24,
+      "size": [
+        0.3,
+        0.12
+      ],
+      "ramp": [
+        "#0c0a10",
+        "#221a2c",
+        "#3e2f50",
+        "#6a5a80"
+      ],
+      "fallback": "minecraft:smoke"
+    },
+    "closing_ring": {
+      "family": "ring",
+      "motion": "decal",
+      "lifetime": 10,
+      "size": [
+        1.0,
+        0.15
+      ],
+      "ramp": [
+        "#9aa6b4",
+        "#c9d0d7",
+        "#eef2f6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "emissive": true,
+      "fallback": "minecraft:crit"
+    }
+  },
+  "sounds": {}
+}

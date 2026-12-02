@@ -1,16 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -28,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * if you are blocking when it lands it heals at once.
  */
 public final class BehindTheLine extends PairAbility<BehindTheLine.Config> {
+  private static final int GUARDED_TICKS = 60;
   public BehindTheLine(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_door"));
   }
@@ -65,8 +70,10 @@ public final class BehindTheLine extends PairAbility<BehindTheLine.Config> {
     }
     double heal = byLevel(getConfig().healByLevel, use.level());
     AdaptApi.scheduler().runEntity(pet, () -> {
+      PetFx.arrive(behind, TamingDeclarations.CUE_RECALL);
+      GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_GUARDED).forTicks(GUARDED_TICKS));
       pet.teleport(behind, TeleportCause.PLUGIN);
-      if (player.isHandRaised() && ItemKinds.isShield(player.activeItem())) {
+      if (player.isHandRaised() && BlockingShields.isShield(player.activeItem())) {
         pet.heal(heal);
       }
     }, getConfig().delayTicks);

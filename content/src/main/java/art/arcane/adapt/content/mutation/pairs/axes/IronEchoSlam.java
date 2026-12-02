@@ -3,15 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +35,17 @@ public final class IronEchoSlam extends PairAbility<IronEchoSlam.Config> {
 
   public IronEchoSlam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -79,10 +93,13 @@ public final class IronEchoSlam extends PairAbility<IronEchoSlam.Config> {
         smash.force(), smash.cooldownMillis()).scaled(byLevel(getConfig().shareByLevel, use.level()));
     for (int i = 0; i < slams; i++) {
       LivingRef golem = golems.get(i);
+      AccentPort.current().play(golem, AccentPort.Accent.ARMS_RAISED);
       landing.smash(player, golem.location(), echo);
-      fx(golem.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .ring(Particles.CRIT, getConfig().golemRadius, 12, 0.1D)
-          .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 0.8F);
+      AxesKit.cue(this, golem.location(), AxesDeclarations.CUE_GOLEM_SLAM,
+          FxArgs.builder().number("radius", getConfig().golemRadius).build(), FxPriority.GAMEPLAY, player,
+          () -> fx(golem.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+              .ring(Particles.CRIT, getConfig().golemRadius, 12, 0.1D)
+              .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 0.8F));
     }
     return Outcome.INSTANT;
   }

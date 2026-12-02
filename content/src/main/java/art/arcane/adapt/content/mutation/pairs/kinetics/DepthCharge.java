@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -30,6 +35,8 @@ import java.util.UUID;
 
 /** Kinetics leading Seaborne, first ability: dives cut through water, and an underwater smash throws a wider burst. */
 public final class DepthCharge extends PairAbility<DepthCharge.Config> {
+  private static final Id CUE_DIVE = Id.adapt("kinetics/depth_dive");
+  private static final Id CUE_CHARGE = Id.adapt("kinetics/depth_charge");
   private static final long DIVE_GAP_MILLIS = 1_000L;
   private final Map<UUID, Dive> dives = playerState();
 
@@ -45,13 +52,16 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if (!p.isInWater() || !p.isSneaking() || e.to().y() >= e.from().y() || !ItemKinds.isMace(p.inventory().mainHand())
+    if (!p.isInWater() || !KineticsMeteorCadence.holdsDive(p) || e.to().y() >= e.from().y() || !ItemKinds.isMace(p.inventory().mainHand())
         || getActiveLevel(p) <= 0 || KineticsKit.learned(KineticsMeteorCadence.ID, p) <= 0) {
       return;
     }
     Vec3 velocity = p.velocity();
     if (velocity.y() > -getConfig().diveSpeed) {
-      p.setVelocity(new Vec3(velocity.x(), -getConfig().diveSpeed, velocity.z()));
+      MotionPush.velocity(p, new Vec3(velocity.x(), -getConfig().diveSpeed, velocity.z()));
+    }
+    if (p.ticksLived() % 2 == 0) {
+      cue(p, KineticsKit.cue(CUE_DIVE, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     }
     long now = System.currentTimeMillis();
     Dive dive = dives.get(p.uuid());
@@ -105,7 +115,8 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
     if (thrown <= 0) {
       return Outcome.MISSED;
     }
-    fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, p).ring(Particles.BUBBLE, radius * 0.7D, 20, 0.3D);
+    ShockPort.current().shock(origin, new ShockSpec(radius, getConfig().force, 8, p));
+    cue(origin, new FxCue(CUE_CHARGE, KineticsKit.args(this).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.BUBBLE, radius * 0.7D, 20, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -1,0 +1,30 @@
+{
+  "skill": "adapt:swords",
+  "color": "#8A9FB9",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:steel_spark"
+    },
+    {
+      "vanilla": "minecraft:damage_indicator",
+      "particle": "adapt:blood_drop"
+    },
+    {
+      "vanilla": "minecraft:crimson_spore",
+      "particle": "adapt:blood_drop"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:steel_spark"
+    },
+    {
+      "vanilla": "minecraft:scrape",
+      "particle": "adapt:steel_spark"
+    },
+    {
+      "vanilla": "minecraft:sweep_attack",
+      "particle": "adapt:swords/slash"
+    }
+  ]
+}

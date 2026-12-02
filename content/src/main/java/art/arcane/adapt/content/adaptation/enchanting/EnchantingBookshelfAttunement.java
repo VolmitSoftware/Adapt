@@ -25,13 +25,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -40,7 +42,11 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBookshelfAttunement.Config> {
@@ -82,9 +88,10 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
     }
 
     int count = Math.min(24, 6 + (getVirtualPower(getLevel(p)) * 2));
-    fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    EnchantingCues.play(this, e.table().location().add(0.5D, 1.0D, 0.5D), EnchantingDeclarations.CUE_ATTUNE_COMMIT,
+        FxArgs.builder().integer("count", count).build(), FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
         .dome(Particles.ENCHANT, 1.4D, count)
-        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.3F);
+        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.3F));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -97,14 +104,35 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
     int power = (int) Math.floor(getVirtualPower(getLevel(p)) * preference(p, POWER).multiplier());
     boolean boosted = EnchantingOffers.boost(e.offers(), power);
     if (boosted) {
+      EnchantingCues.commit(p, e.offers());
       addStat(p, "enchanting.bookshelf-attunement.enchants-boosted", 1);
       if (shimmerCooldown.isReady(p.uuid(), 1000L)) {
         shimmerCooldown.mark(p.uuid());
-        fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-            .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.4D, 0.05D)
-            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.5F);
+        Loc tableTop = e.table().location().add(0.5D, 1.0D, 0.5D);
+        EnchantingCues.play(this, tableTop, EnchantingDeclarations.CUE_ATTUNE,
+            EnchantingCues.streamArgs(tableTop.position(), phantomShelves(e.table(), power), "phantom", null),
+            FxPriority.AMBIENT, p,
+            (FxEmitter fx) -> fx
+                .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.4D, 0.05D)
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.5F));
       }
     }
+  }
+
+  /** Where {@code power} bookshelves would stand around the table, in the vanilla ring two blocks out. */
+  static List<Vec3> phantomShelves(BlockRef table, int power) {
+    List<Vec3> spots = new ArrayList<>();
+    Vec3 center = table.center().position();
+    for (int dy = 0; dy <= 1 && spots.size() < power; dy++) {
+      for (int dx = -2; dx <= 2 && spots.size() < power; dx++) {
+        for (int dz = -2; dz <= 2 && spots.size() < power; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) == 2) {
+            spots.add(center.add(dx, dy, dz));
+          }
+        }
+      }
+    }
+    return spots;
   }
 
   private int getVirtualPower(int level) {

@@ -26,15 +26,21 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -72,6 +78,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
       "deepslate_lapis_ore", "deepslate_redstone_ore", "deepslate_emerald_ore", "deepslate_diamond_ore",
       "deepslate_coal_ore", "nether_gold_ore", "nether_quartz_ore", "ancient_debris");
   private final Cooldowns cooldowns = cooldowns();
+  private Subscription scanKey = Subscription.NONE;
   private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
   private final ExcavationOreMarkers markers = new ExcavationOreMarkers(this, this::isPlayerEnabled);
 
@@ -116,13 +123,19 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
     v.addLore(TextFormat.YELLOW + Text.key("adapt.excavation.spelunker.lore3").resolve());
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    scanKey = BindingRoute.on(this, ExcavationDeclarations.SPELUNKER, this::scan);
+  }
+
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking()) {
-      return;
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ExcavationDeclarations.SPELUNKER)) {
+      scan(e.player());
     }
+  }
 
-    PlayerRef p = e.player();
+  private void scan(PlayerRef p) {
     if (!hasGlowberries(p) || !hasOreInOffhand(p)) {
       return;
     }
@@ -134,9 +147,11 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
 
     long cooldownMillis = (long) (1000 * getConfig().cooldown);
     if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-          .particle(Particles.SMOKE, 2, 0, 0, 0, 0.1D, 0.01D)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5f, 1.0f);
+      ExcavationFidelity.cue(this, p.eyeLocation(), "sonar_fizzle", FxArgs.builder()
+              .vector("direction", p.location().direction()).build(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.SMOKE, 2, 0, 0, 0, 0.1D, 0.01D)
+              .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5f, 1.0f));
       return;
     }
 
@@ -173,17 +188,25 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
   }
 
   private void startScan(PlayerRef p, Loc origin, Id targetOre, int radius) {
-    timeline(origin, FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.END_ROD, 0.5D + (2.0D * progress), 16, 1.0D);
-          if (tick == 0) {
-            fx.chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.6f, 1.0f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f);
+    FxArgs sonar = FxArgs.builder().number("radius", radius)
+        .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK)
+        .color("color", preference(p, COLOR).color(markerColor(targetOre))).build();
+    ExcavationFidelity.cue(this, origin, "sonar", sonar, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter ignored) -> {
+          if (!Declarations.registered()) {
+            timeline(origin, FxKind.AESTHETIC, p)
+                .duration(5)
+                .priority(FxPriority.GAMEPLAY)
+                .cullRadius(24)
+                .frame((fx, tick, progress) -> {
+                  fx.ring(Particles.END_ROD, 0.5D + (2.0D * progress), 16, 1.0D);
+                  if (tick == 0) {
+                    fx.chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.6f, 1.0f, Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f);
+                  }
+                })
+                .start();
           }
-        })
-        .start();
+        });
 
     int limit = Math.min(MAX_HIGHLIGHTS_PER_ACTIVATION, Math.max(1, getConfig().maxHighlights));
     int checks = Math.min(MAX_BLOCK_CHECKS_PER_ACTIVATION, Math.max(1, getConfig().maxBlockChecks));
@@ -229,7 +252,8 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
           (float) Math.max(0.5D, Math.min(2D, getConfig().displayViewRange)), getMarkerDurationTicks(), true);
       for (BlockScan.Match match : matches) {
         addStat(p, "excavation.spelunker.ores-revealed", 1);
-        markers.show(p, result.world(), match, style);
+        markers.show(p, result.world(), match, style,
+            ExcavationMotion.shellDelay(Math.sqrt(match.distanceSquared()), ExcavationFidelity.SONAR_BLOCKS_PER_TICK));
       }
     });
     if (!scheduled) {
@@ -238,9 +262,11 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
   }
 
   private void showScanFailure(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SMOKE, 4, 0, 0, 0, 0.12D, 0.01D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.65f);
+    ExcavationFidelity.cue(this, p.eyeLocation(), "sonar_fizzle", FxArgs.builder().flag("failed", true)
+            .vector("direction", p.location().direction()).build(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fx) -> fx
+            .particle(Particles.SMOKE, 4, 0, 0, 0, 0.12D, 0.01D)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.65f));
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -286,6 +312,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
 
   @Override
   public void unregister() {
+    scanKey.cancel();
     markers.close();
     super.unregister();
     activeScans.clear();

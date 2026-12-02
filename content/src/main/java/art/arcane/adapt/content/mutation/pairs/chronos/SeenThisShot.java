@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.chronos.ChronosDejaVu;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +39,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * shots crawl as they near you, so you can step out of them.
  */
 public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
+  private static final int CRAWL_TICKS = 30;
+  private static final Id CUE = Id.adapt("chronos/seen_this_shot");
+  private static final String MARKS = "chronos/seen_this_shot";
+  private static final Rgb AFTERIMAGE = new Rgb(200, 220, 255);
+
   private final Map<UUID, Map<UUID, Memory>> learned = new ConcurrentHashMap<>();
   private final Map<UUID, Incoming> incoming = new ConcurrentHashMap<>();
 
@@ -57,8 +68,10 @@ public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
     Map<UUID, Memory> shooters = learned.computeIfAbsent(player.uuid(), (UUID unused) -> new ConcurrentHashMap<>());
     shooters.values().removeIf((Memory memory) -> now - memory.at() > getConfig().memoryMillis);
     if (shooters.size() < getConfig().maxShooters || shooters.containsKey(shot.shooter().uuid())) {
-      shooters.merge(shot.shooter().uuid(), new Memory(0, now),
-          (Memory old, Memory fresh) -> new Memory(Math.min(getConfig().maxRepeats, old.repeats() + 1), now));
+      Loc from = shot.shooter().location().add(0D, shot.shooter().height() * 0.8D, 0D);
+      Loc hit = shot.location();
+      shooters.merge(shot.shooter().uuid(), new Memory(0, now, from, hit),
+          (Memory old, Memory fresh) -> new Memory(Math.min(getConfig().maxRepeats, old.repeats() + 1), now, from, hit));
     }
   }
 
@@ -72,7 +85,8 @@ public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
     for (Map.Entry<UUID, Map<UUID, Memory>> entry : learned.entrySet()) {
       Memory memory = entry.getValue().get(shooter);
       if (memory != null && memory.repeats() > 0) {
-        incoming.put(shot.uuid(), new Incoming(shot, entry.getKey(), memory.repeats(), System.currentTimeMillis()));
+        incoming.put(shot.uuid(), new Incoming(shot, entry.getKey(), memory.repeats(), System.currentTimeMillis(),
+            memory.from(), memory.hit()));
         return;
       }
     }
@@ -111,9 +125,19 @@ public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
     }
     double slow = Math.min(getConfig().maxSlow, byLevel(getConfig().slowPerRepeatByLevel, use.level()) * shot.repeats());
     EntityRef projectile = shot.projectile();
-    projectile.setVelocity(projectile.velocity().multiply(1D - slow));
-    fx(projectile.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.END_ROD, 3, 0.05D, 0.05D, 0.05D, 0.01D, 0D);
+    if (!ChronosFidelity.hasten(projectile, Math.max(0.05D, 1D - slow), CRAWL_TICKS)) {
+      projectile.setVelocity(projectile.velocity().multiply(1D - slow));
+    }
+    cue(projectile.location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.END_ROD, 3, 0.05D, 0.05D, 0.05D, 0.01D, 0D));
+    if (shot.from().sameWorld(shot.hit())) {
+      MarkPort marks = MarkPort.current();
+      if (marks.renders(use.player())) {
+        marks.line(MARKS, "seen-" + shot.projectile().uuid(), use.player(), shot.from(), shot.hit(),
+            MarkStyle.outline(AFTERIMAGE), CRAWL_TICKS);
+      }
+    }
     return Outcome.INSTANT;
   }
 
@@ -127,10 +151,11 @@ public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
     return dejaVu != null && dejaVu.isEnabled() && dejaVu.getActiveLevel(player) > 0;
   }
 
-  private record Memory(int repeats, long at) {
+  /** How often a shooter has hit, when last, and the line of that last hit (from the shooter to where it struck). */
+  private record Memory(int repeats, long at, Loc from, Loc hit) {
   }
 
-  private record Incoming(ProjectileRef projectile, UUID target, int repeats, long at) {
+  private record Incoming(ProjectileRef projectile, UUID target, int repeats, long at, Loc from, Loc hit) {
   }
 
   @ConfigDescription("Deja Vu learns the shooters that hit you, and their next shots slow down as they near you.")

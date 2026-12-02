@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -30,6 +31,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * and from level 2 spare seeds in their home chest are composted into bone meal.
  */
 public final class GreenHands extends PairAbility<GreenHands.Config> {
+  private static final int PULSE_TICKS = 40;
+  private static final double GROWTH_FACTOR = 4D;
   private static final List<Id> SEEDS = List.of(Id.minecraft("wheat_seeds"), Id.minecraft("beetroot_seeds"),
       Id.minecraft("melon_seeds"), Id.minecraft("pumpkin_seeds"), Id.minecraft("torchflower_seeds"));
   private static final Id BONE_MEAL = Id.minecraft("bone_meal");
@@ -106,6 +109,9 @@ public final class GreenHands extends PairAbility<GreenHands.Config> {
           return;
         }
         BlockRef block = world.blockAt(target);
+        if (ChronosAura.growable(block) && TimePort.current().accelerate(block, 1D + chance * GROWTH_FACTOR, PULSE_TICKS)) {
+          return;
+        }
         if (ChronosAura.growable(block) && ThreadLocalRandom.current().nextDouble() < chance) {
           GolemWork.grow(this, owner, block);
         }

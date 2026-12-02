@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -47,7 +53,14 @@ public class KineticsPhalanxReach extends SimpleAdaptation<KineticsPhalanxReach.
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemHeldEvent e) {
     PlayerRef p = e.player();
-    reconcileWith(p, p.inventory().item(e.newSlot()));
+    ItemRef held = p.inventory().item(e.newSlot());
+    reconcileWith(p, held);
+    int level = getActiveLevel(p);
+    if (shouldApplyReach(level, ItemKinds.isSpear(held))) {
+      cue(p, new FxCue(KineticsMotionIds.CUE_REACH_ARC, FxArgs.builder().number("reach", getReach(level)).build()),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          });
+    }
   }
 
   private void reconcile(PlayerRef p) {

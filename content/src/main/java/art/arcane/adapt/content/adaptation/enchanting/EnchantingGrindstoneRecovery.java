@@ -25,17 +25,20 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.ArcaneHand;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,6 +47,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -144,7 +148,14 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
     int cooldownTicks = getCooldownTicks(pull.level());
     p.setCooldown(EnchantingGrindstones.GRINDSTONE, cooldownTicks);
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
-    recoverySuccessFx(p, pull.level());
+    Loc grindstone = pull.location() == null ? p.eyeLocation() : pull.location().add(0.5D, 1.0D, 0.5D);
+    EnchantingCues.play(this, grindstone, EnchantingDeclarations.CUE_GRIND_GATHER, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+        (FxEmitter ignored) -> {
+          if (!EnchantingCues.registered()) {
+            recoverySuccessFx(p, pull.level());
+          }
+        });
+    EnchantingCues.flyIn(book, grindstone, p);
     xp(p, getConfig().skillXpOnRecovery);
     addStat(p, "enchanting.grindstone-recovery.enchants-recovered", 1);
   }

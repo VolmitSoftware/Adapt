@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,8 +13,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.crafting.CraftingLeather;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -96,8 +99,8 @@ public final class HuntingSpoils extends PairAbility<HuntingSpoils.Config> {
     if (!changed) {
       return Outcome.MISSED;
     }
-    fx(e.entity().location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.SMALL_FLAME, 6, 0.3D);
+    GuardFx.cue(this, e.entity().location().add(0, 0.5D, 0), TamingDeclarations.CUE_COOK_SMOKE, FxArgs.builder().build(),
+        FxPriority.COMBAT, use.player(), (FxEmitter fx) -> fx.burst(Particles.SMALL_FLAME, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

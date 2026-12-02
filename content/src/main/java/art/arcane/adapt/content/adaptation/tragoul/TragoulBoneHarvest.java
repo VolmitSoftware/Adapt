@@ -28,6 +28,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -39,6 +41,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -183,6 +186,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
       e.setCancelled(true);
       if ((blood && !preferenceEnabled(p, TragoulPreferences.BLOOD))
           || (bone && !preferenceEnabled(p, TragoulPreferences.BONE))) { return; }
+      TragoulCues.flyIn(e.item().item(), e.item().location(), p);
       e.item().remove();
       bloodGlobes.remove(id);
       boneGlobes.remove(id);
@@ -201,6 +205,9 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
 
   /** The stack a blood or bone globe drops as. */
   public static ItemRef globe(boolean blood) {
+    if (TragoulCues.registered()) {
+      return (blood ? TragOulDeclarations.BLOOD_GLOBE : TragOulDeclarations.BONE_GLOBE).create(1);
+    }
     ItemRef item = AdaptApi.platform().host().items().create(blood ? MAGMA_CREAM : SNOWBALL);
     if (!item.isEmpty()) {
       item.setDisplayName((blood ? TextFormat.RED : TextFormat.WHITE) + (blood ? Text.key("adapt.tragoul.bone_harvest.blood_globe") : Text.key("adapt.tragoul.bone_harvest.bone_globe")).resolve());
@@ -228,9 +235,11 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
       boneGlobes.add(droppedId);
     }
 
-    fx(dropped.location().add(0, 0.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
-        .dustBurst(blood ? GLOBE_BLOOD : GLOBE_BONE, 3, 0.15, 1.0F)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, blood ? 0.9F : 1.4F);
+    TragoulCues.play(this, dropped.location().add(0, 0.2, 0), TragOulDeclarations.CUE_GLOBE_DROP,
+        FxArgs.builder().color("tint", blood ? GLOBE_BLOOD : GLOBE_BONE).number("pitch", blood ? 0.9D : 1.4D).build(),
+        FxPriority.AMBIENT, owner, (FxEmitter fx) -> fx
+            .dustBurst(blood ? GLOBE_BLOOD : GLOBE_BONE, 3, 0.15, 1.0F)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, blood ? 0.9F : 1.4F));
 
     int life = getGlobeLifetimeTicks(level);
     globeTrackExpiry.put(droppedId, System.currentTimeMillis() + (life * 50L) + GLOBE_TRACK_GRACE_MILLIS);
@@ -239,9 +248,10 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
       boneGlobes.remove(droppedId);
       globeTrackExpiry.remove(droppedId);
       if (dropped.isValid()) {
-        fx(dropped.location().add(0, 0.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
-            .burst(Particles.SMOKE, 4, 0.2)
-            .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.2F, 1.5F);
+        TragoulCues.play(this, dropped.location().add(0, 0.2, 0), TragOulDeclarations.CUE_GLOBE_FADE, FxArgs.EMPTY,
+            FxPriority.AMBIENT, owner, (FxEmitter fx) -> fx
+                .burst(Particles.SMOKE, 4, 0.2)
+                .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.2F, 1.5F));
         dropped.remove();
       }
     }, life);
@@ -250,13 +260,20 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
   public void applyBuff(PlayerRef p, boolean blood, int level) {
     if (blood) {
       p.addEffect(EffectInstance.of(REGENERATION, getConfig().bloodBuffTicks, getConfig().bloodBuffAmplifier));
-      playBloodPickup(p);
+      if (TragoulCues.registered()) {
+        TragoulCues.play(this, p, TragOulDeclarations.CUE_BLOOD_PICKUP, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+            (FxEmitter ignored) -> {
+            });
+      } else {
+        playBloodPickup(p);
+      }
     } else {
       applyRandomBoneBuffs(p, level);
-      fx(p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustBurst(GLOBE_BONE, 8, 0.4, 1.0F)
-          .burst(Particles.CRIT, 4, 0.4)
-          .chord(Sounds.ENTITY_SKELETON_HURT, 0.7F, 1.2F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.2F);
+      TragoulCues.play(this, p.location().add(0, 1.0, 0), TragOulDeclarations.CUE_BONE_BOON, FxArgs.EMPTY,
+          FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
+              .dustBurst(GLOBE_BONE, 8, 0.4, 1.0F)
+              .burst(Particles.CRIT, 4, 0.4)
+              .chord(Sounds.ENTITY_SKELETON_HURT, 0.7F, 1.2F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.2F));
     }
   }
 

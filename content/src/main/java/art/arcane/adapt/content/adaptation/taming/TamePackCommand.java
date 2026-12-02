@@ -1,16 +1,16 @@
 package art.arcane.adapt.content.adaptation.taming;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
-import art.arcane.adapt.api.integration.Integrations;
-import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
-import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -112,6 +112,7 @@ public final class TamePackCommand {
       consumeOneBone(p);
     }
     showTargetGlow(p, target, focusTicks, generation);
+    TamingAlphasCommand.pingFx(owner, p, target);
     Loc origin = p.location().add(0, 1, 0);
     TamingAlphasCommand.commandFx(owner, p, origin);
     onCommand.accept(p);

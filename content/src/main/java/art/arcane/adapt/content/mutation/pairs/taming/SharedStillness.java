@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,11 +19,14 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.List;
 
 /** Taming leading Unarmed, second ability: while you meditate, your pets nearby gain absorption with you. */
@@ -66,7 +74,15 @@ public final class SharedStillness extends PairAbility<SharedStillness.Config> {
       AdaptApi.scheduler().runEntity(pet, () -> pet.addEffect(EffectInstance.of(ABSORPTION, getConfig().holdTicks, amplifier)
           .withParticles(false)));
     }
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.END_ROD, 3, 0.4D);
+    FieldPort fields = FieldPort.current();
+    if (fields.available()) {
+      fields.open(player.location(), FieldSpec.builder(AdaptIds.EntityStyles.FIELD, getConfig().radius)
+          .shape(FieldSpec.Shape.CYLINDER, 0.2D).owner(player).lifetimeTicks(getConfig().holdTicks)
+          .args(FxArgs.builder().id("look", TamingDeclarations.CUE_BREATH).build()).build());
+    }
+    cue(player.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_STILLNESS, FxArgs.EMPTY),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.END_ROD, 3, 0.4D));
     return Outcome.INSTANT;
   }
 

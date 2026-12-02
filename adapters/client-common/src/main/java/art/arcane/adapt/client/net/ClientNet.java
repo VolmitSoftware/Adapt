@@ -2,6 +2,8 @@ package art.arcane.adapt.client.net;
 
 import art.arcane.adapt.client.config.ClientConfig;
 import art.arcane.adapt.client.config.UiSettings;
+import art.arcane.adapt.client.link.ClientRefusal;
+import art.arcane.adapt.client.protocol.BuildStamp;
 import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
@@ -9,6 +11,7 @@ import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameFragments;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.state.ClientActions;
 import art.arcane.adapt.client.state.ClientState;
 import org.slf4j.Logger;
@@ -16,18 +19,22 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The client end of {@code adapt:ui}. Once the server registered the channel it sends one {@code Hello} per
  * connection, decodes what comes back into {@link ClientState} and the installed {@link ClientSinks}, withdraws with
- * {@code Hello(0)} when the player turns the native UI off, and drops the session on a malformed frame. Every method
- * runs on the client thread.
+ * {@code Hello(0)} from a Bukkit server while the native UI is off, and drops the session on a malformed frame. A
+ * modded server of another build is refused: the client disconnects. Every method runs on the client thread.
  */
 public final class ClientNet {
     private static final Logger LOGGER = LoggerFactory.getLogger("Adapt");
 
     private final ClientTransport transport;
     private final ClientConfig config;
+    private final Supplier<BuildStamp> build;
+    private final Consumer<ClientRefusal> refuse;
     private final ClientState state = new ClientState();
     private final FrameFragments.Assembler assembler = new FrameFragments.Assembler(FrameLimits.MAX_S2C_BYTES);
     private final ClientActions actions;
@@ -37,10 +44,14 @@ public final class ClientNet {
     private int helloMask;
     private int offered;
     private boolean dropped;
+    private ServerTier tier;
 
-    public ClientNet(ClientTransport transport, ClientConfig config) {
+    /** {@code build} names this client in every {@code Hello}; {@code refuse} disconnects from a server of another build. */
+    public ClientNet(ClientTransport transport, ClientConfig config, Supplier<BuildStamp> build, Consumer<ClientRefusal> refuse) {
         this.transport = Objects.requireNonNull(transport, "transport");
         this.config = Objects.requireNonNull(config, "config");
+        this.build = Objects.requireNonNull(build, "build");
+        this.refuse = Objects.requireNonNull(refuse, "refuse");
         this.actions = new ClientActions(state, this::write);
     }
 
@@ -91,7 +102,10 @@ public final class ClientNet {
         return config.ui().nativeUi();
     }
 
-    /** Saves the setting; turning it off withdraws at once, turning it on negotiates on the next tick. */
+    /**
+     * Saves the setting; turning it off withdraws from a Bukkit server at once, turning it on negotiates on the next
+     * tick. A modded server requires the native UI, so there the setting waits for the next Bukkit server.
+     */
     public void nativeUi(boolean enabled) {
         UiSettings ui = config.ui();
         if (ui.nativeUi() == enabled) {
@@ -99,9 +113,9 @@ public final class ClientNet {
         }
         ui.nativeUi(enabled);
         config.save();
-        if (!enabled && helloSent) {
+        if (!enabled && helloSent && tier != ServerTier.MODDED) {
             if (transport.ready()) {
-                write(new ClientFrame.Hello(0, 0));
+                write(new ClientFrame.Hello(0, 0, build.get()));
             }
             endSession();
             helloSent = false;
@@ -119,11 +133,11 @@ public final class ClientNet {
     }
 
     public void tick() {
-        if (!connected || helloSent || dropped || !config.ui().nativeUi() || !transport.ready()) {
+        if (!connected || helloSent || dropped || (tier == ServerTier.BUKKIT && !config.ui().nativeUi()) || !transport.ready()) {
             return;
         }
         int mask = capabilities();
-        if (write(new ClientFrame.Hello(ClientProtocol.VERSION, mask))) {
+        if (write(new ClientFrame.Hello(ClientProtocol.VERSION, mask, build.get()))) {
             helloSent = true;
             helloMask = mask;
         }
@@ -153,6 +167,22 @@ public final class ClientNet {
                 drop("server accepted unsupported version " + accept.version());
                 return;
             }
+            tier = accept.server().tier();
+            if (tier == ServerTier.MODDED) {
+                ClientRefusal refusal = refusal(accept.server().build());
+                if (refusal != null) {
+                    LOGGER.warn("Adapt server runs another build: {}", accept.server().build());
+                    endSession();
+                    dropped = true;
+                    refuse.accept(refusal);
+                    return;
+                }
+            } else if (!config.ui().nativeUi()) {
+                write(new ClientFrame.Hello(0, 0, build.get()));
+                endSession();
+                helloSent = false;
+                return;
+            }
             state.negotiated(accept.version(), accept.server());
             return;
         }
@@ -164,6 +194,17 @@ public final class ClientNet {
         } catch (RuntimeException failure) {
             LOGGER.error("Adapt client could not handle {}", frame.getClass().getSimpleName(), failure);
         }
+    }
+
+    private ClientRefusal refusal(BuildStamp server) {
+        BuildStamp local = build.get();
+        if (!server.sameBuild(local)) {
+            return ClientRefusal.mismatch(server, local);
+        }
+        if (!server.differingDeclarations(local).isEmpty()) {
+            return ClientRefusal.content(server, local);
+        }
+        return null;
     }
 
     private void dispatch(ServerFrame frame) {
@@ -235,7 +276,7 @@ public final class ClientNet {
     private void drop(String reason) {
         LOGGER.warn("Adapt client UI disabled for this connection: {}", reason);
         if (transport.ready()) {
-            write(new ClientFrame.Hello(0, 0));
+            write(new ClientFrame.Hello(0, 0, build.get()));
         }
         endSession();
         dropped = true;
@@ -258,5 +299,6 @@ public final class ClientNet {
         helloSent = false;
         helloMask = 0;
         dropped = false;
+        tier = null;
     }
 }

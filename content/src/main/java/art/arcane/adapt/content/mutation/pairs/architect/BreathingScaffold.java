@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -51,7 +55,7 @@ public final class BreathingScaffold extends PairAbility<BreathingScaffold.Confi
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level > 0 && player.isSneaking() && SCAFFOLDING.equals(e.block().type())
+    if (level > 0 && (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SCAFFOLD) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SCAFFOLD) : player.isSneaking()) && SCAFFOLDING.equals(e.block().type())
         && e.replacedState().type().path().equals("water")) {
       List<BlockRef> mine = pockets.recent(player.uuid(), Long.MAX_VALUE);
       if (mine.size() >= byLevel(getConfig().pocketsByLevel, level)) {
@@ -90,7 +94,8 @@ public final class BreathingScaffold extends PairAbility<BreathingScaffold.Confi
       if (pocket.world().equals(player.world()) && pocket.center().distanceSquared(player.location()) <= reach * reach) {
         int air = byLevel(getConfig().bubblesByLevel, use.level()) * TICKS_PER_BUBBLE;
         player.setRemainingAir(Math.min(player.maximumAir(), player.remainingAir() + air));
-        fx(pocket.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 6, 0.4D);
+        cue(pocket.center(), FxCue.of(ArchitectDeclarations.Cues.BUBBLE_POCKET), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> fallback.burst(Particles.BUBBLE, 6, 0.4D));
         return Outcome.INSTANT;
       }
     }

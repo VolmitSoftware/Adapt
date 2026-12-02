@@ -8,8 +8,8 @@ import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.golem.GolemTaskBoard;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.node.NodeBehavior;
-import art.arcane.adapt.content.golem.node.NodeContext;
 import art.arcane.adapt.content.golem.node.NodeContainers;
+import art.arcane.adapt.content.golem.node.NodeContext;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.ScanBudget;
@@ -140,7 +140,7 @@ final class HarvestNodeBehavior implements NodeBehavior {
       return GolemActResult.WORKING;
     }
     block.setType(FARMLAND, true);
-    HarvestFeedback.play(core, golem.owner(), actions.center(block), HarvestFeedback.Kind.TILL);
+    HarvestFeedback.play(core, golem, actions.center(block), HarvestFeedback.Kind.TILL);
     actions.plant(golem, block, plan);
     return GolemActResult.DONE;
   }

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -15,11 +16,20 @@ public final class BlockingShields {
   private BlockingShields() {
   }
 
-  /** True when either hand holds a vanilla shield. */
+  /** A shield stack: a vanilla shield, or the registered Field or Netherite Shield on modded servers. */
+  public static boolean isShield(ItemRef stack) {
+    if (!ItemKinds.isItem(stack)) {
+      return false;
+    }
+    Id type = stack.type();
+    return SHIELD.equals(type) || AdaptIds.Items.FIELD_SHIELD.equals(type) || AdaptIds.Items.NETHERITE_SHIELD.equals(type);
+  }
+
+  /** True when either hand holds a shield. */
   public static boolean held(Adaptation<?> owner, PlayerRef p) {
     ItemRef main = p.inventory().mainHand();
     ItemRef off = p.inventory().offHand();
-    return (ItemKinds.isItem(main) && SHIELD.equals(main.type())) || (ItemKinds.isItem(off) && SHIELD.equals(off.type()));
+    return isShield(main) || isShield(off);
   }
 
   /** The player whose raised shield took part of this hit, or null. */
@@ -33,17 +43,17 @@ public final class BlockingShields {
   /** The held shield, off hand first, or the main-hand item when the off hand holds none. */
   public static ItemRef preferred(PlayerRef p) {
     ItemRef shield = p.inventory().offHand();
-    return SHIELD.equals(shield.type()) ? shield : p.inventory().mainHand();
+    return isShield(shield) ? shield : p.inventory().mainHand();
   }
 
   /** Wears {@code cost} durability off the held shield without ever breaking it. */
   public static void wear(Adaptation<?> owner, PlayerRef p, int cost) {
     PlayerInventoryRef inventory = p.inventory();
     ItemRef shield = inventory.offHand();
-    boolean offHand = ItemKinds.isItem(shield) && SHIELD.equals(shield.type());
+    boolean offHand = isShield(shield);
     if (!offHand) {
       shield = inventory.mainHand();
-      if (!ItemKinds.isItem(shield) || !SHIELD.equals(shield.type())) {
+      if (!isShield(shield)) {
         return;
       }
     }

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -52,6 +57,8 @@ public final class SpottedPin extends PairAbility<SpottedPin.Config> {
       spotters.values().removeIf((Long at) -> now - at > 200L);
     }
     spotters.put(new Spotter(player.uuid(), e.entity().uuid()), now);
+    RangedFidelity.outline(player, "spotted-" + e.entity().uuid(), e.entity(), new Rgb(230, 230, 80),
+        byLevel(getConfig().windowTicksByLevel, getActiveLevel(player)));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -75,7 +82,8 @@ public final class SpottedPin extends PairAbility<SpottedPin.Config> {
     spotters.remove(new Spotter(use.player().uuid(), target.uuid()));
     RangedSnares.pin(this, target, getConfig().pinAmplifier, getConfig().pinTicks);
     RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.CRIT, 0.7D, 10, 0.1D);
+    cue(target, FxCue.of(RangedPairCues.SPOTTED_PIN), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.ring(Particles.CRIT, 0.7D, 10, 0.1D));
     return Outcome.INSTANT;
   }
 

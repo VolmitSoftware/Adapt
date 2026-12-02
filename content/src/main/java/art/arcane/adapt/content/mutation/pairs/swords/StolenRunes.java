@@ -31,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Enchanting, first ability: a sword hit on a creature in enchanted gear strips one level from its
@@ -115,8 +116,10 @@ public final class StolenRunes extends PairAbility<StolenRunes.Config> {
     int ticks = (int) Math.max(1L, loanMillis / 50L);
     AdaptApi.scheduler().runEntity(target, () -> giveBack(target, rune), ticks);
     AdaptApi.scheduler().runEntity(player, () -> settle(player, loan), ticks + 1);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .particle(Particles.ENCHANT, 16, 0.3D, 0.5D, 0.3D, 0.6D, 0D);
+    if (!FidelityKit.fly(gear, target.location().add(0, 1, 0), player)) {
+      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
+          .particle(Particles.ENCHANT, 16, 0.3D, 0.5D, 0.3D, 0.6D, 0D);
+    }
     return Outcome.lasting(target, ticks);
   }
 

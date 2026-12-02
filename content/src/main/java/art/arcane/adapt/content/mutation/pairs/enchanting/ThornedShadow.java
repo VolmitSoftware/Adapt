@@ -3,14 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -59,8 +63,9 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
     }
     attacker.damage(thorns(player) * getConfig().damagePerThorns * byLevel(getConfig().thornsMultiplierByLevel, use.level()), THORNS, player);
     attacker.addEffect(EffectInstance.of(BLINDNESS, getConfig().blindTicks, 0));
-    fx(attacker.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SQUID_INK, 8, 0, 0.3D, 0, 0.3D, 0.02D);
+    EnchantingCues.play(this, attacker.location().add(0, 1D, 0), EnchantingDeclarations.CUE_THORN_BURST,
+        FxArgs.builder().id("p", AdaptParticles.SHADE.type()).id("fog", AdaptParticles.SMOKE_VOLUME.type()).integer("fogCount", 6)
+            .integer("count", 10).build(), FxPriority.COMBAT, player, (FxEmitter fx) -> fx.particle(Particles.SQUID_INK, 8, 0, 0.3D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -57,9 +61,10 @@ public final class PocketDisarm extends DisarmAbility<PocketDisarm.Config> {
     if (!left.isEmpty() && left.get(0).amount() >= amount) {
       return Outcome.MISSED;
     }
-    fx(dropped.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(dropped.location(), FxCue.of(UnarmedDeclarations.cue("pocket_rift")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .particle(Particles.REVERSE_PORTAL, 14, 0.2D, 0.2D, 0.2D, 0.05D, 0D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.6F, 1.4F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.6F, 1.4F));
     if (left.isEmpty()) {
       dropped.remove();
     } else {
@@ -70,7 +75,7 @@ public final class PocketDisarm extends DisarmAbility<PocketDisarm.Config> {
 
   private boolean accepts(ItemRef item, int level) {
     return level >= getConfig().anyItemLevel || ItemKinds.isTool(item) || ItemKinds.isRanged(item)
-        || (level >= getConfig().shieldLevel && ItemKinds.isShield(item));
+        || (level >= getConfig().shieldLevel && BlockingShields.isShield(item));
   }
 
   @ConfigDescription("What Disarm knocks out of a mob's hand drops into your ender chest.")

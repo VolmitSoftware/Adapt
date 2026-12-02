@@ -4,8 +4,13 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,13 +46,20 @@ public final class StillWater extends MeditationAbility<StillWater.Config> {
       }
     }
     for (EffectInstance effect : shortened) {
-      player.removeEffect(effect.type());
       int left = effect.durationTicks() - extra;
-      if (left > 0) {
-        player.addEffect(EffectInstance.of(effect.type(), left, effect.amplifier()));
+      if (left <= 0) {
+        player.removeEffect(effect.type());
+      } else {
+        player.setEffectDuration(effect.type(), left);
       }
     }
-    return !shortened.isEmpty();
+    if (shortened.isEmpty()) {
+      return false;
+    }
+    cue(player.location(), FxCue.of(UnarmedDeclarations.cue("still_water")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+        });
+    return true;
   }
 
   static boolean harmful(Id type) {

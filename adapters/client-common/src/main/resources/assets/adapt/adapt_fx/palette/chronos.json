@@ -1,0 +1,52 @@
+{
+  "skill": "adapt:chronos",
+  "color": "#42ADAA",
+  "swaps": [
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:chrono_ring"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:clock_tick"
+    },
+    {
+      "vanilla": "minecraft:reverse_portal",
+      "particle": "adapt:afterimage"
+    },
+    {
+      "vanilla": "minecraft:portal",
+      "particle": "adapt:sand_grain"
+    },
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:clock_tick",
+      "tint": "#E2C478"
+    },
+    {
+      "vanilla": "minecraft:flash",
+      "particle": "adapt:chrono_ring",
+      "tint": "#96D2FF"
+    },
+    {
+      "vanilla": "minecraft:soul",
+      "particle": "adapt:sand_grain",
+      "tint": "#C9A45C"
+    },
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:sand_grain",
+      "tint": "#EFE2BD"
+    },
+    {
+      "vanilla": "minecraft:smoke",
+      "particle": "adapt:sand_grain",
+      "tint": "#7A6A4C"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:clock_tick",
+      "tint": "#BFE6FF"
+    }
+  ]
+}

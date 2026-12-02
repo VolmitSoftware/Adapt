@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -81,8 +85,11 @@ public final class QuarryKnuckles extends PairAbility<QuarryKnuckles.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + charge.damage());
-    fx(e.entity().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.1D);
+    cue(e.entity().location().add(0, 1, 0),
+        new FxCue(PickaxesDeclarations.CUE_KNUCKLE_BURST,
+        FxArgs.builder().vector("direction", use.player().location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.1D));
     return Outcome.INSTANT;
   }
 

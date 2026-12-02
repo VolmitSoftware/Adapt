@@ -1,0 +1,39 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:ink",
+        "radius": "$radius|0.8",
+        "points": 12,
+        "y": -0.9
+      },
+      "sound": {
+        "id": "minecraft:entity.illusioner.mirror_move",
+        "volume": 0.5,
+        "pitch": 0.7
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "helix",
+        "particle": "adapt:umbra_wisp",
+        "radius": 0.5,
+        "height": 1.8,
+        "points": 12
+      }
+    },
+    {
+      "at": 4,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:shade",
+        "count": 5,
+        "spread": 0.4
+      }
+    }
+  ]
+}

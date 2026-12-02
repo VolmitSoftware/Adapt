@@ -7,6 +7,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -15,6 +17,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
 
 /**
  * Excavation leading Agility, second ability: breaking soft blocks in front of you with a shovel while sprinting keeps
@@ -46,6 +50,10 @@ public final class DiggingStride extends PairAbility<DiggingStride.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     player.setSprinting(true);
+    if (ExcavationFidelity.charge(player, ExcavationMotion.DIGGING_STRIDE, use.level(),
+        Map.of("speed", 0.35D + (0.1D * use.level())), 1)) {
+      return Outcome.INSTANT;
+    }
     int ticks = (int) Math.round(getConfig().burstTicks * byLevel(getConfig().keptByLevel, use.level()));
     player.addEffect(EffectInstance.of(SPEED, Math.max(1, ticks), 0).withParticles(false));
     return Outcome.INSTANT;

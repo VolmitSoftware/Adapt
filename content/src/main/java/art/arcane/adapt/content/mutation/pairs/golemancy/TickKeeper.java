@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -32,6 +33,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * smokers and brewing stands near a working golem advance as if you stood there.
  */
 public final class TickKeeper extends PairAbility<TickKeeper.Config> {
+  private static final int PULSE_TICKS = 20;
   public TickKeeper(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("repeater"));
     setInterval(1000);
@@ -84,13 +86,13 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
     int radius = Math.max(1, (int) Math.round(byLevel(getConfig().radiusByLevel, use.level())));
     int advanced = 0;
     for (GolemHandle golem : workers.subList(0, Math.min(workers.size(), getConfig().maxGolems))) {
-      advanced += sweep(owner, golem.entity().location(), radius, cookBoost, growChance);
+      advanced += sweep(owner, golem.entity().location(), radius, rate, cookBoost, growChance);
     }
     return advanced > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
   /** Advances every station and rolls every crop in the box around {@code center}; returns how many moved. */
-  private int sweep(PlayerRef owner, Loc center, int radius, double cookBoost, double growChance) {
+  private int sweep(PlayerRef owner, Loc center, int radius, double rate, double cookBoost, double growChance) {
     WorldRef world = center.world();
     if (world == null) {
       return 0;
@@ -106,7 +108,7 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
           int x = center.blockX() + dx;
           int z = center.blockZ() + dz;
           if (world.isChunkLoaded(x >> 4, z >> 4) && AdaptApi.scheduler().owns(world, x >> 4, z >> 4)
-              && advance(owner, world.blockAt(x, center.blockY() + dy, z), cookBoost, growChance)) {
+              && advance(owner, world.blockAt(x, center.blockY() + dy, z), rate, cookBoost, growChance)) {
             advanced++;
           }
         }
@@ -115,9 +117,13 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
     return advanced;
   }
 
-  private boolean advance(PlayerRef owner, BlockRef block, double cookBoost, double growChance) {
+  private boolean advance(PlayerRef owner, BlockRef block, double rate, double cookBoost, double growChance) {
     Id type = block.type();
     boolean furnace = ChronosAccelerate.FURNACE_TYPES.contains(type);
+    boolean ticking = furnace || ChronosAccelerate.BREWING_STAND.equals(type) || ChronosAura.growable(block);
+    if (ticking && TimePort.current().accelerate(block, 1D + rate * getConfig().tickFactorPerRate, PULSE_TICKS)) {
+      return true;
+    }
     boolean advanced;
     if (furnace) {
       FurnaceRef station = block.furnace().orElse(null);
@@ -142,6 +148,8 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
 
   @ConfigDescription("Your golems at work speed up crops, furnaces, smokers and brewing stands around them.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Extra tick speed per point of rate where blocks can tick faster, so 2 at rate 1 runs a block three times as fast.", impact = "Higher values speed nearby blocks up more.")
+    double tickFactorPerRate = 2D;
     @ConfigDoc(value = "Blocks around a working golem its aura reaches at levels 1, 2 and 3.", impact = "Higher values speed up a wider area.")
     double[] radiusByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Share of your Accelerate's rate the aura applies each second at levels 1, 2 and 3.", impact = "Higher values speed things up more.")

@@ -24,6 +24,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +38,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,7 +52,6 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 import java.util.concurrent.ThreadLocalRandom;
 public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakablePact.Config> {
   public static final Id ID = Id.adapt("pickaxe/unbreakable_pact");
@@ -109,19 +113,24 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
       e.setCancelled(true);
       addStat(p, "pickaxe.unbreakable-pact.damage-ignored", e.damage());
       if (ThreadLocalRandom.current().nextDouble() < 0.2) {
-        fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-            .particle(Particles.WAX_ON, 2, 0, 0.2, 0, 0.15, 0.01);
+        AxeFidelity.cue(this, p, PickaxesDeclarations.CUE_PACT_BAND, FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC,
+            p, () -> AxeFidelity.cue(this, p, PickaxesDeclarations.CUE_PACT_BAND,
+            FxArgs.builder().flag("saved", true).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+            () -> fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+            .particle(Particles.WAX_ON, 2, 0, 0.2, 0, 0.15, 0.01)));
       }
       return;
     }
 
     if (PickaxePact.spare(e)) {
       addStat(p, "pickaxe.unbreakable-pact.saves", 1);
-      fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+      cue(p.location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_PACT_SNAP, FxArgs.builder()
+              .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
           .particle(Particles.CRIT, 10, 0, 0.2, 0, 0.3, 0.1)
           .particle(Particles.CRIT, 6, 0, 0.2, 0, 0.3, 0.05)
           .ring(Particles.WAX_ON, 0.5D, 12, 0.1D)
-          .chord(Sounds.BLOCK_ANVIL_PLACE, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 0.8f, Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.0f);
+          .chord(Sounds.BLOCK_ANVIL_PLACE, 0.4f, 1.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 0.8f, Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.0f));
     }
   }
 

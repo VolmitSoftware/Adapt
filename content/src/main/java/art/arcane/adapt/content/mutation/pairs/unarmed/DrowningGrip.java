@@ -4,14 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -69,15 +72,16 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
         return;
       }
       Vec3 velocity = target.velocity();
-      if (velocity.y() > -getConfig().sinkSpeed) {
+      if (HoldPort.current().holding(target).isEmpty() && velocity.y() > -getConfig().sinkSpeed) {
         target.setVelocity(new Vec3(velocity.x(), -getConfig().sinkSpeed, velocity.z()));
       }
       if ((ticks - tick) % 20 == 0) {
         target.setRemainingAir(Math.max(-20, target.remainingAir() - drain));
       }
     }, 1L, 1L, null));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.BUBBLE, 12, 0.3D, 0.4D, 0.3D, 0.05D, 0D);
+    UnarmedFx.cue(this, target, UnarmedDeclarations.cue("drowning"),
+        FxArgs.builder().integer("ticks", ticks).integer("bubbles", byLevel(getConfig().bubblesByLevel, use.level())).build(),
+        use.player(), (FxEmitter fx) -> fx.particle(Particles.BUBBLE, 12, 0.3D, 1.4D, 0.3D, 0.05D, 0D));
     return Outcome.lasting(target, ticks);
   }
 

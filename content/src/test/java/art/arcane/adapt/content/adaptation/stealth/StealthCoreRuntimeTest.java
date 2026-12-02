@@ -50,6 +50,22 @@ class StealthCoreRuntimeTest {
   }
 
   @Test
+  void awarenessIsShutWhenUnseenFullWhenSpottedAndRisesBetween() {
+    assertThat(StealthCore.awareness(StealthCore.ThreatLevel.NONE, 1D, 0.2D, 0.2D, 1D, 14D, 15)).isZero();
+    assertThat(StealthCore.awareness(StealthCore.ThreatLevel.CAN_DETECT, 0.2D, 0.2D, 0.2D, 14D, 14D, 0)).isEqualTo(1D);
+
+    double edge = StealthCore.awareness(StealthCore.ThreatLevel.ALMOST_DETECT, 0D, 0.2D, 0.2D, 14D, 14D, 0);
+    double facing = StealthCore.awareness(StealthCore.ThreatLevel.ALMOST_DETECT, 0.19D, 0.2D, 0.2D, 14D, 14D, 0);
+    double close = StealthCore.awareness(StealthCore.ThreatLevel.ALMOST_DETECT, 0.19D, 0.2D, 0.2D, 2D, 14D, 0);
+    double lit = StealthCore.awareness(StealthCore.ThreatLevel.ALMOST_DETECT, 0.19D, 0.2D, 0.2D, 2D, 14D, 15);
+
+    assertThat(edge).isGreaterThan(0D);
+    assertThat(facing).isGreaterThan(edge);
+    assertThat(close).isGreaterThan(facing);
+    assertThat(lit).isGreaterThan(close).isLessThan(1D);
+  }
+
+  @Test
   void aggregateDetectionFailsClosedUntilACompleteClearSampleExists() {
     assertThat(StealthCore.cachedUndetected(true, true, true, false)).isTrue();
     assertThat(StealthCore.cachedUndetected(true, true, false, false)).isFalse();

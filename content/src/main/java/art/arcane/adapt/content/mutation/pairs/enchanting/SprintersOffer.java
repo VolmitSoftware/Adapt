@@ -4,7 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -65,8 +69,9 @@ public final class SprintersOffer extends PairAbility<SprintersOffer.Config> {
     int level = use.level();
     InventoryRef menu = player.openMenuInventory();
     AdaptApi.scheduler().runEntity(player, () -> stamp(player, menu, level), 1L);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 8, 0, 0.3D, 0, 0.3D, 0.02D);
+    EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_SPRINT_STAMP, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.CLOUD, 8, 0, 0.3D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -81,6 +86,9 @@ public final class SprintersOffer extends PairAbility<SprintersOffer.Config> {
     }
     ItemRef stamped = piece.copy();
     stamped.data().set(STAMP, level);
+    if (EnchantingCues.registered()) {
+      EnchantingDeclarations.LANDING_STAMP.write(stamped, "I".repeat(Math.max(1, Math.min(level, 3))));
+    }
     menu.setItem(0, stamped);
   }
 
@@ -92,6 +100,10 @@ public final class SprintersOffer extends PairAbility<SprintersOffer.Config> {
     int stamp = Math.max(stampOf(player.equipment(EquipmentSlot.FEET)), stampOf(player.equipment(EquipmentSlot.LEGS)));
     if (stamp > 0) {
       e.setDamage(e.damage() * (1D - byLevel(getConfig().fallCutByLevel, stamp)));
+      EnchantingCues.play(this, player.location(), EnchantingDeclarations.CUE_FEATHER_LAND,
+          FxArgs.builder().id("p", AdaptParticles.DUSTWAVE.type()).integer("count", 6).build(), FxPriority.AMBIENT, player,
+          (FxEmitter ignored) -> {
+          });
     }
   }
 

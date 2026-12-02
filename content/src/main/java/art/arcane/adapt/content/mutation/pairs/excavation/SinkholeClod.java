@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +35,7 @@ public final class SinkholeClod extends PairAbility<SinkholeClod.Config> {
 
   public SinkholeClod(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -47,7 +52,10 @@ public final class SinkholeClod extends PairAbility<SinkholeClod.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       fire(hit.owner(), hit.target(), hit.impact(), false);
     }
@@ -68,9 +76,13 @@ public final class SinkholeClod extends PairAbility<SinkholeClod.Config> {
     }
     Loc from = use.target().location();
     use.target().teleport(hole.withRotation(from.yaw(), from.pitch()), TeleportCause.PLUGIN);
-    fx(from.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.PORTAL, 16, 0, 0.5D, 0, 0.4D, 0.2D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 0.8F);
+    ExcavationFidelity.cue(this, hole, "sinkhole", FxArgs.builder().flag("rise", true).build(), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+        });
+    ExcavationFidelity.cue(this, from, "sinkhole", FxArgs.builder().flag("rise", false).build(), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+            .particle(Particles.PORTAL, 16, 0, 1.5D, 0, 0.4D, 0.2D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 0.8F));
     return Outcome.INSTANT;
   }
 

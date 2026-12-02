@@ -4,12 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
+import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +32,8 @@ import java.util.List;
  * marks more than one structure.
  */
 public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
+  private Subscription pulseHook = Subscription.NONE;
+
   private static final Id LINE_BLOCK = Id.minecraft("yellow_stained_glass");
   private static final Rgb LINE_COLOR = new Rgb(255, 200, 60);
 
@@ -45,19 +49,26 @@ public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (!PairFinds.pulseClick(e)) {
-      return;
+    if (PairFinds.pulseClick(e)) {
+      pulsed(e.player());
     }
-    PlayerRef player = e.player();
+  }
+
+  private void pulsed(PlayerRef player) {
     if (getActiveLevel(player) <= 0 || PairFinds.heightAboveGround(player, getConfig().minimumHeight) < getConfig().minimumHeight) {
       return;
     }
     fire(player, null, player.location(), false);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    pulseHook = DiscoveryCartographerPulse.PRESSES.after(this, this::pulsed);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -89,7 +100,16 @@ public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
     for (int index = 0; index < found.size(); index++) {
       Vec3 direction = found.get(index).position().subtract(eye.position()).normalize();
       Loc start = eye.add(direction.multiply(0.65D));
-      ViewerDisplayPort.current().showLine(getId().toString(), "mark-" + index, player, start,
+      Loc spot = found.get(index);
+      boolean beamed = MarkViews.beam(getId().toString(), "beam-" + index, player, new Loc(spot.world(), spot.x(), eye.y(), spot.z()),
+          LINE_COLOR, getConfig().lineTicks * 4);
+      double horizontal = Math.sqrt((direction.x() * direction.x()) + (direction.z() * direction.z()));
+      if (beamed && horizontal > 0.0D) {
+        DiscoverySixthSense.pointTowards(this, player, "mark-" + index, direction.x() / horizontal, direction.z() / horizontal,
+            Math.sqrt(spot.distanceSquared(eye)), getConfig().lineTicks);
+        continue;
+      }
+      MarkViews.line(getId().toString(), "mark-" + index, player, start,
           start.add(direction.multiply(8D)), AdaptApi.platform().host().items().blockState(LINE_BLOCK), LINE_COLOR,
           0.09D, getConfig().lineTicks);
     }
@@ -98,7 +118,8 @@ public final class LookoutPulse extends PairAbility<LookoutPulse.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    pulseHook.cancel();
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

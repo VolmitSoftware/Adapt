@@ -26,6 +26,8 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.sword.SwordsCrimsonCyclone;
 
 /**
  * Swords leading Seaborne, first ability: a Crimson Cyclone slash in water or rain drags the creatures around you in,
@@ -105,10 +107,10 @@ public final class WhirlpoolCyclone extends PairAbility<WhirlpoolCyclone.Config>
     if (pulled == 0 && (wet.isEmpty() || pulses == 0)) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location(), SwordsCrimsonCyclone.cycloneCue(byLevel(getConfig().pullRadiusByLevel, level), 2), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.SPLASH, byLevel(getConfig().pullRadiusByLevel, level), 18, 0.2D)
         .burst(Particles.BUBBLE, 12, 0.6D)
-        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.7F, 0.9F);
+        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.7F, 0.9F));
     return Outcome.INSTANT;
   }
 

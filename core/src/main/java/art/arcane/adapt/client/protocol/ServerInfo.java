@@ -3,9 +3,17 @@ package art.arcane.adapt.client.protocol;
 import java.util.Objects;
 
 /** {@code capabilityMask} is what the server supports; the negotiated mask is its intersection with the client's. */
-public record ServerInfo(String platform, String minecraftVersion, int capabilityMask) {
+public record ServerInfo(ServerTier tier, BuildStamp build, int capabilityMask) {
   public ServerInfo {
-    Objects.requireNonNull(platform, "platform");
-    Objects.requireNonNull(minecraftVersion, "minecraftVersion");
+    Objects.requireNonNull(tier, "tier");
+    Objects.requireNonNull(build, "build");
+  }
+
+  public String platform() {
+    return build.loader();
+  }
+
+  public String minecraftVersion() {
+    return build.minecraftVersion();
   }
 }

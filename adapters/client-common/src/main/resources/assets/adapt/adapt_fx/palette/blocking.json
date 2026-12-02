@@ -1,0 +1,28 @@
+{
+  "skill": "adapt:blocking",
+  "color": "#7BA0D3",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:guard_spark"
+    },
+    {
+      "vanilla": "minecraft:enchanted_hit",
+      "particle": "adapt:guard_spark",
+      "tint": "#9FC6FF"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:ward_glyph"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:ward_glyph",
+      "tint": "#F2B15A"
+    },
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:ward_glyph"
+    }
+  ]
+}

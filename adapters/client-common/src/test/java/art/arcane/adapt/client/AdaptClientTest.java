@@ -1,5 +1,6 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.client.link.ClientRefusal;
 import art.arcane.adapt.client.config.ClientConfig;
 import art.arcane.adapt.client.net.ClientNet;
 import art.arcane.adapt.client.net.ClientTransport;
@@ -72,7 +73,7 @@ class AdaptClientTest {
             @Override
             public void send(byte[] frame) {
             }
-        }, ClientConfig.memory());
+        }, ClientConfig.memory(), () -> ClientTestBuilds.BUILD, (ClientRefusal refusal) -> { });
     }
 
     @Test

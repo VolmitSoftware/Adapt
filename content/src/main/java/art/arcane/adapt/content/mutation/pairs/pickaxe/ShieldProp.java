@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -20,6 +25,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,12 +83,16 @@ public final class ShieldProp extends PairAbility<ShieldProp.Config> {
     windows.put(player.uuid(), new Window(window.startedAt(), window.caught() + 1));
     e.setCancelled(true);
     e.entity().remove();
+    Loc struck = e.entity().location();
     ItemRef drop = AdaptApi.platform().host().items().create(e.to().type(), 1);
     if (drop != null && !drop.isEmpty()) {
       player.world().dropItem(player.location().position(), drop);
     }
-    fx(player.location().add(0, 1.5D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F);
+    Vec3 look = player.eyeLocation().direction().normalize();
+    Loc shield = player.eyeLocation().add(look.x() * 0.5D, 0.3D, look.z() * 0.5D);
+    cue(shield, new FxCue(PickaxesDeclarations.CUE_SHIELD_PROP, FxArgs.builder()
+            .number("dy", struck.y() - shield.y()).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, player,
+        (FxEmitter fx) -> fx.sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F));
     return Outcome.INSTANT;
   }
 
@@ -92,7 +102,7 @@ public final class ShieldProp extends PairAbility<ShieldProp.Config> {
       Loc at = player.location();
       if (at.blockX() == block.x() && at.blockZ() == block.z()
           && (at.blockY() == block.y() || at.blockY() + 1 == block.y())
-          && ItemKinds.isShield(player.inventory().offHand()) && ItemKinds.isPickaxe(player.inventory().mainHand())
+          && BlockingShields.isShield(player.inventory().offHand()) && ItemKinds.isPickaxe(player.inventory().mainHand())
           && getActiveLevel(player) > 0) {
         return player;
       }

@@ -24,17 +24,22 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -43,6 +48,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -51,6 +57,10 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
   public static final PlayerPreference<DiscoveryPreferences.Reserve> XP_RESERVE = DiscoveryPreferences.reserve("xp-reserve", Text.key("adapt.discovery.preferences.discoverybettermending.xp-reserve"));
   static final Id MENDING = Id.minecraft("mending");
   public static final PlayerPreference<CommonPreferences.Scale> REPAIR_LIMIT = CommonPreferences.scale("repair-limit", Text.key("adapt.discovery.preferences.discoverybettermending.repair-limit"));
+
+  /** Better Mending's pairs and upgrade, run around its own press on the binding. */
+  public static final PressChain PRESSES = new PressChain();
+  private Subscription mendKey = Subscription.NONE;
 
   public DiscoveryBetterMending() {
     super(ID);
@@ -86,14 +96,29 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    mendKey = BindingRoute.on(DiscoveryDeclarations.BETTER_MENDING, (PlayerRef p) -> PRESSES.reaches(p, this),
+        (PlayerRef p) -> PRESSES.run(this, p, (PlayerRef pressed) -> press(pressed, null)));
+  }
+
+  @Override
+  public void unregister() {
+    mendKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    if (!XpMending.isPress(e)) {
+    if (!XpMending.isPress(e) || !e.player().isSneaking()
+        || !BindingRoute.vanilla(e.player(), DiscoveryDeclarations.BETTER_MENDING)) {
       return;
     }
+    press(e.player(), e);
+  }
 
-    PlayerRef p = e.player();
-    int level = getActiveLevel(p, PlayerRef::isSneaking);
+  private void press(PlayerRef p, @Nullable PlayerInteractEvent e) {
+    int level = getActiveLevel(p);
     if (level <= 0 || UnityPrime.covers(this, p)) {
       return;
     }
@@ -109,7 +134,8 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
 
     int currentDamage = press.damageBefore();
     int newDamage = press.damageAfter();
-    timeline(p, FxKind.AESTHETIC, p)
+    FxArgs glint = FxArgs.builder().integer("from", currentDamage).integer("to", newDamage).build();
+    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_MEND_GLINT, glint, FxKind.AESTHETIC, p, 8, () -> timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(16)
@@ -128,7 +154,7 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
                 .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.65F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.9F);
           }
         })
-        .start();
+        .start());
 
     xp(p, Math.max(1D, (currentDamage - newDamage) * getConfig().skillXpPerDurability));
     addStat(p, "discovery.better-mending.durability-restored", restoredDurability(currentDamage, currentDamage - newDamage));

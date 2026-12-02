@@ -3,14 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +21,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Taming leading Seaborne, third ability: a kill your pet lands in water gives you Dolphin's Grace and Conduit Power. */
 public final class DrownedGlory extends PairAbility<DrownedGlory.Config> {
@@ -48,7 +52,9 @@ public final class DrownedGlory extends PairAbility<DrownedGlory.Config> {
     int ticks = byLevel(getConfig().ticksByLevel, use.level());
     player.addEffect(EffectInstance.of(DOLPHINS_GRACE, ticks, 0));
     player.addEffect(EffectInstance.of(CONDUIT_POWER, ticks, 0));
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 12, 0.5D);
+    Loc from = use.target() == null ? player.location().add(0, 1, 0) : use.target().location().add(0, 0.5D, 0);
+    GuardFx.cue(this, from, TamingDeclarations.CUE_BUBBLE_TRAIL, PetFx.span(from, player.location().add(0, 1, 0)),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx.burst(Particles.BUBBLE, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

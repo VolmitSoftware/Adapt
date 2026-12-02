@@ -33,6 +33,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
@@ -45,6 +47,7 @@ import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -182,6 +185,10 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
   }
 
   void auraFx(PlayerRef owner, MobRef golem) {
+    if (LayerPort.current().showing(golem, GolemancyDeclarations.LAYER_FILIGREE)
+        || LayerPort.current().show(golem, LayerSpec.of(GolemancyDeclarations.LAYER_FILIGREE).tint(AURA_COLOR))) {
+      return;
+    }
     fx(golem, FxPriority.AMBIENT, FxKind.AESTHETIC, owner).dustRing(AURA_COLOR, AURA_RADIUS, AURA_POINTS, AURA_SIZE);
   }
 

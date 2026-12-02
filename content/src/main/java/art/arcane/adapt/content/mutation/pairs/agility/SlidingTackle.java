@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -30,8 +34,11 @@ import java.util.UUID;
  * and your first hit on it lands with Predator Focus already built.
  */
 public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
+  private static final Id CUE_TRIP = Id.adapt("agility/sliding_tackle");
+  private static final Id LAYER_TRIPPED = LayerLook.declare(Id.adapt("agility/tripped"), LayerLook.crack(LayerLook.Anchor.FEET));
   private static final Id SLOWNESS = Id.minecraft("slowness");
-  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter();
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
+      this, this::watchesSlide, this::onSlide);
   private final Map<UUID, UUID> swept = playerState();
 
   public SlidingTackle(MutationSlot slot) {
@@ -45,19 +52,22 @@ public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      slides.before(e);
-    }
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (slides.started(e)) {
-      PathSweep.follow(player, getConfig().sweepTicks, getConfig().reach, 1, () -> AgilityMoves.sliding(player),
-          (LivingRef target) -> getActiveDamageLevel(player, target) > 0
-              && fire(player, target, target.location(), false));
-    }
+    slides.after(e);
+  }
+
+  private boolean watchesSlide(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onSlide(PlayerRef player) {
+    PathSweep.follow(player, getConfig().sweepTicks, getConfig().reach, 1, () -> AgilityMoves.sliding(player),
+        (LivingRef target) -> getActiveDamageLevel(player, target) > 0
+            && fire(player, target, target.location(), false));
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -78,9 +88,12 @@ public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
     target.setVelocity(Vec3.ZERO);
     target.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().holdAmplifier));
     swept.put(use.player().uuid(), target.uuid());
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(LAYER_TRIPPED).forTicks(ticks));
+    }
+    cue(target.location(), AgilityMoves.cue(CUE_TRIP, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .ring(Particles.CRIT, 0.8D, 8, 0.1D)
-        .sound(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.8F, 1F);
+        .sound(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.8F, 1F));
     return Outcome.lasting(target, ticks);
   }
 

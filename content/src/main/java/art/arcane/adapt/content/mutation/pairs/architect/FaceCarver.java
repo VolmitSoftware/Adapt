@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import java.util.ArrayList;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -76,15 +80,26 @@ public final class FaceCarver extends PairAbility<FaceCarver.Config> {
     PickaxeAutosmelt autosmelt = owned(PickaxeAutosmelt.ID, PickaxeAutosmelt.class);
     boolean smelts = autosmelt != null && Parents.level(autosmelt, player) > 0;
     int perBlock = byLevel(getConfig().durabilityByLevel, use.level());
-    int carved = 0;
+    List<BlockRef> carvable = new ArrayList<>();
     for (BlockRef block : face) {
-      ItemRef pickaxe = player.inventory().offHand();
-      if (!ItemKinds.isPickaxe(pickaxe) || !canBlockBreak(player, block.location())
-          || (pickaxe.maxDamage() > 0 && !pickaxe.isUnbreakable() && pickaxe.damage() + perBlock >= pickaxe.maxDamage())) {
+      if (!canBlockBreak(player, block.location())) {
         break;
       }
-      if (Mutations.farmed(block)) {
-        continue;
+      if (!Mutations.farmed(block)) {
+        carvable.add(block);
+      }
+    }
+    ItemRef held = player.inventory().offHand();
+    if (!ItemKinds.isPickaxe(held)
+        || (held.maxDamage() > 0 && !held.isUnbreakable() && held.damage() + perBlock >= held.maxDamage())) {
+      carvable.clear();
+    }
+    int carved = carvable.size();
+    Waves.run(player, carvable, (BlockRef block) -> {
+      ItemRef pickaxe = player.inventory().offHand();
+      if (block.type().isAir() || !ItemKinds.isPickaxe(pickaxe)
+          || (pickaxe.maxDamage() > 0 && !pickaxe.isUnbreakable() && pickaxe.damage() + perBlock >= pickaxe.maxDamage())) {
+        return;
       }
       Id ore = block.type();
       List<ItemRef> drops = block.drops(pickaxe, player);
@@ -97,9 +112,8 @@ public final class FaceCarver extends PairAbility<FaceCarver.Config> {
         pickaxe.setDamage(pickaxe.damage() + perBlock);
         player.inventory().setOffHand(pickaxe);
       }
-      fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.blockCrack(block.state()), 3, 0.3D);
-      carved++;
-    }
+      cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.FACE_CARVE), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.blockCrack(block.state()), 3, 0.3D));
+    });
     if (carved == 0) {
       return Outcome.MISSED;
     }

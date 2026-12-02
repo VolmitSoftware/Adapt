@@ -1,0 +1,28 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:afterimage",
+        "count": 2,
+        "spread": 0.2
+      },
+      "sound": {
+        "id": "minecraft:block.amethyst_block.chime",
+        "volume": 0.5,
+        "pitch": 0.8
+      }
+    },
+    {
+      "at": 1,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:shade",
+        "count": 4,
+        "spread": 0.3
+      }
+    }
+  ]
+}

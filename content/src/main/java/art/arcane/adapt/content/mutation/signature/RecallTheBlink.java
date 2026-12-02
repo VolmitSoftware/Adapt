@@ -1,19 +1,24 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
+import art.arcane.adapt.content.adaptation.chronos.ChronosServerSnap;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,7 +40,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * back to where you left, with at least the health you had there. Never into a place you may not enter.
  */
 public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
+  private Subscription triggerHook = Subscription.NONE;
   private final Map<UUID, Departure> departures = new ConcurrentHashMap<>();
+  private final Map<UUID, Snap> snapping = new ConcurrentHashMap<>();
+  private final ChronosServerSnap snap = new ChronosServerSnap(this::snapped);
 
   public RecallTheBlink(MutationSlot slot) {
     super(slot);
@@ -57,22 +65,45 @@ public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     PlayerRef player = e.player();
-    if (e.from() != null && RiftTeleports.byRift(e) && getActiveLevel(player) > 0) {
-      departures.put(player.uuid(), new Departure(e.from(), player.health(), System.currentTimeMillis()));
+    int level = getActiveLevel(player);
+    if (e.from() != null && RiftTeleports.byRift(e) && level > 0) {
+      Loc from = RiftTeleports.departure(e);
+      departures.put(player.uuid(), new Departure(from, player.health(), System.currentTimeMillis()));
+      ChronosFidelity.accent(this, from, ChronosCues.RECALL_BLINK, FxArgs.builder()
+          .number("ticks", windowMillis(level) / 50D).build(), player);
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    triggerHook = ChronosRewind.PRESSES.takeover(this, this::triggered);
+  }
+
+  @Override
+  public void unregister() {
+    triggerHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
-    if (SignatureKit.clockSwap(e) && departures.containsKey(player.uuid()) && getActiveLevel(player) > 0) {
+    if (SignatureKit.clockSwap(e) && departures.containsKey(player.uuid())
+        && getActiveLevel(player) > 0) {
       SignatureKit.settle(e, fire(player, null, player.location(), false));
     }
+  }
+
+  private boolean triggered(PlayerRef player) {
+    return departures.containsKey(player.uuid()) && getActiveLevel(player) > 0
+        && SignatureKit.taken(player, fire(player, null, player.location(), false));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     departures.remove(e.player().uuid());
+    snapping.remove(e.player().uuid());
+    snap.forget(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -96,6 +127,10 @@ public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
     }
     departures.remove(player.uuid(), departure);
     Loc left = player.location();
+    if (snap.snap(player, back)) {
+      snapping.put(player.uuid(), new Snap(departure, left, back));
+      return Outcome.INSTANT;
+    }
     CompletableFuture<Boolean> teleport;
     try {
       teleport = player.teleport(back, TeleportCause.PLUGIN);
@@ -118,6 +153,27 @@ public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
   long windowMillis(int level) {
     return (long) (PairAbility.scaled(level, getMaxLevel(), getConfig().windowSecondsAtFirstLevel,
         getConfig().windowSecondsAtTopLevel) * 1000D);
+  }
+
+  /** The predicted snap reached the departure point: restore health and play the arrival. */
+  private void snapped(PlayerRef player, MotionResult result) {
+    Snap trip = snapping.remove(player.uuid());
+    if (trip == null) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> {
+      if (!player.isOnline() || player.isDead()) {
+        return;
+      }
+      player.teleport(player.location(), TeleportCause.PLUGIN);
+      player.setHealth(Math.min(player.maxHealth(), Math.max(player.health(), trip.departure().health())));
+      ChronosRewind.departFx(this, player, trip.left(), trip.back());
+      ChronosRewind.arriveFx(this, player);
+      ChronosSoundFX.playRewindFinish(this, player);
+    });
+  }
+
+  private record Snap(Departure departure, Loc left, Loc back) {
   }
 
   private record Departure(Loc from, double health, long at) {

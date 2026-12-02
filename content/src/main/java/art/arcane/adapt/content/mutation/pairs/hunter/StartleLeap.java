@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -20,6 +24,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
 
 /**
  * Hunter leading Agility, first ability: a hit that lands on you mid sprint throws you clear of the attacker, and
@@ -59,13 +65,16 @@ public final class StartleLeap extends PairAbility<StartleLeap.Config> {
       return Outcome.MISSED;
     }
     double push = byLevel(getConfig().throwBlocksByLevel, use.level()) * getConfig().pushPerBlock;
-    player.setVelocity(away.normalize().multiply(push).withY(getConfig().lift));
+    if (!HunterFidelity.arm(player, HunterFidelity.KERNEL_STARTLE_LEAP, use.level(),
+        Map.of("speed", push, "lift", getConfig().lift))) {
+      player.setVelocity(away.normalize().multiply(push).withY(getConfig().lift));
+    }
     if (HunterKit.reacts(player, BloodFrenzy.ID)) {
       double longer = byLevel(getConfig().longerByLevel, use.level());
       HunterKit.boost(player, HunterKit.REGENERATION, 0, 1D + longer, 0);
       player.addEffect(EffectInstance.of(HunterKit.SPEED, (int) Math.round(getConfig().frenzySpeedTicks * longer), 0));
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 6, 0.3D);
+    cue(player, new FxCue(HunterFidelity.CUE_STARTLE_LEAP, FxArgs.builder().vector("direction", away).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

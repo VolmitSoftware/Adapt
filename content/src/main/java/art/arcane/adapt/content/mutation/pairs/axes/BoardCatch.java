@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,10 +13,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ClientStatePort;
+import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
@@ -27,8 +30,10 @@ import art.arcane.adapt.platform.value.Loc;
  * it arrives to catch it, which adds a Counter Guard stack and cuts the axe's throw cooldown.
  */
 public final class BoardCatch extends PairAbility<BoardCatch.Config> {
+  private static final int CATCH_GRACE_TICKS = 3;
   public BoardCatch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_trapdoor"));
+    AxesKit.onImpact(Id.adapt("axes/pair/board_catch"), this::impact);
   }
 
   @Override
@@ -39,33 +44,45 @@ public final class BoardCatch extends PairAbility<BoardCatch.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || !(e.hitEntity() instanceof LivingRef) || getActiveLevel(player) <= 0
-        || !player.world().uid().equals(ball.world().uid())) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (!(impact.hitEntity() instanceof LivingRef) || getActiveLevel(player) <= 0
+        || !player.world().uid().equals(impact.at().world().uid())) {
       return;
     }
-    fire(player, null, ball.location(), false, ball);
+    fire(player, null, impact.at(), false, impact);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Impact ball = context(AxesKit.Impact.class);
     Loc impact = use.at();
     PlayerRef player = use.player();
     double range = byLevel(getConfig().rangeByLevel, use.level());
     if (ball == null || impact == null || impact.distanceSquared(player.location()) > range * range) {
       return Outcome.MISSED;
     }
-    Id held = AxesKit.hold(player, ball.uuid());
+    Id held = AxesKit.hold(player, ball.axe());
     if (held == null) {
       return Outcome.MISSED;
     }
-    Id axe = ball.item().type();
+    Id axe = ball.axeType();
     int level = use.level();
     long ticks = Math.max(1L, Math.round(Math.ceil(impact.distance(player.location()) / getConfig().returnSpeed)));
-    fx(impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .line(Particles.CRIT, player.location().x(), player.location().y() + 1D, player.location().z(), 8);
+    if (!ball.modded()) {
+      fx(impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
+          .line(Particles.CRIT, player.location().x(), player.location().y() + 1D, player.location().z(), 8);
+    }
+    ClientStatePort client = ClientStatePort.current();
+    if (ball.modded() && client.renders(player)) {
+      client.guardWindow(player, (int) ticks + CATCH_GRACE_TICKS);
+    }
     if (!AdaptApi.scheduler().runEntity(player, () -> arrive(player, held, axe, level), ticks)) {
       arrive(player, held, axe, level);
     }
@@ -78,10 +95,12 @@ public final class BoardCatch extends PairAbility<BoardCatch.Config> {
       return;
     }
     GuardStacks.add(player, getConfig().guardCap);
-    AxesKit.cutThrowCooldown(player, axe, byLevel(getConfig().cooldownCutByLevel, level));
-    fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 8, 0.3D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.3F);
+    AxeThrow.scaleCooldown(player, axe, 1D - byLevel(getConfig().cooldownCutByLevel, level));
+    AxesKit.cue(this, player.eyeLocation(), AxesDeclarations.CUE_BOARD_CATCH,
+        FxArgs.builder().number("stacks", GuardStacks.held(player)).build(), FxPriority.COMBAT, player,
+        () -> fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+            .burst(Particles.CRIT, 8, 0.3D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.3F));
   }
 
   @ConfigDescription("A thrown axe that hits bounces back; raising your shield as it arrives catches it for a Counter Guard stack.")

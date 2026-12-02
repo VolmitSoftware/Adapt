@@ -10,6 +10,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -85,7 +87,10 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
         thrown++;
       }
     }
-    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.GUST, 1.5D, 10, 0.1D);
+    if (!ShockPort.current().available() || !ShockPort.current().shock(center,
+        new ShockSpec(getConfig().throwRadius, Math.max(0.5D, Math.min(3D, drop / 4D)), 10, use.player()))) {
+      fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.GUST, 1.5D, 10, 0.1D);
+    }
     return Outcome.INSTANT;
   }
 

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterInvis;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -65,7 +69,11 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    hidden.put(player.uuid(), System.currentTimeMillis() + byLevel(getConfig().hiddenMillisByLevel, use.level()));
+    long hiddenMillis = byLevel(getConfig().hiddenMillisByLevel, use.level());
+    hidden.put(player.uuid(), System.currentTimeMillis() + hiddenMillis);
+    if (HudStatus.capable(player.uuid())) {
+      HudStatus.duration(player.uuid(), this, System.currentTimeMillis(), hiddenMillis);
+    }
     double radius = getConfig().dropRadius;
     for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
       if (entity instanceof MobRef mob) {
@@ -75,7 +83,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
         }
       }
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 8, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(HunterPairCues.AMBUSH), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

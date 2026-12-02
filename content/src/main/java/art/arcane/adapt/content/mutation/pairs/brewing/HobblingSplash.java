@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -71,14 +75,19 @@ public final class HobblingSplash extends PairAbility<HobblingSplash.Config> {
           || !canDamageTarget(use.player(), living)) {
         continue;
       }
-      living.addEffect(EffectInstance.of(JUMP_BOOST, ticks, NO_JUMP).withParticles(false).withIcon(false));
+      if (BrewingDeclarations.registered()) {
+        Brews.mark(living, AdaptIds.Effects.HOBBLED, ticks, 1);
+      } else {
+        living.addEffect(EffectInstance.of(JUMP_BOOST, ticks, NO_JUMP).withParticles(false).withIcon(false));
+      }
       if (living instanceof PlayerRef target) {
         AdaptAttributeService.get().removeAll(target, AgilityWindUp.ID.toString());
         AdaptAttributeService.get().removeAll(target, AgilityArmorUp.ID.toString());
       }
       hobbledUntil.put(living.uuid(), now + byLevel(getConfig().perTargetMillisByLevel, use.level()));
-      fx(living.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-          .particle(Particles.ITEM_SLIME, 6, 0.3D, 0.1D, 0.3D, 0D, 0D);
+      cue(living.location(), FxCue.of(BrewingDeclarations.Cues.SHACKLE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fallback) -> fallback
+          .particle(Particles.ITEM_SLIME, 6, 0.3D, 0.1D, 0.3D, 0D, 0D));
       hobbled++;
     }
     return hobbled > 0 ? Outcome.INSTANT : Outcome.MISSED;

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.ProjectileCooperativeKeys;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
@@ -7,6 +8,7 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.ProjectileSnapshot;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -77,6 +79,25 @@ public final class RiftPearlRicochets {
     e.setCancelled(true);
     projectile.remove();
     return snapshot.spawn(from, velocity, thrower, (ProjectileRef copy) -> copy.data().set(key, bounced));
+  }
+
+  /**
+   * Where a cancelled hit lets the projectile fly on (mod servers), bounces the struck projectile itself: the hit is
+   * cancelled, it moves to {@code from} and leaves at {@code velocity}, one bounce more under {@code key}, so viewers
+   * keep the same entity with its spin and tint. False elsewhere, and the caller uses {@link #rebound}.
+   */
+  public static boolean reboundInPlace(ProjectileHitEvent e, Loc from, Vec3 velocity, DataKey<Integer> key) {
+    ProjectileRef projectile = e.projectile();
+    if (!BoltPort.current().available() || !projectile.isValid()) {
+      return false;
+    }
+    int bounced = bounces(projectile.data(), key) + 1;
+    e.setCancelled(true);
+    projectile.data().set(key, bounced);
+    projectile.teleport(from.withRotation(projectile.location().yaw(), projectile.location().pitch()),
+        TeleportCause.PLUGIN);
+    projectile.setVelocity(velocity);
+    return true;
   }
 
   /** Just off the face the projectile hit, where a bounced copy starts. */

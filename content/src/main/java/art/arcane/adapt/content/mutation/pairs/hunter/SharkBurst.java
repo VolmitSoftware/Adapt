@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +22,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
 
 /** Hunter leading Seaborne, second ability: a hit taken while swimming throws you forward in a burst of swim speed. */
 public final class SharkBurst extends PairAbility<SharkBurst.Config> {
@@ -48,9 +54,12 @@ public final class SharkBurst extends PairAbility<SharkBurst.Config> {
       return Outcome.MISSED;
     }
     double speed = byLevel(getConfig().speedByLevel, use.level());
-    player.setVelocity(look.normalize().multiply(getConfig().swimSpeed * speed));
+    if (!HunterFidelity.arm(player, HunterFidelity.KERNEL_SHARK_BURST, use.level(),
+        Map.of("speed", getConfig().swimSpeed * speed))) {
+      player.setVelocity(look.normalize().multiply(getConfig().swimSpeed * speed));
+    }
     player.addEffect(EffectInstance.of(DOLPHINS_GRACE, getConfig().burstTicks, 0));
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 10, 0.4D);
+    cue(player, new FxCue(HunterFidelity.CUE_SHARK_BURST, FxArgs.builder().vector("direction", look).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.BUBBLE, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -105,8 +110,10 @@ public final class ThornedMasonry extends PairAbility<ThornedMasonry.Config> {
           double lost = Math.max(0D, before - mob.health());
           if (lost > 0D) {
             AdaptApi.scheduler().runEntity(owner, () -> owner.heal(lost * share));
+            ArchitectMarks.stroke(owner, getId().toString(), mob.uuid().toString(), mob.location().add(0D, 1D, 0D),
+                owner.location().add(0D, 1D, 0D), Rgb.of(0xC03030), 10);
           }
-          fx(mob.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
+          cue(mob.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.THORN_PRICK), FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback.burst(Particles.DAMAGE_INDICATOR, 3, 0.3D));
         });
       }
     }

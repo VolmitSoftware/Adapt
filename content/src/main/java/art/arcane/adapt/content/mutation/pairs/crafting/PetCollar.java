@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,6 +38,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 
 /**
  * Crafting leading Taming, third ability: leather and an iron nugget craft a collar. Put it on a pet, and sneak
@@ -46,6 +54,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
   private static final Id LEATHER = Id.minecraft("leather");
   private static final DataKey<Byte> COLLAR = DataKey.adapt("pet_collar", DataCodecs.BYTE);
   private static final DataKey<List<String>> PETS = DataKey.adapt("collared_pets", DataCodecs.STRING_LIST);
+  private Subscription recallKey = Subscription.NONE;
 
   public PetCollar(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
@@ -67,7 +76,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
   }
 
   ItemRef collar() {
-    ItemRef collar = AdaptApi.platform().host().items().create(LEATHER, 1);
+    ItemRef collar = CraftingDeclarations.stack(CraftingDeclarations.COLLAR, LEATHER);
     collar.setDisplayName(TextFormat.WHITE + Text.key(getLocalizationKey() + ".name").resolve());
     collar.data().set(COLLAR, (byte) 1);
     return collar;
@@ -92,12 +101,28 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     e.setCancelled(true);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    recallKey = BindingRoute.on(this, CraftingDeclarations.BIND_PET_RECALL, (PlayerRef p) -> recall(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    recallKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && e.clickedBlock() == null && player.isSneaking()
-        && player.inventory().mainHand().data().get(COLLAR) != null && getActiveLevel(player) > 0
-        && Parents.learned(player, TamingBeastRecall.ID)) {
+    if (e.hand() == Hand.MAIN_HAND && e.action().isRightClick() && e.clickedBlock() == null
+        && BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_PET_RECALL)) {
+      recall(e.player(), true);
+    }
+  }
+
+  private void recall(PlayerRef player, boolean gesture) {
+    if ((!gesture || player.isSneaking() && player.inventory().mainHand().data().get(COLLAR) != null)
+        && getActiveLevel(player) > 0 && Parents.learned(player, TamingBeastRecall.ID)) {
       fire(player, null, player.location(), false);
     }
   }
@@ -112,14 +137,20 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
         continue;
       }
       pet.teleport(player.location(), TeleportCause.PLUGIN);
+      FidelityKit.layer(pet, CraftingDeclarations.LAYER_COLLAR, null, 0, 40);
       called++;
+    }
+    if (called > 0) {
+      cue(player.location(), FxCue.of(CraftingDeclarations.CUE_RIFT_RIPPLE), FxPriority.TRANSITION, FxKind.AESTHETIC,
+          player, (FxEmitter unused) -> {
+          });
     }
     return called > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
-    UUID ownerId = e.entity().tameOwner();
+    UUID ownerId = e.platformCancelled() ? null : e.entity().tameOwner();
     PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
     if (owner == null) {
       return;

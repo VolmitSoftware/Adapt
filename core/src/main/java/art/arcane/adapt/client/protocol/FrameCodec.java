@@ -37,6 +37,7 @@ import art.arcane.adapt.platform.menu.MenuSkin;
 
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -117,6 +118,33 @@ public final class FrameCodec {
   private FrameCodec() {
   }
 
+  private static void writeBuild(FrameWriter out, BuildStamp build) {
+    out.string(build.adaptVersion(), ID);
+    out.string(build.buildId(), ID);
+    out.string(build.loader(), ID);
+    out.string(build.minecraftVersion(), ID);
+    out.list(List.copyOf(build.declarations().entrySet()), FrameLimits.MAX_DECLARATION_NAMESPACES,
+        (FrameWriter writer, Map.Entry<String, String> entry) -> {
+          writer.string(entry.getKey(), ID);
+          writer.string(entry.getValue(), ID);
+        });
+  }
+
+  private static BuildStamp readBuild(FrameReader in) {
+    String adaptVersion = in.string(ID);
+    String buildId = in.string(ID);
+    String loader = in.string(ID);
+    String minecraftVersion = in.string(ID);
+    Map<String, String> declarations = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : in.list(FrameLimits.MAX_DECLARATION_NAMESPACES,
+        (FrameReader reader) -> Map.entry(reader.string(ID), reader.string(ID)))) {
+      if (declarations.put(entry.getKey(), entry.getValue()) != null) {
+        throw new IllegalArgumentException("namespace " + entry.getKey() + " declared twice");
+      }
+    }
+    return new BuildStamp(adaptVersion, buildId, loader, minecraftVersion, declarations);
+  }
+
   public static byte[] encodeClient(ClientFrame frame) throws ClientProtocolException {
     Objects.requireNonNull(frame, "frame");
     FrameWriter out = new FrameWriter(64);
@@ -126,6 +154,7 @@ public final class FrameCodec {
           out.u8(C2S_HELLO);
           out.varInt(hello.version());
           out.varInt(hello.capabilityMask());
+          writeBuild(out, hello.build());
         }
         case ClientFrame.Learn learn -> {
           out.u8(C2S_LEARN);
@@ -215,7 +244,7 @@ public final class FrameCodec {
     try {
       int opcode = in.u8();
       ClientFrame decoded = switch (opcode) {
-        case C2S_HELLO -> new ClientFrame.Hello(in.varInt(), in.varInt());
+        case C2S_HELLO -> new ClientFrame.Hello(in.varInt(), in.varInt(), readBuild(in));
         case C2S_LEARN -> new ClientFrame.Learn(in.string(ID), in.varInt(), in.varLong());
         case C2S_UNLEARN -> new ClientFrame.Unlearn(in.string(ID), in.varInt(), in.varLong());
         case C2S_SET_PREFERENCE -> new ClientFrame.SetPreference(in.enumValue(PreferenceOwner.class), in.string(ID),
@@ -250,8 +279,8 @@ public final class FrameCodec {
         case ServerFrame.Accept accept -> {
           out.u8(S2C_ACCEPT);
           out.varInt(accept.version());
-          out.string(accept.server().platform(), ID);
-          out.string(accept.server().minecraftVersion(), ID);
+          out.enumValue(accept.server().tier());
+          writeBuild(out, accept.server().build());
           out.varInt(accept.server().capabilityMask());
         }
         case ServerFrame.Catalog catalog -> {
@@ -427,7 +456,7 @@ public final class FrameCodec {
     try {
       int opcode = in.u8();
       ServerFrame decoded = switch (opcode) {
-        case S2C_ACCEPT -> new ServerFrame.Accept(in.varInt(), new ServerInfo(in.string(ID), in.string(ID), in.varInt()));
+        case S2C_ACCEPT -> new ServerFrame.Accept(in.varInt(), new ServerInfo(in.enumValue(ServerTier.class), readBuild(in), in.varInt()));
         case S2C_CATALOG -> new ServerFrame.Catalog(readCatalog(in));
         case S2C_PLAYER -> new ServerFrame.Player(readPlayer(in));
         case S2C_PLAYER_UPDATE -> new ServerFrame.PlayerUpdate(readDelta(in));

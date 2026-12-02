@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/pressure_plate_up",
+  "textures": {
+    "texture": "minecraft:block/magma",
+    "particle": "minecraft:block/magma"
+  }
+}

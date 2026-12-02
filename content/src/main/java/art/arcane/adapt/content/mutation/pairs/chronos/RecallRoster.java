@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.NameplatePort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -27,6 +34,7 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,7 +46,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * stood at the mark and part of the health they had. Golems are sampled while you move, a few times a second.
  */
 public final class RecallRoster extends RecallKit<RecallRoster.Config> {
+  private static final Id CUE = Id.adapt("chronos/recall_roster");
+
   private static final int MAX_GOLEMS = 16;
+  private static final int MAX_LEGS = 6;
+  private static final int RUNES = 10;
+  private static final int RUNE_STEPS = 8;
+  private static final int RUNE_HOLD_TICKS = 40;
+  private static final int LEG_TICKS = 2;
   private static final long KEEP_MILLIS = 8_000L;
   private final Map<UUID, Deque<Sample>> samples = new ConcurrentHashMap<>();
 
@@ -105,9 +120,60 @@ public final class RecallRoster extends RecallKit<RecallRoster.Config> {
         continue;
       }
       moved++;
-      AdaptApi.scheduler().runEntity(body, () -> rewind(player, golem, share));
+      List<Loc> trail = trail(player.uuid(), body, recall.markAt());
+      AdaptApi.scheduler().runEntity(body, () -> walkBack(player, golem, share, trail, 0));
     }
     return moved > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /**
+   * Plays the golem's own reverse, one sampled leg every {@link #LEG_TICKS} ticks from where it is now back toward the
+   * mark, before the one teleport. Vanilla viewers see only the teleport and its burst, as before.
+   */
+  private void walkBack(PlayerRef player, Golem golem, double share, List<Loc> trail, int leg) {
+    MobRef body = golem.body();
+    if (!body.isValid() || body.isDead()) {
+      return;
+    }
+    if (leg + 1 >= trail.size()) {
+      rewind(player, golem, share);
+      return;
+    }
+    Loc from = trail.get(leg);
+    Loc to = trail.get(leg + 1);
+    ChronosFidelity.accent(this, from.add(0D, 0.5D, 0D), ChronosCues.REWIND, ChronosCues.path(from, to), player);
+    if (!AdaptApi.scheduler().runEntity(body, () -> walkBack(player, golem, share, trail, leg + 1), LEG_TICKS)) {
+      rewind(player, golem, share);
+    }
+  }
+
+  /** Where the golem stood in each sample since the mark, newest first, starting at where it is now. */
+  private List<Loc> trail(UUID player, MobRef body, long markAt) {
+    List<Loc> trail = new ArrayList<>();
+    trail.add(body.location());
+    Deque<Sample> history = samples.get(player);
+    if (history == null) {
+      return trail;
+    }
+    synchronized (history) {
+      Iterator<Sample> newestFirst = history.descendingIterator();
+      while (newestFirst.hasNext() && trail.size() < MAX_LEGS + 1) {
+        Sample sample = newestFirst.next();
+        if (sample.at() < markAt) {
+          break;
+        }
+        for (Golem seen : sample.golems()) {
+          if (seen.body().uuid().equals(body.uuid())) {
+            Loc last = trail.get(trail.size() - 1);
+            if (!seen.at().sameWorld(last) || seen.at().distanceSquared(last) > 0.25D) {
+              trail.add(seen.at());
+            }
+            break;
+          }
+        }
+      }
+    }
+    return trail;
   }
 
   private void rewind(PlayerRef player, Golem golem, double share) {
@@ -116,12 +182,35 @@ public final class RecallRoster extends RecallKit<RecallRoster.Config> {
       return;
     }
     double lost = golem.health() - body.health();
+    double before = body.maxHealth() <= 0D ? 1D : body.health() / body.maxHealth();
     if (lost > 0D) {
       body.setHealth(Math.min(body.maxHealth(), body.health() + (lost * share)));
     }
-    fx(body.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.REVERSE_PORTAL, 16, 0.3D, 0.6D, 0.3D, 0.05D, 0D);
+    double filled = body.maxHealth() <= 0D ? 1D : body.health() / body.maxHealth();
+    cue(body.location().add(0D, 1D, 0D), new FxCue(CUE, FxArgs.builder().number("health", filled)
+        .number("height", body.height()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.REVERSE_PORTAL, 16, 0.3D, 0.6D, 0.3D, 0.05D, 0D));
+    ChronosFidelity.accent(this, body.location().add(0D, 0.5D, 0D), ChronosCues.REWIND,
+        ChronosCues.path(body.location(), golem.at()), player);
     body.teleport(golem.at(), TeleportCause.PLUGIN);
+    if (NameplatePort.current().available()) {
+      refillRunes(player, body, before, filled, 0);
+    }
+  }
+
+  /** The golem's runes fill back up to its restored health over a few steps, shown to its owner only. */
+  private void refillRunes(PlayerRef player, MobRef body, double from, double to, int step) {
+    if (!body.isValid() || body.isDead() || !player.isOnline()) {
+      return;
+    }
+    double shown = from + ((to - from) * Math.min(1D, step / (double) RUNE_STEPS));
+    int lit = (int) Math.round(Math.max(0D, Math.min(1D, shown)) * RUNES);
+    String plate = TextFormat.AQUA + "\u16B1".repeat(lit) + TextFormat.DARK_GRAY + "\u16B1".repeat(RUNES - lit);
+    NameplatePort.current().show(body, plate, List.of(player), step >= RUNE_STEPS ? RUNE_HOLD_TICKS : 0);
+    if (step < RUNE_STEPS) {
+      AdaptApi.scheduler().runEntity(body, () -> refillRunes(player, body, from, to, step + 1), 2L);
+    }
   }
 
   private void sample(PlayerRef player, double radius, long now) {

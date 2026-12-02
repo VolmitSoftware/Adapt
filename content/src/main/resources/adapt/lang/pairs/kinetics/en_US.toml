@@ -2,372 +2,375 @@
 
 [mutated.signature.kinetics.agility.second]
 name = "Wall Plant Smash"
-description = "Passive: when you let go of a Skyrunner wall cling (sneak by a wall in midair, then release), the height you clung at is added to the fall of a mace smash (a mace hit while falling) you land within a few seconds, up to a cap. A short wall then gives a full-strength smash."
+description = "A mace smash started from a Wall Jump release adds the height you were latched at to the smash, so a short wall gives a full slam."
 lore1 = "Most fall added (blocks)"
 
 [mutated.signature.kinetics.agility.third]
 name = "Braced Sprint"
-description = "Passive: while a mace or spear is in your main hand, each point of bonus armor Armor-Up gives you (armor that builds while you sprint) also adds knockback resistance, up to a cap."
+description = "Armor-Up's armor steadies you while a mace or spear is in your hand: each point of it adds knockback resistance."
 lore1 = "Knockback resistance per armor point"
 lore2 = "Most knockback resistance"
 
 [mutated.signature.kinetics.excavation.first]
 name = "Crater Smash"
-description = "Passive: a mace smash (a mace hit while falling) landed while you stand on soft ground (dirt, grass, sand, gravel, clay, mud, snow) digs out the soft blocks in a square under you, which drop as if dug. Each block dug throws a clod at a nearby mob, up to a cap, that damages it and knocks it back a little."
+description = "A mace smash on dirt, sand, gravel, clay or mud blows out a crater, and the blocks fly as clods at nearby mobs."
 lore1 = "Crater width (blocks)"
 lore2 = "Most clods thrown"
 
 [mutated.signature.kinetics.excavation.second]
 name = "Kicked Dust"
-description = "Passive: with Comet, a mace smash (a mace hit while falling) from a few blocks up that lands while you stand on soft ground (dirt, grass, sand, gravel, clay, mud, snow) throws up dust that gives Blindness to the mobs and players around you."
+description = "A Windburst on dirt, sand or gravel throws up dust that blinds the mobs it throws."
 lore1 = "Blindness"
 
 [mutated.signature.kinetics.excavation.third]
 name = "Sandbag Brace"
-description = "Passive: a mace smash (a mace hit while falling) landed on soft ground (dirt, grass, sand, gravel, clay, mud, snow) stretches Quake Guard's brace to a multiple of its length. The brace is armor toughness and knockback resistance after a smash, and while it lasts you take no knockback at all."
+description = "Quake Guard's brace after a smash on soft ground lasts longer, and while it holds you cannot be knocked off your feet."
 lore1 = "Brace length multiplier"
 
 [mutated.signature.kinetics.hunter.first]
 name = "Hunting Smash"
-description = "Passive: a mace smash (a mace hit while falling) marks its target as prey for a few seconds, and with Comet it also marks every mob and player near you. With Apex Predator, your next melee hit on a marked target deals bonus damage, like extra Apex Predator stacks (bonus damage from hits in a row)."
+description = "Every mob a mace smash or Comet's wave hits is marked as prey, and your next melee hit on it counts extra Predator Focus stacks."
 lore1 = "Bonus stacks on the next hit"
 
 [mutated.signature.kinetics.hunter.second]
 name = "Desperate Zone"
-description = "Passive: Dead Zone's shove (while you hold a spear, a mob or player that hits you from close by is pushed away) reaches farther the more health you are missing, up to its full extra reach when you are nearly dead. Needs a game version with spears."
+description = "Dead Zone's reach grows as your health falls, as Adrenaline grows your damage."
 lore1 = "Extra reach at low health (blocks)"
 
 [mutated.signature.kinetics.hunter.third]
 name = "Coiled Frame"
-description = "Passive: with Blood Frenzy, each hit you take while in Heavy Frame's stance (sneak with a mace or spear in your main hand to resist knockback) is stored, up to a cap. Your next mace smash (a mace hit while falling) spends them all and deals extra damage for each stored hit."
+description = "Hits you take while braced in Heavy Frame are stored as Hunter's Strength and spent all at once on your next mace smash."
 lore1 = "Stored hits"
 lore2 = "Damage per stored hit"
 
 [mutated.signature.kinetics.pickaxe.first]
 name = "Lunge Bore"
-description = "Passive: when you jab with a spear enchanted with Lunge while a pickaxe is in your hotbar, you cut a tunnel two blocks tall straight ahead through stone, deepslate, netherrack and ores that pickaxe can mine. Blocks drop as if mined with it, and each one costs it durability. Needs a game version with spears."
+description = "A spear lunge into stone, deepslate or ore cuts a 1 by 2 tunnel along the dash at your hotbar pickaxe's tier. Ore it cuts drops as if mined."
 lore1 = "Tunnel length (blocks)"
 
 [mutated.signature.kinetics.pickaxe.second]
 name = "Stone Frame"
-description = "Passive: in Heavy Frame's stance, you sneak with a mace or spear in your main hand to resist knockback. With Eternal Pick, entering it while you have Resistance keeps that Resistance on you at the same level for as long as you hold the stance, up to a time cap."
+description = "Bracing in Heavy Frame holds your Stone Skin stacks so they do not fade, and keeps their Resistance on you."
 lore1 = "Longest Resistance hold"
 
 [mutated.signature.kinetics.pickaxe.third]
 name = "Spear Chisel"
-description = "Left-click an ore with a spear, even a few blocks past your normal reach, to chisel it without breaking it: each strike may knock loose one piece of its ore, and the first pickaxe in your hotbar loses durability. Needs Lancer and Motherlode, and a game version with spears."
+description = "A spear strike on an ore within Phalanx Reach chisels it as Ore Chisel does, from farther than a pickaxe can reach. Your hotbar pickaxe takes the wear."
 lore1 = "Extra reach (blocks)"
 lore2 = "Extra ore chance"
 
 [mutated.signature.kinetics.taming.first]
 name = "Pack Launch"
-description = "Passive: a mace smash (a mace hit while falling) throws your pets near you toward the nearest mob or player you can hurt. From level 2, each thrown pet lands with a gust that knocks back the targets around it."
+description = "A mace smash throws your pets nearby toward the nearest enemy. From level 2 each pet lands with a small burst of its own."
 lore1 = "Most pets thrown"
 lore2 = "Pet reach (blocks)"
 
 [mutated.signature.kinetics.taming.second]
 name = "Mounted Lunge"
-description = "Swing a spear enchanted with Lunge while riding a mount you tamed to dash the mount forward the way you look. Needs a game version with spears."
+description = "A jab with a Lunge spear while riding your own horse carries the horse with you, and the hit stacks with Mounted Shock."
 lore1 = "Dash length (blocks)"
 
 [mutated.signature.kinetics.taming.third]
 name = "Pack Brace"
-description = "Passive: each mace smash (a mace hit while falling) also gives your pets near you a share of Quake Guard's brace (knockback resistance and armor toughness for a moment after a smash)."
+description = "Quake Guard's brace after a smash also goes to your pets nearby."
 lore1 = "Pet reach (blocks)"
 lore2 = "Share of the brace"
 
 [mutated.signature.kinetics.axes.first]
 name = "Splitting Smash"
-description = "Passive: a mace smash (a mace hit while falling) with an axe in your off hand throws every mob and player near you in the direction you face. Each one gets sunder stacks (each lowers its armor and toughness for a few seconds, up to a cap), and a player blocking with a shield has it disabled for a moment."
+description = "A mace smash with an axe in your off hand throws targets along your facing instead of in a ring. Every target it throws takes Sunder stacks, and a raised shield is broken."
 lore1 = "Sunder stacks per target"
 lore2 = "Shield disable time"
 
 [mutated.signature.kinetics.axes.second]
 name = "Timber Quake"
-description = "Passive: a mace smash (a mace hit while falling) landed right beside a tree fells its connected logs, up to a cap, straight into your inventory, and some leaves next to them break too. Logs drop as if cut with the axe in your off hand when you hold one."
+description = "Smashing down beside a tree with a mace shakes it apart. Logs break as if chopped and fall into your inventory, and loose leaves come down with them."
 lore1 = "Most logs felled"
 
 [mutated.signature.kinetics.axes.third]
 name = "Pinning Sunder"
-description = "Passive: with Lancer and an axe in your off hand, a spear hit landed from a few blocks away adds a sunder stack to the target (each stack lowers its armor and toughness for a few seconds), up to a cap. Needs a game version with spears."
+description = "With an axe in your off hand, a spear hit that pins with Impale Pin also cracks armor as an axe would."
 lore1 = "Most Sunder stacks"
 
 [mutated.signature.kinetics.discovery.first]
 name = "Seismic Survey"
-description = "Passive: a mace smash (a mace hit while falling) scans a narrow column of ground below you, and the ores, chests and other storage blocks, and spawners in it get an outline only you can see through blocks for a few seconds."
+description = "A mace smash on the ground shows you the ores, chests and spawners buried below the impact."
 lore1 = "Depth searched (blocks)"
 lore2 = "Finds shown for"
 
 [mutated.signature.kinetics.discovery.second]
 name = "Pocket Brushing"
-description = "Passive: in Pocket form (sneak and press swap hands while looking down), each brush stroke on suspicious sand or gravel may count twice, so you finish sooner. When one is done, Archaeologist (bonus rewards from brushing) may roll a second reward into your inventory."
+description = "In Mass Shift's Pocket form, you brush suspicious sand and gravel faster and Archaeologist can roll twice."
 lore1 = "Chance of a double stroke"
 lore2 = "Second roll chance"
 
 [mutated.signature.kinetics.discovery.third]
 name = "Mapped Ground"
-description = "Passive: with Explorer's Luck, while Surface Skate makes you slide (sprinting keeps your speed on the ground), you also move faster in any biome you have visited before."
+description = "Surface Skate glides faster in biomes your Trailblazer has already logged."
 lore1 = "Extra skate speed"
 
 [mutated.signature.kinetics.golemancy.first]
 name = "Lance Rally"
-description = "Passive: with Lancer, a spear hit while you sprint at full speed sends your golems near you after the target for a few seconds. Each golem's first hit on it deals bonus damage based on how fast you were running. Needs a game version with spears."
+description = "A Charge Lance hit at full running speed calls your nearby golems onto the same target. Each one's first hit on it carries part of your speed bonus."
 lore1 = "Golem reach (blocks)"
 lore2 = "Share of speed bonus to golems"
 
 [mutated.signature.kinetics.golemancy.second]
 name = "Golem Anchor"
-description = "Passive: while you sneak with a mace or spear in your main hand and one of your golems stands right beside you, you take no knockback at all."
+description = "Heavy Frame draws on your golems. With one beside you, sneaking with a mace or spear makes you immovable."
 lore1 = "Golem reach (blocks)"
 lore2 = "Knockback resistance"
 
 [mutated.signature.kinetics.golemancy.third]
 name = "Golem Catapult"
-description = "Passive: with Comet, a mace smash (a mace hit while falling) from a few blocks up throws your golems near you toward the nearest mob or player each one can reach. A golem that lands next to its target deals it a share of the smash's damage."
+description = "Windburst from your smash throws your own golems too, toward the creature nearest each. A golem that lands on one deals part of your smash damage."
 lore1 = "Most golems thrown"
 lore2 = "Share of the smash"
 
 [mutated.signature.kinetics.herbalism.first]
 name = "Seeding Smash"
-description = "Passive: a mace smash (a mace hit while falling) landed on grass, dirt or farmland grows every crop in a circle around you by a stage or more, and plants seeds from your inventory on the empty farmland in that circle."
+description = "A mace smash on grass, dirt or farmland blooms out: crops nearby grow, and seeds you carry plant the empty farmland in that ring."
 lore1 = "Reach (blocks)"
 lore2 = "Growth stages"
 
 [mutated.signature.kinetics.herbalism.second]
 name = "Aerial Sowing"
-description = "Passive: while you hang in midair with Terminal Toggle (sneak in midair to switch between a dive and a slow, drifting fall), seeds from your inventory plant the empty farmland straight below you, a few each second as you drift across a field."
+description = "While you hang with Terminal Toggle over farmland, seeds from your inventory fall and plant beneath you."
 lore1 = "Seeds planted per second"
 
 [mutated.signature.kinetics.herbalism.third]
 name = "Bramble Shove"
-description = "Passive: while you hold a spear, a mob or player that hits you from close by (inside Dead Zone's shove range) gets sweet berry bushes sprouting around it on grass or dirt, slowing and pricking it until they vanish a few seconds later. Needs a game version with spears."
+description = "Dead Zone shoves a creature into sweet berry bushes that sprout at its feet, slowing and pricking it."
 lore1 = "Most bushes"
 lore2 = "Bushes last"
 
 [mutated.signature.kinetics.ranged.first]
 name = "Quiver Quake"
-description = "Passive: a mace smash (a mace hit while falling) pulls the arrows stuck in blocks around you back out and fires each one at the nearest mob or player you can hurt, up to a cap. They fly as your arrows."
+description = "A mace smash throws arrows stuck in the ground around you back out as live arrows at the nearest mobs."
 lore1 = "Arrow reach (blocks)"
 lore2 = "Most arrows"
 
 [mutated.signature.kinetics.ranged.second]
 name = "Driven Shafts"
-description = "Passive: each of your arrows that hits a target is counted for a while, up to a cap. With Lancer, a spear hit on that target from a few blocks away cashes them in, dealing extra damage for each counted arrow. Needs a game version with spears."
+description = "A spear hit that pins with Impale Pin drives your arrows stuck in that creature deeper."
 lore1 = "Damage per arrow"
 lore2 = "Most arrows"
 
 [mutated.signature.kinetics.ranged.third]
 name = "Braced Draw"
-description = "Passive: with Stormshot, arrows, snowballs and eggs you shoot while in Heavy Frame's stance (sneak with a mace or spear in your main hand to resist knockback) fly a little faster. Hold the mace in your main hand and the bow or crossbow in your off hand."
+description = "Sneaking with Heavy Frame braces your aim. Heavy Draw's speed penalty shrinks while you hold still."
 lore1 = "Penalty cut"
 
 [mutated.signature.kinetics.tragoul.first]
 name = "Grave Smash"
-description = "Passive: a target you mace smash (a mace hit while falling) may drop a bone globe only you can pick up, which gives you random buffs like Bone Harvest's globes. With Plague Nova, a smash from high up that kills a mob widens that mob's blood nova, hitting hostile mobs just past its usual edge."
+description = "Mobs a mace smash damages can drop a bone globe. A smash from 8 blocks or more also widens the corpse blast of every mob it kills, reaching mobs past its usual edge."
 lore1 = "Globe chance"
 lore2 = "Blast width multiplier"
 
 [mutated.signature.kinetics.tragoul.second]
 name = "Lance Drain"
-description = "Passive: with Lancer, a spear hit while you run, when you are missing health, deals extra damage and heals you by the same amount, more the faster you ran. Needs a game version with spears."
+description = "A running Charge Lance hit drains health back to you as Will of Pain does. The faster you ran, the more it takes."
 lore1 = "Health drained at full speed"
 
 [mutated.signature.kinetics.tragoul.third]
 name = "Braced Marrow"
-description = "Passive: after a mace smash (a mace hit while falling), while Quake Guard's brace is on, a bone that Deathless uses to absorb a hit is given back, up to a cap per smash. The brace gives knockback resistance and armor toughness for a moment after each smash."
+description = "A hit during a Quake Guard brace is taken by Marrow Armor without spending a bone."
 lore1 = "Free absorbs per brace"
 
 [mutated.signature.kinetics.rift.first]
 name = "Carried Fall"
-description = "Passive: when you teleport with an ender pearl or Phase Step's blink while falling, the distance you had already fallen carries over, up to a cap, so a mace smash (a mace hit while falling) after it hits as if you fell the whole way."
+description = "Your fall distance carries through an ender pearl or Rift Blink, so a pearl thrown straight up and a mace smash on the way down hits as if you fell the whole way."
 lore1 = "Most fall carried (blocks)"
 
 [mutated.signature.kinetics.rift.second]
 name = "Soft Pearl"
-description = "Passive: with Featherweight, the damage an ender pearl deals you when it teleports you is cut by a share, wherever you land."
+description = "Pearl landings take Soft Catch's cut on any block you land on, so a pearl hurts you less than it should."
 lore1 = "Pearl damage cut"
 
 [mutated.signature.kinetics.rift.third]
 name = "Phase Lunge"
-description = "Passive: when you jab with a spear enchanted with Lunge at a mob or player beyond your reach, you blink to just in front of it if there is room to stand. With Lancer, your next spear hit on it soon after deals bonus damage, more the farther you blinked. Needs a game version with spears."
+description = "A spear lunge at a mob out of reach blinks you to it, and Charge Lance counts the distance you crossed as speed."
 lore1 = "Blink reach (blocks)"
 
 [mutated.signature.kinetics.unarmed.first]
 name = "Titan Grip"
-description = "Passive: in Titan form (sneak and press swap hands while looking up), a mob or player you throw with Seismic Throw (sneak and punch it bare-handed, then punch again or stop sneaking) flies farther."
+description = "In Mass Shift's Titan form, Grapple's hurl flies farther."
 lore1 = "Throw distance multiplier"
 
 [mutated.signature.kinetics.unarmed.second]
 name = "Small Fists"
-description = "Passive: in Pocket form (sneak and press swap hands while looking down), your Unbroken Combo (stacks from hits in a row without a weapon) waits longer between hits before it ends, so you can dart in and out without losing it."
+description = "In Mass Shift's Pocket form, your combo's grace window is longer, so a small fighter can dart in and out without losing the chain."
 lore1 = "Combo time multiplier"
 
 [mutated.signature.kinetics.unarmed.third]
 name = "Air Catch"
-description = "After a mace smash (a mace hit while falling) from a few blocks up, left-click the air within a moment at a mob or player that was near the impact to yank it toward you from beyond arm's reach. Needs Comet and Seismic Throw."
+description = "After a Windburst throws mobs, you can Grapple one out of the air from farther than arm's reach and yank it to you."
+usage = "Swing at a thrown mob"
 lore1 = "Catch reach (blocks)"
 lore2 = "Catch window"
 
 [mutated.signature.kinetics.blocking.first]
 name = "Shield Comet"
-description = "Passive: with Comet and a shield in your off hand, a mace smash (a mace hit while falling) hits its target harder, gives Slowness to every mob and player around you, and cuts the fall damage of that landing by a share."
+description = "Dive with Meteor Cadence holding a shield and you land shield first: the smash target takes part of a Bulwark Bash and everything around you is slowed. That landing hurts you less."
 lore1 = "Extra damage on the smash target"
 lore2 = "Slowness"
 lore3 = "Landing damage cut"
 
 [mutated.signature.kinetics.blocking.second]
 name = "Shielded Charge"
-description = "Passive: with Lancer and a shield in your off hand, a spear hit while you hold right-click to charge the spear deals bonus damage as if charging had not slowed you. From level 2, projectiles from the front glance off you while you charge at a run. Needs a game version with spears."
+description = "Running at a target with a spear and your shield raised no longer costs you Charge Lance's speed. From level 2, arrows from the front glance off while you charge."
 lore1 = "Speed kept behind the shield"
 
 [mutated.signature.kinetics.blocking.third]
 name = "Dead Zone Guard"
-description = "Passive: each time a mob or player hits you from close by (inside Dead Zone's shove range) while you hold a spear, you gain a guard stack, up to a cap. A later hit from farther away spends one, and a share of its damage goes back to the attacker instead of you. Needs a game version with spears."
+description = "Each attacker Dead Zone shoves away counts as a blocked hit, adding a guard stack you spend to throw back part of the next hit that gets through."
 lore1 = "Most guard stacks"
 lore2 = "Share of hit thrown back"
 
 [mutated.signature.kinetics.crafting.first]
 name = "Scrap Smash"
-description = "Passive: with Comet and Unmaker, a mace smash (a mace hit while falling) on a mob wearing armor may knock one piece off, which breaks apart and drops a share of the materials it was crafted from."
+description = "When Breachwright strips armor from a mob that wears it, a piece can break off and fall apart into part of its materials, as Deconstruction would give."
 lore1 = "Chance per smash"
 lore2 = "Materials given back"
 
 [mutated.signature.kinetics.crafting.second]
 name = "Sweep Lunge"
-description = "Passive: when you jab with a spear enchanted with Lunge, you pick up the dropped items around you as you dash forward. From level 2, full stacks of ingots, gems and raw ores you carry are then packed into blocks. Needs a game version with spears."
+description = "A spear lunge scoops up dropped items along its path. From level 2, full stacks you carry are packed with Compactor when the dash ends."
 lore1 = "Pickup reach (blocks each side)"
 
 [mutated.signature.kinetics.crafting.third]
 name = "Forged Footing"
-description = "Passive: armor you craft is marked as made by you. While a mace or spear is in your main hand, each marked piece you wear adds knockback resistance. Only armor crafted while you have this ability counts."
+description = "Armor you crafted yourself steadies you when you fight with a mace or spear, adding knockback resistance for each piece worn."
 lore1 = "Knockback resistance per piece"
 
 [mutated.signature.kinetics.seaborne.first]
 name = "Depth Charge"
-description = "Sneak while swimming down with a mace to sink fast. A mace hit after sinking a few blocks counts as a smash (a mace hit while falling) with the depth as its fall, and any smash underwater throws every mob and player around you away in a wide burst. Needs Comet."
+description = "Meteor Cadence dives through water at full speed, and a smash that lands underwater throws everything in a wider radius than Windburst's."
 lore1 = "Burst width multiplier"
 
 [mutated.signature.kinetics.seaborne.second]
 name = "Water Skim"
-description = "Sprint off land onto water to skim across the surface for a few seconds instead of sinking, as long as you keep sprinting."
+description = "Sprinting onto water with Surface Skate carries you across the surface for a short distance before you sink, like a stone skipped over a pond."
 lore1 = "Skim time"
 
 [mutated.signature.kinetics.seaborne.third]
 name = "Thunder Smash"
-description = "Passive: with Maelstrom, a mace smash (a mace hit while falling) while you are in water or rain calls lightning down on its target, dealing extra damage to it alone."
+description = "A mace smash in rain or water calls Storm Strike's lightning down on the target."
 lore1 = "Lightning damage"
 
 [mutated.signature.kinetics.architect.first]
 name = "Shrapnel Smash"
-description = "Passive: with Comet, a mace smash (a mace hit while falling) from a few blocks up throws blocks from the stack in your off hand at the nearest mobs and players around you, one block each, up to a cap. Each block deals more damage the farther you fell."
+description = "A mace smash past Windburst's height throws blocks from your off hand stack at the mobs around you as Brickbats, each hitting harder the farther you fell."
 lore1 = "Most blocks thrown"
 lore2 = "Blocks fallen per extra damage"
 
 [mutated.signature.kinetics.architect.second]
 name = "Stepping Hop"
-description = "Sneak and jump while holding blocks to place one from that stack under your feet near the top of the jump. Keep sneak-jumping to climb a few blocks into the air. The blocks vanish after a few seconds and come back to you. Needs Featherweight and Skyhook."
+description = "At the top of a Moon Jump hop, a Scaffolder block appears under your feet from the stack you hold, so you can climb a few hops into the air. The blocks expire and come back as scaffolds do."
+usage = "Sneak + jump, then sneak again at the apex"
 lore1 = "Blocks per climb"
 lore2 = "Blocks last"
 
 [mutated.signature.kinetics.architect.third]
 name = "Wall Shove"
-description = "Passive: while you hold a spear, a mob or player that hits you from close by (inside Dead Zone's shove range) and ends up against a block you placed takes damage and Slowness. Only blocks placed while you have this ability count. Needs a game version with spears."
+description = "A Dead Zone shove that drives an attacker into a wall you built makes it hit the wall hard: it takes damage and is slowed."
 lore1 = "Slam damage"
 lore2 = "Slowness"
 
 [mutated.signature.kinetics.brewing.first]
 name = "Brewed Impact"
-description = "Passive: with Lancer, your spear hits deal bonus damage while you have Speed, more for a stronger Speed effect. While you have Jump Boost, your mace smashes (mace hits while falling) count extra fall height for each level of it, so they hit harder."
+description = "Speed from a Swiftness potion counts toward Charge Lance's spear bonus, and Jump Boost adds height to your mace smashes."
 lore1 = "Share of Speed counted"
 lore2 = "Smash height per Jump Boost level"
 
 [mutated.signature.kinetics.brewing.second]
 name = "Tipped Spear"
-description = "Passive: with Lancer, a spear hit from a few blocks away uses up the first tipped arrow in your inventory and gives the target that arrow's effects for a few seconds. Needs a game version with spears."
+description = "A spear hit inside Impale Pin's band applies the effect of a tipped arrow from your inventory, using up the arrow."
 lore1 = "Effect length"
 
 [mutated.signature.kinetics.brewing.third]
 name = "Driven In"
-description = "Passive: a mace smash (a mace hit while falling) on a target with harmful effects, such as Poison or Slowness, doubles the time each one has left, adding at most a capped amount per effect."
+description = "Smash a mob carrying a harmful effect and the effect is driven deeper, doubling its remaining time up to a cap."
 lore1 = "Most time added"
 
 [mutated.signature.kinetics.chronos.first]
 name = "Pinned in Time"
-description = "Passive: with Lancer, a spear hit from a few blocks away freezes a mob for a moment (it stops moving and acting). Damage it takes while frozen is held back and dealt all at once when it thaws, with extra on top at higher levels. Needs a game version with spears."
+description = "An Impale Pin spear hit freezes the target. Damage it takes while frozen is held back and lands all at once when it thaws."
 lore1 = "Freeze duration"
 lore2 = "Extra damage on thaw"
 
 [mutated.signature.kinetics.chronos.second]
 name = "Braced Debt"
-description = "Passive: in Heavy Frame's stance, you sneak with a mace or spear in your main hand to resist knockback. While you are in it, Borrowed Time (part of each hit is dealt to you later) holds back an extra share of each hit, up to a cap, which you pay over the next few seconds."
+description = "While Heavy Frame braces you, Borrowed Time pushes more of each hit into later payments."
 lore1 = "Deferral multiplier"
 
 [mutated.signature.kinetics.chronos.third]
 name = "Recoiled Charge"
-description = "After a spear hit while running (with Lancer), right-click with a clock within a few seconds to teleport back to where that run began, so you can charge the same line again. Needs a game version with spears."
+description = "After a Charge Lance hit, you can return to where the charge began and run the same line again."
+usage = "Click a clock"
 lore1 = "Recall window"
 
 [mutated.signature.kinetics.enchanting.first]
 name = "Enchant Breaker"
-description = "Passive: with Comet, a mace smash (a mace hit while falling) on a mob strips the highest enchantment from each armor piece it wears for a while. From level 3, killing it before they return may drop one of them as an enchanted book."
+description = "A landed mace smash shuts off the highest enchantment on each piece of a mob's armor for a while. At level 3, a kill in that time can drop one of them as a book."
 lore1 = "Enchantments off for"
 lore2 = "Book chance"
 
 [mutated.signature.kinetics.enchanting.second]
 name = "Long Arm Study"
-description = "Right-click the air with a spear while looking at an enchanting table or anvil beyond your normal reach to open it from where you stand. Needs Lancer, and a game version with spears."
+description = "With a spear in your main hand, Phalanx Reach lets you use enchanting tables and anvils from farther away."
 lore1 = "Station reach (blocks)"
 
 [mutated.signature.kinetics.enchanting.third]
 name = "Running Edge"
-description = "Passive: with Lancer, a spear hit while you sprint at full speed multiplies the extra damage your spear's Sharpness and Impaling add. Needs a game version with spears."
+description = "Charge Lance's speed bonus also raises the Sharpness and Impaling on your spear while you are at top speed."
 lore1 = "Enchantment damage multiplier"
 
 [mutated.signature.kinetics.stealth.first]
 name = "Shadow Drop"
-description = "Passive: with Death Mark, a mace smash (a mace hit while falling) on a mob that is not targeting you deals bonus damage, a share of what a sneak attack would add."
+description = "A mace smash on a mob that has not noticed you adds part of Assassinate's multiplier to the hit."
 lore1 = "Share of sneak attack bonus"
 
 [mutated.signature.kinetics.stealth.second]
 name = "Lunge Shade"
-description = "Passive: with Phantom Decoy, when you jab with a spear enchanted with Lunge, the mobs chasing you near the spot you jabbed from lose you for a few seconds and walk back to that spot. Needs a game version with spears."
+description = "A spear lunge leaves a shadow where it started, so the mobs you lunged past turn back to the wrong spot."
 lore1 = "Fooled for"
 
 [mutated.signature.kinetics.stealth.third]
 name = "Pocket Hush"
-description = "Passive: in Pocket form (sneak and press swap hands while looking down), mobs only notice and target you from a shorter distance, unless you attack them first."
+description = "In Mass Shift's Pocket form, mobs notice you from a shorter distance."
 lore1 = "Shorter notice range"
 
 [mutated.signature.kinetics.nether.first]
 name = "Hot Landing"
-description = "Passive: with Comet, a mace smash (a mace hit while falling) over Nether ground such as netherrack, basalt, blackstone or magma lights a ring of fire around the impact and sets every mob and player near you burning. With Hellwalker, the fire on you is put out right away."
+description = "A mace smash on netherrack, basalt or magma throws a ring of fire around the impact, and everything Windburst throws burns. Ashwalker keeps the fire off you."
 lore1 = "Fire ring radius (blocks)"
 lore2 = "Burn time"
 
 [mutated.signature.kinetics.nether.second]
 name = "Burning Lance"
-description = "Passive: with Lancer, a spear hit while you run and are on fire sets the target burning. With Brimstone, that hit also deals extra damage. Needs a game version with spears."
+description = "A Charge Lance hit at speed while you are on fire passes your flames to the target, and the hit gets Magma Skin's bonus."
 lore1 = "Target burns for"
 lore2 = "Extra damage with Brimstone"
 
 [mutated.signature.kinetics.nether.third]
 name = "Quake Shelter"
-description = "Passive: with Brimstone, while Quake Guard's brace is on (knockback resistance and armor toughness for a moment after each mace smash), you take less damage from explosions, fireballs, wither skulls and fireworks."
+description = "Quake Guard's brace also softens blasts and fireballs while it lasts."
 lore1 = "Less blast damage"
 
 [mutated.signature.kinetics.swords.first]
 name = "Running Wound"
-description = "Passive: with Lancer and Witherblade, a spear hit while you run makes the target bleed (magic damage each second that ignores armor) for a few seconds, longer the faster you ran. Needs a game version with spears."
+description = "A Charge Lance hit at speed opens a bleed like Bloody Blade's that ignores armor. Faster hits bleed longer."
 lore1 = "Bleed seconds at a jog"
 lore2 = "Bleed seconds at full charge"
 
 [mutated.signature.kinetics.swords.second]
 name = "Anvil to Blade"
-description = "Passive: with Duelist's Verdict, your first sword hit within a moment of landing a mace smash (a mace hit while falling) deals extra damage, whatever the target's health. Swap to a sword fast to use it."
+description = "Right after a mace smash lands, your next sword hit gets Executioner's Edge's bonus whatever the target's health."
 lore1 = "Switch window"
 lore2 = "Extra sword damage"
 
 [mutated.signature.kinetics.swords.third]
 name = "Pinned Stride"
-description = "Passive: with Lancer, a spear hit from a few blocks away hamstrings the target for a few seconds: a player cannot sprint, and a mob moves slower. Needs a game version with spears."
+description = "A target hit by Impale Pin is also hamstrung: it cannot sprint for a while."
 lore1 = "Hamstrung for"

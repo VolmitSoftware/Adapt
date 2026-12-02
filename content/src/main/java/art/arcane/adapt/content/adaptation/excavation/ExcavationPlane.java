@@ -84,6 +84,10 @@ public final class ExcavationPlane {
       return;
     }
 
+    if (ExcavationFidelity.waves() && wavePlane(player, origin, bonus, durabilityCost, allowed, targetOffsets)) {
+      return;
+    }
+
     Loc originCenter = origin.center();
     List<int[]> sweepCells = new ArrayList<>(targetOffsets.size());
     List<BlockStateRef> sweepData = new ArrayList<>(targetOffsets.size());
@@ -126,6 +130,33 @@ public final class ExcavationPlane {
 
     ExcavationTunneler.planeSweepFx(owner, originCenter, sweepCells, sweepData, carved.size(), player);
     onCarved.accept(player, carved);
+  }
+
+  private boolean wavePlane(PlayerRef player, BlockRef origin, int bonus, int durabilityCost, Predicate<Id> allowed,
+                            List<int[]> targetOffsets) {
+    List<BlockRef> ordered = new ArrayList<>(targetOffsets.size());
+    for (int[] offset : ExcavationMotion.ringOrder(targetOffsets)) {
+      if (ordered.size() >= bonus) {
+        break;
+      }
+      ordered.add(origin.relative(offset[0], offset[1], offset[2]));
+    }
+    List<BlockRef> carved = new ArrayList<>(ordered.size());
+    return ExcavationFidelity.breakWave(player, ordered, 2, 3, (BlockRef target) -> {
+      ItemRef held = player.inventory().mainHand();
+      if (!player.isOnline() || !ItemKinds.isShovel(held) || !ExcavationBlocks.isShovelable(target.type())
+          || !allowed.test(target.type()) || !owner.canBlockBreak(player, target.location())
+          || !BonusBreaks.canCharge(held, durabilityCost)) {
+        return;
+      }
+      if (BonusBreaks.breakBlock(player, target, durabilityCost)) {
+        carved.add(target);
+      }
+    }, () -> {
+      if (!carved.isEmpty() && player.isOnline()) {
+        onCarved.accept(player, List.copyOf(carved));
+      }
+    });
   }
 
   /** The {dx, dy, dz} offsets of this plane's rings around a block, in the plane the player faces. */

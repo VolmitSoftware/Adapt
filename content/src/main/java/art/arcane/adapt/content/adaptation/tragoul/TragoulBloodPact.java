@@ -29,12 +29,15 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -143,7 +146,12 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
       }
       // Mod loaders apply Resistance and absorption after the damage event, so buffs granted here would shield the paying hit.
       AdaptApi.scheduler().runEntity(p, () -> applyRandomBuffs(p, level, settledDamage), 1);
-      playPactProc(p);
+      TragoulCues.play(this, p.location(), TragOulDeclarations.CUE_PACT, FxArgs.builder().integer("level", level).build(),
+          FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+            if (!TragoulCues.registered()) {
+              playPactProc(p);
+            }
+          });
       xp(p, getConfig().xpPerProc);
     });
   }
@@ -157,9 +165,10 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
           if (p.hasEffect(ABSORPTION) || p.hasEffect(RESISTANCE)) {
             addStat(p, "tragoul.blood-pact.empowered-kills", 1);
             if (lowHealthProcs.getOrDefault(p.uuid(), false) && grantOnce(p, "challenge_tragoul_pact_all_in")) {
-              fx(p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-                  .burst(Particles.TOTEM, 12, 0.4)
-                  .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.5F);
+              TragoulCues.play(this, p.location().add(0, 1.0, 0), TragOulDeclarations.CUE_PACT_ALL_IN, FxArgs.EMPTY,
+                  FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
+                      .burst(Particles.TOTEM, 12, 0.4)
+                      .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.5F));
             }
           }
         });
@@ -183,6 +192,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
     int duration = getEffectDurationTicks(level);
     for (int i = 0; i < count; i++) {
       Id type = pool.get(i);
+      showGrantedBuff(p, type, i);
       int amplifier = getEffectAmplifier(type, level);
       int d = type.equals(ABSORPTION) ? Math.max(40, duration - 20) : duration;
       if (type.equals(SPEED)) {
@@ -197,14 +207,25 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
     }
   }
 
+  /** Each granted buff rises as an icon out of the sigil; nothing where unsupported. */
+  private void showGrantedBuff(PlayerRef p, Id effect, int index) {
+    if (!TragoulCues.registered()) {
+      return;
+    }
+    TragoulCues.play(this, p.location(), TragOulDeclarations.CUE_PACT,
+        FxArgs.builder().id("effect", effect).integer("index", index).flag("buff", true).build(),
+        FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+        });
+  }
+
   private void grantSpeedBoost(PlayerRef p, int amplifier, int durationTicks) {
     if (durationTicks <= 0) {
       return;
     }
     AdaptAttributeService.get().applyTimed(p, getId().toString(), "speed", Attributes.MOVEMENT_SPEED, speedBonus(amplifier), AttributeOperation.ADD_MULTIPLIED_TOTAL, durationTicks);
-    fx(p, FxPriority.TRAIL, FxKind.AESTHETIC, p)
+    TragoulCues.play(this, p, TragOulDeclarations.CUE_PACT_BOON, FxArgs.EMPTY, FxPriority.TRAIL, p, (FxEmitter fx) -> fx
         .dustBurst(PACT_CRIMSON, 4, 0.3, 1.0F)
-        .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.3F, 1.5F);
+        .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.3F, 1.5F));
   }
 
   private void grantJumpBoost(PlayerRef p, int amplifier, int durationTicks) {

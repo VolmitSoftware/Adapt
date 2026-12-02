@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.stealth.StealthTrapSense;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -48,6 +49,7 @@ public final class SoftSoles extends PairAbility<SoftSoles.Config> {
     if (result != null && !result.isEmpty() && result.type().path().endsWith("_boots") && getActiveLevel(e.player()) > 0) {
       ItemRef soled = result.copy();
       Forging.stamp(soled, e.player());
+      ItemVariants.apply(soled, ItemVariants.SOFT_SOLES);
       e.setResult(soled);
     }
   }

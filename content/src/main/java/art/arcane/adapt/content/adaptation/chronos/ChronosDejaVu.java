@@ -25,6 +25,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -93,7 +95,8 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     boolean familiar = previous != null && previous.cause() == cause && now - previous.timestamp() <= getConfig().memoryWindowMillis;
     if (!familiar) {
       if (previous == null || previous.cause() != cause) {
-        fx(p, FxPriority.AMBIENT, FxKind.AESTHETIC, p).dustBurst(1, 0.1D, 0.7F);
+        cue(p, FxCue.of(ChronosCues.DEJAVU), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+            (FxEmitter cueFx) -> cueFx.dustBurst(1, 0.1D, 0.7F));
       }
       return;
     }
@@ -115,11 +118,12 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
 
     if (fxCooldown.isReady(p.uuid(), getConfig().fxCooldownMillis)) {
       fxCooldown.mark(p.uuid());
+      ChronosFidelity.layer(p, ChronosFidelity.DOUBLE_LAYER, 1, ChronosFidelity.CHRONO, 6);
       Loc echo = p.location().add(0, 1, 0);
-      fx(echo, FxPriority.COMBAT, FxKind.AESTHETIC, p)
+      cue(echo, FxCue.of(ChronosCues.DEJAVU), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
           .ring(Particles.REVERSE_PORTAL, 0.9D, 6, 0.0D)
           .particle(Particles.ENCHANT, 2, 0, 0.4D, 0, 0.35D, 0.01D)
-          .chord(Sounds.BLOCK_BEACON_AMBIENT, 0.3F, 1.4F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.25F, 1.2F);
+          .chord(Sounds.BLOCK_BEACON_AMBIENT, 0.3F, 1.4F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.25F, 1.2F));
     }
   }
 

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,8 +16,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -32,6 +38,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -73,8 +80,12 @@ public final class StoneSplitter extends PairAbility<StoneSplitter.Config> {
       return Outcome.MISSED;
     }
     @Nullable ItemRef pickaxe = inventory.item(slot);
+    List<BlockRef> hole = hole(player, struck, byLevel(getConfig().depthByLevel, use.level()));
+    if (BreakWavePort.current().available()) {
+      return staged(player, inventory, slot, pickaxe, hole, struck) ? Outcome.INSTANT : Outcome.MISSED;
+    }
     int broken = 0;
-    for (BlockRef block : hole(player, struck, byLevel(getConfig().depthByLevel, use.level()))) {
+    for (BlockRef block : hole) {
       if (pickaxe == null || !natural(block) || !canBlockBreak(player, block.location())
           || !ProtectionProbes.callBlockBreak(player, block)) {
         continue;
@@ -88,11 +99,43 @@ public final class StoneSplitter extends PairAbility<StoneSplitter.Config> {
       return Outcome.MISSED;
     }
     inventory.setItem(slot, pickaxe);
-    SwordsLungeStrike.surge(player, getConfig().throughSurge, 0.1D);
-    fx(struck.add(0.5D, 0.5D, 0.5D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 10, 0.4D)
-        .chord(Sounds.BLOCK_STONE_BREAK, 0.9F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F);
+    through(player, struck);
     return Outcome.INSTANT;
+  }
+
+  /** Breaks the hole as a quick staged wave, nearest block first, and lunges through once it is open. */
+  private boolean staged(PlayerRef player, PlayerInventoryRef inventory, int slot, @Nullable ItemRef pickaxe,
+                         List<BlockRef> hole, Loc struck) {
+    List<BlockRef> ordered = new ArrayList<>();
+    for (BlockRef block : hole) {
+      if (pickaxe != null && natural(block) && canBlockBreak(player, block.location())
+          && ProtectionProbes.callBlockBreak(player, block)) {
+        ordered.add(block);
+      }
+    }
+    if (ordered.isEmpty()) {
+      return false;
+    }
+    Vec3 eye = player.eyeLocation().position();
+    ordered.sort(Comparator.comparingDouble((BlockRef block) -> block.location().position().distanceSquared(eye)));
+    ItemRef[] held = {pickaxe};
+    return BreakWavePort.current().start(player, ordered, new BreakWaveSpec(2, getConfig().stageTicks, (BlockRef block) -> {
+      if (held[0] != null && natural(block) && block.breakNaturally(held[0])) {
+        held[0] = wear(held[0], getConfig().durabilityPerBlock);
+        inventory.setItem(slot, held[0]);
+      }
+    }, () -> {
+      if (player.isOnline()) {
+        through(player, struck);
+      }
+    }));
+  }
+
+  private void through(PlayerRef player, Loc struck) {
+    SwordsLungeStrike.surge(player, getConfig().throughSurge, 0.1D, LungeHelpers.LUNGE_PUSH);
+    cue(struck.add(0.5D, 0.5D, 0.5D), new FxCue(SwordsPairCues.STONE_SPLITTER, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .burst(Particles.CRIT, 10, 0.4D)
+        .chord(Sounds.BLOCK_STONE_BREAK, 0.9F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F));
   }
 
   /** The blocks of a hole two high at your feet, {@code depth} deep from the struck column along your facing. */
@@ -143,6 +186,8 @@ public final class StoneSplitter extends PairAbility<StoneSplitter.Config> {
     int[] depthByLevel = {1, 2, 3};
     @ConfigDoc(value = "Pickaxe durability spent per block broken.", impact = "Higher values wear the pickaxe faster.")
     int durabilityPerBlock = 1;
+    @ConfigDoc(value = "Ticks each block shows its cracks before it breaks where staged breaking runs.", impact = "Higher values open the hole slower.")
+    int stageTicks = 1;
     @ConfigDoc(value = "Forward push through the hole.", impact = "Higher values carry you farther through.")
     double throughSurge = 0.8D;
 

@@ -3,7 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,8 +11,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -60,13 +63,16 @@ public final class InkParry extends ShieldAbility<InkParry.Config> {
       if (near instanceof LivingRef monster && !(near instanceof PlayerRef) && near.has(EntityTrait.MONSTER)
           && !near.uuid().equals(attacker.uuid())) {
         monster.addEffect(EffectInstance.of(BLINDNESS, ticks, 0));
+        GuardFx.layer(monster, LayerSpec.of(BlockingDeclarations.LAYER_INK).forTicks(ticks));
         inked++;
       }
     }
+    GuardFx.layer(attacker, LayerSpec.of(BlockingDeclarations.LAYER_INK).forTicks(ticks));
     Loc face = attacker.eyeLocation();
-    fx(face, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SQUID_INK, 24, 0, radius * 0.3D, radius * 0.2D, radius * 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.8F, 0.6F);
+    GuardFx.cue(this, face, BlockingDeclarations.CUE_INK, GuardFx.args("radius", radius), FxPriority.COMBAT, use.player(),
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.SQUID_INK, 24, 0, radius * 0.3D, radius * 0.2D, radius * 0.3D, 0.05D)
+            .sound(Sounds.ENTITY_DOLPHIN_SPLASH, 0.8F, 0.6F));
     return Outcome.lasting(attacker, ticks);
   }
 

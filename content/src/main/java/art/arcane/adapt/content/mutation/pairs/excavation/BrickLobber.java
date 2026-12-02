@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Crafting, third ability: a clod packs a brick or clay ball from your inventory into its hit. A
@@ -31,6 +32,7 @@ public final class BrickLobber extends PairAbility<BrickLobber.Config> {
 
   public BrickLobber(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brick"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -40,7 +42,10 @@ public final class BrickLobber extends PairAbility<BrickLobber.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0) {
       pending.mark(hit, 1D);
     }

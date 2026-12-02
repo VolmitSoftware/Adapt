@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,7 +18,10 @@ import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -81,7 +87,16 @@ public final class GhastGuard extends PairAbility<GhastGuard.Config> {
       fireball.setShooter(owner);
       fireball.setVelocity(velocity);
     });
-    fx(guard.entity().location().add(0, 1.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.FLAME, 10, 0.4D);
+    MobRef body = guard.entity();
+    if (GolemHands.available()) {
+      AdaptApi.scheduler().runEntity(body, () -> {
+        body.lookAt(fireball.location());
+        body.swingHand(Hand.MAIN_HAND);
+      });
+      Fx.attach(this, fireball, FxCue.of(GolemancyDeclarations.CUE_SPARK_TRAIL), FxKind.AESTHETIC, owner);
+    }
+    cue(body.location().add(0, 1.5D, 0), FxCue.of(GolemancyDeclarations.CUE_SHIELD_FLASH), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.burst(Particles.FLAME, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

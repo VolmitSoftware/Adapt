@@ -30,6 +30,12 @@ dependencies {
         nestedApi("net.fabricmc.fabric-api:${module}:${moduleVersion}")
     }
 }
+File accessWidener = file("src/versions/${adapt.minecraftVersion}/resources/adapt.accesswidener")
+if (accessWidener.isFile()) {
+    loom {
+        accessWidenerPath = accessWidener
+    }
+}
 tasks.named('shadowJar').configure {
     from(project.configurations.nestedApi) {
         into('META-INF/jars')

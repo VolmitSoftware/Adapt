@@ -10,6 +10,8 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Consumer;
+
 /**
  * One-shot effects owned by a skill or adaptation. The owner's particle and sound settings and its skill's colour
  * apply. Inside a component, prefer its {@code fx(...)} helpers.
@@ -43,6 +45,30 @@ public final class Fx {
   public static FxEmitter now(ContentComponent owner, EntityRef entity, FxPriority priority, FxKind kind,
                               @Nullable PlayerRef cause) {
     return Engine.bridge().fx().now(owner, entity, priority, kind, cause);
+  }
+
+  /**
+   * Plays a named cue at {@code location}. A viewer whose client knows the cue gets it as one unit; for every other
+   * viewer {@code fallback} draws on an ordinary emitter, which is all a platform without cues ever does.
+   */
+  public static void cue(ContentComponent owner, Loc location, FxCue cue, FxPriority priority, FxKind kind,
+                         @Nullable PlayerRef cause, Consumer<FxEmitter> fallback) {
+    Engine.bridge().fx().cue(owner, location, cue, priority, kind, cause, fallback);
+  }
+
+  /** As {@link #cue(ContentComponent, Loc, FxCue, FxPriority, FxKind, PlayerRef, Consumer)}, at {@code entity}. */
+  public static void cue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
+                         @Nullable PlayerRef cause, Consumer<FxEmitter> fallback) {
+    Engine.bridge().fx().cue(owner, entity, cue, priority, kind, cause, fallback);
+  }
+
+  /**
+   * Starts a cue that follows {@code entity} until ended: a trail, aura, tether or hold. When the result is not
+   * {@link FxAttach#active()}, no client can play it and the caller runs its timeline as before.
+   */
+  public static FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind,
+                                @Nullable PlayerRef cause) {
+    return Engine.bridge().fx().attach(owner, entity, cue, kind, cause);
   }
 
   /**

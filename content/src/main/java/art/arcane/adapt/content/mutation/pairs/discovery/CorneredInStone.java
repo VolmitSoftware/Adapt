@@ -5,6 +5,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,6 +26,8 @@ import art.arcane.adapt.platform.value.Rgb;
 
 /** Discovery leading Hunter, second ability: World Armor rises for a few seconds after you take a hit. */
 public final class CorneredInStone extends PairAbility<CorneredInStone.Config> {
+  private static final Rgb STONE_GREY = new Rgb(128, 128, 132);
+
   public CorneredInStone(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobbled_deepslate"));
   }
@@ -45,7 +51,8 @@ public final class CorneredInStone extends PairAbility<CorneredInStone.Config> {
     PlayerRef player = use.player();
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "armor", Attributes.ARMOR, bonus(use.level()),
         AttributeOperation.ADD_VALUE, getConfig().durationTicks);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).dustRing(new Rgb(150, 170, 190), 0.8D, 12, 1F);
+    cue(player, new FxCue(DiscoveryDeclarations.CUE_ARMOR_MOTES, FxArgs.builder().color("tint", STONE_GREY).number("snap", 1D).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.dustRing(new Rgb(150, 170, 190), 0.8D, 12, 1F));
     return Outcome.lasting(player, getConfig().durationTicks);
   }
 

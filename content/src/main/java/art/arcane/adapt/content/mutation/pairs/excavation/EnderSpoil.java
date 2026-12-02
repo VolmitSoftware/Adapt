@@ -3,15 +3,23 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ExcavationDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -30,6 +38,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Excavation leading Rift, first ability: what your shovel digs that will not fit in your inventory goes into your
@@ -37,6 +46,8 @@ import java.util.List;
  * cooldown belongs to the blink; the overflow is plain item routing and never waits on it.
  */
 public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
+  private Subscription riseKey = Subscription.NONE;
+
   private static final int STORAGE_SLOTS = 36;
   private final ShaftLog shafts = new ShaftLog();
 
@@ -70,6 +81,8 @@ public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
         continue;
       }
       routed = true;
+      ExcavationFidelity.flyTo(stack.copyWithAmount(stored), e.block().center(),
+          player.location().add(0D, 0.9D, 0D), null);
       if (stored >= stack.amount()) {
         e.items().remove(drop);
         drop.remove();
@@ -78,9 +91,10 @@ public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
       }
     }
     if (routed) {
-      fx(player.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .particle(Particles.PORTAL, 6, 0, 1D, 0, 0.3D, 0.05D)
-          .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.3F, 1.4F);
+      ExcavationFidelity.cue(this, player.location().add(0D, 0.9D, 0D), "ender_ripple", FxArgs.EMPTY,
+          FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+              .particle(Particles.PORTAL, 6, 0, 0.1D, 0, 0.3D, 0.05D)
+              .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.3F, 1.4F));
     }
   }
 
@@ -96,17 +110,32 @@ public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
       Burrows.afterDig(player, start, (Burrows.Shaft shaft) -> {
         if (shaft.depth() > byLevel(getConfig().blinkDepthByLevel, getActiveLevel(player))) {
           shafts.put(player, shaft, getConfig().blinkMillis);
+          ExcavationFidelity.charge(player, ExcavationMotion.ENDER_RISE, getActiveLevel(player),
+              Map.of("depth", (double) shaft.depth(), "speed", 0.6D), 1);
         }
       });
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    riseKey = BindingRoute.on(this, ExcavationDeclarations.ENDER_RISE, this::rise);
+  }
+
+  @Override
+  public void unregister() {
+    riseKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (!e.isSneaking()) {
-      return;
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), ExcavationDeclarations.ENDER_RISE)) {
+      rise(e.player());
     }
+  }
+
+  private void rise(PlayerRef player) {
     Burrows.Shaft shaft = shafts.inside(player);
     if (shaft != null && shaft.atBottom(player.location()) && getActiveLevel(player) >= getConfig().blinkLevel) {
       fire(player, null, player.location(), false, shaft);
@@ -128,11 +157,14 @@ public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
     shafts.forget(player.uuid());
     Loc from = player.location();
     Loc top = new Loc(player.world(), shaft.x() + 0.5D, shaft.topY() + 1D, shaft.z() + 0.5D, from.yaw(), from.pitch());
-    player.teleport(top, TeleportCause.PLUGIN);
+    if (!MotionLedger.port().available()) {
+      player.teleport(top, TeleportCause.PLUGIN);
+    }
     player.setFallDistance(0F);
-    fx(from, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.PORTAL, 20, 0, 1D, 0, 0.5D, 0.2D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 1.2F);
+    ExcavationFidelity.cue(this, from, "ender_lift", FxArgs.builder().number("height", top.y() - from.y()).build(),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.PORTAL, 20, 0, 1D, 0, 0.5D, 0.2D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 1.2F));
     return Outcome.INSTANT;
   }
 

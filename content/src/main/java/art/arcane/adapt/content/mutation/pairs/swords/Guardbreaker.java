@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +17,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,6 +68,7 @@ public final class Guardbreaker extends PairAbility<Guardbreaker.Config> {
       AdaptApi.scheduler().runEntity(blocker, () -> {
         if (blocker.isOnline() && !blocker.isDead()) {
           blocker.setCooldown(SHIELD, Math.max(blocker.cooldownTicks(SHIELD), ticks));
+          ItemVariants.flashShield(blocker, ItemVariants.GUARDBREAKER, ticks);
         }
       }, 1L);
       split = true;
@@ -73,9 +79,10 @@ public final class Guardbreaker extends PairAbility<Guardbreaker.Config> {
     if (!split && !armed) {
       return Outcome.MISSED;
     }
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(SwordsDeclarations.CUE_GUARDBREAKER,
+        FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 10, 0.3D)
-        .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 1.1F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.4F);
+        .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 1.1F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 

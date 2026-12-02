@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.FirstVisits;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -61,6 +62,7 @@ public final class RuinMagnet extends PairAbility<RuinMagnet.Config> {
       return Outcome.MISSED;
     }
     RiftVoidMagnet.pullFx(this, player, moved);
+    RiftFidelity.tear(this, RiftFidelity.hand(player), player);
     return Outcome.INSTANT;
   }
 

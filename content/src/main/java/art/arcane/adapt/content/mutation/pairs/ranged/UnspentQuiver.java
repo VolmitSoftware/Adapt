@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosInstantRecall;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -24,6 +28,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -100,10 +105,14 @@ public final class UnspentQuiver extends PairAbility<UnspentQuiver.Config> {
     if (back <= 0) {
       return Outcome.MISSED;
     }
+    Loc eye = player.eyeLocation();
+    ArrowShots.flyHome(AdaptApi.platform().host().items().create(ArrowShots.ARROW, back),
+        eye.add(eye.direction().multiply(4D)), player);
     for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(ArrowShots.ARROW, back))) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 8, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(RangedPairCues.UNSPENT_QUIVER, FxArgs.builder().vector("direction", eye.direction()).integer("arrows", back).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.REVERSE_PORTAL, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

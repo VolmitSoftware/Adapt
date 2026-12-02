@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -62,9 +67,13 @@ public final class SplittingBash extends ShieldAbility<SplittingBash.Config> {
     }
     double damage = hit.damage() * byLevel(getConfig().shareByLevel, use.level());
     long now = System.currentTimeMillis();
+    GuardFx.shock(primary.location(), getConfig().radius, 0.6D, p);
     for (LivingRef other : others) {
-      arc.strike(other, p, damage, now, (LivingRef struck) -> fx(struck.location().add(0, 1D, 0), FxPriority.COMBAT,
-          FxKind.AESTHETIC, p).particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
+      arc.strike(other, p, damage, now, (LivingRef struck) -> cue(struck.location().add(0, 1D, 0),
+          new FxCue(BlockingDeclarations.CUE_CLEAVE_ARC, FxArgs.builder()
+              .vector("direction", struck.location().position().subtract(p.location().position())).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback.particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)));
     }
     return Outcome.INSTANT;
   }

@@ -1,5 +1,14 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -47,6 +56,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
 
   private final Map<UUID, Boolean> latched = playerState();
   private final Map<UUID, Boolean> planted = playerState();
+  private Subscription braceKey = Subscription.NONE;
 
   public KineticsHeavyFrame() {
     super(ID);
@@ -76,16 +86,37 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    braceKey.cancel();
+    braceKey = BindingRoute.hold(this, KineticsDeclarations.HEAVY_FRAME, (PlayerRef p) -> brace(p, true),
+        (PlayerRef p) -> brace(p, false));
+  }
+
+  @Override
   public void unregister() {
+    braceKey.cancel();
+    braceKey = Subscription.NONE;
     planted.clear();
     super.unregister();
   }
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
+    if (BindingRoute.vanilla(e.player(), KineticsDeclarations.HEAVY_FRAME)) {
+      brace(e.player(), e.isSneaking());
+    }
+  }
+
+  /** Whether the player holds the brace: sneak while the binding follows it, else the binding on its own key. */
+  public static boolean holdsBrace(PlayerRef p) {
+    return BindingRoute.vanilla(p, KineticsDeclarations.HEAVY_FRAME) ? p.isSneaking()
+        : BindingRoute.down(p, KineticsDeclarations.HEAVY_FRAME);
+  }
+
+  private void brace(PlayerRef p, boolean down) {
     if (preference(p, CONTROL) == Control.LATCH) {
-      if (e.isSneaking()) {
+      if (down) {
         if (latched.remove(p.uuid()) != null) {
           clearStance(p);
         } else {
@@ -95,7 +126,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
       }
       return;
     }
-    if (!e.isSneaking()) {
+    if (!down) {
       clearStance(p);
       return;
     }
@@ -155,7 +186,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
   }
 
   private boolean stanceArmed(PlayerRef player) {
-    return preference(player, CONTROL) == Control.HOLD ? player.isSneaking() : latched.containsKey(player.uuid());
+    return preference(player, CONTROL) == Control.HOLD ? holdsBrace(player) : latched.containsKey(player.uuid());
   }
 
   private void reconcile(PlayerRef p) {
@@ -181,9 +212,10 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     attributes.apply(p, getId().toString(), SLOT_SLOW, Attributes.MOVEMENT_SPEED, -getSpeedPenalty(level), AttributeOperation.ADD_MULTIPLIED_TOTAL);
     if (entering) {
       HudStatus.toggle(p.uuid(), this, true);
-      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+      LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_CRACKS));
+      cue(p, FxCue.of(KineticsMotionIds.CUE_PLANTED), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
           .ring(Particles.CLOUD, 0.55D, 8, 0.05D)
-          .sound(Sounds.BLOCK_CHAIN_PLACE, 0.35F, 0.7F);
+          .sound(Sounds.BLOCK_CHAIN_PLACE, 0.35F, 0.7F));
     }
   }
 
@@ -191,9 +223,11 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     AdaptAttributeService.get().removeAll(p, getId().toString());
     if (planted.remove(p.uuid()) != null) {
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
-      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .ring(Particles.CLOUD, 0.55D, 6, 0.05D)
-          .sound(Sounds.BLOCK_CHAIN_BREAK, 0.3F, 1.25F);
+      LayerPort.current().hide(p, KineticsMotionIds.LAYER_CRACKS);
+      cue(p, new FxCue(KineticsMotionIds.CUE_PLANTED, FxArgs.builder().flag("release", true).build()), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+              .ring(Particles.CLOUD, 0.55D, 6, 0.05D)
+              .sound(Sounds.BLOCK_CHAIN_BREAK, 0.3F, 1.25F));
     }
   }
 

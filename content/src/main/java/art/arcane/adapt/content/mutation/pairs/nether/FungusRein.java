@@ -6,6 +6,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,7 +16,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -73,9 +76,11 @@ public final class FungusRein extends PairAbility<FungusRein.Config> {
     int ticks = byLevel(getConfig().burstTicksByLevel, use.level());
     AdaptAttributeService.get().applyTimed(strider, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED,
         getConfig().speedBonus, AttributeOperation.ADD_MULTIPLIED_BASE, ticks);
-    fx(strider.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, strider, NetherDeclarations.Cues.HEAT_TRAIL, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player,
+        () -> fx(strider.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.HAPPY_VILLAGER, 6, 0.5D)
-        .sound(Sounds.ENTITY_STRIDER_HAPPY, 0.8F, 1.2F);
+        .sound(Sounds.ENTITY_STRIDER_HAPPY, 0.8F, 1.2F));
     return Outcome.lasting(strider, ticks);
   }
 

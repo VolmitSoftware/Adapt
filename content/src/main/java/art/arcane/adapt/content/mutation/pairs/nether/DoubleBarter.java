@@ -25,6 +25,11 @@ public final class DoubleBarter extends BarterAbility<DoubleBarter.Config> {
   }
 
   @Override
+  protected int toss() {
+    return 2;
+  }
+
+  @Override
   protected double chance(PlayerRef broker, int level) {
     return byLevel(getConfig().chanceByLevel, level);
   }

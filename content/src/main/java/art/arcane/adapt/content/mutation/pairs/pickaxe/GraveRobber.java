@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -63,7 +67,8 @@ public final class GraveRobber extends PairAbility<GraveRobber.Config> {
       return Outcome.MISSED;
     }
     harvest.dropGlobe(player, at, false, harvestLevel);
-    fx(at, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.SOUL, 4, 0, 0.2D, 0, 0.2D, 0.02D);
+    cue(at, new FxCue(PickaxesDeclarations.CUE_GLOBE_POP, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.SOUL, 4, 0, 0.2D, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
 

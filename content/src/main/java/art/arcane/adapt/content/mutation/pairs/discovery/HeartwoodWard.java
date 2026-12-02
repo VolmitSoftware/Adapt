@@ -7,12 +7,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,9 +53,11 @@ public final class HeartwoodWard extends ResistPayingAbility<HeartwoodWard.Confi
       return false;
     }
     player.setAbsorption(Math.max(0D, player.absorption() - (spent * POINTS_PER_STACK)));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("oak_wood"))),
-            8 * spent, 0.3D, 0.6D, 0.3D, 0.02D, 0D);
+    int plates = spent;
+    cue(player, new FxCue(DiscoveryDeclarations.CUE_BARK_SHIELD, FxArgs.builder().integer("plates", 8 * plates).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("oak_wood"))),
+                8 * plates, 0.3D, 0.6D, 0.3D, 0.02D, 0D));
     return true;
   }
 

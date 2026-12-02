@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.golem.GolemBrain;
@@ -80,7 +81,9 @@ public final class TrailGolems extends PairAbility<TrailGolems.Config> {
       MobRef golem = guardian.entity();
       AdaptApi.scheduler().runEntity(golem, () -> GolemancyRuntime.brain(golem).ifPresent((GolemBrain brain) -> brain.command(quarry, until)));
     }
-    fx(quarry.location().add(0, quarry.height(), 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner).burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    if (!MarkViews.entity(getId().toString(), "quarry", owner, quarry, Golems.TARGET, (int) (getConfig().chaseMillis / 50L))) {
+      fx(quarry.location().add(0, quarry.height(), 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner).burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 

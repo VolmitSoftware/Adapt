@@ -13,11 +13,16 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
+import art.arcane.adapt.content.item.ItemVariants;
+import art.arcane.adapt.content.item.TimeBottleFill;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Golemancy leading Chronos, second ability: each Dormant Golem you carry banks the time it sleeps into the Time in a
@@ -64,10 +69,12 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    PlayerInventoryRef inventory = use.player().inventory();
+    PlayerRef player = use.player();
+    PlayerInventoryRef inventory = player.inventory();
     int sleeping = 0;
     int bottleSlot = -1;
     ItemRef bottle = null;
+    List<Integer> statues = new ArrayList<>();
     for (int slot = 0; slot < inventory.size(); slot++) {
       ItemRef item = inventory.item(slot);
       if (item == null || item.isEmpty()) {
@@ -75,6 +82,7 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
       }
       if (GolemItems.kindOf(item).filter((GolemItemKind kind) -> kind == GolemItemKind.DORMANT_GOLEM).isPresent()) {
         sleeping += item.amount();
+        statues.add(slot);
       } else if (bottle == null && ChronoTimeBottle.isBindableItem(item)) {
         bottle = item;
         bottleSlot = slot;
@@ -86,12 +94,30 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
     double cap = byLevel(getConfig().capMillisByLevel, use.level()) / 1000D;
     double stored = ChronoTimeBottle.getStoredSeconds(bottle);
     double banked = sleeping * byLevel(getConfig().bankedMillisPerHourByLevel, use.level()) / 1000D / 60D;
-    if (stored >= cap) {
+    boolean banking = stored < cap;
+    for (int slot : statues) {
+      clock(player, slot, inventory.item(slot), banking);
+    }
+    if (!banking) {
       return Outcome.MISSED;
     }
-    ChronoTimeBottle.setStoredSeconds(bottle, Math.min(cap, stored + banked));
+    double filled = Math.min(cap, stored + banked);
+    ChronoTimeBottle.setStoredSeconds(bottle, filled);
     inventory.setItem(bottleSlot, bottle);
+    TimeBottleFill.pour(player, bottleSlot, stored / Math.max(1D, cap), filled / Math.max(1D, cap));
     return Outcome.INSTANT;
+  }
+
+
+  /** Shows the tiny clock on a carried statue while it banks time, and takes it off once the bottle is full. */
+  private static void clock(PlayerRef player, int slot, ItemRef statue, boolean banking) {
+    boolean shows = ItemVariants.shows(statue, ItemVariants.DORMANT_CLOCK);
+    if (banking && !shows && statue.itemModel() == null && ItemVariants.apply(statue, ItemVariants.DORMANT_CLOCK)) {
+      player.inventory().setItem(slot, statue);
+    } else if (!banking && shows) {
+      ItemVariants.clear(statue, ItemVariants.DORMANT_CLOCK);
+      player.inventory().setItem(slot, statue);
+    }
   }
 
   @ConfigDescription("Dormant Golems you carry bank their sleep into the Time in a Bottle you carry.")

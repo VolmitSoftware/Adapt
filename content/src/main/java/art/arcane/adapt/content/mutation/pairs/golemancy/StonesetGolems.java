@@ -5,6 +5,10 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -14,6 +18,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.WorldArmor;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -90,7 +95,10 @@ public final class StonesetGolems extends PairAbility<StonesetGolems.Config> {
       AdaptApi.scheduler().runEntity(body, () -> {
         if (value > 0D) {
           body.setTransientModifier(Attributes.ARMOR, new AttributeMod(MODIFIER, value, AttributeOperation.ADD_VALUE));
-          armored.put(body.uuid(), body);
+          if (armored.put(body.uuid(), body) == null) {
+            cue(body, FxCue.of(GolemancyDeclarations.CUE_STONE_DRAW), FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter ignored) -> {
+            });
+          }
         } else if (armored.remove(body.uuid()) != null) {
           body.removeModifier(Attributes.ARMOR, MODIFIER);
         }

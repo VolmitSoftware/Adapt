@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -114,7 +115,10 @@ public final class FieldSurvey extends PairAbility<FieldSurvey.Config> {
     }
     for (BlockRef block : survey.found()) {
       Rgb color = NESTS.contains(block.type()) ? NEST : BERRIES.equals(block.type()) ? BERRY : CROP;
-      KeenEyeScan.glimmer(this, use.player(), block, color, getConfig().glowTicks);
+      if (!ExcavationFidelity.outline(getId().toString(), "survey-" + block.x() + ":" + block.y() + ":" + block.z(),
+          use.player(), block.location(), color, getConfig().glowTicks)) {
+        KeenEyeScan.glimmer(this, use.player(), block, color, getConfig().glowTicks);
+      }
     }
     return Outcome.INSTANT;
   }

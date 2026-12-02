@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -104,9 +107,10 @@ public final class HandholdMasonry extends PairAbility<HandholdMasonry.Config> {
       player.setVelocity(velocity.withY(Math.min(getConfig().maxLaunchSpeed, getConfig().launchSpeed * bonus)));
     }
     player.setFallDistance(0F);
-    fx(hold.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(hold.center(), FxCue.of(ArchitectDeclarations.Cues.GRIP_NOTCH), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .burst(Particles.blockCrack(hold.state()), 8, 0.3D)
-        .sound(Sounds.BLOCK_STONE_HIT, 0.6F, 1.4F);
+        .sound(Sounds.BLOCK_STONE_HIT, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 

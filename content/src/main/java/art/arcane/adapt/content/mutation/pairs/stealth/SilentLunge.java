@@ -7,6 +7,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -18,6 +21,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +31,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -80,7 +85,10 @@ public final class SilentLunge extends PairAbility<SilentLunge.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "reach", Attributes.ENTITY_INTERACTION_RANGE,
         extra, AttributeOperation.ADD_VALUE, getConfig().coverTicks);
     StealthVeil.veil(player);
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.3D);
+    Vec3 behind = player.location().direction().multiply(-1D);
+    cue(player.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("lunge_smear"), FxArgs.builder()
+            .number("dx", behind.x()).number("dz", behind.z()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.lasting(player, getConfig().coverTicks);
   }
 

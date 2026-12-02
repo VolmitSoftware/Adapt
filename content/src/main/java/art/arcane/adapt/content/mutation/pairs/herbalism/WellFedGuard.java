@@ -1,17 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairAbsorption;
@@ -23,6 +26,8 @@ import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -56,7 +61,7 @@ public final class WellFedGuard extends PairAbility<WellFedGuard.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerItemDamageEvent e) {
     Meal meal = meals.get(e.player().uuid());
-    if (meal != null && meal.until() > System.currentTimeMillis() && ItemKinds.isShield(e.item())) {
+    if (meal != null && meal.until() > System.currentTimeMillis() && BlockingShields.isShield(e.item())) {
       e.setDamage(0);
     }
   }
@@ -77,8 +82,10 @@ public final class WellFedGuard extends PairAbility<WellFedGuard.Config> {
     }
     PairAbsorption.set(this, player, player.absorption() + give);
     meals.put(player.uuid(), new Meal(meal.until(), meal.pool() - give, meal.cap()));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.HAPPY_VILLAGER, 4, 0.4D);
+    Vec3 look = player.location().direction();
+    Loc face = player.location().add(look.x() * 0.7D, 1.1D, look.z() * 0.7D);
+    HerbalismFidelity.cue(this, face, "sprout_puff", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 4, 0.4D));
   }
 
   @Handle(priority = EventPriority.MONITOR)

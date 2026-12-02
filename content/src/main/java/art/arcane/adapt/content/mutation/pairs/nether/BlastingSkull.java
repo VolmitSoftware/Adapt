@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +33,11 @@ public final class BlastingSkull extends PairAbility<BlastingSkull.Config> {
 
   public BlastingSkull(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_shovel"));
+    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
+      if (impact.block() != null && getActiveLevel(impact.thrower()) > 0) {
+        fire(impact.thrower(), null, impact.block().center(), false, impact);
+      }
+    });
   }
 
   @Override
@@ -55,6 +61,13 @@ public final class BlastingSkull extends PairAbility<BlastingSkull.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
+    NetherSkullToss.Impact impact = context(NetherSkullToss.Impact.class);
+    if (impact != null && impact.block() != null) {
+      int taken = SkullBlocks.wave(this, use.player(), pocket(impact.block(), NetherKit.struckFace(impact.velocity()),
+              byLevel(getConfig().depthByLevel, use.level())),
+          (Id type) -> NETHERRACK.equals(type) || ExcavationSoftFall.isSoftGround(type), Id.minecraft("diamond_shovel"), false);
+      return taken > 0 ? Outcome.INSTANT : Outcome.MISSED;
+    }
     ProjectileHitEvent e = context(ProjectileHitEvent.class);
     if (e == null || e.hitBlock() == null) {
       return Outcome.MISSED;

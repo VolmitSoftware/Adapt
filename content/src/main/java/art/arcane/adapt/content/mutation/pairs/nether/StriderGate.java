@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftDoorway;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -28,6 +34,17 @@ import art.arcane.adapt.platform.value.Loc;
 public final class StriderGate extends PairAbility<StriderGate.Config> {
   public StriderGate(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
+    RiftDoorway.carry(getId(), this::carries);
+  }
+
+  private boolean carries(PlayerRef rider, EntityRef vehicle, Loc destination) {
+    int level = getActiveLevel(rider);
+    LivingRef strider = NetherKit.strider(rider);
+    if (level <= 0 || strider == null || !strider.uuid().equals(vehicle.uuid())) {
+      return false;
+    }
+    double range = byLevel(getConfig().carryRangeByLevel, level);
+    return !strider.location().sameWorld(destination) || strider.location().distanceSquared(destination) <= range * range;
   }
 
   @Override
@@ -68,7 +85,8 @@ public final class StriderGate extends PairAbility<StriderGate.Config> {
             AdaptApi.scheduler().runEntity(strider, () -> strider.addPassenger(player), 1);
           }
         }), 1);
-    fx(jump.to(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 16, 0.8D);
+    cue(jump.to(), FxCue.of(NetherDeclarations.Cues.GATE_LANDING), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.PORTAL, 16, 0.8D));
     return Outcome.INSTANT;
   }
 

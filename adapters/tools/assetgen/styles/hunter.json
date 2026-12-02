@@ -1,0 +1,61 @@
+{
+  "ramp": [
+    "#37401f",
+    "#5d6a33",
+    "#91a750",
+    "#cbd1b9"
+  ],
+  "accent": "#ba855e",
+  "emissive": false,
+  "sprites": [
+    "droplet",
+    "wisp",
+    "spark"
+  ],
+  "particles": {
+    "instinct": {
+      "family": "spark",
+      "motion": "spark",
+      "lifetime": 12,
+      "size": [
+        0.14,
+        0.04
+      ],
+      "tint": "skill",
+      "fallback": "minecraft:crit"
+    },
+    "clover": {
+      "family": "glyph",
+      "motion": "drift",
+      "lifetime": 18,
+      "size": [
+        0.16,
+        0.1
+      ],
+      "ramp": [
+        "#2e6b2a",
+        "#4f9a3c",
+        "#8fd16a",
+        "#d8f5b0"
+      ],
+      "emissive": true,
+      "fallback": "minecraft:happy_villager"
+    }
+  },
+  "sounds": {
+    "snare_snap": {
+      "variants": [
+        {
+          "event": "minecraft:block.tripwire.click_on",
+          "pitch": 0.7,
+          "volume": 1.0
+        },
+        {
+          "event": "minecraft:entity.iron_golem.attack",
+          "pitch": 1.6,
+          "volume": 0.5
+        }
+      ]
+    }
+  }
+}

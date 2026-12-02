@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -80,9 +84,10 @@ public final class SalvagersKit extends PairAbility<SalvagersKit.Config> {
     if (mended == 0) {
       return Outcome.MISSED;
     }
-    fx(use.at(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+    cue(use.at(), new FxCue(SeaborneDeclarations.Cues.RELIC_GLOW, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fallback) -> fallback
         .particle(Particles.WAX_ON, 8, 0D, 0.3D, 0D, 0.4D, 0D)
-        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.4F);
+        .sound(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

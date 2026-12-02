@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "adapt:ranged/tool/snare_arrow", "required": false},
+    {"id": "adapt:ranged/tool/ricochet_arrow", "required": false}
+  ]
+}

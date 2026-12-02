@@ -5,6 +5,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -20,6 +25,9 @@ import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * Deconstruction, Ore Reconstruction and Compactor fused: break items and blocks into parts, recraft ores, and compact
@@ -29,6 +37,7 @@ public class Unmaker extends SkillUpgrade<Unmaker.Config> {
   public static final Id ID = Id.adapt("crafting/upgrade/unmaker");
 
   private final Compaction compaction = new Compaction(this);
+  private Subscription compactKey = Subscription.NONE;
   private final Cooldowns cooldowns = cooldowns();
 
   public Unmaker() {
@@ -48,25 +57,49 @@ public class Unmaker extends SkillUpgrade<Unmaker.Config> {
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownMillis(level), 1), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    compactKey = BindingRoute.on(this, CraftingDeclarations.BIND_COMPACT, (PlayerRef p) -> pressed(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    compactKey.cancel();
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerSwapHandItemsEvent e) {
-    PlayerRef p = e.player();
-    if (!p.isSneaking() || p.hasOpenContainer()) {
+    if (!BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_COMPACT)) {
       return;
+    }
+    if (pressed(e.player(), true)) {
+      e.setCancelled(true);
+    }
+  }
+
+  private boolean pressed(PlayerRef p, boolean gesture) {
+    if ((gesture && !p.isSneaking()) || p.hasOpenContainer()) {
+      return false;
     }
     int level = getActiveLevel(p);
     if (level <= 0 || !cooldowns.isReady(p.uuid(), getCooldownMillis(level))) {
-      return;
+      return false;
     }
 
     int blocks = compaction.compact(p);
     if (blocks > 0) {
-      e.setCancelled(true);
       cooldowns.mark(p.uuid(), getCooldownMillis(level));
       addStat(p, "crafting.unmaker.blocks-compacted", blocks);
       cue(p, MutationCue.WORK);
+      cue(p.location().add(0, 1, 0), new FxCue(CraftingDeclarations.CUE_COMPACT, FxArgs.builder().integer("blocks", blocks)
+              .vector("direction", p.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+          (FxEmitter unused) -> {
+          });
+      return true;
     }
+    return false;
   }
 
   long getCooldownMillis(int level) {

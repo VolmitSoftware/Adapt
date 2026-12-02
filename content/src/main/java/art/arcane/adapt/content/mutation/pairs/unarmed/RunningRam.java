@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,6 +58,7 @@ public final class RunningRam extends PairAbility<RunningRam.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (share * byLevel(getConfig().maxBonusByLevel, use.level())));
+    UnarmedFx.shock(e.entity().location(), 1D + (2D * share), share, use.player());
     return Outcome.INSTANT;
   }
 

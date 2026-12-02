@@ -1,0 +1,31 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:web_strand",
+        "radius": 0.5,
+        "points": 10,
+        "y": -0.8
+      },
+      "sound": {
+        "id": "minecraft:entity.player.attack.crit",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    },
+    {
+      "at": 1,
+      "shape": {
+        "type": "arc",
+        "particle": "adapt:shade",
+        "color": "#7A8F4A",
+        "radius": 0.5,
+        "points": 10,
+        "span": 90
+      }
+    }
+  ]
+}

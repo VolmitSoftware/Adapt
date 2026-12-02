@@ -208,6 +208,16 @@ public final class EnchantingBooks {
     }
   }
 
+  /** Puts the first split book in the main hand and the rest in the inventory, dropping what does not fit. */
+  public static void handSplit(PlayerRef player, List<ItemRef> books) {
+    player.inventory().setMainHand(books.getFirst());
+    for (int index = 1; index < books.size(); index++) {
+      for (ItemRef spill : player.inventory().addItem(books.get(index))) {
+        player.world().dropItem(player.location().position(), spill);
+      }
+    }
+  }
+
   public static boolean spendLevels(PlayerRef player, int amount) {
     if (player == null || amount <= 0 || player.level() < amount) {
       return false;

@@ -27,12 +27,15 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -105,7 +108,9 @@ public class SeaborneFishersFantasy extends SimpleAdaptation<SeaborneFishersFant
           xp(p, config.skillXpOnSuccess);
         }
 
-        bonusCatchFx(this, p.location(), p, level);
+        AxeFidelity.cue(this, e.hook().location(), SeaborneDeclarations.Cues.CATCH_FLY,
+            FxArgs.builder().entity("target", p.uuid()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+            () -> bonusCatchFx(this, p.location(), p, level));
       }
     });
   }

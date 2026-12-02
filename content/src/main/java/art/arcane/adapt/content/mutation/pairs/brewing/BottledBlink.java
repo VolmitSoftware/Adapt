@@ -3,20 +3,29 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.brewing.BrewResults;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -32,6 +41,8 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Map;
+
 /**
  * Brewing leading Rift, first ability: an ender pearl brews an awkward potion into a Rift Potion. Drinking it blinks
  * you along your look to a safe spot as Rift Blink would; a splash of it flings every mob it hits away.
@@ -42,8 +53,8 @@ public final class BottledBlink extends PairAbility<BottledBlink.Config> {
 
   public BottledBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
-    ItemRef potion = Potions.of(Potions.Type.REGULAR).setName(Text.key(PairMessages.signatureKey(slot) + ".potion").resolve())
-        .setColor(Rgb.of(0x2E8B57)).build();
+    ItemRef potion = BrewResults.result(AdaptIds.Potions.RIFT_DRAUGHT, () -> Potions.of(Potions.Type.REGULAR)
+        .setName(Text.key(PairMessages.signatureKey(slot) + ".potion").resolve()).setColor(Rgb.of(0x2E8B57)).build());
     potion.data().set(RIFT, (byte) 1);
     registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-rift-potion"), Id.minecraft("ender_pearl"),
         Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("awkward")), potion, 400, 20));
@@ -84,10 +95,28 @@ public final class BottledBlink extends PairAbility<BottledBlink.Config> {
       return Outcome.MISSED;
     }
     Loc origin = player.location();
+    if (blink(player, distance)) {
+      cue(origin.add(0D, 1D, 0D), new FxCue(BrewingDeclarations.Cues.RIFT_SEAM,
+              FxArgs.builder().vector("to", destination.position()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+          player, (FxEmitter fallback) -> fallback.particle(Particles.PORTAL, 20, 0.3D, 0.6D, 0.3D, 0.2D, 0D));
+      return Outcome.INSTANT;
+    }
     player.teleport(destination.withRotation(origin.yaw(), origin.pitch()), TeleportCause.PLUGIN);
-    fx(origin.add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.PORTAL, 20, 0.3D, 0.6D, 0.3D, 0.2D, 0D);
+    cue(origin.add(0D, 1D, 0D), new FxCue(BrewingDeclarations.Cues.RIFT_SEAM,
+            FxArgs.builder().vector("to", destination.position()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> fallback.particle(Particles.PORTAL, 20, 0.3D, 0.6D, 0.3D, 0.2D, 0D));
     return Outcome.INSTANT;
+  }
+
+  /** Gives the drinker one predicted blink along their look; false where kernels do not run. */
+  private boolean blink(PlayerRef player, double distance) {
+    MotionPort motion = MotionLedger.port();
+    if (!motion.available()) {
+      return false;
+    }
+    motion.grant(player, BrewingDeclarations.BOTTLED_BLINK, new MotionTuning(1, Map.of("distance", distance)));
+    motion.charge(player, BrewingDeclarations.BOTTLED_BLINK, 1, 0);
+    return true;
   }
 
   private Outcome fling(BlockUse use, PotionSplashEvent splash) {

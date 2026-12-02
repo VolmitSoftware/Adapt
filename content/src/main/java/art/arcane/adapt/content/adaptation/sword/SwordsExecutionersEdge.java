@@ -40,6 +40,12 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersEdge.Config> {
   public static final Id ID = Id.adapt("sword/executioners_edge");
@@ -103,25 +109,26 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     e.setDamage(e.damage() * multiplier);
     boolean lethal = e.finalDamage() >= target.health();
     Loc center = target.location().add(0, 1, 0);
-    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-        .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D)
-        .particle(Particles.DAMAGE_INDICATOR, 4, 0, 0, 0, 0.1D, 0.05D)
-        .dustBurst(EXECUTE_RED, 6, 0.35D, 1.1F)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.6F);
-    if (lethal) {
-      timeline(target.location(), FxKind.AESTHETIC, p)
-          .duration(4)
-          .priority(FxPriority.COMBAT)
-          .cullRadius(24D)
-          .frame((fx, tick, progress) -> {
-            fx.ring(Particles.SOUL, 1.4D - (1.1D * progress), 12, 0.2D);
-            if (tick == 0) {
-              fx.sound(Sounds.ITEM_TRIDENT_RETURN, 0.5F, 0.6F);
-            }
-          })
-          .start();
-    }
+    cue(center, executeCue(lethal, null, p.location().direction()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter burst) -> {
+      burst.particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
+          .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D)
+          .particle(Particles.DAMAGE_INDICATOR, 4, 0, 0, 0, 0.1D, 0.05D)
+          .dustBurst(EXECUTE_RED, 6, 0.35D, 1.1F)
+          .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.6F);
+      if (lethal) {
+        timeline(target.location(), FxKind.AESTHETIC, p)
+            .duration(4)
+            .priority(FxPriority.COMBAT)
+            .cullRadius(24D)
+            .frame((fx, tick, progress) -> {
+              fx.ring(Particles.SOUL, 1.4D - (1.1D * progress), 12, 0.2D);
+              if (tick == 0) {
+                fx.sound(Sounds.ITEM_TRIDENT_RETURN, 0.5F, 0.6F);
+              }
+            })
+            .start();
+      }
+    });
     xp(p, e.damage() * getConfig().xpPerBuffedDamage);
     addStat(p, "swords.executioners-edge.executions", 1);
 
@@ -137,11 +144,21 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     setStorage(p, "executeWindowStart", windowStart);
     setStorage(p, "executeWindowCount", windowCount);
     if (windowCount >= 5 && grantOnce(p, "challenge_swords_execute_5in10")) {
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .burst(Particles.TOTEM, 10, 0.4D)
-          .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F);
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_CHALLENGE, FxArgs.builder().integer("variant", 2).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
+              .burst(Particles.TOTEM, 10, 0.4D)
+              .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
+              .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F));
     }
+  }
+
+  /** The execute cue: a short hit-stop, a slash across the target, and on a kill the collapsing soul ring. */
+  public static FxCue executeCue(boolean lethal, @Nullable Rgb tint, Vec3 direction) {
+    FxArgs.Builder args = FxArgs.builder().flag("lethal", lethal).integer("hitstop_ticks", 3).vector("direction", direction);
+    if (tint != null) {
+      args.color("tint", tint);
+    }
+    return new FxCue(SwordsDeclarations.CUE_EXECUTE, args.build());
   }
 
   public double getBonusDamage(int level) {

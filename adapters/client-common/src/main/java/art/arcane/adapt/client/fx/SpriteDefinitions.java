@@ -1,0 +1,114 @@
+package art.arcane.adapt.client.fx;
+
+import art.arcane.adapt.platform.value.Id;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Particle definitions drawn by {@code adapt:sprite}: {@code adapt_fx/particles/<name>.json} names a sprite set, motion,
+ * lifetime, size curve and tint, and {@code adapt_fx/sprites.json} places each set in the sprite list of
+ * {@code particles/sprite.json}. Off until a loader registers the sprite particle provider.
+ */
+public final class SpriteDefinitions {
+    /**
+     * Largest half-width in blocks a sprite reaches, near the vanilla smoke and poof sizes; a flat decal such as a ring
+     * or a slash a little more. Larger sizes in a definition, or a definition times its spawn scale, are clamped.
+     */
+    static final float MAX_SIZE = 0.5F;
+    static final float MAX_DECAL_SIZE = 0.6F;
+    private static final Map<Id, Optional<Definition>> LOADED = new ConcurrentHashMap<>();
+    private static volatile JsonObject index;
+    private static volatile boolean enabled;
+
+    /** One definition with its frame range in the sprite list. */
+    public record Definition(int first, int count, String motion, int lifetime, float sizeStart, float sizeEnd, String tint,
+                             boolean emissive) {
+    }
+
+    private SpriteDefinitions() {
+    }
+
+    /** Called by the loader that registered the provider for {@code adapt:sprite}. */
+    public static void enable() {
+        enabled = true;
+    }
+
+    public static boolean has(Id particle) {
+        return definition(particle) != null;
+    }
+
+    /** The definition of {@code particle}, or null when sprites are off or no pack defines it. */
+    public static Definition definition(Id particle) {
+        if (!enabled || particle == null) {
+            return null;
+        }
+        return LOADED.computeIfAbsent(particle, (Id id) -> Optional.ofNullable(load(id))).orElse(null);
+    }
+
+    /** The number of frames in the sprite list. */
+    public static int total() {
+        JsonObject sets = sets();
+        int total = 0;
+        for (Map.Entry<String, JsonElement> entry : sets.entrySet()) {
+            JsonObject set = entry.getValue().getAsJsonObject();
+            total = Math.max(total, set.get("first").getAsInt() + set.get("count").getAsInt());
+        }
+        return total;
+    }
+
+    /** Drops loaded definitions after a resource reload. */
+    public static void clear() {
+        LOADED.clear();
+        index = null;
+    }
+
+    static Definition parse(JsonObject particle, JsonObject sets) {
+        JsonElement set = sets.get(particle.get("sprite").getAsString());
+        if (set == null || !set.isJsonObject()) {
+            return null;
+        }
+        JsonArray size = particle.has("size") ? particle.getAsJsonArray("size") : null;
+        String motion = particle.has("motion") ? particle.get("motion").getAsString() : "drift";
+        float cap = motion.equals("decal") ? MAX_DECAL_SIZE : MAX_SIZE;
+        float start = Math.min(cap, size != null && size.size() > 0 ? size.get(0).getAsFloat() : 0.2F);
+        float end = Math.min(cap, size != null && size.size() > 1 ? size.get(1).getAsFloat() : start);
+        return new Definition(set.getAsJsonObject().get("first").getAsInt(), set.getAsJsonObject().get("count").getAsInt(),
+                motion,
+                particle.has("lifetime") ? Math.max(1, particle.get("lifetime").getAsInt()) : 20, start, end,
+                particle.has("tint") && !particle.get("tint").isJsonNull() ? particle.get("tint").getAsString() : "none",
+                particle.has("emissive") && particle.get("emissive").getAsBoolean());
+    }
+
+    private static Definition load(Id particle) {
+        try {
+            String text = ClientFx.asset(Id.of(particle.namespace(), "adapt_fx/particles/" + particle.path() + ".json"));
+            return text == null ? null : parse(JsonParser.parseString(text).getAsJsonObject(), sets());
+        } catch (RuntimeException malformed) {
+            return null;
+        }
+    }
+
+    private static JsonObject sets() {
+        JsonObject current = index;
+        if (current == null) {
+            JsonObject loaded = new JsonObject();
+            try {
+                String text = ClientFx.asset(Id.adapt("adapt_fx/sprites.json"));
+                if (text != null) {
+                    loaded = JsonParser.parseString(text).getAsJsonObject();
+                }
+            } catch (RuntimeException malformed) {
+                loaded = new JsonObject();
+            }
+            index = loaded;
+            current = loaded;
+        }
+        return current;
+    }
+}

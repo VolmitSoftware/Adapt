@@ -14,11 +14,14 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.GlowLayer;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryInsight;
 import art.arcane.adapt.content.adaptation.discovery.InsightLens;
 import art.arcane.adapt.content.adaptation.discovery.InsightTier;
 import art.arcane.adapt.content.adaptation.rift.RiftEnderTaglock;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -32,6 +35,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.viewer.GlowColor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -77,7 +81,21 @@ public final class TaggedStudy extends PairAbility<TaggedStudy.Config> {
     if (target == null || !target.isValid() || target.isDead()) {
       return Outcome.MISSED;
     }
-    HudStatus.show(player, InsightLens.actionBar(player, target, tier(player)));
+    int ticks = byLevel(getConfig().outlineTicksByLevel, use.level());
+    String readout = InsightLens.actionBar(player, target, tier(player));
+    if (MarkPort.current().renders(player)) {
+      RiftFidelity.outline(player, "study", target, RiftFidelity.RIFT, ticks, true);
+      MarkPort.current().entityText(RiftFidelity.MARKS, "study-panel", player, target, List.of(readout),
+          MarkStyle.outline(RiftFidelity.TEAR), ticks);
+      Study study = new Study(target, UUID.randomUUID());
+      Study previous = studies.put(player.uuid(), study);
+      if (previous != null) {
+        ViewerGlowPort.current().unset(LAYER, previous.target().uuid(), previous.target().entityId(), player);
+      }
+      AdaptApi.scheduler().runEntity(player, () -> studies.remove(player.uuid(), study), ticks);
+      return Outcome.lasting(target, ticks);
+    }
+    HudStatus.show(player, readout);
     ViewerGlowPort glow = ViewerGlowPort.current();
     Study previous = studies.get(player.uuid());
     if (previous != null && !previous.target().uuid().equals(target.uuid())) {
@@ -86,7 +104,6 @@ public final class TaggedStudy extends PairAbility<TaggedStudy.Config> {
     Study study = new Study(target, UUID.randomUUID());
     studies.put(player.uuid(), study);
     glow.set(LAYER, target, player, GlowColor.LIGHT_PURPLE);
-    int ticks = byLevel(getConfig().outlineTicksByLevel, use.level());
     AdaptApi.scheduler().runEntity(player, () -> end(player, study), ticks);
     return Outcome.lasting(target, ticks);
   }
@@ -122,7 +139,7 @@ public final class TaggedStudy extends PairAbility<TaggedStudy.Config> {
   }
 
   private static boolean tags(ItemRef item, String target) {
-    return ItemKinds.isItem(item) && RiftTaglockMarks.ENDER_PEARL.equals(item.type())
+    return ItemKinds.isItem(item) && RiftEnderTaglock.taglockKind(item)
         && target.equals(item.data().get(TAGLOCK));
   }
 

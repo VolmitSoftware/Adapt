@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -55,6 +56,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Config> {
   public static final Id ID = Id.adapt("sword/poison_blade");
@@ -128,6 +132,8 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
         return;
       }
       cooldowns.mark(id, cooldownMillis);
+      int coatTicks = (int) Math.max(1L, cooldownMillis / 50L);
+      FidelityKit.layer(p, SwordsDeclarations.LAYER_BLADE_COAT, VENOM, coatTicks, coatTicks);
       if (victim instanceof PlayerRef pvic) {
         startBleedVisual(pvic, p);
         addPotionStacks(pvic, POISON, 2, 50 * getLevel(p), true);
@@ -144,10 +150,11 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
       pruneExpired(now);
       poisonSource.put(victim.uuid(), new PoisonMark(id, now + getDurationOfEffect(getLevel(p)) + KILL_CREDIT_GRACE_MS));
       addStat(p, "swords.poisoned-blade.poison-applied", 1);
-      fx(victim.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .dustBurst(VENOM, 10, 0.3D, 1.0F)
-          .particle(Particles.SNEEZE, 3, 0, 0, 0, 0.05D, 0.02D)
-          .chord(Sounds.ENTITY_BEE_STING, 0.5F, 1.3F, Sounds.ENTITY_WITCH_THROW, 0.35F, 1.5F);
+      cue(victim.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_POISON, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT,
+          FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+              .dustBurst(VENOM, 10, 0.3D, 1.0F)
+              .particle(Particles.SNEEZE, 3, 0, 0, 0, 0.05D, 0.02D)
+              .chord(Sounds.ENTITY_BEE_STING, 0.5F, 1.3F, Sounds.ENTITY_WITCH_THROW, 0.35F, 1.5F));
     }
   }
 
@@ -166,10 +173,10 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
         }
       });
     }
-    fx(e.entity().location().add(0, 0.8D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, source)
+    cue(e.entity().location().add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_POISON_OUT), FxPriority.TRANSITION, FxKind.AESTHETIC, source, (FxEmitter emitter) -> emitter
         .particle(Particles.SMOKE, 6, 0, 0, 0, 0.05D, 0.01D)
         .dustBurst(VENOM, 6, 0.35D, 1.0F)
-        .sound(Sounds.ENTITY_SPIDER_DEATH, 0.5F, 1.4F);
+        .sound(Sounds.ENTITY_SPIDER_DEATH, 0.5F, 1.4F));
   }
 
   private void startBleedVisual(EntityRef victim, PlayerRef source) {

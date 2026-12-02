@@ -40,6 +40,8 @@ public enum ScreenText {
     MUTATE("mutate", "Mutate"),
     UNMUTATE("unmutate", "Unmutate"),
     BOOK("book", "Book"),
+    KEYS("keys", "Keys"),
+    PRESS_KEY("press_key", "Press a key"),
     THEMED_PAGES("themed_pages", "Themed pages"),
     REDUCED_MOTION("reduced_motion", "Reduced motion"),
     REQUIREMENTS("requirements", "Requires"),

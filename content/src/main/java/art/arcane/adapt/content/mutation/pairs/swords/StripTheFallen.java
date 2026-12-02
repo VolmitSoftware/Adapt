@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -82,10 +86,10 @@ public final class StripTheFallen extends PairAbility<StripTheFallen.Config> {
       dropNoLonger(e.drops(), victim.equipment(slot).type());
       victim.setEquipment(slot, null);
       for (ItemRef part : parts) {
-        FallenKills.give(player, part);
+        FallenKills.give(player, part, victim.location().add(0, 1, 0));
       }
-      fx(victim.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 8, 0.3D, 0.4D, 0.3D, 0.1D, 0D);
+      cue(victim.location().add(0, 1, 0), new FxCue(SwordsPairCues.STRIP_THE_FALLEN, FxArgs.builder().vector("to", player.location().add(0, 1, 0).position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+          .particle(Particles.CRIT, 8, 0.3D, 0.4D, 0.3D, 0.1D, 0D));
       return Outcome.INSTANT;
     }
     return Outcome.MISSED;

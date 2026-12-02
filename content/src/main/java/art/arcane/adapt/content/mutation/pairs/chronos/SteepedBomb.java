@@ -4,22 +4,29 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,9 +42,11 @@ public final class SteepedBomb extends PairAbility<SteepedBomb.Config> {
   private static final Set<Id> POTIONS = Set.of(Id.minecraft("potion"), Id.minecraft("splash_potion"),
       Id.minecraft("lingering_potion"));
   private static final int PULSE_TICKS = 10;
+  private static final Rgb HARMFUL_TINT = new Rgb(120, 70, 150);
+  private static final Rgb HELPFUL_TINT = new Rgb(230, 120, 170);
   private static final int HOLD_TICKS = PULSE_TICKS + 10;
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
 
   public SteepedBomb(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cauldron"));
@@ -48,14 +57,7 @@ public final class SteepedBomb extends PairAbility<SteepedBomb.Config> {
     statLore(v, Format.pc(byLevel(getConfig().strengthByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    StasisKit.Field field = fields.landed(e);
+  private void opened(StasisKit.Field field) {
     PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
     if (owner != null && POTIONS.contains(owner.inventory().offHand().type())) {
       fire(owner, null, field.center(), false, field);
@@ -85,6 +87,9 @@ public final class SteepedBomb extends PairAbility<SteepedBomb.Config> {
       EffectInstance held = EffectInstance.of(effect.type(), HOLD_TICKS, amplifier(effect.amplifier(), strength));
       (WatchKit.HARMFUL.contains(effect.type()) ? harmful : helpful).add(held);
     }
+    if (steepReal(field, player, harmful, helpful)) {
+      return Outcome.lasting(player, field.ticks());
+    }
     TaskHandle task = AdaptApi.scheduler().repeatAt(field.center(), () -> steep(field, player, harmful, helpful),
         0L, PULSE_TICKS);
     field.onEnd(task::cancel);
@@ -94,6 +99,45 @@ public final class SteepedBomb extends PairAbility<SteepedBomb.Config> {
   /** The amplifier at {@code strength} of a potion's level, never below level I. */
   static int amplifier(int amplifier, double strength) {
     return Math.max(0, (int) Math.round((amplifier + 1) * strength) - 1);
+  }
+
+  /**
+   * Where fields are real, a potion-tinted dome lies over the stasis field and the effects ride its enter and leave
+   * hooks: pinned mobs take the harmful ones, the caster the helpful ones, for as long as each stays inside.
+   */
+  private boolean steepReal(StasisKit.Field field, PlayerRef player, List<EffectInstance> harmful,
+                            List<EffectInstance> helpful) {
+    if (!FieldPort.current().available()) {
+      return false;
+    }
+    Rgb tint = harmful.isEmpty() ? HELPFUL_TINT : HARMFUL_TINT;
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.FIELD, field.radius())
+        .shape(FieldSpec.Shape.SPHERE, field.radius())
+        .lifetimeTicks(field.ticks())
+        .owner(player)
+        .args(FxArgs.builder().id("look", AdaptIds.Cues.CHRONOS_STEEPED_FIELD).color("color", tint)
+            .id("particle", AdaptParticles.CLOCK_TICK.type()).build())
+        .onEnter((Field dome, EntityRef entity) -> {
+          int left = Math.max(1, field.ticks());
+          if (entity.uuid().equals(player.uuid())) {
+            helpful.forEach((EffectInstance effect) -> player.addEffect(EffectInstance.of(effect.type(), left,
+                effect.amplifier())));
+          } else if (entity instanceof LivingRef living && StasisKit.holds(this, field, living)
+              && canPVE(player, living.location())) {
+            harmful.forEach((EffectInstance effect) -> living.addEffect(EffectInstance.of(effect.type(), left,
+                effect.amplifier())));
+          }
+        })
+        .onLeave((Field dome, EntityRef entity) -> {
+          if (entity instanceof LivingRef living) {
+            List<EffectInstance> given = entity.uuid().equals(player.uuid()) ? helpful : harmful;
+            given.forEach((EffectInstance effect) -> living.removeEffect(effect.type()));
+          }
+        })
+        .build();
+    Optional<Field> opened = FieldPort.current().open(field.center(), spec);
+    opened.ifPresent((Field dome) -> field.onEnd(dome::close));
+    return opened.isPresent();
   }
 
   private void steep(StasisKit.Field field, PlayerRef player, List<EffectInstance> harmful,

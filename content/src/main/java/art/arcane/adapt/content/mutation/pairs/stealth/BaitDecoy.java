@@ -4,19 +4,26 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ai.AdaptGoal;
+import art.arcane.adapt.platform.entity.ai.GoalFlag;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
@@ -24,6 +31,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +46,7 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
       Id.minecraft("drowned"));
 
   private final DecoyWatch watch = new DecoyWatch();
+  private Subscription decoyKey = Subscription.NONE;
   private final Map<UUID, Bait> baits = new ConcurrentHashMap<>();
 
   public BaitDecoy(MutationSlot slot) {
@@ -51,7 +60,15 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
+    spotted(e.player());
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    decoyKey = DecoyWatch.onKey(this, this::spotted);
+  }
+
+  private void spotted(PlayerRef player) {
     if (getActiveLevel(player) <= 0) {
       return;
     }
@@ -89,7 +106,8 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
     Bait bait = new Bait(decoy, System.currentTimeMillis() + hold);
     baits.put(player.uuid(), bait);
     draw(player, bait);
-    fx(decoy.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 10, 0.4D);
+    cue(decoy.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_counter")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.BUBBLE, 10, 0.4D));
     return Outcome.lasting(decoy, (int) (hold / 50L));
   }
 
@@ -103,6 +121,12 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
         (EntityRef candidate) -> candidate instanceof MobRef && AQUATIC.contains(candidate.type()))) {
       MobRef mob = (MobRef) entity;
       AdaptApi.scheduler().runEntity(mob, () -> {
+        if (StealthKit.registeredDecoy(decoy)) {
+          if (!mob.goals().has(AdaptIds.Goals.BAIT_DECOY)) {
+            mob.goals().add(1, new BaitGoal(mob, player.uuid(), bait));
+          }
+          return;
+        }
         LivingRef current = mob.target();
         if (current == null || current.uuid().equals(player.uuid())) {
           mob.setTarget(decoy);
@@ -114,9 +138,46 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
 
   @Override
   public void unregister() {
+    decoyKey.cancel();
     watch.clear();
     baits.clear();
     super.unregister();
+  }
+
+  /** Turns an aquatic mob onto the baited decoy while the bait holds, then takes itself out. */
+  private record BaitGoal(MobRef mob, UUID ownerId, Bait bait) implements AdaptGoal {
+    @Override
+    public Id key() {
+      return AdaptIds.Goals.BAIT_DECOY;
+    }
+
+    @Override
+    public Set<GoalFlag> flags() {
+      return EnumSet.of(GoalFlag.TARGET);
+    }
+
+    @Override
+    public boolean shouldActivate() {
+      if (!bait.holds() || !bait.decoy().isValid()) {
+        AdaptApi.scheduler().runEntity(mob, () -> mob.goals().removeAll(AdaptIds.Goals.BAIT_DECOY));
+        return false;
+      }
+      LivingRef current = mob.target();
+      return current == null || current.uuid().equals(ownerId);
+    }
+
+    @Override
+    public boolean shouldStayActive() {
+      LivingRef current = mob.target();
+      return bait.holds() && current != null && current.uuid().equals(bait.decoy().uuid());
+    }
+
+    @Override
+    public void start() {
+      if (bait.decoy() instanceof LivingRef decoy) {
+        mob.setTarget(decoy);
+      }
+    }
   }
 
   private record Bait(EntityRef decoy, long until) {

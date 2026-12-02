@@ -24,10 +24,14 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -68,10 +72,10 @@ public class BlockingSaddlecrafter extends SimpleAdaptation<BlockingSaddlecrafte
     PlayerRef p = e.player();
     if (hasActiveAdaptation(p) && isAdaptationRecipe(e.recipeKey())) {
       addStat(p, "blocking.saddlecrafter.saddles-crafted", 1);
-      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+      cue(p, new FxCue(BlockingDeclarations.CUE_HARNESS_CRAFT, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .column(Particles.WAX_ON, 5, 1.4D)
           .burst(Particles.CRIT, 3, 0.25D)
-          .chord(Sounds.ENTITY_HORSE_SADDLE, 0.7F, 1.0F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, 1.2F);
+          .chord(Sounds.ENTITY_HORSE_SADDLE, 0.7F, 1.0F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, 1.2F));
     }
   }
 

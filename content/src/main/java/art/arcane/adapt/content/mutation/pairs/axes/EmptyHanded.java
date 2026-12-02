@@ -10,9 +10,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -22,7 +24,6 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,15 +41,29 @@ public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+  }
+
+  @Override
+  public void unregister() {
+    super.unregister();
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().windowMillisByLevel, level), 0), 1);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+    thrown(e.player());
+  }
+
+  private void thrown(PlayerRef player) {
     if (getActiveLevel(player) > 0 && AxesKit.justThrown(player) != null) {
       thrown.put(player.uuid(), new Throw(System.currentTimeMillis(), player.inventory().heldSlot()));
+      AxeFidelity.layer(player, AxesDeclarations.LAYER_GRIP_GLOW, 1,
+          (int) (byLevel(getConfig().windowMillisByLevel, getActiveLevel(player)) / 50L));
     }
   }
 

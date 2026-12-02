@@ -71,6 +71,7 @@ public final class WhettedPick extends PairAbility<WhettedPick.Config> {
         AttributeOperation.ADD_MULTIPLIED_BASE, ticks);
     HudStatus.duration(player.uuid(), this, System.currentTimeMillis(), ticks * 50L);
     ritual.ritualFx(player, Honing.ritualLevel(player));
+    SwordsWhetstoneRitual.glint(player, ticks, 2);
     return Outcome.lasting(player, ticks);
   }
 

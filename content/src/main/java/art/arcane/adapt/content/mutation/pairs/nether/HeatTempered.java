@@ -1,17 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -53,9 +59,13 @@ public final class HeatTempered extends PairAbility<HeatTempered.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, true);
-    boolean offHand = ItemKinds.isShield(player.inventory().offHand());
+    boolean offHand = BlockingShields.isShield(player.inventory().offHand());
     ItemRef shield = offHand ? player.inventory().offHand() : player.inventory().mainHand();
-    if (ItemKinds.isShield(shield) && shield.damage() > 0) {
+    cue(player, new FxCue(NetherDeclarations.Cues.SHIELD_TEMPER, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player,
+        (FxEmitter fallback) -> {
+        });
+    if (BlockingShields.isShield(shield) && shield.damage() > 0) {
       shield.setDamage(Math.max(0, shield.damage() - byLevel(getConfig().repairByLevel, use.level())));
       if (offHand) {
         player.inventory().setOffHand(shield);

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -86,7 +89,10 @@ public final class FungusRunner extends FeastAbility<FungusRunner.Config> {
     PlayerRef player = use.player();
     long millis = byLevel(getConfig().windowMillisByLevel, use.level());
     fedUntil.put(player.uuid(), System.currentTimeMillis() + millis);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).burst(Particles.CRIMSON_SPORE, 8, 0.5D);
+    AxeFidelity.cue(this, player, NetherDeclarations.Cues.SPORE_FEET, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, player,
+        () -> fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).burst(Particles.CRIMSON_SPORE, 8,
+        0.5D));
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

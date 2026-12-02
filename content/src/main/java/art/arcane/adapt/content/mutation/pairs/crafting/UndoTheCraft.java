@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -25,10 +28,13 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 
 /** Crafting leading Chronos, first ability: taking apart a piece you crafted a moment ago gives back nearly all of it. */
 public final class UndoTheCraft extends PairAbility<UndoTheCraft.Config> {
   private static final DataKey<Long> CRAFTED_AT = DataKey.adapt("crafted_at", DataCodecs.LONG);
+  private Subscription salvageKey = Subscription.NONE;
 
   public UndoTheCraft(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hopper"));
@@ -57,18 +63,35 @@ public final class UndoTheCraft extends PairAbility<UndoTheCraft.Config> {
     e.setResult(stamped);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    salvageKey = CraftingDeconstruction.PRESSES.takeover(this, (PlayerRef p) -> salvage(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    salvageKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.hand() == Hand.OFF_HAND || !player.isSneaking() || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
-        || getActiveLevel(player) <= 0) {
+    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
       return;
     }
-    ItemEntityRef drop = Salvage.lookedAt(player);
-    if (drop != null && Forging.craftedBy(drop.item(), player) && canSnatchItem(player, drop)
-        && fire(player, null, drop.location(), false, drop)) {
+    if (salvage(e.player(), true)) {
       e.setCancelled(true);
     }
+  }
+
+  private boolean salvage(PlayerRef player, boolean gesture) {
+    if ((gesture && !player.isSneaking()) || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
+        || getActiveLevel(player) <= 0) {
+      return false;
+    }
+    ItemEntityRef drop = Salvage.lookedAt(player);
+    return drop != null && Forging.craftedBy(drop.item(), player) && canSnatchItem(player, drop)
+        && fire(player, null, drop.location(), false, drop);
   }
 
   @Override
@@ -90,9 +113,9 @@ public final class UndoTheCraft extends PairAbility<UndoTheCraft.Config> {
     }
     Salvage.replace(drop, materials);
     Salvage.wear(player, player.inventory().mainHand(), 8 * source.amount());
-    fx(drop.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(drop.location(), CraftingDeconstruction.deconstructCue(source, false, true, null), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.REVERSE_PORTAL, 16, 0, 0.1D, 0, 0.2D, 0.05D)
-        .sound(Sounds.BLOCK_BEEHIVE_SHEAR, 0.8F, 0.6F);
+        .sound(Sounds.BLOCK_BEEHIVE_SHEAR, 0.8F, 0.6F));
     return Outcome.INSTANT;
   }
 

@@ -1,17 +1,26 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildPayment;
+import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
-import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
@@ -19,14 +28,9 @@ import art.arcane.adapt.content.golem.node.NodeContainers;
 import art.arcane.adapt.content.golem.node.NodeIndex;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeService;
-import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildPayment;
-import art.arcane.adapt.api.world.BuildBatches;
-import art.arcane.adapt.api.world.BuildResult;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.item.MasonsTemplate;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -41,6 +45,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
@@ -57,6 +62,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * from your nearest Deposit Node, protection-checked as you, and only while you stay near it.
  */
 public final class BuilderGolem extends Signature<BuilderGolem.Config> {
+  private static final Rgb GHOST = new Rgb(140, 200, 255);
   private final Map<UUID, Preview> previews = new ConcurrentHashMap<>();
   private final Map<UUID, Order> orders = new ConcurrentHashMap<>();
   private final Map<UUID, Job> jobs = new ConcurrentHashMap<>();
@@ -152,6 +158,14 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
     }
     jobs.put(player.uuid(), job);
     previews.remove(player.uuid());
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(player)) {
+      MarkStyle ghost = MarkStyle.outline(GHOST).filled(0.35F);
+      for (int index = 0; index < placements.size() && index < getConfig().maxGhosts; index++) {
+        ArchitectPattern.Placement placement = placements.get(index);
+        marks.ghost(getId().toString(), ghostKey(placement.block()), player, placement.block().location(), placement.state(), ghost, 0);
+      }
+    }
     return Outcome.INSTANT;
   }
 
@@ -181,6 +195,10 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
       }
     }
     return nearest;
+  }
+
+  private static String ghostKey(BlockRef block) {
+    return "ghost-" + block.x() + ":" + block.y() + ":" + block.z();
   }
 
   private static @Nullable MasonsTemplate.Data template(ItemRef held) {
@@ -291,6 +309,12 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
           .build();
       if (BuildBatches.start(step)) {
         golem.swingHand(Hand.MAIN_HAND);
+        MarkPort.current().clearViewerKey(getId().toString(), ghostKey(placement.block()), owner.uuid());
+        Id carried = placement.state().placementItem();
+        if (carried != null) {
+          LayerPort.current().show(golem, LayerSpec.of(GolemancyDeclarations.LAYER_CARRIED)
+              .item(AdaptApi.platform().host().items().create(carried)).forTicks(20));
+        }
       }
     }
 
@@ -319,6 +343,7 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
         task.cancel();
       }
       jobs.remove(owner.uuid(), this);
+      MarkPort.current().clearViewer(getId().toString(), owner.uuid());
       if (owner.isOnline()) {
         HudStatus.show(owner, ArchitectBuilds.report(stop, placed));
       }
@@ -327,6 +352,8 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
 
   @ConfigDescription("A golem given a Mason's Template builds the previewed stamp from your Deposit Node while you stay near.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Most ghost blocks of the stamp a client with the mod draws while the golem builds.", impact = "Higher values preview larger stamps in full.")
+    int maxGhosts = 512;
     @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
     long cooldownMillis = 45_000L;
     @ConfigDoc(value = "Most blocks one golem lays for one order at level 1.", impact = "Higher values let golems finish larger stamps.")

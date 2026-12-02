@@ -92,10 +92,18 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
     return slot;
   }
 
-  /** {@link MutationPrice#ABILITY}'s level count; a config cannot change it. */
+  /**
+   * The knowledge price and level count of the ability holding this slot; {@link MutationPrice#ABILITY} unless
+   * overridden. It must return the same price on every call.
+   */
+  public MutationPrice price() {
+    return MutationPrice.ABILITY;
+  }
+
+  /** {@link #price()}'s level count; a config cannot change it. */
   @Override
   public final int getMaxLevel() {
-    return MutationPrice.ABILITY.maxLevel();
+    return price().maxLevel();
   }
 
   /** Whether it may run now: enabled in its config and both parent skills registered and enabled. */

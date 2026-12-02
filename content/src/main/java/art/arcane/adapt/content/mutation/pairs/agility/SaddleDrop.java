@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -30,6 +34,7 @@ import java.util.Set;
  * damage, and the mount takes off with a short burst of Speed.
  */
 public final class SaddleDrop extends PairAbility<SaddleDrop.Config> {
+  private static final Id CUE_SADDLE = Id.adapt("agility/saddle_drop");
   private static final Id SPEED = Id.minecraft("speed");
   private static final Set<Id> UNOWNED_MOUNTS = Set.of(Id.minecraft("pig"), Id.minecraft("strider"));
 
@@ -59,16 +64,21 @@ public final class SaddleDrop extends PairAbility<SaddleDrop.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    if (!(use.target() instanceof LivingRef mount) || !mount.addPassenger(player)) {
+    if (!(use.target() instanceof LivingRef mount)) {
+      return Outcome.MISSED;
+    }
+    MotionPort motion = MotionLedger.port();
+    if (!(motion.available() ? motion.mount(player, mount) : mount.addPassenger(player))) {
       return Outcome.MISSED;
     }
     player.setFallDistance(0F);
     mount.setFallDistance(0F);
     int ticks = (int) byLevel(getConfig().speedTicksByLevel, use.level());
     mount.addEffect(EffectInstance.of(SPEED, ticks, byLevel(getConfig().speedAmplifierByLevel, use.level())));
-    fx(mount.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    AccentPort.current().play(mount, AccentPort.Accent.REAR);
+    cue(mount.location(), AgilityMoves.cue(CUE_SADDLE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 8, 0.4D)
-        .chord(Sounds.ENTITY_HORSE_SADDLE, 0.8F, 1F, Sounds.ENTITY_HORSE_GALLOP, 0.6F, 1.2F);
+        .chord(Sounds.ENTITY_HORSE_SADDLE, 0.8F, 1F, Sounds.ENTITY_HORSE_GALLOP, 0.6F, 1.2F));
     return Outcome.lasting(mount, ticks);
   }
 

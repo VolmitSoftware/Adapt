@@ -7,6 +7,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -16,6 +21,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -111,6 +117,12 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
     if (ExcavationFinds.isMudlarkBlock(type) && random.nextDouble() < getConfig().bonusChance) {
       ExcavationFinds.dropMudlarkBonus(this, player, center, ExcavationFinds.mudlarkBonus(type));
       finds++;
+    }
+    if (finds > 0) {
+      cue(center, new FxCue(PickaxesDeclarations.CUE_SIEVE_PUFF, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC,
+          player,
+          (FxEmitter fallback) -> {
+          });
     }
     return finds > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

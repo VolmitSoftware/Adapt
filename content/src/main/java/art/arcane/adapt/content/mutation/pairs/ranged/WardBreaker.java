@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -64,7 +67,8 @@ public final class WardBreaker extends PairAbility<WardBreaker.Config> {
     double kept = 1D - (Math.min(MAX_PROTECTION_POINTS, worn[1]) * REDUCTION_PER_POINT);
     double bare = e.damage() / Math.max(0.2D, kept);
     e.setDamage(bare + (worn[0] * byLevel(getConfig().damagePerLevelByLevel, use.level())));
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 8, 0.4D);
+    cue(target, FxCue.of(RangedPairCues.WARD_BREAKER), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

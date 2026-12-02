@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -34,7 +35,7 @@ public final class ShieldLocker extends PairAbility<ShieldLocker.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemBreakEvent e) {
     PlayerRef player = e.player();
-    if (!BlockingShields.SHIELD.equals(e.item().type()) || getActiveLevel(player) <= 0) {
+    if (!BlockingShields.isShield(e.item()) || getActiveLevel(player) <= 0) {
       return;
     }
     AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false), 1L);
@@ -48,11 +49,12 @@ public final class ShieldLocker extends PairAbility<ShieldLocker.Config> {
     if (off != null && !off.isEmpty() && !off.type().isAir()) {
       return Outcome.MISSED;
     }
-    ItemRef shield = RiftEnderStash.takeOne(player, (ItemRef item) -> BlockingShields.SHIELD.equals(item.type()));
+    ItemRef shield = RiftEnderStash.takeOne(player, (ItemRef item) -> BlockingShields.isShield(item));
     if (shield == null) {
       return Outcome.MISSED;
     }
     inventory.setOffHand(shield);
+    RiftFidelity.outOfTear(this, player, shield.copyWithAmount(1));
     RiftVoidMagnet.pullFx(this, player, 1);
     return Outcome.INSTANT;
   }

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.ranged;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -34,6 +35,7 @@ import org.mockito.MockedStatic;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -176,6 +178,16 @@ class RangedPlayerPreferencesTest extends AdaptTestBase {
       FxEmitter emitter = mock(FxEmitter.class, RETURNS_SELF);
       doReturn(emitter).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
       doReturn(emitter).when(runtime).fx(any(EntityRef.class), any(FxPriority.class), any(FxKind.class), any());
+      doAnswer(call -> {
+        Consumer<FxEmitter> fallback = call.getArgument(5);
+        fallback.accept(emitter);
+        return null;
+      }).when(runtime).cue(any(Loc.class), any(FxCue.class), any(FxPriority.class), any(FxKind.class), any(), any());
+      doAnswer(call -> {
+        Consumer<FxEmitter> fallback = call.getArgument(5);
+        fallback.accept(emitter);
+        return null;
+      }).when(runtime).cue(any(EntityRef.class), any(FxCue.class), any(FxPriority.class), any(FxKind.class), any(), any());
       doReturn(4).when(draw).getMaxLevel();
       doAnswer(call -> enabled ? 3 : 0).when(draw).getActiveLevel(any());
       doReturn(false).when(draw).isProtectedFriendly(any(), any(EntityRef.class));

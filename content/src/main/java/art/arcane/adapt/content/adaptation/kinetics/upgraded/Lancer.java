@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics.upgraded;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsLanceSpeed;
+import java.util.UUID;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -53,6 +56,8 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
     setInterval(2000);
     pulseOwners(this::getInterval,
         (PlayerRef p) -> reconcile(p, p.inventory().mainHand()));
+    pulseOwners(() -> 500L, KineticsLanceSpeed::hasGrants, (UUID id) -> MotionGrant.live(),
+        (PlayerRef p) -> KineticsLanceSpeed.grant(p, ID, getActiveLevel(p)));
   }
 
   @Override
@@ -64,6 +69,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
   @Override
   public void unregister() {
     stride.clear();
+    KineticsLanceSpeed.withdraw(ID);
     super.unregister();
   }
 
@@ -105,7 +111,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
 
     PlayerRef p = combat.attacker();
     int level = combat.level();
-    double bonus = KineticsChargeLance.chargeBonus(stride.speed(p), getConfig().minSpeed,
+    double bonus = KineticsChargeLance.chargeBonus(KineticsLanceSpeed.speed(p, stride.speed(p)), getConfig().minSpeed,
         getSpeedDamageFactor(level), getBonusCap(level));
     if (bonus > 0D) {
       e.setDamage(e.damage() * (1D + bonus));

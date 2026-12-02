@@ -9,6 +9,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
+import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.overseer.GolemSignal;
 import art.arcane.adapt.content.golem.overseer.Overseer;
 import art.arcane.adapt.content.golem.overseer.OverseerSignal;
@@ -16,17 +18,20 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Discovery leading Golemancy, third ability: hold an Insight look on a hostile creature for a moment and your golems
  * nearby go for it, as an Overseer attack signal would send them.
  */
 public final class PointedGaze extends PairAbility<PointedGaze.Config> {
+  private static final Rgb PING = new Rgb(120, 220, 255);
   private final GazeTimer gaze = new GazeTimer();
 
   public PointedGaze(MutationSlot slot) {
@@ -74,6 +79,13 @@ public final class PointedGaze extends PairAbility<PointedGaze.Config> {
     if (target == null || PairGolems.near(player, reach(use.level()), 1).isEmpty()) {
       return Outcome.MISSED;
     }
+    for (GolemHandle golem : PairGolems.near(player, reach(use.level()), getConfig().maxPingLines)) {
+      MobRef body = golem.entity();
+      if (body != null) {
+        MarkViews.tether(getId().toString(), "ping-" + golem.id(), player, body.location().add(0D, body.height() * 0.6D, 0D),
+            target.location().add(0D, target.height() * 0.6D, 0D), PING, 30);
+      }
+    }
     Overseer.dispatch(new OverseerSignal(player.uuid(), GolemSignal.SIC, player.location(), reach(use.level()), null, target,
         System.currentTimeMillis() + getConfig().holdMillis, null, (EntityRef reached) -> {
         }));
@@ -96,6 +108,8 @@ public final class PointedGaze extends PairAbility<PointedGaze.Config> {
 
   @ConfigDescription("Hold your look on a hostile creature and your golems nearby attack it.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Most command lines drawn from golems to the target on a client with the mod.", impact = "Higher values draw a line from more golems.")
+    int maxPingLines = 6;
     @ConfigDoc(value = "How long you hold the look at levels 1, 2 and 3, in milliseconds.", impact = "Lower values send golems faster.")
     long[] gazeMillisByLevel = {1500L, 1000L, 500L};
     @ConfigDoc(value = "Reach of the signal at levels 1, 2 and 3, in blocks.", impact = "Higher values send golems from farther away.")

@@ -9,9 +9,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.player.PlayerProfile;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -64,7 +64,7 @@ public final class PackScouts extends PassiveSurvey<PackScouts.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     pulses.clear(e.player().uuid());
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -76,6 +76,8 @@ public final class PackScouts extends PassiveSurvey<PackScouts.Config> {
       for (BlockRef block : KeenEyeFinds.around(pet.location(), reach(level), getConfig().maxOutlinesPerPet, KeenEyeScan::isTarget)) {
         KeenEyeScan.glimmer(this, player, block,
             KeenEyeScan.isSpawner(block.type()) ? DiscoveryKeenEye.SPAWNER_COLOR : DiscoveryKeenEye.CHEST_COLOR, ticks);
+        MarkViews.tether(getId().toString(), "tether-" + block.pos(), player, pet.location().add(0D, 0.5D, 0D), block.center(),
+            DiscoveryKeenEye.CHEST_COLOR, ticks);
         finds.append(block.pos()).append(';');
       }
       if (level >= getConfig().trailblazerFromLevel) {
@@ -97,7 +99,7 @@ public final class PackScouts extends PassiveSurvey<PackScouts.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

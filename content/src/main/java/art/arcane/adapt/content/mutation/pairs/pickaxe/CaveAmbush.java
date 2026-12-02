@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -55,9 +59,12 @@ public final class CaveAmbush extends PairAbility<CaveAmbush.Config> {
     double pierce = Math.min(getConfig().maxPierceShare,
         byLevel(getConfig().armorIgnoredByLevel, use.level()) * getConfig().reductionPerArmor);
     e.setDamage(e.damage() * getConfig().strikeMultiplier * (1D + pierce));
-    fx(use.target().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(use.target().location().add(0, 1, 0),
+        new FxCue(PickaxesDeclarations.CUE_PICK_POINT,
+        FxArgs.builder().vector("direction", use.player().location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .particle(Particles.CRIT, 10, 0, 0.3D, 0, 0.3D, 0.2D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 0.7F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 0.7F));
     return Outcome.INSTANT;
   }
 

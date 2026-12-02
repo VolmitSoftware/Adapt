@@ -8,6 +8,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -16,6 +18,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+
+import java.util.List;
 
 /**
  * Brewing leading Discovery, second ability: creatures caught by your splash brew glow through walls for a while, and
@@ -53,13 +58,22 @@ public final class RevealingSplash extends PairAbility<RevealingSplash.Config> {
       if (living.uuid().equals(use.player().uuid())) {
         continue;
       }
-      Brews.give(living, EffectInstance.of(GLOWING, ticks, 0).withParticles(false));
+      if (!Brews.outline(use.player(), getId().toString(), living, Rgb.of(0xE0C060), ticks)) {
+        Brews.give(living, EffectInstance.of(GLOWING, ticks, 0).withParticles(false));
+      }
       if (strongest == null || living.maxHealth() > strongest.maxHealth()) {
         strongest = living;
       }
     }
     if (strongest == null) {
       return Outcome.MISSED;
+    }
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(use.player()) && marks.healthBar(getId().toString(), "health", use.player(), strongest,
+        strongest.health() / Math.max(1D, strongest.maxHealth()), MarkStyle.outline(Rgb.of(0xE0C060)), ticks)) {
+      marks.entityText(getId().toString(), "name", use.player(), strongest,
+          List.of(strongest.type().path().replace('_', ' ')), MarkStyle.outline(Rgb.of(0xE0C060)), ticks);
+      return Outcome.INSTANT;
     }
     use.player().sendActionBar(TextFormat.GOLD + strongest.type().path().replace('_', ' ') + TextFormat.GRAY + "  "
         + Format.f(strongest.health(), 1) + " / " + Format.f(strongest.maxHealth(), 1));

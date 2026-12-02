@@ -1,13 +1,19 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.sword.SwordsExecutionersEdge;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,11 +23,15 @@ import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 
 /** Kinetics leading Swords, second ability: right after a smash, your next sword hit gets Executioner's Edge's bonus. */
 public final class AnvilToBlade extends PairAbility<AnvilToBlade.Config> {
+  private static final Id CUE_SPARKS = Id.adapt("kinetics/anvil_sparks");
+  private static final Id LAYER_HOT = LayerLook.declare(Id.adapt("kinetics/anvil_hot"), LayerLook.aura(0xFF7A2A));
+  private static final Rgb HOT = new Rgb(255, 128, 32);
   private final Map<UUID, Long> smashedAt = playerState();
 
   public AnvilToBlade(MutationSlot slot) {
@@ -37,8 +47,13 @@ public final class AnvilToBlade extends PairAbility<AnvilToBlade.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
-    if (p != null && getActiveLevel(p) > 0) {
+    int level = p == null ? 0 : getActiveLevel(p);
+    if (level > 0) {
       smashedAt.put(p.uuid(), System.currentTimeMillis());
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(p, LayerSpec.of(LAYER_HOT).tint(HOT)
+            .forTicks((int) (byLevel(getConfig().windowMillisByLevel, level) / 50L)));
+      }
     }
   }
 
@@ -62,6 +77,9 @@ public final class AnvilToBlade extends PairAbility<AnvilToBlade.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D + getConfig().bonus));
+    LayerPort.current().hide(use.player(), LAYER_HOT);
+    cue(e.entity().location().add(0D, e.entity().height() * 0.6D, 0D), KineticsKit.cue(CUE_SPARKS, this), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

@@ -1,0 +1,19 @@
+{
+  "en_us": {
+    "key.category.adapt.nether": "Adapt: Nether",
+    "key.adapt.nether.lava_drop": "Lava Walker: drop through",
+    "key.adapt.nether.skull_toss": "Wither Skull Throw",
+    "key.adapt.nether.lava_swim": "Hellwalker: sprint-swim",
+    "key.adapt.nether.lava_skate_jump": "Lava Skater: jump",
+    "key.adapt.nether.crimson_feast": "Crimson Feast: eat",
+    "key.adapt.nether.skull_aim": "Sighted Skull: aim",
+    "key.adapt.nether.skull_study": "Skull Seek: study",
+    "key.adapt.nether.fireball_split": "Ghast Splitter: split",
+    "key.adapt.nether.burning_grip": "Burning Grip: hold",
+    "effect.adapt.lava_sight": "Lava Sight",
+    "block.adapt.cooled_basalt": "Cooled Basalt",
+    "block.adapt.steam_crust": "Steam Crust",
+    "subtitles.adapt.nether.crust_step": "Lava crust cracks",
+    "subtitles.adapt.nether.skull_whistle": "Skull whistles"
+  }
+}

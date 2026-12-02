@@ -78,8 +78,9 @@ public final class AmbushShaft extends PairAbility<AmbushShaft.Config> {
     if (stacks <= 0 || stacks >= cap) {
       return Outcome.MISSED;
     }
-    apex.ramps.set(player.uuid(), target.uuid(), Math.min(cap, stacks + byLevel(getConfig().stacksByLevel, use.level()) - 1),
-        now);
+    int ramped = Math.min(cap, stacks + byLevel(getConfig().stacksByLevel, use.level()) - 1);
+    apex.ramps.set(player.uuid(), target.uuid(), ramped, now);
+    apex.reticle(player, target, ramped);
     return Outcome.INSTANT;
   }
 

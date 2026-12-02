@@ -3,22 +3,27 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Blocking leading Rift, second ability: Interpose reaches a wounded ally you can see well beyond its usual range. */
 public final class FarInterpose extends ShieldAbility<FarInterpose.Config> {
+  private static final Rgb RIFT = Rgb.of(0x9B5DE5);
   public FarInterpose(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"), Hook.INTERPOSE);
   }
@@ -48,8 +53,9 @@ public final class FarInterpose extends ShieldAbility<FarInterpose.Config> {
       return Outcome.MISSED;
     }
     Loc to = ally.location().add(0, 1D, 0);
-    fx(use.player().eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .line(Particles.PORTAL, to.x(), to.y(), to.z(), 12);
+    GuardFx.cue(this, use.player().eyeLocation(), BlockingDeclarations.CUE_INTERPOSE,
+        FxArgs.builder().vector("to", to.position()).color("tint", RIFT).build(), FxPriority.COMBAT, use.player(),
+        (FxEmitter emitter) -> emitter.line(Particles.PORTAL, to.x(), to.y(), to.z(), 12));
     return Outcome.INSTANT;
   }
 

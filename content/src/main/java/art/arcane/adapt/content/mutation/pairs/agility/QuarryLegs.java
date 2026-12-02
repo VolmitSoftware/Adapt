@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,6 +34,9 @@ import java.util.UUID;
  * soon after keeps that Resistance going for a while, so you leave a cave fight armored.
  */
 public final class QuarryLegs extends PairAbility<QuarryLegs.Config> {
+  private static final Id CUE_SHEEN = Id.adapt("agility/quarry_legs");
+  private static final Id LAYER_SHEEN = LayerLook.declare(Id.adapt("agility/stone_sheen"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
+  private static final Rgb STONE = new Rgb(128, 128, 132);
   private static final Id RESISTANCE = Id.minecraft("resistance");
   private final Map<UUID, Long> brokeAt = playerState();
 
@@ -65,9 +73,12 @@ public final class QuarryLegs extends PairAbility<QuarryLegs.Config> {
     PlayerRef player = use.player();
     int ticks = (int) byLevel(getConfig().holdTicksByLevel, use.level());
     player.addEffect(EffectInstance.of(RESISTANCE, ticks, 0));
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(LAYER_SHEEN).tint(STONE).forTicks(ticks));
+    }
+    cue(player.location(), AgilityMoves.cue(CUE_SHEEN, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .dome(Particles.WAX_ON, 0.8D, 8)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6F, 0.9F);
+        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6F, 0.9F));
     return Outcome.lasting(player, ticks);
   }
 

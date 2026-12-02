@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,16 +39,26 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
 
 public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
   public static final Id ID = Id.adapt("ranged/lunge_shot");
   public RangedLungeShot() {
     super(ID);
+    MotionLedger.onReset(this, (RangedLungeShot self, PlayerRef player) -> RangedFidelity.resyncHands(player, () -> {
+      if (self.getActiveLevel(player) > 0) {
+        self.predict(player);
+      }
+    }));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("rabbit_hide"));
     setInterval(4859);
@@ -81,6 +92,38 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
     statLore(v, Format.pc(getSpeed(getLevelPercent(level)), 0), 1);
   }
 
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    predict(player);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    predict(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    RangedFidelity.resyncHands(e.player(), () -> predict(e.player()));
+  }
+
+  /** Hands the recoil to the player's client, which kicks on the release tick; true when it does. */
+  private boolean predict(PlayerRef p) {
+    int level = preferenceEnabled(p, RangedPreferences.SNEAK) ? 0 : getActiveLevel(p);
+    return RangedFidelity.syncKernel(p, RangedFidelity.KERNEL_LUNGE_SHOT, level,
+        Map.of("speed", getSpeed(getLevelPercent(p))));
+  }
+
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef projectile = e.projectile();
@@ -93,7 +136,9 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
       }
       if (RangedProjectiles.isArrowLike(projectile)) {
         if (hasActiveAdaptation(p)) {
-          if (!p.isOnGround()) {
+          if (!p.isOnGround() && predict(p)) {
+            addStat(p, "ranged.lunge-shot.lunges", 1);
+          } else if (!p.isOnGround()) {
             Vec3 velocity = p.location().direction().normalize().multiply(getSpeed(getLevelPercent(p)));
             p.setVelocity(p.velocity().subtract(velocity));
             addStat(p, "ranged.lunge-shot.lunges", 1);

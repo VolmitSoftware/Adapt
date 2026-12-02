@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -64,9 +67,13 @@ public final class DirtBallast extends PairAbility<DirtBallast.Config> {
     Loc from = player.location();
     player.teleport(to, TeleportCause.PLUGIN);
     player.setFallDistance(0F);
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.PORTAL, 24, 0, 1D, 0, 0.5D, 0.2D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 0.9F);
+    ExcavationFidelity.cue(this, to, "dirt_ballast", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter ignored) -> {
+        });
+    ExcavationFidelity.cue(this, from, "dirt_ballast", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.PORTAL, 24, 0, 1D, 0, 0.5D, 0.2D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 0.9F));
     return Outcome.INSTANT;
   }
 

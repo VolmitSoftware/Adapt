@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -46,6 +51,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * use the Portkey anywhere in the golem's world to open its cargo. You take items out; anything you put in comes back.
  */
 public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
+  private static final Id CUE = Id.adapt("rift/remote_cargo");
+
   private static final DataKey<String> PORTKEY_GOLEM = DataKey.adapt("rift_portkey_golem", DataCodecs.STRING);
   private static final DataKey<String> BOUND_GOLEMS = DataKey.adapt("rift_remote_cargo_golems", DataCodecs.STRING);
   private static final int ROW = 9;
@@ -141,9 +148,12 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
       golems.removeFirst();
     }
     player.data().set(BOUND_GOLEMS, String.join(",", golems));
-    fx(golem.entity().location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    RiftFidelity.tether(player, "cargo-bind", RiftFidelity.hand(player), golem.entity().location().add(0D, 0.6D, 0D),
+        24);
+    cue(golem.entity().location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, 0.8D, 12, 0.0D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 0.8F));
     return true;
   }
 
@@ -166,9 +176,17 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
     for (int slot = 0; slot < shown.size(); slot++) {
       view.inventory().setItem(slot, shown.get(slot).copy());
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    Fx.cue(this, RiftFidelity.hand(player).add(player.eyeLocation().direction().withY(0D).multiply(0.4D)),
+        new FxCue(RiftCues.ACCESS_TEAR, RiftCues.facing(player.eyeLocation().direction())), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter unused) -> {
+        });
+    MobRef carrier = golem.entity();
+    AdaptApi.scheduler().runEntity(carrier, () -> RiftFidelity.tear(this, carrier.location().add(0D, 1.2D, 0D),
+        player));
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.PORTAL, 10, 0D, 0.5D, 0D, 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.6F, 1.0F);
+        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.6F, 1.0F));
     return true;
   }
 
@@ -207,6 +225,7 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
     if (taken.isEmpty()) {
       return;
     }
+    RiftFidelity.outOfTear(this, player, taken.getFirst().copyWithAmount(1));
     MobRef body = golem.entity();
     if (!AdaptApi.scheduler().runEntity(body, () -> takeFromCargo(player, golem, taken))) {
       clawBack(player, taken);
@@ -281,9 +300,10 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   }
 
   private void failed(PlayerRef player) {
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+    cue(player.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 3, 0.2D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 1F, 0.8F);
+        .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 1F, 0.8F));
   }
 
   private static @Nullable UUID boundGolem(ItemRef item) {

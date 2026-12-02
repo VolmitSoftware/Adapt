@@ -11,6 +11,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneJet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +29,11 @@ public final class LavaJet extends PairAbility<LavaJet.Config> {
 
   public LavaJet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("fire_charge"));
+    SeaborneHydroJet.lavaScale((PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level > 0 && player.hasEffect(FIRE_RESISTANCE) && player.foodLevel() > 0
+          ? byLevel(getConfig().shareByLevel, level) : 0D;
+    });
   }
 
   @Override
@@ -37,7 +44,7 @@ public final class LavaJet extends PairAbility<LavaJet.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking() || !inLava(player) || getActiveLevel(player) <= 0 || !player.hasEffect(FIRE_RESISTANCE)
+    if (PredictedMotion.available() || !e.isSneaking() || !inLava(player) || getActiveLevel(player) <= 0 || !player.hasEffect(FIRE_RESISTANCE)
         || SeaborneKit.jetLevel(player) <= 0 || player.foodLevel() <= 0) {
       return;
     }

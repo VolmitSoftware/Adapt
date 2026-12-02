@@ -1,0 +1,23 @@
+{
+  "ramp": [
+    "#3a3c44",
+    "#626573",
+    "#9b9daa",
+    "#ceced2"
+  ],
+  "accent": "#8d909b",
+  "emissive": false,
+  "sprites": [],
+  "particles": {},
+  "sounds": {
+    "quench": {
+      "variants": [
+        {
+          "event": "minecraft:block.fire.extinguish",
+          "pitch": 1.2,
+          "volume": 0.8
+        }
+      ]
+    }
+  }
+}

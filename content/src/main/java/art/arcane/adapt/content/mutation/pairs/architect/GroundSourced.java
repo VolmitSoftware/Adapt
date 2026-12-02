@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -105,11 +109,13 @@ public final class GroundSourced extends PairAbility<GroundSourced.Config> {
       }
     }
     ground.setType(Id.minecraft("air"), true);
-    inventory.setHand(refill.hand(), AdaptApi.platform().host().items().create(refill.type(), 1));
+    ItemRef refilled = AdaptApi.platform().host().items().create(refill.type(), 1);
+    ArchitectFlyIns.toPlayer(refilled, ground.center(), player);
+    inventory.setHand(refill.hand(), refilled);
     budget.spend(player.uuid(), 1);
-    fx(ground.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(ground.center(), FxCue.of(ArchitectDeclarations.Cues.GROUND_PLUCK), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .burst(Particles.blockCrack(AdaptApi.platform().host().items().blockState(refill.type())), 8, 0.4D)
-        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.6F, 1.1F);
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 

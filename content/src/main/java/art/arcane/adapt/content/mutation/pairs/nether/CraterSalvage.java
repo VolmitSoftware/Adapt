@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -24,6 +29,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * Nether leading Excavation, third ability: when a ghast fireball bursts near you, the blocks it knocks loose close to
@@ -73,7 +79,9 @@ public final class CraterSalvage extends PairAbility<CraterSalvage.Config> {
           || !canBlockBreak(player, block.location())) {
         continue;
       }
-      for (ItemRef drop : block.drops(hand, player)) {
+      List<ItemRef> drops = block.drops(hand, player);
+      AxeFidelity.flyIn(drops, block.center(), player);
+      for (ItemRef drop : drops) {
         NetherKit.give(player, drop);
       }
       block.setType(Id.minecraft("air"), true);
@@ -83,7 +91,10 @@ public final class CraterSalvage extends PairAbility<CraterSalvage.Config> {
     if (salvaged <= 0) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.ASH, 8, 0.5D);
+    AxeFidelity.cue(this, center, NetherDeclarations.Cues.CRATER_LIFT, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.AESTHETIC,
+        player, () -> fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            .burst(Particles.ASH, 8, 0.5D));
     return Outcome.INSTANT;
   }
 

@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +34,8 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -125,24 +128,26 @@ public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> 
     }
 
     e.block().world().spawnExperience(drop.position(), bonusXp);
-    fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .column(Particles.END_ROD, 4, 0.8D)
-        .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.4f);
-
     addStat(p, "pickaxe.gem-polish.trophies-polished", 1);
     Rgb trophyColor = trophyColor(trophy);
-    timeline(drop, FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .frame((fxE, tick, progress) -> {
-          double radius = 0.7D - (0.5D * progress);
-          fxE.ring(Particles.END_ROD, radius, 4, 0.4D);
-          fxE.dustRing(trophyColor, radius, 6, 1.0F);
-          if (tick == 0) {
-            fxE.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.6f, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.2f);
-          }
-        })
-        .start();
+    AxeFidelity.cue(this, drop, PickaxesDeclarations.CUE_POLISH_GLINT, FxArgs.builder().color("color", trophyColor)
+        .vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, p, () -> {
+          fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+              .column(Particles.END_ROD, 4, 0.8D)
+              .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.4f);
+          timeline(drop, FxKind.AESTHETIC, p)
+              .duration(5)
+              .priority(FxPriority.TRANSITION)
+              .frame((fxE, tick, progress) -> {
+                double radius = 0.7D - (0.5D * progress);
+                fxE.ring(Particles.END_ROD, radius, 4, 0.4D);
+                fxE.dustRing(trophyColor, radius, 6, 1.0F);
+                if (tick == 0) {
+                  fxE.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.6f, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.2f);
+                }
+              })
+              .start();
+        });
   }
 
   private static Rgb trophyColor(Id trophy) {

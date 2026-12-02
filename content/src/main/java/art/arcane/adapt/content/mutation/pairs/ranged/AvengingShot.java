@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.Optional;
@@ -59,6 +64,11 @@ public final class AvengingShot extends PairAbility<AvengingShot.Config> {
       grudges.values().removeIf((Long at) -> now - at > 400L);
     }
     grudges.put(new Grudge(owner.get(), attacker.uuid()), now);
+    PlayerRef avenger = AdaptApi.platform().host().player(owner.get());
+    if (avenger != null && getActiveLevel(avenger) > 0) {
+      RangedFidelity.outline(avenger, "avenging-" + attacker.uuid(), attacker, new Rgb(200, 200, 210),
+          byLevel(getConfig().windowTicksByLevel, getActiveLevel(avenger)));
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -78,7 +88,8 @@ public final class AvengingShot extends PairAbility<AvengingShot.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D + getConfig().doubledForce));
-    fx(use.target(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 10, 0.4D);
+    cue(use.target(), FxCue.of(RangedPairCues.AVENGING_SHOT), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

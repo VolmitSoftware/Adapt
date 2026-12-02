@@ -4,7 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -13,8 +13,10 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftEnderTaglock;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulDrain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -25,6 +27,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -35,6 +39,7 @@ import java.util.UUID;
  */
 public final class RiftDrained extends PairAbility<RiftDrained.Config> {
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
+  private static final double RIFT_SIDE = 0.9D;
   private static final DataKey<String> TAGGED = DataKey.adapt(RiftEnderTaglock.TARGET_KEY_NAME, DataCodecs.STRING);
 
   private final OverflowHealWindow window = new OverflowHealWindow();
@@ -82,8 +87,12 @@ public final class RiftDrained extends PairAbility<RiftDrained.Config> {
     if (tagged == null || !drain.drain(player, tagged, OverflowHeal.drain(player))) {
       return Outcome.MISSED;
     }
-    fx(tagged.location().add(0D, tagged.height() / 2D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .burst(Particles.REVERSE_PORTAL, 10, 0.4D);
+    Loc body = tagged.location().add(0D, tagged.height() / 2D, 0D);
+    Loc eye = player.eyeLocation();
+    Vec3 look = eye.direction();
+    Loc rift = player.location().add(-look.z() * RIFT_SIDE, 1.2D, look.x() * RIFT_SIDE);
+    TragoulCues.play(this, body, TragOulDeclarations.CUE_RIFT_DRAIN, TragoulCues.toward(body, rift).build(),
+        FxPriority.TRANSITION, player, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.4D));
     window.start(player.uuid(), getConfig().quietTicks);
     return Outcome.lasting(player, getConfig().quietTicks);
   }

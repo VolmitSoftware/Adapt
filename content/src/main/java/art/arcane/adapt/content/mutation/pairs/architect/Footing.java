@@ -19,7 +19,7 @@ final class Footing {
   /** True while the player has Magic Foundation, sneaks, and is neither flying nor in creative or spectator. */
   static boolean using(PlayerRef player) {
     ArchitectFoundation foundation = ArchitectBuilds.find(ArchitectFoundation.ID, ArchitectFoundation.class);
-    return foundation != null && Parents.level(foundation, player) > 0 && player.isSneaking() && !player.isFlying()
+    return foundation != null && Parents.level(foundation, player) > 0 && ArchitectFoundation.holding(player) && !player.isFlying()
         && player.gameMode() != GameMode.CREATIVE && player.gameMode() != GameMode.SPECTATOR;
   }
 

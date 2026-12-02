@@ -3,12 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -51,6 +54,10 @@ public final class GrowthRings extends PairAbility<GrowthRings.Config> {
     double fraction = byLevel(getConfig().deferByLevel, use.level()) * (rest / hit);
     double before = e.damage();
     borrowed.debt.defer(player, e, fraction, 0D, getConfig().paybackPulses);
+    if (e.damage() < before) {
+      AxesKit.cue(this, player, AxesDeclarations.CUE_GROWTH_RING, FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+      });
+    }
     return e.damage() < before ? Outcome.INSTANT : Outcome.MISSED;
   }
 

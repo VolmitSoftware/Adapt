@@ -1,27 +1,46 @@
 package art.arcane.adapt.content.adaptation.unarmed;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldEnd;
+import art.arcane.adapt.api.hold.HoldImpact;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.LongSupplier;
 
 /**
- * The sneak-punch grab and hurl shared by Grapple and Seismic Throw. A sneaking bare-hand hit grabs the target; the
- * next hit, or letting go of sneak, hurls it where the player looks.
+ * The grab and hurl shared by Grapple and Seismic Throw. Where the player's client reports bindings, pressing the
+ * grapple key grabs the creature in reach, it stays held while the key is down, and letting go of the key hurls it
+ * where the player looks. Elsewhere a sneaking bare-hand hit grabs the target, and the next hit, or letting go of
+ * sneak, hurls it.
  */
 public final class UnarmedGrab {
+  private static final Vec3 HAND_OFFSET = new Vec3(0.0D, 1.1D, 0.9D);
+  private static final double HOLDER_SLOW = 0.3D;
+  private static final double GRAB_REACH = 3.5D;
   private final Adaptation<?> owner;
   public final Map<UUID, Grab> grabs;
   private final Map<UUID, Long> pendingHurls;
@@ -29,9 +48,22 @@ public final class UnarmedGrab {
   public final LongSupplier grabTimeoutMillis;
   private final IntFunction<Throw> throwAtLevel;
   private final Hurled onHurled;
+  private final Consumer<HoldImpact> onImpact;
+  private final Map<UUID, Hold> holds = new ConcurrentHashMap<>();
+  private Subscription grabKey = Subscription.NONE;
 
   public UnarmedGrab(Adaptation<?> owner, Map<UUID, Grab> grabs, Map<UUID, Long> pendingHurls, Cooldowns cooldown,
                      LongSupplier grabTimeoutMillis, IntFunction<Throw> throwAtLevel, Hurled onHurled) {
+    this(owner, grabs, pendingHurls, cooldown, grabTimeoutMillis, throwAtLevel, onHurled,
+        (HoldImpact impact) -> {
+        });
+  }
+
+  /** As the plain constructor; {@code onImpact} hears where a really held and thrown creature struck. */
+  public UnarmedGrab(Adaptation<?> owner, Map<UUID, Grab> grabs, Map<UUID, Long> pendingHurls, Cooldowns cooldown,
+                     LongSupplier grabTimeoutMillis, IntFunction<Throw> throwAtLevel, Hurled onHurled,
+                     Consumer<HoldImpact> onImpact) {
+    this.onImpact = onImpact;
     this.owner = owner;
     this.grabs = grabs;
     this.pendingHurls = pendingHurls;
@@ -41,8 +73,9 @@ public final class UnarmedGrab {
     this.onHurled = onHurled;
   }
 
-  /** How hard and how far one level throws, and what a throw costs. */
-  public record Throw(double force, double upwardBoost, double maxRange, long cooldownMillis, double exhaustion) {
+  /** How hard and how far one level throws, what a throw costs, and the heaviest creature it can hold. */
+  public record Throw(double force, double upwardBoost, double maxRange, long cooldownMillis, double exhaustion,
+                      double maxMass) {
   }
 
   @FunctionalInterface
@@ -53,6 +86,13 @@ public final class UnarmedGrab {
 
   /** A bare-hand hit: hurls a held target, or grabs {@code target} when the player is sneaking. */
   public void strike(PlayerRef p, EntityRef target, int level) {
+    if (HoldPort.current().available()) {
+      strikeHeld(p, target, level);
+      return;
+    }
+    if (!BindingRoute.vanilla(p, UnarmedDeclarations.GRAPPLE)) {
+      return;
+    }
     long now = System.currentTimeMillis();
     Grab state = grabs.remove(p.uuid());
     if (state != null) {
@@ -63,7 +103,13 @@ public final class UnarmedGrab {
       return;
     }
 
-    if (!p.isSneaking() || !cooldown.isReady(p.uuid(), throwAtLevel.apply(level).cooldownMillis())) {
+    if (p.isSneaking()) {
+      grabLoose(p, target, level, now);
+    }
+  }
+
+  private void grabLoose(PlayerRef p, EntityRef target, int level, long now) {
+    if (!cooldown.isReady(p.uuid(), throwAtLevel.apply(level).cooldownMillis())) {
       return;
     }
 
@@ -80,8 +126,18 @@ public final class UnarmedGrab {
     UnarmedGrapple.grabFx(owner, p, victim);
   }
 
-  /** The player let go of sneak: hurls a held target unless the player releases on the next hit only. */
+  /**
+   * The player let go of sneak: hurls a held target unless the player releases on the next hit only, or holds the
+   * grapple key instead.
+   */
   public void unsneak(PlayerRef p) {
+    if (!BindingRoute.vanilla(p, UnarmedDeclarations.GRAPPLE)) {
+      return;
+    }
+    if (HoldPort.current().available()) {
+      releaseHeld(p);
+      return;
+    }
     if (owner.preference(p, UnarmedPreferences.RELEASE) == UnarmedPreferences.Release.NEXT_HIT) {
       return;
     }
@@ -106,6 +162,10 @@ public final class UnarmedGrab {
   }
 
   public void forget(PlayerRef p) {
+    Hold hold = holds.remove(p.uuid());
+    if (hold != null && hold.active()) {
+      hold.drop();
+    }
     if (grabs.remove(p.uuid()) != null) {
       HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
     }
@@ -190,6 +250,146 @@ public final class UnarmedGrab {
     player.setExhaustion(player.exhaustion() + (float) tuning.exhaustion());
     UnarmedGrapple.throwFx(owner, player);
     onHurled.hurled(player, target);
+  }
+
+  private void strikeHeld(PlayerRef p, EntityRef target, int level) {
+    if (!BindingRoute.vanilla(p, UnarmedDeclarations.GRAPPLE)) {
+      return;
+    }
+    Hold current = holds.get(p.uuid());
+    if (current != null && current.active()) {
+      throwHeld(p, current, level);
+      return;
+    }
+    if (p.isSneaking()) {
+      grabHeld(p, target, level);
+    }
+  }
+
+  private void grabHeld(PlayerRef p, EntityRef target, int level) {
+    if (!cooldown.isReady(p.uuid(), throwAtLevel.apply(level).cooldownMillis())
+        || !(target instanceof LivingRef victim) || victim.has(EntityTrait.BOSS)
+        || !owner.preference(p, UnarmedPreferences.TARGETS).accepts(victim)) {
+      return;
+    }
+    Throw tuning = throwAtLevel.apply(level);
+    int maxTicks = (int) Math.max(20L, grabTimeoutMillis.getAsLong() / 50L);
+    HoldSpec spec = HoldSpec.builder(tuning.maxMass())
+        .handOffset(HAND_OFFSET.multiply(p.hasAttribute(Attributes.SCALE) ? p.attributeValue(Attributes.SCALE) : 1D))
+        .breakFree(victim instanceof PlayerRef ? HoldSpec.BreakFree.JUMP_TAPS : HoldSpec.BreakFree.BY_MASS)
+        .holderSlow(HOLDER_SLOW)
+        .maxTicks(victim instanceof PlayerRef ? maxTicks / 2 : maxTicks)
+        .onEnd((HoldEnd end) -> AdaptApi.scheduler().runEntity(p, () -> ended(p, end)))
+        .onImpact((HoldImpact impact) -> {
+          UnarmedHolds.impacted(impact);
+          onImpact.accept(impact);
+        })
+        .build();
+    Optional<Hold> hold = HoldPort.current().begin(p, victim, spec);
+    if (hold.isEmpty()) {
+      UnarmedGrapple.strainFx(owner, p, victim);
+      return;
+    }
+    long now = System.currentTimeMillis();
+    holds.put(p.uuid(), hold.get());
+    grabs.put(p.uuid(), new Grab(victim, now));
+    HudStatus.duration(p.uuid(), owner, now, UnarmedHolds.holdTicks(hold.get().mass(), maxTicks) * 50L);
+    UnarmedGrapple.grabFx(owner, p, victim);
+  }
+
+  private void releaseHeld(PlayerRef p) {
+    if (owner.preference(p, UnarmedPreferences.RELEASE) == UnarmedPreferences.Release.NEXT_HIT) {
+      return;
+    }
+    Hold hold = holds.get(p.uuid());
+    int level = owner.getActiveLevel(p);
+    if (hold != null && hold.active() && level > 0) {
+      throwHeld(p, hold, level);
+    }
+  }
+
+  private void throwHeld(PlayerRef p, Hold hold, int level) {
+    Throw tuning = throwAtLevel.apply(level);
+    Vec3 velocity = UnarmedHolds.throwVelocity(p.location().direction(), tuning.force(), tuning.upwardBoost(),
+        hold.mass());
+    if (hold.target().orElse(null) instanceof LivingRef target) {
+      UnarmedHolds.throwing(p, target);
+    }
+    hold.release(velocity);
+  }
+
+  private void ended(PlayerRef p, HoldEnd end) {
+    holds.remove(p.uuid(), end.hold());
+    grabs.remove(p.uuid());
+    HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
+    if (end.reason() != HoldEnd.Reason.THROWN || !(end.hold().target().orElse(null) instanceof LivingRef target)) {
+      return;
+    }
+    Vec3 velocity = end.throwVelocity() == null ? Vec3.ZERO : end.throwVelocity();
+    UnarmedGrapple.hurlFx(owner, p, target, velocity);
+    completeHurl(p, target);
+  }
+
+  /** Listens for the grapple key going down and coming up; the owner calls it when its runtime starts. */
+  public void open() {
+    grabKey = BindingRoute.hold(owner, UnarmedDeclarations.GRAPPLE, this::grabAimed, this::throwAimed);
+  }
+
+  /** The grapple key went down: grabs the creature the bare-handed player looks at within reach. */
+  private void grabAimed(PlayerRef p) {
+    int level = owner.getActiveLevel(p);
+    if (level <= 0 || ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())) {
+      return;
+    }
+    Loc eye = p.eyeLocation();
+    RayHit hit = p.world().rayTrace(eye.position(), eye.direction(), GRAB_REACH, false, 0.2D,
+        (EntityRef entity) -> entity instanceof LivingRef && !entity.uuid().equals(p.uuid()));
+    EntityRef target = hit == null ? null : hit.entity();
+    if (target == null || !owner.canDamageTarget(p, target)) {
+      return;
+    }
+    Hold current = holds.get(p.uuid());
+    if (HoldPort.current().available() && (current == null || !current.active())) {
+      grabHeld(p, target, level);
+    } else if (!HoldPort.current().available() && !grabs.containsKey(p.uuid())) {
+      grabLoose(p, target, level, System.currentTimeMillis());
+    }
+  }
+
+  /** The grapple key came up: hurls what the press grabbed, if it is still held. */
+  private void throwAimed(PlayerRef p) {
+    int level = owner.getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    Hold hold = holds.get(p.uuid());
+    if (hold != null && hold.active()) {
+      throwHeld(p, hold, level);
+      return;
+    }
+    if (HoldPort.current().available()) {
+      return;
+    }
+    Grab state = grabs.remove(p.uuid());
+    if (state == null) {
+      return;
+    }
+    HudStatus.clear(p.uuid(), owner, HudGlyph.DURATION);
+    if (System.currentTimeMillis() - state.grabbedAtMillis <= grabTimeoutMillis.getAsLong()) {
+      hurl(p, state.target, level);
+    }
+  }
+
+  /** Stops listening for the grapple key and drops every hold; the owner calls it when it unregisters. */
+  public void close() {
+    grabKey.cancel();
+    grabKey = Subscription.NONE;
+    for (Hold hold : holds.values()) {
+      if (hold.active()) {
+        hold.drop();
+      }
+    }
+    holds.clear();
   }
 
   public static final class Grab {

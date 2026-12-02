@@ -4,12 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -73,11 +76,13 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
     List<ItemRef> outcome = new ArrayList<>(e.outcome());
     e.outcome().clear();
     for (ItemRef item : outcome) {
+      ArrowShots.flyHome(item, e.piglin().location().add(0D, 1D, 0D), player);
       for (ItemRef leftover : player.inventory().addItem(item)) {
         player.world().dropItemNaturally(player.location().position(), leftover);
       }
     }
-    fx(e.piglin().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 6, 0.4D);
+    cue(e.piglin().location(), FxCue.of(RangedPairCues.GOLDEN_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 6, 0.4D));
   }
 
   @Override
@@ -99,7 +104,8 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
     if (pending.size() < PENDING_LIMIT || pending.containsKey(piglin.uuid())) {
       pending.put(piglin.uuid(), new Pending(player.uuid(), AdaptApi.clock().tick() + getConfig().barterTicks));
     }
-    fx(piglin.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WAX_ON, 6, 0.3D);
+    cue(piglin.location().add(0D, 1D, 0D), FxCue.of(RangedPairCues.GOLDEN_CATCH), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WAX_ON, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

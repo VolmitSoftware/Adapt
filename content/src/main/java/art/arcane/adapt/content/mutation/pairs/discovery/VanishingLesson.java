@@ -27,7 +27,7 @@ import art.arcane.adapt.platform.value.Loc;
  */
 public final class VanishingLesson extends PairAbility<VanishingLesson.Config> {
   private final StatWatch saves = new StatWatch();
-  private final StealthSmoke smoke = new StealthSmoke(this::cloudFx);
+  private final StealthSmoke smoke = new StealthSmoke(this, this::cloudFx);
 
   public VanishingLesson(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));

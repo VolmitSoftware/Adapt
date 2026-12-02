@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,10 +19,14 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.Environment;
 
 /** Rift leading Nether, first ability: a Rift Gate channelled in the Nether takes less time and, at the top level, no Blindness. */
 public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.Config> {
+  private static final Id CUE = Id.adapt("rift/shortcut_through_hell");
+
+  private static final Rgb FLAME_RIM = new Rgb(255, 120, 30);
   private static final long BLINDNESS_AFTER_ARRIVAL_TICKS = 15L;
   private final RiftGateTimings.Watch watch = new RiftGateTimings.Watch();
 
@@ -56,11 +62,11 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int level = use.level();
-    if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, level), clearsBlindness(level))) {
+    if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, level), clearsBlindness(level), FLAME_RIM)) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.FLAME, 10, 0D, 0.4D, 0D, 0.4D, 0.02D);
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.FLAME, 10, 0D, 0.4D, 0D, 0.4D, 0.02D));
     return Outcome.INSTANT;
   }
 

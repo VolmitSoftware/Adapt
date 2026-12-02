@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +34,8 @@ import java.util.UUID;
  * the target whatever its health.
  */
 public final class PredatorBlink extends PairAbility<PredatorBlink.Config> {
+  private static final Id CUE = Id.adapt("rift/predator_blink");
+
   private final Map<UUID, Long> blinkedUntil = playerState();
 
   public PredatorBlink(MutationSlot slot) {
@@ -82,8 +86,9 @@ public final class PredatorBlink extends PairAbility<PredatorBlink.Config> {
     if (!ramped && !trailed) {
       return Outcome.MISSED;
     }
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 8, 0D, 0.25D, 0D, 0.3D, 0D);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.CRIT, 8, 0D, 0.25D, 0D, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

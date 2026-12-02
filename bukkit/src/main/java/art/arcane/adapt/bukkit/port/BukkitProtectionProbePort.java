@@ -3,6 +3,7 @@ package art.arcane.adapt.bukkit.port;
 import art.arcane.adapt.engine.protection.ProtectionProbePort;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.bukkit.platform.world.BukkitTrees;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.TreeType;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -85,6 +87,13 @@ final class BukkitProtectionProbePort implements ProtectionProbePort {
     Player bukkitPlayer = BukkitRefs.player(player);
     Block bukkitBlock = BukkitRefs.block(block);
     return bukkitPlayer != null && bukkitBlock != null && ProtectionEventProbe.attemptBlockUse(bukkitPlayer, bukkitBlock);
+  }
+
+  @Override
+  public boolean probeInteractEntity(PlayerRef player, EntityRef entity) {
+    Player bukkitPlayer = BukkitRefs.player(player);
+    Entity bukkitEntity = BukkitRefs.entity(entity);
+    return bukkitPlayer != null && bukkitEntity != null && ProtectionEventProbe.attemptEntityInteract(bukkitPlayer, bukkitEntity);
   }
 
   @Override

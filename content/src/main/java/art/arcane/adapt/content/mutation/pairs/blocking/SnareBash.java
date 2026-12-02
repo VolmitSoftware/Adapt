@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,8 +17,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,9 +55,10 @@ public final class SnareBash extends ShieldAbility<SnareBash.Config> {
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "root", Attributes.MOVEMENT_SPEED,
         HunterSnares.rootSpeedScalar(getConfig().rootAmplifier), AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(Vec3.ZERO), 1);
-    fx(target.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    GuardFx.layer(target, LayerSpec.of(BlockingDeclarations.LAYER_SNARE).forTicks(ticks));
+    cue(target.location().add(0, 0.2D, 0), new FxCue(BlockingDeclarations.CUE_SNARE, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .ring(Particles.CRIT, 0.6D, 8, 0)
-        .sound(Sounds.BLOCK_TRIPWIRE_CLICK_ON, 0.8F, 0.8F);
+        .sound(Sounds.BLOCK_TRIPWIRE_CLICK_ON, 0.8F, 0.8F));
     return Outcome.lasting(target, ticks);
   }
 

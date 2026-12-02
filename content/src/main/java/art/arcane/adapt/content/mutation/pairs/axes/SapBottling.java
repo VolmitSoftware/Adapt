@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +16,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -23,7 +27,6 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,6 +74,9 @@ public final class SapBottling extends PairAbility<SapBottling.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
+    if (Declarations.registered()) {
+      return fill(player, use.level());
+    }
     int filled = sap.merge(player.uuid(), 1, Integer::sum);
     if (filled < byLevel(getConfig().logsPerBottleByLevel, use.level())) {
       return Outcome.MISSED;
@@ -92,6 +98,33 @@ public final class SapBottling extends PairAbility<SapBottling.Config> {
     fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.WAX_ON, 6, 0.3D)
         .sound(Sounds.ITEM_BUNDLE_INSERT, 0.6F, 1.4F);
+    return Outcome.INSTANT;
+  }
+
+  /** The registered path: the off-hand bottle becomes a sap bottle that fills a stage per log, then the potion. */
+  private Outcome fill(PlayerRef player, int level) {
+    ItemRef off = player.inventory().offHand();
+    boolean sapping = AxesDeclarations.SAP_BOTTLE.is(off);
+    if (off == null || (!sapping && !BOTTLE.equals(off.type()))) {
+      return Outcome.MISSED;
+    }
+    int need = byLevel(getConfig().logsPerBottleByLevel, level);
+    int stage = (sapping ? AxesDeclarations.SAP_BOTTLE.read(off).orElse(0) : 0) + 1;
+    ItemRef next = stage >= need ? Potions.vanilla(Potions.Type.REGULAR, AdaptIds.Potions.ABSORPTION)
+        : AxesDeclarations.SAP_BOTTLE.create(stage);
+    if (!sapping && off.amount() > 1) {
+      off.setAmount(off.amount() - 1);
+      for (ItemRef left : player.inventory().addItem(off)) {
+        player.world().dropItem(player.location().position(), left);
+      }
+    }
+    player.inventory().setOffHand(next);
+    if (stage < need) {
+      return Outcome.MISSED;
+    }
+    AxesKit.cue(this, player.location().add(0D, 1D, 0D), AxesDeclarations.CUE_SAP_FULL, FxArgs.EMPTY,
+        FxPriority.TRANSITION, player, () -> {
+        });
     return Outcome.INSTANT;
   }
 

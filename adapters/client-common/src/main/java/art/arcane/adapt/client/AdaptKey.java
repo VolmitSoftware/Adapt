@@ -1,28 +1,29 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.api.input.Binding;
+import art.arcane.adapt.api.input.KeyDefault;
+import art.arcane.adapt.platform.value.Id;
+
 /**
- * The client key bindings, listed under the "Adapt" category in Controls. Open skills defaults to Shift + /; the others
- * start unbound. Each version's {@code ClientPlatform} maps these to its own key codes.
+ * The client's own keys, listed under the "Adapt" category in Controls and in the book's key page. Open skills
+ * defaults to Shift + /; the others start unbound. They are bindings like any other and never reach the server.
  */
 public enum AdaptKey {
-    OPEN_SKILLS("key.adapt.open_skills", true),
-    OPEN_HUD_EDITOR("key.adapt.open_hud_editor", false),
-    TOGGLE_HUD("key.adapt.toggle_hud", false);
+    OPEN_SKILLS("open_skills", KeyDefault.shift("key.keyboard.slash")),
+    OPEN_HUD_EDITOR("open_hud_editor", KeyDefault.of("key.keyboard.unknown")),
+    TOGGLE_HUD("toggle_hud", KeyDefault.of("key.keyboard.unknown"));
 
-    private final String translationKey;
-    private final boolean shiftByDefault;
+    private final Binding binding;
 
-    AdaptKey(String translationKey, boolean shiftByDefault) {
-        this.translationKey = translationKey;
-        this.shiftByDefault = shiftByDefault;
+    AdaptKey(String name, KeyDefault key) {
+        this.binding = Binding.builder(Id.adapt(name), key).category(Id.adapt("main")).nameKey("key.adapt." + name).build();
     }
 
-    public String translationKey() {
-        return translationKey;
+    public Binding binding() {
+        return binding;
     }
 
-    /** Whether the default binding is Shift plus the default key; see {@link ShiftChord}. */
-    public boolean shiftByDefault() {
-        return shiftByDefault;
+    public Id id() {
+        return binding.id();
     }
 }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -33,6 +34,7 @@ import java.util.UUID;
 
 /** Kinetics leading Architect, third ability: a Dead Zone shove into a wall you built slams the attacker into it. */
 public final class WallShove extends PairAbility<WallShove.Config> {
+  private static final Id CUE_SLAM = Id.adapt("kinetics/wall_shove");
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final int MAX_PLACED = 2048;
   private static final int[] CHECK_TICKS = {3, 6, 9};
@@ -93,9 +95,9 @@ public final class WallShove extends PairAbility<WallShove.Config> {
     }
     target.damage(byLevel(getConfig().damageByLevel, use.level()), use.player());
     target.addEffect(EffectInstance.of(SLOWNESS, byLevel(getConfig().slowTicksByLevel, use.level()), 1));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_SLAM, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 8, 0.3D)
-        .sound(Sounds.BLOCK_STONE_HIT, 1F, 0.6F);
+        .sound(Sounds.BLOCK_STONE_HIT, 1F, 0.6F));
     return Outcome.INSTANT;
   }
 

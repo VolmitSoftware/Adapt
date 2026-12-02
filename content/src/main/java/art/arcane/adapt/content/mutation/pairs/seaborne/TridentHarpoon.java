@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -56,6 +61,11 @@ public final class TridentHarpoon extends PairAbility<TridentHarpoon.Config> {
     if (target.isInWater()) {
       AdaptApi.scheduler().runEntity(target, () -> target.addEffect(EffectInstance.of(GLOWING, getConfig().trailTicks, 0)));
     }
+    Fx.cue(this, target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.HARPOON,
+            FxArgs.builder().entity("from", player.uuid()).entity("to", target.uuid())
+                .integer("ticks", getConfig().recallTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+        });
     AdaptApi.scheduler().runEntity(target, () -> drag(player, target, blocks), getConfig().recallTicks);
     return Outcome.INSTANT;
   }
@@ -72,9 +82,9 @@ public final class TridentHarpoon extends PairAbility<TridentHarpoon.Config> {
     Vec3 pull = toward.normalize().multiply(Math.min(getConfig().maxSpeed, reach * getConfig().speedPerBlock))
         .withY(getConfig().lift);
     target.setVelocity(pull);
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.HARPOON_REEL, FxArgs.builder().entity("source", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .line(Particles.BUBBLE, player.location().x(), player.location().y() + 1D, player.location().z(), 10)
-        .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 0.8F);
+        .sound(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 0.8F));
   }
 
   @ConfigDescription("A thrown trident hooks what it hits and drags it toward you as it recalls; in water it also marks it.")

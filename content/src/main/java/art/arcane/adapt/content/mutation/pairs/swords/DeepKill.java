@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -59,8 +62,9 @@ public final class DeepKill extends PairAbility<DeepKill.Config> {
     if (step == null || !step.gained()) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-        .particle(Particles.CLOUD, 6, 0.4D, 0.5D, 0.4D, 0.01D, 0D);
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsPairCues.DEEP_KILL), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        (FxEmitter emitter) -> emitter
+        .particle(Particles.CLOUD, 6, 0.4D, 0.5D, 0.4D, 0.01D, 0D));
     return Outcome.INSTANT;
   }
 

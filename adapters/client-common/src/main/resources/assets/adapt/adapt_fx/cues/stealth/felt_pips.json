@@ -1,0 +1,17 @@
+{
+  "lifetime": 1,
+  "steps": [
+    {
+      "at": 0,
+      "every": 10,
+      "shape": {
+        "type": "arc",
+        "particle": "adapt:afterimage",
+        "radius": 0.45,
+        "points": "$left|1",
+        "span": 60,
+        "y": 2.1
+      }
+    }
+  ]
+}

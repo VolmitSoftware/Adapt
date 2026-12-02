@@ -4,13 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -19,6 +24,7 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,6 +35,10 @@ import java.util.List;
  * the matching logs you carry, four planks each, or strips them from level 2, as the fill is laid.
  */
 public final class SawyersFill extends PairAbility<SawyersFill.Config> {
+  private static final int MAX_SHOWN = 12;
+  private static final FlyInSpec LOG_LEG = new FlyInSpec(1, 7, 0.5D, null);
+  private static final FlyInSpec PLANK_LEG = new FlyInSpec(1, 6, 0.2D, Sounds.BLOCK_WOOD_PLACE);
+
   public SawyersFill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_planks"));
   }
@@ -95,7 +105,35 @@ public final class SawyersFill extends PairAbility<SawyersFill.Config> {
       Erasing.give(player, AdaptApi.platform().host().items().create(wood, made - fits), e.block());
     }
     fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ITEM_AXE_STRIP, 0.6F, 1.1F);
+    splitInFlight(player, log, wood, face, cut);
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Logs leave the player's side, split into planks halfway with a splinter, and the planks fly on to the spots the
+   * fill takes. Pictures only: the planks were already counted into the hand.
+   */
+  private void splitInFlight(PlayerRef player, Id log, Id wood, List<BlockRef> face, int cut) {
+    FlyInPort flyIns = FlyInPort.current();
+    if (!flyIns.available() || face.isEmpty()) {
+      return;
+    }
+    Loc from = player.location().add(0D, 1.1D, 0D);
+    int shown = Math.min(Math.min(cut, face.size()), MAX_SHOWN);
+    for (int i = 0; i < shown; i++) {
+      Loc spot = face.get((i * face.size()) / shown).center();
+      Loc split = new Loc(spot.world(), (from.x() + spot.x()) / 2D, Math.max(from.y(), spot.y()) + 0.8D,
+          (from.z() + spot.z()) / 2D, 0F, 0F);
+      if (!flyIns.fly(AdaptApi.platform().host().items().create(log, 1), from, split, LOG_LEG)) {
+        return;
+      }
+      AdaptApi.scheduler().runAt(split, () -> {
+        cue(split, FxCue.of(ArchitectDeclarations.Cues.SPLINTER), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+            (FxEmitter unchanged) -> {
+            });
+        flyIns.fly(AdaptApi.platform().host().items().create(wood, 1), split, spot, PLANK_LEG);
+      }, LOG_LEG.travelTicks() + (i / 3));
+    }
   }
 
   /** The log that makes {@code wood}: planks at every level, stripped logs from level 2; null for anything else. */

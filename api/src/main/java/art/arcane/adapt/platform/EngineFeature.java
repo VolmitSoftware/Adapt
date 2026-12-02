@@ -31,5 +31,29 @@ public enum EngineFeature {
    * reports ({@code ReportedJumps}) or else as a flight request
    * ({@code MidairJumps}).
    */
-  PLAYER_INPUT
+  PLAYER_INPUT,
+  /** Block entities and random-ticking blocks can be given extra ticks ({@code TimePort.accelerate}). */
+  @ApiStatus.Experimental
+  BLOCK_TICK_ACCELERATION,
+  /** Entities can tick faster, slower or not at all ({@code TimePort.scale}). */
+  @ApiStatus.Experimental
+  ENTITY_TICK_SCALING,
+  /** Movement kernels run on the client and are validated on the server ({@code MotionPort}). */
+  @ApiStatus.Experimental
+  CLIENT_PREDICTED_MOTION,
+  /** Creatures and blocks can be held at the hand and thrown ({@code HoldPort}). */
+  @ApiStatus.Experimental
+  REAL_HOLDS,
+  /** Declared items, blocks, entity styles, effects and potions are registered game content. */
+  @ApiStatus.Experimental
+  REGISTERED_CONTENT,
+  /** Declared bindings are key mappings on the client and reach the server as key edges ({@code BindingPort}). */
+  @ApiStatus.Experimental
+  KEY_BINDINGS,
+  /** A player's gravity can turn onto a wall or ceiling ({@code GravityPort}). */
+  @ApiStatus.Experimental
+  GRAVITY_FRAMES,
+  /** A fluid or gap can be solid underfoot for one player ({@code SurfacePort}). */
+  @ApiStatus.Experimental
+  PLAYER_SURFACES
 }

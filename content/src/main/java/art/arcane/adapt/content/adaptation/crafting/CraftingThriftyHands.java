@@ -25,6 +25,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -42,12 +45,14 @@ import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Loc;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.Config> {
   public static final Id ID = Id.adapt("crafting/thrifty_hands");
@@ -200,6 +205,8 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
     }
 
     ItemRef give = AdaptApi.platform().host().items().create(refund, 1);
+    Loc slot = p.eyeLocation().add(p.location().direction().multiply(0.8D));
+    FidelityKit.fly(give, slot, p);
     List<ItemRef> leftovers = p.inventory().addItem(give);
     for (ItemRef leftover : leftovers) {
       if (leftover != null && !leftover.isEmpty() && !leftover.type().isAir() && leftover.amount() > 0) {
@@ -209,9 +216,11 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
 
     addStat(p, "crafting.thrifty-hands.ingredients-refunded", 1);
     Mutations.landed(this, p);
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    Loc chest = p.location().add(0, 1, 0);
+    cue(chest, new FxCue(CraftingPairCues.THRIFTY_POP, FxArgs.builder().vector("slot", slot.position().subtract(chest.position()))
+        .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.25D, 0.15D)
-        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.6F);
+        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.6F));
   }
 
   record PendingRefund(CraftItemEvent event, Id material, Id result) {

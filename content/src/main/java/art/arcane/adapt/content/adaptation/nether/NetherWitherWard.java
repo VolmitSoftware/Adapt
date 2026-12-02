@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.adaptation.nether;
 
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -20,11 +24,13 @@ public final class NetherWitherWard {
       EquipmentSlot.FEET);
   private static final Set<Id> NETHERITE_ARMOR = Set.of(Id.minecraft("netherite_helmet"), Id.minecraft("netherite_chestplate"),
       Id.minecraft("netherite_leggings"), Id.minecraft("netherite_boots"));
+  private final ContentComponent owner;
   private final Emitters fx;
   private final Cooldowns cooldowns;
 
   /** {@code fx} is the owning adaptation's own effect factory, so its effects stay routed through it. */
-  public NetherWitherWard(Emitters fx, Cooldowns cooldowns) {
+  public NetherWitherWard(ContentComponent owner, Emitters fx, Cooldowns cooldowns) {
+    this.owner = owner;
     this.fx = fx;
     this.cooldowns = cooldowns;
   }
@@ -52,7 +58,10 @@ public final class NetherWitherWard {
     }
     cooldowns.mark(p.uuid());
     Loc center = p.location().add(0D, 1.0D, 0D);
-    NetherWitherResist.wardFx(fx.at(center, FxPriority.COMBAT, FxKind.AESTHETIC, p), mastery);
+    AxeFidelity.cue(owner, p, NetherDeclarations.Cues.WITHER_WARD,
+        FxArgs.builder().integer("pieces", netheritePieces(p))
+            .flag("mastery", mastery).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        () -> NetherWitherResist.wardFx(fx.at(center, FxPriority.COMBAT, FxKind.AESTHETIC, p), mastery));
     return true;
   }
 }

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -59,7 +64,7 @@ public final class MiningArrow extends PairAbility<MiningArrow.Config> {
   public Outcome run(BlockUse use) {
     ProjectileHitEvent e = context(ProjectileHitEvent.class);
     PlayerRef player = use.player();
-    if (e == null || !dig(player, e.hitBlock())) {
+    if (e == null || !staged(player, e.hitBlock()) && !dig(player, e.hitBlock())) {
       return Outcome.MISSED;
     }
     burst(player, e.hitBlock());
@@ -70,6 +75,13 @@ public final class MiningArrow extends PairAbility<MiningArrow.Config> {
       }
     }
     return Outcome.INSTANT;
+  }
+
+  /** Plays destroy stages at the arrow tip before the block breaks as {@link #dig} breaks it; false where it cannot. */
+  private boolean staged(PlayerRef player, BlockRef block) {
+    BreakWavePort waves = BreakWavePort.current();
+    return waves.available() && canBlockBreak(player, block.location()) && bestPickaxe(player.inventory()) >= 0
+        && waves.start(player, List.of(block), new BreakWaveSpec(1, 6, (BlockRef staged) -> dig(player, staged), null));
   }
 
   /** Breaks {@code block} as the player holding their best hotbar pickaxe, then puts the hotbar back. */
@@ -119,7 +131,8 @@ public final class MiningArrow extends PairAbility<MiningArrow.Config> {
   }
 
   private void burst(PlayerRef player, BlockRef block) {
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.4D);
+    cue(block.center(), FxCue.of(RangedPairCues.MINING_ARROW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.4D));
   }
 
   @ConfigDescription("An arrow that hits stone, deepslate or ore breaks it as your best hotbar pickaxe would.")

@@ -10,9 +10,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,12 +68,18 @@ public final class RunnerGolem extends PairAbility<RunnerGolem.Config> {
       }
       ItemRef stack = chest.item(slot);
       chest.clear(slot);
+      boolean flown = FlyInPort.current().fly(stack.copy(), golem.entity().location().add(0, 1, 0), player, FlyInSpec.SINGLE);
+      if (flown) {
+        LayerPort.current().show(golem.entity(), LayerSpec.of(GolemancyDeclarations.LAYER_CARRIED).item(stack.copy()).forTicks(10));
+      }
       List<ItemRef> left = player.inventory().addItem(stack);
       for (ItemRef rest : left) {
         player.world().dropItemNaturally(player.location().position(), rest);
       }
       Vec3 path = player.location().position().subtract(golem.entity().location().position());
-      fx(golem.entity().location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).line(Particles.END_ROD, path.x(), path.y(), path.z(), 12);
+      if (!flown) {
+        fx(golem.entity().location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).line(Particles.END_ROD, path.x(), path.y(), path.z(), 12);
+      }
       return Outcome.INSTANT;
     }
     return Outcome.MISSED;

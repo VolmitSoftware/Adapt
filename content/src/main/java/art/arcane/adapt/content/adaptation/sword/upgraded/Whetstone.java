@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.sword.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
@@ -37,6 +38,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Tempest Flow's whetstone. Used with a sword in the off hand it grinds that sword Serrated, Weighted or Keen for a
@@ -45,6 +50,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Whetstone extends MutationTool<Whetstone.Data> {
   static final Id ID = Id.adapt("swords/tool/whetstone");
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(ID, Id.minecraft("flint"), Data.class, new Data()).build();
   private static final DataKey<String> GRIND_KEY = DataKey.adapt("whetstone_grind", DataCodecs.STRING);
   private static final DataKey<Long> LEFT_KEY = DataKey.adapt("whetstone_left", DataCodecs.LONG);
   private static final DataKey<String> LORE_KEY = DataKey.adapt("whetstone_lore", DataCodecs.STRING);
@@ -56,7 +63,7 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
   private final Map<UUID, Long> staggerReadyAt = new ConcurrentHashMap<>();
 
   Whetstone(TempestFlow flow, Map<UUID, Long> lastHit) {
-    super(ToolItems.builder(ID, Id.minecraft("flint"), Data.class, new Data()).build(), flow, TempestFlow.WHETSTONE_LEVEL);
+    super(ITEM, flow, TempestFlow.WHETSTONE_LEVEL);
     this.flow = flow;
     this.lastHit = lastHit;
   }
@@ -161,9 +168,11 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     ItemRef stone = use.item();
     stone.setAmount(stone.amount() - 1);
     p.inventory().setMainHand(stone.amount() > 0 ? stone : AdaptApi.platform().host().items().empty());
-    Fx.now(flow, p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .particle(Particles.CRIT, 8, 0, 0, 0, 0.2D, 0.05D)
-        .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 1.3F, Sounds.ITEM_AXE_STRIP, 0.5F, 1.5F);
+    Fx.cue(flow, p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_GRIND_SET,
+            FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.CRIT, 8, 0, 0, 0, 0.2D, 0.05D)
+            .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 1.3F, Sounds.ITEM_AXE_STRIP, 0.5F, 1.5F));
   }
 
   /** Applies the grind of the attacking sword to a melee hit, spending its combat time. */

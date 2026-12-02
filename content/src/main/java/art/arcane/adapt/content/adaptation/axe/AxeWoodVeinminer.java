@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -25,6 +29,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +40,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -100,7 +107,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
 
     PlayerRef p = e.player();
     ItemRef tool = p.inventory().mainHand();
-    if (!preference(p, AxePreferences.TRIGGER).accepts(p.isSneaking()) || !ItemKinds.isAxe(tool) || !AxeFelling.isWood(e.block().type())) {
+    if (!preference(p, AxePreferences.TRIGGER).accepts(BindingRoute.vanilla(p, AxesDeclarations.Bindings.VEINMINE) ? p.isSneaking() : BindingRoute.down(p, AxesDeclarations.Bindings.VEINMINE)) || !ItemKinds.isAxe(tool) || !AxeFelling.isWood(e.block().type())) {
       return;
     }
 
@@ -145,17 +152,23 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
       return;
     }
 
-    timeline(originLocation.add(0.5D, 0.5D, 0.5D), FxKind.AESTHETIC, player)
-        .duration(3)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.CRIT, 0.7D - (0.6D * progress), 8, 0.0D);
-          if (tick == 0) {
-            fx.sound(Sounds.ITEM_AXE_STRIP, 1.0F, 0.7F);
-          }
-        })
-        .start();
+    FxAttach bite = Fx.attach(this, player, new FxCue(AxesDeclarations.CUE_VEIN_BITE, FxArgs.builder()
+        .vector("at", originLocation.add(0.5D, 0.5D, 0.5D).position()).id("block", logData.type()).build()), FxKind.AESTHETIC, player);
+    if (bite.active()) {
+      AdaptApi.scheduler().runEntity(player, bite::end, 5L, bite::end);
+    } else {
+      timeline(originLocation.add(0.5D, 0.5D, 0.5D), FxKind.AESTHETIC, player)
+          .duration(3)
+          .priority(FxPriority.GAMEPLAY)
+          .cullRadius(24)
+          .frame((fx, tick, progress) -> {
+            fx.ring(Particles.CRIT, 0.7D - (0.6D * progress), 8, 0.0D);
+            if (tick == 0) {
+              fx.sound(Sounds.ITEM_AXE_STRIP, 1.0F, 0.7F);
+            }
+          })
+          .start();
+    }
     List<BlockRef> brokenBlocks = AxeFelling.breakAll(this, player, origin, blockType, targets);
     emitWoodFeedback(player, origin, logData, brokenBlocks);
   }
@@ -179,24 +192,30 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
       int steps = Math.min(10, Math.max(3, logsVeinmined));
       int lastTick = steps - 1;
       Loc cascade = new Loc(origin.world(), (sumX / logsVeinmined) + 0.5D, minY + 0.5D, (sumZ / logsVeinmined) + 0.5D);
-      timeline(cascade, FxKind.AESTHETIC, player)
-          .duration(steps)
-          .priority(FxPriority.TRANSITION)
-          .cullRadius(28)
-          .frame((fx, tick, progress) -> {
-            fx.particle(Particles.blockCrack(logData), 4, 0.0D, climb * progress, 0.0D, 0.2D, 0.02D);
-            if ((tick & 1) == 0) {
-              fx.sound(Sounds.BLOCK_WOOD_BREAK, 0.6F, (float) (0.8D + (0.5D * progress)));
-            }
-            if (tick == lastTick) {
-              fx.sound(Sounds.ENTITY_RAVAGER_STUNNED, 0.3F, 0.5F);
-            }
-          })
-          .start();
+      AxeFidelity.cue(this, cascade, AxesDeclarations.CUE_FELL, FxArgs.builder().id("block", logData.type())
+          .integer("count", logsVeinmined).number("climb", climb).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player, () -> {
+          timeline(cascade, FxKind.AESTHETIC, player)
+              .duration(steps)
+              .priority(FxPriority.TRANSITION)
+              .cullRadius(28)
+              .frame((fx, tick, progress) -> {
+                fx.particle(Particles.blockCrack(logData), 4, 0.0D, climb * progress, 0.0D, 0.2D, 0.02D);
+                if ((tick & 1) == 0) {
+                  fx.sound(Sounds.BLOCK_WOOD_BREAK, 0.6F, (float) (0.8D + (0.5D * progress)));
+                }
+                if (tick == lastTick) {
+                  fx.sound(Sounds.ENTITY_RAVAGER_STUNNED, 0.3F, 0.5F);
+                }
+              })
+              .start();
+      });
       if (logsVeinmined >= 15 && grantOnce(player, "challenge_axe_wood_vein_cascade")) {
-        fx(player.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-            .column(Particles.TOTEM, 16, 2.0D)
-            .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.1F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
+        cue(player.location().add(0.0D, 1.0D, 0.0D), new FxCue(AxesDeclarations.CUE_TROPHY,
+                FxArgs.builder().id("block", logData.type()).number("volume", 0.6D).build()),
+            FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> fallback
+                .column(Particles.TOTEM, 16, 2.0D)
+                .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.1F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F));
       }
     }
   }

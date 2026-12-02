@@ -13,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -87,7 +89,10 @@ public final class DroppedWeight extends PairAbility<DroppedWeight.Config> {
     e.setDamage(e.damage() * byLevel(getConfig().fallMultiplierByLevel, use.level()));
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "cracked", Attributes.ARMOR,
         -byLevel(getConfig().armorStrippedByLevel, use.level()), AttributeOperation.ADD_VALUE, getConfig().crackTicks);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 10, 0.5D);
+    if (!ShockPort.current().available() || !ShockPort.current().shock(target.location(),
+        new ShockSpec(2.5D, Math.min(3D, e.damage() / 4D), 8, use.player()))) {
+      fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 10, 0.5D);
+    }
     return Outcome.INSTANT;
   }
 

@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -104,10 +108,13 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPELESS && recipe != null
         && recipe.namespace().equals("adapt") && recipe.path().startsWith("axe-swap")) {
       addStat(p, "axe.log-swap.conversions", 1);
-      fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.VILLAGER_HAPPY, 8, 0.0D, 0.0D, 0.0D, 0.4D, 0.02D)
-          .dustBurst(4, 0.3D, 1.0F)
-          .chord(Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
+      cue(p.location().add(0.0D, 1.0D, 0.0D), new FxCue(AxesDeclarations.CUE_LOG_SWAP,
+              FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .particle(Particles.VILLAGER_HAPPY, 8, 0.0D, 0.0D, 0.0D, 0.4D, 0.02D)
+              .dustBurst(4, 0.3D, 1.0F)
+              .chord(Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F));
     }
   }
 

@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +17,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -44,7 +49,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SanguineDistill extends PairAbility<SanguineDistill.Config> {
   static final DataKey<Byte> GLOBE = DataKey.adapt("tragoul-globe", DataCodecs.BYTE);
   static final DataKey<Byte> SANGUINE = DataKey.adapt("sanguine_brew", DataCodecs.BYTE);
-  private static final Id BLOOD_GLOBE = Id.minecraft("magma_cream");
   private static final int MAX_AMPLIFIER = 2;
   private final Map<UUID, Integer> charges = new ConcurrentHashMap<>();
   private final Map<UUID, Long> fedUntil = new ConcurrentHashMap<>();
@@ -68,7 +72,7 @@ public final class SanguineDistill extends PairAbility<SanguineDistill.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityPickupItemEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && e.item().data().has(GLOBE)
-        && BLOOD_GLOBE.equals(e.item().item().type())) {
+        && TragOulDeclarations.isBloodGlobe(e.item().item())) {
       charges.merge(player.uuid(), 1, (Integer a, Integer b) -> Math.min(getConfig().maxCharges, a + b));
     }
   }
@@ -139,6 +143,7 @@ public final class SanguineDistill extends PairAbility<SanguineDistill.Config> {
       }
       Brews.setEffects(potion, higher);
       potion.data().set(SANGUINE, (byte) 1);
+      ItemVariants.apply(potion, ItemVariants.BLOOD_RED);
       e.results().set(slot, potion);
       raised++;
     }
@@ -146,8 +151,8 @@ public final class SanguineDistill extends PairAbility<SanguineDistill.Config> {
       return Outcome.MISSED;
     }
     charges.computeIfPresent(use.player().uuid(), (UUID id, Integer count) -> count <= 1 ? null : count - 1);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.DAMAGE_INDICATOR, 8, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.BLOOD_FILL), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.particle(Particles.DAMAGE_INDICATOR, 8, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

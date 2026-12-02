@@ -1,14 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -28,6 +34,8 @@ import java.util.UUID;
 
 /** Kinetics leading Crafting, third ability: armor you crafted yourself adds knockback resistance with a mace or spear held. */
 public final class ForgedFooting extends PairAbility<ForgedFooting.Config> {
+  private static final Id LAYER_MARK = LayerLook.declare(Id.adapt("kinetics/makers_mark"), LayerLook.pips(0xE8C15A));
+  private static final Id CUE_MARK = Id.adapt("kinetics/makers_mark");
   static final DataKey<UUID> FORGED_BY = DataKey.adapt("kinetics_forged_by", DataCodecs.UUID_STRING);
   private static final String SLOT = "forged-footing";
   private static final int CHECK_TICKS = 10;
@@ -68,6 +76,7 @@ public final class ForgedFooting extends PairAbility<ForgedFooting.Config> {
       fire(p, null, p.location(), false, value);
     } else if (value <= 0D && applied.remove(p.uuid()) != null) {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE);
+      LayerPort.current().hide(p, LAYER_MARK);
     }
   }
 
@@ -83,7 +92,13 @@ public final class ForgedFooting extends PairAbility<ForgedFooting.Config> {
     if (value == null || !p.hasAttribute(Attributes.KNOCKBACK_RESISTANCE)) {
       return Outcome.MISSED;
     }
-    applied.put(p.uuid(), value);
+    Double before = applied.put(p.uuid(), value);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(p, LayerSpec.of(LAYER_MARK).value(forged(p)));
+      if (before == null) {
+        cue(p, KineticsKit.cue(CUE_MARK, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+      }
+    }
     AdaptAttributeService.get().apply(p, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE, value,
         AttributeOperation.ADD_VALUE);
     return Outcome.INSTANT;

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -69,6 +75,7 @@ public final class DiggingShot extends PairAbility<DiggingShot.Config> {
     }
     for (ItemEntityRef drop : new ArrayList<>(e.items())) {
       ItemRef stack = drop.item().copy();
+      ArrowShots.flyHome(stack, drop.location(), player);
       e.items().remove(drop);
       drop.remove();
       for (ItemRef leftover : player.inventory().addItem(stack)) {
@@ -99,6 +106,24 @@ public final class DiggingShot extends PairAbility<DiggingShot.Config> {
       }
     }
     int dug = 0;
+    List<BlockRef> allowed = new ArrayList<>();
+    for (BlockRef block : blocks) {
+      if (canBlockBreak(player, block.location())) {
+        allowed.add(block);
+      }
+    }
+    BreakWaveSpec wave = new BreakWaveSpec(1, 2, (BlockRef block) -> {
+      digging.add(player.uuid());
+      try {
+        BonusBreaks.breakBlock(player, block, 0);
+      } finally {
+        digging.remove(player.uuid());
+      }
+    }, null);
+    if (!allowed.isEmpty() && BreakWavePort.current().available()
+        && BreakWavePort.current().start(player, allowed, wave)) {
+      return Outcome.INSTANT;
+    }
     digging.add(player.uuid());
     try {
       for (BlockRef block : blocks) {
@@ -112,7 +137,9 @@ public final class DiggingShot extends PairAbility<DiggingShot.Config> {
     if (dug <= 0) {
       return Outcome.MISSED;
     }
-    fx(hit.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.POOF, 4 + dug, 0.5D);
+    int puffs = 4 + dug;
+    cue(hit.center(), new FxCue(RangedPairCues.DIGGING_SHOT, FxArgs.builder().integer("dug", dug).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.POOF, puffs, 0.5D));
     return Outcome.INSTANT;
   }
 

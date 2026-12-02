@@ -4,10 +4,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -103,7 +105,9 @@ public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
     if (!hidden.add(player.uuid())) {
       return Outcome.MISSED;
     }
-    player.addEffect(EffectInstance.of(INVISIBILITY, getConfig().meldTicks, 0).withParticles(false));
+    boolean registered = Declarations.registered();
+    player.addEffect(EffectInstance.of(registered ? AdaptIds.Effects.VEIL : INVISIBILITY, getConfig().meldTicks, 0)
+        .withParticles(false));
     for (EntityRef entity : player.world().nearbyEntities(player.location().position(),
         getConfig().loseRadius, getConfig().loseRadius, getConfig().loseRadius)) {
       if (entity instanceof MobRef mob && mob.target() != null

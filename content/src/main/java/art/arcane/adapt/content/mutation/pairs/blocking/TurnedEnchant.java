@@ -4,14 +4,17 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -84,8 +87,9 @@ public final class TurnedEnchant extends ShieldAbility<TurnedEnchant.Config> {
       attacker.setNoDamageTicks(0);
       AbilityDamage.deal(attacker, extra, p);
     }
-    fx(attacker.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0.5D, 0.3D, 0.5D);
+    GuardFx.cue(this, attacker.location().add(0, 1D, 0), BlockingDeclarations.CUE_GLINT_FLOW,
+        FxArgs.builder().vector("to", p.eyeLocation().position()).build(), FxPriority.COMBAT, p,
+        (FxEmitter emitter) -> emitter.particle(Particles.ENCHANT, 12, 0, 0.3D, 0.5D, 0.3D, 0.5D));
     return Outcome.INSTANT;
   }
 

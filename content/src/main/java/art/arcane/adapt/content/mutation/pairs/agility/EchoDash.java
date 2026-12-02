@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,7 +35,8 @@ import java.util.UUID;
  * shorter push along wherever you aim then, once per airtime.
  */
 public final class EchoDash extends PairAbility<EchoDash.Config> {
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private static final Id CUE = Id.adapt("agility/echo_dash");
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Boolean> echoed = playerState();
 
   public EchoDash(MutationSlot slot) {
@@ -45,16 +51,20 @@ public final class EchoDash extends PairAbility<EchoDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0 && !echoed.containsKey(e.player().uuid())) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    if (dashes.dashed(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0 && !echoed.containsKey(player.uuid());
+  }
+
+  private void onDash(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -74,11 +84,12 @@ public final class EchoDash extends PairAbility<EchoDash.Config> {
     }
     echoed.put(player.uuid(), true);
     long delay = Math.max(1L, byLevel(getConfig().delayTicksByLevel, use.level()));
-    AdaptApi.scheduler().runEntity(player, () -> echo(player, speed), delay);
+    Loc start = player.location();
+    AdaptApi.scheduler().runEntity(player, () -> echo(player, speed, start), delay);
     return Outcome.lasting(player, (int) delay);
   }
 
-  private void echo(PlayerRef player, double speed) {
+  private void echo(PlayerRef player, double speed, Loc start) {
     if (!player.isOnline() || !AgilityDash.eligible(player)) {
       return;
     }
@@ -86,12 +97,14 @@ public final class EchoDash extends PairAbility<EchoDash.Config> {
     if (direction == null) {
       return;
     }
-    player.setVelocity(new Vec3(direction.x() * speed, Math.max(player.velocity().y(), 0D) + getConfig().echoLift,
+    MotionPush.velocity(player, new Vec3(direction.x() * speed, Math.max(player.velocity().y(), 0D) + getConfig().echoLift,
         direction.z() * speed));
     player.setFallDistance(0F);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    Vec3 path = player.location().position().subtract(start.position());
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", -path.x()).number("dy", -path.y()).number("dz", -path.z())
+        .vector("aim", direction).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .trail(Particles.REVERSE_PORTAL, -direction.x(), 0.05D, -direction.z(), 1.0D, 6)
-        .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 0.8F);
+        .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.5F, 0.8F));
   }
 
   @ConfigDescription("An Air Dash repeats itself a moment later along your aim, once per airtime.")

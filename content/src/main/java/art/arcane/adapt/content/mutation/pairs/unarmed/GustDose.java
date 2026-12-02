@@ -1,12 +1,17 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -33,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * throws carry the cloud's effect.
  */
 public final class GustDose extends ClapAbility<GustDose.Config> {
+  private static final int BLOW_STEPS = 6;
   private static final Id CLOUD = Id.minecraft("area_effect_cloud");
   private static final Map<String, String> POTION_EFFECTS = Map.of("swiftness", "speed", "leaping", "jump_boost",
       "healing", "instant_health", "harming", "instant_damage", "slowness", "slowness");
@@ -91,7 +97,18 @@ public final class GustDose extends ClapAbility<GustDose.Config> {
       return Outcome.MISSED;
     }
     Vec3 flat = UnarmedKit.flatLook(player);
-    cloud.teleport(cloud.location().add(flat.multiply(getConfig().blowBlocks)), TeleportCause.PLUGIN);
+    if (UnarmedFx.registered()) {
+      EntityRef pushed = cloud;
+      Vec3 step = flat.multiply(getConfig().blowBlocks / BLOW_STEPS);
+      for (int tick = 0; tick < BLOW_STEPS; tick++) {
+        AdaptApi.scheduler().runEntity(pushed, () -> pushed.teleport(pushed.location().add(step), TeleportCause.PLUGIN), tick + 1L);
+      }
+      UnarmedFx.cue(this, cloud, UnarmedDeclarations.cue("gust"), UnarmedFx.facing(FxArgs.builder(), flat, 90D).build(), player,
+          (FxEmitter fx) -> {
+          });
+    } else {
+      cloud.teleport(cloud.location().add(flat.multiply(getConfig().blowBlocks)), TeleportCause.PLUGIN);
+    }
     blown.put(player.uuid(), new Blown(clouds.getOrDefault(cloud.uuid(), List.of()),
         byLevel(getConfig().effectTicksByLevel, use.level())));
     release(player, 0D);

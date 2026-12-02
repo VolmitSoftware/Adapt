@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,7 +74,8 @@ public final class WildPantry extends PairAbility<WildPantry.Config> {
       return Outcome.MISSED;
     }
     e.block().world().dropItem(e.block().center().position(), AdaptApi.platform().host().items().create(drop, 1));
-    HerbalismLuck.luckySparkle(this, player, e.block().location());
+    HerbalismLuck.luckySparkle(this, player, e.block().location(), Id.minecraft("bubble_pop"), new Rgb(150, 90, 200),
+        Sounds.BLOCK_BREWING_STAND_BREW);
     return Outcome.INSTANT;
   }
 

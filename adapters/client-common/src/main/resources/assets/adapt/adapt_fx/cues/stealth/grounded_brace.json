@@ -1,0 +1,32 @@
+{
+  "lifetime": 4,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:shade",
+        "color": "#6FA8DC",
+        "radius": 0.6,
+        "points": 10,
+        "y": 0.05
+      },
+      "sound": {
+        "id": "minecraft:block.netherite_block.place",
+        "volume": 0.4,
+        "pitch": 0.7
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:shade",
+        "color": "#6FA8DC",
+        "radius": 0.9,
+        "points": 12,
+        "y": 0.05
+      }
+    }
+  ]
+}

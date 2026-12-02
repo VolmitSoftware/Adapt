@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -11,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LastDamage;
@@ -21,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -72,8 +75,15 @@ public final class SiphoningGolems extends PairAbility<SiphoningGolems.Config> {
     }
     PlayerRef owner = use.player();
     owner.giveExp(experience);
-    fx(owner.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
-        .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.3D, 0.03D);
+    LastDamage last = e.entity().lastDamage();
+    Loc corpse = e.entity().location().add(0, 1D, 0);
+    Loc golem = last == null || last.damager() == null ? corpse : last.damager().location().add(0, 1D, 0);
+    EnchantingCues.feed(this, golem, corpse, golem, AdaptParticles.GLYPH.type(), AdaptParticles.GLYPH.type(), null,
+        FxPriority.AMBIENT, owner, (FxEmitter ignored) -> {
+        });
+    EnchantingCues.feed(this, owner.eyeLocation(), golem, owner.location().add(0, 1.1D, 0), AdaptParticles.RUNE_LINE.type(),
+        AdaptParticles.GLYPH.type(), null, FxPriority.AMBIENT, owner, (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

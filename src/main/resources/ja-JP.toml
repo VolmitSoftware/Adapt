@@ -43915,3 +43915,24 @@ lore1 = "毎秒の体力"
 name = "ゴーレム投げ"
 description = "両手を空にして、自分の銅のゴーレムか霜のゴーレムをスニーク右クリックすると、見ている方向へ投げる。最初に当たったモブやプレイヤーにダメージを与えて鈍足にし、着地しても落下ダメージを受けない。"
 lore1 = "ダメージ"
+
+[adapt.client.required]
+missing = "このサーバーには Adapt MOD が必要です。{loader} {minecraft} 用の Adapt {version} を導入してください。{url}"
+mismatch = "Adapt のバージョンが一致しません。サーバー: {server_version} ビルド {server_build}。あなた: {client_version} ビルド {client_build}。{url}"
+content = "Adapt のコンテンツが一致しません。あなたの側で欠けているか異なるもの: {namespaces}。"
+lost = "Adapt MOD が応答しなくなりました: {reason}。プレイを続けるには再接続してください。"
+
+[adapt.architect.gravity_shift]
+name = "重力シフト"
+description = "矢印キーで自分の重力を壁や天井へ向けます。Shift と矢印でその壁へ、上で天井へ反転、下で元に戻り、左で一つ前に戻ります。"
+lore1 = "世界の重力から外れる秒数"
+lore2 = "シフト後に許される落下ブロック数"
+lore3 = "3ブロック以内の壁へ向く"
+lore4 = "天井への反転を追加、8ブロック以内の面"
+lore5 = "面は不要、面の選択は16ブロックまで"
+lore = ["世界の重力から外れる秒数", "シフト後に許される落下ブロック数", "3ブロック以内の壁へ向く", "天井への反転を追加、8ブロック以内の面", "面は不要、面の選択は16ブロックまで"]
+
+[adapt.skill.architect.group]
+building = "建築"
+working = "加工"
+moving = "移動"

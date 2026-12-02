@@ -1,19 +1,24 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.TameAttributeBoost;
 import art.arcane.adapt.content.adaptation.taming.TamePackBuff;
 import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
@@ -25,10 +30,8 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemTeleport;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -42,6 +45,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -60,6 +64,9 @@ import java.util.UUID;
  */
 public final class PackOfIron extends Signature<PackOfIron.Config> {
   private static final Id GENERIC = Id.minecraft("generic");
+  private static final Rgb COLLAR = Rgb.of(0xB8B8B8);
+  private static final int ROLE_RECALL = 8;
+  private static final int ROLE_ATTACK = 9;
   private static final Id WHISTLE = Id.adapt("taming/tool/whistle");
   private static final Set<DamageCause> SHARED = EnumSet.of(DamageCause.ENTITY_ATTACK, DamageCause.ENTITY_SWEEP_ATTACK,
       DamageCause.PROJECTILE, DamageCause.ENTITY_EXPLOSION, DamageCause.BLOCK_EXPLOSION, DamageCause.THORNS,
@@ -127,6 +134,7 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
       for (GolemHandle handle : golems(player, alpha.getAuraRadius(alphaLevel))) {
         MobRef golem = handle.entity();
         now.put(golem.uuid(), golem);
+        PetFx.collar(golem, COLLAR);
         AdaptApi.scheduler().runEntity(golem, () -> {
           damage.update(golem, level, amount);
           health.update(golem, level, amount);
@@ -181,6 +189,8 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
     double each = moved / sharers.size();
     e.setDamage(e.damage() * ((landing - moved) / landing));
     for (LivingRef golem : sharers) {
+      GuardFx.tether(this, golem, owner, TamingDeclarations.CUE_TETHER, null, owner, (FxEmitter none) -> {
+      });
       AdaptApi.scheduler().runEntity(golem, () -> golem.damage(each, GENERIC));
     }
   }
@@ -241,8 +251,10 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
     }
     long until = System.currentTimeMillis() + getConfig().commandMillis;
     Loc at = player.location();
+    int markTicks = (int) Math.max(20L, getConfig().commandMillis / 50L);
     for (GolemHandle handle : golems) {
       MobRef golem = handle.entity();
+      PetFx.role(golem, player, target == null ? ROLE_RECALL : ROLE_ATTACK, markTicks);
       if (target == null) {
         AdaptApi.scheduler().runEntity(golem, () -> GolemancyRuntime.brain(golem).ifPresent(GolemBrain::clearCommand));
         GolemTeleport.teleport(handle, at);
@@ -250,7 +262,9 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
         AdaptApi.scheduler().runEntity(golem, () -> GolemancyRuntime.brain(golem).ifPresent((GolemBrain brain) -> brain.command(target, until)));
       }
     }
-    fx(target != null ? target.location().add(0, target.height(), 0) : at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 8, 0.4D);
+    GuardFx.cue(this, target != null ? target.location().add(0, target.height(), 0) : at, TamingDeclarations.CUE_PACK_OF_IRON,
+        FxArgs.builder().integer("golems", golems.size()).flag("attack", target != null).build(), FxPriority.GAMEPLAY,
+        use.player(), (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -5,7 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -15,7 +16,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -24,6 +27,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,11 +104,15 @@ public final class DonorSalvage extends PairAbility<DonorSalvage.Config> {
       return Outcome.MISSED;
     }
     e.setCursor(AdaptApi.platform().host().items().empty());
+    Loc anvil = EnchantingCues.menuTop(player);
     for (ItemRef part : returned) {
+      EnchantingCues.flyIn(part, anvil, player);
       player.inventory().addItem(part).forEach((ItemRef over) -> player.world().dropItemNaturally(player.location().position(), over));
     }
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 8, 0, 0, 0, 0.3D, 0.05D);
+    Loc eye = player.eyeLocation();
+    EnchantingCues.play(this, eye, EnchantingDeclarations.CUE_SHATTER, FxArgs.builder().number("x", anvil.x() - eye.x())
+            .number("y", anvil.y() - eye.y()).number("z", anvil.z() - eye.z()).build(), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx.particle(Particles.CRIT, 8, 0, 0, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

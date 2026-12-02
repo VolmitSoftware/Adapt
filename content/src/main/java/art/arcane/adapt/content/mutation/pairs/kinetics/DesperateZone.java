@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -20,10 +22,12 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Kinetics leading Hunter, second ability: Dead Zone reaches farther the lower your health is. */
 public final class DesperateZone extends PairAbility<DesperateZone.Config> {
+  private static final Id CUE_ZONE = Id.adapt("kinetics/desperate_zone");
   private static final double SHOVE_DAMPING = 0.2D;
 
   public DesperateZone(MutationSlot slot) {
@@ -70,7 +74,13 @@ public final class DesperateZone extends PairAbility<DesperateZone.Config> {
         attacker.setVelocity(attacker.velocity().multiply(SHOVE_DAMPING).add(shove));
       }
     });
-    fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0);
+    double missing = 1D - Math.max(0D, Math.min(1D, p.health() / Math.max(1D, p.maxHealth())));
+    Vec3 toward = attacker.location().position().subtract(p.location().position());
+    double yaw = Math.toDegrees(Math.atan2(-toward.x(), toward.z()));
+    Rgb tint = new Rgb(200, (int) Math.round(200D * (1D - missing)), (int) Math.round(200D * (1D - missing)));
+    cue(p.location().add(0, 1, 0), new FxCue(CUE_ZONE, KineticsKit.args(this).number("yaw", yaw)
+        .number("span", 40D + (100D * missing)).number("radius", p.location().distance(attacker.location()))
+        .color("tint", tint).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0));
     return Outcome.INSTANT;
   }
 

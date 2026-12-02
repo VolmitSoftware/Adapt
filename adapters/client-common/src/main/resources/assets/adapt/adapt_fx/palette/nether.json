@@ -1,0 +1,58 @@
+{
+  "skill": "adapt:nether",
+  "color": "#FF8A2B",
+  "swaps": [
+    {
+      "vanilla": "minecraft:flame",
+      "particle": "adapt:ember"
+    },
+    {
+      "vanilla": "minecraft:small_flame",
+      "particle": "adapt:ember"
+    },
+    {
+      "vanilla": "minecraft:lava",
+      "particle": "adapt:ember"
+    },
+    {
+      "vanilla": "minecraft:soul",
+      "particle": "adapt:soul_wisp"
+    },
+    {
+      "vanilla": "minecraft:soul_fire_flame",
+      "particle": "adapt:soul_wisp"
+    },
+    {
+      "vanilla": "minecraft:smoke",
+      "particle": "adapt:ash_fall"
+    },
+    {
+      "vanilla": "minecraft:large_smoke",
+      "particle": "adapt:ash_fall"
+    },
+    {
+      "vanilla": "minecraft:white_ash",
+      "particle": "adapt:ash_fall"
+    },
+    {
+      "vanilla": "minecraft:ash",
+      "particle": "adapt:ash_fall"
+    },
+    {
+      "vanilla": "minecraft:crimson_spore",
+      "particle": "adapt:brimstone"
+    },
+    {
+      "vanilla": "minecraft:warped_spore",
+      "particle": "adapt:brimstone"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:brimstone"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:ore_glint"
+    }
+  ]
+}

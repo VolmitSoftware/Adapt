@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -80,8 +84,9 @@ public final class GildedShadow extends PairAbility<GildedShadow.Config> {
     EntityTargetEvent target = context(EntityTargetEvent.class);
     if (target != null) {
       target.setCancelled(true);
-      fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .burst(Particles.WAX_ON, 4, 0.4D);
+      cue(player.location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.IDLE_GLINT, FxArgs.EMPTY),
+          FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+          .burst(Particles.WAX_ON, 4, 0.4D));
       return Outcome.INSTANT;
     }
     PiglinBarterEvent barter = context(PiglinBarterEvent.class);
@@ -90,8 +95,8 @@ public final class GildedShadow extends PairAbility<GildedShadow.Config> {
       return Outcome.MISSED;
     }
     int brokerLevel = broker.getActiveLevel(player);
-    boolean improved = NetherPiglinBroker.improve(this, player, barter.outcome(), broker.getExtraRollChance(brokerLevel),
-        broker.getRareBonusChance(brokerLevel), broker.getAmountMultiplier(brokerLevel));
+    boolean improved = NetherPiglinBroker.improve(this, barter.piglin().location(), player, barter.outcome(),
+        broker.getExtraRollChance(brokerLevel), broker.getRareBonusChance(brokerLevel), broker.getAmountMultiplier(brokerLevel));
     return improved ? Outcome.INSTANT : Outcome.MISSED;
   }
 

@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,9 +13,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Handle;
@@ -23,12 +26,13 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Taming leading Discovery, second ability: an idle wolf of yours sniffs out suspicious sand and gravel nearby, digs it
@@ -110,7 +114,8 @@ public final class RelicHound extends PairAbility<RelicHound.Config> {
     }
     spot.setType(Id.minecraft(type.path().equals("suspicious_sand") ? "sand" : "gravel"), false);
     ItemRef find = DiscoveryArchaeologist.rollReward(ThreadLocalRandom.current().nextDouble() < getConfig().rareChance);
-    fx(spot.location().add(0.5D, 1D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.POOF, 6, 0.3D);
+    GuardFx.cue(this, spot.location().add(0.5D, 1D, 0.5D), TamingDeclarations.CUE_DIG, FxArgs.builder().id("block", type).build(),
+        FxPriority.GAMEPLAY, player, (FxEmitter emitter) -> emitter.burst(Particles.POOF, 6, 0.3D));
     return WolfErrands.stack(find, WolfErrands.toOwner());
   }
 

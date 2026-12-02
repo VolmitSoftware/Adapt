@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -51,8 +51,8 @@ public final class HeartwoodTome extends PairAbility<HeartwoodTome.Config> {
     if (!EnchantingPairKit.charge(player, Hand.OFF_HAND, byLevel(getConfig().chargePerLogByLevel, use.level()))) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.3D, 0.03D);
+    EnchantingPairKit.feedBook(this, use.center(), player, Hand.OFF_HAND, AdaptParticles.BARK, AdaptParticles.GLYPH, null,
+        (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 3, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

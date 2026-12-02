@@ -9,8 +9,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -19,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+
 import java.util.UUID;
 
 /** Taming leading Enchanting, second ability: experience orbs out of your reach are carried back to you by idle wolves. */
@@ -107,6 +111,11 @@ public final class OrbFetch extends PairAbility<OrbFetch.Config> {
       @Override
       public void drop(Loc at, UUID ownerId) {
         at.world().spawnExperience(at.position(), points);
+      }
+
+      @Override
+      public void show(MobRef wolf) {
+        GuardFx.layer(wolf, LayerSpec.of(TamingDeclarations.LAYER_ORBS).value(Math.min(points, 64)));
       }
     };
   }

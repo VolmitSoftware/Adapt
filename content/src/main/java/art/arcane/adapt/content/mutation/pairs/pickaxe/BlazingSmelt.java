@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -89,8 +93,9 @@ public final class BlazingSmelt extends PairAbility<BlazingSmelt.Config> {
     Id ingot = PickaxeAutosmelt.getIngotFor(e.brokenState().type());
     e.items().add(e.block().world().createItemEntity(e.block().center().position(),
         AdaptApi.platform().host().items().create(ingot, 1)));
-    fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .particle(Particles.FLAME, 6, 0, 0, 0, 0.25D, 0.02D);
+    cue(e.block().center(), new FxCue(PickaxesDeclarations.CUE_BLAZE_DRIP, FxArgs.EMPTY), FxPriority.TRAIL,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.FLAME, 6, 0, 0, 0, 0.25D, 0.02D));
     return Outcome.INSTANT;
   }
 

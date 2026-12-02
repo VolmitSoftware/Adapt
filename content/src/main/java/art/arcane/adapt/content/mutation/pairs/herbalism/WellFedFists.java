@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -104,8 +107,10 @@ public final class WellFedFists extends PairAbility<WellFedFists.Config> {
     int points = Math.min(byLevel(getConfig().maxPointsByLevel, use.level()), overflow.points());
     charges.put(player.uuid(), new Charge(points * byLevel(getConfig().damagePerPointByLevel, use.level()),
         System.currentTimeMillis() + getConfig().durationMillis));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 6, 0, 0.3D, 0, 0.3D, 0.05D);
+    HerbalismFidelity.layer(player, "warm_flush", null, (int) (getConfig().durationMillis / 50L));
+    HerbalismFidelity.cue(this, player.location().add(0D, 1D, 0D), "warm_fists", FxArgs.builder().vector("direction", player.location().direction()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

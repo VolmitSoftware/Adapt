@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -70,10 +71,15 @@ public final class VoidReturn extends PairAbility<VoidReturn.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
+    RiftFidelity.tear(this, player.eyeLocation(), player);
     List<ItemRef> parts = new ArrayList<>();
     int maxStack = Math.max(1, AdaptApi.platform().host().items().maxStackSize(material.type()));
     for (int left = amount; left > 0; left -= maxStack) {
       parts.add(AdaptApi.platform().host().items().create(material.type(), Math.min(left, maxStack)));
+    }
+    if (!parts.isEmpty()) {
+      RiftFidelity.intoTear(this, parts.getFirst().copyWithAmount(1), player.eyeLocation(), RiftFidelity.hand(player),
+          player);
     }
     for (ItemRef spill : RiftItemMoves.put(player.inventory(), RiftItemMoves.put(player.enderChest(), parts))) {
       player.world().dropItemNaturally(player.location().position(), spill);

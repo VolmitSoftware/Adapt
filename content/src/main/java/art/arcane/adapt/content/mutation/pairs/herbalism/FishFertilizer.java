@@ -3,15 +3,21 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,6 +35,8 @@ import java.util.Set;
  * each fish filling the composter by several layers.
  */
 public final class FishFertilizer extends PairAbility<FishFertilizer.Config> {
+  private Subscription cascadeHook = Subscription.NONE;
+
   private static final Id COMPOSTER = Id.minecraft("composter");
   private static final Set<Id> FISH = Set.of(Id.minecraft("cod"), Id.minecraft("salmon"), Id.minecraft("tropical_fish"),
       Id.minecraft("pufferfish"));
@@ -50,12 +58,34 @@ public final class FishFertilizer extends PairAbility<FishFertilizer.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
+      BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
+      if (composter != null) {
+        compost(player, composter);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    cascadeHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef composter = e.clickedBlock();
-    if (composter == null || !COMPOSTER.equals(composter.type()) || !player.isSneaking() || player.hasCooldown(COMPOSTER)
-        || getActiveLevel(player) <= 0 || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
+    if (composter != null && player.isSneaking() && BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
+      compost(player, composter);
+    }
+  }
+
+  private void compost(PlayerRef player, BlockRef composter) {
+    if (!COMPOSTER.equals(composter.type()) || player.hasCooldown(COMPOSTER) || getActiveLevel(player) <= 0
+        || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
       return;
     }
     fire(player, null, composter.location(), false);
@@ -102,7 +132,8 @@ public final class FishFertilizer extends PairAbility<FishFertilizer.Config> {
       return Outcome.MISSED;
     }
     composter.setState(state.with("level", Integer.toString(fill)), true);
-    fx(composter.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player()).burst(Particles.BUBBLE, 10, 0.4D);
+    cue(composter.center(), new FxCue(Id.adapt("herbalism/compost_fill"), FxArgs.builder().id("accent", Id.adapt("bubble_stream")).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.BUBBLE, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

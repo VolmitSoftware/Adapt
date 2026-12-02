@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -75,8 +75,9 @@ public final class DistantMending extends PairAbility<DistantMending.Config> {
     bow.setDamage(bow.damage() - repaired);
     player.inventory().setHand(hand, bow);
     e.setDroppedExp(e.droppedExp() - spent);
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, 4, 0, 0, 0, 0.3D, 0.03D);
+    EnchantingPairKit.feedBook(this, e.entity().location().add(0, 0.5D, 0), player, hand, AdaptParticles.XP_GLINT,
+        AdaptParticles.XP_GLINT, null, (FxEmitter fx) -> fx
+            .particle(Particles.HAPPY_VILLAGER, 4, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Pellet does, for part of the cloud's life. From the second level, mobs inside it lose their targets.
  */
 public final class VeilCloud extends PairAbility<VeilCloud.Config> {
+  private final CloudFields clouds = new CloudFields();
   private static final long CLOUD_MILLIS = 30_000L;
   private final Map<UUID, Veil> veils = new ConcurrentHashMap<>();
 
@@ -73,6 +75,7 @@ public final class VeilCloud extends PairAbility<VeilCloud.Config> {
     veils.values().removeIf((Veil veil) -> veil.until() + CLOUD_MILLIS < now);
     veils.put(e.cloud().uuid(), new Veil(use.level(),
         now + Math.round(CLOUD_MILLIS * byLevel(getConfig().hiddenShareByLevel, use.level()))));
+    clouds.open(e.cloud().location(), 3.0D, (int) (CLOUD_MILLIS / 50L), Rgb.of(0x3A3A4A), true);
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -106,17 +109,21 @@ public final class BatchBrewing extends PairAbility<BatchBrewing.Config> {
       }
       ItemRef finished = stand.bottle(slot);
       if (!finished.isEmpty()) {
+        Brews.fly(finished, block.center(), player);
         for (ItemRef leftover : inventory.addItem(finished)) {
           player.world().dropItemNaturally(player.location().position(), leftover);
         }
       }
+      Brews.fly(base, player.location().add(0D, 1D, 0D), block.center());
       stand.setBottle(slot, base.copyWithAmount(1));
       filled++;
     }
     if (filled > 0 && stand.ingredient().isEmpty() && inventory.removeSimilar(ingredient, 1) > 0) {
+      Brews.fly(ingredient, player.location().add(0D, 1D, 0D), block.center().add(0D, 0.4D, 0D));
       stand.setIngredient(ingredient.copy());
-      fx(block.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.3D, 0.3D, 0D, 0D);
+      cue(block.center(), FxCue.of(BrewingDeclarations.Cues.BATCH_LOOP), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback
+          .particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.3D, 0.3D, 0D, 0D));
     } else {
       batches.remove(block);
     }

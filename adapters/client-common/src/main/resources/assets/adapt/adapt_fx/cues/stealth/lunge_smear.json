@@ -1,0 +1,34 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade_ribbon",
+        "x": "$dx",
+        "y": 0,
+        "z": "$dz",
+        "length": 2.0,
+        "points": 10
+      },
+      "sound": {
+        "id": "minecraft:entity.phantom.flap",
+        "volume": 0.3,
+        "pitch": 1.6
+      }
+    },
+    {
+      "at": 2,
+      "shape": {
+        "type": "trail",
+        "particle": "adapt:shade",
+        "x": "$dx",
+        "y": 0,
+        "z": "$dz",
+        "length": 1.2,
+        "points": 6
+      }
+    }
+  ]
+}

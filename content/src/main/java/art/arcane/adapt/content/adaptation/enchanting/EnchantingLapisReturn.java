@@ -26,12 +26,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -140,6 +143,14 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
       player.world().dropItemNaturally(drop.position(), leftover);
     }
     addStat(player, "enchanting.lapis-return.lapis-saved", amount);
+    Loc tableTop = refund.event().table().location().add(0.5D, 1.0D, 0.5D);
+    ItemRef refunded = AdaptApi.platform().host().items().create(LAPIS_LAZULI, amount);
+    if (EnchantingCues.flyIn(refunded, tableTop, player)) {
+      EnchantingCues.play(this, tableTop, EnchantingDeclarations.CUE_LAPIS_POP, FxArgs.builder().integer("count", Math.min(amount, 8)).build(),
+          FxPriority.TRANSITION, player, (FxEmitter ignored) -> {
+          });
+      return;
+    }
     lapisRefundFx(refund.event(), drop);
   }
 

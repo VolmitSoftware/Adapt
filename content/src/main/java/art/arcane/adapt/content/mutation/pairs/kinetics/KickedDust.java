@@ -3,6 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +16,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,12 +26,15 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
 /** Kinetics leading Excavation, second ability: a Windburst on soft ground blinds the mobs it throws. */
 public final class KickedDust extends PairAbility<KickedDust.Config> {
+  private static final Id CUE_DUST = Id.adapt("kinetics/kicked_dust");
+  private static final Rgb DUST = new Rgb(196, 170, 124);
   private static final Id BLINDNESS = Id.minecraft("blindness");
 
   public KickedDust(MutationSlot slot) {
@@ -60,7 +70,15 @@ public final class KickedDust extends PairAbility<KickedDust.Config> {
     for (LivingRef foe : foes) {
       foe.addEffect(EffectInstance.of(BLINDNESS, ticks, 0));
     }
-    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).ring(Particles.POOF, getConfig().radius * 0.6D, 16, 0.3D);
+    if (FieldPort.current().available()) {
+      if (FieldPort.current().open(p.location(), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, getConfig().radius * 0.8D)
+          .shape(FieldSpec.Shape.CYLINDER, 2.5D).lifetimeTicks(ticks).owner(p).blocksSight()
+          .args(KineticsKit.args(this).color("tint", DUST).number("alpha", 0D).build()).build()).isPresent()) {
+        StealthFx.smokeScreen(this, p.location(), getConfig().radius * 0.8D, ticks,
+            FxArgs.builder().color("tint", DUST).number("height", 2.5D).build(), p);
+      }
+    }
+    cue(p.location(), new FxCue(CUE_DUST, KineticsKit.args(this).number("radius", getConfig().radius * 0.8D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.POOF, getConfig().radius * 0.6D, 16, 0.3D));
     return Outcome.INSTANT;
   }
 

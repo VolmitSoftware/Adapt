@@ -5,10 +5,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Signature;
@@ -18,7 +21,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuck;
@@ -45,6 +49,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -58,6 +63,8 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
   public static final Id ID = Id.adapt("herbalism/upgrade/harvest_moon");
 
   private static final Rgb HARVEST = new Rgb(230, 190, 70);
+  private static final int WAVE_STEPS = 12;
+  private static final int WAVE_STAGE_TICKS = 3;
   private final HerbalismHarvest harvest = new HerbalismHarvest(this, HerbalismReplant.MATERIALS,
       (BlockRef crop) -> crop != null && !Mutations.farmedHarvest(crop), (PlayerRef p, boolean replanted) -> {
         if (replanted) {
@@ -205,6 +212,13 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
       taking |= hook.takesProduce(p);
     }
     boolean targetFarmed = Mutations.farmedHarvest(target);
+    if (!taking && ExcavationFidelity.waves() && sweepAsWave(p, target, hoe, radius, bonusChance)) {
+      p.setCooldown(hoe.material(), getConfig().cooldownTicks);
+      HudStatus.cooldown(p, this, getConfig().cooldownTicks * 50L);
+      cue(p, MutationCue.WORK);
+      sweepFx(p, target, radius, 0);
+      return;
+    }
     List<ItemRef> produce = new ArrayList<>();
     Consumer<List<ItemRef>> sink = taking ? produce::addAll : null;
     List<BlockRef> harvested = new ArrayList<>();
@@ -235,13 +249,73 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     HudStatus.cooldown(p, this, getConfig().cooldownTicks * 50L);
     xpOnHarvests(p, harvested, getConfig().xpPerCrop);
     cue(p, MutationCue.WORK);
-    fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .dustRing(HARVEST, radius, Math.min(40, (int) Math.round(radius * 6)), 1.1F)
-        .ring(Particles.COMPOSTER, radius * 0.5D, 16, 0.3D)
-        .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.8F, 0.8F);
+    sweepFx(p, target, radius, harvested.size());
+  }
+
+  private void sweepFx(PlayerRef p, BlockRef target, double radius, int crops) {
+    HerbalismFidelity.cue(this, target.center(), "harvest_sweep", FxArgs.builder().number("radius", radius)
+            .integer("crops", crops).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.dustRing(HARVEST, radius, Math.min(40, (int) Math.round(radius * 6)), 1.1F)
+            .ring(Particles.COMPOSTER, radius * 0.5D, 16, 0.3D)
+            .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.8F, 0.8F));
+  }
+
+  /**
+   * Where clients draw staged breaking, the sweep harvests outward from the clicked crop in rings, each crop's produce
+   * reaching the player as it is picked; false, with nothing harvested, when there is nothing to sweep.
+   */
+  private boolean sweepAsWave(PlayerRef p, BlockRef target, HerbalismHarvest.Hoe hoe, double radius, double bonusChance) {
+    List<BlockRef> ripe = new ArrayList<>();
+    HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
+      if (HerbalismHarvest.isMature(crop)) {
+        ripe.add(crop);
+      }
+    });
+    if (ripe.isEmpty()) {
+      return false;
+    }
+    ripe.sort(Comparator.comparingDouble((BlockRef crop) -> crop.center().distanceSquared(target.center())));
+    List<BlockRef> harvested = new ArrayList<>();
+    return ExcavationFidelity.breakWave(p, ripe, Math.max(1, ripe.size() / WAVE_STEPS), WAVE_STAGE_TICKS,
+        (BlockRef crop) -> {
+          boolean farmed = Mutations.farmedHarvest(crop);
+          if (HerbalismHarvest.isMature(crop) && harvest.harvest(p, crop, hoe.tool(),
+              (List<ItemRef> produce) -> deliver(p, crop, produce))) {
+            harvested.add(crop);
+            if (!farmed) {
+              luck.roll(p, crop, bonusChance, HerbalismLuck.LUCK_FOOD);
+            }
+          }
+        }, () -> {
+          if (harvested.isEmpty() || !p.isOnline()) {
+            return;
+          }
+          if (hoe.offHand()) {
+            damageOffHand(p, harvested.size());
+          } else {
+            damageHand(p, harvested.size());
+          }
+          xpOnHarvests(p, harvested, getConfig().xpPerCrop);
+        });
   }
 
   /** The signatures of the pairs built so far that take part in sweeps; few, so a sweep finds them each time. */
+  /** Each picked crop's produce flies from the crop to the player as it is picked and lands in the inventory. */
+  private static void deliver(PlayerRef p, BlockRef crop, List<ItemRef> produce) {
+    for (ItemRef item : produce) {
+      if (item == null || item.isEmpty()) {
+        continue;
+      }
+      ExcavationFidelity.flyIn(item.copy(), crop.center(), p, null);
+      List<ItemRef> leftovers = p.inventory().addItem(item);
+      if (leftovers != null) {
+        for (ItemRef leftover : leftovers) {
+          p.world().dropItem(p.location().position(), leftover);
+        }
+      }
+    }
+  }
+
   private List<SweepHook> sweepHooks() {
     List<SweepHook> hooks = new ArrayList<>(1);
     for (Signature<?> signature : AdaptApi.content().signatures()) {

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -7,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPerfectGuard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -17,6 +20,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -44,7 +49,7 @@ public final class TunedShield extends PairAbility<TunedShield.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(CraftItemEvent e) {
-    if (SHIELD.equals(e.currentItem().type()) && getActiveLevel(e.player()) > 0) {
+    if (BlockingShields.isShield(e.currentItem()) && getActiveLevel(e.player()) > 0) {
       rolls.craft(e);
     }
   }
@@ -54,9 +59,42 @@ public final class TunedShield extends PairAbility<TunedShield.Config> {
     rolls.prepare(e);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    parry.listen();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     parry.raise(e);
+    announceWindow(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    PlayerRef player = e.player();
+    AdaptApi.scheduler().runEntity(player, () -> announceWindow(player), 1L);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    PlayerRef player = e.player();
+    AdaptApi.scheduler().runEntity(player, () -> announceWindow(player), 1L);
+  }
+
+  /** Tells the client how wide Perfect Guard's window is for the next raise of the shield in hand. */
+  private void announceWindow(PlayerRef player) {
+    ClientStatePort client = ClientStatePort.current();
+    int level = getActiveLevel(player);
+    if (level <= 0 || !client.renders(player)) {
+      return;
+    }
+    BlockingPerfectGuard guard = PairAbility.owned(BlockingPerfectGuard.ID, BlockingPerfectGuard.class);
+    int guardLevel = guard == null ? 0 : Parents.level(player, BlockingPerfectGuard.ID);
+    int extra = extraTicks(shield(player), level);
+    if (guardLevel > 0 && extra > 0) {
+      client.guardWindow(player, (int) (guard.getWindowMillis(guardLevel) / 50L) + extra);
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -101,7 +139,7 @@ public final class TunedShield extends PairAbility<TunedShield.Config> {
 
   private static ItemRef shield(PlayerRef player) {
     ItemRef off = player.inventory().offHand();
-    return SHIELD.equals(off.type()) ? off : player.inventory().mainHand();
+    return BlockingShields.isShield(off) ? off : player.inventory().mainHand();
   }
 
   @ConfigDescription("Shields you craft roll Masterwork, and a Masterwork shield widens Perfect Guard's timing window.")

@@ -3,16 +3,19 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -84,6 +87,8 @@ public final class ChronosRestoration {
 
   private final Adaptation<?> owner;
   private final Tuning tuning;
+  private static final FlyInSpec REASSEMBLE = new FlyInSpec(1, 10, 0.8D, null);
+
   private final Map<Key, Entry> log = new ConcurrentHashMap<>();
   private final Set<UUID> restoring = ConcurrentHashMap.newKeySet();
   private volatile List<Holder> holders = List.of();
@@ -269,6 +274,21 @@ public final class ChronosRestoration {
       }
       if (!BuildBatches.start(batch)) {
         finish(BuildResult.Stop.CANCELLED);
+        return;
+      }
+      reassemble(world, planned);
+    }
+
+    /** Each piece of the layer flies back from the debris toward its spot as the server sets it. */
+    private void reassemble(WorldRef world, List<Entry> planned) {
+      if (!FlyInPort.current().available()) {
+        return;
+      }
+      Loc debris = center.location().add(0.5D, 0.2D, 0.5D);
+      for (Entry entry : planned) {
+        Id item = entry.state().placementItem();
+        Loc spot = Loc.of(world, new BlockPos(entry.key().x(), entry.key().y(), entry.key().z())).add(0.5D, 0.5D, 0.5D);
+        FlyInPort.current().fly(AdaptApi.platform().host().items().create(item, 1), debris, spot, REASSEMBLE);
       }
     }
 

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -64,14 +69,19 @@ public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
     Loc landing = landing(e);
     if (!player.isOnline() || !landing.world().uid().equals(player.world().uid())
         || landing.distanceSquared(carried.from()) > carried.range() * carried.range() || !roomAt(landing)) {
-      fx(e.projectile().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 10, 0.3D);
+      cue(e.projectile().location(), FxCue.of(RangedPairCues.PEARL_FIZZLE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.PORTAL, 10, 0.3D));
       return;
     }
     Loc to = new Loc(landing.world(), landing.x(), landing.y(), landing.z(), player.location().yaw(), player.location().pitch());
     AdaptApi.scheduler().runEntity(player, () -> {
-      fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 12, 0.4D);
+      cue(player.location(), FxCue.of(RangedFidelity.CUE_ARROW_PEARL), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> emitter.burst(Particles.REVERSE_PORTAL, 12, 0.4D));
       player.teleport(to, TeleportCause.ENDER_PEARL);
       player.setFallDistance(0F);
+      cue(to, FxCue.of(RangedFidelity.CUE_ARROW_PEARL), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> {
+          });
     });
   }
 
@@ -83,12 +93,15 @@ public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
     if (shot == null || !ArrowShots.holds(pearl, ENDER_PEARL)) {
       return Outcome.MISSED;
     }
+    ArrowShots.tip(ArrowShots.arrow(shot), pearl);
     if (player.gameMode() != GameMode.CREATIVE) {
       pearl.setAmount(pearl.amount() - 1);
       player.inventory().setOffHand(pearl.amount() <= 0 ? AdaptApi.platform().host().items().empty() : pearl);
     }
     CARRIED.set(ArrowShots.arrow(shot), new Carried(player.location(), byLevel(getConfig().rangeByLevel, use.level())));
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 8, 0.3D);
+    cue(player.location(), new FxCue(RangedPairCues.PEARL_NOCK, FxArgs.builder()
+            .vector("direction", player.eyeLocation().direction()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.PORTAL, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

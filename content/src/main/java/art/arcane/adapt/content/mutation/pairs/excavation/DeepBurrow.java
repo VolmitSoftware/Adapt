@@ -9,6 +9,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -19,6 +21,10 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Excavation leading Pickaxes, third ability: when a Burrow shaft reaches stone it keeps going with the pickaxe in
@@ -72,6 +78,9 @@ public final class DeepBurrow extends PairAbility<DeepBurrow.Config> {
     int limit = byLevel(getConfig().stoneByLevel, use.level());
     BlockRef block = shaft.bottom(player.world()).relative(BlockFace.DOWN);
     int floor = player.world().minHeight() + getConfig().safeFloorMargin;
+    if (stoneWave(player, inventory, slot, block, limit, floor, use.level())) {
+      return Outcome.INSTANT;
+    }
     int broken = 0;
     for (int i = 0; i < limit; i++) {
       ItemRef pickaxe = inventory.item(slot);
@@ -86,6 +95,38 @@ public final class DeepBurrow extends PairAbility<DeepBurrow.Config> {
       block = below;
     }
     return broken > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** The stone below the shaft breaks as a staged wave that the predicted descent rides; false where waves are not drawn. */
+  private boolean stoneWave(PlayerRef player, PlayerInventoryRef inventory, int slot, BlockRef start, int limit,
+                            int floor, int level) {
+    if (!ExcavationFidelity.waves()) {
+      return false;
+    }
+    ItemRef pickaxe = inventory.item(slot);
+    List<BlockRef> column = new ArrayList<>();
+    BlockRef block = start;
+    for (int i = 0; i < limit; i++) {
+      BlockRef below = block.relative(BlockFace.DOWN);
+      if (block.y() <= floor || pickaxe == null || block.isAir() || block.isLiquid() || !block.isPreferredTool(pickaxe)
+          || below.type().equals(LAVA) || (below.isAir() && below.relative(BlockFace.DOWN).isAir())
+          || !canBlockBreak(player, block.location())) {
+        break;
+      }
+      column.add(block);
+      block = below;
+    }
+    if (column.isEmpty()) {
+      return false;
+    }
+    ExcavationFidelity.charge(player, ExcavationMotion.BURROW_DESCENT, level,
+        Map.of("depth", (double) column.size(), "speed", 0.25D), 1);
+    return ExcavationFidelity.breakWave(player, column, 1, 4, (BlockRef cell) -> {
+      ItemRef held = inventory.item(slot);
+      if (held != null && ItemKinds.isPickaxe(held) && cell.isPreferredTool(held) && wear(inventory, slot, held)) {
+        cell.breakNaturally(held);
+      }
+    }, null);
   }
 
   private boolean wear(PlayerInventoryRef inventory, int slot, ItemRef pickaxe) {

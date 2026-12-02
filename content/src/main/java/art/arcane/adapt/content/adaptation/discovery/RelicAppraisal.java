@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -28,20 +30,24 @@ public final class RelicAppraisal {
   private RelicAppraisal() {
   }
 
-  /** A sneaking main-hand right click, the gesture that appraises the held relic. */
+  /** A sneaking main-hand right click, the gesture that appraises the held relic while its binding follows Use. */
   public static boolean isAppraisalClick(PlayerInteractEvent e) {
     InteractAction action = e.action();
     return e.hand() == Hand.MAIN_HAND
         && (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
-        && e.player().isSneaking();
+        && e.player().isSneaking() && BindingRoute.vanilla(e.player(), DiscoveryDeclarations.APPRAISE);
   }
 
   public static boolean isAppraised(ItemRef item) {
-    return DiscoveryRelicAppraiser.isAppraised(item, APPRAISED);
+    return DiscoveryDeclarations.APPRAISAL.read(item).isPresent() || DiscoveryRelicAppraiser.isAppraised(item, APPRAISED);
   }
 
-  /** Marks the held relic as appraised and adds the appraisal line to its lore. */
+  /** Marks the held relic as appraised: the registered stamp where there is one, else data and a lore line. */
   public static void stamp(PlayerRef player, ItemRef hand) {
+    if (DiscoveryDeclarations.APPRAISAL.write(hand, (byte) 1)) {
+      player.inventory().setMainHand(hand);
+      return;
+    }
     hand.data().set(APPRAISED, (byte) 1);
     List<String> lore = new ArrayList<>(hand.lore());
     lore.add(TextFormat.LIGHT_PURPLE + "" + TextFormat.ITALIC + Text.key("adapt.discovery.relic_appraiser.lore_tag").resolve());

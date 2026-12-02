@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.engine.notification.Notification;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.pack.hud.PackToasts;
 import art.arcane.adapt.pack.link.PackAudience;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -14,7 +15,7 @@ import java.util.Objects;
 /**
  * A queued toast, so it keeps its place among the sounds queued with it: the client toast, else for a pack viewer the
  * vanilla toast with the pack's icon. When neither reaches the player by the time it plays, the {@code fallback}
- * notifications (the vanilla popups) play instead.
+ * notifications (the vanilla popups) play instead, except on a modded server, where every player has the client.
  */
 public record ToastNotification(ServerFrame.Toast toast, String group, List<Notification> fallback)
     implements Notification {
@@ -44,7 +45,7 @@ public record ToastNotification(ServerFrame.Toast toast, String group, List<Noti
   @Override
   public void play(AdaptPlayer p) {
     PlayerRef player = p.getPlayer();
-    if (player == null || ClientToasts.send(player.uuid(), toast)) {
+    if (player == null || ClientToasts.send(player.uuid(), toast) || ClientUiService.modded()) {
       return;
     }
     AdaptCore core = AdaptCore.current();

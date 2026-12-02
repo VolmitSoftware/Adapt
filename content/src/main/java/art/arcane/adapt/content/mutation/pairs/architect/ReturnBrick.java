@@ -1,8 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +16,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,12 +40,16 @@ import java.util.UUID;
  * back. The stacks are this ability's own, since Counter Guard's work through Mirror Guard for mutated players.
  */
 public final class ReturnBrick extends PairAbility<ReturnBrick.Config> {
+  private static final Id CHIPS = LayerLook.declare(Id.adapt("architect/return_brick"), LayerLook.crack(LayerLook.Anchor.CHEST));
   private final BrickbatHits hits = new BrickbatHits();
   private final Map<UUID, Long> blockedAt = playerState();
+  private static final int MAX_SHOWN_CHIPS = 8;
   private final Map<UUID, Integer> stacks = playerState();
 
   public ReturnBrick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
+    BrickbatHits.onModded(Id.adapt("architect/return_brick"), this::seen);
+    BrickbatHits.onLaunch(Id.adapt("architect/return_brick"), this::launched);
   }
 
   @Override
@@ -48,14 +61,21 @@ public final class ReturnBrick extends PairAbility<ReturnBrick.Config> {
   public void onBlocked(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef defender && defender.isBlocking() && getActiveLevel(defender) > 0) {
       int held = recentlyBlocked(defender) ? stacks.getOrDefault(defender.uuid(), 0) : 0;
-      stacks.put(defender.uuid(), Math.min(getConfig().maxStacks, held + 1));
+      int now = Math.min(getConfig().maxStacks, held + 1);
+      stacks.put(defender.uuid(), now);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(defender, LayerSpec.of(CHIPS).value(now));
+      }
       blockedAt.put(defender.uuid(), System.currentTimeMillis());
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && hit.target() != null && recentlyBlocked(hit.thrower())) {
       hits.expect(hit);
     }
@@ -74,6 +94,14 @@ public final class ReturnBrick extends PairAbility<ReturnBrick.Config> {
     hits.forget(e.player().uuid());
   }
 
+  private void launched(BrickbatHits.Launch launch) {
+    int carried = stacks.getOrDefault(launch.thrower().uuid(), 0);
+    if (carried > 0 && getActiveLevel(launch.thrower()) > 0) {
+      Fx.attach(this, launch.flying(), new FxCue(ArchitectDeclarations.Cues.BRICK_CHIPS,
+          FxArgs.builder().number("chips", Math.min(MAX_SHOWN_CHIPS, carried)).build()), FxKind.AESTHETIC, launch.thrower());
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
@@ -84,6 +112,9 @@ public final class ReturnBrick extends PairAbility<ReturnBrick.Config> {
     }
     blockedAt.remove(player.uuid());
     stacks.remove(player.uuid());
+    if (LayerPort.current().available()) {
+      LayerPort.current().hide(player, CHIPS);
+    }
     e.setDamage(e.damage() + (spent * byLevel(getConfig().damagePerStackByLevel, use.level())));
     EntityRef target = e.entity();
     Vec3 away = target.location().position().subtract(player.location().position()).withY(0D);
@@ -91,9 +122,10 @@ public final class ReturnBrick extends PairAbility<ReturnBrick.Config> {
       target.setVelocity(target.velocity().add(away.normalize().multiply(getConfig().knockback))
           .add(0D, getConfig().knockback * 0.4D, 0D));
     }
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.STONE_CHIP), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
         .ring(Particles.CRIT, 0.6D, Math.min(12, 3 + spent), 0D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F));
     return Outcome.INSTANT;
   }
 

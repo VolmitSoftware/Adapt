@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -23,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -97,12 +102,16 @@ public final class TideEmpathy extends PairAbility<TideEmpathy.Config> {
       spend(player);
     }
     if (ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
-      fx(creature.location().add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 6, 0.3D);
+      cue(creature.location().add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_TIDE_REFUSE, FxArgs.EMPTY),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.BUBBLE, 6, 0.3D));
       return Outcome.INSTANT;
     }
     BondedBeasts.bond(creature, player);
     creature.setPersistent(true);
-    fx(creature.location().add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HEART, 6, 0.4D);
+    cue(creature.location().add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_TIDE_BOND, FxArgs.EMPTY),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.burst(Particles.HEART, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

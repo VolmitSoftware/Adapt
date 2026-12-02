@@ -30,6 +30,8 @@ import java.util.Objects;
  * Adapt page open goes to {@code fallback} (the HUD in game). A session end closes the open page.
  */
 public final class ScreenRouter implements RouteSink, FeedbackSink {
+    private static volatile KeyBook keyBook;
+
     private final UiHost host;
     private final ClientState state;
     private final ClientActions actions;
@@ -80,6 +82,29 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
             return;
         }
         host.open(create(route));
+    }
+
+    /** Gives the book its key page; until a loader's key mappings exist the page is not offered. */
+    public static void keys(KeyBook book) {
+        keyBook = book;
+    }
+
+    /** Whether the book has a key page on this client. */
+    public boolean hasKeys() {
+        return keyBook != null;
+    }
+
+    /** The book's key page source, or null until a loader's key mappings exist. */
+    KeyBook keyBook() {
+        return keyBook;
+    }
+
+    /** Opens the key page over the open page. */
+    public void openKeys() {
+        KeyBook book = keyBook;
+        if (book != null) {
+            host.open(new KeysScreen(this, book));
+        }
     }
 
     /** Opens the parent of the open page, or closes the skills list. */

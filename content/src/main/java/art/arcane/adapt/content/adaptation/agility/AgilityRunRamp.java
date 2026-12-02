@@ -132,7 +132,8 @@ public final class AgilityRunRamp {
     }
 
     float smoothing = elapsedSmoothing(smoothingPerTick, elapsedTicks);
-    double next = smoothedBonus(state.currentBonus, target, smoothing);
+    double next = state.snapNext ? target : smoothedBonus(state.currentBonus, target, smoothing);
+    state.snapNext = false;
     if (Math.abs(state.currentBonus - next) > 0.0005D) {
       state.currentBonus = next;
       AdaptAttributeService.get().apply(p, owner.getId().toString(), SLOT_WINDUP, Attributes.MOVEMENT_SPEED, next,
@@ -192,6 +193,8 @@ public final class AgilityRunRamp {
   public static final class State {
     private long lastUpdateAt;
     public double runningTicks;
+    /** The next update sets the speed bonus straight to the ramp's target instead of easing toward it. */
+    public boolean snapNext;
     private boolean boosting;
     private double currentBonus;
     private int lastBracket;

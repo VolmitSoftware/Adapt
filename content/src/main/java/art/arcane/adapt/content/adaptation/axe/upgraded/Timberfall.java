@@ -4,6 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,7 +21,10 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.world.BlockFlag;
 import art.arcane.adapt.content.adaptation.axe.AxeDropCatch;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -27,6 +34,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -40,6 +48,7 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
   public static final Id ID = Id.adapt("axes/upgrade/timberfall");
 
   private static final int CANOPY_SEARCH = 2;
+  private static final int MAX_PIECE_BLOCKS = 256;
   private static final BlockFlag FELLING = new BlockFlag();
 
   public Timberfall() {
@@ -69,7 +78,7 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
     PlayerRef p = e.player();
     BlockRef origin = e.block();
     if (!ItemKinds.isAxe(p.inventory().mainHand()) || !AxeFelling.isWood(origin.type())
-        || !preference(p, AxePreferences.TRIGGER).accepts(p.isSneaking())) {
+        || !preference(p, AxePreferences.TRIGGER).accepts(BindingRoute.vanilla(p, AxesDeclarations.Bindings.VEINMINE) ? p.isSneaking() : BindingRoute.down(p, AxesDeclarations.Bindings.VEINMINE))) {
       return;
     }
 
@@ -124,8 +133,12 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
     AxeDropCatch.Caught caught = AxeDropCatch.transfer(e, p, preference(p, AxePreferences.ITEMS)::accepts);
     if (caught.count() > 0) {
       addStat(p, "axes.timberfall.items-caught", caught.count());
-      fx(e.block().location().add(0.5D, 0.5D, 0.5D), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .line(Particles.ENCHANT, p.location().x(), p.location().y() + 1.0D, p.location().z(), 6);
+    }
+    if (caught.count() > 0 && !caught.flown()) {
+      cue(e.block().location().add(0.5D, 0.5D, 0.5D), new FxCue(AxesDeclarations.CUE_DROP_FLY, FxArgs.builder().vector("from", e.block().location().add(0.5D, 0.5D, 0.5D).position())
+          .vector("to", p.location().add(0.0D, 1.0D, 0.0D).position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .line(Particles.ENCHANT, p.location().x(), p.location().y() + 1.0D, p.location().z(), 6));
     }
   }
 
@@ -155,18 +168,35 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
       return;
     }
 
-    List<BlockRef> felledLogs = AxeFelling.breakAll(this, p, origin, logType, logs);
+    List<BlockRef> tree = new ArrayList<>(logs.size() + leaves.size());
+    tree.addAll(logs);
+    tree.addAll(leaves);
+    boolean falling = AxeFelling.fall(p, origin.location().add(0.5D, 1D, 0.5D),
+        tree.subList(0, Math.min(MAX_PIECE_BLOCKS, tree.size())));
+    List<BlockRef> felledLogs = falling ? AxeFelling.breakAllNow(this, p, origin, logType, logs)
+        : AxeFelling.breakAll(this, p, origin, logType, logs);
     int felled = felledLogs.size();
     addStat(p, "axes.timberfall.logs-felled", felled);
     xpOnBlocks(p, felledLogs, getConfig().xpPerLog);
+    if (falling) {
+      Fx.cue(this, origin.location().add(0.5D, 1D, 0.5D), new FxCue(AxesDeclarations.CUE_TIMBERFALL, FxArgs.builder()
+              .integer("blocks", tree.size()).vector("away", AxeFidelity.tipDirection(p.location().position(),
+                  origin.location().position())).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          });
+    }
     if (leafType != null) {
-      List<BlockRef> cleared = AxeFelling.breakAll(this, p, origin, leafType, leaves);
+      List<BlockRef> cleared = falling ? AxeFelling.breakAllNow(this, p, origin, leafType, leaves)
+          : AxeFelling.breakAll(this, p, origin, leafType, leaves);
       xpOnBlocks(p, cleared.subList(1, cleared.size()), getConfig().xpPerLeaf);
     }
     cue(p, MutationCue.WORK);
-    fx(origin.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .column(Particles.blockCrack(logData), Math.min(24, 4 + felled), 3.0D)
-        .sound(Sounds.ENTITY_RAVAGER_STUNNED, 0.3F, 0.6F);
+    cue(origin.location().add(0.5D, 0.5D, 0.5D), new FxCue(AxesDeclarations.CUE_STUMP_SETTLE,
+            FxArgs.builder().id("block", logData.type()).integer("felled", felled).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .column(Particles.blockCrack(logData), Math.min(24, 4 + felled), 3.0D)
+            .sound(Sounds.ENTITY_RAVAGER_STUNNED, 0.3F, 0.6F));
   }
 
   int getMaxLogs(int level) {

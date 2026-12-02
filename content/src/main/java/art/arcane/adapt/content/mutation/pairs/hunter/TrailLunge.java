@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsLungeConductor;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -20,6 +24,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityLungeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
 
 /** Hunter leading Kinetics, third ability: a spear lunge at a mob on your blood trail homes onto it. */
 public final class TrailLunge extends PairAbility<TrailLunge.Config> {
@@ -59,8 +65,12 @@ public final class TrailLunge extends PairAbility<TrailLunge.Config> {
       return Outcome.MISSED;
     }
     double speed = Math.min(getConfig().maxSpeed, getConfig().speedPerBlock * distance);
-    player.setVelocity(to.multiply(speed / distance).add(0D, getConfig().lift, 0D));
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
+    Vec3 aim = prey.location().add(0D, prey.height() * 0.5D, 0D).position();
+    if (!HunterFidelity.arm(player, HunterFidelity.KERNEL_TRAIL_LUNGE, use.level(), Map.of("speed", speed,
+        "lift", getConfig().lift, "target", 1D, "tx", aim.x(), "ty", aim.y(), "tz", aim.z()))) {
+      player.setVelocity(to.multiply(speed / distance).add(0D, getConfig().lift, 0D));
+    }
+    cue(player, new FxCue(HunterFidelity.CUE_TRAIL_LUNGE, FxArgs.builder().vector("direction", to).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

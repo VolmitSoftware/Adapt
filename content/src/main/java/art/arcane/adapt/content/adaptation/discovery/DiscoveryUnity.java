@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,7 @@ import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -45,7 +49,6 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-
 
 public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
   public static final Id ID = Id.adapt("discovery/unity");
@@ -104,15 +107,16 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
     UUID id = p.uuid();
     if (chimeThrottle.isReady(id, 300L)) {
       chimeThrottle.mark(id);
-      fx(p.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_UNITY, FxArgs.builder().entity("viewer", p.uuid()).id("skill", skill.skill()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
           .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.1, 0.02)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.7F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.7F));
     }
 
     if (((long) distributed + 1L) % 1000L == 0L) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.REVERSE_PORTAL, 12, 0, 0, 0, 0.1, 0.05)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.0F);
+      cue(p, new FxCue(DiscoveryDeclarations.CUE_UNITY_MILESTONE, FxArgs.builder().id("skill", skill.skill()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.REVERSE_PORTAL, 12, 0, 0, 0, 0.1, 0.05)
+              .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.0F));
     }
   }
 

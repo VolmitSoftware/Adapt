@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,17 +27,30 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudGlyph;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -55,6 +69,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -94,15 +109,36 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
   }
 
   private final Map<UUID, Long> armedUntil = playerState();
+  private Subscription armKey = Subscription.NONE;
 
   @Handle
   public void on(PlayerInteractEvent event) {
     PlayerRef player = event.player();
     if (event.hand() == Hand.MAIN_HAND && event.action() == InteractAction.RIGHT_CLICK_AIR
-        && player.isSneaking() && getActiveLevel(player) > 0 && preferenceEnabled(player, UnarmedPreferences.ARM)) {
+        && player.isSneaking() && BindingRoute.vanilla(player, UnarmedDeclarations.BATTERING_ARM)) {
+      arm(player);
+    }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    armKey = BindingRoute.on(this, UnarmedDeclarations.BATTERING_ARM, this::arm);
+  }
+
+  @Override
+  public void unregister() {
+    armKey.cancel();
+    super.unregister();
+  }
+
+  private void arm(PlayerRef player) {
+    if (getActiveLevel(player) > 0 && preferenceEnabled(player, UnarmedPreferences.ARM)) {
       long now = System.currentTimeMillis();
       armedUntil.put(player.uuid(), now + 5000L);
       HudStatus.duration(player.uuid(), this, now, 5000L);
+      if (MotionLedger.port().available()) {
+        MotionLedger.port().grant(player, UnarmedDeclarations.LUNGE, MotionTuning.ofLevel(getActiveLevel(player)));
+      }
     }
   }
 
@@ -165,6 +201,8 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
     chargeHitMarks.put(target.uuid(), new ChargeMark(p.uuid(), now + CHARGE_KILL_WINDOW_MILLIS));
 
     playImpact(p, target, level);
+    UnarmedFx.shock(target.location(), 2.0D + getKnockback(level), getKnockback(level), p);
+    ScreenPort.current().play(p, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_RUSH, 0.25F, 2, 1, 4, null));
     primedState.put(p.uuid(), false);
     xp(p, e.damage() * getConfig().xpPerDamage);
     addStat(p, "unarmed.battering-charge.charges", 1);
@@ -270,19 +308,33 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
     fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.95F, Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.5F, 0.8F);
     Loc impact = target.location().add(0, 0.7D, 0);
-    fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0.06D, 0.02D)
-        .particle(Particles.CLOUD, 14, 0, 0, 0, 0.25D, 0.05D)
-        .sound(Sounds.ENTITY_ZOGLIN_ATTACK, 0.5F, 0.8F);
+    Vec3 shove = p.location().direction();
+    cue(impact, new FxCue(UnarmedDeclarations.cue("battering_impact"), FxArgs.builder().vector("direction", shove).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+            .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0.06D, 0.02D)
+            .particle(Particles.CLOUD, 14, 0, 0, 0, 0.25D, 0.05D)
+            .sound(Sounds.ENTITY_ZOGLIN_ATTACK, 0.5F, 0.8F));
     double maxRadius = 1.5D + (level * 0.4D);
-    timeline(target.location(), FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .frame((fx, tick, progress) -> fx.dustRing(0.2D + (maxRadius * progress), 20, 1.0F))
-        .start();
+    FxAttach ring = Fx.attach(this, target, new FxCue(UnarmedDeclarations.cue("battering_ring"), FxArgs.builder()
+        .vector("origin", target.location().position()).vector("direction", shove).number("r", maxRadius).build()),
+        FxKind.AESTHETIC, p);
+    if (ring.active()) {
+      AdaptApi.scheduler().runEntity(target, ring::end, 5L);
+    } else {
+      timeline(target.location(), FxKind.AESTHETIC, p)
+          .duration(5)
+          .priority(FxPriority.TRANSITION)
+          .frame((fx, tick, progress) -> fx.dustRing(0.2D + (maxRadius * progress), 20, 1.0F))
+          .start();
+    }
   }
 
   private void playPrimeTelegraph(PlayerRef p) {
+    FxAttach prime = Fx.attach(this, p, FxCue.of(UnarmedDeclarations.cue("battering_prime")), FxKind.FUNCTIONAL, p);
+    if (prime.active()) {
+      AdaptApi.scheduler().runEntity(p, prime::end, 6L);
+      return;
+    }
     timeline(p, FxKind.FUNCTIONAL, p)
         .duration(6)
         .priority(FxPriority.TRANSITION)
@@ -298,9 +350,10 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
   }
 
   private void playChargeExpiry(PlayerRef p) {
-    fx(p.location().add(0, 0.2D, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SMOKE, 3, 0, 0, 0, 0.1D, 0.01D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.3F, 0.85F);
+    cue(p.location().add(0, 0.2D, 0), FxCue.of(UnarmedDeclarations.cue("battering_fizzle")), FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
+            .particle(Particles.SMOKE, 3, 0, 0, 0, 0.1D, 0.01D)
+            .sound(Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.3F, 0.85F));
   }
 
   private double getDamageBonus(int level) {
@@ -333,7 +386,9 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
       long interval = Math.max(50L, getConfig().primedTrailIntervalMillis);
       if (trailCooldown.isReady(id, interval)) {
         trailCooldown.mark(id);
-        fx(player.location().add(0, 0.2D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).dustBurst(TRAIL_COLOR, 2, 0.2D, 0.8F);
+        cue(player.location().add(0, 0.2D, 0), new FxCue(UnarmedDeclarations.cue("battering_trail"), FxArgs.builder()
+            .vector("direction", player.location().direction()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+            (FxEmitter fallback) -> fallback.dustBurst(TRAIL_COLOR, 2, 0.2D, 0.8F));
       }
       if (!wasPrimed) {
         playPrimeTelegraph(player);

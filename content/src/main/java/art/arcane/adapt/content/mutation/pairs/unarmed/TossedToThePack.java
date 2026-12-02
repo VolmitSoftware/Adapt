@@ -3,11 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -16,6 +20,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Unarmed leading Taming, second ability: a mob you throw with Grapple turns your pets on it, their first bites harder. */
 public final class TossedToThePack extends HurlAbility<TossedToThePack.Config> {
+  private static final Rgb PACK_TINT = new Rgb(214, 160, 82);
   private final Map<UUID, Bite> bites = new ConcurrentHashMap<>();
 
   public TossedToThePack(MutationSlot slot) {
@@ -51,10 +57,16 @@ public final class TossedToThePack extends HurlAbility<TossedToThePack.Config> {
     bites.values().removeIf((Bite old) -> old.until() < now);
     long until = now + getConfig().biteMillis;
     double bonus = byLevel(getConfig().biteBonusByLevel, use.level());
+    if (!pets.isEmpty()) {
+      UnarmedFx.cue(this, player, UnarmedDeclarations.cue("pack_call"), FxArgs.EMPTY, player, (FxEmitter fx) -> {
+      });
+    }
     for (LivingRef pet : pets) {
       if (pet instanceof MobRef mob) {
         mob.setTarget(target);
       }
+      UnarmedFx.line("unarmed/tossed_to_the_pack", pet.uuid().toString(), player, pet.eyeLocation(),
+          target.eyeLocation(), PACK_TINT, 20);
       bites.put(pet.uuid(), new Bite(target.uuid(), bonus, until));
     }
     return pets.isEmpty() ? Outcome.MISSED : Outcome.INSTANT;

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -12,12 +14,12 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.UUID;
 
 /** Axes leading Seaborne, third ability: logs chopped while wet feed Tidal Ward, even during its pause after a hit. */
@@ -62,6 +64,8 @@ public final class DriftwoodHide extends PairAbility<DriftwoodHide.Config> {
     }
     ward.points = next;
     tidal.apply(player, ward, before);
+    AxesKit.cue(this, player, AxesDeclarations.CUE_DRIFTWOOD, FxArgs.EMPTY, FxPriority.GAMEPLAY, player, () -> {
+    });
     return Outcome.INSTANT;
   }
 

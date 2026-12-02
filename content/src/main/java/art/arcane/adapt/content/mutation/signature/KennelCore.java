@@ -1,16 +1,21 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
 import art.arcane.adapt.content.golem.GolemAnchor;
@@ -19,10 +24,8 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -37,6 +40,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +54,7 @@ import java.util.UUID;
  * the Rancher's own work, to its keep cap and with food from its deposit nodes.
  */
 public final class KennelCore extends Signature<KennelCore.Config> {
+  private static final Rgb LEAD = new Rgb(150, 110, 70);
   private static final DataKey<String> KEPT_BY = DataKey.adapt("kennel-kept-by", DataCodecs.STRING);
   private final Map<UUID, Long> rounds = playerState();
 
@@ -161,12 +166,15 @@ public final class KennelCore extends Signature<KennelCore.Config> {
           double amount = heal(level);
           AdaptApi.scheduler().runEntity(animal, () -> {
             TameRegeneration.heal(this, owner, animal, amount);
-            fx(animal.location().add(0, animal.height(), 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.HEART, 2, 0.3D);
+            cue(animal.location().add(0, animal.height(), 0), FxCue.of(GolemancyDeclarations.CUE_KENNEL), FxPriority.GAMEPLAY,
+                FxKind.AESTHETIC, owner, (FxEmitter emitter) -> emitter.burst(Particles.HEART, 2, 0.3D));
           });
           left--;
         }
       } else if (kept) {
         AdaptApi.scheduler().runEntity(animal, () -> animal.pathTo(home, 1.1D));
+        MarkViews.tether(getId().toString(), "lead-" + animal.uuid(), owner, home.add(0D, 1D, 0D),
+            animal.location().add(0D, animal.height() * 0.6D, 0D), LEAD, 40);
         left--;
       }
     }

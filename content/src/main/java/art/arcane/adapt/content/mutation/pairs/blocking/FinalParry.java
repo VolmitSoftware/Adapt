@@ -5,7 +5,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,8 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulNova;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -89,9 +92,12 @@ public final class FinalParry extends ShieldAbility<FinalParry.Config> {
         nova.request(defender, attacker, false);
       }
     });
-    fx(attacker.location().add(0, attacker.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-        .burst(Particles.CRIT, 12, 0.4D)
-        .sound(Sounds.ENTITY_SKELETON_HURT, 0.8F, 0.6F);
+    GuardFx.accent(this, defender, BlockingDeclarations.CUE_PARRY, GuardFx.args("hitstop", 4), defender);
+    GuardFx.shock(attacker.location(), 2.5D, 0.7D, defender);
+    GuardFx.cue(this, attacker.location().add(0, attacker.height() * 0.6D, 0), BlockingDeclarations.CUE_NOVA, FxArgs.EMPTY,
+        FxPriority.COMBAT, defender, (FxEmitter emitter) -> emitter
+            .burst(Particles.CRIT, 12, 0.4D)
+            .sound(Sounds.ENTITY_SKELETON_HURT, 0.8F, 0.6F));
     return Outcome.INSTANT;
   }
 

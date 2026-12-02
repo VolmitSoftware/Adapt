@@ -24,15 +24,19 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -97,18 +101,19 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
       return;
     }
 
-    if (improve(this, broker, e.outcome(), getExtraRollChance(level), getRareBonusChance(level), getAmountMultiplier(level))) {
+    if (improve(this, e.piglin().location(), broker, e.outcome(), getExtraRollChance(level), getRareBonusChance(level),
+        getAmountMultiplier(level))) {
       xp(broker, getConfig().xpOnBoostedBarter);
       addStat(broker, "nether.piglin-broker.improved-barters", 1);
     }
   }
 
   /**
-   * Adds the extra roll and the rare bonus to a barter's outcome by chance and plays the broker burst at {@code broker};
-   * returns whether anything was added.
+   * Adds the extra roll and the rare bonus to a barter's outcome by chance and plays the toss from the piglin at
+   * {@code from} to {@code broker}; returns whether anything was added.
    */
-  public static boolean improve(Adaptation<?> owner, PlayerRef broker, List<ItemRef> outcome, double extraRollChance,
-                                double rareBonusChance, double amountMultiplier) {
+  public static boolean improve(Adaptation<?> owner, Loc from, PlayerRef broker, List<ItemRef> outcome,
+                                double extraRollChance, double rareBonusChance, double amountMultiplier) {
     if (outcome.isEmpty()) {
       return false;
     }
@@ -134,6 +139,14 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
     }
 
     Loc at = broker.location().add(0D, 1.0D, 0D);
+    boolean bonus = rareBonus;
+    AxeFidelity.cue(owner, from.add(0D, 1.2D, 0D), NetherDeclarations.Cues.BROKER_TOSS,
+        FxArgs.builder().entity("target", broker.uuid()).flag("bonus", bonus).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, broker, () -> legacyImproveFx(owner, broker, at, bonus));
+    return true;
+  }
+
+  private static void legacyImproveFx(ContentComponent owner, PlayerRef broker, Loc at, boolean rareBonus) {
     FxEmitter emit = Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, broker)
         .particle(Particles.HAPPY_VILLAGER, 10, 0D, 0.5D, 0D, 0.4D, 0.1D)
         .particle(Particles.WAX_ON, 6, 0D, 0.5D, 0D, 0.3D, 0.05D)
@@ -145,7 +158,6 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
           .particle(Particles.FLASH, 1, 0D, 0.5D, 0D, 0D, 0.0D)
           .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.3F);
     }
-    return true;
   }
 
   /** Marks a barter another adaptation already brokered, so this one does not add its rolls a second time. */

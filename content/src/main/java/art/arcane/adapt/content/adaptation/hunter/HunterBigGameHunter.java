@@ -25,6 +25,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -137,9 +142,10 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
 
     e.setDamage(e.damage() * (1.0D + bonus));
     EntityRef target = attack.target();
-    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(target.location().add(0, target.height() * 0.5D, 0), FxCue.of(HunterFidelity.CUE_BIG_GAME), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
         .burst(Particles.CRIT, 4, 0.25D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.7F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.7F));
   }
 
   @Handle(priority = EventPriority.NORMAL)
@@ -170,18 +176,24 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     xp(killer, getConfig().xpPerBigGameKill, "hunter:big-game:" + victim.type().path());
 
     Loc center = victim.location().add(0, victim.height() * 0.5D, 0);
-    timeline(center, FxKind.AESTHETIC, killer)
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(40)
-        .frame((f, tick, progress) -> {
-          f.dustRing(1.0D + (2.5D * progress), 16, 1.3F);
-          f.particle(Particles.GLOW, 4, 0, 0.5D, 0, 0.4D, 0);
-          if (tick == 0) {
-            f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.4F);
-          }
-        })
-        .start();
+    FxAttach fall = Fx.attach(this, killer, new FxCue(HunterFidelity.CUE_BIG_GAME_FALL, FxArgs.builder()
+        .vector("at", center.position()).number("half", victim.height() * 0.5D).build()), FxKind.AESTHETIC, killer);
+    if (fall.active()) {
+      AdaptApi.scheduler().runEntity(killer, fall::end, 14);
+    } else {
+      timeline(center, FxKind.AESTHETIC, killer)
+          .duration(6)
+          .priority(FxPriority.TRANSITION)
+          .cullRadius(40)
+          .frame((f, tick, progress) -> {
+            f.dustRing(1.0D + (2.5D * progress), 16, 1.3F);
+            f.particle(Particles.GLOW, 4, 0, 0.5D, 0, 0.4D, 0);
+            if (tick == 0) {
+              f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.4F);
+            }
+          })
+          .start();
+    }
   }
 
   @ConfigDescription("Deal bonus damage to and reap extra drops from large and boss-class mobs.")

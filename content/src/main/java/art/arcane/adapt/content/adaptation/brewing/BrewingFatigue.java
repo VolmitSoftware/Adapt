@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -48,16 +52,16 @@ public class BrewingFatigue extends SimpleAdaptation<BrewingFatigue.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("slime_ball"));
     setInterval(1332);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-fatigue-1"), Id.minecraft("slime_ball"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("weakness")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-fatigue-1"), Id.minecraft("slime_ball"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("weakness")), BrewResults.result(AdaptIds.Potions.FATIGUE, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.fatigue.name").resolve())
             .setColor(new Rgb(0, 66, 0))
             .addEffect(Id.minecraft("mining_fatigue"), 1200, 0, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-fatigue-2"), Id.minecraft("slime_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("weakness")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-fatigue-2"), Id.minecraft("slime_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("weakness")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.FATIGUE), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.fatigue.strong_name").resolve())
             .setColor(new Rgb(0, 66, 0))
             .addEffect(Id.minecraft("mining_fatigue"), 600, 1, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("brewing_stand"))
         .key("challenge_brewing_fatigue_25")
@@ -78,10 +82,11 @@ public class BrewingFatigue extends SimpleAdaptation<BrewingFatigue.Config> {
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.fatigue.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.FATIGUE_SAG), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()),
+        (FxEmitter fallback) -> fallback
         .dustBurst(new Rgb(0x00, 0x42, 0x00), 10, 0.25D, 1.3F)
         .particle(Particles.SMOKE, 3, 0, 0.1D, 0, 0.2D, 0.01D)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.4F, 0.5F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.6F);
+        .chord(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.4F, 0.5F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.6F));
   }
 
   @ConfigDescription("Brew a Potion of Fatigue from Weakness Potion and Slime.")

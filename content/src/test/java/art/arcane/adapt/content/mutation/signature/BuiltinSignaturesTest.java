@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
  * Every ability Adapt registers fills a live slot of its pair, has its own text and stat labels, runs only for the
- * learned slot and costs {@link MutationPrice#ABILITY}.
+ * learned slot and costs its signature's price.
  */
 class BuiltinSignaturesTest {
   @TempDir
@@ -118,9 +118,10 @@ class BuiltinSignaturesTest {
       String partner = slot.pair().partner().path();
       kit.mutate(lead, partner);
       assertThat(signature.getLevel(player)).isZero();
-      kit.learn(lead, partner, slot.ability(), 2);
+      int level = Math.min(2, signature.getMaxLevel());
+      kit.learn(lead, partner, slot.ability(), level);
       PlayerData stored = profile.getData();
-      assertThat(signature.getLevel(player)).isEqualTo(2);
+      assertThat(signature.getLevel(player)).isEqualTo(level);
       assertThat(SkillUpgrades.holdable(signature, stored)).isFalse();
       assertThat(MutationEngine.heldSignatures(stored)).contains(signature.getId().toString());
       adapt.post(new PlayerQuitEvent(player));
@@ -129,14 +130,21 @@ class BuiltinSignaturesTest {
   }
 
   @Test
-  void aBuiltInAbilityCostsTheAbilityPrice() {
+  void aBuiltInAbilityCostsItsSignaturePrice() {
+    int custom = 0;
     for (MutationSlot slot : builtIn()) {
       MutationAdaptation replaced = replaced(slot);
-      assertThat(replaced.getSignature().getMaxLevel()).isEqualTo(MutationPrice.ABILITY.maxLevel());
-      for (int level = 1; level <= MutationPrice.ABILITY.maxLevel(); level++) {
-        assertThat(replaced.getCostFor(level)).isEqualTo(MutationPrice.ABILITY.costFor(level));
+      MutationPrice price = replaced.getSignature().price();
+      if (!price.equals(MutationPrice.ABILITY)) {
+        custom++;
+      }
+      assertThat(replaced.getSignature().getMaxLevel()).isEqualTo(price.maxLevel());
+      assertThat(replaced.getMaxLevel()).isEqualTo(price.maxLevel());
+      for (int level = 1; level <= price.maxLevel(); level++) {
+        assertThat(replaced.getCostFor(level)).isEqualTo(price.costFor(level));
       }
     }
+    assertThat(custom).as("abilities priced off the default").isPositive();
   }
 
   private static List<MutationSlot> builtIn() {

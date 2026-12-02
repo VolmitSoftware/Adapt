@@ -35,6 +35,11 @@ public final class EmberLumber extends DropSwapAbility<EmberLumber.Config> {
   }
 
   @Override
+  protected int look() {
+    return 2;
+  }
+
+  @Override
   protected double chance(int level) {
     return byLevel(getConfig().chanceByLevel, level);
   }

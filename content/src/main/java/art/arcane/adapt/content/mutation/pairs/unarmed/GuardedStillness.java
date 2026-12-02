@@ -1,11 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +17,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -61,7 +66,7 @@ public final class GuardedStillness extends MeditationAbility<GuardedStillness.C
     Loc seat = seats.put(player.uuid(), at);
     Long fought = fights.get(player.uuid());
     return player.isSneaking() && !ItemKinds.isItem(player.inventory().mainHand())
-        && ItemKinds.isShield(player.inventory().offHand()) && UnarmedKit.meditation(player) != null
+        && BlockingShields.isShield(player.inventory().offHand()) && UnarmedKit.meditation(player) != null
         && UnarmedMeditation.isStill(seat, at, getConfig().stillSquared)
         && (fought == null || System.currentTimeMillis() - fought >= getConfig().calmMillis);
   }
@@ -75,8 +80,10 @@ public final class GuardedStillness extends MeditationAbility<GuardedStillness.C
     if (UnarmedKit.absorb(player, gain, cap) <= 0D) {
       return false;
     }
-    fx(player.location().add(0D, 1.1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.END_ROD, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D);
+    FxArgs args = FxArgs.builder().number("yaw", player.location().yaw()).number("points", player.isBlocking() ? 12 : 6).build();
+    cue(player.location().add(0D, 1.1D, 0D), new FxCue(UnarmedDeclarations.cue("guarded_still"), args), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.END_ROD, 2, 0.2D, 0.3D, 0.2D, 0.01D, 0D));
     return true;
   }
 

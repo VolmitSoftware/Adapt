@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:mob_spawner",
+    {
+      "id": "minecraft:trial_spawner",
+      "required": false
+    },
+    {
+      "id": "minecraft:vault",
+      "required": false
+    }
+  ]
+}

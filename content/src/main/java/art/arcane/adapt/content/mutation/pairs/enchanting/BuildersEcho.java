@@ -3,8 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -60,8 +60,8 @@ public final class BuildersEcho extends PairAbility<BuildersEcho.Config> {
     if (!EnchantingPairKit.charge(player, Hand.OFF_HAND, getConfig().echoPerCharge)) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.03D);
+    EnchantingPairKit.feedBook(this, use.center(), player, Hand.OFF_HAND, AdaptParticles.ROCK_CHIP, AdaptParticles.GLYPH, null,
+        (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 4, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

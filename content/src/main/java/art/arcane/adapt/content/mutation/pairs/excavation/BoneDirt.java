@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -57,8 +58,8 @@ public final class BoneDirt extends PairAbility<BoneDirt.Config> {
     if (at == null) {
       return Outcome.MISSED;
     }
-    at.world().dropItemNaturally(at.position(),
-        AdaptApi.platform().host().items().create(BONE, byLevel(getConfig().bonesByLevel, use.level())));
+    ExcavationFinds.surface(use.player(), at,
+        AdaptApi.platform().host().items().create(BONE, byLevel(getConfig().bonesByLevel, use.level())), null);
     return Outcome.INSTANT;
   }
 

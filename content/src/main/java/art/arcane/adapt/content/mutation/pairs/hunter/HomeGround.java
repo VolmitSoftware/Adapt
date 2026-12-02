@@ -80,7 +80,9 @@ public final class HomeGround extends PairAbility<HomeGround.Config> {
     if (stacks <= 0 || stacks >= cap) {
       return Outcome.MISSED;
     }
-    apex.ramps.set(player.uuid(), target.uuid(), Math.min(cap, stacks + byLevel(getConfig().extraStacksByLevel, use.level())), now);
+    int ramped = Math.min(cap, stacks + byLevel(getConfig().extraStacksByLevel, use.level()));
+    apex.ramps.set(player.uuid(), target.uuid(), ramped, now);
+    apex.reticle(player, target, ramped);
     return Outcome.INSTANT;
   }
 

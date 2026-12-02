@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -29,12 +33,16 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Herbalism, second ability: Whetstone Ritual with a flower in the off hand oils the edge. A wither
  * rose adds Wither and lily of the valley Poison to your sword hits; an oxeye daisy gives you Regeneration on kills.
  */
 public final class FlowerOil extends PairAbility<FlowerOil.Config> {
+  private static final Rgb PETAL = Rgb.of(0xF2A7C8);
   private static final DataKey<String> OIL = DataKey.adapt("flower_oil", DataCodecs.STRING);
   private static final DataKey<Long> OIL_UNTIL = DataKey.adapt("flower_oil_until", DataCodecs.LONG);
 
@@ -138,8 +146,10 @@ public final class FlowerOil extends PairAbility<FlowerOil.Config> {
     sword.data().set(OIL, oil.toString());
     sword.data().set(OIL_UNTIL, System.currentTimeMillis() + byLevel(getConfig().oilMillisByLevel, level));
     player.inventory().setMainHand(sword);
-    fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, 8, 0, 0, 0, 0.4D, 0D);
+    FidelityKit.layer(player, SwordsDeclarations.LAYER_BLADE_COAT, PETAL, 0,
+        (int) (byLevel(getConfig().oilMillisByLevel, level) / 50L));
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.FLOWER_OIL, FxArgs.builder().vector("direction", player.location().direction()).color("color", PETAL).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.HAPPY_VILLAGER, 8, 0, 0, 0, 0.4D, 0D));
     return Outcome.INSTANT;
   }
 

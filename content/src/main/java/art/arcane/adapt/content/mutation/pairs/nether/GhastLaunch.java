@@ -7,12 +7,15 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -82,6 +85,12 @@ public final class GhastLaunch extends PairAbility<GhastLaunch.Config> {
     Vec3 launch = player.location().direction().normalize().multiply(byLevel(getConfig().launchBlocksByLevel, use.level())
         * getConfig().speedPerBlock).add(0D, getConfig().lift, 0D);
     softFalls.put(player.uuid(), byLevel(getConfig().safeFallByLevel, use.level()));
+    if (PredictedMotion.available()) {
+      PredictedMotion.arm(player, NetherDeclarations.Kernels.GHAST_LAUNCH, new MotionTuning(use.level(), Map.of(
+          "speed", byLevel(getConfig().launchBlocksByLevel, use.level()) * getConfig().speedPerBlock,
+          "lift", getConfig().lift)));
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(player, () -> player.setVelocity(launch), 1);
     fx(player.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.CLOUD, 10, 0.5D);
     return Outcome.INSTANT;

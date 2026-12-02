@@ -22,7 +22,7 @@ public class BlockingFuel extends FuelBlock<BlockingFuel.Config> {
   public boolean canPay(FuelUse use) {
     PlayerRef player = use.player();
     ItemRef shield = BlockingShields.preferred(player);
-    return BlockingShields.held(this, player) && BlockingShields.SHIELD.equals(shield.type())
+    return BlockingShields.held(this, player) && BlockingShields.isShield(shield)
         && !shield.isUnbreakable() && shield.maxDamage() - shield.damage() > getConfig().durability;
   }
 

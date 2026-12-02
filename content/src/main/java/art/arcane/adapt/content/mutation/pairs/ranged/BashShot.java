@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +16,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +30,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -59,10 +66,14 @@ public final class BashShot extends PairAbility<BashShot.Config> {
   public void after(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !Boolean.TRUE.equals(shieldReady.remove(player.uuid()))
         || e.isCancelled() || !(e.entity() instanceof LivingRef target)
-        || !ArrowShots.holds(player.inventory().offHand(), ArrowShots.SHIELD) || !player.hasCooldown(ArrowShots.SHIELD)) {
+        || !BlockingShields.isShield(player.inventory().offHand()) || !player.hasCooldown(ArrowShots.SHIELD)) {
       return;
     }
     bashes.put(player.uuid(), new Bash(target, AdaptApi.clock().tick()));
+    if (getActiveLevel(player) > 0) {
+      RangedFidelity.outline(player, "bash", target, new Rgb(170, 140, 90),
+          byLevel(getConfig().windowTicksByLevel, getActiveLevel(player)));
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -86,7 +97,8 @@ public final class BashShot extends PairAbility<BashShot.Config> {
       return;
     }
     RangedSnares.levitate(target, floaters.getDurationTicks(lift.floatersLevel()), floaters.getAmplifier(lift.floatersLevel()));
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, null).column(Particles.END_ROD, 8, 1.8D);
+    cue(target, FxCue.of(RangedPairCues.BASH_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, null,
+        (FxEmitter emitter) -> emitter.column(Particles.END_ROD, 8, 1.8D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -113,7 +125,8 @@ public final class BashShot extends PairAbility<BashShot.Config> {
     if (bash.target().isValid()) {
       LIFTS.set(arrow, new Lift(bash.target().uuid(), byLevel(getConfig().floatersLevelByLevel, use.level())));
     }
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 8, 0.4D);
+    cue(player.location(), new FxCue(RangedPairCues.BASH_SHOT, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

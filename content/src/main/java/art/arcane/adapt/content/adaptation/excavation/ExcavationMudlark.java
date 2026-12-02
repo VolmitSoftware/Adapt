@@ -28,7 +28,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -129,10 +130,15 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
     boolean onset = until == null || now >= until;
     wetHasteUntil.put(id, now + (hasteDurationTicks * MILLIS_PER_TICK));
     HudStatus.duration(id, this, now, hasteDurationTicks * MILLIS_PER_TICK);
+    ExcavationFidelity.cue(this, e.block().center().add(0D, 0.5D, 0D), "wet_dig", FxArgs.EMPTY, FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
+        });
     if (onset) {
-      fx(p.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-          .particle(Particles.SPLASH, 5, 0, 0.2D, 0, 0.3D, 0.02D)
-          .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.3f, 1.4f);
+      ExcavationFidelity.cue(this, p.eyeLocation(), "wet_onset", FxArgs.builder()
+              .vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.SPLASH, 5, 0, 0.2D, 0, 0.3D, 0.02D)
+              .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.3f, 1.4f));
     }
   }
 
@@ -192,10 +198,11 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
   }
 
   static void bonusFx(Adaptation<?> owner, Loc drop, ItemRef bonus, PlayerRef cause) {
-    Fx.now(owner, drop, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .particle(Particles.SPLASH, 8, 0, 0, 0, 0.25D, 0.01D)
-        .particle(Particles.itemCrack(bonus), 3, 0, 0.1D, 0, 0.15D, 0.02D)
-        .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, 1.2f, Sounds.ENTITY_ITEM_PICKUP, 0.4f, 1.5f);
+    ExcavationFidelity.cue(owner, drop, "mud_fleck", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.SPLASH, 8, 0, 0, 0, 0.25D, 0.01D)
+            .particle(Particles.itemCrack(bonus), 3, 0, 0.1D, 0, 0.15D, 0.02D)
+            .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, 1.2f, Sounds.ENTITY_ITEM_PICKUP, 0.4f, 1.5f));
   }
 
   @ConfigDescription("Bonus drops from muddy blocks, plus haste while digging in water or rain.")

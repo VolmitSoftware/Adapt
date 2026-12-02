@@ -1,0 +1,32 @@
+{
+  "ramp": [
+    "#4a3a13",
+    "#7d611f",
+    "#c39831",
+    "#daceb0"
+  ],
+  "accent": "#e8dcba",
+  "emissive": false,
+  "sprites": [
+    "mote",
+    "droplet"
+  ],
+  "particles": {},
+  "sounds": {
+    "xp_shield": {
+      "subtitle": "Experience shield flares",
+      "variants": [
+        {
+          "event": "minecraft:entity.experience_orb.pickup",
+          "pitch": 0.6,
+          "volume": 0.8
+        },
+        {
+          "event": "minecraft:block.amethyst_block.chime",
+          "pitch": 1.2,
+          "volume": 0.8
+        }
+      ]
+    }
+  }
+}

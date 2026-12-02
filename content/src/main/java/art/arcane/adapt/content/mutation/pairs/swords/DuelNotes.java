@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +29,8 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Discovery, third ability: in a duel each sword hit shows the foe's health, and once enough hits
@@ -88,16 +93,23 @@ public final class DuelNotes extends PairAbility<DuelNotes.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * multiplier);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 6, 0.2D, 0.4D, 0.2D, 0.2D, 0D);
+    cue(target.location().add(0, 1, 0), FxCue.of(SwordsPairCues.DUEL_NOTES), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter
+        .particle(Particles.ENCHANT, 6, 0.2D, 0.4D, 0.2D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 
   private static void showHealth(PlayerRef player, LivingRef target, double incoming) {
     double left = Math.max(0D, target.health() - incoming);
+    double max = Math.max(1D, SwordDuels.maxHealth(target));
+    if (FidelityKit.privateLayer(target, SwordsDeclarations.LAYER_DUEL_HEALTH, player, null,
+        (int) Math.round(100D * left / max), HEALTH_BAR_TICKS)) {
+      return;
+    }
     HudStatus.show(player, TextFormat.RED + Format.f(left, 1) + TextFormat.GRAY + " / "
         + TextFormat.RED + Format.f(SwordDuels.maxHealth(target), 1));
   }
+
+  private static final int HEALTH_BAR_TICKS = 100;
 
   private record Notes(UUID target, int hits, long at) {
   }

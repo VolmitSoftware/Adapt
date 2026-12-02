@@ -28,16 +28,20 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -165,10 +169,11 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
         }
       });
       xp(p, getConfig().xpOnBonusDrop);
-      fx(dropAt, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+      cue(dropAt, new FxCue(NetherDeclarations.Cues.BRIMSTONE_GRIT, FxArgs.EMPTY), FxPriority.GAMEPLAY,
+          FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .burst(Particles.LAVA, 3, 0.25D)
           .particle(Particles.CRIT, 4, 0D, 0.1D, 0D, 0.2D, 0.1D)
-          .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.6F, 1.3F);
+          .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.6F, 1.3F));
     });
   }
 

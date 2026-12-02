@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.brewing.BrewingLingering;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,7 +49,11 @@ public final class WildIngredients extends PairAbility<WildIngredients.Config> {
     super(slot, Config.class, Id.minecraft("poppy"));
     for (Flower flower : FLOWERS) {
       ItemRef result = Potions.vanilla(Potions.Type.REGULAR, AWKWARD);
-      result.setPotionContents(PotionContents.of(AWKWARD).withCustomEffects(List.of(EffectInstance.of(flower.effect(), 600, 0))));
+      if (BrewingDeclarations.registered()) {
+        result = Potions.vanilla(Potions.Type.REGULAR, BrewingDeclarations.tincture(flower.flower()));
+      } else {
+        result.setPotionContents(PotionContents.of(AWKWARD).withCustomEffects(List.of(EffectInstance.of(flower.effect(), 600, 0))));
+      }
       BrewingRecipe recipe = new BrewingRecipe(Id.adapt("brewing-wild-" + flower.flower().path().replace('_', '-')),
           flower.flower(), Potions.vanilla(Potions.Type.REGULAR, AWKWARD), result, 400, 20);
       recipes.add(recipe);
@@ -82,13 +90,17 @@ public final class WildIngredients extends PairAbility<WildIngredients.Config> {
       ItemRef bottle = stand.get().bottle(slot);
       bottle.setPotionContents(unlocked ? PotionContents.of(AWKWARD).withCustomEffects(
           List.of(EffectInstance.of(FLOWERS.get(index).effect(), ticks, 0))) : PotionContents.of(AWKWARD));
+      if (unlocked) {
+        ItemVariants.apply(bottle, ItemVariants.PETALS);
+      }
       stand.get().setBottle(slot, bottle);
     }
     if (!unlocked) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SPORE_BLOSSOM_AIR, 10, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.PETAL_BURST), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.SPORE_BLOSSOM_AIR, 10, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

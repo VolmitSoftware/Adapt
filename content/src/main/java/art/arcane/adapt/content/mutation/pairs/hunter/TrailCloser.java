@@ -4,11 +4,19 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -46,7 +54,17 @@ public final class TrailCloser extends PairAbility<TrailCloser.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    SwordsLungeStrike.surge(use.player(), byLevel(getConfig().extraBlocksByLevel, use.level()) * getConfig().surgePerBlock, 0D);
+    PlayerRef player = use.player();
+    double surge = byLevel(getConfig().extraBlocksByLevel, use.level()) * getConfig().surgePerBlock;
+    if (KernelGrants.available()) {
+      SwordsLungeStrike.surge(player, surge, 0D, SwordsLungeStrike.PUSH);
+      if (use.target() != null) {
+        cue(use.target(), new FxCue(HunterPairCues.TRAIL_CLOSER, FxArgs.builder().number("mid", use.target().height() * 0.5D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter emitter) -> emitter.burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
+      }
+      return Outcome.INSTANT;
+    }
+    SwordsLungeStrike.surge(player, surge, 0D);
     return Outcome.INSTANT;
   }
 

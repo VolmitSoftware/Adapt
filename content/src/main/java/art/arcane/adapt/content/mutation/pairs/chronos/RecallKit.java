@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param <C> the ability's config
  */
 public abstract class RecallKit<C extends PairAbility.Config> extends PairAbility<C> {
+  private Subscription triggerHook = Subscription.NONE;
   public static final Id CLOCK = Id.minecraft("clock");
   private static final long LANDING_TICKS = 2L;
   private final Map<UUID, Ready> ready = new ConcurrentHashMap<>();
@@ -58,6 +61,22 @@ public abstract class RecallKit<C extends PairAbility.Config> extends PairAbilit
 
   /** Forgets what the ability keeps for a player who left. */
   protected void forget(UUID player) {
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    Subscription before = ChronosRewind.PRESSES.before(this, this::watch);
+    Subscription after = ChronosRewind.PRESSES.after(this, this::settle);
+    triggerHook = () -> {
+      before.cancel();
+      after.cancel();
+    };
+  }
+
+  @Override
+  public void unregister() {
+    triggerHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.LOWEST)

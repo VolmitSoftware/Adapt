@@ -5,6 +5,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.crafting.CraftingProvisioner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -29,6 +32,7 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
 import java.util.List;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /** Crafting leading Taming, second ability: food you craft with Provisioner feeds your pets, healing well and speeding them. */
 public final class CraftedTreats extends PairAbility<CraftedTreats.Config> {
@@ -83,10 +87,11 @@ public final class CraftedTreats extends PairAbility<CraftedTreats.Config> {
     pet.setHealth(Math.min(max, pet.health() + getConfig().healing));
     pet.addEffect(EffectInstance.of(SPEED, (int) (byLevel(getConfig().speedMillisByLevel, use.level()) / 50L),
         getConfig().speedAmplifier));
+    FidelityKit.fly(treat.copyWithAmount(1), player.eyeLocation(), pet);
     player.inventory().setMainHand(treat.amount() > 1 ? treat.copyWithAmount(treat.amount() - 1)
         : AdaptApi.platform().host().items().empty());
-    fx(pet.location().add(0, pet.height() * 0.7D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.HEART, 3, 0, 0.2D, 0, 0.25D, 0.02D);
+    cue(pet.location().add(0, pet.height() * 0.7D, 0), FxCue.of(CraftingPairCues.TREAT_EAT), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx.particle(Particles.HEART, 3, 0, 0.2D, 0, 0.25D, 0.02D));
     return Outcome.INSTANT;
   }
 

@@ -4,15 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,8 +38,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * stacks hold with no grace timer while you walk to the next mob.
  */
 public final class HeldCombo extends PairAbility<HeldCombo.Config> {
+  private static final Id CUE = Id.adapt("chronos/held_combo");
+
   private static final long REFRESH_TICKS = 4L;
+  private static final String HUD_KEY = "held_combo";
   private final Map<UUID, Long> holds = new ConcurrentHashMap<>();
+  private Subscription bound = Subscription.NONE;
 
   public HeldCombo(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chainmail_boots"));
@@ -42,10 +54,22 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
     statLore(v, Format.duration(byLevel(getConfig().heldMillisByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.CLOCK, this::bound);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() != InteractAction.PHYSICAL && player.isSneaking() && RecallKit.holdsClock(player)
+    if (e.action() != InteractAction.PHYSICAL && BindingRoute.vanilla(player, ChronosDeclarations.CLOCK)
+        && player.isSneaking() && RecallKit.holdsClock(player)
         && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
     }
@@ -54,6 +78,12 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     holds.remove(e.player().uuid());
+  }
+
+  private void bound(PlayerRef player) {
+    if (getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
+    }
   }
 
   @Override
@@ -69,14 +99,23 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
     }
     long window = chain.getComboWindowMillis(chainLevel);
     long now = System.currentTimeMillis();
-    if (chain.combo.stacks(player, window, now) <= 0) {
+    int stacks = chain.combo.stacks(player, window, now);
+    if (stacks <= 0) {
       return Outcome.MISSED;
     }
     long until = now + byLevel(getConfig().heldMillisByLevel, use.level());
     holds.put(player.uuid(), until);
+    int ticks = (int) Math.max(1L, (until - now) / 50L);
+    ChronosFidelity.hud(player, HudWidgets.COUNTER, HUD_KEY, ticks, FxArgs.builder()
+        .integer(HudWidgets.COUNT, stacks)
+        .flag(HudWidgets.FROZEN, true)
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
+    ChronosFidelity.hud(player, HudWidgets.CLOSING_ARC, HUD_KEY, ticks, FxArgs.builder()
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
     hold(player, chain, chainLevel, until);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.WAX_ON, 8, 0, 0.3D, 0, 0.3D, 0.02D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.WAX_ON, 8, 0, 0.3D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -88,7 +127,10 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
     }
     long window = chain.getComboWindowMillis(chainLevel);
     if (now >= until || chain.combo.stacks(player, window, now) <= 0) {
-      holds.remove(player.uuid(), until);
+      if (holds.remove(player.uuid(), until) && now < until) {
+        ChronosFidelity.endHud(player, HudWidgets.COUNTER, HUD_KEY);
+        ChronosFidelity.endHud(player, HudWidgets.CLOSING_ARC, HUD_KEY);
+      }
       return;
     }
     chain.combo.hold(player, chain.getMaxStacks(chainLevel), window, now);

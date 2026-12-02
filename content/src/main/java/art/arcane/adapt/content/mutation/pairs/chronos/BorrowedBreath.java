@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +26,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +37,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * you still owe when you reach air is forgiven.
  */
 public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
+  private static final Id CUE = Id.adapt("chronos/borrowed_breath");
+  private static final String WATER_BAND = "debt_water";
+  private static final Rgb WATER = new Rgb(70, 130, 220);
+
   private final Map<UUID, Double> breath = new ConcurrentHashMap<>();
 
   public BorrowedBreath(MutationSlot slot) {
@@ -70,9 +80,15 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
     double deferred = e.damage() * byLevel(getConfig().deferShareByLevel, use.level());
     e.setDamage(e.damage() - deferred);
     GuardKit.owe(player, deferred, getConfig().paybackPulses);
-    breath.merge(player.uuid(), deferred, Double::sum);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D);
+    double held = breath.merge(player.uuid(), deferred, Double::sum);
+    int ticks = (getConfig().paybackPulses + 1) * 20;
+    ChronosFidelity.hourglass(player, WATER_BAND, held / Math.max(1D, player.maxHealth()), false, WATER, ticks);
+    ChronosFidelity.hud(player, HudWidgets.AIR_ROW, WATER_BAND, 30, FxArgs.builder()
+        .number(HudWidgets.VALUE, 1D - (player.remainingAir() / (double) Math.max(1, player.maximumAir())))
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.BUBBLE, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -95,6 +111,9 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
     Double held = breath.remove(player.uuid());
     if (held != null) {
       GuardKit.forgive(player, Math.min(held, GuardKit.owed(player)));
+      // the forgiven water band drains out of the glass
+      ChronosFidelity.hourglass(player, WATER_BAND, held / Math.max(1D, player.maxHealth()), false, WATER, 20);
+      ChronosFidelity.endHud(player, HudWidgets.AIR_ROW, WATER_BAND);
     }
   }
 
@@ -105,7 +124,10 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDeathEvent e) {
-    breath.remove(e.player().uuid());
+    if (breath.remove(e.player().uuid()) != null) {
+      ChronosFidelity.endHud(e.player(), HudWidgets.HOURGLASS, WATER_BAND);
+      ChronosFidelity.endHud(e.player(), HudWidgets.AIR_ROW, WATER_BAND);
+    }
   }
 
   @ConfigDescription("Borrowed Time also defers drowning damage, and what is left of it is forgiven when you surface.")

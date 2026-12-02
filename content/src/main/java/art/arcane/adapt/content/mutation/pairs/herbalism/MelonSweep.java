@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -25,6 +30,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -65,6 +71,34 @@ public final class MelonSweep extends PairAbility<MelonSweep.Config> {
     fire(player, null, block.center(), Mutations.farmed(block), block);
   }
 
+  /** The patch breaks outward along its connections and the slices fly to the inventory; false where waves are not drawn. */
+  private boolean wave(PlayerRef player, BlockRef start, ItemRef axe, List<BlockRef> patch) {
+    if (!ExcavationFidelity.waves() || patch.isEmpty()) {
+      return false;
+    }
+    List<BlockRef> ordered = new ArrayList<>(patch);
+    ordered.sort(Comparator.comparingDouble((BlockRef fruit) -> fruit.center().distanceSquared(start.center())));
+    boolean started = ExcavationFidelity.breakWave(player, ordered, 1, 3, (BlockRef fruit) -> {
+      if (Mutations.farmed(fruit) || !canBlockBreak(player, fruit.location())
+          || !ProtectionProbes.attemptBlockBreakProbe(player, fruit) || fruit.isAir()) {
+        return;
+      }
+      List<ItemRef> drops = fruit.drops(axe, player);
+      Id kind = fruit.type();
+      fruit.setType(Id.minecraft("air"), true);
+      HerbalismFidelity.cue(this, fruit.center(), "melon_split", FxArgs.builder().id("block", kind).build(),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+              .particle(Particles.HAPPY_VILLAGER, 3, 0, 0.3D, 0, 0.3D, 0.02D));
+      for (ItemRef drop : drops) {
+        ExcavationFinds.surface(player, fruit.center(), drop, null);
+      }
+    }, null);
+    if (started) {
+      fx(start.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ITEM_AXE_STRIP, 0.6F, 1.2F);
+    }
+    return started;
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     BlockRef start = context(BlockRef.class);
@@ -73,6 +107,9 @@ public final class MelonSweep extends PairAbility<MelonSweep.Config> {
       return Outcome.MISSED;
     }
     ItemRef axe = player.inventory().mainHand();
+    if (wave(player, start, axe, patch(start, byLevel(getConfig().fruitByLevel, use.level())))) {
+      return Outcome.INSTANT;
+    }
     int harvested = 0;
     for (BlockRef fruit : patch(start, byLevel(getConfig().fruitByLevel, use.level()))) {
       if (Mutations.farmed(fruit) || !canBlockBreak(player, fruit.location())

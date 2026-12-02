@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -34,6 +40,8 @@ import java.util.UUID;
  * full charge raises one boot enchantment a level past its normal cap.
  */
 public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
+  private static final Id CUE_ETCH = Id.adapt("agility/rune_etch");
+  private static final Id LAYER_RUNES = LayerLook.declare(Id.adapt("agility/boot_runes"), LayerLook.item(LayerLook.Anchor.FEET));
   private static final DataKey<Double> CHARGE = DataKey.adapt("agility_roadworn_charge", DataCodecs.DOUBLE);
   private static final Map<Id, Integer> CAPS = caps();
   private final Map<UUID, Double> pending = playerState();
@@ -69,10 +77,15 @@ public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
       return;
     }
     pending.remove(player.uuid());
-    double charge = boots.data().getOrDefault(CHARGE, 0D) + held;
-    boots.data().set(CHARGE, charge);
+    double full = byLevel(getConfig().blocksPerLevelByLevel, getActiveLevel(player));
+    double charge = charge(boots) + held;
+    store(boots, charge, full);
     player.inventory().setArmor(EquipmentSlot.FEET, boots);
-    if (charge >= byLevel(getConfig().blocksPerLevelByLevel, getActiveLevel(player))) {
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(LAYER_RUNES).item(boots)
+          .value((int) Math.round(100D * Math.min(1D, charge / Math.max(1D, full)))));
+    }
+    if (charge >= full) {
       fire(player, null, player.location(), false);
     }
   }
@@ -89,12 +102,28 @@ public final class RoadwornRunes extends PairAbility<RoadwornRunes.Config> {
       return Outcome.MISSED;
     }
     boots.setEnchantment(raised, boots.enchantmentLevel(raised) + 1);
-    boots.data().set(CHARGE, 0D);
+    store(boots, 0D, byLevel(getConfig().blocksPerLevelByLevel, use.level()));
     player.inventory().setArmor(EquipmentSlot.FEET, boots);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), AgilityMoves.cue(CUE_ETCH, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .helix(Particles.ENCHANT, 0.6D, 1.6D, 16, 0D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.2F);
+        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.2F));
     return Outcome.INSTANT;
+  }
+
+  /** Blocks charged on the boots: the registered road charge where the game has it, the item data otherwise. */
+  private static double charge(ItemRef boots) {
+    if (Declarations.registered()) {
+      return AgilityDeclarations.ROAD_CHARGE.read(boots).map(AgilityDeclarations.RoadCharge::blocks).orElse(0D);
+    }
+    return boots.data().getOrDefault(CHARGE, 0D);
+  }
+
+  private static void store(ItemRef boots, double charge, double full) {
+    if (Declarations.registered()) {
+      AgilityDeclarations.ROAD_CHARGE.write(boots, new AgilityDeclarations.RoadCharge(charge, full));
+      return;
+    }
+    boots.data().set(CHARGE, charge);
   }
 
   /** The first boot enchantment on the boots still below its cap plus {@code past}, or null. */

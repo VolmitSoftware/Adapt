@@ -18,6 +18,8 @@ List<String> composer = [
 List<String> screens = [
     'art/arcane/adapt/client/screen/**',
     'art/arcane/adapt/client/state/**',
+    'art/arcane/adapt/client/hud/HudMotion.java',
+    'art/arcane/adapt/client/hud/HudStatusEntry.java',
     'art/arcane/adapt/client/net/FeedbackSink.java',
     'art/arcane/adapt/client/net/RouteSink.java',
     'art/arcane/adapt/client/ui/LegacyRun.java',
@@ -135,11 +137,5 @@ tasks.register('bakeZip', JavaExec) {
     // The Bukkit build declares the Adapt version; every project is configured before this runs.
     doFirst {
         args(builtinAssets.absolutePath, out.absolutePath, project(':bukkit').version.toString())
-    }
-    // The zip's SHA-1 beside it, which mod builds take as -PpackSha1File for their stock hash.
-    doLast {
-        File zip = new File(out, "Adapt Pack v${project(':bukkit').version}.zip")
-        new File(out, "Adapt Pack v${project(':bukkit').version}.sha1").text =
-            java.security.MessageDigest.getInstance('SHA-1').digest(zip.bytes).encodeHex().toString() + '\n'
     }
 }

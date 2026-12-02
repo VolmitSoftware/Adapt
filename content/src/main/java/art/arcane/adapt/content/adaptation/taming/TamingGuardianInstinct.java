@@ -26,7 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +36,8 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -112,7 +115,7 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
       return;
     }
 
-    if (!interceptor.intercept(owner, damage, getInterceptRadius(level), getPetReduction(level), getConfig().leapStrength)) {
+    if (!interceptor.intercept(owner, e.damager(), damage, getInterceptRadius(level), getPetReduction(level), getConfig().leapStrength)) {
       return;
     }
 
@@ -123,16 +126,19 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
   }
 
   static void interceptFx(Adaptation<?> owner, PlayerRef p, Loc ownerChest) {
-    Fx.now(owner, ownerChest, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .dustBurst(Rgb.of(0x8FD3FF), 4, 0.3D, 1.0F)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.1F, Sounds.ENTITY_WOLF_HURT, 0.4F, 1.3F);
+    GuardFx.cue(owner, ownerChest, TamingDeclarations.CUE_GUARD_BRACE,
+        FxArgs.builder().vector("direction", p.location().direction()).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .dustBurst(Rgb.of(0x8FD3FF), 4, 0.3D, 1.0F)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.1F, Sounds.ENTITY_WOLF_HURT, 0.4F, 1.3F));
   }
 
   public static void leapFx(Adaptation<?> owner, PlayerRef p, LivingRef pet, Loc ownerChest) {
-    Fx.now(owner, pet, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 6, 0.25D)
-        .line(Particles.CRIT, ownerChest.x(), ownerChest.y(), ownerChest.z(), 6)
-        .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.4F);
+    GuardFx.cue(owner, pet, TamingDeclarations.CUE_INTERCEPT, FxArgs.builder().vector("to", ownerChest.position()).build(),
+        FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter
+            .burst(Particles.CRIT, 6, 0.25D)
+            .line(Particles.CRIT, ownerChest.x(), ownerChest.y(), ownerChest.z(), 6)
+            .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.4F));
   }
 
   private double getInterceptChance(int level) {

@@ -4,14 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.field.Anchor;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -31,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -38,19 +44,23 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 
 /**
  * Excavation leading Enchanting, third ability: drop a cursed item into a hole you dug and fill it in. After a while
- * it works its way back up with its curses gone, as Curse Cleansing cleans it. An item still buried when the server
- * stops comes straight back up.
+ * it works its way back up with its curses gone, as Curse Cleansing cleans it. Where a persistent anchor holds the
+ * burial it stays buried through restarts and chunk unloads; without one it comes straight back up when the server
+ * stops.
  */
 public final class BuriedCurse extends PairAbility<BuriedCurse.Config> {
   private static final Set<Id> CURSES = Set.of(Id.minecraft("binding_curse"), Id.minecraft("vanishing_curse"));
   private static final int HOLES = 8;
   private final Map<UUID, Deque<Hole>> holes = new ConcurrentHashMap<>();
-  private final Set<Buried> buried = ConcurrentHashMap.newKeySet();
+  private static final Id CHANNEL = ExcavationFidelity.cueId("buried_curse");
+  private static final char DUE = '@';
+  private final Map<String, Buried> buried = new ConcurrentHashMap<>();
+  private Subscription returns = Subscription.NONE;
 
   private record Hole(UUID world, int x, int y, int z, long until) {
   }
 
-  private record Buried(Loc at, ItemRef item) {
+  private record Buried(String key, Loc at, ItemRef item, Optional<Anchor> anchor) {
   }
 
   public BuriedCurse(MutationSlot slot) {
@@ -105,9 +115,28 @@ public final class BuriedCurse extends PairAbility<BuriedCurse.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    AnchorPort port = AnchorPort.current();
+    if (!port.available()) {
+      return;
+    }
+    returns = port.onLoad(CHANNEL, this::resume);
+    for (Anchor anchor : port.find(CHANNEL)) {
+      resume(anchor);
+    }
+  }
+
+  @Override
   public void unregister() {
-    for (Buried item : new ArrayList<>(buried)) {
-      surface(item);
+    returns.cancel();
+    returns = Subscription.NONE;
+    for (Buried item : new ArrayList<>(buried.values())) {
+      if (item.anchor().filter(Anchor::active).isPresent()) {
+        buried.remove(item.key(), item);
+      } else {
+        surface(item);
+      }
     }
     super.unregister();
   }
@@ -127,26 +156,66 @@ public final class BuriedCurse extends PairAbility<BuriedCurse.Config> {
       if (taken >= limit || !(entity instanceof ItemEntityRef drop) || !cursed(drop.item())) {
         continue;
       }
-      Buried item = new Buried(up, drop.item().copy());
+      ItemRef held = drop.item().copy();
       drop.remove();
-      buried.add(item);
+      String key = drop.uuid().toString() + DUE + (System.currentTimeMillis() + delay * 50L);
+      Optional<Anchor> anchor = ExcavationFidelity.anchor(up, "buried_curse", key, "buried_curse", FxArgs.EMPTY, 0,
+          held);
+      Buried item = new Buried(key, up, held, anchor);
+      buried.put(key, item);
       AdaptApi.scheduler().runAt(up, () -> surface(item), delay);
       taken++;
     }
     return taken > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private void surface(Buried item) {
-    if (!buried.remove(item)) {
+  /** Takes back a burial whose anchor is loaded again, and surfaces it when it is due. */
+  private void resume(Anchor anchor) {
+    String key = anchor.key();
+    if (!anchor.active() || buried.containsKey(key)) {
       return;
     }
-    ItemRef clean = item.item().copy();
+    Optional<ItemRef> held = anchor.item();
+    if (held.isEmpty()) {
+      anchor.remove();
+      return;
+    }
+    Buried item = new Buried(key, anchor.location(), held.get(), Optional.of(anchor));
+    buried.put(key, item);
+    long left = Math.max(1L, (due(key) - System.currentTimeMillis()) / 50L);
+    AdaptApi.scheduler().runAt(item.at(), () -> surface(item), left);
+  }
+
+  private void surface(Buried item) {
+    Loc at = item.at();
+    boolean anchored = item.anchor().filter(Anchor::active).isPresent();
+    if (anchored && !at.world().isChunkLoaded(at.blockX() >> 4, at.blockZ() >> 4)) {
+      buried.remove(item.key(), item);
+      return;
+    }
+    if (!buried.remove(item.key(), item)) {
+      return;
+    }
+    ItemRef clean = item.anchor().flatMap(Anchor::item).orElse(item.item()).copy();
+    item.anchor().ifPresent(Anchor::remove);
     for (Id curse : CURSES) {
       clean.removeEnchantment(curse);
     }
-    item.at().world().dropItemNaturally(item.at().position(), clean);
-    Fx.now(this, item.at(), FxPriority.TRANSITION, FxKind.AESTHETIC, null)
-        .particle(Particles.ENCHANT, 16, 0, 0.3D, 0, 0.4D, 0.3D);
+    at.world().dropItemNaturally(at.position(), clean);
+    ExcavationFidelity.cue(this, at, "curse_surface", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, null,
+        (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 16, 0, 0.3D, 0, 0.4D, 0.3D));
+  }
+
+  static long due(String key) {
+    int split = key.lastIndexOf(DUE);
+    if (split < 0) {
+      return 0L;
+    }
+    try {
+      return Long.parseLong(key.substring(split + 1));
+    } catch (NumberFormatException unreadable) {
+      return 0L;
+    }
   }
 
   private static boolean cursed(ItemRef item) {

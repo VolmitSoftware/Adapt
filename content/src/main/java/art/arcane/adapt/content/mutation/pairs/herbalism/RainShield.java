@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -82,7 +85,8 @@ public final class RainShield extends PairAbility<RainShield.Config> {
     e.setDamage(Math.max(0D, e.damage() - byLevel(getConfig().soakByLevel, use.level())));
     refunds.put(player.uuid(), new Pantry(player.foodLevel(), player.saturation(),
         byLevel(getConfig().refundFoodByLevel, use.level())));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SPLASH, 8, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("herbalism/rain_shield"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

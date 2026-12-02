@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +13,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDuration;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -20,10 +25,12 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -37,6 +44,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * placements, brews faster, and its potions come out with Lingering Brew's longer times.
  */
 public final class SealedStillroom extends PairAbility<SealedStillroom.Config> {
+  private static final String CHANNEL = "architect/sealed_stillroom";
+  private static final Rgb SEAL = Rgb.of(0xB58CFF);
+  private static final int TRACE_TICKS = 30;
+  private static final int MAX_TRACE = 96;
   private static final Id BREWING_STAND = Id.minecraft("brewing_stand");
   private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST,
       BlockFace.UP, BlockFace.DOWN};
@@ -87,6 +98,10 @@ public final class SealedStillroom extends PairAbility<SealedStillroom.Config> {
     int level = getActiveLevel(owner);
     if (level > 0 && sealed(stand, owner, level)) {
       int ticks = (int) Math.round(20D * byLevel(getConfig().fasterByLevel, level));
+      TimePort time = TimePort.current();
+      if (time.blocksAvailable() && time.accelerate(stand, 1.0D + ticks / 20.0D, 20)) {
+        return;
+      }
       brewing.get().setBrewingTime(Math.max(1, brewing.get().brewingTime() - ticks));
     }
   }
@@ -106,7 +121,8 @@ public final class SealedStillroom extends PairAbility<SealedStillroom.Config> {
     if (e == null || BrewingDuration.extendAll(e.results(), 0D, getConfig().durationMultiplier, false) <= 0) {
       return Outcome.MISSED;
     }
-    fx(e.block().center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.WITCH, 8, 0.4D);
+    cue(e.block().center(), FxCue.of(ArchitectDeclarations.Cues.FILL_WAVE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback.burst(Particles.WITCH, 8, 0.4D));
     return Outcome.INSTANT;
   }
 
@@ -121,8 +137,14 @@ public final class SealedStillroom extends PairAbility<SealedStillroom.Config> {
       return true;
     }
     int size = (int) byLevel(getConfig().roomSizeByLevel, level);
-    boolean sealed = enclosed(stand, owner, size);
+    List<BlockRef> walls = new ArrayList<>();
+    boolean sealed = enclosed(stand, owner, size, walls);
     if (sealed) {
+      if (until == null && ArchitectMarks.renders(owner)) {
+        for (int i = 0; i < Math.min(MAX_TRACE, walls.size()); i++) {
+          ArchitectMarks.block(owner, CHANNEL, walls.get(i), SEAL, TRACE_TICKS);
+        }
+      }
       sealedChecked.put(stand, now + getConfig().recheckMillis);
     } else {
       sealedChecked.remove(stand);
@@ -130,7 +152,7 @@ public final class SealedStillroom extends PairAbility<SealedStillroom.Config> {
     return sealed;
   }
 
-  private boolean enclosed(BlockRef stand, PlayerRef owner, int size) {
+  private boolean enclosed(BlockRef stand, PlayerRef owner, int size, List<BlockRef> walls) {
     Set<BlockRef> seen = new HashSet<>();
     Deque<BlockRef> open = new ArrayDeque<>();
     open.add(stand);
@@ -152,6 +174,8 @@ public final class SealedStillroom extends PairAbility<SealedStillroom.Config> {
           open.add(neighbor);
         } else if (!placed.placedBy(neighbor, owner.uuid())) {
           return false;
+        } else {
+          walls.add(neighbor);
         }
       }
     }

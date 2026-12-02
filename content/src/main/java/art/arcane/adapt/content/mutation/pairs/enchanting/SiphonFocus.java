@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -11,9 +12,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,6 +70,10 @@ public final class SiphonFocus extends PairAbility<SiphonFocus.Config> {
     Focus last = focus.get(player.uuid());
     int stacks = last != null && last.target().equals(victim.uuid()) && now - last.at() <= getConfig().decayMillis ? last.stacks() + 1 : 1;
     focus.put(player.uuid(), new Focus(victim.uuid(), stacks, now));
+    EnchantingCues.play(this, victim.location().add(0, victim.height() * 0.5D, 0), EnchantingDeclarations.CUE_GEAR_GLYPHS,
+        FxArgs.builder().integer("count", Math.min(2 + stacks * 2, 16)).build(), FxPriority.COMBAT, player,
+        (FxEmitter ignored) -> {
+        });
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -97,8 +104,9 @@ public final class SiphonFocus extends PairAbility<SiphonFocus.Config> {
       return Outcome.MISSED;
     }
     e.drops().add(book);
-    fx(e.entity().location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0);
+    EnchantingCues.play(this, e.entity().location().add(0, 1D, 0), EnchantingDeclarations.CUE_SIPHON_BOOK, FxArgs.EMPTY, FxPriority.COMBAT, use.player(),
+        (FxEmitter fx) -> fx
+            .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0));
     return Outcome.INSTANT;
   }
 

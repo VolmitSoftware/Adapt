@@ -18,6 +18,13 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import java.util.function.Predicate;
+import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -54,6 +61,7 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
 
   private static final int STONECUTTER_LEVELS = 1;
   private static final Id STONECUTTER = Id.minecraft("stonecutter");
+  private Subscription stonecutterKey = Subscription.NONE;
 
   public ArchitectStonecutterSavant() {
     super(ID);
@@ -78,7 +86,7 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, OFFHAND);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, OFFHAND), OFFHAND);
   }
 
 
@@ -100,7 +108,7 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
     }
 
     PlayerRef p = e.player();
-    if (!p.isSneaking()) {
+    if (!BindingRoute.vanilla(p, ArchitectDeclarations.BIND_STONECUTTER) || !p.isSneaking()) {
       return;
     }
 
@@ -109,19 +117,35 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
     if (ItemKinds.isItem(hand) && !hand.isEmpty()) {
       return;
     }
+    open(p, PlayerRef::isSneaking);
+  }
 
-    if (!hasStonecutter(inventory) || (preferenceEnabled(p, OFFHAND) && !STONECUTTER.equals(inventory.offHand().type()))) {
+  @Override
+  protected void onRuntimeActivated() {
+    stonecutterKey = BindingRoute.on(this, ArchitectDeclarations.BIND_STONECUTTER, (PlayerRef player) -> open(player, null));
+  }
+
+  @Override
+  public void unregister() {
+    stonecutterKey.cancel();
+    stonecutterKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private void open(PlayerRef p, @Nullable Predicate<PlayerRef> requirement) {
+    PlayerInventoryRef inventory = p.inventory();
+    if (!hasStonecutter(inventory) || (BindingRoute.inputOn(this, p, OFFHAND) && !STONECUTTER.equals(inventory.offHand().type()))) {
       return;
     }
-    if (resolveInteractContext(p, p.location(), PlayerRef::isSneaking) == null) {
+    if (resolveInteractContext(p, p.location(), requirement) == null) {
       return;
     }
 
     withPlayerThread(p, () -> {
       p.openStation(CraftingStation.STONECUTTER);
-      fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+      cue(p.location(), FxCue.of(ArchitectDeclarations.Cues.SAVANT_BLADE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .helix(Particles.ENCHANT, 0.5D, 1.6D, 12, 0)
-          .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8f, 1.4f, Sounds.BLOCK_STONE_PLACE, 0.4f, 0.8f);
+          .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8f, 1.4f, Sounds.BLOCK_STONE_PLACE, 0.4f, 0.8f));
       addStat(p, "architect.stonecutter-savant.uses", 1);
       xp(p, getConfig().xpPerUse);
     });

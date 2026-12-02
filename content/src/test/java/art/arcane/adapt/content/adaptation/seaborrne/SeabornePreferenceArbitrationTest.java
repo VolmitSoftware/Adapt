@@ -3,6 +3,8 @@ package art.arcane.adapt.content.adaptation.seaborrne;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.content.input.FakeBindings;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.TestContent;
 import art.arcane.volmlib.util.collection.KList;
@@ -47,6 +49,20 @@ class SeabornePreferenceArbitrationTest extends AdaptTestBase {
     assertThat(hydro.reservesSneak(player)).isTrue();
     doReturn(0).when(hydro).getActiveLevel(player);
     assertThat(hydro.reservesSneak(player)).isFalse();
+  }
+
+  @Test
+  void rebindingEitherJetOrDashEndsTheSharedSneak() {
+    PlayerRef player = mock(PlayerRef.class);
+    FakeBindings keys = FakeBindings.install();
+    try {
+      assertThat(SeaborneHydroJet.sharesSneak(player)).isTrue();
+      keys.rebind(SeaborneDeclarations.Bindings.TIDE_DASH);
+      assertThat(SeaborneHydroJet.sharesSneak(player)).isFalse();
+    } finally {
+      FakeBindings.uninstall();
+    }
+    assertThat(SeaborneHydroJet.sharesSneak(player)).isTrue();
   }
 
   @Test

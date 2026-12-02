@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -94,6 +95,7 @@ public final class PotionSplice extends PairAbility<PotionSplice.Config> {
     PotionContents contents = spliced.potionContents().orElse(PotionContents.EMPTY);
     spliced.setPotionContents(contents.withPotion(null).withCustomEffects(List.of(EffectInstance.of(longer.type(), ticks,
         Math.max(longer.amplifier(), shorter.amplifier())))));
+    ItemVariants.apply(spliced, ItemVariants.POTION_SPLICE);
     return spliced;
   }
 

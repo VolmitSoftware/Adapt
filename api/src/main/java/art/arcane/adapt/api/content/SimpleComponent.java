@@ -2,6 +2,7 @@ package art.arcane.adapt.api.content;
 
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.advancement.Milestone;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -339,6 +341,18 @@ public abstract sealed class SimpleComponent<T> implements ContentComponent perm
   /** A timeline that follows {@code entity}. */
   protected final FxTimeline timeline(EntityRef entity, FxKind kind, @Nullable PlayerRef cause) {
     return runtime().timeline(entity, kind, cause);
+  }
+
+  /** A named cue at {@code location}; {@code fallback} draws it for viewers whose client does not know the cue. */
+  protected final void cue(Loc location, FxCue cue, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                           Consumer<FxEmitter> fallback) {
+    runtime().cue(location, cue, priority, kind, cause, fallback);
+  }
+
+  /** As {@link #cue(Loc, FxCue, FxPriority, FxKind, PlayerRef, Consumer)}, at {@code entity}. */
+  protected final void cue(EntityRef entity, FxCue cue, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                           Consumer<FxEmitter> fallback) {
+    runtime().cue(entity, cue, priority, kind, cause, fallback);
   }
 
   /** One {@link FxKind#AESTHETIC} sound with no causing player; prefer the overload that states the kind. */

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -28,8 +32,10 @@ import java.util.UUID;
  * nearby lose your trail as you go.
  */
 public final class ShadowDash extends PairAbility<ShadowDash.Config> {
+  private static final Id CUE_SMOKE = Id.adapt("agility/shadow_dash");
+  private static final int SMOKE_TICKS = 40;
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Integer> used = playerState();
 
   public ShadowDash(MutationSlot slot) {
@@ -44,17 +50,19 @@ public final class ShadowDash extends PairAbility<ShadowDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (!dashes.dashed(e)) {
-      return;
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onDash(PlayerRef player) {
     if (!hidden(player)) {
       used.remove(player.uuid());
       return;
@@ -82,7 +90,11 @@ public final class ShadowDash extends PairAbility<ShadowDash.Config> {
       return Outcome.MISSED;
     }
     used.merge(player.uuid(), 1, Integer::sum);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 8, 0.4D);
+    if (DecoyPort.current().available()) {
+      DecoyPort.current().spawn(player, player.location(), DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
+          .lifetimeTicks(SMOKE_TICKS).lureRadius(radius).hitsToBreak(1).build());
+    }
+    cue(player.location(), AgilityMoves.cue(CUE_SMOKE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

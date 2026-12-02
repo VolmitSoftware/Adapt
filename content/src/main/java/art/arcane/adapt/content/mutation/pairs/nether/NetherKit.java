@@ -1,12 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
 import art.arcane.adapt.content.adaptation.nether.NetherGhastWard;
 import art.arcane.adapt.content.adaptation.nether.NetherLavaStride;
-import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaSkin;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
+import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -15,8 +31,11 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.Environment;
 import org.jetbrains.annotations.Nullable;
 
@@ -147,6 +166,63 @@ final class NetherKit {
     UUID owner = registry.get().ownerOf(golem).orElse(null);
     PlayerRef player = owner == null ? null : AdaptApi.platform().host().player(owner);
     return player != null && player.isOnline() && player.location().sameWorld(golem.location()) ? player : null;
+  }
+
+  /** The face a thing moving along {@code velocity} strikes: the side facing back along its strongest axis. */
+  static BlockFace struckFace(Vec3 velocity) {
+    double ax = Math.abs(velocity.x());
+    double ay = Math.abs(velocity.y());
+    double az = Math.abs(velocity.z());
+    if (ay >= ax && ay >= az) {
+      return velocity.y() > 0D ? BlockFace.DOWN : BlockFace.UP;
+    }
+    if (ax >= az) {
+      return velocity.x() > 0D ? BlockFace.WEST : BlockFace.EAST;
+    }
+    return velocity.z() > 0D ? BlockFace.NORTH : BlockFace.SOUTH;
+  }
+
+  /** {@link #give}, with the item flying from {@code from} into the player first where the client draws it. */
+  static void giveFlying(PlayerRef player, ItemRef item, Loc from) {
+    if (FlyInPort.current().available()) {
+      FlyInPort.current().fly(item, from, player, FlyInSpec.SINGLE);
+    }
+    give(player, item);
+  }
+
+  /** Shows a static layer on {@code entity} for {@code ticks}, 0 until hidden; nothing where layers are not drawn. */
+  static void layer(EntityRef entity, Id layer, int value, int ticks) {
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(entity, LayerSpec.of(layer).value(value).forTicks(ticks));
+    }
+  }
+
+  static void hideLayer(EntityRef entity, Id layer) {
+    if (LayerPort.current().available()) {
+      LayerPort.current().hide(entity, layer);
+    }
+  }
+
+  /** A shockwave ring with client knockback preview; false where the platform draws none. */
+  static boolean shock(Loc at, double radius, double strength, PlayerRef cause) {
+    return ShockPort.current().available() && ShockPort.current().shock(at, new ShockSpec(radius, strength, 8, cause));
+  }
+
+  /**
+   * Opens a sight-blocking smoke volume of {@code radius} for {@code ticks} drawn as smoke tinted {@code tint}, with
+   * {@code accent} playing over it; empty where fields do not exist, and the caller keeps its particles.
+   */
+  static Optional<Field> smoke(PairAbility<?> ability, Loc at, Id accent, Rgb tint, double radius, int ticks,
+                               PlayerRef owner) {
+    Optional<Field> field = StealthFx.openSmoke(ability, at, FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(ticks).owner(owner).blocksSight(), radius, ticks,
+        StealthFx.smokeTint(tint), owner);
+    if (field.isPresent()) {
+      Fx.cue(ability, at, new FxCue(accent, FxArgs.builder().integer("ticks", ticks).number("radius", radius).build()),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> {
+          });
+    }
+    return field;
   }
 
   static boolean within(EntityRef a, EntityRef b, double radius) {

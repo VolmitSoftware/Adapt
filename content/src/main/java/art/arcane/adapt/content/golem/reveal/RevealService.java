@@ -6,6 +6,8 @@ import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.adaptation.discovery.EntityInsight;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
@@ -29,7 +31,6 @@ import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.NodeVisibility;
 import art.arcane.adapt.content.golem.node.NodeWeavingPolicy;
 import art.arcane.adapt.content.minion.ServantPack;
-import art.arcane.adapt.content.adaptation.discovery.EntityInsight;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -56,6 +57,7 @@ import art.arcane.adapt.platform.fx.FxHost;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -78,9 +80,12 @@ public final class RevealService extends GolemService implements EntityInsight.P
   public static final long LOCATE_MILLIS = 10_000L;
   private static final int LOCATE_PULSE_TICKS = 10;
   private static final GlowColor LOCATE_COLOR = GlowColor.AQUA;
+  private static final String LOCATE_MARKS = "adapt:golemancy/locate";
+  private static final Rgb LOCATE_LINE = new Rgb(85, 255, 255);
   private static final double LINE_SPACING = 0.75D;
   private static final double LINE_START_OFFSET = 1.5D;
   private static final int LINE_MAX_POINTS = 64;
+  private static final int POINT_TICKS = 100;
   private static final float LABEL_LIFT = 0.2F;
   private static final int LABEL_BACKGROUND_ARGB = 64 << 24;
   private static final long LABEL_RETRY_MILLIS = 5_000L;
@@ -290,6 +295,10 @@ public final class RevealService extends GolemService implements EntityInsight.P
     Vec3 delta = target.position().subtract(eye.position());
     double distance = delta.length();
     if (distance <= LINE_START_OFFSET) {
+      return;
+    }
+    if (MarkViews.tether(LOCATE_MARKS, "point", owner, eye, target, LOCATE_LINE, POINT_TICKS)) {
+      MarkViews.beam(LOCATE_MARKS, "point-beam", owner, target, LOCATE_LINE, POINT_TICKS);
       return;
     }
     Vec3 step = delta.multiply(LINE_SPACING / distance);
@@ -967,7 +976,11 @@ public final class RevealService extends GolemService implements EntityInsight.P
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(golem)) {
       return;
     }
-    point(owner, golem.location().add(0D, golem.height() * 0.5D, 0D));
+    Loc chest = golem.location().add(0D, golem.height() * 0.5D, 0D);
+    if (MarkViews.tether(LOCATE_MARKS, "locate-" + golem.uuid(), owner, owner.eyeLocation(), chest, LOCATE_LINE, LOCATE_PULSE_TICKS + 1)) {
+      return;
+    }
+    point(owner, chest);
   }
 
   private record Label(TextDisplayRef display, UUID owner, GolemLabel.Content content) {

@@ -26,12 +26,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -118,8 +121,11 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
   }
 
   private void playBloom(PlayerRef p) {
-    fx(p.location().add(0, 1.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.7F, Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.2F);
+    cue(p.location(), FxCue.of(UnarmedDeclarations.cue("second_wind")), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.7F, Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.2F));
+    if (UnarmedFx.registered()) {
+      return;
+    }
     timeline(p, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)

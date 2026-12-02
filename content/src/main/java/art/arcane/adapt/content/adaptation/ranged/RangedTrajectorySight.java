@@ -20,6 +20,8 @@ package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
+import art.arcane.adapt.api.client.AdaptClientApi;
+import art.arcane.adapt.api.client.ClientFeature;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -27,10 +29,16 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -38,6 +46,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.RangedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -104,6 +115,8 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   private final Map<UUID, EntityRef> previewGlowTargets = new ConcurrentHashMap<>();
   private final Map<UUID, PreviewState> previewState = new ConcurrentHashMap<>();
   private final Map<UUID, AimingSession> activeSessions = new ConcurrentHashMap<>();
+  private final Map<UUID, FxAttach> clientSights = new ConcurrentHashMap<>();
+  private Subscription sightKey = Subscription.NONE;
   private volatile RangedForce cachedRangedForce;
   private volatile RangedRicochetBolt cachedRicochetBolt;
   private volatile RangedHeartseeker cachedHeartseeker;
@@ -205,10 +218,11 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       if (!wasDrawing) {
         Loc eye = p.eyeLocation();
         Loc tip = eye.add(eye.direction().multiply(0.6));
-        fx(tip, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.05D, 0.01D)
-            .dustRing(new Rgb(120, 225, 255), 0.4D, 12, 0.6F)
-            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.35F, 1.4F);
+        cue(tip, new FxCue(RangedFidelity.CUE_SIGHT_DRAW, FxArgs.builder().vector("direction", eye.direction()).build()),
+            FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+                .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.05D, 0.01D)
+                .dustRing(new Rgb(120, 225, 255), 0.4D, 12, 0.6F)
+                .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.35F, 1.4F));
       }
     }
   }
@@ -228,41 +242,73 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p)) {
+    if (!BindingRoute.vanilla(p, RangedDeclarations.BIND_TRAJECTORY_SIGHT)) {
       return;
     }
+    AdaptApi.scheduler().runEntity(p, () -> sneakSettled(p), 1);
+  }
 
-    if (e.isSneaking()) {
-      startIfAiming(p);
-      return;
+  /** The sneak event posts before the sneak state changes, so the sight reads it a tick later. */
+  private void sneakSettled(PlayerRef p) {
+    if (p.isSneaking()) {
+      sightPressed(p);
+    } else {
+      sightReleased(p);
     }
+  }
 
-    if (resolvePreviewContext(p) == null) {
-      stopAimingSession(p);
+  /** The sneak flag changes after the toggle event, so the aim is read a tick later; so is the release. */
+  private void sightPressed(PlayerRef p) {
+    if (hasActiveAdaptation(p)) {
+      AdaptApi.scheduler().runEntity(p, () -> startIfAiming(p), 1);
     }
+  }
+
+  private void sightReleased(PlayerRef p) {
+    if (hasActiveAdaptation(p)) {
+      AdaptApi.scheduler().runEntity(p, () -> {
+        if (resolvePreviewContext(p) == null) {
+          stopAimingSession(p);
+        }
+      }, 1);
+    }
+  }
+
+  private boolean sightHeld(PlayerRef p) {
+    if (!BindingRoute.vanilla(p, RangedDeclarations.BIND_TRAJECTORY_SIGHT)) {
+      return BindingRoute.down(p, RangedDeclarations.BIND_TRAJECTORY_SIGHT);
+    }
+    return p.isSneaking();
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     if (e.shooter() instanceof PlayerRef p && hasActiveAdaptation(p)) {
-      if (activeSessions.containsKey(p.uuid()) && e.projectile() != null) {
+      if (aiming(p) && e.projectile() != null) {
         AIMED_SHOT.set(e.projectile(), true);
       }
       stopAimingSession(p);
       Loc eye = p.eyeLocation();
-      fx(eye.add(eye.direction().multiply(0.6)), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustBurst(new Rgb(120, 225, 255), 3, 0.1D, 0.6F)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 0.8F);
+      cue(eye.add(eye.direction().multiply(0.6)), new FxCue(RangedFidelity.CUE_SIGHT_LOOSE, FxArgs.builder()
+              .vector("direction", eye.direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .dustBurst(new Rgb(120, 225, 255), 3, 0.1D, 0.6F)
+              .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 0.8F));
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileLaunchEvent e) {
     if (e.projectile().shooter() instanceof PlayerRef p
-        && activeSessions.containsKey(p.uuid())
+        && aiming(p)
         && hasActiveAdaptation(p)) {
       AIMED_SHOT.set(e.projectile(), true);
     }
+  }
+
+  /** Whether the player aims through the sight: a server session, or the arc the Adapt client draws itself. */
+  private boolean aiming(PlayerRef p) {
+    return activeSessions.containsKey(p.uuid()) || clientSights.containsKey(p.uuid());
   }
 
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
@@ -274,9 +320,10 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
           && p.uuid().equals(projectile.shooterId())
           && isAimedShot(projectile)) {
         addStat(p, "ranged.trajectory-sight.kills-while-aiming", 1);
-        fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .burst(Particles.CRIT, 6, 0.3D)
-            .chord(Sounds.ENTITY_ARROW_HIT, 0.7F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 2.0F);
+        cue(e.entity().location(), FxCue.of(RangedFidelity.CUE_SIGHT_KILL), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+            (FxEmitter fallback) -> fallback
+                .burst(Particles.CRIT, 6, 0.3D)
+                .chord(Sounds.ENTITY_ARROW_HIT, 0.7F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 2.0F));
       }
     }
   }
@@ -292,12 +339,20 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    sightKey = BindingRoute.hold(this, RangedDeclarations.BIND_TRAJECTORY_SIGHT, this::sightPressed, this::sightReleased);
+  }
+
+  @Override
   public void unregister() {
+    sightKey.cancel();
     super.unregister();
     for (AimingSession session : activeSessions.values()) {
       stopAimingSession(session.owner);
     }
     activeSessions.clear();
+    clientSights.values().forEach(FxAttach::end);
+    clientSights.clear();
     ViewerGlowPort.current().clearLayer(GlowLayers.RANGED_TRAJECTORY_SIGHT);
   }
 
@@ -314,7 +369,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
   private void startAimingSession(PlayerRef player) {
     UUID playerId = player.uuid();
-    if (activeSessions.containsKey(playerId)) {
+    if (activeSessions.containsKey(playerId) || clientSight(player)) {
       return;
     }
 
@@ -328,6 +383,43 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     if (token < 0 || !scheduleSession(session, token, 1)) {
       stopAimingSession(player);
     }
+  }
+
+  /**
+   * Hands the arc to the player's own client, which draws it every frame from local aim with the Force and Heavy Draw
+   * factors as tuning, so no preview traffic flows. False where the client cannot, and the server session runs.
+   */
+  private boolean clientSight(PlayerRef player) {
+    if (clientSights.containsKey(player.uuid())) {
+      return true;
+    }
+    if (!AdaptClientApi.renders(player, ClientFeature.FX_CUES) || !AdaptClientApi.renders(player, ClientFeature.MARKS)) {
+      return false;
+    }
+    RangedForce force = PairAbility.owned(RangedForce.ID, RangedForce.class);
+    RangedHeavyDraw heavy = PairAbility.owned(RangedHeavyDraw.ID, RangedHeavyDraw.class);
+    int forceLevel = force == null || !force.isEnabled() ? 0 : force.getActiveLevel(player);
+    int heavyLevel = heavy == null || !heavy.isEnabled() ? 0 : heavy.getActiveLevel(player);
+    FxArgs.Builder args = FxArgs.builder()
+        .integer("level", getActiveLevel(player))
+        .number("force", forceLevel > 0 ? force.getSpeed(force.getLevelPercent(forceLevel)) : 0.0D)
+        .number("heavy", heavyLevel > 0 ? heavy.getVelocityFactor(heavyLevel) : 1.0D);
+    PreviewContext context = resolvePreviewContext(player);
+    if (context != null && !context.item().type().equals(BOW) && !context.item().type().equals(CROSSBOW)) {
+      Id thrown = context.item().type();
+      BallisticsProfile profile = resolveBallisticsProfile(thrown);
+      args.number("speed", getLaunchVelocity(player, thrown) * getVelocityMultiplier(getActiveLevel(player))
+              * getRangedForceLaunchMultiplier(player, thrown))
+          .number("drag", profile.dragFactor())
+          .number("gravity", profile.gravityStep());
+    }
+    FxAttach sight = Fx.attach(this, player, new FxCue(RangedFidelity.CUE_TRAJECTORY_SIGHT, args.build()),
+        FxKind.FUNCTIONAL, player);
+    if (!sight.active()) {
+      return false;
+    }
+    clientSights.put(player.uuid(), sight);
+    return true;
   }
 
   private void runSession(AimingSession session, long token) {
@@ -452,6 +544,10 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     }
 
     UUID playerId = player.uuid();
+    FxAttach sight = clientSights.remove(playerId);
+    if (sight != null) {
+      sight.end();
+    }
     AimingSession session = activeSessions.remove(playerId);
     if (session != null) {
       session.gate.stop();
@@ -535,7 +631,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       return new PreviewContext(main, PreviewTrigger.DRAWING_BOW);
     }
 
-    if (trigger == RangedPreferences.Preview.DRAWING || !p.isSneaking()) {
+    if (trigger == RangedPreferences.Preview.DRAWING || !sightHeld(p)) {
       return null;
     }
 
@@ -619,7 +715,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
     long start = drawStartedMillis.computeIfAbsent(id, k -> now);
     double chargeTicks = Math.max(0, (now - start) / 50.0);
 
-    if (!p.isHandRaised() && p.isSneaking()) {
+    if (!p.isHandRaised() && sightHeld(p)) {
       chargeTicks = getConfig().sneakPreviewChargeTicks;
     }
 
@@ -967,9 +1063,10 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
           p,
           GlowColor.GOLD
       )) {
-        fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-            .burst(Particles.CRIT, 3, 0.15D)
-            .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.3F, 2.0F);
+        cue(target, FxCue.of(RangedFidelity.CUE_SIGHT_LOCK), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+            (FxEmitter fallback) -> fallback
+                .burst(Particles.CRIT, 3, 0.15D)
+                .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.3F, 2.0F));
       } else {
         previewGlowTargets.remove(viewerId, target);
       }

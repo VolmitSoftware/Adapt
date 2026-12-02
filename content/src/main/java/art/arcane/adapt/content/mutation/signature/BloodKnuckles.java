@@ -1,24 +1,27 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -80,6 +83,8 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
     PlayerRef p = hit.attacker();
     long now = System.currentTimeMillis();
     int stacks = build(p, now);
+    TragoulCues.layer(p, LayerSpec.of(TragOulDeclarations.LAYER_BLOOD_KNUCKLES).value(stacks)
+        .forTicks((int) (getConfig().streakWindowMillis / 50L)));
     boolean farmed = Mutations.farmed(p, victim);
     if (finisher(p, e)) {
       streaks.remove(p.uuid());
@@ -114,10 +119,12 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
     if (healed <= 0D) {
       return Outcome.MISSED;
     }
-    fx(p.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .burst(Particles.DAMAGE_INDICATOR, 10, 0.4D)
-        .particle(Particles.HEART, 3, 0D, 0.4D, 0D, 0.3D, 0D)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 0.6F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
+    TragoulCues.hideLayer(p, TragOulDeclarations.LAYER_BLOOD_KNUCKLES);
+    TragoulCues.play(this, p.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_BLOOD_KNUCKLES,
+        FxArgs.builder().flag("finisher", true).number("healed", healed).build(), FxPriority.COMBAT, p, (FxEmitter fx) -> fx
+            .burst(Particles.DAMAGE_INDICATOR, 10, 0.4D)
+            .particle(Particles.HEART, 3, 0D, 0.4D, 0D, 0.3D, 0D)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 0.6F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F));
     return Outcome.INSTANT;
   }
 
@@ -155,8 +162,10 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
       return;
     }
     budget.healed += healed;
-    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .line(Particles.DAMAGE_INDICATOR, p.location().x(), p.location().y() + 1D, p.location().z(), 4);
+    TragoulCues.play(this, victim.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_BLOOD_KNUCKLES,
+        TragoulCues.toward(victim.location().add(0D, 1D, 0D), p.location().add(0D, 1D, 0D)).entity("to", p.uuid())
+            .number("healed", healed).build(), FxPriority.COMBAT, p, (FxEmitter fx) -> fx
+            .line(Particles.DAMAGE_INDICATOR, p.location().x(), p.location().y() + 1D, p.location().z(), 4));
   }
 
   private static double heal(PlayerRef p, double amount) {

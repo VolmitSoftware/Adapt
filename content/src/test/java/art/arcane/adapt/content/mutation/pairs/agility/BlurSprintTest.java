@@ -64,6 +64,7 @@ class BlurSprintTest {
     AgilityParents.shot(bench, skeleton);
 
     assertThat(skeleton.target()).isNull();
+    assertThat(skeleton.goals().has(LostTargetGoal.KEY)).isTrue();
   }
 
   @Test

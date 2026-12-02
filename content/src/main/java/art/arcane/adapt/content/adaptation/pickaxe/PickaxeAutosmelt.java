@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +38,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -146,15 +150,17 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
 
   private static void smeltFx(PlayerRef player, Loc location, Adaptation<?> source, int fortune) {
     Loc center = location.add(0.5, 0.5, 0.5);
-    Fx.now(source, center, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    Fx.cue(source, center, new FxCue(PickaxesDeclarations.CUE_AUTOSMELT, FxArgs.builder().integer("fortune", fortune)
+            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.FLAME, 6, 0, 0.1, 0, 0.16, 0.02)
         .particle(Particles.LAVA, 3, 0, 0.1, 0, 0.2, 0.0)
         .particle(Particles.SMOKE, 3, 0, 0.2, 0, 0.12, 0.02)
-        .sound(Sounds.BLOCK_LAVA_POP, 1, 1);
+        .sound(Sounds.BLOCK_LAVA_POP, 1, 1));
     if (fortune > 1) {
-      Fx.now(source, center, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+      Fx.cue(source, center, new FxCue(PickaxesDeclarations.CUE_SMELT_GLINT, FxArgs.builder().integer("fortune", fortune)
+              .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .particle(Particles.WAX_ON, Math.min(8, fortune), 0, 0.2, 0, 0.22, 0.02)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 1.9f);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 1.9f));
     }
   }
 

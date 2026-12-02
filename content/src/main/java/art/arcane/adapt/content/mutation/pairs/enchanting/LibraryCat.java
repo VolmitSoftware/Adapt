@@ -4,12 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -61,9 +63,12 @@ public final class LibraryCat extends PairAbility<LibraryCat.Config> {
     if (e == null || !EnchantingOffers.boost(e.offers(), byLevel(getConfig().powerByLevel, use.level()))) {
       return Outcome.MISSED;
     }
+    EnchantingCues.commit(use.player(), e.offers());
     if (use.target() != null) {
-      fx(use.target().location().add(0, 0.5D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-          .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D);
+      Loc cat = use.target().location().add(0, 0.5D, 0);
+      EnchantingCues.glyphStreams(this, e.table(), List.of(cat.position()), "glyph", null, use.player(),
+          (FxEmitter ignored) -> fx(cat, FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
+              .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
     }
     return Outcome.INSTANT;
   }

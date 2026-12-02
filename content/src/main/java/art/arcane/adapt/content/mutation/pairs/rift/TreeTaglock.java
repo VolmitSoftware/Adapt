@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,7 +17,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -29,14 +35,20 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Rift leading Axes, third ability: sneak-hit a log with a plain ender pearl to tag it, and throwing that pearl fells
  * the tree from its trunk up as Timberfall does, the logs landing in your inventory.
  */
 public final class TreeTaglock extends PairAbility<TreeTaglock.Config> {
+  private static final Id CUE = Id.adapt("rift/tree_taglock");
+
   private static final String KIND = "tree";
   private static final Id AIR = Id.minecraft("air");
   private static final int HOTBAR = 9;
@@ -67,9 +79,11 @@ public final class TreeTaglock extends PairAbility<TreeTaglock.Config> {
     e.setCancelled(true);
     RiftTaglockMarks.tag(player, KIND, RiftTaglockMarks.block(log),
         Text.key(getLocalizationKey() + ".name").resolve(), RiftTaglockMarks.displayName(log.type()));
-    fx(log.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    RiftFidelity.outlineBlock(player, "tree-tag", log.location(), RiftFidelity.RIFT, 6000);
+    cue(log.center(), FxCue.of(RiftCues.TAGLOCK_MARK), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 10, 0, 0, 0, 0.35D, 0.03D)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.5F);
+        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.5F));
   }
 
   @ReceiveCancelledEvents
@@ -115,6 +129,9 @@ public final class TreeTaglock extends PairAbility<TreeTaglock.Config> {
     }
     Id type = origin.type();
     ItemRef axe = axe(player);
+    if (BreakWavePort.current().available()) {
+      return fellStaged(player, toss, origin, type, axe, logs, maxLogs);
+    }
     int felled = 0;
     for (BlockRef log : logs) {
       if (felled >= maxLogs) {
@@ -134,10 +151,57 @@ public final class TreeTaglock extends PairAbility<TreeTaglock.Config> {
     }
     RiftTaglockMarks.spend(player, toss.hand(), toss.pearl());
     Loc chest = player.location().add(0D, 1.1D, 0D);
-    fx(origin.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .column(Particles.REVERSE_PORTAL, Math.min(24, 4 + felled), 3D)
+    int column = Math.min(24, 4 + felled);
+    cue(origin.center(), new FxCue(CUE, RiftCues.path(origin.center(), chest)), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .column(Particles.REVERSE_PORTAL, column, 3D)
         .line(Particles.PORTAL, chest.x(), chest.y(), chest.z(), 12)
-        .sound(Sounds.BLOCK_WOOD_BREAK, 0.9F, 0.7F);
+        .sound(Sounds.BLOCK_WOOD_BREAK, 0.9F, 0.7F));
+    fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.4F);
+    return Outcome.INSTANT;
+  }
+
+  /**
+   * The tree comes down from the trunk up in staged pieces, each log flying to the player as it breaks, instead of
+   * vanishing in one tick.
+   */
+  private Outcome fellStaged(PlayerRef player, Toss toss, BlockRef origin, Id type, ItemRef axe, Set<BlockRef> logs,
+                             int maxLogs) {
+    List<BlockRef> ordered = new ArrayList<>();
+    for (BlockRef log : logs) {
+      if (ordered.size() < maxLogs && log.type().equals(type) && canBlockBreak(player, log.location())) {
+        ordered.add(log);
+      }
+    }
+    if (ordered.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    ordered.sort(Comparator.comparingInt(BlockRef::y));
+    Consumer<BlockRef> fell = (BlockRef log) -> {
+      if (!log.type().equals(type)) {
+        return;
+      }
+      List<ItemRef> drops = log.drops(axe, player);
+      Loc from = log.center();
+      log.setType(AIR, true);
+      AdaptApi.scheduler().runEntity(player, () -> {
+        for (ItemRef drop : drops) {
+          RiftTaglockMarks.give(player, drop);
+        }
+        if (!drops.isEmpty()) {
+          RiftFidelity.toPlayer(this, player, drops.getFirst().copyWithAmount(1), from);
+        }
+      });
+    };
+    if (!BreakWavePort.current().start(player, ordered, new BreakWaveSpec(2, 4, fell, null))) {
+      return Outcome.MISSED;
+    }
+    RiftTaglockMarks.spend(player, toss.hand(), toss.pearl());
+    RiftFidelity.clearMark(player, "tree-tag");
+    RiftFidelity.tether(player, "tree-pull", RiftFidelity.hand(player), origin.center(), 30);
+    cue(origin.center(), new FxCue(CUE, RiftCues.path(origin.center(), RiftFidelity.hand(player))),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter unused) -> {
+        });
     fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.4F);
     return Outcome.INSTANT;
   }

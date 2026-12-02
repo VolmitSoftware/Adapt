@@ -4,12 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -55,8 +58,9 @@ public final class BrushedTome extends PairAbility<BrushedTome.Config> {
     int levels = getConfig().minEnchantLevels + random.nextInt(Math.max(1, getConfig().maxEnchantLevels - getConfig().minEnchantLevels + 1));
     ItemRef book = AdaptApi.platform().host().items().enchantWithLevels(PairFinds.item("book", 1), levels, false, random);
     PlayerRef player = use.player();
-    PairFinds.give(player, book);
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 16, 0.5D);
+    PairFinds.give(player, book, use.center());
+    cue(use.center(), new FxCue(Id.adapt("discovery/brushed_find"), FxArgs.builder().flag("tome", true).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 16, 0.5D));
     return Outcome.INSTANT;
   }
 

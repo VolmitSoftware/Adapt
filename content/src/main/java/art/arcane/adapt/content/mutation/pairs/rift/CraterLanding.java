@@ -5,6 +5,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,14 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,9 +31,13 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,6 +46,11 @@ import java.util.UUID;
  * soil flies at nearby mobs as clods.
  */
 public final class CraterLanding extends PairAbility<CraterLanding.Config> {
+  private static final Id CUE = Id.adapt("rift/crater_landing");
+  private static final Id CLOD = Id.adapt("rift/crater_clod");
+
+  private static final double CLOD_GRAVITY = 0.04D;
+
   public CraterLanding(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coarse_dirt"));
   }
@@ -67,7 +85,25 @@ public final class CraterLanding extends PairAbility<CraterLanding.Config> {
     }
     ItemRef tool = player.inventory().mainHand();
     int broken = 0;
-    for (int x = minX; x < minX + width; x++) {
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> layer = new ArrayList<>();
+      for (int x = minX; x < minX + width; x++) {
+        for (int z = minZ; z < minZ + width; z++) {
+          BlockRef block = world.blockAt(x, y, z);
+          if (ExcavationSoftFall.isSoftGround(block.type()) && AdaptApi.scheduler().owns(block.location())
+              && canBlockBreak(player, block.location())) {
+            layer.add(block);
+          }
+        }
+      }
+      layer.sort(Comparator.comparingDouble((BlockRef block) -> block.center().distanceSquared(at)));
+      if (!layer.isEmpty() && BreakWavePort.current().start(player, layer, new BreakWaveSpec(2, 1,
+          (BlockRef block) -> block.breakNaturally(tool), null))) {
+        broken = layer.size();
+      }
+    }
+    boolean waved = broken > 0;
+    for (int x = minX; !waved && x < minX + width; x++) {
       for (int z = minZ; z < minZ + width; z++) {
         BlockRef block = world.blockAt(x, y, z);
         if (ExcavationSoftFall.isSoftGround(block.type()) && AdaptApi.scheduler().owns(block.location())
@@ -81,9 +117,9 @@ public final class CraterLanding extends PairAbility<CraterLanding.Config> {
       return Outcome.MISSED;
     }
     Loc crater = new Loc(world, at.x(), y + 0.5D, at.z());
-    fx(crater, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(crater, FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .burst(Particles.POOF, 10, width * 0.5D)
-        .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.7F);
+        .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.7F));
     hurl(player, crater, byLevel(getConfig().clodsByLevel, use.level()));
     return Outcome.INSTANT;
   }
@@ -101,15 +137,47 @@ public final class CraterLanding extends PairAbility<CraterLanding.Config> {
       LivingRef target = targets.get(index);
       int landed = (clods / targets.size()) + (index < clods % targets.size() ? 1 : 0);
       Loc aim = target.location().add(0D, target.height() * 0.5D, 0D);
-      fx(crater, FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .line(Particles.ASH, aim.x() - crater.x(), aim.y() - crater.y(), aim.z() - crater.z(), 4 + (2 * landed));
       double damage = landed * getConfig().clodDamage;
+      if (ThrownPort.current().available() && throwClod(player, crater, target, aim, damage)) {
+        continue;
+      }
+      cue(crater, new FxCue(CLOD, RiftCues.path(crater, aim)), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx
+          .line(Particles.ASH, aim.x() - crater.x(), aim.y() - crater.y(), aim.z() - crater.z(), 4 + (2 * landed)));
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && !target.isDead()) {
           AbilityDamage.deal(target, damage, player);
         }
       });
     }
+  }
+
+  /** A real soil clod arcing from the crater into the mob, dealing the hit where it lands on it. */
+  private boolean throwClod(PlayerRef player, Loc crater, LivingRef target, Loc aim, double damage) {
+    BlockStateRef soil = crater.world().blockAt(crater.add(0D, -0.5D, 0D)).state();
+    Vec3 travel = aim.position().subtract(crater.position());
+    double ticks = Math.max(6D, Math.min(18D, travel.length() * 1.5D));
+    Vec3 velocity = new Vec3(travel.x() / ticks, (travel.y() / ticks) + (0.5D * CLOD_GRAVITY * ticks), travel.z() / ticks);
+    UUID targetId = target.uuid();
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_BLOCK)
+        .gravity(CLOD_GRAVITY)
+        .drag(0D)
+        .spin(25D)
+        .lifetimeTicks((int) ticks + 20)
+        .onHit((ThrownHit hit) -> {
+          hit.thrown().remove();
+          boolean struck = hit.entity() != null && targetId.equals(hit.entity().uuid());
+          if (struck || (target.isValid() && hit.at().sameWorld(target.location())
+              && hit.at().distanceSquared(target.location()) <= 2.25D)) {
+            AdaptApi.scheduler().runEntity(target, () -> {
+              if (target.isValid() && !target.isDead()) {
+                AbilityDamage.deal(target, damage, player);
+              }
+            });
+          }
+        })
+        .build();
+    return ThrownPort.current().throwBlock(player, soil, crater.add(0D, 0.6D, 0D), velocity, spec).isPresent();
   }
 
   @ConfigDescription("A pearl landing on soft ground blows out a hollow under you and hurls the soil at mobs.")

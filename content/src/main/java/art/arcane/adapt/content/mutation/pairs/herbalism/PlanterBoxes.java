@@ -98,7 +98,7 @@ public final class PlanterBoxes extends PairAbility<PlanterBoxes.Config> {
     int grown = 0;
     for (BlockRef soil : beds.soil()) {
       if (grown < getConfig().maxCropsPerPulse && ThreadLocalRandom.current().nextDouble() < chance) {
-        grown += HerbalismParts.grow(this, use.player(), soil.relative(0, 1, 0), 1);
+        grown += HerbalismParts.stepUp(this, use.player(), soil.relative(0, 1, 0), 1, 0L, 1L, "sprout_puff");
       }
     }
     return grown > 0 ? Outcome.INSTANT : Outcome.MISSED;

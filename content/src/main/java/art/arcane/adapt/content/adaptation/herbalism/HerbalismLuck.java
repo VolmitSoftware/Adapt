@@ -23,9 +23,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -45,9 +47,11 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
   public static final Id ID = Id.adapt("herbalism/luck");
+  public static final Id CLOVER = Id.adapt("leaf_fall");
   private static final Set<Id> GRASSES = Set.of(Id.minecraft("short_grass"), Id.minecraft("tall_grass"));
   private static final List<Id> LUCK_SEEDS = List.of(
       Id.minecraft("melon_seeds"),
@@ -134,11 +138,24 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
   }
 
   public static void luckySparkle(Adaptation<?> owner, PlayerRef cause, Loc loc) {
-    Fx.now(owner, loc.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+    luckySparkle(owner, cause, loc, CLOVER, new Rgb(90, 200, 80), Sounds.BLOCK_NOTE_BLOCK_CHIME);
+  }
+
+  /** The bonus pop as a glint of {@code particle} in {@code tint} where clients play cues, else the sparkle. */
+  public static void luckySparkle(Adaptation<?> owner, PlayerRef cause, Loc loc, Id particle, Rgb tint, Id sound) {
+    luckySparkle(owner, cause, loc, particle, tint, sound, (FxEmitter emitter) -> emitter
         .dustRing(new Rgb(120, 230, 120), 0.5D, 12, 1.0F)
         .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.3D, 0, 0.35D, 0.05D)
         .particle(Particles.WAX_ON, 2, 0, 0.3D, 0, 0.3D, 0.02D)
-        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.4F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.8F);
+        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.4F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.8F));
+  }
+
+  /** As the glint above, with {@code fallback} where clients do not play it. */
+  public static void luckySparkle(ContentComponent owner, PlayerRef cause, Loc loc, Id particle, Rgb tint, Id sound,
+                                  Consumer<FxEmitter> fallback) {
+    HerbalismFidelity.cue(owner, loc.add(0.5, 0.5, 0.5), "glint",
+        FxArgs.builder().id("particle", particle).color("tint", tint).id("sound", sound).build(),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, cause, fallback);
   }
 
   @ConfigDescription("Breaking Grass or Flowers has a chance to drop random items.")

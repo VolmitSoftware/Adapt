@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -28,8 +33,10 @@ import java.util.UUID;
  * window a shield splitting blow that hits harder and holds a raised shield down longer.
  */
 public final class RisingHew extends PairAbility<RisingHew.Config> {
+  private static final Id CUE_HEW = Id.adapt("agility/rising_hew");
+  private static final Id LAYER_GLINT = LayerLook.declare(Id.adapt("agility/hew_glint"), LayerLook.item(LayerLook.Anchor.HAND));
   private static final Id SHIELD = Id.minecraft("shield");
-  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter();
+  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter(this, this::watchesKip, this::onKip);
   private final Map<UUID, Long> armedAt = playerState();
 
   public RisingHew(MutationSlot slot) {
@@ -44,15 +51,25 @@ public final class RisingHew extends PairAbility<RisingHew.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerMoveEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      kips.before(e);
-    }
+    kips.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerMoveEvent e) {
-    if (kips.kipped(e) && ItemKinds.isAxe(e.player().inventory().mainHand())) {
-      armedAt.put(e.player().uuid(), AgilityMoves.now());
+    kips.after(e);
+  }
+
+  private boolean watchesKip(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onKip(PlayerRef player) {
+    if (ItemKinds.isAxe(player.inventory().mainHand())) {
+      armedAt.put(player.uuid(), AgilityMoves.now());
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(player, LayerSpec.of(LAYER_GLINT).item(player.inventory().mainHand())
+            .forTicks((int) getConfig().windowTicks));
+      }
     }
   }
 
@@ -75,13 +92,15 @@ public final class RisingHew extends PairAbility<RisingHew.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + byLevel(getConfig().bonusDamageByLevel, use.level()));
+    LayerPort.current().hide(use.player(), LAYER_GLINT);
+    boolean split = e.entity() instanceof PlayerRef raised && raised.isBlocking();
     if (e.entity() instanceof PlayerRef blocker && blocker.isBlocking()) {
       int ticks = (int) byLevel(getConfig().shieldTicksByLevel, use.level());
       blocker.setCooldown(SHIELD, Math.max(blocker.cooldownTicks(SHIELD), ticks));
     }
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(e.entity().location(), new FxCue(CUE_HEW, AgilityMoves.args(this).flag("split", split).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 10, 0.4D)
-        .chord(Sounds.ITEM_SHIELD_BREAK, 0.7F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F);
+        .chord(Sounds.ITEM_SHIELD_BREAK, 0.7F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F));
     return Outcome.INSTANT;
   }
 

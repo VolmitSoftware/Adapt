@@ -2,8 +2,13 @@ package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.xp.MobOrigin;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -51,7 +56,10 @@ public final class NetherSkeletonHarvest {
       skull = true;
     }
 
-    NetherWitherHarvest.harvestFx(owner, p, skeleton, skull);
+    boolean bonusSkull = skull;
+    AxeFidelity.cue(owner, skeleton.location(), NetherDeclarations.Cues.SOUL_HARVEST,
+        FxArgs.builder().flag("skull", skull).build(),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, () -> NetherWitherHarvest.harvestFx(owner, p, skeleton, bonusSkull));
     return skull;
   }
 

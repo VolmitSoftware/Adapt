@@ -7,12 +7,15 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeGroundSmash;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,9 +32,24 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Seaborne leading Axes, second ability: an Axe Ground Smash while wet calls Storm Strike lightning on mobs it throws. */
 public final class StormSlam extends PairAbility<StormSlam.Config> {
   private final Set<UUID> armed = ConcurrentHashMap.newKeySet();
+  private Subscription slamKey = Subscription.NONE;
 
   public StormSlam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lightning_rod"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    slamKey = BindingRoute.hold(this, SeaborneDeclarations.Bindings.STORM_SLAM, (PlayerRef player) -> sneak(player, true),
+        (PlayerRef player) -> sneak(player, false));
+  }
+
+  @Override
+  public void unregister() {
+    slamKey.cancel();
+    slamKey = Subscription.NONE;
+    armed.clear();
+    super.unregister();
   }
 
   @Override
@@ -41,10 +59,16 @@ public final class StormSlam extends PairAbility<StormSlam.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (e.isSneaking() && !player.isOnGround() && ItemKinds.isAxe(player.inventory().mainHand()) && getActiveLevel(player) > 0) {
+    if (!BindingRoute.vanilla(e.player(), SeaborneDeclarations.Bindings.STORM_SLAM)) {
+      return;
+    }
+    sneak(e.player(), e.isSneaking());
+  }
+
+  void sneak(PlayerRef player, boolean down) {
+    if (down && !player.isOnGround() && ItemKinds.isAxe(player.inventory().mainHand()) && getActiveLevel(player) > 0) {
       armed.add(player.uuid());
-    } else if (!e.isSneaking()) {
+    } else if (!down) {
       armed.remove(player.uuid());
     }
   }
@@ -52,13 +76,18 @@ public final class StormSlam extends PairAbility<StormSlam.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!player.isOnGround() || !player.isSneaking() || !armed.remove(player.uuid())) {
+    if (!player.isOnGround() || !held(player) || !armed.remove(player.uuid())) {
       return;
     }
     if (ItemKinds.isAxe(player.inventory().mainHand()) && SeaborneKit.wet(player) && SeaborneKit.stormLevel(player) > 0
         && SeaborneKit.level(player, AxeGroundSmash.ID) > 0) {
       fire(player, null, player.location(), false);
     }
+  }
+
+  private static boolean held(PlayerRef player) {
+    return BindingRoute.vanilla(player, SeaborneDeclarations.Bindings.STORM_SLAM) ? player.isSneaking()
+        : BindingRoute.down(player, SeaborneDeclarations.Bindings.STORM_SLAM);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -84,6 +113,9 @@ public final class StormSlam extends PairAbility<StormSlam.Config> {
     }
     if (struck == 0) {
       return Outcome.MISSED;
+    }
+    if (SeaborneKit.shock(player.location(), getConfig().radius, 0.4D, player)) {
+      return Outcome.INSTANT;
     }
     fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.ELECTRIC_SPARK, 16, 1.5D)

@@ -1,9 +1,8 @@
 package art.arcane.adapt.client;
 
-/**
- * The rule for a binding whose default is Shift plus a key, on loaders without key modifiers: Shift belongs to the
- * binding only while it sits on its default key, so a player who rebinds it gets exactly the key they pressed.
- */
+import art.arcane.adapt.api.input.KeyModifier;
+
+/** Which of the bindings sharing a key fires, by the modifiers held, on loaders without key modifiers. */
 public final class ShiftChord {
     public static final String LABEL = "key.adapt.shift_chord";
 
@@ -11,15 +10,25 @@ public final class ShiftChord {
     }
 
     /**
-     * Whether a press of the binding's own key, dispatched to key bindings, belongs to the binding instead of whatever
-     * else uses that key.
+     * Whether a binding whose key is down is the one that fires. A binding with a modifier needs that modifier held; a
+     * plain binding yields while another binding on the same key has its modifier held, so exactly one of a plain
+     * binding and its Shift twin fires.
      */
-    public static boolean claims(boolean atDefault, boolean shiftDown) {
-        return atDefault && shiftDown;
+    public static boolean selects(KeyModifier own, boolean shift, boolean control, boolean alt, boolean twinHeld) {
+        return switch (own) {
+            case NONE -> !twinHeld;
+            case SHIFT -> shift;
+            case CONTROL -> control;
+            case ALT -> alt;
+        };
     }
 
-    /** Whether the binding sits in the vanilla key table, where a plain press of its key reaches it. */
-    public static boolean plainKey(boolean atDefault) {
-        return !atDefault;
+    public static boolean held(KeyModifier modifier, boolean shift, boolean control, boolean alt) {
+        return switch (modifier) {
+            case NONE -> false;
+            case SHIFT -> shift;
+            case CONTROL -> control;
+            case ALT -> alt;
+        };
     }
 }

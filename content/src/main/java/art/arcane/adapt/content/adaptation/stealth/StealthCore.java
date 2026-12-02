@@ -27,12 +27,20 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -47,6 +55,8 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -116,8 +126,14 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private static final String SLOT_FALL = "fall";
   private static final double SILENT_FALL_SAFE_DISTANCE = 1_024D;
   private static final double LINE_OF_SIGHT_RANGE = 128D;
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final Id DARKNESS = Id.minecraft("darkness");
+  private static final String THREAT_CHANNEL = "stealth/threat";
+  private static final int THREAT_MARK_TICKS = 30;
+  private static final float VIGNETTE_STRENGTH = 0.45F;
+  private static final int VIGNETTE_FADE_IN_TICKS = 10;
+  private static final int VIGNETTE_FADE_OUT_TICKS = 12;
+  private static final int MAX_DETECTION_SOURCES = 8;
+  private static final double AWARE_CEILING = 0.9D;
   private final Map<UUID, DimState> dimmed = new ConcurrentHashMap<>();
   private final Map<UUID, List<Long>> recentBackstabs = new ConcurrentHashMap<>();
   private final Map<UUID, Map<UUID, ThreatGlow>> threatGlows = new ConcurrentHashMap<>();
@@ -333,14 +349,17 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
 
     Loc hit = target.location().add(0, 1.0D, 0);
     int count = (int) Math.min(18, Math.round(6 * multiplier));
-    FxEmitter impact = fx(hit, FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
-        .burst(Particles.CRIT, count, 0.3D)
-        .particle(Particles.DAMAGE_INDICATOR, Math.max(2, count / 3), 0, 0, 0, 0.25D, 0.05D)
-        .burst(Particles.SMOKE, 3, 0.2D);
-    if (multiplier >= 1.8D) {
-      impact.ring(Particles.SWEEP_ATTACK, 0.8D, 6, 1.0D);
-    }
-    impact.chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.9F, Sounds.ITEM_TRIDENT_HIT, 0.4F, 1.4F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.2F, 1.8F);
+    cue(hit, new FxCue(StealthDeclarations.cue("backstab"), FxArgs.builder()
+            .vector("direction", attacker.eyeLocation().direction()).number("multiplier", multiplier).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter impact) -> {
+          impact.burst(Particles.CRIT, count, 0.3D)
+              .particle(Particles.DAMAGE_INDICATOR, Math.max(2, count / 3), 0, 0, 0, 0.25D, 0.05D)
+              .burst(Particles.SMOKE, 3, 0.2D);
+          if (multiplier >= 1.8D) {
+            impact.ring(Particles.SWEEP_ATTACK, 0.8D, 6, 1.0D);
+          }
+          impact.chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.9F, Sounds.ITEM_TRIDENT_HIT, 0.4F, 1.4F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.2F, 1.8F);
+        });
 
     long now = System.currentTimeMillis();
     UUID uid = attacker.uuid();
@@ -351,17 +370,23 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         && AdaptApi.settings().advancements()
         && !getPlayer(attacker).isGranted(getId(), "challenge_stealth_silent_5in10")) {
       getPlayer(attacker).grant(getId(), "challenge_stealth_silent_5in10");
-      timeline(attacker, FxKind.AESTHETIC, attacker).duration(10).priority(FxPriority.TRANSITION).cullRadius(32)
-          .frame((fx, tick, progress) -> {
-            fx.ring(Particles.SOUL, 1.2D - progress, 12, 1.0D);
-            fx.dustRing(1.2D - progress, 12, 1.0F);
-            if (tick == 0) {
-              fx.chord(Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.5F, 1.2F, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.5F);
-            }
-            if (progress >= 0.95D) {
-              fx.particle(Particles.FLASH, 1, 0, 1.0D, 0, 0, 0);
-            }
-          }).start();
+      FxAttach flourish = Fx.attach(this, attacker, FxCue.of(StealthDeclarations.cue("silent_five")), FxKind.AESTHETIC,
+          attacker);
+      if (flourish.active()) {
+        AdaptApi.scheduler().runEntity(attacker, flourish::end, 12);
+      } else {
+        timeline(attacker, FxKind.AESTHETIC, attacker).duration(10).priority(FxPriority.TRANSITION).cullRadius(32)
+            .frame((fx, tick, progress) -> {
+              fx.ring(Particles.SOUL, 1.2D - progress, 12, 1.0D);
+              fx.dustRing(1.2D - progress, 12, 1.0F);
+              if (tick == 0) {
+                fx.chord(Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.5F, 1.2F, Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.5F);
+              }
+              if (progress >= 0.95D) {
+                fx.particle(Particles.FLASH, 1, 0, 1.0D, 0, 0, 0);
+              }
+            }).start();
+      }
     }
   }
 
@@ -501,7 +526,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
           getAlmostLookDotMargin(),
           getConfig().allMobsAffectStealthVisibility,
           Set.copyOf(resolveBlacklist()),
-          deadline
+          deadline,
+          player.eyeLocation().world().blockAt(player.eyeLocation()).lightLevel()
       );
       if (threatScan) {
         session.nextThreatScanAt = now + getThreatScanIntervalMillis();
@@ -548,7 +574,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       boolean scheduled = AdaptApi.scheduler().runEntity(entity, () -> inspectCandidateOwned(entity, scan));
       if (!scheduled) {
         scan.markIncomplete();
-        scan.completeCandidate(null, ThreatLevel.NONE, false);
+        scan.completeCandidate(null, Observation.NONE, false);
       }
     }
     scan.finishCollecting();
@@ -566,33 +592,62 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   }
 
   private void inspectCandidateOwned(EntityRef entity, ThreatScan scan) {
-    ThreatLevel threat = ThreatLevel.NONE;
+    Observation observation = Observation.NONE;
     boolean droppedTarget = false;
     if (!scan.isFinished() && entity instanceof MobRef mob) {
       boolean blacklisted = scan.targetingBlacklist.contains(mob.type());
       LivingRef current = mob.target();
-      if (scan.targetDrop && !blacklisted && current != null && current.uuid().equals(scan.session.playerId)) {
+      boolean hunting = current != null && current.uuid().equals(scan.session.playerId);
+      if (scan.targetDrop && !blacklisted && hunting) {
         mob.setTarget(null);
         droppedTarget = true;
+        hunting = false;
       }
       if (scan.threatScan && (scan.allMobsAffectStealthVisibility || blacklisted)) {
-        threat = evaluateThreatOwned(mob, scan, scan.mobRadius);
+        observation = observeOwned(mob, scan, scan.mobRadius, hunting);
       }
     } else if (!scan.isFinished() && scan.threatScan && entity instanceof PlayerRef observer) {
-      threat = evaluateThreatOwned(observer, scan, scan.playerRadius);
+      observation = observeOwned(observer, scan, scan.playerRadius, false);
     }
-    scan.completeCandidate(entity, threat, droppedTarget);
+    scan.completeCandidate(entity, observation, droppedTarget);
     enqueueCompletedScan(scan, System.currentTimeMillis());
   }
 
-  private ThreatLevel evaluateThreatOwned(LivingRef observer, ThreatScan scan, double radius) {
+  private Observation observeOwned(LivingRef observer, ThreatScan scan, double radius, boolean hunting) {
     if (!observer.isValid() || observer.isDead()) {
-      return ThreatLevel.NONE;
+      return Observation.NONE;
     }
-    if (!isWithinBox(scan.center, observer.location(), radius)) {
-      return ThreatLevel.NONE;
+    Loc at = observer.location();
+    if (!isWithinBox(scan.center, at, radius)) {
+      return Observation.NONE;
     }
-    return getThreatLevel(observer, scan.targetEye, scan.detectThreshold, scan.almostLookDotMargin);
+    double lookDot = getLookDot(observer, scan.targetEye);
+    ThreatLevel level = getThreatLevel(observer, scan.targetEye, scan.detectThreshold, scan.almostLookDotMargin);
+    double distance = at.sameWorld(scan.center) ? at.position().subtract(scan.center.position()).length() : radius;
+    double aware = hunting ? 1D : awareness(level, lookDot, scan.detectThreshold, scan.almostLookDotMargin,
+        distance, radius, scan.light);
+    return new Observation(level, aware, observer.eyeLocation().position());
+  }
+
+  /**
+   * How aware an observer is of the sneaking player, 0 to 1, for the detection HUD. Spotted ({@code CAN_DETECT}) is 1
+   * and unseen ({@code NONE}) is 0, exactly as {@link #unseenBy} rules; an observer that almost sees rises with how
+   * squarely it faces the player, how close it stands and how much light the player is in, and never reaches 1.
+   */
+  static double awareness(ThreatLevel level, double lookDot, double detectThreshold, double almostMargin,
+                          double distance, double radius, int light) {
+    if (level == ThreatLevel.CAN_DETECT) {
+      return 1D;
+    }
+    if (level != ThreatLevel.ALMOST_DETECT) {
+      return 0D;
+    }
+    double almostThreshold = Math.max(-1D, detectThreshold - almostMargin);
+    double span = detectThreshold - almostThreshold;
+    double facing = span <= 1.0E-6D ? 1D : clampFinite((lookDot - almostThreshold) / span, 0D, 1D, 0D);
+    double near = 1D - clampFinite(distance / Math.max(1D, radius), 0D, 1D, 1D);
+    double lit = clampFinite(light / 15D, 0D, 1D, 0D);
+    return Math.min(AWARE_CEILING, 0.15D + (0.45D * facing) + (0.2D * near) + (0.15D * lit));
   }
 
   private void auditScans(long now) {
@@ -632,6 +687,49 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
   }
 
+  /**
+   * Sends {@code player} the detection HUD for this scan: the most aware observer opens the eye and each aware observer
+   * gets an edge wedge. Concealment shuts the eye whatever is near. Unchanged scans send nothing.
+   */
+  private void showDetection(SneakSession session, ThreatSnapshot snapshot, boolean concealed) {
+    PlayerRef player = session.owner;
+    if (!ScreenPort.current().renders(player)) {
+      return;
+    }
+    List<Map.Entry<UUID, Double>> aware = new ArrayList<>();
+    if (!concealed) {
+      for (Map.Entry<UUID, Double> entry : snapshot.awareness.entrySet()) {
+        if (entry.getValue() > 0D) {
+          aware.add(entry);
+        }
+      }
+      aware.sort(Map.Entry.<UUID, Double>comparingByValue().reversed());
+    }
+    int count = Math.min(MAX_DETECTION_SOURCES, aware.size());
+    FxArgs.Builder args = FxArgs.builder()
+        .number(HudWidgets.VALUE, count == 0 ? 0D : aware.get(0).getValue())
+        .integer(HudWidgets.COUNT, count);
+    for (int index = 0; index < count; index++) {
+      Map.Entry<UUID, Double> entry = aware.get(index);
+      args.entity(HudWidgets.SOURCE + index, entry.getKey())
+          .vector(HudWidgets.AT + index, snapshot.positions.get(entry.getKey()))
+          .number(HudWidgets.AWARE + index, entry.getValue());
+    }
+    FxArgs built = args.build();
+    if (built.equals(session.lastDetection)) {
+      return;
+    }
+    session.lastDetection = built;
+    ScreenPort.current().hud(player, HudWidgets.DETECTION, built);
+  }
+
+  private void clearDetection(SneakSession session) {
+    if (session.lastDetection != null) {
+      session.lastDetection = null;
+      ScreenPort.current().clearHud(session.owner, HudWidgets.DETECTION);
+    }
+  }
+
   private void finishScanOwned(ThreatScan scan) {
     if (!scan.finish()) {
       return;
@@ -664,6 +762,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         }
       }
       boolean forcedConcealment = isForcedConcealed(player);
+      showDetection(session, scan.snapshot, forcedConcealment);
       if (forcedConcealment) {
         applyDimming(player, getActiveLevel(player));
         clearThreatGlows(player, session, false);
@@ -700,6 +799,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     session.active.set(false);
     session.discardGlowOperations.set(true);
     retireScan(session.pendingScan);
+    clearDetection(session);
     removeSilentFall(session.owner);
     dimmed.remove(session.playerId);
     threatGlows.remove(session.playerId);
@@ -719,7 +819,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private boolean isForcedConcealed(PlayerRef player) {
     return forcedConcealment(
         player.isInvisible(),
-        player.hasEffect(INVISIBILITY),
+        StealthFx.veiled(player),
         shadowDecoy.get().hasActiveDecoy(player.uuid()),
         smokePellet.get().isConcealed(player)
     );
@@ -771,6 +871,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     session.active.set(false);
     session.discardGlowOperations.set(discardGlows);
     retireScan(session.pendingScan);
+    clearDetection(session);
     redThreatCooldown.clear(session.playerId);
     removeSilentFall(session.owner);
     clearDimming(session.owner);
@@ -793,6 +894,10 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   }
 
   private void applyDimming(PlayerRef player, int level) {
+    if (ScreenPort.current().play(player, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_VIGNETTE, VIGNETTE_STRENGTH,
+        VIGNETTE_FADE_IN_TICKS, -1, VIGNETTE_FADE_OUT_TICKS, null))) {
+      return;
+    }
     int duration = getDimDurationTicks(level);
     int amplifier = getConfig().dimAmplifier;
     player.addEffect(EffectInstance.of(DARKNESS, duration, amplifier).withParticles(false).withIcon(false));
@@ -805,6 +910,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   }
 
   private void clearDimming(PlayerRef player) {
+    ScreenPort.current().stop(player, AdaptIds.ScreenEffects.SCREEN_VIGNETTE);
     DimState state = dimmed.remove(player.uuid());
     clearDimmingOwned(player, state);
   }
@@ -826,6 +932,11 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     PlayerRef player = session.owner;
     if (!getConfig().showThreatGlows || !preferenceEnabled(player, GLOWS)) {
       clearThreatGlows(player, session, false);
+      return;
+    }
+
+    if (MarkPort.current().renders(player)) {
+      markThreats(session, snapshot);
       return;
     }
 
@@ -912,6 +1023,39 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
   }
 
+  /**
+   * The client-drawn threat view: each observer outlined in its exact threat colour, and the hidden vignette pulsing
+   * red when one spots the player.
+   */
+  private void markThreats(SneakSession session, ThreatSnapshot snapshot) {
+    PlayerRef player = session.owner;
+    Map<UUID, ThreatGlow> active = threatGlows.computeIfAbsent(session.playerId, key -> new ConcurrentHashMap<>());
+    for (UUID stale : active.keySet()) {
+      if (!snapshot.threats.containsKey(stale)) {
+        active.remove(stale);
+        MarkPort.current().clearViewerKey(THREAT_CHANNEL, stale.toString(), session.playerId);
+      }
+    }
+    for (Map.Entry<UUID, ThreatLevel> entry : snapshot.threats.entrySet()) {
+      EntityRef entity = snapshot.entities.get(entry.getKey());
+      Integer runtimeEntityId = snapshot.runtimeEntityIds.get(entry.getKey());
+      if (entity == null) {
+        continue;
+      }
+      ThreatLevel level = entry.getValue();
+      ThreatGlow previous = active.put(entry.getKey(), new ThreatGlow(entity, runtimeEntityId == null ? -1 : runtimeEntityId, level));
+      MarkPort.current().entity(THREAT_CHANNEL, entry.getKey().toString(), player, entity,
+          StealthFx.outline(level == ThreatLevel.CAN_DETECT ? StealthFx.THREAT : StealthFx.WARY), THREAT_MARK_TICKS);
+      if (level == ThreatLevel.CAN_DETECT && (previous == null || previous.level != ThreatLevel.CAN_DETECT)
+          && redThreatCooldown.isReady(session.playerId, 1000L)) {
+        redThreatCooldown.mark(session.playerId);
+        ScreenPort.current().play(player, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_VIGNETTE, 0.8F, 10)
+            .color(StealthFx.THREAT));
+        fx(player.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.3F, 0.5F);
+      }
+    }
+  }
+
   private void clearThreatGlows(PlayerRef player, SneakSession session, boolean discard) {
     UUID playerId = player.uuid();
     Map<UUID, ThreatGlow> active = threatGlows.remove(playerId);
@@ -946,6 +1090,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   }
 
   private void clearThreatGlowsImmediate(PlayerRef player, Map<UUID, ThreatGlow> active) {
+    MarkPort.current().clearViewer(THREAT_CHANNEL, player.uuid());
     if (active == null || active.isEmpty()) {
       return;
     }
@@ -1196,7 +1341,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     return getConfig().playerBackstabBase + (getTierPercent(level) * getConfig().playerBackstabFactor);
   }
 
-  private enum ThreatLevel {
+  enum ThreatLevel {
     NONE,
     ALMOST_DETECT,
     CAN_DETECT
@@ -1313,6 +1458,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     private volatile ThreatScan pendingScan;
     private volatile boolean threatStateKnown;
     private volatile boolean detected = true;
+    private volatile FxArgs lastDetection;
 
     private SneakSession(PlayerRef owner, UUID playerId) {
       this.owner = owner;
@@ -1333,6 +1479,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     private final boolean allMobsAffectStealthVisibility;
     private final Set<Id> targetingBlacklist;
     private final long deadline;
+    private final int light;
     private final ThreatSnapshot snapshot = new ThreatSnapshot();
     private boolean collecting = true;
     private boolean completionQueued;
@@ -1344,7 +1491,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     private ThreatScan(SneakSession session, boolean targetDrop, boolean threatScan, Loc center,
                        Loc targetEye, double mobRadius, double playerRadius, double detectThreshold,
                        double almostLookDotMargin, boolean allMobsAffectStealthVisibility,
-                       Set<Id> targetingBlacklist, long deadline) {
+                       Set<Id> targetingBlacklist, long deadline, int light) {
       this.session = session;
       this.targetDrop = targetDrop;
       this.threatScan = threatScan;
@@ -1357,6 +1504,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       this.allMobsAffectStealthVisibility = allMobsAffectStealthVisibility;
       this.targetingBlacklist = targetingBlacklist;
       this.deadline = deadline;
+      this.light = light;
     }
 
     private synchronized void reserveCandidate() {
@@ -1369,12 +1517,12 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       incomplete = true;
     }
 
-    private synchronized void completeCandidate(EntityRef entity, ThreatLevel threat, boolean droppedTarget) {
+    private synchronized void completeCandidate(EntityRef entity, Observation observation, boolean droppedTarget) {
       if (finished) {
         return;
       }
       if (entity != null) {
-        snapshot.add(entity, threat);
+        snapshot.add(entity, observation);
       }
       if (droppedTarget) {
         targetDrops++;
@@ -1422,8 +1570,14 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     }
   }
 
+  private record Observation(ThreatLevel level, double aware, Vec3 at) {
+    private static final Observation NONE = new Observation(ThreatLevel.NONE, 0D, null);
+  }
+
   private static class ThreatSnapshot {
     private final Map<UUID, ThreatLevel> threats = new HashMap<>();
+    private final Map<UUID, Double> awareness = new HashMap<>();
+    private final Map<UUID, Vec3> positions = new HashMap<>();
     private final Map<UUID, EntityRef> entities = new HashMap<>();
     private final Map<UUID, Integer> runtimeEntityIds = new HashMap<>();
     private boolean canDetect;
@@ -1432,12 +1586,20 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       return canDetect;
     }
 
-    private void add(EntityRef entity, ThreatLevel level) {
-      if (entity == null || level == ThreatLevel.NONE) {
+    private void add(EntityRef entity, Observation observation) {
+      if (entity == null || observation.at() == null) {
+        return;
+      }
+      UUID id = entity.uuid();
+      if (observation.aware() > 0D) {
+        awareness.merge(id, observation.aware(), Math::max);
+        positions.put(id, observation.at());
+      }
+      ThreatLevel level = observation.level();
+      if (level == ThreatLevel.NONE) {
         return;
       }
 
-      UUID id = entity.uuid();
       entities.put(id, entity);
       runtimeEntityIds.put(id, entity.entityId());
       ThreatLevel existing = threats.get(id);

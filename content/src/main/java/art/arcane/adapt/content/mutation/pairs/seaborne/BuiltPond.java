@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneCatches;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -76,9 +80,10 @@ public final class BuiltPond extends PairAbility<BuiltPond.Config> {
       return Outcome.MISSED;
     }
     SeaborneCatches.award(player, getConfig().vanillaXp);
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.POND_RIPPLE, FxArgs.EMPTY),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.6F, 1.2F);
+        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

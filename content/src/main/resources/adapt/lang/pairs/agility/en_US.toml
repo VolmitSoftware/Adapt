@@ -2,378 +2,384 @@
 
 [mutated.signature.agility.chronos.second]
 name = "Echo Dash"
-description = "Passive: your first Skyrunner air dash each airtime (left-click the air while airborne, for one mid-air charge) repeats itself a moment later as a weaker push toward wherever you look by then. The echo needs you to still be in the air."
+description = "An Air Dash plays itself again a moment later as a Temporal Echo, a second, shorter push along wherever you aim by then. Once per airtime."
 lore1 = "Echo push, share of your dash"
 lore2 = "Echo delay"
 
 [mutated.signature.agility.rift.third]
 name = "Blink Reflex"
-description = "Passive: when Untouchable makes a projectile miss you (it can while you sprint), you also blink a few blocks to your left or right, onto a safe spot. It uses no ender pearl."
+description = "When Cat Reflexes makes a shot miss, you blink a few blocks to the side instead of being nudged, with no pearl spent."
 lore1 = "Blink distance"
 
 [mutated.signature.agility.architect.first]
 name = "Running Bridge"
-description = "Passive: run off an edge, without jumping, while sprinting at the top speed of Slipstream's run (your sprint speed builds in steps up to a top speed), and tinted glass forms under each step so you keep running across the gap. Each pane breaks a few seconds later, and one bridge holds a limited number of panes."
+description = "At Slipstream's top speed, running off an edge lays a tinted glass path under each step. Each pane cracks away a few seconds after you pass."
 lore1 = "Panes per bridge"
 
 [mutated.signature.agility.architect.second]
 name = "Pocket Handhold"
-description = "Sneak in the air with no wall beside you to set the first solid block from your hotbar in front of you, and Skyrunner clings to it as to a wall (release sneak to jump off). The block returns to your inventory a few seconds later. After you land, there is a wait before you can place another."
+description = "A block from your hotbar sets beside you in the air for Skyrunner to latch onto, then returns to your inventory when it expires."
+usage = "Sneak in the air with no wall in reach"
 lore1 = "Handholds per airtime"
 lore2 = "Wait after landing"
 
 [mutated.signature.agility.architect.third]
 name = "Scaffold Climber"
-description = "Passive: inside scaffolding, look up to climb fast and look down to slide down, as Ladder Slide does on ladders. When you climb to the top of a column, scaffolding from your inventory is set above you so you keep climbing."
+description = "Ladder Slide works on scaffolding. Topping out a scaffold column sets more scaffolding above you from your stack."
+usage = "Look up to climb, look down to slide"
 lore1 = "Scaffold climb speed"
 lore2 = "Blocks added per top out"
 
 [mutated.signature.agility.discovery.first]
 name = "Bearing Dash"
-description = "Passive: a Skyrunner air dash (left-click the air while airborne, for one mid-air charge) aimed roughly at the nearest structure turns to point straight at it and carries farther. It needs Omniscience and only finds structures a few chunks away."
+description = "An air dash aimed close to the nearest structure Omniscience senses bends onto its bearing and carries farther."
 lore1 = "Widest aim still bent, in degrees"
 lore2 = "Extra dash speed"
 
 [mutated.signature.agility.discovery.second]
 name = "Stone Stride"
-description = "Passive: while you sprint with Armor-Up's plating on you (armor that builds while you sprint and drains after you stop), stone and harder blocks around you add extra armor, more the more of them there are. The extra armor stays a few seconds after you stop sprinting."
+description = "Armor-Up reads the ground as World Armor does: sprinting among stone adds armor on top of your plating, and it lingers longer once you stop."
 lore1 = "Most armor added"
 lore2 = "Extra time the armor lingers"
 
 [mutated.signature.agility.discovery.third]
 name = "Studied Dodge"
-description = "Passive: look at a mob or player to study it for a while. Its projectiles can then miss you even while you walk, as often as with Untouchable's sidestep (while you sprint, a projectile can miss you), and while you sprint they miss more often than usual."
+description = "A creature you studied by looking at it is easier to dodge: its shots slip past even while you walk, and more often while you sprint."
 lore1 = "Remembered for"
 lore2 = "Dodge chance while sprinting, x usual"
 
 [mutated.signature.agility.kinetics.first]
 name = "Sideways Smash"
-description = "Hold a mace and left-click the air while airborne to make a Skyrunner air dash (one mid-air charge): the first mob you dash into takes a mace smash as if you had fallen a set height. Its armor drops for a few seconds, and the mobs around it are thrown back. Players are never hit."
+description = "An air dash that ends in a creature while you hold a mace lands as a mace smash from a set height. It throws the crowd around the target and cracks its armor."
 lore1 = "Smash fall height, in blocks"
 
 [mutated.signature.agility.kinetics.second]
 name = "Slick Slide"
-description = "Passive: Slipstream's slide (sneak while sprinting to slide low along the ground) keeps most of its starting speed the whole way instead of slowing down, and it carries on past its normal end."
+description = "Slipstream's slide keeps a skate's slick under you, so it holds its speed and runs much longer."
 lore1 = "Slide length"
 
 [mutated.signature.agility.kinetics.third]
 name = "Dive Roll"
-description = "Passive: when Untouchable's roll saves you from a fall (a fall up to a set height ends in a roll that cancels its damage) while you hold a mace, you get Resistance and resist knockback for a few seconds. Short falls of a few blocks do not count."
+description = "Rolling out of a mace dive leaves you braced as if you had landed a smash, with Resistance and knockback resistance for a few seconds."
 lore1 = "Brace duration"
 
 [mutated.signature.agility.stealth.first]
 name = "Blur Sprint"
-description = "Passive: while you sprint at the top speed of Slipstream's run (your sprint speed builds in steps up to a top speed), mobs farther away than a set distance cannot start targeting you. When Untouchable makes a mob's projectile miss you, that mob also loses track of you."
+description = "At Slipstream's top speed, mobs beyond a set distance cannot start targeting you. A shot you sidestep can also make its shooter lose you."
 lore1 = "Hidden beyond, in blocks"
 
 [mutated.signature.agility.stealth.second]
 name = "Shadow Dash"
-description = "Passive: a Skyrunner air dash (left-click the air while airborne, for one mid-air charge) made while you are invisible makes every nearby mob that is targeting you lose track of you. It works a limited number of times each time you go invisible."
+description = "An air dash made while invisible keeps you hidden, and the mobs hunting you nearby lose your trail as you go."
 lore1 = "Dashes per invisibility"
 lore2 = "Mobs lose you within, in blocks"
 
 [mutated.signature.agility.stealth.third]
 name = "Tuck and Vanish"
-description = "Passive: when Untouchable's roll saves you from a fall (a fall up to a set height ends in a roll that cancels its damage), a decoy (an armor stand with your name) is left where you landed. Nearby mobs that were targeting you turn on it, and you turn invisible for a moment."
+description = "A roll leaves a decoy where you hit the ground, and you roll on unseen while hunters go for the copy."
 lore1 = "Unseen for"
 
 [mutated.signature.agility.axes.first]
 name = "Splitting Dash"
-description = "Passive: a Skyrunner air dash (left-click the air while airborne, for one mid-air charge) made with an axe in your main hand cuts each mob you pass close to, up to a limit. Each one takes a share of your attack damage and loses some armor for a few seconds."
+description = "An air dash with an axe in your main hand carries you through creatures instead of stopping at them. Each one you pass takes a cleave hit and a sunder that cracks its armor."
 lore1 = "Mobs per dash"
 lore2 = "Cleave hit, share of your damage"
 
 [mutated.signature.agility.axes.second]
 name = "Bark Sprint"
-description = "Passive: when you stop sprinting with an axe in your main hand, the armor Armor-Up built (armor that builds while you sprint and drains after you stop) also gives you absorption hearts for a few seconds, more for more armor, up to a cap."
+description = "With an axe in hand, the Armor-Up you built on a sprint does not drain away when you stop. It hardens into Bark Hide absorption for 10 seconds."
 lore1 = "Armor per half heart of absorption"
 lore2 = "Most absorption, in half hearts"
 
 [mutated.signature.agility.axes.third]
 name = "Rising Hew"
-description = "Passive: make Untouchable's recovery jump (jump right after a mob or player hits you to be pushed onward) with an axe in your main hand, and your next axe hit soon after deals bonus damage. If it hits a player raising a shield, that shield is disabled for a few seconds."
+description = "A recovery jump after a hit with an axe in hand makes your next axe hit within 2 seconds a Shield Splitter blow, even if the target is not blocking. A shield it does catch stays down longer."
 lore1 = "Bonus damage"
 lore2 = "Shield disabled for"
 
 [mutated.signature.agility.enchanting.first]
 name = "Roadworn Runes"
-description = "Passive: sprinting in enchanted boots, with Slipstream active, charges them by the distance you cover. Each full charge raises their Feather Falling, Depth Strider, Soul Speed or Swift Sneak by one level, and that enchantment can go past its normal maximum."
+description = "Sprinting with Slipstream charges your enchanted boots, 1 point per block. At full charge one boot enchantment (Feather Falling, Depth Strider, Soul Speed or Swift Sneak) rises one level past its normal cap."
 lore1 = "Blocks of sprinting per full charge"
 lore2 = "Levels past the cap"
 
 [mutated.signature.agility.enchanting.second]
 name = "Studied Roll"
-description = "Passive: when Untouchable's roll saves you from a long fall (a fall up to a set height ends in a roll that cancels its damage) while you wear enchanted boots, the boots regain some durability. Short falls do not count."
+description = "A roll from 12 blocks or more in enchanted boots mends them."
 lore1 = "Durability mended"
 
 [mutated.signature.agility.enchanting.third]
 name = "Warded Reflexes"
-description = "Passive: each level of Projectile Protection on your leggings and boots adds to the chance that Untouchable's sidestep (while you sprint, a projectile can miss you) makes a shot miss. Every shot you sidestep in that gear drops a few experience orbs."
+description = "Projectile Protection on your leggings or boots makes Untouchable slip more shots, and every shot it slips in that gear drops a small experience orb."
 lore1 = "Dodge chance per enchantment level"
 lore2 = "Experience per dodge"
 
 [mutated.signature.agility.nether.first]
 name = "Ember Skim"
-description = "Passive: Slipstream's slide (sneak while sprinting to slide low along the ground) skims across lava for a short stretch without burning you. If you fall toward lava soon after a Skyrunner air dash (left-click the air while airborne), you are thrown to the nearest solid edge."
+description = "A slide that runs into lava skims across its surface without burning you. An air dash that would come down in lava carries you on to the nearest solid edge."
 lore1 = "Lava skimmed per slide, in blocks"
 lore2 = "Edge found within, in blocks"
 
 [mutated.signature.agility.nether.second]
 name = "Gap Vault"
-description = "Passive: sprint straight at a strip of lava or fire with solid ground just past it, and you leap over it on your own, the way Vault carries you over fences. Strips wider than the limit are not jumped."
+description = "Vault reads lava pools and fire lines as fences. Sprinting at one throws a jump long and high enough to clear it."
 lore1 = "Widest gap cleared, in blocks"
 
 [mutated.signature.agility.nether.third]
 name = "Blast Rider"
-description = "Passive: when an explosion hurts you, leaving the ground right after, by jumping or by being thrown, speeds you up so you ride the blast farther. You take no fall damage from that landing."
+description = "When a ghast fireball or other explosion throws you, a jump soon after rides the blast further and you land without fall damage."
 lore1 = "Blast ride speed"
 
 [mutated.signature.agility.swords.first]
 name = "Wall Spring Cut"
-description = "Wall jump toward a mob (release sneak while clinging to a wall in the air) with a sword in your main hand to gain extra reach for a second. Your next sword hit in that second also cuts the mobs around the target for a share of its damage, and from level 2 it gives back a mid-air charge if you are still airborne."
+description = "Launching off a wall toward a creature makes your next sword swing within 1 second a cyclone cut at any height, with extra reach. From level 2, a hit gives back a mid-air charge."
 lore1 = "Extra reach, in blocks"
 lore2 = "Mid-air charges given back"
 
 [mutated.signature.agility.swords.second]
 name = "Low Slash"
-description = "Start Slipstream's slide (sneak while sprinting to slide low along the ground) with a sword in your main hand. Each mob you slide past gets Slowness for a few seconds, up to a set number per slide. The slide deals no damage and never slows players or your pets."
+description = "A slide past a creature with a sword drawn cuts at its legs. It is slowed as Hamstring does, even if it was standing still."
 lore1 = "Mobs per slide"
 lore2 = "Slowness duration"
 
 [mutated.signature.agility.swords.third]
 name = "Springback Riposte"
-description = "After a mob hits you in melee, jump toward it at once for Untouchable's recovery jump (a jump right after a hit that pushes you onward). Your first sword hit on that mob before you land deals bonus damage. Hits from players do not set it up."
+description = "After a melee hit lands on you, a recovery jump toward the attacker arms a riposte on it with no shield needed. Your first sword hit on it before you land is the riposte."
 lore1 = "Riposte strength"
 
 [mutated.signature.agility.blocking.first]
 name = "Kite Shield"
-description = "Passive: while you sprint with a shield in your off hand, projectiles from behind you hit the shield instead of you, without raising it. Each one costs shield durability as a block would, and some make you fire an arrow back at the shooter."
+description = "While you sprint with a shield in your off hand, shots from behind hit the shield without you raising it, and some are sent back at the shooter. Each shot caught this way wears the shield as a normal block would."
 lore1 = "Rear arc, in degrees"
 lore2 = "Chance to send it back"
 
 [mutated.signature.agility.blocking.second]
 name = "Shield Roll"
-description = "Passive: when Untouchable's roll (a fall up to a set height ends in a roll that cancels its damage) saves you with a shield in your off hand, you come up braced. For a few seconds you resist most knockback and projectiles deal less damage to you."
+description = "A roll with a shield in your off hand comes up straight into Bastion Stance, no standing still needed. You keep its knockback resistance and projectile cut for a few seconds."
 lore1 = "Brace duration"
 
 [mutated.signature.agility.blocking.third]
 name = "Slide Tackle"
-description = "Start Slipstream's slide (sneak while sprinting to slide low along the ground) with a shield in your off hand. The first mob you slide into takes bash damage, and it and the mobs around it are knocked back and get Slowness for a moment. Players and your pets are never hit."
+description = "Slide into a mob with a shield in your off hand and you hit it as a Bulwark Bash: bonus damage to it, and the mobs around it are pushed back and slowed."
 lore1 = "Bash damage"
 
 [mutated.signature.agility.excavation.first]
 name = "Sand Swimmer"
-description = "Start Slipstream's slide (sneak while sprinting to slide low along the ground) with a shovel anywhere in your hotbar to dig through soft ground such as dirt, sand, gravel, clay or snow. You clear a gap two blocks high as you slide, the drops go to your inventory, and each block costs the shovel one durability."
+description = "Slide into dirt, sand, gravel or clay with a shovel in your hotbar and you dig through it, clearing a one by two hole ahead as you slide. Drops go to your inventory and the shovel takes wear for each block."
 lore1 = "Blocks dug per slide"
 
 [mutated.signature.agility.excavation.second]
 name = "Dune Runner"
-description = "Passive: while you sprint on soft ground such as sand, gravel, dirt, grass or mud, Slipstream's run (your sprint speed builds in steps up to a top speed) gets an extra boost, never past its top speed. Landing on soft ground while you sprint takes part of the fall damage off."
+description = "Slipstream's run builds faster on sand, gravel, dirt paths and mud, and landings there are cushioned while you sprint. Beaches and deserts become the fastest ground you have."
 lore1 = "Run boost on soft ground"
 
 [mutated.signature.agility.excavation.third]
 name = "Kicked Dirt"
-description = "Jump right after a mob or player hits you in melee, standing on soft ground such as dirt, sand or gravel, and Untouchable's recovery jump (the push onward a jump after a hit gives) kicks a clod at the attacker. The clod deals a little damage and blinds it for a moment."
+description = "When a recovery jump launches you off soft ground, your feet kick a clod out of the block at whoever hit you. The clod blinds the attacker for a moment."
 lore1 = "Blindness duration"
 
 [mutated.signature.agility.pickaxe.first]
 name = "Breaching Dash"
-description = "Air dash (left-click the air while airborne, for one mid-air charge) with a pickaxe in your main hand to smash through the rock in your path without losing speed. Each block drops as if mined with that pickaxe and costs it one durability, and the hardest blocks, such as obsidian, stop the dash."
+description = "An air dash with a pickaxe in your main hand smashes the stone in its path and keeps going. Each block breaks as your pickaxe would break it and wears the pickaxe."
 lore1 = "Blocks broken per dash"
 
 [mutated.signature.agility.pickaxe.second]
 name = "Pick Brake"
-description = "Sneak while falling next to stone or other rock a pickaxe can mine, with a pickaxe in your main hand, to drag it down the wall. Your fall slows to a slide and its fall damage shrinks, and each block you scrape down costs the pickaxe one durability."
+description = "Drag your pick down the rock beside you, slowing your fall to a slide."
+usage = "Sneak while falling beside stone with a pickaxe"
 lore1 = "Fall speed kept"
 
 [mutated.signature.agility.pickaxe.third]
 name = "Quarry Legs"
-description = "Start sprinting within a few seconds of breaking stone or a harder block with a pickaxe to gain Resistance for a while. Each mined block sets up one sprint, so mine again before your next getaway."
+description = "Break into a sprint soon after mining stone with a pickaxe and Resistance stays on you for a while. You leave a cave fight armored."
 lore1 = "Resistance duration"
 
 [mutated.signature.agility.taming.first]
 name = "Saddle Drop"
-description = "Drop from a few blocks up onto a horse, donkey, mule or llama you tamed, or onto any pig or strider, and you land straight in its seat with no fall damage. The mount gets a short burst of Speed, and it must have no rider already."
+description = "Fall onto your own horse, donkey, mule, llama, strider or pig and you drop straight into the saddle with no fall damage. The mount gets a short burst of Speed."
 lore1 = "Mount Speed level"
 lore2 = "Mount Speed duration"
 
 [mutated.signature.agility.taming.second]
 name = "Running Pack"
-description = "Passive: once Slipstream's run (your sprint speed builds in steps up to a top speed) passes a set share of its top speed, your pets nearby get Speed for as long as you keep sprinting. Wolves, cats and other pets keep up through a long run instead of falling behind."
+description = "While you sprint well into Slipstream's run, your pets within 16 blocks run at your pace. Wolves and cats keep up through a long run instead of falling behind."
 lore1 = "Pet Speed level"
 lore2 = "Run speed needed, share of top speed"
 
 [mutated.signature.agility.taming.third]
 name = "Leap Frog"
-description = "Press jump while riding a mount that stands on the ground, such as a horse, llama or pig, to make it leap far higher than it can jump on its own. It works on any mount you ride, not only ones you tamed."
+description = "Jump while riding your own mount and it leaps with Skyrunner's high jump. Horses, llamas and even pigs clear walls they never could."
 lore1 = "Extra leap height, in blocks"
 
 [mutated.signature.agility.brewing.first]
 name = "Running Dose"
-description = "Drink a potion while sprinting to keep sprinting once the drink ends. If Slipstream's run (your sprint speed builds in steps up to a top speed) is at top speed when you start drinking, the potion lasts longer. From level 2, a drink while you have Jump Boost gives your next jump one extra mid-air charge (shown on your HUD)."
+description = "Drinking a potion while sprinting keeps you sprinting. A potion drunk at Slipstream's top speed lasts longer, and from level 2 a leaping brew drunk mid sprint banks an extra mid-air charge for your next jump."
 lore1 = "Lasts longer by"
 lore2 = "Charge banked once per"
 
 [mutated.signature.agility.brewing.second]
 name = "Cloud Skimmer"
-description = "Use Slipstream's slide (sneak while sprinting to slide low along the ground) to pass through a lingering potion cloud you threw. The effects it gives you last a few seconds longer after you leave it, once per cloud."
+description = "A slide through a lingering cloud you threw soaks up its effect as you pass. You keep it for a few seconds after leaving the cloud."
 lore1 = "Extra effect time"
 
 [mutated.signature.agility.brewing.third]
 name = "Bottle Dodge"
-description = "Passive: while you sprint, a splash potion someone else throws can miss you, at a share of Untouchable's dodge chance (the chance a projectile misses you while you sprint). If you have Witch's Shelf, splash potions with harmful effects miss you more often."
+description = "While you sprint, Untouchable can also make a thrown splash potion miss you, and the bottle bursts behind you instead. With Witch's Shelf, harmful brews are dodged at a better chance."
 lore1 = "Share of your dodge chance"
 lore2 = "Bonus against harmful brews"
 
 [mutated.signature.agility.golemancy.first]
 name = "Iron Springboard"
-description = "Sprint into one of your golems to vault off it, up and forward the way you look. A Skyrunner wall jump (release sneak while clinging to a wall in the air) made within a few blocks of one of your golems also launches you higher."
+description = "Sprint into one of your own golems and you vault off its shoulders, up and forward. A wall jump made beside one of your golems launches harder as it braces you."
 lore1 = "Vault height, in blocks"
 lore2 = "Vault reach, in blocks"
 lore3 = "Wall jump launch beside a golem"
 
 [mutated.signature.agility.golemancy.second]
 name = "Fall Back"
-description = "Jump right after a mob or player hits you, and Untouchable's recovery jump (the push onward that jump gives) carries you toward your nearest golem with the Guardian role core instead. That golem then attacks whoever last hit you in melee."
+description = "When a hit sets up a recovery jump, the jump carries you toward your nearest Guardian golem instead of along your steering. The golem takes the mob that hit you as its target."
 lore1 = "Golem within, in blocks"
 
 [mutated.signature.agility.golemancy.third]
 name = "Golem Catch"
-description = "Passive: land on top of one of your golems, or right where it stands, and you take no fall damage. The golem takes a small share of that damage instead, and falls from higher than a set height are not caught."
+description = "Landing on one of your own golems ends the fall there. You take no fall damage and the golem takes a small part of it."
 lore1 = "Longest fall, in blocks"
 lore2 = "Fall damage share the golem takes"
 
 [mutated.signature.agility.ranged.first]
 name = "Arrow Pitons"
-description = "Sneak in the air near an arrow you shot that is stuck in a block to hang from it: you stop in place while you hold sneak, for a few seconds at most. Let go of sneak to jump up. From level 2 the arrow returns to your inventory as you grab it, and each airtime allows a set number of holds."
+description = "Arrows you shot that stuck in a block become pitons you can hang from. From level 2, latching pulls the arrow back into your inventory."
+usage = "Sneak beside an arrow in the air to hang, release to jump off"
 lore1 = "Arrow holds before landing"
 
 [mutated.signature.agility.ranged.second]
 name = "Sliding Draw"
-description = "Draw a bow during Slipstream's slide (sneak while sprinting to slide low along the ground) and the slide keeps most of its starting speed while you hold the draw, carrying on a moment past its normal end. Shooting the arrow ends it, and crossbows do not count."
+description = "Drawing a bow during a slide keeps the slide's speed, and the slide carries on a little longer while the bow is drawn. Loosing the arrow ends the slide."
 lore1 = "Slide stretched by"
 
 [mutated.signature.agility.ranged.third]
 name = "Return Fire"
-description = "Passive: when Untouchable makes a projectile miss you while you sprint, its shooter is marked for a few seconds. The next arrow you fire from a bow or crossbow in that time curves after the marked shooter on its own, wherever you aim."
+description = "A shot you sidestep marks the one who fired it. Your next arrow at it within a few seconds seeks it as Heartseeker would, with no lock needed."
 lore1 = "Mark duration"
 
 [mutated.signature.agility.tragoul.first]
 name = "Bloodline Dash"
-description = "Passive: when you air dash (left-click the air while airborne, for one Skyrunner mid-air charge), each mob your path crosses loses some health and you heal by as much. Draining enough mobs in one dash gives the charge back, once every few seconds. Players and your pets are never drained."
+description = "An air dash that passes through creatures drains health from each one and heals you for what they lost. A dash that drained enough of them gives its charge straight back."
 lore1 = "Health drained per mob"
 lore2 = "Mobs drained per dash"
 lore3 = "Mobs drained to refill a charge"
 
 [mutated.signature.agility.tragoul.second]
 name = "Hamstring Slide"
-description = "Passive: each mob you pass through during Slipstream's slide (sneak while sprinting to slide low along the ground) gets Weakness and Slowness for a few seconds. A slide affects only a few mobs, and players and your pets are never affected."
+description = "A slide into mobs cuts at their legs. Each mob you slide through gets Curse of Frailty's Weakness and Slowness for a few seconds, as if it had hit you."
 lore1 = "Weakness and Slowness duration"
 lore2 = "Mobs per slide"
 
 [mutated.signature.agility.tragoul.third]
 name = "Bone Roll"
-description = "Passive: if you are sneaking when you land from a fall too high for Untouchable's roll (a fall up to a set height ends in a roll that cancels its damage), one bone from your inventory is used up to take a share of the fall damage off."
+description = "A fall too long for Untouchable's roll is still rolled on a bone from your inventory, and the bone takes part of the fall off."
+usage = "Sneak as you land"
 lore1 = "Fall damage taken off"
 
 [mutated.signature.agility.chronos.first]
 name = "Wall Stasis"
-description = "Passive: when you cling to a wall (sneak beside it in the air, with Skyrunner), projectiles flying near you stop and hang in the air. They fly on at their old speed when you let go of the wall or after a few seconds, whichever comes first."
+description = "While you hang latched on a wall, projectiles near you stop in the air as in a Stasis Field. They fly on when you let go."
 lore1 = "Stasis radius, in blocks"
 lore2 = "Longest hold"
 
 [mutated.signature.agility.chronos.third]
 name = "Familiar Volley"
-description = "Passive: when Untouchable makes a projectile miss you while you sprint, you remember its shooter for a few seconds. While you keep sprinting, that shooter's next shots get an extra chance to miss you, and every miss renews the memory."
+description = "After you sidestep a shot, Deja Vu remembers that shooter. Its next shots are more likely to miss too while you keep sprinting."
 lore1 = "Extra miss chance"
 lore2 = "Shooter memory duration"
 
 [mutated.signature.agility.herbalism.first]
 name = "Running Harvest"
-description = "Sprint over fully grown crops with a hoe in either hand to harvest them as you pass. The drops go straight to your inventory and each crop is replanted on the spot. Each sprint harvests up to a cap, which resets when you stop sprinting."
+description = "Sprint through a field with a hoe in either hand and the grown crops along your path are harvested and replanted, with the drops going to your inventory."
 lore1 = "Path width, in blocks"
 lore2 = "Crops per sprint"
 
 [mutated.signature.agility.herbalism.second]
 name = "Haystack Roll"
-description = "Passive: when you land on grass, farmland, hay bales, moss or crops, Untouchable's roll (a fall up to a set height ends in a roll that cancels its damage) also covers falls from higher up. Farmland you land on from a fall is not trampled."
+description = "On grass, farmland, hay or crops, Untouchable rolls longer falls than on bare ground, and the crops you land on are not trampled."
 lore1 = "Extra roll height on soft ground"
 
 [mutated.signature.agility.herbalism.third]
 name = "Well Fed Stride"
-description = "Passive: while your food bar is full and you sprint, each step of Slipstream's run (your sprint speed builds in steps up to a top speed) gives you extra speed on top. It never takes you past top speed, so it helps most early in a run."
+description = "While your food bar is full, Slipstream's run builds faster, so a good meal before a run gets you to top speed sooner."
 lore1 = "Extra run speed while fed"
 
 [mutated.signature.agility.rift.first]
 name = "Phase Dash"
-description = "Passive: when you air dash (left-click the air while airborne, for one Skyrunner mid-air charge) at a thin wall just ahead of you, you pass through it and come out on the far side, still moving at dash speed. It needs room to stand on the far side and works once per airtime."
+description = "An air dash aimed into a thin wall passes through it and comes out on the far side, if there is room to stand there. Once per airtime."
 lore1 = "Thickest wall, in blocks"
 
 [mutated.signature.agility.rift.second]
 name = "Slipstream Pocket"
-description = "Passive: during Slipstream's slide (sneak while sprinting to slide low along the ground), item drops near you go straight into your ender chest. Anything that does not fit in the ender chest stays on the ground."
+description = "During a slide, item drops you slide past fly into your ender chest as Void Magnet would pull them. You never have to stop to pick up loot on the run."
 lore1 = "Pickup radius, in blocks"
 
 [mutated.signature.agility.unarmed.first]
 name = "Flying Kick"
-description = "Passive: punch a mob or player with an empty main hand right after a wall jump or air dash (Skyrunner moves that cost a mid-air charge), and the punch deals bonus damage and knocks the target back the way you are moving. The faster you move, the farther it flies, up to a cap."
+description = "A bare hand punch right after a wall jump or an air dash counts as a sprinting Sucker Punch, and its knockback grows with your speed."
 lore1 = "Punch window"
 lore2 = "Most knockback"
 
 [mutated.signature.agility.unarmed.second]
 name = "Wall Kick"
-description = "While you cling to a wall (sneak beside it in the air, with Skyrunner), punch a mob or player with an empty main hand to kick off. You launch up and away from the target without spending a mid-air charge, and the target gets Slowness for a few seconds."
+description = "Kick off a wall by punching a mob in reach. You launch away as from a wall jump, and the mob takes your fist with Pressure Point's slow."
+usage = "Punch a mob while latched on a wall"
 lore1 = "Launch strength, share of a wall jump"
 
 [mutated.signature.agility.unarmed.third]
 name = "Light Plating"
-description = "Passive: while Armor-Up's plating is on you (armor that builds while you sprint and drains after you stop), Titan Fists treats part of your worn armor as missing. Your punches with no tool in either hand then hit closer to how they hit with no armor on."
+description = "While Armor-Up plating is on you, Titan Fists' Glass Cannon counts your worn armor for less, so you can run in armored and still hit nearly as if bare."
 lore1 = "Worn armor ignored"
 
 [mutated.signature.agility.crafting.first]
 name = "Tailored Stride"
-description = "Passive: while you sprint with Armor-Up's plating on you (armor that builds while you sprint and drains after you stop), each Masterwork armor piece you wear (crafted gear that rolled a masterwork bonus) adds extra armor on top. The extra armor stays a little longer per piece once you stop."
+description = "Each Masterwork piece you wear makes Armor-Up's plating thicker while you sprint, and that extra plating lingers longer once you stop."
 lore1 = "Extra plating per piece"
 lore2 = "Linger time per piece"
 
 [mutated.signature.agility.crafting.second]
 name = "Runner's Ration"
-description = "Passive: when you finish eating crafted food (bread, cookies, pumpkin pie, stews, beetroot soup, golden carrots or golden apples) that you started eating while sprinting, you go straight back into a sprint with a short burst of Speed."
+description = "Crafted food eaten at a full sprint keeps you sprinting and gives your stride back with a short burst of Speed."
 lore1 = "Speed burst duration"
 
 [mutated.signature.agility.crafting.third]
 name = "Shed Plating"
-description = "Passive: Untouchable's recovery jump is a jump right after a mob or player hits you to be pushed onward. When you make it, one Masterwork armor piece you wear (crafted gear that rolled a masterwork bonus) loses some durability and you gain extra armor for a few seconds."
+description = "A recovery jump after a hit burns 50 durability from one worn Masterwork piece to throw up a burst of plating at once."
 lore1 = "Burst armor"
 
 [mutated.signature.agility.hunter.first]
 name = "Run It Down"
-description = "Passive: after you hit a mob in melee, sprint toward it while it is still hurt and Slipstream's run (your sprint speed builds in steps up to a top speed) jumps to top speed for a while. Air dashes aimed at that mob (left-click the air while airborne) give their mid-air charge back."
+description = "While you sprint after a creature you wounded, Slipstream's run holds at its top speed for a while, and an air dash aimed at it gives its charge back."
 lore1 = "Top speed held"
 lore2 = "Dash charges given back per target"
 
 [mutated.signature.agility.hunter.second]
 name = "Sliding Tackle"
-description = "Passive: the first mob you slide into during Slipstream's slide (sneak while sprinting to slide low along the ground) is rooted (stopped in place) for a moment. Your next melee hit on that mob deals bonus damage. Players and your pets are never swept."
+description = "A slide into a mob's legs sweeps it: it is held in place as if caught in a snare, and your first hit on it starts with 2 Predator Focus stacks."
 lore1 = "Root duration"
 
 [mutated.signature.agility.hunter.third]
 name = "Quarry Pounce"
-description = "Passive: after you hit a mob in melee, land a sprint jump right beside it within a few seconds to pounce. Your next melee hit on that mob deals bonus damage."
+description = "A sprint jump that lands within 2 blocks of a mob you hit in the last 5 seconds pounces on it. Your next hit on it carries several Predator Focus stacks at once."
 lore1 = "Bonus damage on your next hit"
 
 [mutated.signature.agility.seaborne.first]
 name = "Skipping Stone"
-description = "Start Slipstream's slide (sneak while sprinting to slide low along the ground) and slide off land onto water to skim across the surface for a few blocks. When the skim runs out you drop in with Dolphin's Grace for a few seconds, so your speed carries into the swim."
+description = "A slide that runs off land onto water keeps going across the surface, skipping like a stone. When you sink, your run carries into the swim as Dolphin's Grace."
 lore1 = "Blocks skipped"
 lore2 = "Dolphin's Grace duration"
 
 [mutated.signature.agility.seaborne.second]
 name = "Waterfall Latch"
-description = "Sneak in the air beside water or a bubble column, with no solid wall in reach, to hang there while you hold sneak, for a few seconds at most. Let go of sneak to jump up. It costs none of Skyrunner's mid-air charges (shown on your HUD), and each airtime allows a set number of water holds."
+description = "You can latch onto falling water and bubble columns as if they were walls. Latches there do not use up Skyrunner's charges."
 lore1 = "Water holds before landing"
 
 [mutated.signature.agility.seaborne.third]
 name = "Ink Kick"
-description = "Jump right after a mob or player hits you while you stand in water, and Untouchable's recovery jump (the push onward that jump gives) launches you harder. An ink cloud bursts around you and gives every mob nearby, your pets too, Blindness for a moment. Players are not blinded."
+description = "A recovery jump after a hit taken in water kicks off harder and leaves an ink cloud behind you, blinding whatever was chasing you."
 lore1 = "Extra launch strength"

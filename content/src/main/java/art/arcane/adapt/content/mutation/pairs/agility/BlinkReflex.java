@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -29,6 +33,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Agility leading Rift, third ability: a shot Untouchable sidesteps blinks you a few blocks to the side instead. */
 public final class BlinkReflex extends PairAbility<BlinkReflex.Config> {
+  private static final Id CUE = Id.adapt("agility/blink_reflex");
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
 
   public BlinkReflex(MutationSlot slot) {
@@ -74,11 +79,16 @@ public final class BlinkReflex extends PairAbility<BlinkReflex.Config> {
       return Outcome.MISSED;
     }
     Loc from = player.location();
-    RiftTeleports.blinking(player, destination);
-    player.teleport(destination, TeleportCause.PLUGIN);
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    Vec3 crossed = destination.position().subtract(from.position());
+    if (!MotionPush.blink(player, crossed)) {
+      RiftTeleports.blinking(player, destination);
+      player.teleport(destination, TeleportCause.PLUGIN);
+    }
+    cue(from, new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", crossed.x()).number("dy", 0D).number("dz", crossed.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.PORTAL, 12, 0.4D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.6F);
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.6F));
+    cue(destination, new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", -crossed.x()).number("dy", 0D).number("dz", -crossed.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .burst(Particles.REVERSE_PORTAL, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -66,9 +70,11 @@ public final class SilentTrident extends PairAbility<SilentTrident.Config> {
     }
     trident.data().remove(UNSEEN);
     e.setDamage(e.damage() * (1D + getConfig().assassinateBonus * byLevel(getConfig().shareByLevel, use.level())));
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(target.location().add(0D, target.height() * 0.6D, 0D),
+        new FxCue(SeaborneDeclarations.Cues.INK_TRAIL, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
         .particle(Particles.SQUID_INK, 10, 0D, 0D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 0.7F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 

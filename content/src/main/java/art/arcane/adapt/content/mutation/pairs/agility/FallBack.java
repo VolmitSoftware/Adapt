@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,7 +37,9 @@ import java.util.UUID;
  * golem instead of where you steered, and the golem takes the mob that hit you as its target.
  */
 public final class FallBack extends PairAbility<FallBack.Config> {
-  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter();
+  private static final Id CUE = Id.adapt("agility/fall_back");
+  private static final Id CUE_BRACE = Id.adapt("agility/fall_back_brace");
+  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter(this, this::watchesKip, this::onKip);
   private final Map<UUID, EntityRef> attackers = playerState();
 
   public FallBack(MutationSlot slot) {
@@ -53,17 +60,19 @@ public final class FallBack extends PairAbility<FallBack.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerMoveEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      kips.before(e);
-    }
+    kips.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    if (!kips.kipped(e)) {
-      return;
-    }
+    kips.after(e);
+  }
+
+  private boolean watchesKip(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onKip(PlayerRef player) {
     MobRef guardian = OwnedGolems.nearest(player, byLevel(getConfig().golemBlocksByLevel, getActiveLevel(player)),
         GolemCoreType.GUARDIAN);
     if (guardian != null) {
@@ -83,14 +92,17 @@ public final class FallBack extends PairAbility<FallBack.Config> {
     }
     double speed = Math.max(getConfig().minSpeed, player.velocity().withY(0D).length());
     Vec3 push = toward.normalize().multiply(speed);
-    player.setVelocity(new Vec3(push.x(), player.velocity().y(), push.z()));
+    MotionPush.velocity(player, new Vec3(push.x(), player.velocity().y(), push.z()));
     EntityRef attacker = attackers.remove(player.uuid());
     if (attacker instanceof LivingRef living && living.isValid() && !living.uuid().equals(guardian.uuid())) {
       guardian.setTarget(living);
+      AccentPort.current().play(guardian, AccentPort.Accent.CROUCH);
+      cue(guardian, new FxCue(CUE_BRACE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+          player, (FxEmitter fx) -> { });
     }
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", push.x()).number("dz", push.z()).entity("golem", guardian.uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .trail(Particles.CLOUD, push.x(), 0.05D, push.z(), 1D, 5)
-        .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.6F, 1.3F);
+        .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.6F, 1.3F));
     return Outcome.INSTANT;
   }
 

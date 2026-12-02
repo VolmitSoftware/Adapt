@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -81,8 +84,11 @@ public final class FistfulOfDirt extends PairAbility<FistfulOfDirt.Config> {
       return Outcome.MISSED;
     }
     target.addEffect(EffectInstance.of(BLINDNESS, byLevel(getConfig().blindTicksByLevel, use.level()), 0));
-    fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ASH, 12, 0, 0.1D, 0, 0.3D, 0.05D);
+    ExcavationFidelity.layer(target, "dirt_face", 0, null, byLevel(getConfig().blindTicksByLevel, use.level()));
+    ExcavationFidelity.cue(this, target.location(), "dirt_smear", FxArgs.builder()
+            .vector("direction", use.player().location().direction()).number("eye", target.height() * 0.85D).build(),
+        FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx.particle(Particles.ASH, 12, 0, target.height() * 0.85D + 0.1D, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

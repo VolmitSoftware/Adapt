@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.world.BlockStore;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -217,17 +221,15 @@ final class LivePlinthPlatform implements PlinthPlatform {
     if (active == null) {
       return;
     }
-    switch (effect) {
-      case LOADED -> active.fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
-          .burst(Particles.END_ROD, 6, 0.2D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.6F, 1.5F);
-      case RETRIEVED -> active.fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
-          .burst(Particles.END_ROD, 4, 0.2D)
-          .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
-      case STARTED -> active.fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-          .ring(Particles.END_ROD, 2D, 16, 0.6D)
-          .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.4F);
-    }
+    FxPriority priority = effect == PlinthEffect.STARTED ? FxPriority.TRANSITION : FxPriority.GAMEPLAY;
+    active.cue(at, new FxCue(GolemancyDeclarations.CUE_PLINTH, FxArgs.builder().integer("effect", effect.ordinal()).build()),
+        priority, FxKind.AESTHETIC, cause, (FxEmitter fx) -> {
+          switch (effect) {
+            case LOADED -> fx.burst(Particles.END_ROD, 6, 0.2D).sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.6F, 1.5F);
+            case RETRIEVED -> fx.burst(Particles.END_ROD, 4, 0.2D).sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
+            case STARTED -> fx.ring(Particles.END_ROD, 2D, 16, 0.6D).sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.4F);
+          }
+        });
   }
 
   @Override

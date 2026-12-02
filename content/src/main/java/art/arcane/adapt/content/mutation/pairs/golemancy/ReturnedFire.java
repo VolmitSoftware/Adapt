@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -67,9 +68,11 @@ public final class ReturnedFire extends PairAbility<ReturnedFire.Config> {
     }
     double damage = e.damage() * byLevel(getConfig().returnedByLevel, use.level());
     AdaptApi.scheduler().runEntity(shooter, () -> shooter.damage(damage, golem));
-    Vec3 path = shooter.location().position().subtract(from.position());
-    fx(from.add(0, golem.height() * 0.7D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .line(Particles.CRIT, path.x(), path.y(), path.z(), 12);
+    if (!Golems.shot(golem, shooter.location().add(0, shooter.height() * 0.5D, 0), AdaptParticles.ARROW_WAKE.type())) {
+      Vec3 path = shooter.location().position().subtract(from.position());
+      fx(from.add(0, golem.height() * 0.7D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+          .line(Particles.CRIT, path.x(), path.y(), path.z(), 12);
+    }
     return Outcome.INSTANT;
   }
 

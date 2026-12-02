@@ -25,7 +25,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -35,6 +36,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -50,7 +52,6 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
-
 
 public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
   public static final Id ID = Id.adapt("tragoul/lance");
@@ -144,9 +145,10 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
   }
 
   static void launchFx(Adaptation<?> owner, Loc origin, PlayerRef cause) {
-    Fx.now(owner, origin.add(0, 1.0, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .burst(Particles.SCULK_SOUL, 6, 0.3)
-        .chord(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.6F, 1.3F, Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
+    TragoulCues.play(owner, origin.add(0, 1.0, 0), TragOulDeclarations.CUE_LANCE_LAUNCH, FxArgs.EMPTY, FxPriority.COMBAT,
+        cause, (FxEmitter fx) -> fx
+            .burst(Particles.SCULK_SOUL, 6, 0.3)
+            .chord(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.6F, 1.3F, Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F));
   }
 
   static void travelFx(Adaptation<?> owner, Loc origin, Loc target, int delayTicks, PlayerRef cause) {
@@ -167,10 +169,11 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
   }
 
   static void hitFx(Adaptation<?> owner, LivingRef target, float pitch, PlayerRef cause) {
-    Fx.now(owner, target, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .burst(Particles.CRIT, 8, 0.4)
-        .dustBurst(LANCE_MAROON, 6, 0.4, 1.0F)
-        .chord(Sounds.ITEM_TRIDENT_HIT, 0.7F, pitch, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.7F);
+    TragoulCues.play(owner, target, TragOulDeclarations.CUE_LANCE_HIT, FxArgs.builder().number("pitch", pitch).build(),
+        FxPriority.COMBAT, cause, (FxEmitter fx) -> fx
+            .burst(Particles.CRIT, 8, 0.4)
+            .dustBurst(LANCE_MAROON, 6, 0.4, 1.0F)
+            .chord(Sounds.ITEM_TRIDENT_HIT, 0.7F, pitch, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.7F));
   }
 
   @ConfigDescription("Killing an enemy spawns a lance that seeks and damages a nearby enemy.")

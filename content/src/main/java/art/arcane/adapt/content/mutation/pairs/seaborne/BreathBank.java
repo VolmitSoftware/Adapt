@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneOxygen;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -74,7 +77,9 @@ public final class BreathBank extends PairAbility<BreathBank.Config> {
       }
       ChronoTimeBottle.setStoredSeconds(stack, Math.min(getConfig().maxStoredSeconds, stored + 1D));
       inventory.setItem(slot, stack);
-      fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).particle(Particles.BUBBLE_POP, 3, 0D, 0D, 0D, 0.2D, 0D);
+      SeaborneKit.flyTo(player, stack.copy(), player.eyeLocation().add(0D, 0.4D, 0D));
+      cue(player.eyeLocation(), FxCue.of(SeaborneDeclarations.Cues.BREATH_BANK), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.particle(Particles.BUBBLE_POP, 3, 0D, 0D, 0D, 0.2D, 0D));
       return;
     }
   }

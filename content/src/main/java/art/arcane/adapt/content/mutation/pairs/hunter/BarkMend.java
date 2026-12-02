@@ -6,6 +6,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterRegen;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -58,8 +61,9 @@ public final class BarkMend extends PairAbility<BarkMend.Config> {
       return Outcome.MISSED;
     }
     player.setAbsorption(Math.max(0D, player.absorption() - STACK_POINTS));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.5D, 0.3D, 0.02D, 0D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(HunterPairCues.BARK_MEND), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+        .particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.5D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

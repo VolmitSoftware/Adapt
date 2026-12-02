@@ -1,5 +1,6 @@
 {
-  "key.categories.adapt": "Adapt",
+  "itemGroup.adapt": "Adapt",
+  "key.categories.adapt.main": "Adapt",
   "key.category.adapt.main": "Adapt",
   "key.adapt.open_skills": "Open Skills",
   "key.adapt.open_hud_editor": "Edit HUD",
@@ -143,6 +144,8 @@
   "adapt.screen.mutate": "Mutate",
   "adapt.screen.unmutate": "Unmutate",
   "adapt.screen.book": "Book",
+  "adapt.screen.keys": "Keys",
+  "adapt.screen.press_key": "Press a key",
   "adapt.screen.themed_pages": "Themed pages",
   "adapt.screen.reduced_motion": "Reduced motion",
   "adapt.screen.requirements": "Requires",
@@ -219,5 +222,7 @@
   "adapt.hud.insight.wild": "Untamed",
   "adapt.hud.insight.yours": "Yours",
   "adapt.hud.insight.tamed": "Tamed",
-  "adapt.hud.insight.tamed_by": "Tamed by %s"
+  "adapt.hud.insight.tamed_by": "Tamed by %s",
+  "adapt.client.required.mismatch": "Adapt version mismatch. Server: %s build %s. You: %s build %s.",
+  "adapt.client.required.content": "Adapt content mismatch. Missing or different on your side: %s."
 }

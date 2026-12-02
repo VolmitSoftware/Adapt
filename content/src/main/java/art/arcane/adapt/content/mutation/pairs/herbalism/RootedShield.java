@@ -1,14 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +23,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -25,6 +33,8 @@ import art.arcane.adapt.platform.value.Vec3;
  * also stops hits from the sides and behind, inside a wider guard arc.
  */
 public final class RootedShield extends PairAbility<RootedShield.Config> {
+  private static final int RING_TICKS = 40;
+
   public RootedShield(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("moss_block"));
   }
@@ -32,6 +42,16 @@ public final class RootedShield extends PairAbility<RootedShield.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Math.round(byLevel(getConfig().arcDegreesByLevel, level)) + "°", 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    if ((e.action() == InteractAction.RIGHT_CLICK_AIR || e.action() == InteractAction.RIGHT_CLICK_BLOCK)
+        && getActiveLevel(player) > 0 && HerbalismParts.onSoil(player)
+        && (BlockingShields.isShield(player.inventory().mainHand()) || BlockingShields.isShield(player.inventory().offHand()))) {
+      showRing(player, getActiveLevel(player));
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -69,8 +89,16 @@ public final class RootedShield extends PairAbility<RootedShield.Config> {
       return Outcome.MISSED;
     }
     e.setCancelled(true);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.COMPOSTER, 6, 0.4D);
+    showRing(player, use.level());
+    HerbalismFidelity.cue(this, player.location(), "roots", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.COMPOSTER, 6, 0.4D));
     return Outcome.INSTANT;
+  }
+
+  /** The guarded arc as a ring of roots at the feet, held while the shield stays up. */
+  private void showRing(PlayerRef player, int level) {
+    LayerPort.current().show(player, LayerSpec.of(HerbalismFidelity.cueId("root_ring"))
+        .value((int) Math.round(byLevel(getConfig().arcDegreesByLevel, level))).forTicks(RING_TICKS));
   }
 
   private boolean rooted(PlayerRef player) {

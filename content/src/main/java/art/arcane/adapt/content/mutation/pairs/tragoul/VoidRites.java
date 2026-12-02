@@ -5,7 +5,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -14,7 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidEscape;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -57,9 +60,16 @@ public final class VoidRites extends RitesSaveAbility<VoidRites.Config> {
     }
     Loc destination = destination(save.at(), byLevel(getConfig().blinkByLevel, level));
     if (destination != null) {
-      fx(save.at().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .burst(Particles.PORTAL, 24, 0.6D)
-          .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 1F, 0.7F);
+      FxArgs ends = FxArgs.builder().vector("exit", destination.add(0, 1, 0).position()).build();
+      TragoulCues.play(this, save.at().add(0, 1, 0), TragOulDeclarations.CUE_VOID_RITES, ends, FxPriority.GAMEPLAY,
+          player, (FxEmitter fx) -> fx
+              .burst(Particles.PORTAL, 24, 0.6D)
+              .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 1F, 0.7F));
+      if (TragoulCues.registered()) {
+        TragoulCues.play(this, destination.add(0, 1, 0), TragOulDeclarations.CUE_VOID_RITES,
+            FxArgs.builder().flag("exit", true).build(), FxPriority.GAMEPLAY, player, (FxEmitter fx) -> {
+            });
+      }
       player.teleport(destination.withRotation(player.location().yaw(), player.location().pitch()), TeleportCause.PLUGIN);
     }
     return destination != null || drained > 0 ? Outcome.INSTANT : Outcome.MISSED;
@@ -73,8 +83,10 @@ public final class VoidRites extends RitesSaveAbility<VoidRites.Config> {
     hunter.setNoDamageTicks(0);
     AbilityDamage.deal(hunter, amount, player);
     double lost = Math.max(0D, before - (hunter.isDead() ? 0D : hunter.health() + hunter.absorption()));
-    fx(hunter.location().add(0, hunter.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .dustBurst(6, 0.3D, 1F);
+    TragoulCues.play(this, hunter.location().add(0, hunter.height() * 0.6D, 0), TragOulDeclarations.CUE_DRAIN,
+        TragoulCues.toward(hunter.location().add(0, hunter.height() * 0.6D, 0), player.location().add(0, 1D, 0))
+            .entity("to", player.uuid()).number("amount", amount).flag("void", true).build(),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx.dustBurst(6, 0.3D, 1F));
     if (lost > 0D) {
       AdaptApi.scheduler().runEntity(player, () -> {
         if (player.isOnline() && !player.isDead()) {

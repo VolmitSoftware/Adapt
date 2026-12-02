@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,9 +14,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -25,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.HashSet;
@@ -40,6 +46,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class KennelYard extends PairAbility<KennelYard.Config> {
   private static final Id SPEED = Id.minecraft("speed");
+  private static final String CHANNEL = "architect/kennel_yard";
+  private static final Rgb HOME = Rgb.of(0xF3C98B);
+  private static final int RING_TICKS = 30;
   private final PlacedBlocks beds = new PlacedBlocks(4);
   private final Map<UUID, Set<UUID>> resting = new ConcurrentHashMap<>();
   private final Map<UUID, Long> healedAt = playerState();
@@ -97,6 +106,7 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
     boolean acted = false;
     for (BlockRef bed : beds.recent(owner.uuid(), Long.MAX_VALUE)) {
       double radius = getConfig().radius;
+      boolean ringed = false;
       boolean away = !bed.world().equals(owner.world()) || owner.location().distanceSquared(bed.center())
           > getConfig().awayDistance * getConfig().awayDistance;
       List<EntityRef> near = bed.world().entitiesIn(Box.around(bed.center().position(),
@@ -107,6 +117,10 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
         }
         if (animals.isSitting(pet)) {
           now.add(pet.uuid());
+          if (!ringed) {
+            ringed = ArchitectMarks.ring(owner, CHANNEL, ArchitectMarks.key(bed), bed.center().add(0D, -0.45D, 0D),
+                radius, 32, HOME, RING_TICKS);
+          }
           if (away && healRound && pet.health() < pet.maxHealth()) {
             double amount = byLevel(getConfig().healByLevel, use.level());
             AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, owner, pet, amount));
@@ -114,13 +128,15 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
           }
         } else if (before.contains(pet.uuid())) {
           pet.addEffect(EffectInstance.of(SPEED, (int) (byLevel(getConfig().speedMillisByLevel, use.level()) / 50L), 0));
-          fx(pet.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.HAPPY_VILLAGER, 4, 0.4D);
+          cue(pet.location(), FxCue.of(ArchitectDeclarations.Cues.KENNEL_REST), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter fallback) -> fallback.burst(Particles.HAPPY_VILLAGER, 4, 0.4D));
           acted = true;
         }
       }
     }
     if (now.isEmpty()) {
-      resting.remove(owner.uuid());
+      if (resting.remove(owner.uuid()) != null && ArchitectMarks.renders(owner)) {
+        MarkPort.current().clearViewer(CHANNEL, owner.uuid());
+      }
     } else {
       resting.put(owner.uuid(), now);
     }

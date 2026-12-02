@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -25,6 +28,8 @@ import java.util.UUID;
 
 /** Rift leading Taming, first ability: a pearl or a blink brings your nearest pets along. */
 public final class PackStep extends PairAbility<PackStep.Config> {
+  private static final Id CUE = Id.adapt("rift/pack_step");
+
   public PackStep(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
   }
@@ -53,16 +58,21 @@ public final class PackStep extends PairAbility<PackStep.Config> {
     PlayerRef player = use.player();
     UUID owner = player.uuid();
     double near = getConfig().alreadyNearBlocks * getConfig().alreadyNearBlocks;
-    List<LivingRef> pets = RiftArrivals.nearest(e.from(), byLevel(getConfig().reachByLevel, use.level()),
+    List<LivingRef> pets = RiftArrivals.nearest(RiftMoves.from(e), byLevel(getConfig().reachByLevel, use.level()),
         byLevel(getConfig().petsByLevel, use.level()), LivingRef.class, (LivingRef pet) -> pet.has(EntityTrait.TAMEABLE)
             && owner.equals(pet.tameOwner()) && !AdaptApi.platform().host().animals().isSitting(pet)
             && (!pet.location().sameWorld(e.to()) || pet.location().distanceSquared(e.to()) > near));
     if (pets.isEmpty()) {
       return Outcome.MISSED;
     }
-    RiftArrivals.bring(player, pets);
+    if (RiftFidelity.registered()) {
+      RiftArrivals.bringThroughTears(this, player, pets, 4, null);
+    } else {
+      RiftArrivals.bring(player, pets);
+    }
     for (LivingRef pet : pets) {
-      fx(pet.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
+      cue(pet.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
     }
     return Outcome.INSTANT;
   }

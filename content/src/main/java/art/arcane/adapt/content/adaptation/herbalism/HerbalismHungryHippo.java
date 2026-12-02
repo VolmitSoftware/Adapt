@@ -24,7 +24,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -142,15 +143,21 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
     double radius = Math.min(2.5D, 0.9D + (level * 0.18D));
     int ringPoints = Math.min(16, 8 + (level * 2));
     Rgb ringColor = bigMeal ? new Rgb(255, 205, 70) : new Rgb(120, 220, 90);
-    FxEmitter emitter = Fx.now(owner, p.location().add(0, 0.25, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .dustRing(ringColor, radius * 0.5D, 12, 1.0F)
-        .ring(Particles.VILLAGER_HAPPY, radius, ringPoints, 0.9D)
-        .particle(Particles.COMPOSTER, 3, 0, 0.4D, 0, 0.25D, 0.03D)
-        .chord(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 1F, 0.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.4F);
+    FxArgs.Builder args = FxArgs.builder().number("radius", radius).color("ring", ringColor);
     if (bigMeal) {
-      emitter.particle(Particles.WAX_ON, 4, 0, 0.6D, 0, 0.5D, 0.02D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
+      args.id("glint", AdaptParticles.XP_GLINT.type());
     }
+    HerbalismFidelity.cue(owner, p.location(), "hippo_meal", args.build(), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> {
+          emitter.dustRing(ringColor, radius * 0.5D, 12, 1.0F)
+              .ring(Particles.VILLAGER_HAPPY, radius, ringPoints, 0.9D)
+              .particle(Particles.COMPOSTER, 3, 0, 0.4D, 0, 0.25D, 0.03D)
+              .chord(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 1F, 0.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.4F);
+          if (bigMeal) {
+            emitter.particle(Particles.WAX_ON, 4, 0, 0.6D, 0, 0.5D, 0.02D)
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
+          }
+        });
   }
 
   @ConfigDescription("Consuming food gives you more saturation.")

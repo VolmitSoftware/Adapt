@@ -17,11 +17,12 @@ import java.util.List;
 public class BeastmastersWhistle extends MutationTool<CustomItem.Plain> {
   public static final Id ID = Id.adapt("taming/tool/whistle");
   public static final Id MATERIAL = Id.minecraft("goat_horn");
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM = ToolItems.plain(ID, MATERIAL).build();
 
   private final OneMind owner;
 
   public BeastmastersWhistle(OneMind owner) {
-    super(ToolItems.plain(ID, MATERIAL).build(), owner, 1);
+    super(ITEM, owner, 1);
     this.owner = owner;
   }
 

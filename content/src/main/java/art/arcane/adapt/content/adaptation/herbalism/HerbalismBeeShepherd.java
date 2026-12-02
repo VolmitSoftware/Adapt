@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -65,6 +67,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.Config> {
+  private static final int FOLLOW_TICKS = 40;
   public static final Id ID = Id.adapt("herbalism/bee_shepherd");
   public static final PlayerPreference<CommonPreferences.Toggle> PARTICLES = CommonPreferences.toggle("growth-particles", Text.key("adapt.herbalism.preferences.herbalismbeeshepherd.growth-particles"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> BEES = CommonPreferences.toggle("bee-attraction", Text.key("adapt.herbalism.preferences.herbalismbeeshepherd.bee-attraction"), CommonPreferences.Toggle.ON);
@@ -357,9 +360,10 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     XpProvenance.recordBonemeal(block);
     if (sample.showParticles && grownAge >= currentAfterCharge.maxAge()
         && sample.pulse.emittedParticles.getAndIncrement() < 6) {
-      fx(block.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.01D)
-          .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
+      HerbalismFidelity.cue(this, block.location().add(0.5, 1.0, 0.5), "pollinate", FxArgs.EMPTY, FxPriority.AMBIENT,
+          FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+              .particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.01D)
+              .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D));
     }
     completeGrowthSample(sample.pulse, true);
   }
@@ -434,10 +438,11 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
       return;
     }
 
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .ring(Particles.HAPPY_VILLAGER, 0.9D, 8, 0.2D)
-        .particle(Particles.COMPOSTER, 2, 0, 0.3D, 0, 0.2D, 0.02D)
-        .chord(Sounds.ENTITY_BEE_POLLINATE, 0.85F, 1.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.25F, 1.6F);
+    HerbalismFidelity.cue(this, p.location().add(0, 1, 0), "bee_pulse", FxArgs.EMPTY, FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .ring(Particles.HAPPY_VILLAGER, 0.9D, 8, 0.2D)
+            .particle(Particles.COMPOSTER, 2, 0, 0.3D, 0, 0.2D, 0.02D)
+            .chord(Sounds.ENTITY_BEE_POLLINATE, 0.85F, 1.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.25F, 1.6F));
     xp(p, grown * pulse.xpPerGrowth);
   }
 
@@ -527,6 +532,9 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     if (!pull.bee.isValid()) {
       return;
     }
+    if (follow(pull)) {
+      return;
+    }
     Vec3 toward = pull.target.subtract(pull.bee.location().position());
     if (toward.lengthSquared() <= 0.001D) {
       return;
@@ -538,6 +546,22 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     toward = toward.normalize().multiply(pull.strength);
     pull.bee.setVelocity(pull.bee.velocity().multiply(0.6D).add(toward));
     pull.bee.setTarget(null);
+  }
+
+  /** The bee takes a follow goal that orbits the held flower, leaving a pollen trail; false where goals are not used. */
+  private boolean follow(BeePull pull) {
+    PlayerRef owner = pull.player;
+    double phase = (pull.bee.uuid().getLeastSignificantBits() & 0xFFL) / 255D * Math.PI * 2D;
+    boolean following = HerbalismGoals.go(pull.bee, HerbalismGoals.FLIGHT, () -> {
+      double angle = phase + (owner.ticksLived() * 0.08D);
+      return owner.location().add(Math.cos(angle) * 1.6D, 1.4D, Math.sin(angle) * 1.6D);
+    }, 1.0D + pull.strength, 0.6D, FOLLOW_TICKS);
+    if (following && pull.showTrail) {
+      HerbalismFidelity.cue(this, pull.bee, "pollen_trail", FxArgs.builder().integer("ticks", FOLLOW_TICKS).build(),
+          FxPriority.TRAIL, FxKind.AESTHETIC, owner, (FxEmitter ignored) -> {
+          });
+    }
+    return following;
   }
 
   private void queuePlayer(UUID id) {

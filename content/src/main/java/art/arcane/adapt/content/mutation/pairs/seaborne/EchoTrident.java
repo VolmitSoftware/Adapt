@@ -6,6 +6,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -67,9 +71,11 @@ public final class EchoTrident extends PairAbility<EchoTrident.Config> {
     }
     target.setNoDamageTicks(0);
     AbilityDamage.deal(target, damage, player);
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.END_ROD, 8, 0D, 0D, 0D, 0.3D, 0.02D)
-        .sound(Sounds.ITEM_TRIDENT_HIT, 0.5F, 1.6F);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.ECHO_TRIDENT,
+            FxArgs.builder().vector("from", player.eyeLocation().position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx
+            .particle(Particles.END_ROD, 8, 0D, 0D, 0D, 0.3D, 0.02D)
+            .sound(Sounds.ITEM_TRIDENT_HIT, 0.5F, 1.6F));
     if (storm && SeaborneKit.wet(player) && SeaborneKit.strikeable(player, target)
         && stormed.isReady(target.uuid(), getConfig().stormGapMillis)) {
       double bolt = SeaborneKit.stormDamage(player);

@@ -6,6 +6,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -60,7 +65,8 @@ public final class SplittingArrows extends PairAbility<SplittingArrows.Config> {
     }
     if (target instanceof PlayerRef defender && defender.isBlocking()) {
       defender.setCooldown(ArrowShots.SHIELD, byLevel(getConfig().shieldTicksByLevel, use.level()));
-      fx(defender, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 8, 0.4D);
+      cue(defender, new FxCue(RangedPairCues.SPLITTING_ARROWS, FxArgs.builder().flag("shield", true).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.4D));
       return Outcome.INSTANT;
     }
     long now = AdaptApi.clock().tick();
@@ -70,9 +76,11 @@ public final class SplittingArrows extends PairAbility<SplittingArrows.Config> {
     Layers before = layers.get(target.uuid());
     int stacks = Math.min(maxStacks(use.level()), (before == null || now - before.tick() > getConfig().fadeTicks ? 0 : before.stacks()) + 1);
     layers.put(target.uuid(), new Layers(stacks, now));
+    ArrowShots.layer(target, RangedFidelity.LAYER_SUNDER, stacks, getConfig().fadeTicks);
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "sunder", Attributes.ARMOR, -stacks * getConfig().armorPerStack,
         AttributeOperation.ADD_VALUE, getConfig().fadeTicks);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 3 + stacks, 0.3D);
+    cue(target, new FxCue(RangedPairCues.SPLITTING_ARROWS, FxArgs.builder().integer("stacks", stacks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 3 + stacks, 0.3D));
     return Outcome.INSTANT;
   }
 

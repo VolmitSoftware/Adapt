@@ -6,7 +6,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -14,9 +15,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,9 +70,11 @@ public final class IronCounter extends ShieldAbility<IronCounter.Config> {
       }
     });
     Loc to = attacker.location().add(0, 1D, 0);
-    fx(body.location().add(0, 1.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
-        .line(Particles.CRIT, to.x(), to.y(), to.z(), 8)
-        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 1F);
+    GuardFx.cue(this, body.location().add(0, 1.5D, 0), BlockingDeclarations.CUE_PUNCH,
+        FxArgs.builder().vector("to", to.position()).integer("pips", spend.stacks()).build(), FxPriority.COMBAT, defender,
+        (FxEmitter emitter) -> emitter
+            .line(Particles.CRIT, to.x(), to.y(), to.z(), 8)
+            .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.8F, 1F));
     return Outcome.INSTANT;
   }
 

@@ -1,0 +1,42 @@
+{
+  "skill": "adapt:discovery",
+  "color": "#C39831",
+  "swaps": [
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:insight_mote"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:insight_mote"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:xp_glint"
+    },
+    {
+      "vanilla": "minecraft:totem_of_undying",
+      "particle": "adapt:xp_glint"
+    },
+    {
+      "vanilla": "minecraft:happy_villager",
+      "particle": "adapt:xp_glint"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:xp_glint"
+    },
+    {
+      "vanilla": "minecraft:reverse_portal",
+      "particle": "adapt:map_ink"
+    },
+    {
+      "vanilla": "minecraft:smoke",
+      "particle": "adapt:map_ink"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:insight_mote"
+    }
+  ]
+}

@@ -90,4 +90,11 @@ class BuriedCurseTest {
       }
     }
   }
+
+  @Test
+  void theBurialKeyCarriesWhenItIsDue() {
+    assertThat(BuriedCurse.due("3f2a@123456789")).isEqualTo(123456789L);
+    assertThat(BuriedCurse.due("no-due")).isZero();
+    assertThat(BuriedCurse.due("x@soon")).isZero();
+  }
 }

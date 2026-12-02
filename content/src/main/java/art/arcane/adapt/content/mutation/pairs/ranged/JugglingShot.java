@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -55,6 +60,7 @@ public final class JugglingShot extends PairAbility<JugglingShot.Config> {
             lifted.values().removeIf((Long until) -> until < now);
           }
           lifted.put(new Lift(player.uuid(), target.uuid()), now + getConfig().liftTicks);
+          RangedFidelity.outline(player, "juggling-" + target.uuid(), target, new Rgb(255, 200, 60), getConfig().liftTicks);
         }
       }, WebLift.CAGE_SPUN_TICKS);
       return;
@@ -77,7 +83,8 @@ public final class JugglingShot extends PairAbility<JugglingShot.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + byLevel(getConfig().bonusDamageByLevel, use.level()));
-    fx(use.target(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SWEEP_ATTACK, 1, 0.1D);
+    cue(use.target(), FxCue.of(RangedPairCues.JUGGLING_SHOT), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.SWEEP_ATTACK, 1, 0.1D));
     return Outcome.INSTANT;
   }
 

@@ -2,9 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.mob.AccentPort;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftInflatedPocketDimension;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
@@ -27,6 +32,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -37,6 +43,9 @@ import java.util.Map;
  * Dimension pulls a food it likes out of your ender chest and feeds it, healing it as Tame Regeneration does.
  */
 public final class VoidRations extends PairAbility<VoidRations.Config> {
+  private static final Id CUE = Id.adapt("rift/void_rations");
+  private static final int EAT_TICKS = 12;
+
   private static final List<String> MEAT = List.of("cooked_beef", "cooked_porkchop", "cooked_mutton", "cooked_chicken",
       "cooked_rabbit", "beef", "porkchop", "mutton", "chicken", "rabbit", "rotten_flesh");
   private static final List<String> FISH = List.of("cod", "salmon");
@@ -90,11 +99,26 @@ public final class VoidRations extends PairAbility<VoidRations.Config> {
       return Outcome.MISSED;
     }
     double amount = byLevel(getConfig().healByLevel, use.level());
-    AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, owner, pet, amount));
-    fx(pet.location().add(0D, 0.8D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
+    if (FlyInPort.current().available()) {
+      Loc hand = RiftFidelity.hand(owner);
+      RiftFidelity.tear(this, hand, owner);
+      ItemRef bite = AdaptApi.platform().host().items().create(food, 1);
+      FlyInPort.current().fly(bite, hand, pet, RiftFidelity.TEAR_FLIGHT);
+      AdaptApi.scheduler().runEntity(pet, () -> {
+        if (AccentPort.current().eat(pet, bite)) {
+          AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, owner, pet, amount), EAT_TICKS);
+        } else {
+          TameRegeneration.heal(this, owner, pet, amount);
+        }
+      }, RiftFidelity.TEAR_FLIGHT.travelTicks());
+    } else {
+      AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, owner, pet, amount));
+    }
+    cue(pet.location().add(0D, 0.8D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
+        (FxEmitter cueFx) -> cueFx
         .burst(Particles.REVERSE_PORTAL, 10, 0.4D)
         .burst(Particles.HEART, 2, 0.3D)
-        .sound(Sounds.ENTITY_GENERIC_EAT, 0.6F, 1.1F);
+        .sound(Sounds.ENTITY_GENERIC_EAT, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 

@@ -56,7 +56,7 @@ class LinkedThrowTest {
     ItemRef saved = LinkedThrow.spared(axe(DURABILITY - 2, true));
 
     assertThat(saved.damage()).isEqualTo(DURABILITY - 1);
-    assertThat(saved.data().has(EnchantingSoulVault.TOKEN_KEY)).isTrue();
+    assertThat(EnchantingSoulVault.linked(saved)).isTrue();
   }
 
   @Test
@@ -105,7 +105,7 @@ class LinkedThrowTest {
     ItemRef axe = FakeItem.tool(AXE, DURABILITY);
     axe.setDamage(damage);
     if (linked) {
-      axe.data().set(EnchantingSoulVault.TOKEN_KEY, "token");
+      EnchantingSoulVault.link(axe, "token");
     }
     return axe;
   }

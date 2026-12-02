@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.insight;
 
+import art.arcane.adapt.client.link.ClientRefusal;
+import art.arcane.adapt.client.ClientTestBuilds;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.config.ClientConfig;
 import art.arcane.adapt.client.net.ClientNet;
@@ -140,7 +142,7 @@ class InsightHudTest {
             @Override
             public void send(byte[] frame) {
             }
-        }, ClientConfig.memory());
+        }, ClientConfig.memory(), () -> ClientTestBuilds.BUILD, (ClientRefusal refusal) -> { });
     }
 
     private static final class FakeWorld implements UiWorld {

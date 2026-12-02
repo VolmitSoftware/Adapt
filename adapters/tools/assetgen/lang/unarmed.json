@@ -1,0 +1,13 @@
+{
+  "en_us": {
+    "adapt.key.battering_arm": "Arm Battering Charge",
+    "adapt.key.clap": "Shockwave Clap",
+    "adapt.key.grapple": "Grapple",
+    "adapt.key.golem_toss": "Golem Toss",
+    "adapt.key.iron_guard": "Iron Guard",
+    "adapt.key.meditate": "Meditate",
+    "effect.adapt.hamstrung": "Hamstrung",
+    "effect.adapt.silenced": "Silenced",
+    "block.adapt.snare_web": "Snare Web"
+  }
+}

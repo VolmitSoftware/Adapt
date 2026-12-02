@@ -1,0 +1,17 @@
+{
+  "lifetime": 1,
+  "steps": [
+    {
+      "at": 0,
+      "every": 6,
+      "shape": {
+        "type": "point",
+        "particle": "adapt:brewing/drip",
+        "color": "$tint",
+        "count": 1,
+        "y": 0.85,
+        "spread": 0.1
+      }
+    }
+  ]
+}

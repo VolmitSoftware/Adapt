@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.golemancy;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -12,9 +13,11 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -26,6 +29,7 @@ import java.util.Map;
 public final class SowingGolems extends PairAbility<SowingGolems.Config> {
   private static final Id FARMLAND = Id.minecraft("farmland");
   private static final Map<Id, Id> CROPS = seeds();
+  private static final int SOW_TICKS = 6;
 
   public SowingGolems(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat_seeds"));
@@ -69,7 +73,7 @@ public final class SowingGolems extends PairAbility<SowingGolems.Config> {
             continue;
           }
           BlockRef above = world.blockAt(soil.x(), soil.y() + 1, soil.z());
-          if (above.isAir() && canBlockPlace(owner, above.location()) && plant(chest, above)) {
+          if (above.isAir() && canBlockPlace(owner, above.location()) && plant(golem.entity(), chest, above, planted)) {
             planted++;
           }
         }
@@ -78,12 +82,33 @@ public final class SowingGolems extends PairAbility<SowingGolems.Config> {
     return planted > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private static boolean plant(InventoryRef chest, BlockRef spot) {
+  /**
+   * Takes a seed from the chest and plants it; where clients draw golem layers the golem plants it seed in hand,
+   * {@code order} work beats after the first.
+   */
+  private static boolean plant(MobRef golem, InventoryRef chest, BlockRef spot, int order) {
     for (Map.Entry<Id, Id> seed : CROPS.entrySet()) {
-      if (chest.removeItem(seed.getKey(), 1) == 1) {
+      if (chest.removeItem(seed.getKey(), 1) != 1) {
+        continue;
+      }
+      if (!GolemHands.available()) {
         spot.setType(seed.getValue(), true);
         return true;
       }
+      ItemRef held = AdaptApi.platform().host().items().create(seed.getKey());
+      Runnable sow = () -> {
+        golem.lookAt(spot.center());
+        GolemHands.hold(golem, held, SOW_TICKS);
+        if (spot.isAir()) {
+          spot.setType(seed.getValue(), true);
+        } else {
+          chest.addItem(held);
+        }
+      };
+      if (!AdaptApi.scheduler().runEntity(golem, sow, (long) order * SOW_TICKS, () -> chest.addItem(held))) {
+        chest.addItem(held);
+      }
+      return true;
     }
     return false;
   }

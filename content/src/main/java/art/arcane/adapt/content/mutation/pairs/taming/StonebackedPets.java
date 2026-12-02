@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,9 +13,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -81,8 +84,10 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
   private void harden(PlayerRef player) {
     for (LivingRef pet : TamePets.near(player, getConfig().resistanceRadius)) {
       if (pet.location().y() < getConfig().resistanceBelowY) {
-        AdaptApi.scheduler().runEntity(pet, () -> pet.addEffect(EffectInstance.of(RESISTANCE, getConfig().resistanceTicks, 0)
-            .withParticles(false)));
+        AdaptApi.scheduler().runEntity(pet, () -> {
+          pet.addEffect(EffectInstance.of(RESISTANCE, getConfig().resistanceTicks, 0).withParticles(false));
+          GuardFx.accent(this, pet, TamingDeclarations.CUE_STONE_BACK, FxArgs.builder().build(), player);
+        });
       }
     }
   }
@@ -122,7 +127,8 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
     AdaptApi.scheduler().runEntity(pet, () -> {
       if (pet.isValid() && !pet.isDead()) {
         pet.heal(heal);
-        fx(pet.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.CLOUD, 3, 0.2D);
+        GuardFx.cue(this, pet, TamingDeclarations.CUE_STONE_BACK, FxArgs.builder().build(), FxPriority.GAMEPLAY, owner,
+            (FxEmitter fx) -> fx.burst(Particles.CLOUD, 3, 0.2D));
       }
     }, 1L);
     return Outcome.INSTANT;

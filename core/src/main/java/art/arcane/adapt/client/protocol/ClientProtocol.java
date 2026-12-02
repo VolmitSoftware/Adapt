@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.protocol;
 
+import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
+
 /** Channel, version and capability bits of the optional Adapt client protocol. */
 public final class ClientProtocol {
   public static final String NAMESPACE = "adapt";
@@ -8,9 +10,10 @@ public final class ClientProtocol {
   /**
    * The one wire version this codec speaks; version 3 sends enums by name, version 4 carries the player-wide
    * preferences in the catalog and their values under {@code PreferenceOwner.PLAYER}, version 5 sends the items a recipe
-   * slot also takes and no tool ingredients.
+   * slot also takes and no tool ingredients, version 6 carries the server tier and build stamps in the hello and
+   * accept.
    */
-  public static final int VERSION = 5;
+  public static final int VERSION = 6;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;
@@ -75,9 +78,10 @@ public final class ClientProtocol {
   public static final int THEMED_PANEL = 1 << 20;
   /** The server lists each skill's guide pages ({@link ServerFrame.SkillGuides}). */
   public static final int GUIDES = 1 << 21;
+  /** Every bit this codec knows: the UI bits above and the fidelity bits 22 to 29 of {@link FidelityProtocol}. */
   public static final int ALL = SCREENS | PANEL | HUD | TOASTS | ITEMS | INSIGHT | JUMPS | MUTATE | KEPT | TOOLS | MUTATE_SPREAD
       | XP_GUIDE | SPENDING | UNMUTATE | SKILL_TOASTS | GROUP_LABELS | SHORT_NAMES | RECIPES | ASSETS | SKINS | THEMED_PANEL
-      | GUIDES;
+      | GUIDES | FidelityProtocol.MODDED_TIER;
 
   private ClientProtocol() {
   }

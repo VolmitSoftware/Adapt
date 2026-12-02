@@ -4,19 +4,26 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingQuickEnchant;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +37,7 @@ import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -38,7 +46,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-
 
 /**
  * Quick-Click Enchant, Infusion Transfer and Tome Rebinding fused, all done in the inventory: left-click a book onto
@@ -51,6 +58,8 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
 
   private static final Id BOOK = Id.minecraft("book");
   private final EnchantingGrindstones grindstones = new EnchantingGrindstones(this, playerState());
+
+  private Subscription splitKey = Subscription.NONE;
 
   public ArcaneHand() {
     super(ID);
@@ -105,35 +114,80 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    splitKey.cancel();
+    splitKey = BindingRoute.on(this, EnchantingDeclarations.HAND_SPLIT, this::pressed);
+  }
+
+  @Override
+  public void unregister() {
+    splitKey.cancel();
+    splitKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
     ItemEntityRef dropped = e.itemDrop();
     ItemRef book = dropped.item();
-    if (!p.isSneaking() || !EnchantingBooks.isMultiEnchantBook(book)) {
+    if (!EnchantingBooks.isMultiEnchantBook(book) || getActiveLevel(p) <= 0) {
+      return;
+    }
+    if (!BindingRoute.vanilla(p, EnchantingDeclarations.HAND_SPLIT)) {
+      if (BindingRoute.down(p, EnchantingDeclarations.HAND_SPLIT)) {
+        e.setCancelled(true);
+      }
+      return;
+    }
+    if (!p.isSneaking()) {
       return;
     }
 
+    List<ItemRef> books = split(p, book);
+    if (books != null) {
+      EnchantingBooks.dropSplit(p, dropped, books);
+      splitDone(p, dropped.location().add(0, 0.5D, 0), books);
+    }
+  }
+
+  private void pressed(PlayerRef p) {
+    ItemRef book = p.inventory().mainHand();
+    if (!EnchantingBooks.isMultiEnchantBook(book)) {
+      return;
+    }
+    List<ItemRef> books = split(p, book);
+    if (books != null) {
+      EnchantingBooks.handSplit(p, books);
+      splitDone(p, p.eyeLocation(), books);
+    }
+  }
+
+  private @Nullable List<ItemRef> split(PlayerRef p, ItemRef book) {
     int level = getActiveLevel(p);
     if (level <= 0) {
-      return;
+      return null;
     }
 
     int cost = getSplitCost(level);
     if (p.level() < cost) {
       FxPresets.failFizzle(this, p);
-      return;
+      return null;
     }
 
     List<ItemRef> books = EnchantingBooks.splitBook(book, 0D);
     if (!payExperienceCost(p, "experience-levels", cost, () -> EnchantingBooks.spendLevels(p, cost))) {
-      return;
+      return null;
     }
+    return books;
+  }
 
-    EnchantingBooks.dropSplit(p, dropped, books);
+  private void splitDone(PlayerRef p, Loc at, List<ItemRef> books) {
     addStat(p, "enchanting.arcane-hand.books-split", 1);
     HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.tome_rebinding.message").withMarkup("count", String.valueOf(books.size())).resolve());
-    worked(p);
+    worked(p, at, EnchantingDeclarations.CUE_REBIND,
+        FxArgs.builder().integer("books", Math.min(books.size(), 8)).integer("lost", 0).build());
   }
 
   private void apply(InventoryClickEvent e, PlayerRef p, int level, ItemRef current, ItemRef cursor) {
@@ -162,7 +216,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     EnchantingBooks.settleCursor(e, book, merge.leftover());
     EnchantingBooks.showAdded(p, merge.added());
     addStat(p, "enchanting.arcane-hand.books-applied", 1);
-    worked(p);
+    worked(p, p.eyeLocation(), EnchantingDeclarations.CUE_QUICK_ENCHANT, EnchantingQuickEnchant.slotArgs(e, false));
   }
 
   private void move(InventoryClickEvent e, PlayerRef p, int level, ItemRef current, ItemRef cursor) {
@@ -199,7 +253,8 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     e.setCursor(EnchantingBooks.reduceSource(cursor, transfer));
     EnchantingBooks.showAdded(p, Map.of(transfer, enchantLevel));
     addStat(p, "enchanting.arcane-hand.enchantments-moved", 1);
-    worked(p);
+    worked(p, p.eyeLocation(), EnchantingDeclarations.CUE_INFUSION,
+        FxArgs.builder().id("p", AdaptParticles.GLYPH.type()).integer("kept", 4).build());
   }
 
   private void library(InventoryClickEvent e) {
@@ -239,10 +294,13 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     }
     EnchantingGrindstones.markLibraryBook(book, pulled);
     EnchantingGrindstones.deliver(p, book);
-    p.setCooldown(EnchantingGrindstones.GRINDSTONE, Math.max(0, getConfig().libraryCooldownTicks));
+    int libraryCooldownTicks = Math.max(0, getConfig().libraryCooldownTicks);
+    p.setCooldown(EnchantingGrindstones.GRINDSTONE, libraryCooldownTicks);
+    HudStatus.cooldown(p, this, libraryCooldownTicks * 50L);
     EnchantingBooks.showAdded(p, book.storedEnchantments());
     addStat(p, "enchanting.arcane-hand.books-pulled", 1);
-    worked(p);
+    worked(p, pull.location() == null ? p.eyeLocation() : pull.location().add(0.5D, 1D, 0.5D),
+        EnchantingDeclarations.CUE_GRIND_GATHER, FxArgs.EMPTY);
   }
 
   /** The ground item's highest enchantment that is not a curse and was not itself taken from a library book. */
@@ -263,11 +321,21 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     return best;
   }
 
-  private void worked(PlayerRef p) {
+  /** The gesture's own cue from Quick-Click, Infusion, Rebinding or Grindstone Recovery. */
+  private void worked(PlayerRef p, Loc at, Id gesture, FxArgs args) {
     cue(p, MutationCue.WORK);
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    if (at.distanceSquared(p.eyeLocation()) > 1.0E-6D) {
+      EnchantingCues.play(this, at, gesture, args, FxPriority.TRANSITION, p, (FxEmitter ignored) -> {
+      });
+      EnchantingCues.play(this, p.eyeLocation(), EnchantingDeclarations.CUE_HAND_WORK, EnchantingCues.facing(p), FxPriority.TRANSITION, p,
+          (FxEmitter fx) -> fx
+              .particle(Particles.ENCHANT, 8, 0, 0.2D, 0, 0.4D, 0.05D)
+              .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.03D));
+      return;
+    }
+    EnchantingCues.play(this, at, gesture, args, FxPriority.TRANSITION, p, (FxEmitter fx) -> fx
         .particle(Particles.ENCHANT, 8, 0, 0.2D, 0, 0.4D, 0.05D)
-        .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.03D);
+        .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.03D));
   }
 
   private static boolean isMove(ItemRef current, ItemRef cursor) {

@@ -1,16 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldImpact;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -23,7 +27,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Unarmed leading Ranged, first ability: a creature thrown with Grapple flies like your arrows: faster, piercing the
- * creatures in its way, and bouncing off a wall.
+ * creatures in its way, and bouncing off a wall. Where holds exist the pierce sweep is the flying body's own box and a
+ * bounce mirrors off the face the hold saw it strike; elsewhere a fixed radius and a probe ahead stand in.
  */
 public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
   public LivingArrow(MutationSlot slot) {
@@ -51,26 +56,52 @@ public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
     int pierces = byLevel(getConfig().piercesByLevel, use.level());
     AtomicInteger bounces = new AtomicInteger(byLevel(getConfig().bouncesByLevel, use.level()));
     Set<UUID> struck = new HashSet<>();
+    boolean held = HoldPort.current().available();
+    double reach = held ? target.width() * 0.5D + 0.3D : getConfig().hitRadius;
     struck.add(target.uuid());
+    UnarmedFx.cue(this, target, UnarmedDeclarations.cue("living_arrow"),
+        FxArgs.builder().integer("ticks", getConfig().maxFlightTicks).build(), player, (FxEmitter fx) -> {
+        });
+    AtomicInteger bouncedAt = new AtomicInteger(-1);
     Flight.follow(target, getConfig().maxFlightTicks, (Flight flight) -> {
       if (flight.ticks() == 1) {
         target.setVelocity(flight.velocity().multiply(getConfig().speed));
         return false;
       }
-      if (flight.landed()) {
+      if (held) {
+        HoldImpact impact = flight.impact();
+        if (bouncedAt.get() >= 0) {
+          if (flight.ticks() > bouncedAt.get() + 2 && target.isOnGround()) {
+            return true;
+          }
+        } else if (impact != null && impact.struck() != null) {
+          if (target.isOnGround()) {
+            return true;
+          }
+        } else if (impact != null) {
+          Vec3 normal = impact.normal();
+          if (normal.lengthSquared() <= 0D || Math.abs(normal.y()) >= 0.7D || bounces.getAndDecrement() <= 0) {
+            return true;
+          }
+          target.setVelocity(mirror(flight.previous(), normal, impact.speed()));
+          bouncedAt.set(flight.ticks());
+        }
+      } else if (flight.landed()) {
         return true;
       }
-      for (LivingRef hit : UnarmedKit.foes(this, player, target.location(), getConfig().hitRadius, UnarmedKit.MAX_CREATURES)) {
+      for (LivingRef hit : UnarmedKit.foes(this, player, target.location().add(0D, target.height() * 0.5D, 0D), reach,
+          UnarmedKit.MAX_CREATURES)) {
         if (struck.size() > pierces) {
           break;
         }
         if (struck.add(hit.uuid())) {
           AbilityDamage.deal(hit, getConfig().pierceDamage, player);
-          fx(hit.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-              .particle(Particles.CRIT, 8, 0.2D, 0.3D, 0.2D, 0.2D, 0D);
+          UnarmedFx.cue(this, hit.location().add(0D, 1.3D, 0D), UnarmedDeclarations.cue("living_pierce"), FxArgs.EMPTY,
+              player, (FxEmitter fx) -> fx.particle(Particles.CRIT, 8, 0.2D, 0D, 0.2D, 0.2D, 0D));
         }
       }
-      if (flight.wall() != null) {
+      boolean probing = !held || (flight.impact() != null && flight.impact().struck() != null);
+      if (probing && flight.wall() != null) {
         if (bounces.getAndDecrement() <= 0) {
           return true;
         }
@@ -82,6 +113,17 @@ public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
       return false;
     });
     return Outcome.lasting(target, getConfig().maxFlightTicks);
+  }
+
+  /** {@code before} mirrored off a face with outward {@code normal}, at least {@code speed} fast and lifted a little. */
+  static Vec3 mirror(Vec3 before, Vec3 normal, double speed) {
+    Vec3 unit = normal.normalize();
+    Vec3 out = before.subtract(unit.multiply(2D * before.dot(unit)));
+    double length = out.length();
+    if (length > 1.0E-6D && length < speed) {
+      out = out.multiply(speed / length);
+    }
+    return out.withY(Math.max(0.2D, out.y()));
   }
 
   @ConfigDescription("A creature thrown with Grapple flies like an arrow, piercing creatures and bouncing off walls.")

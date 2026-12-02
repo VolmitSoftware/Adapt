@@ -1,7 +1,12 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.VelocityBurst;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,6 +27,23 @@ public final class HunterSpeedBurst {
   }
 
   public boolean grant(PlayerRef p, int amplifier, int durationTicks, boolean overlap, VelocityBurst.Profile profile) {
+    if (HunterFidelity.arm(p, HunterFidelity.KERNEL_SPEED_BURST, Math.max(1, amplifier), Map.of(
+        "base", profile.baseHorizontalSpeed(),
+        "max", profile.maxHorizontalSpeed(),
+        "accel", profile.accelerationPerTick(),
+        "brake", profile.brakePerTick(),
+        "stop", profile.stopThreshold(),
+        "duration", (double) durationTicks))) {
+      FxAttach lines = Fx.attach(owner, p, FxCue.of(HunterFidelity.CUE_SPEED_BURST), FxKind.AESTHETIC, p);
+      if (lines.active()) {
+        AdaptApi.scheduler().runEntity(p, lines::end, Math.max(1, durationTicks));
+      }
+      if (HudStatus.capable(p.uuid())) {
+        long now = System.currentTimeMillis();
+        HudStatus.duration(p.uuid(), owner, now, durationTicks * 50L);
+      }
+      return true;
+    }
     VelocityBurst.StartResult result = bursts.start(p,
         VelocityBurst.Request.of(amplifier, durationTicks, profile).overlapping(overlap));
     UUID id = p.uuid();

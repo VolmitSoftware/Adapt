@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +14,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.tragoul.ServantRise;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -50,6 +57,7 @@ public final class PearlGrave extends ServantRaiseAbility<PearlGrave.Config> {
     ProjectileRef pearl = e.projectile();
     if (ENDER_PEARL.equals(pearl.type()) && pearl.shooter() instanceof PlayerRef player && getActiveLevel(player) > 0) {
       flights.put(player.uuid(), new Flight(pearl.uuid(), new ArrayList<>()));
+      Fx.attach(this, pearl, FxCue.of(TragOulDeclarations.CUE_PEARL_GRAVE), FxKind.AESTHETIC, player);
     }
   }
 
@@ -99,16 +107,19 @@ public final class PearlGrave extends ServantRaiseAbility<PearlGrave.Config> {
     int moved = 0;
     for (MobRef servant : flight.servants()) {
       if (servant.isValid() && !servant.isDead() && servant.location().sameWorld(landing)) {
-        servant.teleport(landing, TeleportCause.PLUGIN);
+        if (!ServantRise.rise(this, servant, landing, use.player(), false)) {
+          servant.teleport(landing, TeleportCause.PLUGIN);
+        }
         moved++;
       }
     }
     if (moved == 0) {
       return Outcome.MISSED;
     }
-    fx(landing.add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .burst(Particles.PORTAL, 20, 0.5D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 0.6F);
+    TragoulCues.play(this, landing.add(0, 0.5D, 0), TragOulDeclarations.CUE_PEARL_LANDING, FxArgs.EMPTY,
+        FxPriority.GAMEPLAY, use.player(), (FxEmitter fx) -> fx
+            .burst(Particles.PORTAL, 20, 0.5D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 0.6F));
     return Outcome.INSTANT;
   }
 

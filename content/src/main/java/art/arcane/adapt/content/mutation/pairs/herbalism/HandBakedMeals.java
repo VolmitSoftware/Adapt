@@ -4,11 +4,13 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -46,14 +48,19 @@ public final class HandBakedMeals extends PairAbility<HandBakedMeals.Config> {
         || !(HerbalismHungryHippo.isFood(crafted.type()) || AdaptApi.platform().host().items().isEdible(crafted.type()))) {
       return;
     }
-    tally.add(player, crafted.type(), crafted.amount());
+    if (!HerbalismDeclarations.HANDMADE.write(crafted, player.uuid())) {
+      tally.add(player, crafted.type(), crafted.amount());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
     Id food = e.item().type();
-    if (getActiveLevel(player) > 0 && tally.of(player, food) > 0) {
+    boolean made = Declarations.registered()
+        ? HerbalismDeclarations.HANDMADE.read(e.item()).map(player.uuid()::equals).orElse(false)
+        : tally.of(player, food) > 0;
+    if (getActiveLevel(player) > 0 && made) {
       fire(player, null, player.location(), false, e);
     }
   }
@@ -65,7 +72,9 @@ public final class HandBakedMeals extends PairAbility<HandBakedMeals.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    tally.add(player, e.item().type(), -1);
+    if (!Declarations.registered()) {
+      tally.add(player, e.item().type(), -1);
+    }
     HerbalismHungryHippo.feed(player, byLevel(getConfig().bonusByLevel, use.level()));
     HerbalismHungryHippo.mealFx(this, player, e.item().type(), use.level());
     return Outcome.INSTANT;

@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -34,6 +36,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.CraftingXpTransaction;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -127,13 +130,15 @@ public class CraftingXP extends SimpleAdaptation<CraftingXP.Config> {
 
   private void xpShimmer(PlayerRef player, Loc center, int level) {
     float pickupPitch = (float) Math.min(2.0D, 0.8D + (level * 0.05D));
-    FxEmitter fx = fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, Math.min(14, 6 + level), 0, 0.2D, 0, 0.4D, 0.4D)
-        .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, pickupPitch, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.3F);
-    if (level >= 5) {
-      fx.burst(Particles.GLOW, 3, 0.2D)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.8F);
-    }
+    cue(center, new FxCue(CraftingPairCues.XP_MOTES, FxArgs.builder().integer("motes", Math.min(14, 6 + level))
+            .number("pitch", pickupPitch).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          fx.particle(Particles.ENCHANT, Math.min(14, 6 + level), 0, 0.2D, 0, 0.4D, 0.4D)
+              .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, pickupPitch, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.3F);
+          if (level >= 5) {
+            fx.burst(Particles.GLOW, 3, 0.2D)
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.8F);
+          }
+        });
   }
 
 

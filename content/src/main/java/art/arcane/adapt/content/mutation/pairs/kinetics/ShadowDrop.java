@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -19,11 +22,15 @@ import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /** Kinetics leading Stealth, first ability: a smash on a mob that has not noticed you adds part of Assassinate's multiplier. */
 public final class ShadowDrop extends PairAbility<ShadowDrop.Config> {
+  private static final Id CUE_SHADOW = Id.adapt("kinetics/shadow_drop");
+  private static final Rgb SHADOW = new Rgb(70, 40, 110);
   private static final long WINDOW_MILLIS = 1000L;
   private final Map<UUID, Drop> drops = playerState();
 
@@ -67,6 +74,8 @@ public final class ShadowDrop extends PairAbility<ShadowDrop.Config> {
     }
     double multiplier = 1D + ((getConfig().assassinateMultiplier - 1D) * byLevel(getConfig().shareByLevel, use.level()));
     drops.put(use.player().uuid(), new Drop(target.uuid(), multiplier, System.currentTimeMillis()));
+    KineticsKit.outline(this, use.player(), List.of(target), SHADOW, (int) (WINDOW_MILLIS / 50L));
+    cue(target, KineticsKit.cue(CUE_SHADOW, this), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(), (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

@@ -9,11 +9,18 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.CueTimelines;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -33,6 +40,8 @@ import java.util.UUID;
  * holds you in a drifting hang, as Terminal Toggle's, until you land.
  */
 public final class PulseLeap extends PairAbility<PulseLeap.Config> {
+  private Subscription pulseHook = Subscription.NONE;
+
   private static final String SLOT = "hang";
   private final StatWatch pulses = new StatWatch();
   private final Map<UUID, Boolean> hanging = playerState();
@@ -49,15 +58,26 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (PairFinds.pulseClick(e) && getActiveLevel(e.player()) > 0) {
-      pulses.before(e.player().uuid(), statOf(e.player(), StatWatch.PULSES));
+    if (PairFinds.pulseClick(e)) {
+      beforePulse(e.player());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (PairFinds.pulseClick(e) && pulses.rose(player.uuid(), statOf(player, StatWatch.PULSES))) {
+    if (PairFinds.pulseClick(e)) {
+      afterPulse(e.player());
+    }
+  }
+
+  private void beforePulse(PlayerRef player) {
+    if (getActiveLevel(player) > 0) {
+      pulses.before(player.uuid(), statOf(player, StatWatch.PULSES));
+    }
+  }
+
+  private void afterPulse(PlayerRef player) {
+    if (pulses.rose(player.uuid(), statOf(player, StatWatch.PULSES))) {
       fire(player, null, player.location(), false);
     }
   }
@@ -68,6 +88,22 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
     if (!hanging.isEmpty() && player.isOnGround() && hanging.remove(player.uuid()) != null) {
       AdaptAttributeService.get().remove(player, getId().toString(), SLOT, Attributes.GRAVITY);
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    Subscription before = DiscoveryCartographerPulse.PRESSES.before(this, this::beforePulse);
+    Subscription after = DiscoveryCartographerPulse.PRESSES.after(this, this::afterPulse);
+    pulseHook = () -> {
+      before.cancel();
+      after.cancel();
+    };
+  }
+
+  @Override
+  public void unregister() {
+    pulseHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -91,6 +127,17 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
       return Outcome.MISSED;
     }
     double speed = Math.sqrt(launch(use.level())) * getConfig().speedPerRootBlock;
+    MotionPort motion = MotionLedger.port();
+    if (motion.available()) {
+      Vec3 bearing = flat.normalize();
+      motion.grant(player, DiscoveryDeclarations.KERNEL_PULSE_LEAP, new MotionTuning(use.level(), Map.of("dirX", bearing.x(),
+          "dirZ", bearing.z(), "speed", speed, "lift", getConfig().lift, "gravityCut", getConfig().gravityCut,
+          "maxHangTicks", (double) getConfig().maxHangTicks)));
+      motion.charge(player, DiscoveryDeclarations.KERNEL_PULSE_LEAP, 1, 0);
+      CueTimelines.follow(this, player, DiscoveryDeclarations.CUE_INK_LINE, FxKind.AESTHETIC, player, getConfig().maxHangTicks,
+          () -> fx(from, FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 0.8D, 12, 0.1D));
+      return Outcome.lasting(player, getConfig().maxHangTicks);
+    }
     player.setVelocity(flat.normalize().multiply(speed).withY(getConfig().lift));
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.GRAVITY, -getConfig().gravityCut,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, getConfig().maxHangTicks);

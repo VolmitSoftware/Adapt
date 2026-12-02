@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,8 +14,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -60,10 +64,13 @@ public final class FieldSnack extends PairAbility<FieldSnack.Config> {
     for (int slot = 0; slot < STORAGE_SLOTS; slot++) {
       ItemRef item = inventory.item(slot);
       if (item != null && !item.isEmpty() && HerbalismGrowables.isProduce(item.type())) {
+        ItemRef bite = item.copyWithAmount(1);
         item.setAmount(item.amount() - 1);
         inventory.setItem(slot, item.amount() > 0 ? item : AdaptApi.platform().host().items().empty());
         player.setFoodLevel(Math.min(FULL, player.foodLevel() + byLevel(getConfig().foodByLevel, use.level())));
-        fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_GENERIC_EAT, 0.7F, 1.1F);
+        UnarmedFx.flyIn(bite, player.location().add(player.location().direction().multiply(0.6D)).add(0D, 0.9D, 0D), player);
+        cue(player.location(), FxCue.of(UnarmedDeclarations.cue("field_snack")), FxPriority.TRANSITION, FxKind.AESTHETIC,
+            player, (FxEmitter fx) -> fx.sound(Sounds.ENTITY_GENERIC_EAT, 0.7F, 1.1F));
         return Outcome.INSTANT;
       }
     }

@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.protection;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -57,6 +58,18 @@ public final class ProtectionProbes {
       return false;
     }
     return port().probeUse(player, block);
+  }
+
+  /** True when no protection plugin vetoes the player right-clicking the entity; nothing is used. */
+  public static boolean attemptEntityInteract(PlayerRef player, EntityRef entity) {
+    if (!player.isOnline() || !entity.isValid() || !player.world().uid().equals(entity.world().uid())) {
+      return false;
+    }
+    if (Tasks.isFoliaThreading()
+        && (!Tasks.isOwnedByCurrentRegion(player) || !Tasks.isOwnedByCurrentRegion(entity.location()))) {
+      return false;
+    }
+    return port().probeInteractEntity(player, entity);
   }
 
   /** True when no protection plugin vetoes the player placing at the block; nothing is placed. */

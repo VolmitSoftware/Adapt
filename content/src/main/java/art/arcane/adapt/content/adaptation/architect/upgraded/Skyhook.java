@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.adaptation.architect.upgraded;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -61,6 +66,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
   public static final int MAX_GHOSTS = 256;
   public static final int MAX_SHORT_LISTED = 4;
   private final MasonsTemplate template;
+  private Subscription modeKey = Subscription.NONE;
   private final Map<UUID, Preview> previews = playerState();
 
   public Skyhook() {
@@ -96,11 +102,41 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
-    ItemRef held = player.inventory().mainHand();
-    if (player.isSneaking() || !template.is(held) || getActiveLevel(player) <= 0) {
+    if (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_TEMPLATE_MODE)) {
+      if (holdsTemplate(player) && BindingRoute.down(player, ArchitectDeclarations.BIND_TEMPLATE_MODE)) {
+        e.setCancelled(true);
+      }
+      return;
+    }
+    if (player.isSneaking() || !holdsTemplate(player)) {
       return;
     }
     e.setCancelled(true);
+    toggleMode(player);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    modeKey = BindingRoute.on(this, ArchitectDeclarations.BIND_TEMPLATE_MODE, (PlayerRef player) -> {
+      if (holdsTemplate(player)) {
+        toggleMode(player);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    modeKey.cancel();
+    modeKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  private boolean holdsTemplate(PlayerRef player) {
+    return template.is(player.inventory().mainHand()) && getActiveLevel(player) > 0;
+  }
+
+  private void toggleMode(PlayerRef player) {
+    ItemRef held = player.inventory().mainHand();
     MasonsTemplate.Data data = template.read(held).orElse(null);
     if (data == null) {
       return;
@@ -119,7 +155,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
   public void use(ToolUse use, MasonsTemplate.Data data) {
     PlayerRef player = use.player();
     BlockRef block = use.block();
-    if (use.rightClick() && use.sneaking() && block == null) {
+    if (use.rightClick() && (!BindingRoute.vanilla(use.player(), ArchitectDeclarations.BIND_TEMPLATE_ALT) ? BindingRoute.down(use.player(), ArchitectDeclarations.BIND_TEMPLATE_ALT) : use.sneaking()) && block == null) {
       WreckingHand wrecking = WreckingHand.find();
       if (wrecking != null) {
         wrecking.undo(player, Set.of(ID, WreckingHand.ID));
@@ -135,7 +171,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
     if (use.leftClick()) {
       turn(use, data, block);
     } else if (use.rightClick() && block != null && use.face() != null) {
-      if (use.sneaking()) {
+      if (!BindingRoute.vanilla(use.player(), ArchitectDeclarations.BIND_TEMPLATE_ALT) ? BindingRoute.down(use.player(), ArchitectDeclarations.BIND_TEMPLATE_ALT) : use.sneaking()) {
         repeat(player, data, use.level());
       } else {
         stamp(player, data, block.relative(use.face()), use.level());
@@ -178,7 +214,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
 
   private void turn(ToolUse use, MasonsTemplate.Data data, BlockRef block) {
     PlayerRef player = use.player();
-    if (use.sneaking()) {
+    if (!BindingRoute.vanilla(use.player(), ArchitectDeclarations.BIND_TEMPLATE_ALT) ? BindingRoute.down(use.player(), ArchitectDeclarations.BIND_TEMPLATE_ALT) : use.sneaking()) {
       if (block == null) {
         return;
       }
@@ -208,6 +244,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
       return;
     }
     previews.remove(player.uuid());
+    MarkPort.current().clearViewer(getId().toString(), player.uuid());
     displays().clearViewer(getId().toString(), player.uuid());
     List<ArchitectPattern.Placement> placements = data.pattern.placements(anchor, data.turns, data.mirror);
     build(player, placements, getStampBlocks(level));
@@ -218,6 +255,7 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
     previews.put(player.uuid(), new Preview(anchor.world().uid(), anchor.x(), anchor.y(), anchor.z(), data.pattern.fingerprint(), data.turns, data.mirror,
         System.currentTimeMillis() + (long) (getConfig().previewSeconds * 1000D)));
     ViewerDisplayPort displays = displays();
+    MarkPort.current().clearViewer(getId().toString(), player.uuid());
     displays.clearViewer(getId().toString(), player.uuid());
     Map<Id, Integer> needed = new LinkedHashMap<>();
     for (ArchitectPattern.Placement placement : placements) {
@@ -233,9 +271,14 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
       }
     }
     int ticks = (int) Math.max(20L, Math.round(getConfig().previewSeconds * 20D));
-    for (int index = 0; index < Math.min(MAX_GHOSTS, placements.size()); index++) {
+    boolean marks = ArchitectMarks.renders(player);
+    for (int index = 0; index < (marks ? placements.size() : Math.min(MAX_GHOSTS, placements.size())); index++) {
       ArchitectPattern.Placement placement = placements.get(index);
       Rgb glow = missing.containsKey(placement.state().placementItem()) ? SHORT : GHOST;
+      if (marks) {
+        ArchitectMarks.ghost(player, getId().toString(), "ghost:" + index, placement.block().location(), placement.state(), glow, ticks);
+        continue;
+      }
       displays.showBlock(getId().toString(), "ghost:" + index, player, placement.block().location(), placement.state(), glow, ticks);
     }
     if (missing.isEmpty()) {

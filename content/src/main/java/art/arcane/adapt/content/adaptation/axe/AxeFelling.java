@@ -2,13 +2,21 @@ package art.arcane.adapt.content.adaptation.axe;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-
+import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -16,12 +24,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
-
 /** Tree felling shared by Axe Chop, the wood and leaf veinminers and Timberfall. */
 public final class AxeFelling {
   private static final Id MANGROVE_ROOTS = Id.minecraft("mangrove_roots");
   private static final Id MUDDY_MANGROVE_ROOTS = Id.minecraft("muddy_mangrove_roots");
+  private static final int WAVE_TICKS = 8;
 
   private AxeFelling() {
   }
@@ -68,7 +75,12 @@ public final class AxeFelling {
     }
     VEIN_MINED.add(last);
     try {
-      return AdaptApi.platform().protection().attemptBreak(player, last);
+      AxeFidelity.Piece piece = AxeFidelity.Piece.of(last.location().add(0.5D, 0D, 0.5D), List.of(last));
+      boolean broke = AdaptApi.platform().protection().attemptBreak(player, last);
+      if (broke) {
+        AxeFidelity.fall(player, piece, AdaptIds.EntityStyles.THROWN_BLOCK, null);
+      }
+      return broke;
     } finally {
       VEIN_MINED.remove(last);
     }
@@ -151,6 +163,29 @@ public final class AxeFelling {
    */
   public static List<BlockRef> breakAll(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id blockType,
                                         Set<BlockRef> targets) {
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> ordered = isFoliage(blockType)
+          ? BreakOrder.outward(targets, BlockRef::pos, origin.pos())
+          : BreakOrder.bottomUp(targets, BlockRef::pos, origin.pos());
+      List<BlockRef> queued = new ArrayList<>(ordered.size() + 1);
+      queued.add(origin);
+      for (BlockRef target : ordered) {
+        if (target.type().equals(blockType) && owner.canBlockBreak(player, target.location())) {
+          queued.add(target);
+        }
+      }
+      List<BlockRef> wave = queued.subList(1, queued.size());
+      if (AxeFidelity.wave(player, wave, WAVE_TICKS, (BlockRef target) -> breakOne(owner, player, target, blockType),
+          () -> VEIN_MINED.remove(origin))) {
+        return queued;
+      }
+    }
+    return breakAllNow(owner, player, origin, blockType, targets);
+  }
+
+  /** As {@link #breakAll}, always in this tick; for a fall that shows the blocks leaving together. */
+  public static List<BlockRef> breakAllNow(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id blockType,
+                                           Set<BlockRef> targets) {
     List<BlockRef> brokenBlocks = new ArrayList<>(targets.size() + 1);
     brokenBlocks.add(origin);
     try {
@@ -176,6 +211,40 @@ public final class AxeFelling {
       VEIN_MINED.remove(origin);
     }
     return brokenBlocks;
+  }
+
+  private static boolean breakOne(Adaptation<?> owner, PlayerRef player, BlockRef target, Id blockType) {
+    if (!player.isOnline() || !target.type().equals(blockType) || !owner.canBlockBreak(player, target.location())) {
+      return false;
+    }
+    VEIN_MINED.add(target);
+    try {
+      AxeFidelity.Piece piece = isWood(blockType)
+          ? AxeFidelity.Piece.of(target.location().add(0.5D, 0D, 0.5D), List.of(target)) : null;
+      boolean broke = ProtectionProbes.attemptBlockBreak(player, target);
+      if (broke && piece != null) {
+        AxeFidelity.fall(player, piece, AdaptIds.EntityStyles.THROWN_BLOCK,
+            (ThrownHit hit) -> AxeFidelity.cue(owner, hit.at(), AxesDeclarations.CUE_FELL,
+                FxArgs.builder().id("block", blockType).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, () -> {
+                }));
+      }
+      return broke;
+    } finally {
+      VEIN_MINED.remove(target);
+    }
+  }
+
+  /**
+   * Shows {@code blocks} falling away from the player as one piece hinged at {@code pivot}, landing with a thud; the
+   * caller breaks the blocks this tick. False where no client draws the fall.
+   */
+  public static boolean fall(PlayerRef player, Loc pivot, List<BlockRef> blocks) {
+    if (blocks.isEmpty() || !ThrownPort.current().available()) {
+      return false;
+    }
+    AxeFidelity.Piece piece = AxeFidelity.Piece.of(pivot, blocks);
+    return AxeFidelity.fall(player, piece, AxeFidelity.pieceStyle(blocks.size()),
+        (ThrownHit hit) -> AxeFidelity.shock(hit.at(), Math.min(6D, 1D + blocks.size() * 0.1D), 0.6D, player)).isPresent();
   }
 
   private static int distanceSquared(BlockRef first, BlockRef second) {

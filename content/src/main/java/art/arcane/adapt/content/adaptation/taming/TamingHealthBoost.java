@@ -26,12 +26,16 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -298,10 +302,11 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
   }
 
   private void showBoost(LivingRef j) {
-    fx(j, FxPriority.TRANSITION, FxKind.AESTHETIC, null)
-        .ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.3D)
-        .column(Particles.HEART, 4, 1.2D)
-        .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.5F, Sounds.ENTITY_WOLF_PANT, 0.5F, 1.4F);
+    Fx.cue(this, j, FxCue.of(TamingDeclarations.CUE_VIGOR), FxPriority.TRANSITION, FxKind.AESTHETIC, null,
+        (FxEmitter fx) -> fx
+            .ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.3D)
+            .column(Particles.HEART, 4, 1.2D)
+            .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.5F, Sounds.ENTITY_WOLF_PANT, 0.5F, 1.4F));
   }
 
   private void pruneState(long now) {

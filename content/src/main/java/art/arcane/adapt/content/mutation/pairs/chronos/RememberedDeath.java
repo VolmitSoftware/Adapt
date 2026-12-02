@@ -4,10 +4,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -68,6 +71,9 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
       return;
     }
     e.setDamage(e.damage() * (1D - memory.cut()));
+    ChronosFidelity.layer(player, ChronosFidelity.DOUBLE_LAYER, 1, ChronosFidelity.CHRONO, 6);
+    long left = memory.until() - System.currentTimeMillis();
+    showCause(player, memory.cause(), (int) (left / 50L), left / (double) Math.max(1L, memory.span()), true);
   }
 
   @ReceiveCancelledEvents
@@ -87,7 +93,8 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
     }
     long millis = byLevel(getConfig().memoryMillisByLevel, use.level());
     memories.put(use.player().uuid(), new Memory(e.cause(), byLevel(getConfig().cutByLevel, use.level()),
-        System.currentTimeMillis() + millis));
+        System.currentTimeMillis() + millis, millis));
+    showCause(use.player(), e.cause(), (int) (millis / 50L), 1.0D, false);
     return Outcome.lasting(use.player(), (int) (millis / 50L));
   }
 
@@ -97,7 +104,42 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
     memories.remove(e.player().uuid());
   }
 
-  private record Memory(DamageCause cause, double cut, long until) {
+  /**
+   * The remembered cause as a HUD icon by the hotbar for {@code ticks}, its ring draining from {@code left} to empty;
+   * {@code pulse} flickers it on a cut hit.
+   */
+  private static void showCause(PlayerRef player, DamageCause cause, int ticks, double left, boolean pulse) {
+    ChronosFidelity.hud(player, HudWidgets.ICON, "remembered_death", ticks, FxArgs.builder()
+        .id(HudWidgets.ICON_ID, causeIcon(cause))
+        .number(HudWidgets.FROM, Math.max(0.0D, Math.min(1.0D, left)))
+        .number(HudWidgets.VALUE, 0.0D)
+        .flag(HudWidgets.PULSE, pulse)
+        .color(HudWidgets.COLOR, ChronosFidelity.CHRONO));
+  }
+
+  private static Id causeIcon(DamageCause cause) {
+    return Id.minecraft(switch (cause) {
+      case ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, THORNS -> "iron_sword";
+      case PROJECTILE -> "arrow";
+      case FALL, FLY_INTO_WALL -> "feather";
+      case FIRE, FIRE_TICK, HOT_FLOOR, CAMPFIRE -> "blaze_powder";
+      case LAVA -> "lava_bucket";
+      case DROWNING, DRYOUT -> "water_bucket";
+      case BLOCK_EXPLOSION, ENTITY_EXPLOSION -> "tnt";
+      case POISON, MAGIC, DRAGON_BREATH -> "potion";
+      case WITHER -> "wither_rose";
+      case STARVATION -> "rotten_flesh";
+      case FREEZE -> "powder_snow_bucket";
+      case LIGHTNING -> "lightning_rod";
+      case FALLING_BLOCK, SUFFOCATION, CRAMMING -> "anvil";
+      case CONTACT -> "sweet_berries";
+      case SONIC_BOOM -> "echo_shard";
+      case VOID -> "ender_pearl";
+      default -> "skeleton_skull";
+    });
+  }
+
+  private record Memory(DamageCause cause, double cut, long until, long span) {
   }
 
   @ConfigDescription("After Last Rites saves you, the kind of damage that nearly killed you hurts far less for a while.")

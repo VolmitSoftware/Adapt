@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -26,6 +31,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.List;
+
 /**
  * Hunter leading Excavation, first ability: a hit you take on dirt, sand or gravel sinks you two blocks into the
  * earth, which closes over you for a moment. Mobs lose you, and Blood Frenzy's regeneration runs faster while you are
@@ -33,6 +40,7 @@ import art.arcane.adapt.platform.world.BlockRef;
  */
 public final class GoToGround extends PairAbility<GoToGround.Config> {
   private static final Id AIR = Id.minecraft("air");
+  private static final long CLOSE_DELAY_TICKS = 6L;
 
   public GoToGround(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("coarse_dirt"));
@@ -65,13 +73,19 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
       return Outcome.MISSED;
     }
     Loc surface = player.location();
+    if (drop(player, feet, upper, lower, upperType)) {
+      shakeOff(player);
+      HunterKit.boost(player, HunterKit.REGENERATION, 1, 1D, 0);
+      restoreLater(player, surface, feet, upper, lower, upperType, lowerType, byLevel(getConfig().underTicksByLevel, use.level()));
+      return Outcome.INSTANT;
+    }
     upper.setType(AIR, false);
     lower.setType(AIR, false);
     feet.setType(upperType, false);
     player.teleport(surface.add(0D, -2D, 0D), TeleportCause.PLUGIN);
     shakeOff(player);
     HunterKit.boost(player, HunterKit.REGENERATION, 1, 1D, 0);
-    fx(surface, FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.POOF, 8, 0.4D);
+    cue(surface, FxCue.of(HunterPairCues.GO_TO_GROUND), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.POOF, 8, 0.4D));
     AdaptApi.scheduler().runAt(surface, () -> {
       if (upperType.equals(feet.type())) {
         feet.setType(AIR, false);
@@ -85,6 +99,37 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
       AdaptApi.scheduler().runEntity(player, () -> player.teleport(surface, TeleportCause.PLUGIN));
     }, byLevel(getConfig().underTicksByLevel, use.level()));
     return Outcome.INSTANT;
+  }
+
+  /**
+   * Opens the ground under the player as a fast staged break so they drop the two blocks on their own fall, then
+   * closes it over their head once they are down. False where staged breaks do not exist.
+   */
+  private boolean drop(PlayerRef player, BlockRef feet, BlockRef upper, BlockRef lower, Id upperType) {
+    BreakWavePort waves = BreakWavePort.current();
+    return waves.available() && waves.start(player, List.of(upper, lower), new BreakWaveSpec(2, 0,
+        (BlockRef block) -> block.setType(AIR, false),
+        () -> AdaptApi.scheduler().runAt(feet.location(), () -> {
+          if (feet.isAir()) {
+            feet.setType(upperType, false);
+          }
+        }, CLOSE_DELAY_TICKS)));
+  }
+
+  private void restoreLater(PlayerRef player, Loc surface, BlockRef feet, BlockRef upper, BlockRef lower, Id upperType,
+                            Id lowerType, int ticks) {
+    AdaptApi.scheduler().runAt(surface, () -> {
+      if (upperType.equals(feet.type())) {
+        feet.setType(AIR, false);
+      }
+      if (upper.isAir()) {
+        upper.setType(upperType, false);
+      }
+      if (lower.isAir()) {
+        lower.setType(lowerType, false);
+      }
+      AdaptApi.scheduler().runEntity(player, () -> player.teleport(surface, TeleportCause.PLUGIN));
+    }, ticks);
   }
 
   private void shakeOff(PlayerRef player) {

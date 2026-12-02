@@ -58,15 +58,15 @@ public final class PackPitch {
 
   /** The mod line, with a download link when one is set and {@code link}; empty with {@code pack.mentionMod} off. */
   static String modLine(UUID playerId, boolean link) {
-    AdaptConfig.Pack config = AdaptConfig.get().getPack();
-    if (!config.isMentionMod()) {
+    if (!AdaptConfig.get().getPack().isMentionMod()) {
       return "";
     }
+    String modUrl = AdaptConfig.get().getClient().getModUrl();
     String line = "<gray>" + text(playerId, PackMessages.INVITE_MOD) + "</gray>";
-    if (!link || config.getModUrl().isEmpty()) {
+    if (!link || modUrl.isEmpty()) {
       return line;
     }
-    return line + " <gold><click:open_url:'" + config.getModUrl().replace("\\", "\\\\").replace("'", "\\'") + "'>"
+    return line + " <gold><click:open_url:'" + modUrl.replace("\\", "\\\\").replace("'", "\\'") + "'>"
         + text(playerId, PackMessages.INVITE_MOD_LINK) + "</click></gold>";
   }
 

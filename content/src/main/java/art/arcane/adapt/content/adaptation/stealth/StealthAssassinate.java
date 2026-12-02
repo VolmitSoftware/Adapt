@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -37,6 +40,10 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeMod;
@@ -181,12 +188,18 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     addStat(attacker, "stealth.assassinate.executions", 1);
 
     Loc center = target.location().add(0, 1.0D, 0);
-    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
+    cue(center, new FxCue(StealthDeclarations.cue("assassinate"), FxArgs.builder()
+        .vector("direction", attacker.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
+        (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 16, 0.35D)
         .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0, 0, 0.25D, 0.05D)
         .burst(Particles.SMOKE, 8, 0.3D)
         .dustBurst(ASSASSINATE_PURPLE, 8, 0.4D, 1.2F)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.6F, Sounds.ITEM_TRIDENT_HIT, 0.5F, 0.7F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.3F, 1.6F);
+        .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.6F, Sounds.ITEM_TRIDENT_HIT, 0.5F, 0.7F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.3F, 1.6F));
+    if (ScreenPort.current().play(attacker, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.6F, 6)
+        .color(StealthFx.SHADE))) {
+      return;
+    }
     timeline(target.location(), FxKind.AESTHETIC, attacker).duration(5).priority(FxPriority.COMBAT).cullRadius(28)
         .frame((fx, tick, progress) -> {
           fx.ring(Particles.SOUL, 1.4D - (1.1D * progress), 12, 0.2D);

@@ -1,20 +1,22 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -89,7 +91,8 @@ public final class EchoStrike extends Signature<EchoStrike.Config> {
         return;
       }
       target.damage(echo, ECHO_DAMAGE);
-      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+      cue(target.location().add(0, 1, 0), FxCue.of(ChronosCues.ECHO_STRIKE), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter cueFx) -> cueFx.particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
     }, delay);
     return Outcome.lasting(target, delay);
   }

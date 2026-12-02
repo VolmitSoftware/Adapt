@@ -9,8 +9,12 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -22,9 +26,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Axes leading Unarmed, first ability: Cleave's side hits shove each creature back and up as Shockwave Clap does, and
@@ -80,6 +84,28 @@ public final class HaftShove extends PairAbility<HaftShove.Config> {
       return false;
     }
     target.setEquipment(EquipmentSlot.MAIN_HAND, AdaptApi.platform().host().items().empty());
+    ThrownPort thrown = ThrownPort.current();
+    if (thrown.available()) {
+      ItemRef flung = weapon.copy();
+      double angle = ThreadLocalRandom.current().nextDouble(Math.PI * 2D);
+      AtomicBoolean landed = new AtomicBoolean();
+      if (thrown.throwItem(target, flung, target.location().add(0D, target.height() * 0.6D, 0D),
+          new Vec3(Math.cos(angle) * 0.3D, 0.4D, Math.sin(angle) * 0.3D),
+          ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM).spin(36D).gravity(0.06D).lifetimeTicks(40)
+              .onHit((ThrownHit hit) -> {
+                if (hit.block() != null && landed.compareAndSet(false, true)) {
+                  hit.thrown().remove();
+                  hit.at().world().dropItem(hit.at().position().add(0D, 0.2D, 0D), flung);
+                }
+              }).build()).isPresent()) {
+        AdaptApi.scheduler().runEntity(target, () -> {
+          if (landed.compareAndSet(false, true)) {
+            target.world().dropItemNaturally(target.location().position(), flung);
+          }
+        }, 40);
+        return true;
+      }
+    }
     target.world().dropItemNaturally(target.location().position().add(0D, target.height() * 0.5D, 0D), weapon.copy());
     return true;
   }

@@ -1,0 +1,15 @@
+{
+  "en_us": {
+    "key.category.adapt.kinetics": "Adapt: Kinetics",
+    "key.adapt.kinetics.moon_jump": "Moon Jump",
+    "key.adapt.kinetics.skate_brake": "Skate brake",
+    "key.adapt.kinetics.mass_shift": "Mass Shift",
+    "key.adapt.kinetics.meteor_dive": "Meteor dive",
+    "key.adapt.kinetics.terminal_toggle": "Terminal Toggle",
+    "key.adapt.kinetics.heavy_frame": "Heavy Frame brace",
+    "key.adapt.kinetics.stepping_hop": "Stepping Hop",
+    "key.adapt.kinetics.recoiled_charge": "Recoiled Charge",
+    "key.adapt.kinetics.air_catch": "Air Catch",
+    "effect.adapt.pinned": "Pinned"
+  }
+}

@@ -4,14 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.ServantRise;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -22,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
@@ -67,8 +71,12 @@ public final class ArmedServant extends ServantRaiseAbility<ArmedServant.Config>
       });
     }
     armed.put(servant.uuid(), byLevel(getConfig().damageShareByLevel, use.level()));
-    fx(servant.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.8F, 1.1F);
+    PlayerRef player = use.player();
+    ServantRise.mark(servant, player.uuid(), ServantRise.BADGE_BLADE);
+    Loc hand = servant.location().add(0, 1.2D, 0);
+    TragoulCues.play(this, hand, TragOulDeclarations.CUE_ARMED,
+        TragoulCues.toward(hand, player.location().add(0, 1.2D, 0)).build(), FxPriority.GAMEPLAY, player,
+        (FxEmitter fx) -> fx.sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.8F, 1.1F));
     return Outcome.INSTANT;
   }
 

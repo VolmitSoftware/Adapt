@@ -1,25 +1,32 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Map;
@@ -31,9 +38,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * one stack per so many logs, which it loses as it takes hits.
  */
 public final class BarkCoat extends PairAbility<BarkCoat.Config> {
+  private static final int MAX_COATED = 256;
   private static final String SLOT = "coat";
   private static final double POINTS_PER_STACK = 4D;
   private final Map<UUID, Integer> logs = new ConcurrentHashMap<>();
+  private final Map<UUID, UUID> coated = new ConcurrentHashMap<>();
 
   public BarkCoat(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("birch_log"));
@@ -61,6 +70,33 @@ public final class BarkCoat extends PairAbility<BarkCoat.Config> {
     fire(player, null, e.block().location(), Mutations.farmed(e.block()));
   }
 
+  /** A coated pet that takes a hit sheds the plate the hit cost it. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(EntityDamageEvent e) {
+    if (coated.isEmpty() || !(e.entity() instanceof LivingRef pet)) {
+      return;
+    }
+    UUID owner = coated.get(pet.uuid());
+    PlayerRef player = owner == null ? null : AdaptApi.platform().host().player(owner);
+    if (player == null) {
+      coated.remove(pet.uuid());
+      return;
+    }
+    int before = (int) Math.round(pet.absorption() / POINTS_PER_STACK);
+    AdaptApi.scheduler().runEntity(pet, () -> {
+      int plates = (int) Math.round(pet.absorption() / POINTS_PER_STACK);
+      if (plates >= before) {
+        return;
+      }
+      AxeFidelity.layer(pet, AxesDeclarations.LAYER_BARK, plates, (int) getConfig().holdTicks);
+      AxesKit.cue(this, pet, AxesDeclarations.CUE_BARK_SHED, FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+      });
+      if (plates <= 0) {
+        coated.remove(pet.uuid());
+      }
+    }, 1L);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     logs.remove(e.player().uuid());
@@ -84,6 +120,19 @@ public final class BarkCoat extends PairAbility<BarkCoat.Config> {
     AdaptAttributeService.get().applyTimed(pet, getId().toString(), SLOT, Attributes.MAX_ABSORPTION, cap,
         AttributeOperation.ADD_VALUE, getConfig().holdTicks);
     pet.setAbsorption(next);
+    if (coated.size() > MAX_COATED) {
+      coated.clear();
+    }
+    coated.put(pet.uuid(), player.uuid());
+    AxeFidelity.layer(pet, AxesDeclarations.LAYER_BARK, (int) Math.round(next / POINTS_PER_STACK), (int) getConfig().holdTicks);
+    if (use.at() != null) {
+      Loc from = use.at().add(0.5D, 0.5D, 0.5D);
+      Loc to = pet.location().add(0D, pet.height() * 0.6D, 0D);
+      AxesKit.cue(this, from, AxesDeclarations.CUE_BARK_FLAKE, FxArgs.builder()
+          .number("x", to.x() - from.x()).number("y", to.y() - from.y()).number("z", to.z() - from.z()).build(),
+          FxPriority.TRAIL, player, () -> {
+          });
+    }
     return Outcome.INSTANT;
   }
 

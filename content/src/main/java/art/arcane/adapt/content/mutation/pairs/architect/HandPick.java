@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -63,7 +64,14 @@ public final class HandPick extends PairAbility<HandPick.Config> {
       return Outcome.MISSED;
     }
     e.setDropItems(false);
-    e.block().world().dropItemNaturally(e.block().center().position(), AdaptApi.platform().host().items().create(type, 1));
+    ItemRef plant = AdaptApi.platform().host().items().create(type, 1);
+    if (ArchitectFlyIns.toPlayer(plant, e.block().center(), use.player())) {
+      for (ItemRef overflow : use.player().inventory().addItem(plant)) {
+        e.block().world().dropItemNaturally(e.block().center().position(), overflow);
+      }
+      return Outcome.INSTANT;
+    }
+    e.block().world().dropItemNaturally(e.block().center().position(), plant);
     return Outcome.INSTANT;
   }
 

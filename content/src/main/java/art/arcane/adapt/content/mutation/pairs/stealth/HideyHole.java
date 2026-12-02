@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -32,6 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * walled in on its sides, and Shadowmeld's veil takes you at once, with no wait, for as long as you stay crouched in it.
  */
 public final class HideyHole extends PairAbility<HideyHole.Config> {
+  private static final Id CURTAIN = Id.adapt("stealth/hidey_hole");
+  private static final int CURTAIN_TICKS = 40;
   private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
 
   private final Map<UUID, Map<BlockPos, Long>> mined = new ConcurrentHashMap<>();
@@ -98,7 +105,10 @@ public final class HideyHole extends PairAbility<HideyHole.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     cover.hold(player);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 8, 0.3D);
+    AnchorPort.current().place(player.location().add(0, 1, 0), new AnchorSpec(CURTAIN, player.uuid().toString(),
+        FxCue.of(StealthDeclarations.cue("curtain")), CURTAIN_TICKS, false));
+    cue(player.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("curtain")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.SMOKE, 8, 0.3D));
     return Outcome.INSTANT;
   }
 

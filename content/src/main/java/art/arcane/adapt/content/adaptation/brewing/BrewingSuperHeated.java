@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -102,11 +104,12 @@ public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Conf
       if (owner != null && ownerLevel(owner) > 0) {
         AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.super-heated.brews-accelerated", 1));
         Loc loc = block.location().add(0.5D, 0.6D, 0.5D);
-        fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(owner))
+        cue(loc, FxCue.of(BrewingDeclarations.Cues.SUPERHEAT_FINISH), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(owner),
+            (FxEmitter fallback) -> fallback
             .particle(Particles.LAVA, 8, 0, 0.2D, 0, 0.4D, 0.0D)
             .particle(Particles.FLAME, 6, 0, 0.2D, 0, 0.35D, 0.02D)
             .particle(Particles.CAMPFIRE_COSY_SMOKE, 2, 0, 0.4D, 0, 0.2D, 0.02D)
-            .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.3F, Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.6F);
+            .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.3F, Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.6F));
       }
     }
     heat.keepIfBrewing(block);

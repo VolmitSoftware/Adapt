@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -36,8 +37,10 @@ public final class ClapShake extends ClapAbility<ClapShake.Config> {
     if (leaves.isEmpty()) {
       return Outcome.MISSED;
     }
-    for (BlockRef leaf : leaves) {
-      leaf.breakNaturally(AdaptApi.platform().host().items().empty());
+    if (!UnarmedFx.breakWave(player, leaves, (BlockRef leaf) -> leaf.breakNaturally(AdaptApi.platform().host().items().empty()))) {
+      for (BlockRef leaf : leaves) {
+        leaf.breakNaturally(AdaptApi.platform().host().items().empty());
+      }
     }
     release(player, 0D);
     return Outcome.INSTANT;

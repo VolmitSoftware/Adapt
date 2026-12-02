@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsStride;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkKernel;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,10 +28,16 @@ import art.arcane.adapt.platform.value.Loc;
 
 /** Rift leading Kinetics, second ability: a Rift Blink reaches further the faster you run, and you keep that speed. */
 public final class SlingshotBlink extends PairAbility<SlingshotBlink.Config> {
+  private static final Id CUE = Id.adapt("rift/slingshot_blink");
+
   private final KineticsStride stride = new KineticsStride(playerState());
 
   public SlingshotBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
+    RiftBlink.contribute(getId(), RiftBlinkKernel.SPEED_REACH, (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level <= 0 ? 0D : byLevel(getConfig().maxExtraBlocksByLevel, level);
+    });
   }
 
   @Override
@@ -62,13 +73,24 @@ public final class SlingshotBlink extends PairAbility<SlingshotBlink.Config> {
     if (e == null || speed < getConfig().minSpeed) {
       return Outcome.MISSED;
     }
+    if (RiftMoves.predicted(e)) {
+      stride.forget(player.uuid());
+      Loc landing = e.to();
+      Loc start = RiftMoves.from(e);
+      cue(start.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.path(start, landing)), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx.line(Particles.GUST, landing.x(), landing.y() + 1D, landing.z(), 6));
+      return Outcome.INSTANT;
+    }
     double extra = Math.min(byLevel(getConfig().maxExtraBlocksByLevel, use.level()),
         speed * Math.max(0D, getConfig().blocksPerSpeed));
     Loc further = RiftBlinkShifts.stretched(e, extra);
     if (further != null) {
       Loc landing = e.to();
-      fx(landing.add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .line(Particles.GUST, further.x(), further.y() + 1D, further.z(), 6);
+      cue(landing.add(0D, 1D, 0D), new FxCue(CUE, RiftCues.path(landing, further)), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, player,
+          (FxEmitter cueFx) -> cueFx
+          .line(Particles.GUST, further.x(), further.y() + 1D, further.z(), 6));
       RiftBlinkShifts.redirect(e, further);
     }
     double kept = Math.min(speed, Math.max(0D, getConfig().maxCarriedSpeed));

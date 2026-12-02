@@ -27,13 +27,19 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LastDamage;
@@ -138,9 +144,36 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     }
 
     RicochetProfile profile = getActiveProfile(player);
-    if (profile != null) {
+    if (profile != null && !launchBolt(player, projectile)) {
       applyRicochetProfile(projectile, profile);
     }
+  }
+
+  /**
+   * Makes the shot one bolt that reflects off the faces it hits, keeping its identity and data, and speeds up per
+   * bounce; each bounce plays the ricochet spark. False where bolts do not exist.
+   */
+  private boolean launchBolt(PlayerRef player, ProjectileRef projectile) {
+    int level = getActiveLevel(player);
+    double speedUp = 1.0D + getSpeedBonusPerRicochet(level);
+    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.RICOCHET_BOLT)
+        .damage(projectile.damage())
+        .pierce(projectile.pierceLevel())
+        .bounces(getMaxRicochets(level))
+        .onHit((BoltHit hit) -> {
+          if (hit.block() == null || hit.last()) {
+            return;
+          }
+          hit.bolt().steer(hit.velocity().multiply(speedUp));
+          cue(hit.at(), new FxCue(RangedFidelity.CUE_RICOCHET, FxArgs.builder()
+                  .integer("bounce", hit.bounce() + 1)
+                  .vector("velocity", hit.velocity())
+                  .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+              (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4, 0.15D));
+          addStat(player, "ranged.ricochet-bolt.total-ricochets", 1);
+        })
+        .build();
+    return RangedFidelity.seek(projectile, null, spec, 0.0D).isPresent();
   }
 
   @Handle(priority = EventPriority.HIGHEST)

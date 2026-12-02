@@ -1,11 +1,21 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.blocking.BlockingCounterGuard;
@@ -18,6 +28,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -40,11 +52,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * Mirror Guard without a shield, sends half of it back, staggers the attacker and loads the next bare-hand hit.
  */
 public final class IronGuard extends Signature<IronGuard.Config> {
+  private static final Id RIPOSTE_GLOW = LayerLook.declare(Id.adapt("unarmed/riposte_glow"), LayerLook.aura(0xE0E0E0));
   private final Map<UUID, Long> raised = playerState();
   private final BlockingMirror mirror = new BlockingMirror(this, "iron-guard-damage-factor", this::reflected);
   private final BlockingRetaliation retaliation = new BlockingRetaliation(this);
   private final Map<UUID, EntityDamageByEntityEvent> pending = new ConcurrentHashMap<>();
   private final Map<UUID, Long> ripostes = playerState();
+  private Subscription raiseKey = Subscription.NONE;
 
   public IronGuard(MutationSlot slot) {
     super(slot);
@@ -55,12 +69,14 @@ public final class IronGuard extends Signature<IronGuard.Config> {
 
   @Override
   protected void onRuntimeActivated() {
+    raiseKey = BindingRoute.on(this, UnarmedDeclarations.IRON_GUARD, this::raise);
     mirror.activate();
     retaliation.activate();
   }
 
   @Override
   public void unregister() {
+    raiseKey.cancel();
     mirror.close();
     retaliation.close();
     pending.clear();
@@ -82,14 +98,17 @@ public final class IronGuard extends Signature<IronGuard.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();
-    if (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) {
+    if ((action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
+        && BindingRoute.vanilla(e.player(), UnarmedDeclarations.IRON_GUARD)) {
       raise(e.player());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEntityEvent e) {
-    raise(e.player());
+    if (BindingRoute.vanilla(e.player(), UnarmedDeclarations.IRON_GUARD)) {
+      raise(e.player());
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -133,7 +152,17 @@ public final class IronGuard extends Signature<IronGuard.Config> {
     hit.setCancelled(true);
     raised.remove(defender.uuid());
     ripostes.put(defender.uuid(), System.currentTimeMillis());
-    BlockingPerfectGuard.parryFlash(this, defender);
+    if (UnarmedFx.registered()) {
+      Loc fists = defender.location().add(0D, 1.2D, 0D);
+      Loc back = use.target() == null ? fists : use.target().location().add(0D, use.target().height() * 0.6D, 0D);
+      UnarmedFx.cue(this, defender, UnarmedDeclarations.cue("iron_parry"), UnarmedFx.offset(FxArgs.builder(), fists, back)
+          .entity("attacker", use.target() == null ? defender.uuid() : use.target().uuid()).build(), defender,
+          (FxEmitter fx) -> {
+          });
+      UnarmedFx.layer(defender, RIPOSTE_GLOW, 1, null, (int) (getConfig().riposteWindowMillis / 50L), null);
+    } else {
+      BlockingPerfectGuard.parryFlash(this, defender);
+    }
     LivingRef attacker = use.target();
     if (attacker != null) {
       BlockingPerfectGuard.stagger(attacker, defender.location(), staggerTicks(use.level()), 0, getConfig().knockback);
@@ -142,6 +171,8 @@ public final class IronGuard extends Signature<IronGuard.Config> {
     if (hit.damager() instanceof ProjectileRef projectile) {
       if (mirror.accepting() && !BlockingMirror.reflected(projectile)) {
         mirror.reflect(defender, projectile, new BlockingMirror.Shot(1D, share, 0L, 0.08D, 1.2D));
+        BoltPort.current().adopt(projectile, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+            .trail(AdaptParticles.KNUCKLE_SPARK.type()).build());
       }
     } else if (attacker != null && retaliation.accepting()) {
       retaliation.strike(defender, attacker, damage * share, () -> {
@@ -153,6 +184,9 @@ public final class IronGuard extends Signature<IronGuard.Config> {
   private void raise(PlayerRef p) {
     if (bareHanded(p) && getActiveLevel(p) > 0) {
       raised.put(p.uuid(), System.currentTimeMillis());
+      UnarmedFx.cue(this, p, AdaptIds.Cues.UNARMED_IRON_GUARD, UnarmedFx.facing(FxArgs.builder(), p.location().direction(), 140D)
+          .integer("windowTicks", (int) (windowMillis(getActiveLevel(p)) / 50L)).build(), p, (FxEmitter fx) -> {
+          });
     }
   }
 
@@ -175,6 +209,7 @@ public final class IronGuard extends Signature<IronGuard.Config> {
         || !canDamageTarget(striker, e.entity())) {
       return;
     }
+    LayerPort.current().hide(striker, RIPOSTE_GLOW);
     e.setDamage(e.damage() * (1D + riposteBonus(level)));
   }
 

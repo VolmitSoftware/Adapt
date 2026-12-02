@@ -4,17 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstoneRecovery;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismCompostCascade;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -31,6 +37,8 @@ import art.arcane.adapt.platform.world.BlockRef;
  * enchantments back as experience, as Grindstone Recovery's bonus pays.
  */
 public final class LoreCompost extends PairAbility<LoreCompost.Config> {
+  private Subscription cascadeHook = Subscription.NONE;
+
   private static final Id COMPOSTER = Id.minecraft("composter");
 
   public LoreCompost(MutationSlot slot) {
@@ -47,14 +55,36 @@ public final class LoreCompost extends PairAbility<LoreCompost.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
+      BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
+      if (composter != null) {
+        compost(player, composter);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    cascadeHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     BlockRef composter = e.clickedBlock();
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.useBlock() == UseResult.DENY
-        || composter == null || !COMPOSTER.equals(composter.type()) || !player.isSneaking()
-        || getActiveLevel(player) <= 0 || player.hasCooldown(COMPOSTER) || enchantLevels(player.inventory().offHand()) <= 0
-        || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && e.hand() == Hand.MAIN_HAND && e.useBlock() != UseResult.DENY
+        && composter != null && player.isSneaking()
+        && BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
+      compost(player, composter);
+    }
+  }
+
+  private void compost(PlayerRef player, BlockRef composter) {
+    if (!COMPOSTER.equals(composter.type()) || getActiveLevel(player) <= 0 || player.hasCooldown(COMPOSTER)
+        || enchantLevels(player.inventory().offHand()) <= 0 || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
       return;
     }
     fire(player, null, composter.center(), false);
@@ -76,9 +106,10 @@ public final class LoreCompost extends PairAbility<LoreCompost.Config> {
     }
     player.inventory().setOffHand(AdaptApi.platform().host().items().empty());
     player.giveExp(xp);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 16, 0, 0.6D, 0, 0.5D, 0.1D)
-        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.6F, 1.2F);
+    cue(use.center(), new FxCue(Id.adapt("herbalism/compost_fill"), FxArgs.builder().id("accent", Id.adapt("glyph")).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.ENCHANT, 16, 0, 0.6D, 0, 0.5D, 0.1D)
+            .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

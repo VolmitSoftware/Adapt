@@ -9,8 +9,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,7 +24,10 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -32,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * sword ignores some of its Protection.
  */
 public final class RuneReader extends PairAbility<RuneReader.Config> {
+  private static final Rgb RUNE_VIOLET = new Rgb(176, 120, 255);
   private static final Id PROTECTION = Id.minecraft("protection");
   private static final EquipmentSlot[] GEAR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET, EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND};
@@ -85,7 +92,18 @@ public final class RuneReader extends PairAbility<RuneReader.Config> {
     }
     long now = System.currentTimeMillis();
     Long last = shown.get(player.uuid());
-    if (!read.isEmpty() && (last == null || now - last >= getConfig().readoutMillis)) {
+    MarkPort marks = MarkPort.current();
+    boolean tagged = false;
+    if (!read.isEmpty() && marks.renders(player)) {
+      int ticks = (int) (getConfig().readoutMillis / 50L);
+      marks.entity(EnchantingDeclarations.MARK_CHANNEL_RUNE_READER, target.uuid().toString(), player, target,
+          MarkStyle.outline(RUNE_VIOLET).seenThroughWalls(), ticks);
+      List<String> tags = new ArrayList<>(read.size());
+      read.forEach((Id enchant, Integer level) -> tags.add(enchant.path().replace('_', ' ') + " " + level));
+      tagged = marks.entityText(EnchantingDeclarations.MARK_CHANNEL_RUNE_READER, target.uuid() + "/tags", player, target,
+          tags, MarkStyle.outline(RUNE_VIOLET), ticks);
+    }
+    if (!tagged && !read.isEmpty() && (last == null || now - last >= getConfig().readoutMillis)) {
       shown.put(player.uuid(), now);
       StringBuilder line = new StringBuilder();
       read.forEach((Id enchant, Integer level) -> {

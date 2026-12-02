@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Architect leading Agility, second ability: a Brickbat thrown while Wind Up carries you hits harder the closer you
@@ -30,6 +35,9 @@ public final class RunningBrickbat extends PairAbility<RunningBrickbat.Config> {
 
   public RunningBrickbat(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("brick"));
+    BrickbatHits.onModded(Id.adapt("architect/running_brickbat"), this::seen);
+    BrickbatHits.carriesMotion(Id.adapt("architect/running_brickbat"), (PlayerRef thrower) -> getActiveLevel(thrower) > 0 && speedShare(thrower) > 0D);
+    BrickbatHits.onLaunch(Id.adapt("architect/running_brickbat"), this::launched);
   }
 
   @Override
@@ -39,7 +47,10 @@ public final class RunningBrickbat extends PairAbility<RunningBrickbat.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    seen(BrickbatHits.of(e));
+  }
+
+  private void seen(@Nullable BrickbatHits.Throw hit) {
     if (hit != null && hit.target() != null && getActiveLevel(hit.thrower()) > 0 && speedShare(hit.thrower()) > 0D) {
       hits.expect(hit);
     }
@@ -58,6 +69,12 @@ public final class RunningBrickbat extends PairAbility<RunningBrickbat.Config> {
     hits.forget(e.player().uuid());
   }
 
+  private void launched(BrickbatHits.Launch launch) {
+    if (getActiveLevel(launch.thrower()) > 0 && speedShare(launch.thrower()) > 0D) {
+      Fx.attach(this, launch.flying(), FxCue.of(ArchitectDeclarations.Cues.BRICK_WAKE), FxKind.AESTHETIC, launch.thrower());
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
@@ -66,8 +83,9 @@ public final class RunningBrickbat extends PairAbility<RunningBrickbat.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (byLevel(getConfig().damageByLevel, use.level()) * share));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.CLOUD, 6, 0.3D);
+    cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.SPEED_STREAK), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .burst(Particles.CLOUD, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

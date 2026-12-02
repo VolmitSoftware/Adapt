@@ -4,12 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -109,9 +115,15 @@ public final class ColdSteep extends PairAbility<ColdSteep.Config> {
       ItemRef potion = e.results().get(slot);
       if (!Brews.effects(potion).isEmpty()) {
         potion.data().set(STEEPED, use.level());
+        ItemVariants.apply(potion, ItemVariants.FROSTED);
         e.results().set(slot, potion);
         marked++;
       }
+    }
+    if (marked > 0) {
+      cue(use.center(), FxCue.of(BrewingDeclarations.Cues.FROST_STEEP), FxPriority.AMBIENT, FxKind.AESTHETIC,
+          use.player(), (FxEmitter fallback) -> {
+          });
     }
     return marked > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }

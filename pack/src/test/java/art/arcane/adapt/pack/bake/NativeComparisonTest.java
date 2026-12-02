@@ -1,5 +1,8 @@
 package art.arcane.adapt.pack.bake;
 
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.net.FeedbackSink;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
@@ -53,7 +56,7 @@ class NativeComparisonTest {
         PackScreenHost host = new PackScreenHost(width, height);
         ClientState state = new ClientState();
         ClientActions actions = new ClientActions(state, (frame) -> true);
-        state.negotiated(ClientProtocol.VERSION, new ServerInfo("pack", "pack", ClientProtocol.SCREENS | ClientProtocol.PANEL));
+        state.negotiated(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "pack", "pack", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL));
         state.acceptCatalog(PreviewSamples.catalog());
         state.acceptPlayer(PreviewSamples.player());
         UiMotion still = new UiMotion(() -> 0L, true);

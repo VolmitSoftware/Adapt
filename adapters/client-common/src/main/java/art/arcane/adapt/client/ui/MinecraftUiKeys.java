@@ -3,8 +3,19 @@ package art.arcane.adapt.client.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /** Maps the version's key and mouse button codes, whose values differ between GLFW and SDL versions, to Adapt's. */
-final class MinecraftUiKeys {
+public final class MinecraftUiKeys {
+    private static InputConstants.Key last = InputConstants.UNKNOWN;
+
     private MinecraftUiKeys() {
+    }
+
+    /** The keyboard key of the last key press a screen took, as the version names it. */
+    public static InputConstants.Key last() {
+        return last;
+    }
+
+    static void pressed(InputConstants.Key key) {
+        last = key;
     }
 
     static UiMouseButton button(int button) {

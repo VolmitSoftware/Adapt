@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -23,9 +29,12 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Brewing leading Pickaxe, second ability: a harmful splash brew of yours that hits stone, deepslate or ore eats
@@ -76,19 +85,13 @@ public final class AcidFlask extends PairAbility<AcidFlask.Config> {
     Set<BlockRef> seen = new HashSet<>();
     queue.add(e.hitBlock());
     seen.add(e.hitBlock());
-    int eaten = 0;
-    while (!queue.isEmpty() && eaten < limit) {
+    List<BlockRef> eaten = new ArrayList<>();
+    while (!queue.isEmpty() && eaten.size() < limit) {
       BlockRef block = queue.poll();
       if (!rock(block.type()) || !block.isPreferredTool(pickaxe) || !canBlockBreak(player, block.location())) {
         continue;
       }
-      for (ItemRef drop : block.drops(pickaxe, player)) {
-        block.world().dropItemNaturally(block.center().position(), drop);
-      }
-      fx(block.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .particle(Particles.ITEM_SLIME, 6, 0.3D, 0.3D, 0.3D, 0D, 0D);
-      block.setType(Id.minecraft("air"), true);
-      eaten++;
+      eaten.add(block);
       for (BlockFace side : SIDES) {
         BlockRef next = block.relative(side);
         if (seen.add(next)) {
@@ -96,7 +99,26 @@ public final class AcidFlask extends PairAbility<AcidFlask.Config> {
         }
       }
     }
-    return eaten > 0 ? Outcome.INSTANT : Outcome.MISSED;
+    Consumer<BlockRef> eat = (BlockRef block) -> {
+      if (!rock(block.type())) {
+        return;
+      }
+      for (ItemRef drop : block.drops(pickaxe, player)) {
+        block.world().dropItemNaturally(block.center().position(), drop);
+      }
+      cue(block.center(), new FxCue(BrewingDeclarations.Cues.ACID_PIT, FxArgs.builder().id("block", block.type()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+              .particle(Particles.ITEM_SLIME, 6, 0.3D, 0.3D, 0.3D, 0D, 0D));
+      block.setType(Id.minecraft("air"), true);
+    };
+    if (eaten.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    BreakWavePort waves = BreakWavePort.current();
+    if (!waves.available() || !waves.start(player, eaten, new BreakWaveSpec(1, 6, eat, null))) {
+      eaten.forEach(eat);
+    }
+    return Outcome.INSTANT;
   }
 
   static boolean rock(Id type) {

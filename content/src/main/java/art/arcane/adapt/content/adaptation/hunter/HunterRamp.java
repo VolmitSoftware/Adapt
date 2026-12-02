@@ -3,6 +3,9 @@ package art.arcane.adapt.content.adaptation.hunter;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,6 +32,11 @@ public final class HunterRamp {
 
   public static double damageMultiplier(int stacks, double perStackBonus) {
     return 1.0D + (Math.max(0, stacks - 1) * Math.max(0.0D, perStackBonus));
+  }
+
+  /** Draws the focus reticle for {@code player} on {@code target} at {@code stacks}; false where no client draws it. */
+  public static boolean reticle(PlayerRef player, EntityRef target, int stacks, int cap, long decayMillis) {
+    return HunterFidelity.reticle(player, target, stacks, cap, decayMillis);
   }
 
   /** Records a hit by {@code playerId} on {@code targetId} and returns the stacks it now holds. */

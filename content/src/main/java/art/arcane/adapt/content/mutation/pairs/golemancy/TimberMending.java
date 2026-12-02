@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,12 +18,14 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
@@ -62,7 +67,9 @@ public final class TimberMending extends PairAbility<TimberMending.Config> {
       MobRef body = golem.entity();
       AdaptApi.scheduler().runEntity(body, () -> {
         body.heal(heal);
-        fx(body.location().add(0, body.height(), 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.HAPPY_VILLAGER, 3, 0.3D);
+        Loc top = body.location().add(0, body.height(), 0);
+        cue(top, GolemCues.tether(top, use.center(), AdaptParticles.WOODCHIP.type()), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+            (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 3, 0.3D));
       });
     }
     return Outcome.INSTANT;

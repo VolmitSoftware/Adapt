@@ -43915,3 +43915,24 @@ lore1 = "Vida por segundo"
 name = "Arremesso de Golem"
 description = "Agacha-te e clica com o botão direito no teu próprio golem de cobre ou de gelo com as duas mãos vazias para o arremessar para onde olhas. Fere o primeiro mob ou jogador que atinge e dá-lhe Lentidão, e não sofre dano de queda quando aterra."
 lore1 = "Dano"
+
+[adapt.client.required]
+missing = "Este servidor requer o mod Adapt. Instala o Adapt {version} para {loader} {minecraft}. {url}"
+mismatch = "As versões do Adapt não coincidem. Servidor: {server_version} build {server_build}. Tu: {client_version} build {client_build}. {url}"
+content = "O conteúdo do Adapt não coincide. Em falta ou diferente do teu lado: {namespaces}."
+lost = "O mod Adapt deixou de responder: {reason}. Volta a ligar-te para continuar a jogar."
+
+[adapt.architect.gravity_shift]
+name = "Mudança de gravidade"
+description = "Vira a tua própria gravidade para uma parede ou o teto com as setas. Shift e uma seta viram-te para essa parede, Cima leva-te ao teto, Baixo volta, Esquerda recua um passo."
+lore1 = "Segundos sem a gravidade do mundo"
+lore2 = "Blocos de queda perdoados após uma mudança"
+lore3 = "Vira para uma parede a até 3 blocos"
+lore4 = "Adiciona a viragem para o teto, faces a até 8 blocos"
+lore5 = "Nenhuma face necessária; escolha de face até 16 blocos"
+lore = ["Segundos sem a gravidade do mundo", "Blocos de queda perdoados após uma mudança", "Vira para uma parede a até 3 blocos", "Adiciona a viragem para o teto, faces a até 8 blocos", "Nenhuma face necessária; escolha de face até 16 blocos"]
+
+[adapt.skill.architect.group]
+building = "Construção"
+working = "Moldagem"
+moving = "Movimento"

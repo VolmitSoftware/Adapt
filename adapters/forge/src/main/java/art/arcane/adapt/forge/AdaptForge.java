@@ -1,9 +1,11 @@
 package art.arcane.adapt.forge;
 
 import art.arcane.adapt.forge.client.AdaptForgeClient;
+import art.arcane.adapt.forge.client.ForgeEntityRenderers;
 import art.arcane.adapt.mod.AdaptModBootstrap;
 import art.arcane.adapt.mod.AdaptModIdentity;
 import art.arcane.adapt.mod.ModLoader;
+import art.arcane.optics.gravity.forge.GravityForge;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -26,6 +28,7 @@ public final class AdaptForge {
     private final ForgePermissions permissions = new ForgePermissions(FMLPaths.CONFIGDIR.get());
 
     public AdaptForge(FMLJavaModLoadingContext context) {
+        ForgeContentRegistry.register(context.getModBusGroup());
         PermissionGatherEvent.Nodes.BUS.addListener((PermissionGatherEvent.Nodes event) -> permissions.gather(event));
         RegisterCommandsEvent.BUS.addListener(event -> bootstrap.registerCommands(event.getDispatcher()));
         ServerStartingEvent.BUS.addListener(event -> bootstrap.serverStarting(event.getServer()));
@@ -33,7 +36,10 @@ public final class AdaptForge {
         ServerStartedEvent.BUS.addListener(Priority.LOWEST, (ServerStartedEvent event) -> permissions.remember());
         ServerStoppingEvent.BUS.addListener(event -> bootstrap.serverStopping(event.getServer()));
         ForgeUiChannel.register();
+        ForgeFidelityChannels.register();
+        GravityForge.initialize();
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            ForgeEntityRenderers.register();
             AdaptForgeClient.initialize();
         }
     }

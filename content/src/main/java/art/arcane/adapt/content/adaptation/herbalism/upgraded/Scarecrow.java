@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.herbalism.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Text;
@@ -17,10 +18,12 @@ import java.util.Map;
 
 /** Harvest Moon's Scarecrow: right-click a block to stand it there. It remembers how many harvests it has done. */
 public final class Scarecrow extends MutationTool<Scarecrow.Data> {
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(Id.adapt("herbalism/tool/scarecrow"), HerbalismScarecrows.HAY, Data.class, new Data()).build();
   private final HarvestMoon moon;
 
   Scarecrow(HarvestMoon moon) {
-    super(ToolItems.builder(Id.adapt("herbalism/tool/scarecrow"), HerbalismScarecrows.HAY, Data.class, new Data()).build(), moon, 1);
+    super(ITEM, moon, 1);
     this.moon = moon;
   }
 

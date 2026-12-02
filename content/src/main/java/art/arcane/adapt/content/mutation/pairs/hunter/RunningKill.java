@@ -4,12 +4,18 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -53,7 +59,13 @@ public final class RunningKill extends PairAbility<RunningKill.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDeathEvent e = context(EntityDeathEvent.class);
-    return e != null && reward(e, use.player(), use.level()) ? Outcome.INSTANT : Outcome.MISSED;
+    if (e == null || !reward(e, use.player(), use.level())) {
+      return Outcome.MISSED;
+    }
+    cue(e.entity().location().add(0D, e.entity().height() * 0.5D, 0D), new FxCue(HunterPairCues.RUNNING_KILL, FxArgs.builder().vector("direction", use.player().location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
+    return Outcome.INSTANT;
   }
 
   /** Rolls the running kill's trophies into the death's drops; whether anything dropped. */

@@ -28,6 +28,7 @@ public class FakeEntity implements EntityRef {
   private final Set<EntityTrait> traits = EnumSet.noneOf(EntityTrait.class);
   private final MemoryData data = new MemoryData();
   private final List<EntityRef> passengers = new ArrayList<>();
+  private EntityRef vehicle;
   private FakeWorld world;
   private Loc location;
   private Vec3 velocity = Vec3.ZERO;
@@ -289,7 +290,7 @@ public class FakeEntity implements EntityRef {
 
   @Override
   public EntityRef vehicle() {
-    return null;
+    return vehicle;
   }
 
   @Override
@@ -299,12 +300,20 @@ public class FakeEntity implements EntityRef {
 
   @Override
   public boolean addPassenger(EntityRef passenger) {
+    if (passenger instanceof FakeEntity rider) {
+      rider.vehicle = this;
+    }
     return passengers.add(passenger);
   }
 
   @Override
   public boolean eject() {
     boolean had = !passengers.isEmpty();
+    for (EntityRef passenger : passengers) {
+      if (passenger instanceof FakeEntity rider && rider.vehicle == this) {
+        rider.vehicle = null;
+      }
+    }
     passengers.clear();
     return had;
   }

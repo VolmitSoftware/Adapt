@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -73,8 +77,9 @@ public final class QuarryArcher extends PairAbility<QuarryArcher.Config> {
     }
     double bonus = shot.stacks() * byLevel(getConfig().damagePerStackByLevel, use.level());
     shot.event().setDamage(shot.event().damage() * (1D + bonus));
-    fx(shot.event().entity().location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CRIT, 6, 0, 0.2D, 0, 0.2D, 0.1D);
+    cue(shot.event().entity().location().add(0, 1, 0), new FxCue(PickaxesDeclarations.CUE_KNUCKLE_BURST,
+            FxArgs.builder().vector("direction", use.player().location().direction()).build()), FxPriority.TRAIL,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback.particle(Particles.CRIT, 6, 0, 0.2D, 0, 0.2D, 0.1D));
     return Outcome.INSTANT;
   }
 

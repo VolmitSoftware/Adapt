@@ -1,8 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,10 +36,22 @@ import art.arcane.adapt.platform.world.BlockRef;
  * where you land, taken down after a few seconds.
  */
 public final class PanicRoom extends PairAbility<PanicRoom.Config> {
+  private static final Id CUE = Id.adapt("rift/panic_room");
+
   private final ArchitectTemporaryBlocks glass = new ArchitectTemporaryBlocks(this, "rift-panic-room",
-      (BlockRef block) -> fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, null)
-          .burst(Particles.ASH, 4, 0.2D)
-          .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6F, 1.0F));
+      (BlockRef block) -> shatter(block));
+
+  private static final int GROW_TICKS = 3;
+
+  private void shatter(BlockRef block) {
+    if (ArchitectDeclarations.registered()) {
+      RiftFidelity.tear(this, block.center(), null);
+    }
+    RiftCues.play(this, block.center(), RiftCues.GLASS_SHATTER, FxPriority.TRAIL, FxKind.AESTHETIC, null,
+        (FxEmitter cueFx) -> cueFx
+        .burst(Particles.ASH, 4, 0.2D)
+        .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6F, 1.0F));
+  }
 
   public PanicRoom(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass_pane"));
@@ -72,24 +90,38 @@ public final class PanicRoom extends PairAbility<PanicRoom.Config> {
     PlayerRef player = use.player();
     BlockRef feet = e.to().world().blockAt(e.to());
     int ticks = Math.max(1, byLevel(getConfig().holdTicksByLevel, use.level()));
+    boolean grown = ArchitectDeclarations.registered();
     int raised = 0;
     for (int dy = 0; dy <= 2; dy++) {
-      for (int dx = -1; dx <= 1; dx++) {
-        for (int dz = -1; dz <= 1; dz++) {
-          boolean inside = dx == 0 && dz == 0 && dy < 2;
-          if (!inside && glass.raise(player, feet.relative(dx, dy, dz), ticks)) {
-            raised++;
-          }
-        }
+      int delay = grown ? dy * GROW_TICKS : 0;
+      if (delay > 0) {
+        int layer = dy;
+        AdaptApi.scheduler().runAt(feet.location(), () -> raiseLayer(player, feet, layer, ticks - delay), delay);
+        continue;
       }
+      raised += raiseLayer(player, feet, dy, ticks);
     }
     if (raised == 0) {
       return Outcome.MISSED;
     }
-    fx(feet.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(feet.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .dustRing(1.2D, 16, 1.0F)
-        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 0.9F);
+        .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7F, 0.9F));
     return Outcome.INSTANT;
+  }
+
+  /** One ring of the shell; the box grows from the floor up where the foundation is a real block. */
+  private int raiseLayer(PlayerRef player, BlockRef feet, int dy, int ticks) {
+    int raised = 0;
+    for (int dx = -1; dx <= 1; dx++) {
+      for (int dz = -1; dz <= 1; dz++) {
+        boolean inside = dx == 0 && dz == 0 && dy < 2;
+        if (!inside && glass.raise(player, feet.relative(dx, dy, dz), Math.max(1, ticks))) {
+          raised++;
+        }
+      }
+    }
+    return raised;
   }
 
   @Handle(priority = EventPriority.HIGHEST)

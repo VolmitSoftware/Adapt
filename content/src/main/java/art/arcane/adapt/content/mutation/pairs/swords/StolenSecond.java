@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ClientStatePort;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -76,11 +81,17 @@ public final class StolenSecond extends PairAbility<StolenSecond.Config> {
     ItemRef bottle = inventory.item(slot).copy();
     ChronoTimeBottle.setStoredSeconds(bottle, Math.max(0D, ChronoTimeBottle.getStoredSeconds(bottle) - getConfig().spentSeconds));
     inventory.setItem(slot, bottle);
-    surging.add(player.uuid());
-    AdaptAttributeService.get().applyTimed(player, getId().toString(), SURGE_SLOT, Attributes.ATTACK_SPEED,
-        getConfig().attackSpeedSurge, AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().surgeTicks);
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.REVERSE_PORTAL, 10, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
+    ClientStatePort client = ClientStatePort.current();
+    if (client.renders(player)) {
+      AdaptApi.scheduler().runEntity(player, () -> client.attackCharge(player, 1F), 1L);
+    } else {
+      surging.add(player.uuid());
+      AdaptAttributeService.get().applyTimed(player, getId().toString(), SURGE_SLOT, Attributes.ATTACK_SPEED,
+          getConfig().attackSpeedSurge, AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().surgeTicks);
+    }
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsPairCues.STOLEN_SECOND), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+        .particle(Particles.REVERSE_PORTAL, 10, 0.3D, 0.5D, 0.3D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

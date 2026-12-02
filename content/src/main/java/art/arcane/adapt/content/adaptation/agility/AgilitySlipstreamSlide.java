@@ -18,6 +18,11 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import java.util.Map;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -31,6 +36,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -70,6 +76,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
   private final Cooldowns slideCooldown = cooldowns();
   private final Cooldowns lastSprint = cooldowns();
   private final AgilitySlide slide = new AgilitySlide(this);
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SLIDE);
 
   public AgilitySlipstreamSlide() {
     super(ID);
@@ -89,6 +96,34 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
         .build());
     registerMilestone("challenge_agility_slipstream_500", "agility.slipstream-slide.slides", 500, 400);
     registerMilestone("challenge_agility_slipstream_5k", "agility.slipstream-slide.slides", 5000, 1500);
+    kernel.onAct(ID, this::slid);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    kernel.sync(p, ID, new MotionTuning(level, Map.of(
+        "speed", getSlideForce(level),
+        "maxTicks", (double) Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier())),
+        "cooldown", (double) Math.max(1L, getCooldownMillis(level) / 50L))));
+  }
+
+  private void slid(PlayerRef p, MotionResult result) {
+    if (result.cue() == null || !AgilityMotionIds.CUE_SLIDE.equals(result.cue().id())) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    AgilityStamina.spend(p, getConfig().hungerCost);
+    int maxTicks = Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier()));
+    HudStatus.cooldown(p, this, (maxTicks * 50L) + getCooldownMillis(level));
+    addStat(p, "agility.slipstream-slide.slides", 1);
+    xp(p, getConfig().xpPerSlide);
+    if (level >= getMaxLevel()) {
+      slide.slowThroughKernel(p, getSlideTicks(level), getSlowDurationTicks(), slowAmount(getConfig().slowAmplifier));
+    }
   }
 
   @Override
@@ -105,6 +140,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
   public void unregister() {
     super.unregister();
     slide.shutdown();
+    kernel.clear(ID);
   }
 
   @Override
@@ -133,6 +169,9 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
+    if (MotionGrant.live()) {
+      return;
+    }
     if (!e.isSneaking()) {
       if (preference(e.player(), CONTROL) == Control.HOLD) {
         slide.stop(e.player());

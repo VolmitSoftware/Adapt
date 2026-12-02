@@ -1,32 +1,38 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.MutationTool;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkFill;
 import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyPayment;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
-import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildBatches;
-import art.arcane.adapt.api.world.BuildResult;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.mutation.MutationTool;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,9 +42,14 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Excavation leading Architect, first ability: left-click with Grading Stakes while a chalk guide
@@ -47,6 +58,9 @@ import art.arcane.adapt.platform.world.WorldRef;
  * cell is filled with the off-hand block, paid like a chalk fill.
  */
 public final class FoundationPour extends Signature<FoundationPour.Config> {
+  private static final int MAX_GHOSTS = 256;
+  private static final int GHOST_TICKS = 60;
+  private static final Rgb GHOST = new Rgb(200, 220, 255);
   private static final Id STAKES = Id.adapt("excavation/tool/grading_stakes");
   private static final int HOTBAR = 9;
 
@@ -118,6 +132,7 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
         });
     int cells = 0;
     int most = blocks(use.level());
+    List<Loc> tops = new ArrayList<>();
     for (Point point : ArchitectChalkFill.path(wand.tool(), wand.plan(), chalk.arcRadiusLimit())) {
       for (int down = 0; down < depth && cells < most; down++) {
         int y = point.y() - down;
@@ -127,6 +142,9 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
         BlockRef cell = world.blockAt(point.x(), y, point.z());
         if (!AdaptApi.scheduler().owns(cell.location())) {
           continue;
+        }
+        if (down == 0 && tops.size() < MAX_GHOSTS) {
+          tops.add(cell.location());
         }
         if (shovel >= 0 && ExcavationBlocks.isShovelable(cell.type()) && !Mutations.farmed(cell)
             && canBlockBreak(player, cell.location())) {
@@ -150,10 +168,26 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
       inventory.setHeldSlot(held);
       return Outcome.MISSED;
     }
+    pourFx(player, tops, state, cells, depth);
     if (shovel < 0) {
       HudStatus.show(player, TextFormat.YELLOW + Text.key("adapt.tool.excavation.grading_stakes.no_shovel").resolve());
     }
     return Outcome.INSTANT;
+  }
+
+  /** Named cue {@code excavation/foundation_pour}, and a ghost of the finished foundation for the pourer. */
+  private void pourFx(PlayerRef player, List<Loc> tops, BlockStateRef state, int cells, int depth) {
+    ExcavationFidelity.cue(this, player.location(), "foundation_pour", FxArgs.builder().integer("cells", cells)
+            .integer("depth", depth).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
+        });
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(player)) {
+      return;
+    }
+    for (Loc top : tops) {
+      marks.ghost(getId().toString(), "pour-" + top.blockX() + ":" + top.blockY() + ":" + top.blockZ(), player, top,
+          state, new MarkStyle(GHOST, 0.35F, 1F, true, false), GHOST_TICKS);
+    }
   }
 
   private int shovelSlot(PlayerInventoryRef inventory) {

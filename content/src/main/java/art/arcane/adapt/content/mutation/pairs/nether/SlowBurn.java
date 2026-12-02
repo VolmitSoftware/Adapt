@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +12,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -82,7 +87,15 @@ public final class SlowBurn extends LeechAbility<SlowBurn.Config> {
     } else {
       debts.put(player.uuid(), left);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).burst(Particles.END_ROD, 5, 0.4D);
+    ScreenPort screen = ScreenPort.current();
+    if (screen.renders(player)) {
+      screen.hud(player, HudWidgets.HOURGLASS, FxArgs.builder().number(HudWidgets.VALUE, Math.max(0D, left) / owed)
+          .integer(HudWidgets.TICKS, left <= 0D ? 20 : 0).build());
+    }
+    AxeFidelity.cue(this, player, NetherDeclarations.Cues.ADRENALINE, FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, player,
+        () -> fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.FUNCTIONAL,
+        player).burst(Particles.END_ROD, 5, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -37,6 +41,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
@@ -76,6 +83,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Config> {
+  private static final String MARK_CHANNEL = "adapt:architect/placement";
   private static final long MIN_INTERVAL_MILLIS = 50L;
   public static final Id ID = Id.adapt("architect/placement");
   public static final PlayerPreference<Control> CONTROL = PlayerPreference.of("control", Control.class, Control.SNEAK, List.of(
@@ -103,6 +111,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   private final Map<UUID, Long> lastViewportCheck = new ConcurrentHashMap<>();
   private final Set<PreviewOwnerKey> pendingPreviewSpawns = ConcurrentHashMap.newKeySet();
   private final Map<Long, Boolean> pendingSneakPreviews = new ConcurrentHashMap<>();
+  private Subscription placementKey = Subscription.NONE;
   private final Queue<EntityRef> displayRemovalQueue = new ConcurrentLinkedQueue<>();
   private final PreviewWorkBudget previewWorkBudget = new PreviewWorkBudget(MAX_DISPLAY_WORK_PER_TICK);
   private final PreviewCapacity previewCapacity = new PreviewCapacity(MAX_ACTIVE_PREVIEW_DISPLAYS);
@@ -158,7 +167,30 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   }
 
   private boolean buildingArmed(PlayerRef player) {
-    return player.isSneaking() || preference(player, CONTROL) == Control.ARMED;
+    return holding(player) || preference(player, CONTROL) == Control.ARMED;
+  }
+
+  /** Whether the player holds the wand ready: its binding where keys are reported, else sneaking. */
+  public static boolean holding(PlayerRef player) {
+    return !BindingRoute.vanilla(player, ArchitectDeclarations.BIND_PLACEMENT) ? BindingRoute.down(player, ArchitectDeclarations.BIND_PLACEMENT) : player.isSneaking();
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    placementKey = BindingRoute.hold(this, ArchitectDeclarations.BIND_PLACEMENT, this::placementDown, this::placementUp);
+  }
+
+  private void placementUp(PlayerRef player) {
+    if (preference(player, CONTROL) == Control.SNEAK) {
+      clearPlayerPreview(player.uuid());
+    }
+  }
+
+  private void placementDown(PlayerRef player) {
+    if (items().isBlock(player.inventory().mainHand().type())
+        && !AdaptApi.scheduler().runEntity(player, () -> showPreview(player, false), 1)) {
+      clearPlayerPreview(player.uuid());
+    }
   }
 
   private static ItemOps items() {
@@ -275,9 +307,9 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       addStat(p, "architect.placement.blocks-placed", result.placed());
       Mutations.landed(this, p);
       WreckingHand.site(p, result.blocks());
-      fx(placed.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+      cue(placed.location().add(0.5, 0.5, 0.5), new FxCue(ArchitectDeclarations.Cues.PLACEMENT_LAND, FxArgs.builder().number("pitch", 1.2D + Math.min(0.6D, result.placed() * 0.05D)).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .dustRing(0.8D, 16, 1.0F)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.5f, 1.2f + Math.min(0.6f, result.placed() * 0.05f));
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.5f, 1.2f + Math.min(0.6f, result.placed() * 0.05f)));
     });
     BuildBatches.start(batch.build());
   }
@@ -308,6 +340,9 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
+    if (!BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_PLACEMENT)) {
+      return;
+    }
     PlayerRef p = e.player();
     UUID id = p.uuid();
     if (!e.isSneaking() && preference(p, CONTROL) == Control.SNEAK) {
@@ -334,6 +369,10 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
 
   private void startSneakingPreview(PlayerRef player, PlayerToggleSneakEvent event) {
     boolean cancelled = event.isCancelled() || Boolean.TRUE.equals(pendingSneakPreviews.remove(event.dispatchId()));
+    showPreview(player, cancelled);
+  }
+
+  private void showPreview(PlayerRef player, boolean cancelled) {
     if (!isRuntimeRegistered() || cancelled || !player.isOnline() || !buildingArmed(player)
         || getActiveLevel(player) <= 0) {
       clearPlayerPreview(player.uuid());
@@ -513,6 +552,11 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
     }
 
     if (!preferenceEnabled(p, PREVIEW)) {
+      clearPreviewDisplays(id);
+      return;
+    }
+
+    if (ArchitectMarks.ghosts(p, MARK_CHANNEL, blockRender)) {
       clearPreviewDisplays(id);
       return;
     }
@@ -715,6 +759,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   }
 
   private void clearPlayerPreview(UUID playerId) {
+    MarkPort.current().clearViewer(MARK_CHANNEL, playerId);
     totalMap.remove(playerId);
     viewportSignatures.remove(playerId);
     lastViewportCheck.remove(playerId);
@@ -795,6 +840,8 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
 
   @Override
   public void unregister() {
+    placementKey.cancel();
+    placementKey = Subscription.NONE;
     super.unregister();
     totalMap.clear();
     viewportSignatures.clear();

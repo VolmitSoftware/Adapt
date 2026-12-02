@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.data.Json;
 import art.arcane.adapt.platform.RegistryLookup;
@@ -81,6 +82,10 @@ public final class BrewingDuration {
     }
 
     is.setPotionContents(PotionContents.of(p.potion()).withColor(p.color()).withCustomEffects(customEffects).withName(p.name()));
+    if (BrewingDeclarations.registered()) {
+      BrewingDeclarations.BREW_STRENGTH.write(is, (int) Math.round(multiplier * 100.0D));
+      return true;
+    }
     is.hideTooltip(TooltipPart.POTION_EFFECTS);
 
     if (customLore) {

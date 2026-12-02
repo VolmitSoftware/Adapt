@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -87,6 +88,18 @@ public final class BlockingMirror {
     }
 
     Vec3 incoming = projectile.velocity();
+    if (BoltPort.current().available()) {
+      Vec3 bounced = offShield(incoming, defender.eyeLocation().direction(), shot.velocityFactor());
+      if (bounced.lengthSquared() < shot.minVelocitySquared()) {
+        bounced = defender.eyeLocation().direction().normalize().multiply(shot.fallbackSpeed());
+      }
+      Reflection inPlace = new Reflection(defenderId, bounced, shot.damageFactor(), shot.cooldownMillis());
+      if (!schedule(defender, projectile, inPlace)) {
+        pendingDefenders.remove(defenderId);
+        return false;
+      }
+      return true;
+    }
     Vec3 reflected = incoming.multiply(-Math.max(0.01, shot.velocityFactor()));
     if (reflected.lengthSquared() < shot.minVelocitySquared()) {
       reflected = defender.eyeLocation().direction().normalize().multiply(shot.fallbackSpeed());
@@ -132,7 +145,16 @@ public final class BlockingMirror {
       pendingDefenders.remove(reflection.defenderId());
       return;
     }
+    if (!schedule(defender, projectile, reflection)) {
+      pendingDefenders.remove(reflection.defenderId());
+    }
+  }
 
+  /**
+   * Hands the projectile to the defender and sends it on with the reflection's velocity on the projectile's thread;
+   * false when that thread could not be reached.
+   */
+  private boolean schedule(PlayerRef defender, ProjectileRef projectile, Reflection reflection) {
     Runnable completion = () -> {
       if (!acceptingReflections.get() || !projectile.isValid()) {
         pendingDefenders.remove(reflection.defenderId());
@@ -152,12 +174,24 @@ public final class BlockingMirror {
     };
     boolean scheduled = AdaptApi.scheduler().runEntity(projectile, completion);
     if (!scheduled) {
-      if (AdaptApi.scheduler().owns(projectile)) {
-        completion.run();
-      } else {
-        pendingDefenders.remove(reflection.defenderId());
+      if (!AdaptApi.scheduler().owns(projectile)) {
+        return false;
       }
+      completion.run();
     }
+    return true;
+  }
+
+  /**
+   * The velocity after bouncing off a shield that faces {@code facing}: the part along the shield's level normal is
+   * turned back and the rest kept, then scaled by {@code factor}. A shot from behind the shield face comes straight
+   * back.
+   */
+  static Vec3 offShield(Vec3 incoming, Vec3 facing, double factor) {
+    Vec3 normal = GuardKernels.flat(facing);
+    double into = incoming.dot(normal);
+    Vec3 bounced = into < 0.0D ? incoming.subtract(normal.multiply(2.0D * into)) : incoming.multiply(-1.0D);
+    return bounced.multiply(Math.max(0.01D, factor));
   }
 
   private void commitReflection(PlayerRef defender, Reflection reflection) {

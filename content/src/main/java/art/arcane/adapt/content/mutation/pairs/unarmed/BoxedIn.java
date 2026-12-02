@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -74,6 +78,7 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
       if (type == null) {
         break;
       }
+      UnarmedFx.flyTo(AdaptApi.platform().host().items().create(type, 1), player.eyeLocation(), block.center());
       block.setType(type, false);
       placed.add(new Placed(block, type));
     }
@@ -82,7 +87,8 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
     AdaptApi.scheduler().runAt(feet, () -> collapse(player, placed), ticks);
-    fx(feet, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_STONE_PLACE, 1F, 0.8F);
+    cue(feet, FxCue.of(UnarmedDeclarations.cue("box")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_STONE_PLACE, 1F, 0.8F));
     return Outcome.lasting(target, ticks);
   }
 
@@ -93,6 +99,7 @@ public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
       }
       block.block().setType(AIR, false);
       ItemRef item = AdaptApi.platform().host().items().create(block.type(), 1);
+      UnarmedFx.flyIn(item, block.block().center(), player);
       AdaptApi.scheduler().runEntity(player, () -> {
         for (ItemRef rest : player.inventory().addItem(item)) {
           player.world().dropItem(player.location().position(), rest);

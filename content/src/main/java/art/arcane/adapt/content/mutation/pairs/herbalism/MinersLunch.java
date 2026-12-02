@@ -3,14 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuck;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +19,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 /** Herbalism leading Pickaxe, third ability: glow berries eaten below sea level give Haste for a while. */
 public final class MinersLunch extends PairAbility<MinersLunch.Config> {
@@ -50,8 +54,12 @@ public final class MinersLunch extends PairAbility<MinersLunch.Config> {
     PlayerRef player = use.player();
     int ticks = (int) (byLevel(getConfig().millisByLevel, use.level()) / 50L);
     player.addEffect(EffectInstance.of(HASTE, ticks, byLevel(getConfig().amplifierByLevel, use.level())));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.GLOW, 8, 0, 0.4D, 0, 0.4D, 0.02D);
+    Loc eye = player.eyeLocation();
+    Vec3 look = eye.direction();
+    Loc hand = eye.add(look.x() * 0.45D, -0.35D, look.z() * 0.45D);
+    HerbalismLuck.luckySparkle(this, player, hand.add(-0.5D, -0.5D, -0.5D), Id.minecraft("glow"),
+        new Rgb(120, 220, 230), Sounds.BLOCK_AMETHYST_BLOCK_CHIME, (FxEmitter emitter) -> emitter
+            .particle(Particles.GLOW, 8, 0, 0.4D, 0, 0.4D, 0.02D));
     return Outcome.lasting(player, ticks);
   }
 

@@ -5,7 +5,8 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -13,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -81,7 +84,8 @@ public final class LeechingGuard extends ShieldAbility<LeechingGuard.Config> {
     p.setHealth(Math.min(p.maxHealth(), p.health() + heal));
     Loc from = attacker.location().add(0, 1D, 0);
     Loc to = p.location().add(0, 1D, 0);
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, p).line(Particles.DAMAGE_INDICATOR, to.x(), to.y(), to.z(), 5);
+    GuardFx.cue(this, from, BlockingDeclarations.CUE_STREAM, FxArgs.builder().vector("to", to.position()).build(),
+        FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter.line(Particles.DAMAGE_INDICATOR, to.x(), to.y(), to.z(), 5));
     return Outcome.INSTANT;
   }
 

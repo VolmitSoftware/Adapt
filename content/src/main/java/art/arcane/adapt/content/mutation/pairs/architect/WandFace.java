@@ -50,7 +50,7 @@ public final class WandFace {
   /** True when the player has Builder's Wand and holds it ready: sneaking, or always with the armed control. */
   public static boolean armed(PlayerRef player) {
     ArchitectPlacement wand = wand();
-    return wand != null && Parents.level(wand, player) > 0 && (player.isSneaking()
+    return wand != null && Parents.level(wand, player) > 0 && (ArchitectPlacement.holding(player)
         || wand.preference(player, ArchitectPlacement.CONTROL) == ArchitectPlacement.Control.ARMED);
   }
 

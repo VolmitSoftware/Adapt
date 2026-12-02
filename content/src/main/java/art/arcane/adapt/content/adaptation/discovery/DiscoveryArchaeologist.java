@@ -26,12 +26,18 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -131,8 +137,10 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     queuePending(id);
 
     if (freshBrush) {
-      fx(block.location().add(0.5, 0.9, 0.5), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.1, 0.01);
+      cue(block.location().add(0.5, 0.9, 0.5), new FxCue(DiscoveryDeclarations.CUE_BRUSH_START,
+              FxArgs.builder().id("block", block.type()).vector("direction", p.location().direction()).build()),
+          FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.1, 0.01));
     }
   }
 
@@ -185,9 +193,10 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     cooldowns.mark(p.uuid(), cooldownMillis);
     Loc surface = blockLocation.add(0.5, 0.65, 0.5);
     if (ThreadLocalRandom.current().nextDouble() > getBonusRollChance(level)) {
-      fx(surface, FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
-          .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
-          .sound(Sounds.BLOCK_SAND_BREAK, 0.4F, 0.8F);
+      cue(surface, new FxCue(DiscoveryDeclarations.CUE_BRUSH_MISS, FxArgs.builder().id("block", originalType).build()),
+          FxPriority.TRAIL, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
+              .sound(Sounds.BLOCK_SAND_BREAK, 0.4F, 0.8F));
       return;
     }
 
@@ -196,7 +205,11 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     List<ItemRef> overflow = p.inventory().addItem(reward.copy());
     overflow.forEach(item -> p.world().dropItemNaturally(p.location().position(), item));
 
-    if (rare) {
+    boolean flown = FlyInPort.current().fly(reward, surface, p, FlyInSpec.SINGLE);
+    if (flown) {
+      cue(surface, new FxCue(DiscoveryDeclarations.CUE_BRUSHED_FIND, FxArgs.builder().flag("rare", rare).build()),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter.particle(Particles.WAX_ON, 6, 0, 0, 0, 0.2, 0.05));
+    } else if (rare) {
       timeline(surface, FxKind.AESTHETIC, p)
           .duration(10)
           .priority(FxPriority.GAMEPLAY)

@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,6 +39,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * with it is an Executioner's Edge hit.
  */
 public final class CatchBlade extends DisarmAbility<CatchBlade.Config> {
+  private static final Id EDGE_GLINT = LayerLook.declare(Id.adapt("unarmed/edge_glint"), LayerLook.aura(0xC9A8FF));
   private final Map<UUID, Long> edges = new ConcurrentHashMap<>();
 
   public CatchBlade(MutationSlot slot) {
@@ -59,10 +66,13 @@ public final class CatchBlade extends DisarmAbility<CatchBlade.Config> {
         || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
+    UnarmedFx.flyIn(dropped.item(), dropped.location(), player);
     player.inventory().setMainHand(dropped.item().copy());
     dropped.remove();
     edges.put(player.uuid(), System.currentTimeMillis() + getConfig().edgeMillis);
-    fx(player, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.9F, 1.3F);
+    UnarmedFx.layer(player, EDGE_GLINT, 1, null, (int) (getConfig().edgeMillis / 50L), null);
+    cue(player, FxCue.of(UnarmedDeclarations.cue("catch_blade")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.9F, 1.3F));
     return Outcome.INSTANT;
   }
 
@@ -74,8 +84,9 @@ public final class CatchBlade extends DisarmAbility<CatchBlade.Config> {
     Long until = edges.remove(player.uuid());
     if (until != null && System.currentTimeMillis() <= until) {
       e.setDamage(e.damage() * (1D + getConfig().executeBonus));
-      fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 12, 0.2D, 0.3D, 0.2D, 0.3D, 0D);
+      cue(e.entity().location().add(0D, 1D, 0D), new FxCue(UnarmedDeclarations.cue("execute_edge"), FxArgs.builder()
+          .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.particle(Particles.CRIT, 12, 0.2D, 0.3D, 0.2D, 0.3D, 0D));
     }
   }
 

@@ -5,6 +5,9 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,10 +15,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -24,7 +27,6 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,7 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
 
   public BorrowedEdge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+    AxesKit.onImpact(Id.adapt("axes/pair/borrowed_edge"), this::impact);
   }
 
   @Override
@@ -62,20 +65,23 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+    thrown(e.player());
+  }
+
+  private void thrown(PlayerRef player) {
     ItemRef off = player.inventory().offHand();
     if (off == null || !BOOK.equals(off.type()) || getActiveLevel(player) <= 0) {
       return;
     }
-    ProjectileRef ball = AxesKit.justThrown(player);
-    if (ball != null && !carried.containsKey(ball.uuid())) {
+    AxesKit.Launched ball = AxesKit.justThrown(player);
+    if (ball != null && !carried.containsKey(ball.id())) {
       fire(player, null, ball.location(), false, ball);
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ProjectileRef ball = context(ProjectileRef.class);
+    AxesKit.Launched ball = context(AxesKit.Launched.class);
     ItemRef book = use.player().inventory().offHand();
     if (ball == null || book == null || !BOOK.equals(book.type())) {
       return Outcome.MISSED;
@@ -91,19 +97,41 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
     if (taken.isEmpty() || carried.size() >= getConfig().maxTracked) {
       return Outcome.MISSED;
     }
-    carried.put(ball.uuid(), taken);
-    fx(ball.location(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 10, 0.3D);
+    carried.put(ball.id(), taken);
+    if (ball.ball() == null) {
+      Fx.attach(this, ball.entity(), new FxCue(AxesDeclarations.CUE_BORROWED_EDGE, FxArgs.builder()
+          .number("enchantments", taken.size()).build()), FxKind.AESTHETIC, use.player());
+      AxesKit.cue(this, use.player().location().add(0D, 1D, 0D), AxesDeclarations.CUE_BOOK_FLUTTER, FxArgs.EMPTY,
+          FxPriority.TRAIL, use.player(), () -> {
+          });
+    } else {
+      fx(ball.location(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 10, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Map<Id, Integer> edge = carried.remove(e.projectile().uuid());
-    PlayerRef player = AxesKit.thrower(e.projectile());
-    if (edge == null || player == null || !(e.hitEntity() instanceof LivingRef target) || !canDamageTarget(player, target)) {
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    Map<Id, Integer> edge = carried.remove(impact.axe());
+    PlayerRef player = impact.thrower();
+    if (edge == null || !(impact.hitEntity() instanceof LivingRef target) || !canDamageTarget(player, target)) {
       return;
     }
-    strike(player, target, e.projectile().location().position(), edge);
+    strike(player, target, impact.at().position(), edge);
+    if (impact.modded()) {
+      for (Id enchantment : edge.keySet()) {
+        AxesKit.cue(this, target.location().add(0D, target.height() * 0.5D, 0D), AxesDeclarations.edgeHit(enchantment),
+            FxArgs.EMPTY, FxPriority.COMBAT, player, () -> {
+            });
+      }
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -151,6 +179,10 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
       double damage = bonus;
       AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, player));
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
   }
 
   @Override

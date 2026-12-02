@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
@@ -20,6 +21,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -31,6 +33,7 @@ import java.util.List;
  * shaft for a while, as Deep Salvager marks them.
  */
 public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
+  private static final Rgb CHEST_GLOW = new Rgb(120, 210, 230);
   private static final Id WATER = Id.minecraft("water");
 
   public RiverbedBurrow(MutationSlot slot) {
@@ -64,6 +67,14 @@ public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
     List<BlockRef> found = containers(player.world(), shaft, byLevel(getConfig().radiusByLevel, use.level()));
     if (found.isEmpty()) {
       return Outcome.MISSED;
+    }
+    if (ExcavationFidelity.marks(player)) {
+      for (BlockRef container : found) {
+        ExcavationFidelity.outline(getId().toString(), "chest-" + container.x() + ":" + container.y() + ":"
+            + container.z(), player, container.location(), CHEST_GLOW, getConfig().markTicks);
+      }
+      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_BARREL_CLOSE, 0.6F, 1.2F);
+      return Outcome.INSTANT;
     }
     for (BlockRef container : found) {
       BlockDisplayRef marker = container.world().spawnBlockDisplay(container.location(), container.state(),

@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -26,7 +30,8 @@ import java.util.function.Predicate;
  * Wolf trips for the fetch abilities: a wolf runs to a spot, takes the {@link Load} its {@link Pickup} yields there and
  * carries it back to its owner, where the load is delivered. One trip per wolf at a time; a trip that fails or passes
  * its deadline drops what the wolf carries where it stands. While on a trip the wolf does not follow its owner: the
- * game's follow goal would walk it home, and teleport it home past 12 blocks.
+ * game's follow goal would walk it home, and teleport it home past 12 blocks. Where layers are drawn the load is shown
+ * in the wolf's mouth from pickup until it is handed over or dropped.
  */
 final class WolfErrands {
   private static final Id WOLF = Id.minecraft("wolf");
@@ -53,6 +58,10 @@ final class WolfErrands {
     void deliver(PlayerRef owner, MobRef wolf);
 
     void drop(Loc at, UUID ownerId);
+
+    /** Shows the load on the wolf while it carries it; the stack in its mouth unless a load draws itself. */
+    default void show(MobRef wolf) {
+    }
   }
 
   /** What becomes of the carried stack once the wolf is back beside its owner. */
@@ -166,6 +175,11 @@ final class WolfErrands {
       public void drop(Loc at, UUID ownerId) {
         WolfErrands.drop(at, ownerId, carried);
       }
+
+      @Override
+      public void show(MobRef wolf) {
+        PetFx.carry(wolf, carried);
+      }
     };
   }
 
@@ -215,14 +229,19 @@ final class WolfErrands {
     boolean wading = errand.wade && (inLava(at)
         || (errand.lastAt != null && at.sameWorld(errand.lastAt) && at.distanceSquared(errand.lastAt) <= STALLED_SQUARED));
     errand.lastAt = at;
+    if (wading) {
+      GuardFx.layer(wolf, LayerSpec.of(TamingDeclarations.LAYER_HEAT).forTicks((int) STEP_TICKS * 2));
+    }
     if (errand.carried == null) {
       if (at.sameWorld(errand.spot) && at.distanceSquared(errand.spot) <= ARRIVE_SQUARED) {
-        errand.carried = errand.pickup.take(wolf);
+        Load taken = errand.pickup.take(wolf);
+        errand.carried = taken;
         release(errand);
-        if (errand.carried == null) {
+        if (taken == null) {
           finish(errand);
           return;
         }
+        taken.show(wolf);
         wolf.pathTo(owner.location(), errand.speed);
       } else if (!(wading && wade(wolf, at, errand.spot))) {
         wolf.pathTo(errand.spot, errand.speed);
@@ -237,6 +256,7 @@ final class WolfErrands {
       running.remove(wolf.uuid(), errand);
       wolf.stopPathing();
       follow(errand);
+      PetFx.release(wolf);
       carried.deliver(owner, wolf);
       return;
     }
@@ -305,6 +325,7 @@ final class WolfErrands {
     Load carried = errand.carried;
     errand.carried = null;
     if (carried != null) {
+      PetFx.release(errand.wolf);
       Loc at = errand.wolf.isValid() ? errand.wolf.location() : errand.owner.location();
       carried.drop(at, errand.owner.uuid());
     }

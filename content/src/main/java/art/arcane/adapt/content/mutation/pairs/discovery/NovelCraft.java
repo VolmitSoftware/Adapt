@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -75,7 +78,8 @@ public final class NovelCraft extends PairAbility<NovelCraft.Config> {
     if (use.level() >= getConfig().doubleFromLevel) {
       PairFinds.give(player, e.currentItem().copy());
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 8, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("discovery/novel_craft"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

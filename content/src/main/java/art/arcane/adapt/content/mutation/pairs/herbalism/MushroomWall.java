@@ -1,9 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +20,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -39,6 +45,7 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
   private static final Id AIR = Id.minecraft("air");
   private static final int HEIGHT = 2;
   private static final double AHEAD = 2D;
+  private static final int ROW_TICKS = 3;
 
   public MushroomWall(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("red_mushroom_block"));
@@ -89,7 +96,6 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
       for (int dy = 0; dy < HEIGHT; dy++) {
         BlockRef spot = foot.relative(0, dy, 0);
         if (spot.isAir() && canBlockPlace(player, spot.location()) && ProtectionProbes.attemptBlockPlaceProbe(player, spot)) {
-          spot.setType(wall, false);
           grown.add(spot);
         }
       }
@@ -97,9 +103,14 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
     if (grown.isEmpty()) {
       return Outcome.MISSED;
     }
+    long lasts = byLevel(getConfig().lastsMillisByLevel, use.level());
+    if (!grow(grown, (int) (lasts / 50L))) {
+      for (BlockRef spot : grown) {
+        spot.setType(wall, false);
+      }
+    }
     e.setCancelled(true);
     player.inventory().removeSimilar(e.itemInHand().copyWithAmount(1), 1);
-    long lasts = byLevel(getConfig().lastsMillisByLevel, use.level());
     AdaptApi.scheduler().runAt(base.location(), () -> {
       for (BlockRef spot : grown) {
         if (spot.type().equals(wall)) {
@@ -107,12 +118,36 @@ public final class MushroomWall extends PairAbility<MushroomWall.Config> {
         }
       }
     }, lasts / 50L);
-    fx(base.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SPORE_BLOSSOM_AIR, 12, 1D);
+    cue(base.center(), new FxCue(Id.adapt("herbalism/spore_wall"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.SPORE_BLOSSOM_AIR, 12, 1D));
     return Outcome.INSTANT;
   }
 
+  /**
+   * Grows registered wall blocks row by row that remove themselves; false, with nothing placed, where blocks are not
+   * registered.
+   */
+  private static boolean grow(List<BlockRef> spots, int lifetimeTicks) {
+    if (!Declarations.registered()) {
+      return false;
+    }
+    for (BlockRef spot : spots) {
+      int row = spot.y() - spots.get(0).y();
+      if (row <= 0) {
+        HerbalismDeclarations.MUSHROOM_WALL.place(spot, lifetimeTicks);
+      } else {
+        AdaptApi.scheduler().runAt(spot.location(), () -> {
+          if (spot.isAir()) {
+            HerbalismDeclarations.MUSHROOM_WALL.place(spot, Math.max(1, lifetimeTicks - (row * ROW_TICKS)));
+          }
+        }, (long) row * ROW_TICKS);
+      }
+    }
+    return true;
+  }
+
   private static boolean shielded(PlayerRef player) {
-    return player.isBlocking() || ItemKinds.isShield(player.inventory().offHand());
+    return player.isBlocking() || BlockingShields.isShield(player.inventory().offHand());
   }
 
   @ConfigDescription("Spore Bloom with a shield in hand grows a short-lived mushroom wall in front of you.")

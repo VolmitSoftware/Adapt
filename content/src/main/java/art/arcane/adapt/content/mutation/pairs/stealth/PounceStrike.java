@@ -4,17 +4,28 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -36,7 +47,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * kills outright like Death Mark, on mobs up to a raised health cap.
  */
 public final class PounceStrike extends PairAbility<PounceStrike.Config> {
+  private static final MotionGrant DASH = MotionGrant.of(AgilityMotionIds.KERNEL_AIR_DASH);
+  private static final MotionGrant WALL = MotionGrant.of(AgilityMotionIds.KERNEL_WALL_JUMP);
+  private static final double DILATION = 0.25D;
+  private static final int DILATION_TICKS = 6;
   private final Map<UUID, Long> pounces = new ConcurrentHashMap<>();
+  private volatile boolean listening;
   private final AgilityWallLatch latch = new AgilityWallLatch(this, new ConcurrentHashMap<UUID, BlockRef>());
 
   public PounceStrike(MutationSlot slot) {
@@ -51,6 +67,10 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
+    listen();
+    if (DASH.granted(player.uuid())) {
+      return;
+    }
     Loc to = e.to();
     if (to == null || player.isOnGround()) {
       return;
@@ -65,7 +85,8 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking() && !player.isOnGround() && getActiveLevel(player) > 0 && latch.findWall(player) != null) {
+    if (!e.isSneaking() && !player.isOnGround() && !WALL.granted(player.uuid()) && getActiveLevel(player) > 0
+        && latch.findWall(player) != null) {
       pounces.put(player.uuid(), System.currentTimeMillis());
     }
   }
@@ -107,14 +128,39 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
     }
     pounces.remove(player.uuid());
     StealthExecution.applyExecutionDamage(e, target.health());
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    UnarmedFx.timeScale(target, DILATION, DILATION_TICKS);
+    ScreenPort.current().play(player, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.6F, DILATION_TICKS)
+        .color(StealthFx.SHADE));
+    cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pounce")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .burst(Particles.SCULK_SOUL, 12, 0.4D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
     return Outcome.INSTANT;
+  }
+
+  /** Opens the pounce window from the Agility kernels' own dash and wall kick where they run on the client. */
+  private void listen() {
+    if (listening || !MotionGrant.live()) {
+      return;
+    }
+    listening = true;
+    DASH.onAct(getId(), this::pounced);
+    WALL.onAct(getId(), this::pounced);
+  }
+
+  private void pounced(PlayerRef player, MotionResult result) {
+    if (result.acted() && getActiveLevel(player) > 0) {
+      pounces.put(player.uuid(), System.currentTimeMillis());
+    }
   }
 
   @Override
   public void unregister() {
+    if (listening) {
+      DASH.clear(getId());
+      WALL.clear(getId());
+      listening = false;
+    }
     pounces.clear();
     super.unregister();
   }

@@ -19,6 +19,7 @@ adapt:architect	adapt:architect/demolition	works
 adapt:architect	adapt:architect/elevator	works	
 adapt:architect	adapt:architect/foundation	works	
 adapt:architect	adapt:architect/glass	works	
+adapt:architect	adapt:architect/gravity_shift	disabled	engine feature gravity frames
 adapt:architect	adapt:architect/placement	works	
 adapt:architect	adapt:architect/scaffolder	works	
 adapt:architect	adapt:architect/smart_shape	works	

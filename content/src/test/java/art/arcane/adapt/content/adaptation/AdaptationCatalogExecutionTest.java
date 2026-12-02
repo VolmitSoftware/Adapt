@@ -3,7 +3,10 @@ package art.arcane.adapt.content.adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.localization.TextBundle;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestContent;
@@ -35,15 +38,19 @@ class AdaptationCatalogExecutionTest {
   @TempDir
   Path dataFolder;
 
+  private static final TextBundle BUILT_IN_TEXT = TextBundle.messages(Id.ADAPT, BuiltinAddon.messages());
+
   private TestAdapt adapt;
 
   @BeforeEach
   void start() {
     adapt = TestAdapt.start(TestPlatform.builder(dataFolder).build(), List.of());
+    AdaptLanguage.texts().install(BUILT_IN_TEXT);
   }
 
   @AfterEach
   void stop() {
+    AdaptLanguage.texts().uninstall(Id.ADAPT);
     adapt.close();
   }
 
@@ -210,7 +217,7 @@ class AdaptationCatalogExecutionTest {
       }
     }
     classes.sort(null);
-    assertThat(classes).hasSize(333);
+    assertThat(classes).hasSize(334);
     return classes;
   }
 

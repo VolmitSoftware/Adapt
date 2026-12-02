@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +13,12 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -25,6 +32,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,9 +46,13 @@ import java.util.UUID;
  * Helpful effects land on you, nearby players and your pets; harmful ones on the mobs around you.
  */
 public final class ArrivalSplash extends PairAbility<ArrivalSplash.Config> {
+  private static final Id CUE = Id.adapt("rift/arrival_splash");
+
   private static final Set<Id> POTIONS = Set.of(Id.minecraft("potion"), Id.minecraft("splash_potion"),
       Id.minecraft("lingering_potion"));
   private static final int MAX_TARGETS = 16;
+  private static final Rgb DARK_TINT = new Rgb(70, 20, 110);
+  private static final Rgb HELP_TINT = new Rgb(190, 140, 255);
 
   public ArrivalSplash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
@@ -69,6 +82,38 @@ public final class ArrivalSplash extends PairAbility<ArrivalSplash.Config> {
     List<EffectInstance> effects = effects(potion);
     Loc at = player.location();
     double radius = byLevel(getConfig().radiusByLevel, use.level());
+    if (ThrownPort.current().available() && !effects.isEmpty()) {
+      Loc from = RiftFidelity.hand(player);
+      ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+          .spin(24D)
+          .gravity(0.06D)
+          .lifetimeTicks(40)
+          .onHit((ThrownHit hit) -> {
+            hit.thrown().remove();
+            AdaptApi.scheduler().runEntity(player, () -> {
+              if (player.isOnline()) {
+                splash(player, effects, hit.at(), radius);
+              }
+            });
+          })
+          .build();
+      if (ThrownPort.current().throwItem(player, potion.copyWithAmount(1), from, new Vec3(0D, -0.25D, 0D), spec)
+          .isPresent()) {
+        potion.setAmount(potion.amount() - 1);
+        player.inventory().setOffHand(potion);
+        return Outcome.INSTANT;
+      }
+    }
+    if (splash(player, effects, at, radius) == 0) {
+      return Outcome.MISSED;
+    }
+    potion.setAmount(potion.amount() - 1);
+    player.inventory().setOffHand(potion);
+    return Outcome.INSTANT;
+  }
+
+  /** Lands each effect on the allies or the mobs around {@code at}; how many landed. */
+  private int splash(PlayerRef player, List<EffectInstance> effects, Loc at, double radius) {
     UUID owner = player.uuid();
     RegistryLookup registries = AdaptApi.platform().host().registries();
     List<LivingRef> allies = new ArrayList<>(List.of(player));
@@ -78,30 +123,42 @@ public final class ArrivalSplash extends PairAbility<ArrivalSplash.Config> {
         !(living instanceof PlayerRef) && !owner.equals(living.tameOwner()) && canPVE(player, living)
             && !isProtectedFriendly(player, living));
     int landed = 0;
+    boolean helped = false;
+    boolean harmed = false;
     for (EffectInstance effect : effects) {
       EffectCategory category = registries.effectCategory(effect.type());
       if (category == EffectCategory.HARMFUL) {
         for (LivingRef foe : foes) {
           landed += apply(foe, effect);
+          harmed = true;
         }
       } else if (category == EffectCategory.BENEFICIAL) {
         for (LivingRef ally : allies) {
           landed += apply(ally, effect);
+          helped = true;
         }
       } else {
         landed += apply(player, effect);
       }
     }
     if (landed == 0) {
-      return Outcome.MISSED;
+      return 0;
     }
-    potion.setAmount(potion.amount() - 1);
-    player.inventory().setOffHand(potion);
-    fx(at.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    if (harmed) {
+      for (LivingRef foe : foes) {
+        RiftFidelity.layer(foe, RiftFidelity.FADE_LAYER, 0, DARK_TINT, 40);
+      }
+    }
+    if (helped) {
+      for (LivingRef ally : allies) {
+        RiftFidelity.layer(ally, RiftFidelity.SHELL_LAYER, 0, HELP_TINT, 30);
+      }
+    }
+    cue(at.add(0D, 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.SPLASH, 24, 0D, 0D, 0D, radius * 0.4D, 0.1D)
         .ring(Particles.WITCH, radius, 16, 0.1D)
-        .sound(Sounds.BLOCK_GLASS_BREAK, 1F, 1.2F);
-    return Outcome.INSTANT;
+        .sound(Sounds.BLOCK_GLASS_BREAK, 1F, 1.2F));
+    return landed;
   }
 
   private static List<EffectInstance> effects(ItemRef potion) {

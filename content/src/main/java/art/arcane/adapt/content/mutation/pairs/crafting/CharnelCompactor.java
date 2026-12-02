@@ -5,6 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -22,12 +25,17 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /** Crafting leading Trag'oul, third ability: the Compactor presses bones and flesh, and bone blocks yield globes. */
 public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config> {
@@ -37,6 +45,7 @@ public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config>
   private static final Id ROTTEN_FLESH = Id.minecraft("rotten_flesh");
   private static final Id LEATHER = Id.minecraft("leather");
   private final Map<UUID, Integer> pressed = playerState();
+  private Subscription compactKey = Subscription.NONE;
 
   public CharnelCompactor(MutationSlot slot) {
     super(slot, Config.class, BONE_BLOCK);
@@ -53,20 +62,39 @@ public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config>
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    compactKey = BindingRoute.on(this, CraftingDeclarations.BIND_COMPACT, (PlayerRef p) -> compact(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    compactKey.cancel();
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerSwapHandItemsEvent e) {
-    PlayerRef player = e.player();
-    if (!player.isSneaking() || player.hasOpenContainer() || getActiveLevel(player) <= 0) {
+    if (!BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_COMPACT)) {
       return;
+    }
+    if (compact(e.player(), true)) {
+      e.setCancelled(true);
+    }
+  }
+
+  private boolean compact(PlayerRef player, boolean gesture) {
+    if ((gesture && !player.isSneaking()) || player.hasOpenContainer() || getActiveLevel(player) <= 0) {
+      return false;
     }
     BlockRef aimed = player.targetBlock(5);
     if (!Parents.learned(player, CraftingCompactor.ID) || aimed == null
         || !CRAFTING_TABLE.equals(aimed.type())) {
-      return;
+      return false;
     }
-    e.setCancelled(true);
     fire(player, null, aimed.location(), false);
+    return true;
   }
 
   @Override
@@ -90,9 +118,13 @@ public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config>
     for (int globe = 0; globe < globes; globe++) {
       give(player, Globes.create(false));
     }
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.WHITE_ASH, 8, 0, 0.2D, 0, 0.25D, 0.05D)
-        .sound(globes > 0 ? Sounds.BLOCK_AMETHYST_BLOCK_CHIME : Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 1.1F);
+    Loc chest = player.location().add(0, 1, 0);
+    boolean globed = globes > 0;
+    cue(chest, new FxCue(CraftingDeclarations.CUE_COMPACT, FxArgs.builder().integer("blocks", blocks + leather).flag("charnel", true)
+            .integer("globes", globes).vector("table", Refunds.bench(player).position().subtract(chest.position())).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.WHITE_ASH, 8, 0, 0.2D, 0, 0.25D, 0.05D)
+            .sound(globed ? Sounds.BLOCK_AMETHYST_BLOCK_CHIME : Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 
@@ -121,6 +153,7 @@ public final class CharnelCompactor extends PairAbility<CharnelCompactor.Config>
   }
 
   private static void give(PlayerRef player, ItemRef item) {
+    FidelityKit.fly(item, Refunds.bench(player), player);
     List<ItemRef> rest = player.inventory().addItem(item);
     for (ItemRef spill : rest) {
       player.world().dropItem(player.location().position(), spill);

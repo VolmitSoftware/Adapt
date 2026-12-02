@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -26,10 +29,13 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /** Kinetics leading Pickaxe, first ability: a spear lunge into stone cuts a 1 by 2 tunnel with your hotbar pickaxe. */
 public final class LungeBore extends PairAbility<LungeBore.Config> {
+  private static final Id CUE_BORE = Id.adapt("kinetics/lunge_bore");
   private static final Set<String> STONE = Set.of("stone", "cobblestone", "deepslate", "cobbled_deepslate", "tuff",
       "andesite", "diorite", "granite", "calcite", "netherrack", "blackstone", "basalt", "smooth_basalt");
   private static final int HOTBAR = 9;
@@ -65,6 +71,29 @@ public final class LungeBore extends PairAbility<LungeBore.Config> {
     }
     Vec3 step = look.normalize();
     Loc feet = p.location();
+    if (BreakWavePort.current().available()) {
+      List<BlockRef> tunnel = new ArrayList<>();
+      ItemRef pickaxe = p.inventory().item(hotbarPickaxe(p));
+      for (int i = 1; i <= byLevel(getConfig().lengthByLevel, use.level()); i++) {
+        BlockPos column = feet.add(step.multiply(i + 0.3D)).blockPos();
+        for (int dy = 0; dy <= 1; dy++) {
+          BlockRef block = p.world().blockAt(column.x(), column.y() + dy, column.z());
+          if (boreable(p, block, pickaxe)) {
+            tunnel.add(block);
+          }
+        }
+      }
+      if (!tunnel.isEmpty() && BreakWavePort.current().start(p, tunnel, new BreakWaveSpec(2, 1, (BlockRef block) -> {
+        int slot = hotbarPickaxe(p);
+        if (slot >= 0) {
+          bore(p, block, slot);
+        }
+      }, null))) {
+        cue(feet.add(step.multiply(1.5D)).add(0D, 1D, 0D), KineticsKit.cue(CUE_BORE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+            (FxEmitter fx) -> { });
+        return Outcome.INSTANT;
+      }
+    }
     int cut = 0;
     for (int i = 1; i <= byLevel(getConfig().lengthByLevel, use.level()); i++) {
       BlockPos column = feet.add(step.multiply(i + 0.3D)).blockPos();
@@ -82,10 +111,15 @@ public final class LungeBore extends PairAbility<LungeBore.Config> {
     if (cut <= 0) {
       return Outcome.MISSED;
     }
-    fx(feet.add(step.multiply(1.5D)).add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+    cue(feet.add(step.multiply(1.5D)).add(0D, 1D, 0D), KineticsKit.cue(CUE_BORE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CLOUD, 6, 0, 0.2D, 0, 0.3D, 0.03D)
-        .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F);
+        .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.8F));
     return Outcome.INSTANT;
+  }
+
+  private boolean boreable(PlayerRef p, BlockRef block, ItemRef pickaxe) {
+    return ((STONE.contains(block.type().path()) && block.type().isMinecraft()) || ItemKinds.isOre(block.state()))
+        && block.isPreferredTool(pickaxe) && !Mutations.farmed(block) && canBlockBreak(p, block.location());
   }
 
   private boolean bore(PlayerRef p, BlockRef block, int slot) {

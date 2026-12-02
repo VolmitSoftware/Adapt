@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -36,6 +38,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -48,7 +51,6 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
-import art.arcane.adapt.api.world.BlockScan;
 
 import java.util.List;
 import java.util.Map;
@@ -202,7 +204,18 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
       Loc playerOrigin = p.eyeLocation();
       UUID revealId = UUID.randomUUID();
       activeRevealWindows.put(playerId, revealId);
-      showOreMarker(p, result.world(), target, revealId);
+      double reach = blockLocation.position().distance(targetCenter.position());
+      int delay = ExcavationFidelity.marks(p)
+          ? ExcavationMotion.shellDelay(reach, ExcavationFidelity.SONAR_BLOCKS_PER_TICK) : 0;
+      ExcavationFidelity.cue(this, blockLocation.add(0.5, 0.5, 0.5), "seismic_ping", FxArgs.builder()
+              .vector("target", targetCenter.position()).number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK)
+              .color("color", preference(p, COLOR).color(oreTint(target.block()))).build(),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
+          });
+      if (delay <= 0 || !AdaptApi.scheduler().runEntity(p, () -> showOreMarker(p, result.world(), target, revealId),
+          delay)) {
+        showOreMarker(p, result.world(), target, revealId);
+      }
       playPingSound(p, playerOrigin.position().distance(targetCenter.position()), scanRange);
       addStat(p, "excavation.seismic-ping.pings-triggered", 1);
       xp(p, getConfig().xpPerPing + (getValue(target.block()) * getConfig().targetValueXpMultiplier));

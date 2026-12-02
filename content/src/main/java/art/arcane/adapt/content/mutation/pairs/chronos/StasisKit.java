@@ -3,14 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -22,6 +21,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -30,10 +31,22 @@ import java.util.function.Predicate;
  */
 final class StasisKit {
   static final int MAX_PINNED = 16;
-  private static final Id SNOWBALL = Id.minecraft("snowball");
   static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
 
   private StasisKit() {
+  }
+
+  /**
+   * Stops {@code entity}'s ticks for {@code ticks} where entities tick for real, so it hangs with its spin and momentum
+   * kept and resumes exactly as it was on {@link #release}. False elsewhere, where the caller zeroes and restores
+   * velocity as before.
+   */
+  static boolean freeze(EntityRef entity, int ticks) {
+    return ChronosTime.freeze(entity, ticks);
+  }
+
+  static void release(EntityRef entity) {
+    ChronosTime.release(entity);
   }
 
   static @Nullable FrozenMoment frozenMoment() {
@@ -91,6 +104,7 @@ final class StasisKit {
     private final int ticks;
     private final List<Runnable> onEnd = new CopyOnWriteArrayList<>();
     private volatile boolean ended;
+    private final AtomicInteger extraTicks = new AtomicInteger();
 
     private Field(UUID owner, Loc center, double radius, int ticks) {
       this.owner = owner;
@@ -147,57 +161,50 @@ final class StasisKit {
   }
 
   /**
-   * Spots Frozen Moment fields opening for one ability's owners: {@link #landing} at LOWEST notes a shard landing,
-   * {@link #landed} at MONITOR turns it into a field once the bubble is really there.
+   * Tracks the Frozen Moment fields that open for one ability's owners, whichever way the shard flew.
    */
   static final class FieldWatch {
     private final Adaptation<?> ability;
-    private final Map<UUID, UUID> landing = new ConcurrentHashMap<>();
     private final Map<UUID, List<Field>> fields = new ConcurrentHashMap<>();
 
-    FieldWatch(Adaptation<?> ability) {
+    FieldWatch(Adaptation<?> ability, @Nullable Consumer<Field> opened) {
       this.ability = ability;
-    }
-
-    void landing(ProjectileHitEvent e) {
-      ProjectileRef shard = e.projectile();
-      if (!shard.type().equals(SNOWBALL) || !(shard.shooter() instanceof PlayerRef player)) {
-        return;
-      }
-      ItemRef item = shard.item();
-      FrozenMoment moment = frozenMoment();
-      if (item == null || !item.type().equals(AMETHYST_SHARD) || moment == null || moment.getActiveLevel(player) <= 0
-          || ability.getActiveLevel(player) <= 0) {
-        return;
-      }
-      landing.put(shard.uuid(), player.uuid());
-    }
-
-    /** The field the shard of {@code e} opened, or null when it opened none for this ability. */
-    @Nullable Field landed(ProjectileHitEvent e) {
-      UUID ownerId = landing.remove(e.projectile().uuid());
-      FrozenMoment moment = frozenMoment();
-      if (ownerId == null || moment == null) {
-        return null;
-      }
-      Loc center = e.projectile().location();
-      PlayerRef owner = AdaptApi.platform().host().player(ownerId);
-      int level = owner == null ? 0 : moment.getActiveLevel(owner);
-      if (level <= 0 || !moment.stasis.insideOwnBubble(ownerId, center)) {
-        return null;
-      }
-      int ticks = (int) Math.max(1L, moment.getDurationMillis(level) / 50L);
-      return open(ownerId, center, moment.getRadius(level), ticks);
+      FrozenMoment.listen(ability.getId(), (PlayerRef owner, int level, Loc center, double radius, int ticks) -> {
+        if (ability.isEnabled() && ability.getActiveLevel(owner) > 0) {
+          Field field = open(owner.uuid(), center, radius, ticks);
+          if (opened != null) {
+            opened.accept(field);
+          }
+        }
+      });
     }
 
     /** Tracks a field this ability opened itself, such as a continued bubble. */
     Field open(UUID ownerId, Loc center, double radius, int ticks) {
       Field field = new Field(ownerId, center, radius, ticks);
       fields.computeIfAbsent(ownerId, (UUID unused) -> new CopyOnWriteArrayList<>()).add(field);
-      if (!AdaptApi.scheduler().runAt(center, () -> end(field), ticks)) {
+      endWhenDue(field, ticks);
+      return field;
+    }
+
+    /** Keeps the field tracked {@code ticks} longer, for a bubble that was stretched by as much. */
+    void extend(Field field, int ticks) {
+      if (!field.ended) {
+        field.extraTicks.addAndGet(Math.max(0, ticks));
+      }
+    }
+
+    private void endWhenDue(Field field, long ticks) {
+      if (!AdaptApi.scheduler().runAt(field.center, () -> {
+        int extra = field.extraTicks.getAndSet(0);
+        if (extra > 0 && !field.ended) {
+          endWhenDue(field, extra);
+        } else {
+          end(field);
+        }
+      }, Math.max(1L, ticks))) {
         end(field);
       }
-      return field;
     }
 
     boolean any() {
@@ -268,7 +275,6 @@ final class StasisKit {
           field.end();
         }
       }
-      landing.values().removeIf(ownerId::equals);
     }
   }
 }

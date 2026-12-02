@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +28,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -77,9 +83,12 @@ public final class HungrySidestep extends PairAbility<HungrySidestep.Config> {
     away = away.normalize();
     Vec3 side = ThreadLocalRandom.current().nextBoolean() ? new Vec3(-away.z(), 0D, away.x()) : new Vec3(away.z(), 0D, -away.x());
     double speed = byLevel(getConfig().nudgeBlocksByLevel, use.level()) * getConfig().velocityPerBlock;
-    player.setVelocity(side.multiply(speed).add(away.multiply(speed * 0.3D)).withY(0.2D));
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.02D);
+    if (!ExcavationFidelity.charge(player, HerbalismMotion.HUNGRY_SIDESTEP, use.level(), Map.of("speed", speed), 1)) {
+      player.setVelocity(side.multiply(speed).add(away.multiply(speed * 0.3D)).withY(0.2D));
+    }
+    HerbalismFidelity.cue(this, player.location(), "sidestep_scuff", FxArgs.builder().vector("direction", side).build(), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedRicochetBolt;
+import art.arcane.adapt.content.adaptation.rift.RiftPearlBounce;
 import art.arcane.adapt.content.adaptation.rift.RiftPearlRebound;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataKey;
@@ -29,6 +30,10 @@ public final class BankedPearl extends PairAbility<BankedPearl.Config> {
 
   public BankedPearl(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    RiftPearlBounce.contributeBounces(getId(), (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level > 0 && ricochetLearned(player) ? extra(level) : 0;
+    });
   }
 
   @Override

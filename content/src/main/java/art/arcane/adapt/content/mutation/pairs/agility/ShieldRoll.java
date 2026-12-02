@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -32,7 +37,9 @@ import java.util.UUID;
  * Stance, keeping its knockback resistance and projectile cut for a few seconds.
  */
 public final class ShieldRoll extends PairAbility<ShieldRoll.Config> {
-  private static final Id SHIELD = Id.minecraft("shield");
+  private static final Id CUE_DEFLECT = Id.adapt("agility/shield_deflect");
+  private static final Id CUE_WARD = Id.adapt("agility/shield_roll");
+  private static final Id LAYER_WARD = LayerLook.declare(Id.adapt("agility/shield_ward"), LayerLook.item(LayerLook.Anchor.OFF_HAND));
   private static final String SLOT = "shield-roll";
   private final AgilityMoves.RollSpotter rolls = new AgilityMoves.RollSpotter();
   private final Map<UUID, Long> stanceUntil = playerState();
@@ -49,7 +56,7 @@ public final class ShieldRoll extends PairAbility<ShieldRoll.Config> {
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0
-        && SHIELD.equals(player.inventory().offHand().type())) {
+        && BlockingShields.isShield(player.inventory().offHand())) {
       rolls.before(e);
     }
   }
@@ -67,6 +74,7 @@ public final class ShieldRoll extends PairAbility<ShieldRoll.Config> {
     if (!stanceUntil.isEmpty() && e.entity() instanceof PlayerRef player && e.damager() instanceof ProjectileRef
         && AgilityMoves.now() <= stanceUntil.getOrDefault(player.uuid(), Long.MIN_VALUE)) {
       e.setDamage(e.damage() * (1D - getConfig().projectileCut));
+      cue(e.damager().location(), AgilityMoves.cue(CUE_DEFLECT, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
     }
   }
 
@@ -77,9 +85,12 @@ public final class ShieldRoll extends PairAbility<ShieldRoll.Config> {
     stanceUntil.put(player.uuid(), AgilityMoves.now() + ticks);
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.KNOCKBACK_RESISTANCE,
         getConfig().knockbackResistance, AttributeOperation.ADD_VALUE, ticks);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(player, LayerSpec.of(LAYER_WARD).item(player.inventory().offHand()).forTicks((int) ticks));
+    }
+    cue(player.location(), AgilityMoves.cue(CUE_WARD, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.CRIT, 1D, 10, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.7F, 1.1F);
+        .sound(Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.7F, 1.1F));
     return Outcome.lasting(player, (int) ticks);
   }
 

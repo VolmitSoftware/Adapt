@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 /** TragOul leading Taming, second ability: a bone Marrow Armor spends goes to your nearest wolf, which heals. */
 public final class BoneTreats extends PairAbility<BoneTreats.Config> {
   private static final Id WOLF = Id.minecraft("wolf");
+  private static final Id BONE = Id.minecraft("bone");
 
   private final MarrowSpends spends = new MarrowSpends();
 
@@ -64,9 +69,12 @@ public final class BoneTreats extends PairAbility<BoneTreats.Config> {
     }
     double missing = wolf.maxHealth() - wolf.health();
     wolf.setHealth(wolf.health() + Math.min(missing, byLevel(getConfig().healByLevel, use.level())));
-    fx(wolf.location().add(0D, wolf.height() * 0.8D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.HEART, 3, 0.3D)
-        .sound(Sounds.ENTITY_WOLF_PANT, 0.6F, 1.2F);
+    TragoulCues.flyIn(AdaptApi.platform().host().items().create(BONE), player.location().add(0D, 1.2D, 0D), wolf);
+    TragoulCues.play(this, wolf.location().add(0D, wolf.height() * 0.8D, 0D), TragOulDeclarations.CUE_BONE_TREAT,
+        FxArgs.builder().vector("direction", wolf.location().direction()).build(), FxPriority.GAMEPLAY, player,
+        (FxEmitter fx) -> fx
+            .burst(Particles.HEART, 3, 0.3D)
+            .sound(Sounds.ENTITY_WOLF_PANT, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

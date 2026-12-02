@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /** Swords leading Blocking, second ability: the riposte hit throws back the other mobs around you, as Bulwark Bash does. */
 public final class RiposteBash extends PairAbility<RiposteBash.Config> {
@@ -58,8 +59,10 @@ public final class RiposteBash extends PairAbility<RiposteBash.Config> {
     if (shoved <= 0) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.CLOUD, byLevel(getConfig().radiusByLevel, use.level()), 16, 0.02D);
+    if (!FidelityKit.shock(player.location(), byLevel(getConfig().radiusByLevel, use.level()), 0.8D, 6, player)) {
+      fx(player.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .ring(Particles.CLOUD, byLevel(getConfig().radiusByLevel, use.level()), 16, 0.02D);
+    }
     return Outcome.INSTANT;
   }
 

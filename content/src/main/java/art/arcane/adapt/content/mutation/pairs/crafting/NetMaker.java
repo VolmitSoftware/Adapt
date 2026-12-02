@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +15,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneCatches;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneFishersFantasy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -22,6 +29,8 @@ import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -73,9 +82,16 @@ public final class NetMaker extends PairAbility<NetMaker.Config> {
       return Outcome.MISSED;
     }
     SeaborneCatches.award(player, getConfig().bonusXp);
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+    Vec3 look = player.location().direction();
+    Loc line = player.eyeLocation().add(look.x() * getConfig().lineBlocks, -1D, look.z() * getConfig().lineBlocks);
+    FlyInPort.current().fly(AdaptApi.platform().host().items().create(Id.minecraft("cod"), 1), line, player,
+        new FlyInSpec(1, 12, 1.2D, null));
+    Loc chest = player.location().add(0, 1, 0);
+    cue(chest, new FxCue(CraftingPairCues.NET_MAKER, FxArgs.builder().vector("line", line.position().subtract(chest.position()))
+            .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .particle(Particles.SPLASH, 8, 0, 0.2D, 0, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.5F, 1.4F);
+        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 
@@ -90,5 +106,7 @@ public final class NetMaker extends PairAbility<NetMaker.Config> {
     double[] chanceByLevel = {0.05D, 0.1D, 0.15D};
     @ConfigDoc(value = "Experience orbs a bonus catch awards, as Fisher's Fantasy does.", impact = "Higher values make each bonus richer.")
     int bonusXp = 4;
+    @ConfigDoc(value = "Blocks out along your look where the bonus catch starts its flight in where clients draw fly-ins.", impact = "Higher values start it farther out.")
+    double lineBlocks = 5D;
   }
 }

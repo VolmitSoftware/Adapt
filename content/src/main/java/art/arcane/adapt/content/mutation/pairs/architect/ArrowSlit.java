@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -83,9 +84,13 @@ public final class ArrowSlit extends PairAbility<ArrowSlit.Config> {
     EntityRef arrow = e.projectile();
     arrow.data().set(SLIT, byLevel(getConfig().damageBonusByLevel, use.level()));
     Vec3 path = arrow.velocity().normalize().multiply(getConfig().pathLength);
-    fx(use.player().eyeLocation(), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .only(use.player())
-        .line(Particles.CRIT, path.x(), path.y(), path.z(), 24);
+    Loc eye = use.player().eyeLocation();
+    if (!ArchitectMarks.stroke(use.player(), getId().toString(), arrow.uuid().toString(), eye, eye.add(path),
+        ArchitectMarks.CHALK, 20)) {
+      fx(eye, FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
+          .only(use.player())
+          .line(Particles.CRIT, path.x(), path.y(), path.z(), 24);
+    }
     return Outcome.INSTANT;
   }
 

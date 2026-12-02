@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +14,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,9 +70,11 @@ public final class ClayThrift extends PairAbility<ClayThrift.Config> {
     }
     PlayerRef player = use.player();
     Refunds.give(player, soft.get(ThreadLocalRandom.current().nextInt(soft.size())), 1);
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.25D, 0.15D)
-        .sound(Sounds.BLOCK_SAND_STEP, 0.5F, 1.4F);
+    Loc chest = player.location().add(0, 1, 0);
+    cue(chest, new FxCue(CraftingPairCues.CLAY_THRIFT, FxArgs.builder().vector("slot", Refunds.bench(player).position()
+            .subtract(chest.position())).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.25D, 0.15D)
+            .sound(Sounds.BLOCK_SAND_STEP, 0.5F, 1.4F));
     return Outcome.INSTANT;
   }
 

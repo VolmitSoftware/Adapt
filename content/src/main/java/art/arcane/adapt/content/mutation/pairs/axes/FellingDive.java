@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -7,12 +10,15 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeMotion;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMeteorCadence;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -39,6 +45,17 @@ public final class FellingDive extends PairAbility<FellingDive.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
     statLore(v, Format.f(byLevel(getConfig().damagePerBlockByLevel, level), 1), 2);
@@ -56,7 +73,7 @@ public final class FellingDive extends PairAbility<FellingDive.Config> {
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level > 0 && !player.isOnGround() && player.isSneaking() && ItemKinds.isAxe(player.inventory().mainHand())) {
+    if (level > 0 && !player.isOnGround() && SmashLanding.held(player) && ItemKinds.isAxe(player.inventory().mainHand())) {
       dive(player);
       return;
     }
@@ -72,6 +89,7 @@ public final class FellingDive extends PairAbility<FellingDive.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
+    AxeMotion.forget(e.player().uuid());
     landing.forget(e.player().uuid());
     fallen.remove(e.player().uuid());
   }
@@ -86,20 +104,27 @@ public final class FellingDive extends PairAbility<FellingDive.Config> {
     SmashLanding.Smash heavy = dive.smash().wider(byLevel(getConfig().radiusByLevel, use.level()))
         .harder(blocks * byLevel(getConfig().damagePerBlockByLevel, use.level()));
     landing.smash(use.player(), use.center(), heavy);
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .ring(Particles.EXPLOSION, heavy.radius(), 12, 0.1D);
+    cue(use.center(), new FxCue(AxesDeclarations.CUE_DIVE_RIM,
+            FxArgs.builder().number("radius", heavy.radius()).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+            .ring(Particles.EXPLOSION, heavy.radius(), 12, 0.1D));
     return Outcome.INSTANT;
   }
 
   private void dive(PlayerRef player) {
     Vec3 velocity = player.velocity();
     fallen.merge(player.uuid(), (double) player.fallDistance(), Math::max);
-    if (velocity.y() >= 0D) {
-      return;
-    }
     KineticsMeteorCadence meteor = owned(KineticsMeteorCadence.ID, KineticsMeteorCadence.class);
     double pull = meteor == null || !meteor.isEnabled() ? getConfig().downwardAcceleration
         : meteor.getDownwardAcceleration(Math.max(1, AxesKit.level(player, meteor)));
+    if (AxeMotion.grant(player, AxesDeclarations.KERNEL_FELLING_DIVE, new MotionTuning(getActiveLevel(player),
+        Map.of("accel", pull, "terminal", getConfig().terminalSpeed)))) {
+      return;
+    }
+    if (velocity.y() >= 0D) {
+      return;
+    }
     player.setVelocity(new Vec3(velocity.x(), Math.max(-getConfig().terminalSpeed, velocity.y() - pull), velocity.z()));
   }
 

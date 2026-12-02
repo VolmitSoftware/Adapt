@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
@@ -10,6 +11,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Discovery leading Pickaxe, third ability: while you carry Stone Skin stacks, World Armor's bonus from the rock
@@ -23,6 +25,16 @@ public final class StoneBound extends WorldArmorBonus<StoneBound.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(perStack(level), 0), 1);
+  }
+
+  @Override
+  protected Rgb moteTint() {
+    return new Rgb(125, 125, 130);
+  }
+
+  @Override
+  protected Id moteFlake() {
+    return AdaptParticles.ROCK_CHIP.type();
   }
 
   @Override

@@ -1,0 +1,17 @@
+{
+  "en_us": {
+    "key.adapt.excavation.burrow": "Burrow",
+    "key.adapt.excavation.earth_mover": "Earth Mover",
+    "key.adapt.excavation.shaft_spring": "Shaft Spring",
+    "key.adapt.excavation.ender_rise": "Ender Rise",
+    "key.adapt.excavation.omni_split": "Omni-Tool Split",
+    "key.adapt.excavation.spelunker": "Spelunker Scan",
+    "effect.adapt.suspended": "Suspended",
+    "block.adapt.stake": "Grading Stake",
+    "block.adapt.dry_air": "Dry Air",
+    "subtitles.adapt.excavation.treasure": "Treasure unearthed",
+    "subtitles.adapt.excavation.pour": "Foundation poured",
+    "subtitles.adapt.excavation.ping": "Ore pings",
+    "item.adapt.excavation.tool.grading_stakes": "Grading Stakes"
+  }
+}

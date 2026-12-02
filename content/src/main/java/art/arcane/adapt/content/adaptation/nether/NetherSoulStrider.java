@@ -26,6 +26,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -36,6 +39,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -139,18 +143,21 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
       if (getStorageLong(p, "soulStriderXpNext", 0L) <= now) {
         setStorage(p, "soulStriderXpNext", now + getConfig().xpIntervalMillis);
         xp(p, getConfig().xpPerStride);
-        fx(p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
+        cue(p.location(), new FxCue(NetherDeclarations.Cues.SOUL_STEP, FxArgs.builder()
+                .number("yaw", p.location().yaw()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
             .particle(Particles.SOUL_FIRE_FLAME, 2, 0D, 0.05D, 0D, 0.12D, 0.01D)
-            .particle(Particles.SMOKE, 1, 0D, 0.05D, 0D, 0.1D, 0.0D);
+            .particle(Particles.SMOKE, 1, 0D, 0.05D, 0D, 0.1D, 0.0D));
       }
     });
   }
 
   private void applyBurst(PlayerRef p) {
-    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .dustRing(BURST_COLOR, 0.7D, 10, 1.0F)
-        .helix(Particles.SOUL_FIRE_FLAME, 0.45D, 1.6D, 8, 0D)
-        .chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.35F, 1.3F, Sounds.BLOCK_SOUL_SAND_STEP, 0.5F, 0.8F);
+    cue(p.location(), new FxCue(NetherDeclarations.Cues.SOUL_STEP, FxArgs.builder()
+            .flag("burst", true).integer("ticks", getConfig().burstTicks).build()), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .dustRing(BURST_COLOR, 0.7D, 10, 1.0F)
+            .helix(Particles.SOUL_FIRE_FLAME, 0.45D, 1.6D, 8, 0D)
+            .chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.35F, 1.3F, Sounds.BLOCK_SOUL_SAND_STEP, 0.5F, 0.8F));
     int durationTicks = getConfig().burstTicks;
     if (durationTicks <= 0) {
       return;

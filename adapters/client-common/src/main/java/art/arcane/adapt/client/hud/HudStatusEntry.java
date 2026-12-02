@@ -10,6 +10,8 @@ import art.arcane.adapt.client.view.IconRef;
 public final class HudStatusEntry {
     /** How long a finished cooldown stays to pulse "ready" before it leaves. */
     public static final long READY_MILLIS = 450L;
+    /** Cooldowns at least this long chime when they end; shorter ones end too often to be worth a sound. */
+    public static final long CUE_MILLIS = 3000L;
 
     String purpose;
     HudGlyph glyph = HudGlyph.COOLDOWN;
@@ -34,6 +36,7 @@ public final class HudStatusEntry {
     long animAt;
     private boolean seen;
     private boolean appeared;
+    private boolean cued;
 
     HudStatusEntry(String purpose) {
         this.purpose = purpose;
@@ -136,6 +139,25 @@ public final class HudStatusEntry {
         return ready(now) ? HudMotion.progress(now - endsAt, READY_MILLIS) : 0.0;
     }
 
+    /** Whether the countdown text shows: a cooldown with more than {@link #CUE_MILLIS} left. */
+    public boolean countsDown(long now) {
+        return glyph == HudGlyph.COOLDOWN && !openEnded() && remaining(now) > CUE_MILLIS;
+    }
+
+    /** Whole seconds left, rounded up, for the countdown text. */
+    public int secondsLeft(long now) {
+        return (int) Math.min(Integer.MAX_VALUE, (remaining(now) + 999L) / 1000L);
+    }
+
+    /** True once, the first time a cooldown of at least {@link #CUE_MILLIS} is seen ready. */
+    boolean takeReadyCue(long now) {
+        if (cued || !ready(now) || durationMillis < CUE_MILLIS || now - endsAt > READY_MILLIS) {
+            return false;
+        }
+        cued = true;
+        return true;
+    }
+
     /** Whether the model should drop this entry at {@code now}. */
     boolean expired(long now) {
         return switch (glyph) {
@@ -191,7 +213,11 @@ public final class HudStatusEntry {
         maxStacks = newMaxStacks;
         durationMillis = Math.max(0L, newDuration);
         startsAt = newStartsAt;
-        endsAt = durationMillis <= 0L ? Long.MAX_VALUE : newStartsAt + durationMillis;
+        long newEndsAt = durationMillis <= 0L ? Long.MAX_VALUE : newStartsAt + durationMillis;
+        if (newEndsAt != endsAt) {
+            cued = false;
+        }
+        endsAt = newEndsAt;
         receivedAt = now;
     }
 }

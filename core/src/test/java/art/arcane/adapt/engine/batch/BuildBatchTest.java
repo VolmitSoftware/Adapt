@@ -213,6 +213,24 @@ class BuildBatchTest {
   }
 
   @Test
+  void undoReportsEachClearedBlockNewestFirst() {
+    player.holding(new FakeItem(STONE, 6));
+    build(row(6, 0).undoable(1));
+    List<BlockRef> blocks = row();
+
+    List<Integer> heard = new ArrayList<>();
+    AtomicReference<BuildResult> undone = new AtomicReference<>();
+    assertThat(BuildBatches.get().undo(player, Set.of(OWNER), MINUTE, 8, 0L,
+        (BlockRef block, BlockStateRef state) -> heard.add(block.x()), undone::set)).isTrue();
+    platform.scheduler().advance(2);
+
+    assertThat(undone.get().undone()).isEqualTo(6);
+    assertThat(heard).hasSize(6);
+    assertThat(heard.get(0)).isEqualTo(blocks.get(5).x());
+    assertThat(heard.get(5)).isEqualTo(blocks.get(0).x());
+  }
+
+  @Test
   void undoSkipsBlocksThatChangedSoBreakingThemFirstGainsNothing() {
     player.holding(new FakeItem(STONE, 6));
     build(row(6, 0).undoable(1));

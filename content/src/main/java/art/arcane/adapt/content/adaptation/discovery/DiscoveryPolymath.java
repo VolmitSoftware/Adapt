@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -33,6 +36,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -124,9 +128,9 @@ public class DiscoveryPolymath extends SimpleAdaptation<DiscoveryPolymath.Config
     UUID id = player.uuid();
     if (chimeThrottle.isReady(id, CHIME_INTERVAL_MILLIS)) {
       chimeThrottle.mark(id);
-      fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+      cue(player.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_POLYMATH, FxArgs.builder().integer("skills", qualifying).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
           .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.4, 0.02)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.9F);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.9F));
     }
   }
 

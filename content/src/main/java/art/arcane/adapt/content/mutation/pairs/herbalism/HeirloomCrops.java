@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -10,6 +11,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -89,6 +91,10 @@ public final class HeirloomCrops extends PairAbility<HeirloomCrops.Config> imple
       }
       int after = before + stack.amount();
       mine.put(type, after);
+      if (Declarations.registered()) {
+        double banked = Math.min(cap, (after / Math.max(1, getConfig().perBank)) * getConfig().yieldPerBank);
+        HerbalismDeclarations.HEIRLOOM_BANK.write(stack, (int) Math.round(banked * 100D));
+      }
       use.adaptation().setStorage(player, KEY + type.path(), after);
       if (whole > 0) {
         stack.setAmount(stack.amount() + whole);

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -11,8 +12,11 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,6 +45,7 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 public final class VoidGrind extends PairAbility<VoidGrind.Config> {
   private static final double SEARCH = 16D;
   private static final int MAX_GRINDS_PER_ARM = 16;
+  private Subscription bound = Subscription.NONE;
   private static final int MAX_DEATH_SPOTS = 64;
   private final Deque<DeathSpot> deathSpots = new ConcurrentLinkedDeque<>();
 
@@ -86,13 +91,29 @@ public final class VoidGrind extends PairAbility<VoidGrind.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, RiftDeclarations.MAGNET, this::armed);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking() || getActiveLevel(player) <= 0) {
-      return;
+    if (e.isSneaking() && BindingRoute.vanilla(player, RiftDeclarations.MAGNET)) {
+      armed(player);
     }
-    AdaptApi.scheduler().runEntity(player, () -> sweep(player), 1L);
+  }
+
+  private void armed(PlayerRef player) {
+    if (getActiveLevel(player) > 0) {
+      AdaptApi.scheduler().runEntity(player, () -> sweep(player), 1L);
+    }
   }
 
   /** Grinds the gear already lying in reach when the magnet is armed. */
@@ -135,6 +156,8 @@ public final class VoidGrind extends PairAbility<VoidGrind.Config> {
         continue;
       }
       experience += (int) Math.round(grindstoneExperience(item.item()) * share);
+      RiftFidelity.intoTear(this, item.item().copy(), item.location(), player.eyeLocation().add(0D, -0.5D, 0D)
+          .add(player.eyeLocation().direction().withY(0D).multiply(0.6D)), player);
       item.remove();
     }
     if (experience <= 0) {
@@ -154,7 +177,7 @@ public final class VoidGrind extends PairAbility<VoidGrind.Config> {
   /** A drop nobody threw holding enchanted gear that a grindstone would strip and that is not Soul Linked. */
   private boolean grindable(ItemEntityRef drop) {
     ItemRef item = drop.item();
-    return drop.thrower() == null && !nearDeath(drop.location()) && item != null && !item.isEmpty() && item.maxDamage() > 0 && !item.data().has(EnchantingSoulVault.TOKEN_KEY)
+    return drop.thrower() == null && !nearDeath(drop.location()) && item != null && !item.isEmpty() && item.maxDamage() > 0 && !EnchantingSoulVault.linked(item)
         && item.enchantments().keySet().stream().anyMatch((Id enchant) -> !EnchantingCurseCleansing.isCurse(enchant));
   }
 

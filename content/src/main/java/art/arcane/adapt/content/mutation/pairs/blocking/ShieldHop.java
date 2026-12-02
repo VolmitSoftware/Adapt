@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -61,9 +66,11 @@ public final class ShieldHop extends ShieldAbility<ShieldHop.Config> {
       return Outcome.MISSED;
     }
     double speed = byLevel(getConfig().hopBlocksByLevel, use.level()) * getConfig().speedPerBlock;
-    AdaptApi.scheduler().runEntity(p, () -> p.setVelocity(back.normalize().multiply(speed).withY(getConfig().lift)), 1);
+    if (!GuardFx.fire(p, BlockingDeclarations.KERNEL_HOP, use.level())) {
+      AdaptApi.scheduler().runEntity(p, () -> p.setVelocity(back.normalize().multiply(speed).withY(getConfig().lift)), 1);
+    }
     hopped.put(p.uuid(), System.currentTimeMillis() + getConfig().sprintWindowMillis);
-    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.CLOUD, 6, 0, 0.3D, 0.1D, 0.3D, 0.03D);
+    cue(p.location(), new FxCue(BlockingDeclarations.CUE_HOP_SPRING, FxArgs.builder().vector("direction", back).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.particle(Particles.CLOUD, 6, 0, 0.3D, 0.1D, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

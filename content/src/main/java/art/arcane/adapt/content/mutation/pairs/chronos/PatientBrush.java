@@ -1,12 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -14,10 +18,10 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBrushEvent;
 import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -79,7 +83,14 @@ public final class PatientBrush extends PairAbility<PatientBrush.Config> {
       return Outcome.MISSED;
     }
     Loc at = find.location();
-    at.world().dropItem(at.position(), find.item().copy());
+    ItemRef copy = find.item().copy();
+    Loc risen = at.add(0D, 0.8D, 0D);
+    if (ChronosFidelity.fly(copy, at, risen)) {
+      ChronosFidelity.accent(this, risen, ChronosCues.SAND_POUR, FxArgs.EMPTY, use.player());
+      AdaptApi.scheduler().runAt(at, () -> at.world().dropItem(risen.position(), copy), 8L);
+      return Outcome.INSTANT;
+    }
+    at.world().dropItem(at.position(), copy);
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.adaptation.architect.upgraded;
 
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -147,6 +154,10 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
     boolean started = BuildBatches.undo(player, owners, getUndoWindowMillis(level), getConfig().blocksPerTick, 0L,
         (BuildResult result) -> {
           forget(player, result.blocks());
+          cue(player.location().add(0, 1, 0), new FxCue(ArchitectDeclarations.Cues.UNDO,
+                  FxArgs.builder().integer("blocks", result.undone()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+              player, (FxEmitter fallback) -> {
+              });
           HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.upgrade.architect.wrecking_hand.undone").withMarkup("count", String.valueOf(result.undone())).resolve());
           cue(player, MutationCue.WORK);
         });
@@ -158,7 +169,7 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() != Hand.MAIN_HAND || !e.player().isSneaking()) {
+    if (e.hand() != Hand.MAIN_HAND || !(!BindingRoute.vanilla(e.player(), ArchitectDeclarations.BIND_WRECKING) ? BindingRoute.down(e.player(), ArchitectDeclarations.BIND_WRECKING) : e.player().isSneaking())) {
       return;
     }
     PlayerRef player = e.player();

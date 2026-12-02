@@ -1,11 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -15,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +44,7 @@ class KnockoutLoreTest {
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(FlyInPort.class);
     moves.close();
     bench.close();
   }
@@ -83,6 +90,26 @@ class KnockoutLoreTest {
 
     moves.kill(zombie);
 
+    assertThat(bench.world.experience()).isEmpty();
+  }
+
+  @Test
+  void theSiphonFliesToThePlayerBeforeTheExperienceLands() {
+    learn(1);
+    enchantedHelmet();
+    bench.player.setSprinting(true);
+    List<Integer> flown = new ArrayList<>();
+    AdaptPorts.install(FlyInPort.class, new FlyInPort() {
+      @Override
+      public boolean flyExperience(int experience, Loc from, EntityRef to, FlyInSpec spec) {
+        flown.add(experience);
+        return true;
+      }
+    });
+
+    moves.kill(zombie);
+
+    assertThat(flown).containsExactly(36);
     assertThat(bench.world.experience()).isEmpty();
   }
 }

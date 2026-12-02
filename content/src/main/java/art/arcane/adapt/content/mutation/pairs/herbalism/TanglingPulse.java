@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -89,9 +92,11 @@ public final class TanglingPulse extends PairAbility<TanglingPulse.Config> {
     }
     for (LivingRef mob : rooted.mobs()) {
       mob.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, getConfig().slowAmplifier));
-      fx(mob.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-          .particle(Particles.COMPOSTER, 6, 0, 0.1D, 0, 0.4D, 0.02D)
-          .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 0.7F);
+      HerbalismFidelity.layer(mob, "vine_wrap", null, getConfig().slowTicks);
+      HerbalismFidelity.cue(this, mob.location(), "vine_snare", FxArgs.EMPTY, FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fx) -> fx
+              .particle(Particles.COMPOSTER, 6, 0, 0.1D, 0, 0.4D, 0.02D)
+              .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 0.7F));
     }
     return Outcome.INSTANT;
   }

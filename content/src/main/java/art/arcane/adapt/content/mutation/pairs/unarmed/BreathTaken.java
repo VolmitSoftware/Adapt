@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -51,8 +54,8 @@ public final class BreathTaken extends PairAbility<BreathTaken.Config> {
     PlayerRef player = use.player();
     player.setRemainingAir(player.maximumAir());
     player.addEffect(EffectInstance.of(DOLPHINS_GRACE, byLevel(getConfig().graceTicksByLevel, use.level()), 0));
-    fx(player.location().add(0D, 1.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 10, 0.3D, 0.3D, 0.3D, 0.1D, 0D);
+    cue(player.location().add(0D, 1.5D, 0D), FxCue.of(UnarmedDeclarations.cue("breath_taken")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.BUBBLE, 10, 0.3D, 0.3D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

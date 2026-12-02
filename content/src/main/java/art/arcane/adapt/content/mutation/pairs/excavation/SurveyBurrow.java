@@ -8,12 +8,15 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.GeneratedStructure;
@@ -26,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * and is fused away inside a mutation, so the tunnel aims at the nearest structure in the loaded chunks around.
  */
 public final class SurveyBurrow extends PairAbility<SurveyBurrow.Config> {
+  private static final Rgb SURVEY = new Rgb(230, 200, 120);
   public SurveyBurrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
   }
@@ -60,6 +64,9 @@ public final class SurveyBurrow extends PairAbility<SurveyBurrow.Config> {
       return Outcome.MISSED;
     }
     int length = byLevel(getConfig().lengthByLevel, use.level());
+    Loc mouth = new Loc(world, shaft.x() + 0.5D, shaft.bottomY() + 1.5D, shaft.z() + 0.5D);
+    ExcavationFidelity.line(getId().toString(), "bearing", player, mouth,
+        mouth.add(bearing.x() * 8D, 0D, bearing.z() * 8D), SURVEY, 60);
     double x = shaft.x() + 0.5D;
     double z = shaft.z() + 0.5D;
     int y = shaft.bottomY();

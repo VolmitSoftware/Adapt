@@ -4,6 +4,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** {@link UiWorld} over the running client's level and main camera. */
@@ -28,5 +29,15 @@ public final class MinecraftUiWorld implements UiWorld {
         }
         Vec3 position = entity.getPosition(partialTick);
         return new UiEntityPose(position.x, position.y, position.z, entity.getBbWidth(), entity.getBbHeight());
+    }
+
+    @Override
+    public float[] health(int entityId) {
+        ClientLevel level = Minecraft.getInstance().level;
+        Entity entity = level == null ? null : level.getEntity(entityId);
+        if (!(entity instanceof LivingEntity living) || entity.isRemoved()) {
+            return null;
+        }
+        return new float[]{living.getHealth(), living.getMaxHealth()};
     }
 }

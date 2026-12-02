@@ -4,11 +4,13 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
+import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -30,6 +32,8 @@ import java.util.Map;
  * your compass at the nearest biome where that plant grows wild. The search reads the loaded land around you.
  */
 public final class NativeGround extends PairAbility<NativeGround.Config> {
+  private Subscription pulseHook = Subscription.NONE;
+
   private static final Map<String, List<String>> HOMES = Map.ofEntries(
       Map.entry("oak_sapling", List.of("forest", "plains")), Map.entry("birch_sapling", List.of("birch")),
       Map.entry("spruce_sapling", List.of("taiga", "grove")), Map.entry("jungle_sapling", List.of("jungle")),
@@ -54,8 +58,13 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (!PairFinds.pulseClick(e) || getActiveLevel(player) <= 0) {
+    if (PairFinds.pulseClick(e)) {
+      pulsed(e.player());
+    }
+  }
+
+  private void pulsed(PlayerRef player) {
+    if (getActiveLevel(player) <= 0) {
       return;
     }
     DiscoveryCartographerPulse pulse = PairAbility.owned(DiscoveryCartographerPulse.ID, DiscoveryCartographerPulse.class);
@@ -65,9 +74,14 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    pulseHook = DiscoveryCartographerPulse.PRESSES.after(this, this::pulsed);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+    MarkViews.clearViewer(getId().toString(), e.player().uuid());
   }
 
   @Override
@@ -82,8 +96,13 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
     Loc eye = player.eyeLocation();
     Vec3 direction = new Vec3(found.x() - eye.x(), 0D, found.z() - eye.z()).normalize();
     Loc start = eye.add(direction.multiply(0.65D));
-    ViewerDisplayPort.current().showLine(getId().toString(), "home", player, start, start.add(direction.multiply(6D)),
-        AdaptApi.platform().host().items().blockState(LINE_BLOCK), LINE, 0.08D, getConfig().lineTicks);
+    if (MarkViews.beam(getId().toString(), "home-beam", player, found, LINE, getConfig().lineTicks * 4)) {
+      DiscoverySixthSense.pointTowards(this, player, "home", direction.x(), direction.z(), Math.sqrt(found.distanceSquared(eye)),
+          getConfig().lineTicks);
+    } else {
+      MarkViews.line(getId().toString(), "home", player, start, start.add(direction.multiply(6D)),
+          AdaptApi.platform().host().items().blockState(LINE_BLOCK), LINE, 0.08D, getConfig().lineTicks);
+    }
     return Outcome.INSTANT;
   }
 
@@ -145,7 +164,8 @@ public final class NativeGround extends PairAbility<NativeGround.Config> {
 
   @Override
   public void unregister() {
-    ViewerDisplayPort.current().clearChannel(getId().toString());
+    pulseHook.cancel();
+    MarkViews.clearChannel(getId().toString());
     super.unregister();
   }
 

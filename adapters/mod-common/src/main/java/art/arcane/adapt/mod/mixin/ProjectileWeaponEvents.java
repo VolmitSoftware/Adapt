@@ -16,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.function.Consumer;
 
-/** Bow and crossbow shots, one event per projectile before it spawns; a cancelled shot uses no ammunition or durability. */
+/**
+ * Bow and crossbow shots, one event per projectile once it is aimed and before it spawns, so handlers read its real
+ * velocity; a cancelled shot uses no ammunition or durability, and a projectile a handler replaced never spawns.
+ */
 @Mixin(ProjectileWeaponItem.class)
 public abstract class ProjectileWeaponEvents {
     @WrapOperation(method = "shoot", at = @At(value = "INVOKE",
@@ -25,10 +28,12 @@ public abstract class ProjectileWeaponEvents {
                                       Operation<Projectile> original, @Local(argsOnly = true, ordinal = 0) LivingEntity shooter,
                                       @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true, ordinal = 0) ItemStack weapon,
                                       @Local(argsOnly = true, ordinal = 0) float power) {
-        if (EntityHooks.shooting(shooter, weapon, ammo, projectile, hand, power)) {
+        setup.accept(projectile);
+        if (EntityHooks.shooting(shooter, weapon, ammo, projectile, hand, power) || projectile.isRemoved()) {
             return projectile;
         }
-        return original.call(projectile, level, ammo, setup);
+        return original.call(projectile, level, ammo, (Consumer<Projectile>) (Projectile aimed) -> {
+        });
     }
 
     /** A shot a handler cancelled costs the weapon no durability. */

@@ -31,6 +31,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCapacity;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -39,6 +41,7 @@ import art.arcane.adapt.content.golem.GolemStatSource;
 import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -207,7 +210,8 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
   }
 
   void boost(MobRef golem, int ticks) {
-    golem.addEffect(EffectInstance.of(SPEED, ticks, SPEED_II_AMPLIFIER));
+    golem.addEffect(EffectInstance.of(SPEED, ticks, SPEED_II_AMPLIFIER).withParticles(!LayerPort.current().show(golem,
+        LayerSpec.of(GolemancyDeclarations.LAYER_OVERDRIVE).forTicks(ticks))));
   }
 
   static List<GolemStatDelta> frameStats(Config config, GolemBody body, int level) {

@@ -3,7 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -12,8 +13,10 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCurseOfFrailty;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -84,8 +87,9 @@ public final class MarkedAttacker extends PairAbility<MarkedAttacker.Config> {
     }
     int ticks = byLevel(getConfig().trailTicksByLevel, use.level());
     wounds.mark(player, attacker, ticks, getConfig().trailRange, MAX_TRACKED);
-    fx(attacker.location().add(0, attacker.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    TragoulCues.play(this, attacker, TragOulDeclarations.CUE_FRAILTY_DRIPS,
+        FxArgs.builder().number("h", attacker.height() + 0.3D).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 4, 0D, attacker.height() * 0.5D, 0D, 0.3D, 0D));
     return Outcome.lasting(attacker, ticks);
   }
 

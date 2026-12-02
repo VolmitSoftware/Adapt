@@ -3,10 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -21,7 +26,6 @@ import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
-import java.util.List;
 import java.util.ListIterator;
 import java.util.Set;
 
@@ -82,6 +86,9 @@ public final class HuntersRations extends PairAbility<HuntersRations.Config> {
   public Outcome run(BlockUse use) {
     int ticks = (int) (byLevel(getConfig().speedMillisByLevel, use.level()) / 50L);
     use.player().addEffect(EffectInstance.of(SPEED, ticks, getConfig().speedAmplifier));
+    cue(use.player(), FxCue.of(CraftingPairCues.HUNTERS_RATIONS), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

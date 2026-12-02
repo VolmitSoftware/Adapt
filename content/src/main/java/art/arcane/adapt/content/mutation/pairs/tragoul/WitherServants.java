@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.value.Id;
 
 /**
@@ -20,6 +21,11 @@ public final class WitherServants extends SkullServantAbility<WitherServants.Con
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(witherTicks(level) * 50D, 1), 1);
+  }
+
+  @Override
+  protected Id aura() {
+    return TragOulDeclarations.CUE_WITHER_SMOKE;
   }
 
   @Override

@@ -1,0 +1,58 @@
+{
+  "skill": "adapt:seaborne",
+  "color": "#5FD6E8",
+  "swaps": [
+    {
+      "vanilla": "minecraft:bubble",
+      "particle": "adapt:bubble_stream"
+    },
+    {
+      "vanilla": "minecraft:bubble_column_up",
+      "particle": "adapt:bubble_stream"
+    },
+    {
+      "vanilla": "minecraft:bubble_pop",
+      "particle": "adapt:bubble_stream"
+    },
+    {
+      "vanilla": "minecraft:splash",
+      "particle": "adapt:tide_glint"
+    },
+    {
+      "vanilla": "minecraft:dripping_water",
+      "particle": "adapt:tide_glint"
+    },
+    {
+      "vanilla": "minecraft:falling_water",
+      "particle": "adapt:tide_glint"
+    },
+    {
+      "vanilla": "minecraft:rain",
+      "particle": "adapt:tide_glint"
+    },
+    {
+      "vanilla": "minecraft:nautilus",
+      "particle": "adapt:tide_glint"
+    },
+    {
+      "vanilla": "minecraft:glow",
+      "particle": "adapt:tide_glint"
+    },
+    {
+      "vanilla": "minecraft:squid_ink",
+      "particle": "adapt:ink"
+    },
+    {
+      "vanilla": "minecraft:glow_squid_ink",
+      "particle": "adapt:ink"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:shock_arc"
+    },
+    {
+      "vanilla": "minecraft:dolphin",
+      "particle": "adapt:bubble_stream"
+    }
+  ]
+}

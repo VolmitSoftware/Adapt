@@ -3,13 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -31,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Assassinate's multiplier. The cooldown starts with the first mob of the wave and the rest of that wave shares it.
  */
 public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
+  private Subscription waveHook = Subscription.NONE;
+
   private static final long WAVE_MILLIS = 1500L;
   private final Launches launches = new Launches();
   private final Map<UUID, Wave> waves = new ConcurrentHashMap<>();
@@ -45,6 +51,17 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, "x" + Format.f(multiplier(level), 2), 1);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    waveHook = launches.follow(this);
+  }
+
+  @Override
+  public void unregister() {
+    waveHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -89,9 +106,10 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
 
   private void strike(PlayerRef player, EntityDamageByEntityEvent e, double multiplier) {
     e.setDamage(Math.min(getConfig().maxDamage, e.damage() * multiplier));
-    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-        .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.1D);
+    ExcavationFidelity.cue(this, e.entity().location().add(0D, 1D, 0D), "ambush_launch", FxArgs.EMPTY,
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
+            .particle(Particles.CRIT, 8, 0, 0.3D, 0, 0.3D, 0.1D));
   }
 
   /** Whether {@code target} cannot see the player: Stealth's detection rules, else it is not hunting the player. */

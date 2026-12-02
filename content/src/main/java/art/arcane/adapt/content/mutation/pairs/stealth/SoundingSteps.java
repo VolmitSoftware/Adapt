@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -91,8 +92,10 @@ public final class SoundingSteps extends PairAbility<SoundingSteps.Config> {
           }
           BlockRef block = center.relative(x, y, z);
           if (PickaxeVein.isOre(block.type())) {
-            ViewerDisplayPort.current().showBlock(getId().toString(), "ore-" + block.x() + ":" + block.y() + ":" + block.z(),
-                player, block.location(), block.state(), ORE_BLUE, getConfig().markerTicks);
+            if (!StealthFx.box(getId().toString(), player, block, ORE_BLUE, getConfig().markerTicks)) {
+              ViewerDisplayPort.current().showBlock(getId().toString(), "ore-" + block.x() + ":" + block.y() + ":" + block.z(),
+                  player, block.location(), block.state(), ORE_BLUE, getConfig().markerTicks);
+            }
             if (++shown >= getConfig().maxMarkers) {
               return shown;
             }

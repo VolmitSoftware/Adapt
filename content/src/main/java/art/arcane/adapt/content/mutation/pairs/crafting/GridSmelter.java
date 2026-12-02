@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -115,9 +120,12 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
         Refunds.give(player, e.currentItem().type(), extra);
       }
     }
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.FLAME, 4, 0, 0.2D, 0, 0.2D, 0.02D)
-        .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.6F, 1.2F);
+    Loc chest = player.location().add(0, 1, 0);
+    cue(chest, new FxCue(CraftingPairCues.GRID_SMELTER, FxArgs.builder().vector("bench", Refunds.bench(player).position()
+            .subtract(chest.position())).vector("direction", player.location().direction()).build()), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.FLAME, 4, 0, 0.2D, 0, 0.2D, 0.02D)
+            .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

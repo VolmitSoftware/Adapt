@@ -4,14 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,6 +37,7 @@ public final class ScarecrowDecoy extends PairAbility<ScarecrowDecoy.Config> {
   private static final Id FARMLAND = Id.minecraft("farmland");
 
   private final DecoyWatch watch = new DecoyWatch();
+  private Subscription decoyKey = Subscription.NONE;
 
   public ScarecrowDecoy(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("carved_pumpkin"));
@@ -50,7 +56,15 @@ public final class ScarecrowDecoy extends PairAbility<ScarecrowDecoy.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
+    spotted(e.player());
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    decoyKey = DecoyWatch.onKey(this, this::spotted);
+  }
+
+  private void spotted(PlayerRef player) {
     if (getActiveLevel(player) <= 0) {
       return;
     }
@@ -74,6 +88,7 @@ public final class ScarecrowDecoy extends PairAbility<ScarecrowDecoy.Config> {
       return Outcome.MISSED;
     }
     watch.spawned(player);
+    StealthKit.pose(decoy, DecoySpec.Pose.SCARECROW);
     int ticks = (int) Math.round(DecoyTime.ticks(player) * factor);
     int radius = byLevel(getConfig().radiusByLevel, use.level());
     BlockRef center = decoy.world().blockAt(decoy.location());
@@ -86,7 +101,8 @@ public final class ScarecrowDecoy extends PairAbility<ScarecrowDecoy.Config> {
       return;
     }
     grow(center, radius);
-    fx(center.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.VILLAGER_HAPPY, 4, radius * 0.5D);
+    cue(center.center(), FxCue.of(StealthDeclarations.cue("scarecrow_pulse")), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.burst(Particles.VILLAGER_HAPPY, 4, radius * 0.5D));
     AdaptApi.scheduler().runAt(center.location(), () -> pulse(player, decoy, center, radius, left - 1),
         getConfig().pulseTicks);
   }
@@ -113,6 +129,7 @@ public final class ScarecrowDecoy extends PairAbility<ScarecrowDecoy.Config> {
 
   @Override
   public void unregister() {
+    decoyKey.cancel();
     watch.clear();
     super.unregister();
   }

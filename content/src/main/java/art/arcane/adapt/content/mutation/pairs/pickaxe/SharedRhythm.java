@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -70,8 +73,10 @@ public final class SharedRhythm extends PairAbility<SharedRhythm.Config> {
       if (item != null && ItemKinds.isShovel(item) && item.damage() > 0) {
         item.setDamage(Math.max(0, item.damage() - amount));
         player.inventory().setItem(slot, item);
-        fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-            .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.2D, 0.02D);
+        AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_SLOT_HOP, FxArgs.EMPTY, FxPriority.AMBIENT,
+            FxKind.AESTHETIC, player,
+            () -> fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+            .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.2D, 0.02D));
         return Outcome.INSTANT;
       }
     }

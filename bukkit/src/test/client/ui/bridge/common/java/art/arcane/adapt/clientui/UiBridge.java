@@ -306,7 +306,7 @@ public final class UiBridge {
                 for (int index = 0; index < presses.length; index++) {
                     presses[index] = offsets.get(index).getAsLong();
                 }
-                Gameplay.jumpSequence(presses, Json.integer(input, "tap", 2));
+                Gameplay.jumpSequence(client, Json.string(input, "action", "jump"), presses, Json.integer(input, "tap", 2));
                 request.result().complete(ok());
             }
             case "trace-entities" -> {

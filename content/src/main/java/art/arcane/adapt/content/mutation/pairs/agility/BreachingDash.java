@@ -1,5 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
+import java.util.List;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -29,7 +36,8 @@ import art.arcane.adapt.platform.world.BlockRef;
  * going, each block breaking as a pickaxe would break it and wearing the pickaxe.
  */
 public final class BreachingDash extends PairAbility<BreachingDash.Config> {
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private static final Id CUE = Id.adapt("agility/breaching_dash");
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
 
   public BreachingDash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_pickaxe"));
@@ -47,16 +55,20 @@ public final class BreachingDash extends PairAbility<BreachingDash.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0 && ItemKinds.isPickaxe(e.player().inventory().mainHand())) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    if (dashes.dashed(e)) {
-      fire(e.player(), null, e.player().location(), false);
-    }
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return getActiveLevel(player) > 0 && ItemKinds.isPickaxe(player.inventory().mainHand());
+  }
+
+  private void onDash(PlayerRef player) {
+    fire(player, null, player.location(), false);
   }
 
   @Override
@@ -99,7 +111,7 @@ public final class BreachingDash extends PairAbility<BreachingDash.Config> {
         }
       }
       if (broke) {
-        player.setVelocity(new Vec3(direction.x() * speed, player.velocity().y(), direction.z() * speed));
+        MotionPush.velocity(player, new Vec3(direction.x() * speed, player.velocity().y(), direction.z() * speed));
       }
       AdaptApi.scheduler().runEntity(player, this::step, 1L);
     }
@@ -111,10 +123,13 @@ public final class BreachingDash extends PairAbility<BreachingDash.Config> {
           || getActiveBlockBreakLevel(player, block.location()) <= 0) {
         return false;
       }
-      fx(block.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+      cue(block.center(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).id("block", block.type()).number("dx", direction.x()).number("dz", direction.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
           .particle(Particles.blockCrack(block.state()), 8, 0D, 0.2D, 0D, 0.3D, 0.05D)
-          .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.9F);
-      block.breakNaturally(pick);
+          .sound(Sounds.BLOCK_STONE_BREAK, 0.8F, 0.9F));
+      if (!BreakWavePort.current().start(player, List.of(block),
+          new BreakWaveSpec(1, 2, (BlockRef broken) -> broken.breakNaturally(pick), null))) {
+        block.breakNaturally(pick);
+      }
       damageHand(player, 1);
       return true;
     }

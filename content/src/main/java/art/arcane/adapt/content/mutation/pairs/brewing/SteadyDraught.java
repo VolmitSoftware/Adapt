@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -14,7 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -86,14 +90,18 @@ public final class SteadyDraught extends PairAbility<SteadyDraught.Config> {
     PlayerRef player = use.player();
     AdaptAttributeService attributes = AdaptAttributeService.get();
     String owner = getId().toString();
-    attributes.applyTimed(player, owner, "brace", Attributes.KNOCKBACK_RESISTANCE, 1D, AttributeOperation.ADD_VALUE, ticks);
-    attributes.applyTimed(player, owner, "blast", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1D,
-        AttributeOperation.ADD_VALUE, ticks);
+    if (!BrewingDeclarations.registered()) {
+      attributes.applyTimed(player, owner, "brace", Attributes.KNOCKBACK_RESISTANCE, 1D, AttributeOperation.ADD_VALUE, ticks);
+      attributes.applyTimed(player, owner, "blast", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1D,
+          AttributeOperation.ADD_VALUE, ticks);
+    }
     attributes.applyTimed(player, owner, "fall", Attributes.SAFE_FALL_DISTANCE, getConfig().safeFallBlocks,
         AttributeOperation.ADD_VALUE, ticks);
     HudStatus.duration(player.uuid(), this, System.currentTimeMillis(), ticks * 50L);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.END_ROD, 8, 0.4D, 0.2D, 0.4D, 0.01D, 0D);
+    Brews.mark(player, AdaptIds.Effects.STEADY_FOOTING, (int) ticks, 1);
+    cue(player.location(), FxCue.of(BrewingDeclarations.Cues.STEADY_STANCE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.END_ROD, 8, 0.4D, 0.2D, 0.4D, 0.01D, 0D));
     return Outcome.INSTANT;
   }
 

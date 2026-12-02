@@ -4,17 +4,28 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -24,6 +35,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -31,6 +43,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Pickaxes leading Ranged, second ability: Ore Chisel's air click sends a stone chip to chisel a far ore. */
 public final class ChiselShot extends PairAbility<ChiselShot.Config> {
   static final double ARM_REACH = 5D;
+
+  private Subscription key = Subscription.NONE;
 
   public ChiselShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
@@ -46,13 +60,30 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     return true;
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.CHISEL, (PlayerRef player) -> pressed(player));
+  }
+
+  @Override
+  public void unregister() {
+    key.cancel();
+    key = Subscription.NONE;
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)
-        || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
-        || PickaxeSignals.active(PickaxeSignals.ORE_CHISEL, player) == null) {
+    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.CHISEL) || e.action() != InteractAction.RIGHT_CLICK_AIR
+        || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
+      return;
+    }
+    pressed(e.player());
+  }
+
+  private void pressed(PlayerRef player) {
+    if (!player.isOnline() || getActiveLevel(player) <= 0 || !PickaxeSignals.chiselKey(player)) {
       return;
     }
     double reach = ARM_REACH + byLevel(getConfig().extraReachByLevel, getActiveLevel(player));
@@ -82,6 +113,9 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     player.inventory().setMainHand(hand);
     Loc eye = player.eyeLocation();
     Loc center = target.center();
+    if (BoltPort.current().available() && shoot(player, eye, center, chip)) {
+      return Outcome.INSTANT;
+    }
     fx(eye, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .line(Particles.CRIT, center.x(), center.y(), center.z(), 12)
         .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F);
@@ -92,6 +126,34 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
     }
     return Outcome.INSTANT;
+  }
+
+  private boolean shoot(PlayerRef player, Loc eye, Loc center, ItemRef chip) {
+    Vec3 path = center.position().subtract(eye.position());
+    if (path.lengthSquared() < 1.0E-6D) {
+      return false;
+    }
+    BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .gravity(0.01D)
+        .lifetimeTicks(30)
+        .trail(AdaptParticles.ROCK_CHIP.type())
+        .onHit((BoltHit hit) -> {
+          hit.bolt().remove();
+          if (hit.block() != null && ThreadLocalRandom.current().nextDouble() < getConfig().chipChance) {
+            hit.block().world().dropItemNaturally(center.position(), chip);
+            cue(hit.at(), new FxCue(PickaxesDeclarations.CUE_CHIP_POP, FxArgs.builder().id("block", hit.block().type())
+                    .vector("toward", eye.position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+                (FxEmitter fallback) -> fallback
+                .particle(Particles.itemCrack(chip), 10, 0, 0, 0, 0.1D, 0.1D)
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
+          }
+        })
+        .build();
+    if (BoltPort.current().fire(player, eye, path.normalize().multiply(1.6D), spec).isEmpty()) {
+      return false;
+    }
+    fx(eye, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F);
+    return true;
   }
 
   @ConfigDescription("Ore Chisel's air click reaches a far ore and chisels it where it sits.")

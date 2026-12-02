@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.adaptation.axe.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -17,6 +23,8 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
 import art.arcane.adapt.content.adaptation.axe.AxeSmash;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -42,6 +50,7 @@ import java.util.List;
  */
 public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
   public static final Id ID = Id.adapt("axes/upgrade/worldsplitter");
+  private static final FxArgs HEAVY = FxArgs.builder().flag("heavy", true).build();
 
   private final AxeSmash smasher = new AxeSmash(this,
       (PlayerRef player, List<LivingRef> hits) -> {
@@ -78,27 +87,38 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
 
     @Override
     public void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks) {
-      timeline(axe, FxKind.AESTHETIC, owner)
-          .duration(flightTicks)
-          .priority(FxPriority.TRAIL)
-          .cullRadius(40)
-          .frame((f, tick, progress) -> f.particle(Particles.CRIT, 2, 0D, 0D, 0D, 0.08D, 0.0D))
-          .start();
+      FxAttach trail = Fx.attach(Worldsplitter.this, axe, new FxCue(AxesDeclarations.CUE_THROW_TRAIL, HEAVY), FxKind.AESTHETIC, owner);
+      if (trail.active()) {
+        AdaptApi.scheduler().runEntity(axe, trail::end, flightTicks, trail::end);
+      } else {
+        timeline(axe, FxKind.AESTHETIC, owner)
+            .duration(flightTicks)
+            .priority(FxPriority.TRAIL)
+            .cullRadius(40)
+            .frame((f, tick, progress) -> f.particle(Particles.CRIT, 2, 0D, 0D, 0D, 0.08D, 0.0D))
+            .start();
+      }
     }
 
     @Override
     public void breakFx(PlayerRef owner, Loc impact) {
-      fx(impact, FxPriority.TRANSITION, FxKind.AESTHETIC, owner).burst(Particles.SMOKE, 6, 0.25D);
+      Fx.cue(Worldsplitter.this, impact, new FxCue(AxesDeclarations.CUE_AXE_SHATTER, HEAVY),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback.burst(Particles.SMOKE, 6, 0.25D));
     }
 
     @Override
     public void hitFx(PlayerRef owner, LivingRef target) {
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 8, 0.35D);
+      Fx.cue(Worldsplitter.this, target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_THROW_HIT, FxArgs.builder().flag("heavy", true)
+              .vector("direction", AxeThrow.hitDirection(owner, target)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 8, 0.35D));
     }
 
     @Override
     public void returnFx(PlayerRef owner) {
-      fx(owner.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, owner).burst(Particles.ENCHANT, 8, 0.3D);
+      Fx.cue(Worldsplitter.this, owner.eyeLocation(), new FxCue(AxesDeclarations.CUE_THROW_RETURN, HEAVY),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback.burst(Particles.ENCHANT, 8, 0.3D));
     }
 
     @Override
@@ -141,7 +161,8 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
 
   @Override
   protected List<PlayerPreference<?>> upgradePreferences() {
-    return List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.IGNORE_PASSIVE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.IGNORE_PASSIVE),
+        AxePreferences.SNEAK);
   }
 
   @Override
@@ -204,11 +225,13 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
 
     double damage = getSmashDamage(level);
     double radius = getSmashRadius(level);
-    fx(impact, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner)
-        .ring(Particles.POOF, radius, (int) Math.min(32D, Math.max(10D, radius * 4D)), 0.2D)
-        .burst(Particles.EXPLOSION, 1, 0D);
-    smasher.smash(owner, impact, radius, damage, damage * getConfig().smashEdgeDamageRatio,
+    boolean rippled = smasher.smash(owner, impact, radius, damage, damage * getConfig().smashEdgeDamageRatio,
         getConfig().smashForce, getConfig().ignorePassiveMobs || preferenceEnabled(owner, AxePreferences.IGNORE_PASSIVE));
+    if (!rippled) {
+      fx(impact, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner)
+          .ring(Particles.POOF, radius, (int) Math.min(32D, Math.max(10D, radius * 4D)), 0.2D)
+          .burst(Particles.EXPLOSION, 1, 0D);
+    }
     cue(owner, MutationCue.FIGHT);
   }
 

@@ -6,6 +6,7 @@ import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.content.golem.GolemContext;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -18,7 +19,9 @@ final class HarvestFeedback {
   private HarvestFeedback() {
   }
 
-  static void play(Adaptation<?> source, PlayerRef owner, Loc at, Kind kind) {
+  static void play(Adaptation<?> source, GolemContext golem, Loc at, Kind kind) {
+    PlayerRef owner = golem.owner();
+    GolemWorkMotion.swing(source, golem, at);
     Id sound = switch (kind) {
       case HARVEST -> Sounds.BLOCK_CROP_BREAK;
       case PICK -> Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES;

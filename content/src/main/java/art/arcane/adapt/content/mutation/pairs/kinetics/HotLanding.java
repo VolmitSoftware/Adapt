@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -24,6 +30,7 @@ import java.util.Set;
 
 /** Kinetics leading Nether, first ability: a smash on Nether ground throws a ring of fire and sets what it throws burning. */
 public final class HotLanding extends PairAbility<HotLanding.Config> {
+  private static final Id CUE_RIPPLE = Id.adapt("kinetics/hot_ripple");
   private static final Id FIRE = Id.minecraft("fire");
   private static final Set<String> NETHER_GROUND = Set.of("netherrack", "basalt", "polished_basalt", "smooth_basalt",
       "magma_block", "blackstone", "soul_soil", "crimson_nylium", "warped_nylium");
@@ -72,6 +79,9 @@ public final class HotLanding extends PairAbility<HotLanding.Config> {
       return Outcome.MISSED;
     }
     int radius = byLevel(getConfig().ringRadiusByLevel, use.level());
+    ShockPort.current().shock(ground.center().add(0D, 0.6D, 0D), new ShockSpec(radius, 0.8D, 6, p));
+    cue(ground.center().add(0D, 0.6D, 0D), new FxCue(CUE_RIPPLE, KineticsKit.args(this).number("radius", radius).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     int lit = 0;
     for (int i = 0; i < RING_POINTS; i++) {
       double angle = (Math.PI * 2D * i) / RING_POINTS;

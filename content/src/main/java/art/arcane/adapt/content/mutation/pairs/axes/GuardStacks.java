@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 
 import java.util.Map;
@@ -34,6 +36,7 @@ final class GuardStacks {
   static int add(PlayerRef player, int cap) {
     int next = Math.min(cap, held(player) + 1);
     STACKS.put(player.uuid(), new Held(next, System.currentTimeMillis() + FADE_MILLIS));
+    AxeFidelity.layer(player, AxesDeclarations.LAYER_GUARD_NOTCH, next, (int) (FADE_MILLIS / 50L));
     return next;
   }
 
@@ -41,6 +44,9 @@ final class GuardStacks {
   static int spend(PlayerRef player) {
     int held = held(player);
     STACKS.remove(player.uuid());
+    if (held > 0) {
+      AxeFidelity.layer(player, AxesDeclarations.LAYER_GUARD_NOTCH, 0, 0);
+    }
     return held;
   }
 

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.sword.SwordsHamstring;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +28,7 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.world.TimePort;
 
 /**
  * Swords leading Chronos, second ability: Hamstring slows build up like Aberrant Touch stacks, and enough of them on
@@ -86,9 +90,12 @@ public final class RootingHamstring extends PairAbility<RootingHamstring.Config>
       return Outcome.MISSED;
     }
     int ticks = (int) Math.max(1L, byLevel(getConfig().rootMillisByLevel, use.level()) / 50L);
-    ChronosRoot.root(target, ticks, getConfig().rootAmplifier);
-    fx(target.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player())
-        .particle(Particles.REVERSE_PORTAL, 10, 0.3D, 0.1D, 0.3D, 0.02D, 0D);
+    TimePort time = TimePort.current();
+    if (!time.entitiesAvailable() || !time.scale(target, 0D, ticks)) {
+      ChronosRoot.root(target, ticks, getConfig().rootAmplifier);
+    }
+    cue(target.location().add(0, 0.2D, 0), FxCue.of(SwordsPairCues.ROOTING_HAMSTRING), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(), (FxEmitter emitter) -> emitter
+        .particle(Particles.REVERSE_PORTAL, 10, 0.3D, 0.1D, 0.3D, 0.02D, 0D));
     return Outcome.lasting(target, ticks);
   }
 

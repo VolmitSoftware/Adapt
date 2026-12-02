@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -11,6 +10,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.platform.entity.PlayerRef;
 
 /** Hand wraps: leather wound for the off hand, worn down by punches; Hand Wraps makes them, its partners read them. */
 final class Wraps {
@@ -24,10 +26,20 @@ final class Wraps {
 
   /** Fresh wraps lasting {@code punches}. */
   static ItemRef create(int punches) {
-    ItemRef wraps = AdaptApi.platform().host().items().create(BASE, 1);
+    ItemRef wraps = CraftingDeclarations.stack(CraftingDeclarations.HAND_WRAPS, BASE);
     wraps.setDisplayName(TextFormat.WHITE + Text.key(NAME_KEY).resolve());
     wraps.data().set(MAX, punches);
     return withLeft(wraps, punches);
+  }
+
+  /**
+   * Draws worn wraps around the player's bare hands, frayed as the punches run out: the value is the share left in
+   * percent.
+   */
+  static boolean show(PlayerRef player, ItemRef wraps) {
+    int top = max(wraps);
+    return is(wraps) && FidelityKit.carried(player, CraftingDeclarations.LAYER_HAND_WRAPS, wraps,
+        top <= 0 ? 0 : (100 * left(wraps)) / top, 0);
   }
 
   static boolean is(@Nullable ItemRef item) {

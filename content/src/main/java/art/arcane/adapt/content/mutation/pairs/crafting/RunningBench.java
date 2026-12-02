@@ -1,15 +1,24 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class RunningBench extends PairAbility<RunningBench.Config> {
   private final Set<UUID> crafting = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Long> heldUntil = playerState();
+  private Subscription stationKey = Subscription.NONE;
 
   public RunningBench(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
@@ -44,15 +54,27 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    stationKey = BindingRoute.on(this, CraftingDeclarations.BIND_PORTABLE_STATION, (PlayerRef p) -> opened(p));
+  }
+
+  @Override
   public void unregister() {
+    stationKey.cancel();
     crafting.clear();
     super.unregister();
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (PortableUse.opens(e) && e.player().isSprinting() && getActiveLevel(e.player()) > 0) {
-      crafting.add(e.player().uuid());
+    if (PortableUse.clicks(e)) {
+      opened(e.player());
+    }
+  }
+
+  private void opened(PlayerRef player) {
+    if (PortableUse.opens(player) && player.isSprinting() && getActiveLevel(player) > 0) {
+      crafting.add(player.uuid());
     }
   }
 
@@ -80,6 +102,10 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
     heldUntil.put(player.uuid(), next);
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "held", Attributes.ARMOR, getConfig().armor,
         AttributeOperation.ADD_VALUE, (int) ((next - now) / 50L));
+    cue(player, new FxCue(CraftingPairCues.RUNNING_BENCH, FxArgs.builder().integer("flecks", (int) Math.min(8L, (next - now) / 1000L + 1L))
+            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

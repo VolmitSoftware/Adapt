@@ -10,6 +10,7 @@ import art.arcane.adapt.mod.feature.mixin.ShapelessRecipeAccess;
 import art.arcane.adapt.mod.platform.ModHosts;
 import art.arcane.adapt.mod.platform.ModPlatform;
 import art.arcane.adapt.mod.platform.ModRefs;
+import art.arcane.adapt.mod.registry.ModBrewing;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
@@ -289,6 +290,10 @@ public final class ModRecipeHost implements HostRecipes {
             } catch (RuntimeException failure) {
                 LOGGER.warn("Skipped recipe {}: {}", spec.key(), failure.getMessage());
             }
+        }
+        for (RecipeHolder<?> brewing : ModBrewing.recipes()) {
+            ours.add(brewing);
+            ourKeys.add(brewing.id());
         }
         boolean changed = !ours.isEmpty();
         List<RecipeHolder<?>> merged = new ArrayList<>(loaded.values().size() + ours.size());

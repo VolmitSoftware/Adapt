@@ -3,10 +3,18 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -68,7 +76,8 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
       return;
     }
     graveReady.put(player.uuid(), now + getConfig().graveCooldownMillis);
-    EntityRef grave = Graves.raise(player, e.block().location(), true);
+    HudStatus.cooldown(player, this, getConfig().graveCooldownMillis);
+    EntityRef grave = Graves.raise(this, player, e.block().location(), true);
     if (grave instanceof LivingRef living) {
       fire(player, living, living.location(), false, new Grave(living));
     }
@@ -98,8 +107,13 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
   public Outcome run(BlockUse use) {
     Grave grave = context(Grave.class);
     if (grave != null) {
-      return Pets.send(use.player(), grave.mob(), byLevel(getConfig().petsByLevel, use.level()), getConfig().petRadius) > 0
-          ? Outcome.INSTANT : Outcome.MISSED;
+      int sent = 0;
+      for (MobRef pet : Pets.near(use.player(), getConfig().petRadius, byLevel(getConfig().petsByLevel, use.level()))) {
+        pet.setTarget(grave.mob());
+        Fx.attach(this, pet, FxCue.of(ExcavationFidelity.cueId("bone_trail")), FxKind.AESTHETIC, use.player());
+        sent++;
+      }
+      return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;
     }
     PetKill kill = context(PetKill.class);
     if (kill == null) {
@@ -110,6 +124,9 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
       return Outcome.MISSED;
     }
     ExcavationFinds.unearthBones(this, use.player(), kill.at(), roll);
+    ExcavationFidelity.cue(this, kill.at().add(0D, 0.4D, 0D), "bone_payout", FxArgs.EMPTY, FxPriority.TRANSITION,
+        FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+        });
     return Outcome.INSTANT;
   }
 

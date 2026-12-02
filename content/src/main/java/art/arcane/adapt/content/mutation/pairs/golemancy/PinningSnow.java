@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -69,7 +72,8 @@ public final class PinningSnow extends PairAbility<PinningSnow.Config> {
     }
     pinned.start(target.uuid(), System.currentTimeMillis(), getConfig().reapplyMillis);
     target.addEffect(EffectInstance.of(SLOWNESS, ticks, pinning.getAmplifier(pinLevel)));
-    fx(target.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SNOWFLAKE, 6, 0.3D);
+    cue(target.location().add(0, 0.5D, 0), new FxCue(Id.adapt("golemancy/pin_snow"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.SNOWFLAKE, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

@@ -27,6 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -39,6 +42,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.item.MaxDurability;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -71,6 +75,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 
 public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Config> {
@@ -318,7 +323,9 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     if (gotAttribute) {
       lore.add(edgeLine());
     }
-    forged.setLore(lore);
+    if (!stamp(forged, new CraftingDeclarations.Masterwork(bonus, gotAttribute, 0))) {
+      forged.setLore(lore);
+    }
     byte flags = MASTERWORK_FLAG;
     if (gotAttribute) {
       flags |= ATTRIBUTE_FLAG;
@@ -389,7 +396,10 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     if (edge) {
       lore.add(edgeLine());
     }
-    reforged.setLore(lore);
+    if (!stamp(reforged,
+        new CraftingDeclarations.Masterwork(bonus, edge, reforges(gear) + 1))) {
+      reforged.setLore(lore);
+    }
     byte reforgedFlags = (byte) (MASTERWORK_FLAG | (flags & ENCHANT_FLAG) | (edge ? ATTRIBUTE_FLAG : 0)
         | (masterwork ? 0 : CONVERTED_FLAG));
     reforged.data().set(MASTERWORK_KEY, reforgedFlags);
@@ -438,7 +448,9 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       stripped.removeAttributeModifier(isTool(stripped.type()) ? Attributes.ATTACK_DAMAGE : Attributes.ARMOR, ATTRIBUTE_KEY);
       lore.remove(edgeLine());
     }
-    stripped.setLore(lore);
+    if (!CraftingDeclarations.MASTERWORK.remove(stripped)) {
+      stripped.setLore(lore);
+    }
     stripped.data().set(MASTERWORK_KEY, (byte) ((flags & ENCHANT_FLAG) | CONVERTED_FLAG));
     stripped.data().remove(BONUS_KEY);
     return stripped;
@@ -469,7 +481,10 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       applyAttribute(applied, tool);
       lore.add(edgeLine());
     }
-    applied.setLore(lore);
+    if (!stamp(applied,
+        new CraftingDeclarations.Masterwork(extra, bonus.edge(), reforges(applied)))) {
+      applied.setLore(lore);
+    }
     byte flags = flags(applied);
     applied.data().set(MASTERWORK_KEY, (byte) (MASTERWORK_FLAG | (flags & (ENCHANT_FLAG | CONVERTED_FLAG))
         | (bonus.edge() ? ATTRIBUTE_FLAG : 0)));
@@ -560,10 +575,12 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
 
   private void playForgeEffect(PlayerRef p, boolean gotAttribute, boolean gotEnchant) {
     float chimePitch = gotAttribute ? 1.9F : gotEnchant ? 1.65F : 1.4F;
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .burst(Particles.CRIT, 8, 0.2D)
-        .particle(Particles.ENCHANT, 10, 0, 0.3D, 0, 0.4D, 0.4D)
-        .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch);
+    cue(p.location().add(0, 1, 0), new FxCue(CraftingPairCues.MASTERWORK_ROLL, FxArgs.builder().flag("attribute", gotAttribute)
+            .flag("enchant", gotEnchant).number("pitch", chimePitch).vector("direction", p.location().direction()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .burst(Particles.CRIT, 8, 0.2D)
+            .particle(Particles.ENCHANT, 10, 0, 0.3D, 0, 0.4D, 0.4D)
+            .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch));
   }
 
   /** A tool, an armor piece, or wolf armor: the one pet body armor that wears down. */
@@ -579,6 +596,19 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
 
   private static ItemOps items() {
     return AdaptApi.platform().host().items();
+  }
+
+  /**
+   * Writes the masterwork component and gives the item its tier glint, bronze, silver or gold for a plain roll, an edge
+   * and a reforge; false where components are not registered, so the caller writes lore instead.
+   */
+  public static boolean stamp(ItemRef item, CraftingDeclarations.Masterwork masterwork) {
+    if (!CraftingDeclarations.MASTERWORK.write(item, masterwork)) {
+      return false;
+    }
+    int tier = masterwork.reforges() > 0 ? 3 : masterwork.edge() ? 2 : 1;
+    ItemVariants.apply(item, ItemVariants.MASTERWORK.get(tier - 1));
+    return true;
   }
 
   @ConfigDescription("Each crafted tool and armor piece independently rolls variable bonus durability, a minor beneficial enchantment, and a full-level attribute bonus.")

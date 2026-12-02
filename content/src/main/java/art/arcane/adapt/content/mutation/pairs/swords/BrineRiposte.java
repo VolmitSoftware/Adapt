@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -52,8 +55,9 @@ public final class BrineRiposte extends PairAbility<BrineRiposte.Config> {
     if (player.health() <= before) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-        .particle(Particles.SPLASH, 12, 0.3D, 0.4D, 0.3D, 0.1D, 0D);
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsPairCues.BRINE_RIPOSTE), FxPriority.COMBAT, FxKind.FUNCTIONAL, player,
+        (FxEmitter emitter) -> emitter
+        .particle(Particles.SPLASH, 12, 0.3D, 0.4D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

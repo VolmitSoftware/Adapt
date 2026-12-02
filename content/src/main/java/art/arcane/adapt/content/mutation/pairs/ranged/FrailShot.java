@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -52,7 +53,9 @@ public final class FrailShot extends PairAbility<FrailShot.Config> {
     }
     target.addEffect(EffectInstance.of(WEAKNESS, byLevel(getConfig().weaknessTicksByLevel, use.level()),
         getConfig().weaknessAmplifier));
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SMOKE, 6, 0.3D);
+    if (!ArrowShots.layer(target, RangedFidelity.LAYER_FRAILTY, 0, byLevel(getConfig().weaknessTicksByLevel, use.level()))) {
+      fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SMOKE, 6, 0.3D);
+    }
     return Outcome.INSTANT;
   }
 

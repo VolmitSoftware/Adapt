@@ -5,6 +5,9 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -26,6 +30,7 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class JetPunch extends PairAbility<JetPunch.Config> {
   public JetPunch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_crystals"));
+    SeaborneKit.onJet(this, this::jet);
   }
 
   @Override
@@ -35,11 +40,15 @@ public final class JetPunch extends PairAbility<JetPunch.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !SeaborneKit.jetted(e) || !player.inventory().mainHand().isEmpty()) {
+    if (SeaborneKit.jetted(e)) {
+      jet(e.player(), e.player().velocity().normalize());
+    }
+  }
+
+  private void jet(PlayerRef player, Vec3 heading) {
+    if (getActiveLevel(player) <= 0 || !player.inventory().mainHand().isEmpty()) {
       return;
     }
-    Vec3 heading = player.velocity().normalize();
     SeaborneKit.followJet(player, getConfig().watchTicks, (int tick) -> {
       for (LivingRef mob : SeaborneKit.around(player, player.location(), getConfig().reach)) {
         if (canDamageTarget(player, mob)) {
@@ -64,9 +73,9 @@ public final class JetPunch extends PairAbility<JetPunch.Config> {
       AbilityDamage.deal(target, damage, player);
       target.setVelocity(heading.multiply(getConfig().knockback).withY(0.3D));
     });
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.JET_PUNCH_IMPACT, FxArgs.builder().vector("direction", heading).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.SPLASH, 16, 0D, 0D, 0D, 0.5D, 0.1D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1F, 0.8F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1F, 0.8F));
     return Outcome.INSTANT;
   }
 

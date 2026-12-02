@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -29,6 +33,7 @@ import java.util.UUID;
  * a jump long and high enough to clear it.
  */
 public final class GapVault extends PairAbility<GapVault.Config> {
+  private static final Id CUE = Id.adapt("agility/gap_vault");
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id FIRE = Id.minecraft("fire");
   private static final Id SOUL_FIRE = Id.minecraft("soul_fire");
@@ -67,12 +72,12 @@ public final class GapVault extends PairAbility<GapVault.Config> {
     }
     look = look.normalize();
     double forward = getConfig().forwardBase + (gap * getConfig().forwardPerBlock);
-    player.setVelocity(new Vec3(look.x() * forward, getConfig().liftBase + (gap * getConfig().liftPerBlock),
+    MotionPush.velocity(player, new Vec3(look.x() * forward, getConfig().liftBase + (gap * getConfig().liftPerBlock),
         look.z() * forward));
     vaultedAt.put(player.uuid(), AgilityMoves.now());
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).number("dx", look.x() * gap).number("dz", look.z() * gap).integer("gap", gap).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.FLAME, 6, 0.3D)
-        .sound(Sounds.ENTITY_RABBIT_JUMP, 0.8F, 0.8F);
+        .sound(Sounds.ENTITY_RABBIT_JUMP, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

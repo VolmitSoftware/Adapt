@@ -25,6 +25,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LastDamage;
@@ -104,15 +108,17 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
     e.setDamage(e.damage() + (UnarmedStrike.fist(e, p) * getDamage(factor)));
     Loc impact = e.entity().location().add(0, 1.0D, 0);
     Vec3 look = p.location().direction();
-    fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.CRIT, 12, 0, 0, 0, 0.2D, 0.1D)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-        .trail(Particles.CRIT, look.x(), look.y(), look.z(), 1.2D, 6)
-        .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F, Sounds.BLOCK_BASALT_BREAK, 0.9F, 0.55F);
+    cue(impact, new FxCue(UnarmedDeclarations.cue("sucker_punch"), starArgs(factor).entity("victim", e.entity().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.particle(Particles.CRIT, 12, 0, 0, 0, 0.2D, 0.1D)
+            .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
+            .trail(Particles.CRIT, look.x(), look.y(), look.z(), 1.2D, 6)
+            .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.8F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.4F, Sounds.BLOCK_BASALT_BREAK, 0.9F, 0.55F));
     xp(p, 6.221 * e.damage(), "sucker-punch");
     addStat(p, "unarmed.sucker-punch.sucker-punches", 1);
     if (e.damage() > 5) {
       xp(p, 0.42 * e.damage(), "bonus-damage");
+    }
+    if (e.damage() > 5 && !UnarmedFx.registered()) {
       timeline(e.entity().location().add(0, 1.0D, 0), FxKind.AESTHETIC, p)
           .duration(4)
           .priority(FxPriority.COMBAT)
@@ -133,10 +139,14 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
       if (victim.maxHealth() <= last.finalDamage()) {
         addStat(p, "unarmed.sucker-punch.one-punch-kills", 1);
         Loc ko = victim.location().add(0, 1.0D, 0);
-        fx(ko, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
-            .burst(Particles.CRIT, 24, 0.4D)
-            .chord(Sounds.ITEM_TOTEM_USE, 0.5F, 1.9F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.6F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.8F);
+        cue(ko, new FxCue(UnarmedDeclarations.cue("knockout"), FxArgs.builder().entity("victim", victim.uuid()).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, p,
+            (FxEmitter fx) -> fx.particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
+                .burst(Particles.CRIT, 24, 0.4D)
+                .chord(Sounds.ITEM_TOTEM_USE, 0.5F, 1.9F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.6F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.8F));
+        if (UnarmedFx.registered()) {
+          return;
+        }
         timeline(victim.location(), FxKind.AESTHETIC, p)
             .duration(6)
             .priority(FxPriority.TRANSITION)
@@ -149,6 +159,11 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
   /** A sprinting hit with an empty main hand, the punch Sucker Punch and Titan Fists' sprint punch reward. */
   public static boolean isSuckerPunch(PlayerRef p) {
     return p.isSprinting() && p.inventory().mainHand().type().isAir();
+  }
+
+  /** The impact star's ray length {@code r}, growing with {@code factor}. */
+  static FxArgs.Builder starArgs(double factor) {
+    return FxArgs.builder().number("r", 0.45D + (factor * 0.9D));
   }
 
   @ConfigDescription("Sprint punches with an empty main hand deal extra damage.")

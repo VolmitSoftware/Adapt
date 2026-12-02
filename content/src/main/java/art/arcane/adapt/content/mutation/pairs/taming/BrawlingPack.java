@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,9 +14,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -35,6 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Pressure Point, and at level 3 each pet builds its own Combo Chain on the target it bites.
  */
 public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
+  private static final long MOUTH_TICKS = 20L;
   private final Map<UUID, Combo> combos = new ConcurrentHashMap<>();
 
   public BrawlingPack(MutationSlot slot) {
@@ -74,7 +81,7 @@ public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
     int level = use.level();
     boolean landed = false;
     if (victim instanceof MobRef && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().disarmChanceByLevel, level)) {
-      landed = disarm(victim);
+      landed = disarm(victim, e.damager());
     }
     if (level >= getConfig().pressureLevel) {
       UnarmedPressure.stack(victim, UnarmedPressure.SLOWNESS, getConfig().pressureMaxAmplifier, getConfig().pressureTicks);
@@ -96,18 +103,30 @@ public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
     return landed ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private boolean disarm(LivingRef victim) {
+  private boolean disarm(LivingRef victim, EntityRef pet) {
     EquipmentSlot hand = UnarmedDisarm.heldSlot(victim);
     if (hand == null) {
       return false;
     }
     ItemRef held = victim.equipment(hand);
     victim.setEquipment(hand, AdaptApi.platform().host().items().empty());
+    if (PetFx.carry(pet, held)) {
+      AdaptApi.scheduler().runEntity(pet, () -> {
+        PetFx.release(pet);
+        ItemEntityRef spat = pet.world().dropItem(pet.location().add(0, 0.5D, 0).position(), held);
+        if (spat != null) {
+          spat.setPickupDelay(getConfig().disarmPickupDelayTicks);
+        }
+      }, MOUTH_TICKS);
+      return true;
+    }
     ItemEntityRef dropped = victim.world().dropItem(victim.location().add(0, 1, 0).position(), held);
     if (dropped != null) {
       dropped.setPickupDelay(getConfig().disarmPickupDelayTicks);
     }
-    fx(victim.location().add(0, 1.1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, null).burst(Particles.CRIT, 6, 0.3D);
+    cue(victim.location().add(0, 1.1D, 0), new FxCue(TamingDeclarations.CUE_DISARM_SNAP,
+            FxArgs.builder().vector("direction", victim.location().direction()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, null, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.3D));
     return true;
   }
 

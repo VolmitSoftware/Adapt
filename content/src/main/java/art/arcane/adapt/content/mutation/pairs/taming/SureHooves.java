@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +17,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.agility.AgilityFeatherfoot;
 import art.arcane.adapt.content.adaptation.agility.AgilityVault;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +32,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -108,6 +115,9 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
     if (!mount.isOnGround() || carrying.contains(mount.uuid()) || PetEvents.level(AgilityVault.ID, player) <= 0) {
       return false;
     }
+    if (GuardFx.grant(player, TamingDeclarations.KERNEL_HOOVES, level)) {
+      return false;
+    }
     Vec3 heading = heading(player, mount);
     if (heading == null) {
       return false;
@@ -121,7 +131,9 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
     mount.setVelocity(step.multiply(getConfig().forward).withY(height == 1 ? getConfig().hopOne : getConfig().hopTwo));
     carrying.add(mount.uuid());
     carry(mount, step, Math.floor(mount.location().y()) + height + 0.5D, CARRY_TICKS);
-    fx(mount.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 4, 0.3D);
+    cue(mount.location(), new FxCue(TamingDeclarations.CUE_HOOF_VAULT,
+            FxArgs.builder().vector("direction", step).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.CLOUD, 4, 0.3D));
     return true;
   }
 

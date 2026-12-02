@@ -5,6 +5,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTurtlesMiningSpeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -87,8 +91,11 @@ public final class MangroveDiver extends PairAbility<MangroveDiver.Config> {
         player.world().dropItem(player.location().position(), left);
       }
     }
-    fx(e.block().center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 6, 0D, 0D, 0D, 0.3D, 0.05D);
+    cue(e.block().center(),
+        new FxCue(SeaborneDeclarations.Cues.CATCH_FLY,
+        FxArgs.builder().integer("kind", 5).entity("target", player.uuid()).build()), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.BUBBLE, 6, 0D, 0D, 0D, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

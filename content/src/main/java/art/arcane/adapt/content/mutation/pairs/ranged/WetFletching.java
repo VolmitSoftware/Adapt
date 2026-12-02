@@ -4,14 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltHit;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,6 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class WetFletching extends PairAbility<WetFletching.Config> {
   private static final ProjectileMemo<Integer> WET = ProjectileMemo.create();
   private static final int FLIGHT_LIMIT = 48;
+  /** Speed a vanilla arrow loses per tick in water. */
+  private static final double VANILLA_WATER_DRAG = 0.4D;
   private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
   private final Map<UUID, Count> counts = playerState();
 
@@ -71,6 +80,11 @@ public final class WetFletching extends PairAbility<WetFletching.Config> {
     if (player == null || !(e.entity() instanceof LivingRef target) || !canDamageTarget(player, target)) {
       return;
     }
+    stormHit(player, target);
+  }
+
+  /** Counts a wet arrow's hit on {@code target}; every few on the same creature calls down Storm Strike's lightning. */
+  private void stormHit(PlayerRef player, LivingRef target) {
     Count before = counts.get(player.uuid());
     int hits = before != null && before.target().equals(target.uuid()) ? before.hits() + 1 : 1;
     if (hits < getConfig().hitsPerStrike) {
@@ -90,12 +104,28 @@ public final class WetFletching extends PairAbility<WetFletching.Config> {
       return Outcome.MISSED;
     }
     ProjectileRef arrow = ArrowShots.arrow(shot);
+    PlayerRef archer = use.player();
+    int level = use.level();
+    double cut = byLevel(getConfig().dragCutByLevel, level);
+    Vec3 launched = arrow.velocity();
+    if (RangedFidelity.adoptArrow(arrow, (BoltSpec.Builder spec) -> spec
+        .waterDrag(VANILLA_WATER_DRAG * (1D - cut))
+        .onHit((BoltHit hit) -> {
+          if (level >= getConfig().stormLevel && hit.entity() instanceof LivingRef target && canDamageTarget(archer, target)) {
+            stormHit(archer, target);
+          }
+        })).isPresent()) {
+      cue(archer.location(), new FxCue(RangedPairCues.WET_FLETCHING, FxArgs.builder().vector("direction", launched).build()),
+          FxPriority.TRAIL, FxKind.AESTHETIC, archer, (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 6, 0.3D));
+      return Outcome.INSTANT;
+    }
     WET.set(arrow, use.level());
     if (flights.size() < FLIGHT_LIMIT) {
       flights.put(arrow.uuid(), new Flight(arrow, arrow.velocity().length(), byLevel(getConfig().dragCutByLevel, use.level()),
           AdaptApi.clock().tick() + getConfig().flightTicks));
     }
-    fx(use.player().location(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.SPLASH, 6, 0.3D);
+    cue(use.player().location(), new FxCue(RangedPairCues.WET_FLETCHING, FxArgs.builder().vector("direction", arrow.velocity()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

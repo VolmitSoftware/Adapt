@@ -25,6 +25,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -32,6 +34,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -42,11 +45,22 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.input.BindingPort;
+import art.arcane.adapt.api.input.KeyEdge;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
   public static final Id ID = Id.adapt("sword/dual_wield");
   private static final Rgb GOLD = Rgb.of(0xFFD54A);
   private final Cooldowns fxThrottle = cooldowns();
+  private final Map<UUID, Integer> presses = new ConcurrentHashMap<>();
+  private Subscription attackKeys = Subscription.NONE;
+  private boolean listening;
 
   public SwordsDualWield() {
     super(ID);
@@ -91,6 +105,12 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
 
     boolean sameWeapon = main.type().equals(off.type());
     double multiplier = sameWeapon ? getSameMultiplier(combat.level()) : getMixedMultiplier(combat.level());
+    if (listen()) {
+      if (!offHandTurn(p)) {
+        return;
+      }
+      p.swingHand(Hand.OFF_HAND);
+    }
     double originalDamage = e.damage();
     e.setDamage(scaledDamage(originalDamage, multiplier));
     double bonusDamage = e.damage() - originalDamage;
@@ -100,15 +120,49 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
     if (fxThrottle.isReady(p.uuid(), 250L)) {
       fxThrottle.mark(p.uuid());
       Loc center = p.location().add(0, 1, 0);
-      FxEmitter twin = fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.CRIT, 6, 0, 0, 0, 0.25D, 0.05D);
-      if (sameWeapon) {
-        twin.dustBurst(GOLD, 2, 0.25D, 0.9F)
-            .particle(Particles.WAX_ON, 1, 0, 0, 0, 0.05D, 0)
-            .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 1.5F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.6F);
-      } else {
-        twin.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 1.2F);
-      }
+      cue(center, new FxCue(SwordsDeclarations.CUE_DUAL_WIELD, FxArgs.builder().vector("direction", p.location().direction())
+          .flag("same", sameWeapon).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> {
+        FxEmitter twin = emitter.particle(Particles.CRIT, 6, 0, 0, 0, 0.25D, 0.05D);
+        if (sameWeapon) {
+          twin.dustBurst(GOLD, 2, 0.25D, 0.9F)
+              .particle(Particles.WAX_ON, 1, 0, 0, 0, 0.05D, 0)
+              .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 1.5F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.6F);
+        } else {
+          twin.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 1.2F);
+        }
+      });
     }
+  }
+
+  @Override
+  public void unregister() {
+    attackKeys.cancel();
+    presses.clear();
+    super.unregister();
+  }
+
+  /**
+   * Where the client reports its attack key, hits alternate hands: every second press is the off hand's, which
+   * swings and carries the bonus. False where key edges are not reported.
+   */
+  private synchronized boolean listen() {
+    BindingPort port = BindingPort.current();
+    if (!port.available()) {
+      return false;
+    }
+    if (!listening) {
+      attackKeys = BindingRoute.edges(this, SwordsDeclarations.BIND_DUAL_WIELD, (PlayerRef player, KeyEdge edge) -> {
+        if (edge == KeyEdge.PRESS) {
+          presses.merge(player.uuid(), 1, (Integer a, Integer b) -> (a + b) & 1);
+        }
+      });
+      listening = true;
+    }
+    return true;
+  }
+
+  private boolean offHandTurn(PlayerRef p) {
+    return presses.getOrDefault(p.uuid(), 1) == 0;
   }
 
   private double getSameMultiplier(int level) {

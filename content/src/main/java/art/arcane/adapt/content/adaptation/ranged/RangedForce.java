@@ -25,6 +25,11 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -141,6 +146,11 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
 
     if (longRange) {
       addStat(player, "ranged.force.long-range-hits", 1);
+      cue(target.location(), new FxCue(RangedFidelity.CUE_FORCE_HIT, FxArgs.builder()
+              .integer("distance", (int) Math.round(Math.sqrt(distanceSquared)))
+              .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> {
+          });
     }
   }
 
@@ -162,6 +172,12 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
       if (level > 0) {
         double factor = getLevelPercent(level);
         Vec3 velocity = RangedShots.quicken(projectile, getSpeed(factor));
+        FxAttach wake = Fx.attach(this, projectile, new FxCue(RangedFidelity.CUE_FORCE_WAKE, FxArgs.builder()
+            .number("length", 1.0D + getSpeed(factor) * 3.0D)
+            .build()), FxKind.AESTHETIC, p);
+        if (wake.active()) {
+          return;
+        }
         int critCount = Math.min(12, 4 + (int) Math.round(factor * 6));
         fx(projectile.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
             .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 2.0D, critCount)

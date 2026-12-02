@@ -197,14 +197,21 @@ public final class PlayerHooks {
         return ModEvents.post(new PlayerGameModeChangeEvent(ModRefs.player(player), ModConversions.gameMode(mode))).isCancelled();
     }
 
-    /** Before vanilla applies a position packet: remembers where the player stood. */
-    public static void movePrepared(ServerPlayer player, MoveState state) {
+    /**
+     * Before vanilla applies a position packet: remembers where the player stood. A passenger's packet
+     * carries only rotation and vanilla skips the accepted-move branch, so the move the vehicle made
+     * since the last packet is posted here, as Bukkit posts move events for passengers.
+     */
+    public static void movePrepared(ServerGamePacketListenerImpl connection, ServerPlayer player, MoveState state) {
         state.previousX = player.getX();
         state.previousY = player.getY();
         state.previousZ = player.getZ();
         state.previousYaw = player.getYRot();
         state.previousPitch = player.getXRot();
         state.jumped = false;
+        if (player.isPassenger()) {
+            posted(connection, player, state);
+        }
     }
 
     /**
@@ -216,6 +223,15 @@ public final class PlayerHooks {
         if (state.jumped && jumped(connection, player, state)) {
             return true;
         }
+        return posted(connection, player, state);
+    }
+
+    /**
+     * Posts a move event when the player passed Paper's thresholds since the last posted position.
+     * A cancel or changed target dismounts a passenger before sending it there. True when the player
+     * was sent back or elsewhere.
+     */
+    private static boolean posted(ServerGamePacketListenerImpl connection, ServerPlayer player, MoveState state) {
         if (!state.known) {
             state.x = state.previousX;
             state.y = state.previousY;
@@ -247,6 +263,9 @@ public final class PlayerHooks {
         Loc from = ModEvents.loc(player, fromX, fromY, fromZ, fromYaw, fromPitch);
         Loc to = ModEvents.loc(player);
         PlayerMoveEvent event = ModEvents.post(new PlayerMoveEvent(ModRefs.player(player), from, to));
+        if ((event.isCancelled() || !event.to().equals(to)) && player.isPassenger()) {
+            player.stopRiding();
+        }
         if (event.isCancelled()) {
             state.x = fromX;
             state.y = fromY;

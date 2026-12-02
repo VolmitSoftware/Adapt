@@ -4,14 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
@@ -29,6 +34,7 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
@@ -40,6 +46,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * elevator farther away, and a Feather Falling book makes trips down from it land softly.
  */
 public final class SwiftLift extends PairAbility<SwiftLift.Config> {
+  private static final Rgb RUNE_LINE = new Rgb(120, 170, 255);
+  private static final int LINK_TICKS = 200;
   private static final Id EFFICIENCY = Id.minecraft("efficiency");
   private static final Id FEATHER_FALLING = Id.minecraft("feather_falling");
   private static final DataKey<Integer> ELEVATOR = DataKey.adapt("elevator", DataCodecs.INT);
@@ -81,6 +89,9 @@ public final class SwiftLift extends PairAbility<SwiftLift.Config> {
     boolean used = false;
     if (book.storedEnchantments().containsKey(EFFICIENCY)) {
       used = link(block, block.data().getOrDefault(ELEVATOR, 0) + byLevel(getConfig().rangeBonusByLevel, use.level()));
+      if (used) {
+        showLinks(player, block);
+      }
     }
     if (book.storedEnchantments().containsKey(FEATHER_FALLING) && !block.data().has(SOFT)) {
       block.data().set(SOFT, (byte) 1);
@@ -91,10 +102,31 @@ public final class SwiftLift extends PairAbility<SwiftLift.Config> {
     }
     e.setCancelled(true);
     player.inventory().setMainHand(AdaptApi.platform().host().items().empty());
-    fx(block.center().add(0, 0.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.5D, 0.05D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.4F);
+    EnchantingCues.play(this, block.center().add(0, 0.6D, 0), EnchantingDeclarations.CUE_LIFT_LINK, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.5D, 0.05D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.4F));
     return Outcome.INSTANT;
+  }
+
+  /** A rune line from the elevator to each elevator it links to, drawn for the owner alone. */
+  private static void showLinks(PlayerRef player, BlockRef elevator) {
+    MarkPort marks = MarkPort.current();
+    if (!marks.renders(player)) {
+      return;
+    }
+    int up = elevator.data().getOrDefault(TARGET_UP, 0);
+    int down = elevator.data().getOrDefault(TARGET_DOWN, 0);
+    String key = elevator.x() + "," + elevator.y() + "," + elevator.z();
+    MarkStyle style = MarkStyle.outline(RUNE_LINE);
+    if (up > 0) {
+      marks.line(EnchantingDeclarations.MARK_CHANNEL_SWIFT_LIFT, key + ":up", player, elevator.center(),
+          elevator.relative(BlockFace.UP, up).center(), style, LINK_TICKS);
+    }
+    if (down > 0) {
+      marks.line(EnchantingDeclarations.MARK_CHANNEL_SWIFT_LIFT, key + ":down", player, elevator.center(),
+          elevator.relative(BlockFace.DOWN, down).center(), style, LINK_TICKS);
+    }
   }
 
   /** Links the elevator to the nearest elevator above and below it within {@code reach}; true when a new link formed. */

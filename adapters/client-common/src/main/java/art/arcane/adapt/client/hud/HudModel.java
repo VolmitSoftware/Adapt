@@ -290,6 +290,15 @@ public final class HudModel implements HudSink {
         knowledgeTotal = 0L;
     }
 
+    /** Whether a cooldown long enough to chime has just ended; each one answers true once. */
+    public boolean readyCue(long now) {
+        boolean cue = false;
+        for (int index = 0; index < statuses.size(); index++) {
+            cue |= statuses.get(index).takeReadyCue(now);
+        }
+        return cue;
+    }
+
     /** Drops what has run out. Called once per frame before drawing. */
     public void expire(long now) {
         for (int index = xpLines.size() - 1; index >= 0; index--) {

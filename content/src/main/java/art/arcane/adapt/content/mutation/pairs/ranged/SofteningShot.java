@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -63,7 +67,8 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
       return;
     }
     e.setDamage(e.damage() + (opening.stacks() * getConfig().damagePerStack));
-    fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 4 + opening.stacks(), 0.3D);
+    cue(e.entity(), new FxCue(RangedPairCues.SOFTENING_SHOT, FxArgs.builder().integer("stacks", opening.stacks()).flag("cash", true).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4 + opening.stacks(), 0.3D));
   }
 
   @Override
@@ -74,7 +79,8 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
     UnarmedPressure.stack(target, UnarmedPressure.SLOWNESS, getConfig().maxSlownessAmplifier, getConfig().slownessTicks);
     UnarmedPressure.stack(target, UnarmedPressure.WEAKNESS, getConfig().maxWeaknessAmplifier, getConfig().weaknessTicks);
     primed.put(use.player().uuid(), new Primed(target.uuid(), AdaptApi.clock().tick(), byLevel(getConfig().openingStacksByLevel, use.level())));
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).particle(Particles.WAX_ON, 2, 0D, 1.2D, 0D, 0.05D, 0D);
+    cue(target, new FxCue(RangedPairCues.SOFTENING_SHOT, FxArgs.builder().integer("stacks", byLevel(getConfig().openingStacksByLevel, use.level())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.particle(Particles.WAX_ON, 2, 0D, 1.2D, 0D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

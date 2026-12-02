@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsRubberSoul;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,6 +26,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -37,7 +42,9 @@ public final class SpringingMist extends PairAbility<SpringingMist.Config> {
   private static final double GRAVITY = 0.08D;
   private static final double MAX_BOUNCE = 1.6D;
   private static final int MAX_CLOUDS = 64;
+  private static final int FIELD_TICKS = 600;
   private final Map<UUID, Mist> mists = new ConcurrentHashMap<>();
+  private final CloudFields clouds = new CloudFields();
 
   public SpringingMist(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_block"));
@@ -56,6 +63,9 @@ public final class SpringingMist extends PairAbility<SpringingMist.Config> {
     mists.values().removeIf((Mist mist) -> !mist.cloud().isValid());
     if (mists.size() < MAX_CLOUDS) {
       mists.put(e.cloud().uuid(), new Mist(e.cloud(), thrower.uuid(), getActiveLevel(thrower)));
+      clouds.openMoving(e.cloud().location(), RADIUS, FIELD_TICKS, Rgb.of(0x7FD37A),
+          BrewingDeclarations.SPRINGING_MIST,
+          Map.of("bounce", MAX_BOUNCE * byLevel(getConfig().bounceShareByLevel, getActiveLevel(thrower))));
     }
   }
 
@@ -85,10 +95,13 @@ public final class SpringingMist extends PairAbility<SpringingMist.Config> {
     double bounciness = rubberSoul(player);
     double lift = Math.min(MAX_BOUNCE, Math.sqrt(2D * GRAVITY * Math.max(1D, landing.fallen()))
         * bounciness * byLevel(getConfig().bounceShareByLevel, landing.mist().level()));
-    Vec3 motion = player.velocity();
-    player.setVelocity(new Vec3(motion.x(), Math.max(motion.y(), lift), motion.z()));
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ITEM_SLIME, 8, 0.3D, 0.1D, 0.3D, 0D, 0D);
+    if (!clouds.moves(player)) {
+      Vec3 motion = player.velocity();
+      player.setVelocity(new Vec3(motion.x(), Math.max(motion.y(), lift), motion.z()));
+    }
+    cue(player.location(), new FxCue(BrewingDeclarations.Cues.MIST_BOUNCE, FxArgs.builder().number("lift", lift).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .particle(Particles.ITEM_SLIME, 8, 0.3D, 0.1D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

@@ -4,11 +4,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -32,6 +37,7 @@ import java.util.UUID;
 
 /** Kinetics leading Rift, third ability: a spear lunge at a mob out of reach blinks you to it, and Charge Lance counts the gap as speed. */
 public final class PhaseLunge extends PairAbility<PhaseLunge.Config> {
+  private static final Id CUE_TEAR = Id.adapt("kinetics/phase_lunge");
   private final Map<UUID, Credit> credits = playerState();
 
   public PhaseLunge(MutationSlot slot) {
@@ -90,8 +96,14 @@ public final class PhaseLunge extends PairAbility<PhaseLunge.Config> {
       return Outcome.MISSED;
     }
     double crossed = from.distance(destination);
-    RiftBlink.departFx(this, p, from, destination);
-    p.teleport(destination, TeleportCause.PLUGIN);
+    Vec3 offset = destination.position().subtract(from.position());
+    if (MotionPush.blink(p, offset)) {
+      cue(from.add(0D, 1D, 0D), new FxCue(CUE_TEAR, KineticsKit.args(this).number("dx", offset.x()).number("dy", offset.y())
+          .number("dz", offset.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+    } else {
+      RiftBlink.departFx(this, p, from, destination);
+      p.teleport(destination, TeleportCause.PLUGIN);
+    }
     if (KineticsKit.learned(KineticsChargeLance.ID, p) > 0) {
       double speed = crossed / getConfig().creditTicks;
       credits.put(p.uuid(), new Credit(target.uuid(),

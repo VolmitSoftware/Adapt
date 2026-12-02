@@ -3,7 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -20,8 +20,8 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-
 import art.arcane.adapt.platform.world.BlockRef;
+
 import java.util.Set;
 
 /** Herbalism leading Nether, third ability: Rooted Footing softens falls on nylium and soul ground for less food. */
@@ -80,10 +80,11 @@ public final class RootedInAsh extends PairAbility<RootedInAsh.Config> {
     } else {
       e.setDamage(left);
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .dustRing(new Rgb(90, 200, 190), 1.2D, 16, 1.0F)
-        .particle(Particles.SOUL, 6, 0, 0.2D, 0, 0.4D, 0.02D)
-        .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 0.8F);
+    HerbalismRootedFooting.roots(this, player, player.location(), new Rgb(230, 110, 40), Id.adapt("ember"),
+        FxPriority.COMBAT, (FxEmitter emitter) -> emitter
+            .dustRing(new Rgb(90, 200, 190), 1.2D, 16, 1.0F)
+            .particle(Particles.SOUL, 6, 0, 0.2D, 0, 0.4D, 0.02D)
+            .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 0.8F));
     return Outcome.INSTANT;
   }
 

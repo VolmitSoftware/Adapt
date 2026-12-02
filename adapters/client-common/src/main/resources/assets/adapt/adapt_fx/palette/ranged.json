@@ -1,0 +1,27 @@
+{
+  "skill": "adapt:ranged",
+  "color": "#88A848",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:fletch"
+    },
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:arrow_wake"
+    },
+    {
+      "vanilla": "minecraft:white_ash",
+      "particle": "adapt:web_strand"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:shock_arc"
+    },
+    {
+      "vanilla": "minecraft:damage_indicator",
+      "particle": "adapt:fletch",
+      "tint": "#aa3c28"
+    }
+  ]
+}

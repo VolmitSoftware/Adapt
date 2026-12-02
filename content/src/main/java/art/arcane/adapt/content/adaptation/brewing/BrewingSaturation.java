@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -48,16 +52,16 @@ public class BrewingSaturation extends SimpleAdaptation<BrewingSaturation.Config
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("baked_potato"));
     setInterval(1334);
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-saturation-1"), Id.minecraft("baked_potato"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("regeneration")), Potions.of(Potions.Type.REGULAR)
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-saturation-1"), Id.minecraft("baked_potato"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("regeneration")), BrewResults.result(AdaptIds.Potions.SATURATION, () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.saturation.name").resolve())
             .setColor(Rgb.of(0xFFA500))
             .addEffect(Id.minecraft("saturation"), 1, 4, true, true, true)
-            .build(), 320, 16));
-    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-saturation-2"), Id.minecraft("hay_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("regeneration")), Potions.of(Potions.Type.REGULAR)
+            .build()), 320, 16));
+    registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-saturation-2"), Id.minecraft("hay_block"), Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("regeneration")), BrewResults.result(BrewingDeclarations.strong(AdaptIds.Potions.SATURATION), () -> Potions.of(Potions.Type.REGULAR)
             .setName(Text.key("adapt.brewing.saturation.strong_name").resolve())
             .setColor(Rgb.of(0xFFA500))
             .addEffect(Id.minecraft("saturation"), 1, 8, true, true, true)
-            .build(), 320, 32));
+            .build()), 320, 32));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("golden_carrot"))
         .key("challenge_brewing_saturation_25")
@@ -78,10 +82,11 @@ public class BrewingSaturation extends SimpleAdaptation<BrewingSaturation.Config
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.saturation.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
+    cue(loc, FxCue.of(BrewingDeclarations.Cues.SATURATION_STEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()),
+        (FxEmitter fallback) -> fallback
         .dustBurst(Rgb.of(0xFFA500), 8, 0.3D, 1.2F)
         .particle(Particles.CAMPFIRE_COSY_SMOKE, 3, 0, 0.3D, 0, 0.2D, 0.02D)
-        .chord(Sounds.ENTITY_GENERIC_EAT, 0.3F, 1.2F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.1F);
+        .chord(Sounds.ENTITY_GENERIC_EAT, 0.3F, 1.2F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 1.1F));
   }
 
   @ConfigDescription("Brew a Potion of Saturation from Regen Potion and Baked Potato.")

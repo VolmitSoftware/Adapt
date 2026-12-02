@@ -1,0 +1,32 @@
+{
+  "ramp": [
+    "#6b1a0f",
+    "#c8501e",
+    "#ff8a2b",
+    "#ffd27a"
+  ],
+  "accent": "#3fd3e0",
+  "emissive": true,
+  "sprites": [],
+  "particles": {},
+  "sounds": {
+    "crust_step": {
+      "variants": [
+        {
+          "event": "minecraft:block.basalt.step",
+          "pitch": 0.9,
+          "volume": 0.8
+        }
+      ]
+    },
+    "skull_whistle": {
+      "variants": [
+        {
+          "event": "minecraft:block.note_block.flute",
+          "pitch": 0.6,
+          "volume": 0.8
+        }
+      ]
+    }
+  }
+}

@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +17,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,9 +30,10 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+
+import org.jetbrains.annotations.Nullable;
 
 /** Blocking leading Excavation, second ability: a Bulwark Bash onto sand or gravel throws up a blinding cloud. */
 public final class SandBash extends ShieldAbility<SandBash.Config> {
@@ -67,9 +77,19 @@ public final class SandBash extends ShieldAbility<SandBash.Config> {
       }
     }
     target.addEffect(EffectInstance.of(BLINDNESS, ticks, 0));
-    fx(target.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    FieldPort fields = FieldPort.current();
+    if (fields.available()) {
+      if (fields.open(target.location(), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius).shape(FieldSpec.Shape.SPHERE, radius)
+          .lifetimeTicks(ticks).owner(use.player()).blocksSight()
+          .args(FxArgs.builder().id("block", ground.type()).number("alpha", 0D).build()).build()).isPresent()) {
+        StealthFx.smokeScreen(this, target.location().add(0D, 0.5D, 0D), radius, ticks,
+            FxArgs.builder().id("block", ground.type()).build(), use.player());
+      }
+      GuardFx.shock(target.location(), radius, 0.4D, use.player());
+    }
+    cue(target.location().add(0, 0.5D, 0), new FxCue(BlockingDeclarations.CUE_SAND_BURST, FxArgs.builder().id("block", ground.type()).number("radius", radius).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .particle(Particles.blockCrack(ground.state()), 30, 0, radius * 0.4D, 0.6D, radius * 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_SAND_BREAK, 1F, 0.8F);
+        .sound(Sounds.BLOCK_SAND_BREAK, 1F, 0.8F));
     return Outcome.lasting(target, ticks);
   }
 

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
 import art.arcane.adapt.content.adaptation.hunter.HunterPredatorFocus;
 import art.arcane.adapt.content.adaptation.hunter.HunterTrophies;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -123,8 +127,8 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
     if (!dropped) {
       return Outcome.MISSED;
     }
-    fx(victim.location().add(0, victim.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.VILLAGER_HAPPY, 8, 0, 0.2D, 0, 0.3D, 0);
+    cue(victim.location().add(0, victim.height() * 0.5D, 0), new FxCue(SwordsPairCues.TROPHY_EDGE, FxArgs.builder().vector("to", player.location().add(0, 1, 0).position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.VILLAGER_HAPPY, 8, 0, 0.2D, 0, 0.3D, 0));
     return Outcome.INSTANT;
   }
 

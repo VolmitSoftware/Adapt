@@ -125,6 +125,7 @@ public final class ChronosEffectStretch {
       }
       reapply(p, EffectInstance.of(type, targetDuration, amplifier).withAmbient(current.ambient()).withParticles(current.particles()).withIcon(current.icon()));
       onExtended.accept(p, bonus);
+      ChronosFidelity.effectRing(p, type, bonus / (double) targetDuration, ChronosFidelity.CHRONO, targetDuration);
       ChronosOvertime.stretchFx(owner, p, bonus >= stretch.maxBonusTicks() * 0.6D);
     };
     if (AdaptApi.scheduler().isRegionized()) {

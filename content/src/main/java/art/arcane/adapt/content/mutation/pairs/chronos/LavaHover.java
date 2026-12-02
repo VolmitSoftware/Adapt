@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.content.adaptation.chronos.ChronosDriftKernel;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,11 +35,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * once per airtime, long enough to throw a block or turn back.
  */
 public final class LavaHover extends PairAbility<LavaHover.Config> {
+  private static final Id CUE = Id.adapt("chronos/lava_hover");
+
   private static final Id LAVA = Id.minecraft("lava");
+  private static final String HUD_KEY = "lava_hover";
   private final Map<UUID, Long> hoverUntil = new ConcurrentHashMap<>();
 
   public LavaHover(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
+    ChronosPocketWatch.contribute(Id.adapt("chronos/lava_hover"), ChronosDriftKernel.HOVER, (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level > 0 && !player.isOnGround() && overLava(player.location())
+          ? byLevel(getConfig().hoverMillisByLevel, level) / 50D : 0D;
+    });
   }
 
   @Override
@@ -46,7 +60,10 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
     PlayerRef player = e.player();
     if (player.isOnGround()) {
       if (!hoverUntil.isEmpty()) {
-        hoverUntil.remove(player.uuid());
+        Long landed = hoverUntil.remove(player.uuid());
+        if (landed != null && landed > System.currentTimeMillis()) {
+          ChronosFidelity.endHud(player, HudWidgets.HOURGLASS, HUD_KEY);
+        }
       }
       return;
     }
@@ -68,8 +85,9 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
     long millis = byLevel(getConfig().hoverMillisByLevel, use.level());
     hoverUntil.put(player.uuid(), System.currentTimeMillis() + millis);
     hold(player);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .ring(Particles.END_ROD, 0.8D, 10, 0.05D);
+    ChronosFidelity.hourglass(player, HUD_KEY, 1D, false, ChronosFidelity.CHRONO, (int) (millis / 50L));
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .ring(Particles.END_ROD, 0.8D, 10, 0.05D));
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

@@ -1,0 +1,21 @@
+{
+  "lifetime": 8,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "arc",
+        "particle": "adapt:shade",
+        "radius": "$radius|0.6",
+        "points": 12,
+        "y": 0.1,
+        "span": 90
+      },
+      "sound": {
+        "id": "minecraft:entity.player.attack.sweep",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    }
+  ]
+}

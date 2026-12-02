@@ -141,7 +141,7 @@ public final class TragoulDrain {
 
     defender.setHealth(currentHealth + healed);
     onHeal.accept(defender, healed);
-    TragoulHealing.drainFx(owner, drainOrigin, defender);
+    TragoulHealing.drainFx(owner, drainOrigin, defender, healed);
   }
 
   public static LivingRef resolveAttacker(EntityDamageEvent event) {

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.rift;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.BuiltinData;
 import art.arcane.adapt.content.data.Json;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -185,10 +186,15 @@ public final class RiftAnchors {
     return owned;
   }
 
-  /** The anchor at {@code block}; a record whose block is no longer a lodestone is forgotten instead. */
+  /** Whether {@code block} can hold an anchor: the registered Rift Anchor, or a lodestone where none is registered. */
+  public static boolean isAnchorBlock(BlockRef block) {
+    return LODESTONE.equals(block.type()) || RiftDeclarations.RIFT_ANCHOR.is(block);
+  }
+
+  /** The anchor at {@code block}; a record whose block is no longer an anchor block is forgotten instead. */
   public synchronized @Nullable Anchor at(BlockRef block) {
     Anchor anchor = bySpot.get(Spot.of(block));
-    if (anchor == null || LODESTONE.equals(block.type())) {
+    if (anchor == null || isAnchorBlock(block)) {
       return anchor;
     }
     forget(anchor);

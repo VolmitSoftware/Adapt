@@ -18,6 +18,11 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -31,6 +36,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -59,6 +65,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
   private final Cooldowns knockbackAt = cooldowns();
   private final Cooldowns kipCooldown = cooldowns();
   private final Map<UUID, Boolean> wasOnGround = playerState();
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_KIP_UP);
 
   public AgilityKipUp() {
     super(ID);
@@ -78,6 +85,49 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
         .build());
     registerMilestone("challenge_agility_kip_up_100", "agility.kip-up.recoveries", 100, 300);
     registerMilestone("challenge_agility_kip_up_1k", "agility.kip-up.recoveries", 1000, 1200);
+    kernel.onAct(ID, this::kipped);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  @Override
+  public void unregister() {
+    super.unregister();
+    kernel.clear(ID);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    kernel.sync(p, ID, new MotionTuning(getActiveLevel(p), Map.of(
+        "push", getConfig().recoverySpeed,
+        "cooldown", (double) Math.max(1L, getConfig().cooldownMillis / 50L))));
+  }
+
+  private void armKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || !kernel.granted(p.uuid())) {
+      return;
+    }
+    long window = getRecoveryWindowMillis(level);
+    kernel.charge(p, 1, 0);
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (knockbackAt.remaining(p.uuid(), window) <= 0) {
+        kernel.charge(p, 0, 0);
+      }
+    }, Math.max(1L, window / 50L) + 1L);
+  }
+
+  private void kipped(PlayerRef p, MotionResult result) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    knockbackAt.clear(p.uuid());
+    HudStatus.cooldown(p, this, Math.max(0L, getConfig().cooldownMillis));
+    int speedDurationTicks = getSpeedDurationTicks();
+    if (speedDurationTicks > 0 && preferenceEnabled(p, SPEED_BURST)) {
+      AgilityKip.speedBurst(this, p, getSpeedAmplifier(level), speedDurationTicks);
+    }
+    addStat(p, "agility.kip-up.recoveries", 1);
+    xp(p, getConfig().xpPerRecovery);
   }
 
   @Override
@@ -104,11 +154,17 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
 
     if (hasActiveAdaptation(p)) {
       knockbackAt.mark(p.uuid());
+      if (MotionGrant.live()) {
+        armKernel(p);
+      }
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
+    if (MotionGrant.live()) {
+      return;
+    }
     PlayerRef p = e.player();
     UUID id = p.uuid();
     boolean groundNow = p.isOnGround();

@@ -6,6 +6,8 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -15,16 +17,17 @@ import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
-
 
 /**
  * Soul Link's item vault: marks one enchanted item per player, pulls it out of the death drops for an XP cost, and
@@ -32,7 +35,7 @@ import java.util.function.BooleanSupplier;
  */
 public final class EnchantingSoulVault {
   public static final Id ANVIL = Id.minecraft("anvil");
-  public static final DataKey<String> TOKEN_KEY = DataKey.adapt("soul-link-token", DataCodecs.STRING);
+  private static final DataKey<String> TOKEN_KEY = DataKey.adapt("soul-link-token", DataCodecs.STRING);
   private static final String TOKEN_STORAGE_KEY = "soul-link-token";
   private static final String LAST_MARK_STORAGE_KEY = "soul-link-last-mark";
   private static final String PENDING_STORAGE_KEY = "soul-link-pending";
@@ -41,6 +44,7 @@ public final class EnchantingSoulVault {
   private final Adaptation<?> owner;
   private final Feedback feedback;
   private final Set<UUID> pendingRestores = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Loc> deathSpots = new ConcurrentHashMap<>();
 
   public EnchantingSoulVault(Adaptation<?> owner, Feedback feedback) {
     this.owner = owner;
@@ -87,7 +91,7 @@ public final class EnchantingSoulVault {
 
     String token = UUID.randomUUID().toString();
     ItemRef marked = p.inventory().mainHand().copy();
-    marked.data().set(TOKEN_KEY, token);
+    link(marked, token);
     p.inventory().setMainHand(marked);
     owner.setStorage(p, TOKEN_STORAGE_KEY, token);
     owner.setStorage(p, LAST_MARK_STORAGE_KEY, now + remarkCooldownMs);
@@ -169,6 +173,9 @@ public final class EnchantingSoulVault {
       return;
     }
 
+    if (FlyInPort.current().available()) {
+      deathSpots.put(p.uuid(), p.location().add(0, 1.0D, 0));
+    }
     if (e.keepLevel()) {
       e.setNewLevel(Math.max(0, e.newLevel() - cost));
     } else {
@@ -208,10 +215,12 @@ public final class EnchantingSoulVault {
 
   public void forget(UUID playerId) {
     pendingRestores.remove(playerId);
+    deathSpots.remove(playerId);
   }
 
   public void clear() {
     pendingRestores.clear();
+    deathSpots.clear();
   }
 
   private void returnSaved(PlayerRef p, ItemRef saved, String encoded) {
@@ -223,6 +232,10 @@ public final class EnchantingSoulVault {
       List<ItemRef> originalContents = p.inventory().contents();
       List<ItemEntityRef> droppedItems = new ArrayList<>();
       try {
+        Loc died = deathSpots.remove(p.uuid());
+        if (died != null && died.sameWorld(p.location())) {
+          EnchantingCues.flyIn(saved, died, p);
+        }
         List<ItemRef> overflow = p.inventory().addItem(saved);
         for (ItemRef item : overflow) {
           droppedItems.add(p.world().dropItemNaturally(p.location().position(), item));
@@ -285,6 +298,34 @@ public final class EnchantingSoulVault {
     if (item == null || item.type().isAir()) {
       return false;
     }
-    return token.equals(item.data().get(TOKEN_KEY));
+    return token.equals(token(item));
+  }
+
+  /**
+   * The Soul Link token on {@code item}, or null: the registered {@code adapt:soul_link} component where components are
+   * registered, the item's data key elsewhere.
+   */
+  public static @Nullable String token(@Nullable ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return null;
+    }
+    if (EnchantingCues.registered()) {
+      return EnchantingDeclarations.SOUL_LINK.read(item).orElse(null);
+    }
+    return item.data().get(TOKEN_KEY);
+  }
+
+  /** Whether {@code item} carries any Soul Link. */
+  public static boolean linked(@Nullable ItemRef item) {
+    return token(item) != null;
+  }
+
+  /** Writes the Soul Link {@code token} onto {@code item}, where {@link #token} reads it. */
+  public static void link(ItemRef item, String token) {
+    if (EnchantingCues.registered()) {
+      EnchantingDeclarations.SOUL_LINK.write(item, token);
+      return;
+    }
+    item.data().set(TOKEN_KEY, token);
   }
 }

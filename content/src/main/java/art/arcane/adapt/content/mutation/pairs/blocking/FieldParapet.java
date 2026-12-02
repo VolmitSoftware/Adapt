@@ -7,11 +7,13 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.blocking.ShieldAbility.Guard;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * that block rises in front of you. It folds back into your stack when the stance drops.
  */
 public final class FieldParapet extends WallMoves<FieldParapet.Config> {
+  private static final Rgb RISE = Rgb.of(0xC9B98F);
   private final Map<UUID, Raised> raised = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextRaise = playerState();
 
@@ -83,7 +87,9 @@ public final class FieldParapet extends WallMoves<FieldParapet.Config> {
       if (!holding || now - up.at() > getConfig().longestMillis) {
         raised.remove(p.uuid());
         fold(p, up);
-        nextRaise.put(p.uuid(), now + byLevel(getConfig().foldCooldownMillisByLevel, getActiveLevel(p)));
+        long foldCooldown = byLevel(getConfig().foldCooldownMillisByLevel, getActiveLevel(p));
+        nextRaise.put(p.uuid(), now + foldCooldown);
+        HudStatus.cooldown(p, this, foldCooldown);
       }
       return;
     }
@@ -108,6 +114,7 @@ public final class FieldParapet extends WallMoves<FieldParapet.Config> {
         break;
       }
       if (wall.raise(this, p, block, type)) {
+        GuardFx.ghost("blocking-parapet", block.pos().toString(), p, block.location(), type, RISE, 3 + placed.size() * 2);
         placed.add(block);
       }
     }
@@ -131,7 +138,11 @@ public final class FieldParapet extends WallMoves<FieldParapet.Config> {
   private void fold(@Nullable PlayerRef p, Raised up) {
     int back = 0;
     for (BlockRef block : up.blocks()) {
-      back += wall.lower(block, up.type()) ? 1 : 0;
+      boolean folded = wall.lower(block, up.type());
+      back += folded ? 1 : 0;
+      if (folded && p != null) {
+        GuardFx.flyIn(AdaptApi.platform().host().items().create(up.type(), 1), block.location().add(0.5D, 0.5D, 0.5D), p);
+      }
     }
     if (p != null && back > 0) {
       CaughtArrows.give(p, AdaptApi.platform().host().items().create(up.type(), back));

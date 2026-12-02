@@ -19,6 +19,8 @@
 package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.item.RegisteredItems;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.api.ability.AbilityCharge;
 import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -28,12 +30,14 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.ItemArt;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -95,6 +99,8 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   static final String TAGLOCK_ID_KEY_NAME = "rift_conduit_taglock_id";
 
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
+  private static final double LOOK_RANGE = 6D;
+  private static final int LOOK_THREAD_TICKS = 14;
   private static final Pattern WORLD_NAMESPACE = Pattern.compile("[a-z0-9._-]+");
   private static final Pattern WORLD_PATH = Pattern.compile("[a-z0-9/._-]+");
 
@@ -112,7 +118,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("conduit"));
-    setInterval(1000);
+    setInterval(500);
     ownerKey = DataKey.adapt("rift_conduit_owner", DataCodecs.STRING);
     partnerKey = DataKey.adapt("rift_conduit_partner", DataCodecs.STRING);
     linkKey = DataKey.adapt("rift_conduit_link", DataCodecs.STRING);
@@ -185,7 +191,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     }
 
     ItemRef hand = p.inventory().mainHand();
-    if (!hand.type().equals(ENDER_PEARL)) {
+    if (!RegisteredItems.baseOrRegistered(hand, RiftDeclarations.CONDUIT_TAGLOCK)) {
       return;
     }
 
@@ -209,9 +215,10 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       case NEED_CONTAINER -> {
         e.setCancelled(true);
         p.sendMessage(TextFormat.GRAY + Text.key("adapt.rift.conduit.msg_need_container").resolve());
-        fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+        cue(p.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+            (FxEmitter cueFx) -> cueFx
             .burst(Particles.SMOKE, 2, 0.15)
-            .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.5f, 0.7f);
+            .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.5f, 0.7f));
       }
       case BIND -> {
         e.setCancelled(true);
@@ -323,10 +330,12 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     deliverCreatedTaglock(p, taglock, defaultConsumed.get());
     markCaptureFollowUp(p);
 
-    fx(loc.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(loc.add(0.5, 0.5, 0.5), new FxCue(RiftCues.CONDUIT, RiftCues.facing(p.eyeLocation().direction())),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0)
         .particle(Particles.END_ROD, 6, 0, 0.6, 0, 0.05, 0.02)
-        .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.2f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.5f);
+        .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.2f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.5f));
     p.sendMessage(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.conduit.msg_captured").resolve());
   }
 
@@ -520,16 +529,18 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     addStat(p, "rift.conduit.links-formed", 1);
     xp(p, getConfig().xpOnLink, "rift:conduit:link");
     p.sendMessage(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.conduit.msg_linked").resolve());
-    AdaptApi.scheduler().runAt(operation.partner(), () -> fx(
+    Loc source = operation.source();
+    AdaptApi.scheduler().runAt(operation.partner(), () -> cue(
         operation.partner().add(0.5, 0.5, 0.5),
+        new FxCue(RiftCues.CONDUIT, RiftCues.path(operation.partner(), source)),
         FxPriority.TRANSITION,
         FxKind.AESTHETIC,
-        p
-    )
+        p,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.END_ROD, 0.8, 12, 0.1)
         .particle(Particles.REVERSE_PORTAL, 8, 0, 0.6, 0, 0.2, 0.03)
         .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.6f, 1.1f,
-            Sounds.BLOCK_BEACON_ACTIVATE, 0.4f, 1.4f));
+            Sounds.BLOCK_BEACON_ACTIVATE, 0.4f, 1.4f)));
   }
 
   private void failBind(PlayerRef p, Text messageKey) {
@@ -537,9 +548,10 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       return;
     }
     p.sendMessage(TextFormat.RED + messageKey.resolve());
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    cue(p.eyeLocation(), RiftCues.fizzleAtEye(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 3, 0.2)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.6f);
+        .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.6f));
   }
 
   private void deliverCreatedTaglock(PlayerRef p, ItemRef taglock, boolean defaultConsumed) {
@@ -960,9 +972,12 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       return;
     }
 
-    fx(partnerLoc.add(0.5, 0.9, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
+    streamFx(p, sourceLoc, partnerLoc, moving, leftovers);
+    cue(partnerLoc.add(0.5, 0.9, 0.5), new FxCue(RiftCues.CONDUIT, RiftCues.facing(p.eyeLocation().direction())),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .particle(Particles.REVERSE_PORTAL, 6, 0, 0.3, 0, 0.2, 0.03)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f));
     int delivered = moved;
     AdaptApi.scheduler().runEntity(p, () -> {
       if (!p.isOnline()) {
@@ -971,6 +986,60 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       addStat(p, "rift.conduit.items-flowed", delivered);
       xp(p, delivered * xpPerFlow, "rift:conduit:flow");
     });
+  }
+
+  /**
+   * The moved stacks stream out of the source into a small tear and fall out of a tear over the partner, and a faint
+   * thread links the two containers for the player while they are in the same world.
+   */
+  private void streamFx(PlayerRef p, Loc sourceLoc, Loc partnerLoc, List<ItemRef> moving, List<ItemRef> leftovers) {
+    if (!RiftFidelity.flies()) {
+      return;
+    }
+    Loc sourceTop = sourceLoc.add(0.5D, 1.2D, 0.5D);
+    Loc partnerTop = partnerLoc.add(0.5D, 1.4D, 0.5D);
+    int shown = 0;
+    for (ItemRef item : moving) {
+      if (shown++ >= 6) {
+        break;
+      }
+      RiftFidelity.intoTear(this, item, sourceLoc.add(0.5D, 0.6D, 0.5D), sourceTop, p);
+      RiftFidelity.intoTear(this, item, partnerTop, partnerLoc.add(0.5D, 0.6D, 0.5D), p);
+    }
+    if (sourceLoc.sameWorld(partnerLoc) && sourceLoc.distanceSquared(partnerLoc) <= 96D * 96D) {
+      RiftFidelity.tether(p, "conduit-" + p.uuid(), sourceTop, partnerTop, 40);
+    }
+  }
+
+  /**
+   * Where links can be drawn, a player looking at one of their own linked containers sees a faint thread to its
+   * partner for as long as they keep looking.
+   */
+  @Override
+  public void onTick() {
+    if (!RiftFidelity.flies()) {
+      return;
+    }
+    for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
+      if (getActiveLevel(player) > 0) {
+        AdaptApi.scheduler().runEntity(player, () -> showLookedAtLink(player));
+      }
+    }
+  }
+
+  private void showLookedAtLink(PlayerRef player) {
+    BlockRef looked = player.isOnline() ? player.targetBlock(LOOK_RANGE) : null;
+    if (looked == null || !isConduitContainer(looked)) {
+      return;
+    }
+    DataHolder data = looked.blockEntityData();
+    LinkRef link = data == null || !player.uuid().toString().equals(data.get(ownerKey)) ? null : readLink(looked);
+    if (link == null || !link.location().sameWorld(looked.location())
+        || link.location().distanceSquared(looked.location()) > 96D * 96D) {
+      return;
+    }
+    RiftFidelity.tether(player, "conduit-look-" + player.uuid(), looked.location().add(0.5D, 1.1D, 0.5D),
+        link.location().add(0.5D, 1.1D, 0.5D), LOOK_THREAD_TICKS);
   }
 
   private void restoreToSource(Loc sourceLoc, List<ItemRef> items) {
@@ -1101,7 +1170,8 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   }
 
   ItemRef makeTaglock(Loc loc, String linkId) {
-    ItemRef item = items().create(ENDER_PEARL, 1);
+    boolean registered = RiftFidelity.registered();
+    ItemRef item = registered ? RiftDeclarations.CONDUIT_TAGLOCK.create(1) : items().create(ENDER_PEARL, 1);
     item.setDisplayName(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.conduit.taglock_name").resolve());
     List<String> lore = new ArrayList<>();
     lore.add(TextFormat.GRAY + Text.key("adapt.rift.conduit.taglock_lore1").resolve());
@@ -1111,12 +1181,14 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     item.data().set(taglockLocKey,
         encodeLocation(loc.world().key().toString(), loc.blockX(), loc.blockY(), loc.blockZ()));
     item.data().set(taglockIdKey, linkId);
-    ItemArt.applyLook(item, "rift-conduit-taglock");
+    if (!registered) {
+      ItemArt.applyLook(item, "rift-conduit-taglock");
+    }
     return item;
   }
 
   private boolean isConduitTaglock(ItemRef stack) {
-    if (stack == null || !stack.type().equals(ENDER_PEARL)) {
+    if (!RegisteredItems.baseOrRegistered(stack, RiftDeclarations.CONDUIT_TAGLOCK)) {
       return false;
     }
     DataHolder data = stack.data();

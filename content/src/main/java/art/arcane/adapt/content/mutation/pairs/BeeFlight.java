@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGoals;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -25,6 +26,13 @@ public final class BeeFlight {
    * {@code ticks} ticks or until the bee is within {@code reach} of it. {@code speed} scales the push.
    */
   public static void fly(MobRef bee, Supplier<Loc> to, double speed, double reach, int ticks) {
+    if (HerbalismGoals.go(bee, HerbalismGoals.FLIGHT, to, speed, reach, ticks)) {
+      return;
+    }
+    push(bee, to, speed, reach, ticks);
+  }
+
+  private static void push(MobRef bee, Supplier<Loc> to, double speed, double reach, int ticks) {
     Loc goal = to.get();
     if (ticks <= 0 || goal == null || !bee.isValid() || bee.isDead() || !bee.location().sameWorld(goal)) {
       return;
@@ -35,6 +43,6 @@ public final class BeeFlight {
     }
     bee.setTarget(null);
     bee.setVelocity(bee.velocity().multiply(KEEP).add(toward.normalize().multiply(PUSH * speed)));
-    AdaptApi.scheduler().runEntity(bee, () -> fly(bee, to, speed, reach, ticks - PUSH_TICKS), PUSH_TICKS);
+    AdaptApi.scheduler().runEntity(bee, () -> push(bee, to, speed, reach, ticks - PUSH_TICKS), PUSH_TICKS);
   }
 }

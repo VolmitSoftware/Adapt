@@ -2,20 +2,6 @@ package art.arcane.adapt.content.golem.gui;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.Hand;
-import art.arcane.adapt.platform.entity.PlayerInventoryRef;
-import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
-import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
-import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.value.DyeColor;
-import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.WorldRef;
-
 import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
@@ -26,6 +12,22 @@ import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.NodeRules;
 import art.arcane.adapt.content.golem.node.NodeService;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.DyeColor;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -58,6 +60,28 @@ public final class NodeInteractions {
     e.setCancelled(true);
     if (e.hand() == Hand.MAIN_HAND) {
       clicked(e.player(), key.get(), NodeGestures.Click.RIGHT);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  public void on(PlayerInteractEvent e) {
+    if (e.protectionProbe() || e.clickedBlock() == null || areas.swallows(e.player())) {
+      return;
+    }
+    Optional<NodeKey> key = nodeAt(e.clickedBlock());
+    if (key.isEmpty()) {
+      return;
+    }
+    e.setCancelled(true);
+    if (e.hand() == Hand.MAIN_HAND) {
+      clicked(e.player(), key.get(), e.action().isRightClick() ? NodeGestures.Click.RIGHT : NodeGestures.Click.LEFT);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  public void on(BlockBreakEvent e) {
+    if (nodeAt(e.block()).isPresent()) {
+      e.setCancelled(true);
     }
   }
 
@@ -183,6 +207,10 @@ public final class NodeInteractions {
       return Optional.empty();
     }
     return GolemancyRuntime.nodes().flatMap(service -> service.renderer().nodeOf(entity));
+  }
+
+  private static Optional<NodeKey> nodeAt(BlockRef block) {
+    return GolemancyRuntime.nodes().flatMap(service -> service.renderer() == null ? Optional.empty() : service.renderer().nodeAt(block));
   }
 
   private static boolean isCrook(ItemRef item) {

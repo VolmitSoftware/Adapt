@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -34,6 +35,11 @@ public final class SkullBlast extends PairAbility<SkullBlast.Config> {
 
   public SkullBlast(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_pickaxe"));
+    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
+      if (impact.block() != null && getActiveLevel(impact.thrower()) > 0) {
+        fire(impact.thrower(), null, impact.block().center(), false, impact);
+      }
+    });
   }
 
   @Override
@@ -57,6 +63,12 @@ public final class SkullBlast extends PairAbility<SkullBlast.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
+    NetherSkullToss.Impact impact = context(NetherSkullToss.Impact.class);
+    if (impact != null && impact.block() != null) {
+      int taken = SkullBlocks.wave(this, use.player(), ball(impact.block(), byLevel(getConfig().radiusByLevel, use.level())),
+          SkullBlast::rock, Id.minecraft("diamond_pickaxe"), true);
+      return taken > 0 ? Outcome.INSTANT : Outcome.MISSED;
+    }
     ProjectileHitEvent e = context(ProjectileHitEvent.class);
     if (e == null || e.hitBlock() == null) {
       return Outcome.MISSED;

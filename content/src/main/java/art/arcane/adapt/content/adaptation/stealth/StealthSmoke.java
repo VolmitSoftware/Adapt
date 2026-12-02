@@ -1,14 +1,25 @@
 package art.arcane.adapt.content.adaptation.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -17,6 +28,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Smoke Pellet's cloud: pulses that blind everything inside, hide and conceal the players in it, and make mobs drop
@@ -29,21 +43,66 @@ public final class StealthSmoke {
   private static final int MAX_TARGET_HANDOFFS_PER_TICK = 24;
   private static final double AGGRO_CLEAR_RADIUS = 64D;
   private static final Id BLINDNESS = Id.minecraft("blindness");
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final Id WARDEN = Id.minecraft("warden");
+  private static final Id GUNPOWDER = Id.minecraft("gunpowder");
+  private static final double PELLET_SPEED = 1.3D;
+  private static final int PELLET_TICKS = 60;
 
   private final PulseFx pulseFx;
+  private final @Nullable ContentComponent owner;
   private final ConcurrentHashMap<UUID, Long> concealmentLeases = new ConcurrentHashMap<>();
   private final AtomicBoolean closed = new AtomicBoolean();
   private final AtomicLong concealmentSequence = new AtomicLong();
 
   public StealthSmoke(PulseFx pulseFx) {
+    this(null, pulseFx);
+  }
+
+  /** A cloud whose smoke volumes {@code owner} fills with a drawn smoke screen instead of a bare shell. */
+  public StealthSmoke(@Nullable ContentComponent owner, PulseFx pulseFx) {
+    this.owner = owner;
     this.pulseFx = pulseFx;
   }
 
-  public void release(PlayerRef cause, Loc center, double radius, int pulses) {
-    CloudState cloud = new CloudState(cause, center, radius, pulses);
+  public @Nullable Field release(PlayerRef cause, Loc center, double radius, int pulses) {
+    return release(cause, center, radius, pulses, FxArgs.EMPTY);
+  }
+
+  /**
+   * Releases a cloud. Where fields exist it is also a smoke volume that blocks sight and is drawn as dense puffs,
+   * tinted by {@code look}, and the pulses only apply the cloud's rules; the volume is returned so it can be retinted.
+   */
+  public @Nullable Field release(PlayerRef cause, Loc center, double radius, int pulses, FxArgs look) {
+    int lifetime = Math.max(1, pulses) * PULSE_INTERVAL_TICKS;
+    Field field = FieldPort.current().open(center, FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(lifetime).owner(cause)
+        .blocksSight().args(owner == null ? look : StealthFx.shellless(look)).build()).orElse(null);
+    if (field != null && owner != null) {
+      StealthFx.smokeScreen(owner, center, radius, lifetime, look, cause);
+    }
+    CloudState cloud = new CloudState(cause, center, radius, pulses, field != null);
     AdaptApi.scheduler().runAt(center, () -> cloudPulse(cloud));
+    return field;
+  }
+
+  /**
+   * Lobs a pellet of {@code item} from the player's eye along {@code direction} as a real thrown entity and runs
+   * {@code landed} where it strikes; false where thrown entities do not exist, and the caller places the cloud itself.
+   */
+  public static boolean lob(PlayerRef thrower, ItemRef item, Vec3 direction, Consumer<Loc> landed) {
+    if (!ThrownPort.current().available()) {
+      return false;
+    }
+    Id style = GUNPOWDER.equals(item.type()) ? AdaptIds.EntityStyles.THROWN_PELLET : AdaptIds.EntityStyles.THROWN_ITEM;
+    AtomicBoolean burst = new AtomicBoolean();
+    Consumer<ThrownHit> hit = (ThrownHit struck) -> {
+      if (burst.compareAndSet(false, true)) {
+        AdaptApi.scheduler().runAt(struck.at(), () -> landed.accept(struck.at()));
+      }
+    };
+    return ThrownPort.current().throwItem(thrower, item.copyWithAmount(1), thrower.eyeLocation(),
+        direction.normalize().multiply(PELLET_SPEED), ThrownSpec.builder(style).spin(30D).lifetimeTicks(PELLET_TICKS)
+            .onHit(hit).build()).isPresent();
   }
 
   public boolean isConcealed(PlayerRef player) {
@@ -85,7 +144,9 @@ public final class StealthSmoke {
       return;
     }
 
-    pulseFx.pulse(cloud.cause, center, cloud.radius, cloud.pulsesLeft);
+    if (!cloud.volume) {
+      pulseFx.pulse(cloud.cause, center, cloud.radius, cloud.pulsesLeft);
+    }
 
     for (EntityRef nearby : StealthCore.nearbyEntities(center, cloud.radius, entity -> true)) {
       if (!(nearby instanceof LivingRef target)) {
@@ -202,11 +263,11 @@ public final class StealthSmoke {
   }
 
   private void applyInvisibilityOwned(PlayerRef player) {
-    EffectInstance current = player.effect(INVISIBILITY);
+    EffectInstance current = player.effect(StealthFx.hide());
     if (current != null && current.durationTicks() > INVISIBILITY_TICKS + 5) {
       return;
     }
-    player.addEffect(EffectInstance.of(INVISIBILITY, INVISIBILITY_TICKS, 0).withParticles(false).withIcon(false));
+    player.addEffect(EffectInstance.of(StealthFx.hide(), INVISIBILITY_TICKS, 0).withParticles(false).withIcon(false));
   }
 
   /** Mobs within {@code radius} that hunt the player drop their aggression, as in a Smoke Pellet cloud; returns every mob there. */
@@ -254,9 +315,11 @@ public final class StealthSmoke {
     private final ConcurrentLinkedQueue<TargetWork> pending = new ConcurrentLinkedQueue<>();
     private final Set<UUID> pendingIds = ConcurrentHashMap.newKeySet();
     private final AtomicBoolean dispatching = new AtomicBoolean();
+    private final boolean volume;
     private int pulsesLeft;
 
-    private CloudState(PlayerRef cause, Loc center, double radius, int pulsesLeft) {
+    private CloudState(PlayerRef cause, Loc center, double radius, int pulsesLeft, boolean volume) {
+      this.volume = volume;
       this.cause = cause;
       this.center = center;
       this.radius = radius;

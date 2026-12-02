@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Small crafting grid steps the refund and bonus abilities share. */
 final class Refunds {
@@ -24,11 +26,17 @@ final class Refunds {
     if (item == null || item.isEmpty()) {
       return;
     }
+    FidelityKit.fly(item, bench(player), player);
     for (ItemRef spill : player.inventory().addItem(item)) {
       if (spill != null && !spill.isEmpty()) {
         player.world().dropItemNaturally(player.location().position(), spill);
       }
     }
+  }
+
+  /** Where the player's crafting grid is drawn from: just in front of their eyes. */
+  static Loc bench(PlayerRef player) {
+    return player.eyeLocation().add(player.location().direction().multiply(0.8D));
   }
 
   /** {@code amount} of {@code type}, given as full stacks. */

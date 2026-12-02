@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.mob.AccentPort;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -27,7 +33,9 @@ import art.arcane.adapt.platform.value.Vec3;
  * forward, and a wall jump made beside one of your golems launches harder as it braces you.
  */
 public final class IronSpringboard extends PairAbility<IronSpringboard.Config> {
-  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter();
+  private static final Id CUE = Id.adapt("agility/iron_springboard");
+  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter(
+      this, this::watchesWallKick, this::onWallKick);
 
   public IronSpringboard(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
@@ -54,18 +62,23 @@ public final class IronSpringboard extends PairAbility<IronSpringboard.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerToggleSneakEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      releases.before(e);
-    }
+    releases.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (releases.released(e) && OwnedGolems.nearest(player, getConfig().braceBlocks, null) != null) {
+    releases.after(e);
+  }
+
+  private boolean watchesWallKick(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onWallKick(PlayerRef player) {
+    if (OwnedGolems.nearest(player, getConfig().braceBlocks, null) != null) {
       Vec3 launch = player.velocity();
-      player.setVelocity(launch.withY(launch.y() * byLevel(getConfig().releaseByLevel, getActiveLevel(player))));
-      fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.7F, 1.2F);
+      MotionPush.velocity(player, launch.withY(launch.y() * byLevel(getConfig().releaseByLevel, getActiveLevel(player))));
+      cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.7F, 1.2F));
     }
   }
 
@@ -79,11 +92,17 @@ public final class IronSpringboard extends PairAbility<IronSpringboard.Config> {
     look = look.normalize();
     double up = AgilityHighJump.launchVelocity(byLevel(getConfig().upBlocksByLevel, use.level()));
     double forward = byLevel(getConfig().forwardBlocksByLevel, use.level()) * getConfig().forwardSpeedPerBlock;
-    player.setVelocity(new Vec3(look.x() * forward, up, look.z() * forward));
+    MotionPush.velocity(player, new Vec3(look.x() * forward, up, look.z() * forward));
     player.setFallDistance(0F);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    EntityRef golem = use.target();
+    FxArgs.Builder args = FxArgs.builder().id("ability", getId()).number("up", up).flag("throw", true);
+    if (golem != null) {
+      args.entity("golem", golem.uuid());
+      AccentPort.current().play(golem, AccentPort.Accent.OFFER);
+    }
+    cue(player, new FxCue(CUE, args.build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 6, 0.3D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.6F, 1.4F);
+        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 

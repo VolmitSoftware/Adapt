@@ -18,6 +18,11 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -52,6 +57,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleFunction;
 
 public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
   public static final Id ID = Id.adapt("agility/air_dash");
@@ -65,6 +72,8 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
   private final Map<UUID, Boolean> sprintJumpActive = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   public final Map<UUID, Integer> chargesUsed = playerState();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> SPEED_FACTORS = new ConcurrentHashMap<>();
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_AIR_DASH);
 
   public AgilityAirDash() {
     super(ID);
@@ -84,11 +93,95 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
         .build());
     registerMilestone("challenge_agility_air_dash_500", "agility.air-dash.dashes", 500, 400);
     registerMilestone("challenge_agility_air_dash_5k", "agility.air-dash.dashes", 5000, 1500);
+    kernel.onAct(ID, this::dashed);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  @Override
+  public void unregister() {
+    super.unregister();
+    kernel.clear(ID);
+  }
+
+  /**
+   * Lets a pair ability lengthen the predicted dash of the players it applies to, such as while a slow fall holds;
+   * every factor above zero multiplies the dash speed. Call {@link #regrant} when a factor changes.
+   */
+  public static void contributeSpeed(Id source, ToDoubleFunction<PlayerRef> factor) {
+    SPEED_FACTORS.put(source, factor);
+  }
+
+  /** Sends the player's predicted dash tuning again now, when it changed. */
+  public void regrant(PlayerRef p) {
+    if (kernel.granted(p.uuid())) {
+      grantKernel(p);
+    }
+  }
+
+  /** Gives back one spent predicted dash charge; false when the kernel is not granted or no charge is spent. */
+  public boolean rearmKernel(PlayerRef p) {
+    if (!kernel.granted(p.uuid())) {
+      return false;
+    }
+    int max = getMaxCharges(kernel.level(p.uuid()));
+    int charges = kernel.state(p).charges();
+    if (charges >= max) {
+      return false;
+    }
+    kernel.charge(p, charges + 1, 0);
+    HudStatus.charges(p.uuid(), this, charges + 1, max);
+    return true;
+  }
+
+  private static double speedFactor(PlayerRef p) {
+    double factor = 1D;
+    for (ToDoubleFunction<PlayerRef> contribution : SPEED_FACTORS.values()) {
+      double value = contribution.applyAsDouble(p);
+      if (Double.isFinite(value) && value > 0D) {
+        factor *= value;
+      }
+    }
+    return factor;
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    kernel.sync(p, ID, new MotionTuning(level, Map.of(
+        "speed", getDashForce(level) * preference(p, SPEED).multiplier() * speedFactor(p),
+        "lift", getConfig().upwardLift,
+        "cooldown", (double) Math.max(1L, getConfig().debounceMillis / 50L))));
+    refillKernel(p);
+  }
+
+  private void refillKernel(PlayerRef p) {
+    if (!p.isOnGround() || !kernel.granted(p.uuid())) {
+      return;
+    }
+    int max = p.foodLevel() > 0 ? getMaxCharges(kernel.level(p.uuid())) : 0;
+    if (kernel.state(p).charges() != max) {
+      kernel.charge(p, max, 0);
+      HudStatus.clear(p.uuid(), this, HudGlyph.CHARGES);
+    }
+  }
+
+  private void dashed(PlayerRef p, MotionResult result) {
+    if (result.chargeSpend() <= 0) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    int max = getMaxCharges(level);
+    HudStatus.charges(p.uuid(), this, Math.max(0, result.state().charges() - result.chargeSpend()), max);
+    AgilityStamina.spend(p, getConfig().hungerCost);
+    addStat(p, "agility.air-dash.dashes", 1);
+    xp(p, getConfig().xpPerDash);
   }
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, TRIGGER, SPEED);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, TRIGGER, SPEED), TRIGGER);
   }
 
   @Override
@@ -100,6 +193,10 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
+    if (MotionGrant.live()) {
+      refillKernel(p);
+      return;
+    }
     UUID id = p.uuid();
     boolean groundNow = p.isOnGround();
     Boolean previousGround = wasOnGround.put(id, groundNow);
@@ -123,7 +220,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.LEFT_CLICK_AIR) {
+    if (e.action() != InteractAction.LEFT_CLICK_AIR || MotionGrant.live()) {
       return;
     }
 

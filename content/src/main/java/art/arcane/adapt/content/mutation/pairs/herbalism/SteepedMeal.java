@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -23,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * effect for every food point it restored, never past the length the effect started with.
  */
 public final class SteepedMeal extends PairAbility<SteepedMeal.Config> {
+  private static final Rgb STEEP = new Rgb(150, 90, 200);
   private final Map<UUID, Map<Id, Integer>> startTicks = new ConcurrentHashMap<>();
 
   public SteepedMeal(MutationSlot slot) {
@@ -111,12 +119,29 @@ public final class SteepedMeal extends PairAbility<SteepedMeal.Config> {
     if (longer.isEmpty()) {
       return Outcome.MISSED;
     }
+    ScreenPort screen = ScreenPort.current();
+    boolean rings = screen.renders(player);
     for (EffectInstance effect : longer) {
       player.addEffect(effect);
+      Integer start = starts.get(effect.type());
+      if (rings && start != null && start > 0) {
+        rings = screen.hud(player, HudWidgets.EFFECT_RING, FxArgs.builder()
+            .id(HudWidgets.EFFECT, effect.type())
+            .text(HudWidgets.KEY, effect.type().path())
+            .number(HudWidgets.VALUE, Math.min(1D, effect.durationTicks() / (double) start))
+            .flag(HudWidgets.PULSE, true)
+            .color(HudWidgets.COLOR, STEEP)
+            .integer(HudWidgets.TICKS, 40)
+            .build());
+      }
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 8, 0, 0.4D, 0, 0.4D, 0.02D)
-        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.4F, 1.4F);
+    if (!rings) {
+      HerbalismHungryShield.hudFlash(player, STEEP);
+    }
+    HerbalismFidelity.cue(this, player.location().add(0D, 1D, 0D), "steep_swirl", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.WITCH, 8, 0, 0.4D, 0, 0.4D, 0.02D)
+            .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

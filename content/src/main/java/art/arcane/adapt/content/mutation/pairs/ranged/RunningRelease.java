@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,11 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ClientStatePort;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.RunningUse;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,12 +74,18 @@ public final class RunningRelease extends PairAbility<RunningRelease.Config> {
     double share = Math.min(1D, shot.speed() / Math.max(0.01D, getConfig().topSpeed));
     ProjectileRef arrow = ArrowShots.arrow(shot.event());
     arrow.setVelocity(arrow.velocity().multiply(1D + (share * byLevel(getConfig().speedBonusByLevel, use.level()))));
-    AdaptApi.scheduler().runEntity(player, () -> {
-      if (player.isOnline() && !player.isSneaking()) {
-        player.setSprinting(true);
-      }
-    }, 1L);
-    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 4, 0.2D);
+    ClientStatePort client = ClientStatePort.current();
+    if (client.renders(player) && client.keepSprint(player, getConfig().keepSprintTicks)) {
+      RangedFidelity.adoptArrow(arrow, (BoltSpec.Builder spec) -> spec.inheritsMotion(1D));
+    } else {
+      AdaptApi.scheduler().runEntity(player, () -> {
+        if (player.isOnline() && !player.isSneaking()) {
+          player.setSprinting(true);
+        }
+      }, 1L);
+    }
+    cue(player.location(), new FxCue(RangedPairCues.RUNNING_RELEASE, FxArgs.builder().vector("direction", player.location().direction()).number("share", share).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 4, 0.2D));
     return Outcome.INSTANT;
   }
 
@@ -88,5 +101,7 @@ public final class RunningRelease extends PairAbility<RunningRelease.Config> {
     double sprintSpeed = 0.2D;
     @ConfigDoc(value = "Running speed, in blocks per tick, that gives the full bonus, Wind Up's top speed.", impact = "Lower values reach the full bonus sooner.")
     double topSpeed = 0.4D;
+    @ConfigDoc(value = "Ticks the client keeps you sprinting through the release where it can.", impact = "Higher values carry the sprint further past the shot.")
+    int keepSprintTicks = 10;
   }
 }

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Pellet cloud where it lands, using one gunpowder.
  */
 public final class SmokeArrow extends PairAbility<SmokeArrow.Config> {
-  private final SmokeThrow smoke = new SmokeThrow((PlayerRef cause, Loc center, double radius, int left) ->
+  private final SmokeThrow smoke = new SmokeThrow(this, (PlayerRef cause, Loc center, double radius, int left) ->
       SmokeThrow.paint(fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause), radius));
   private final Map<UUID, UUID> arrows = new ConcurrentHashMap<>();
 
@@ -56,6 +59,7 @@ public final class SmokeArrow extends PairAbility<SmokeArrow.Config> {
       arrows.clear();
     }
     arrows.put(e.projectile().uuid(), player.uuid());
+    Fx.attach(this, e.projectile(), FxCue.of(StealthDeclarations.cue("smoke_trail")), FxKind.AESTHETIC, player);
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,16 +14,20 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * TragOul leading Stealth, third ability: a corpse your Corpse Explosion bursts leaves a smoke cloud. Standing in it
@@ -29,6 +35,7 @@ import art.arcane.adapt.platform.value.Loc;
  */
 public final class GraveShroud extends PairAbility<GraveShroud.Config> {
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
+  private static final Rgb GRAVE_GREY = new Rgb(96, 98, 92);
   private static final int PULSE_TICKS = 10;
 
   public GraveShroud(MutationSlot slot) {
@@ -57,6 +64,9 @@ public final class GraveShroud extends PairAbility<GraveShroud.Config> {
     }
     PlayerRef player = use.player();
     int ticks = byLevel(getConfig().cloudTicksByLevel, use.level());
+    if (openField(player, cloud, ticks)) {
+      return Outcome.lasting(player, ticks);
+    }
     int pulses = Math.max(1, (ticks + PULSE_TICKS - 1) / PULSE_TICKS);
     for (int pulse = 0; pulse < pulses; pulse++) {
       AdaptApi.scheduler().runAt(cloud, () -> pulse(player, cloud), (long) pulse * PULSE_TICKS);
@@ -64,6 +74,37 @@ public final class GraveShroud extends PairAbility<GraveShroud.Config> {
     fx(cloud.add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.6F);
     return Outcome.lasting(player, ticks);
+  }
+
+  /**
+   * The cloud as Stealth's smoke field in grave grey: it blocks sight for real, and the owner stepping into it is
+   * hidden and shakes off the mobs hunting them. False where fields do not exist.
+   */
+  private boolean openField(PlayerRef player, Loc cloud, int ticks) {
+    FieldSpec.Builder spec = FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, getConfig().radius)
+        .shape(FieldSpec.Shape.SPHERE, getConfig().radius)
+        .lifetimeTicks(ticks)
+        .owner(player)
+        .blocksSight()
+        .onEnter((Field field, EntityRef entity) -> {
+          if (entity.uuid().equals(player.uuid())) {
+            AdaptApi.scheduler().runEntity(player, () -> {
+              player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withAmbient(true).withParticles(false));
+              StealthSmoke.shakeOff(player, getConfig().shakeRadius);
+            });
+          }
+        })
+        .onLeave((Field field, EntityRef entity) -> {
+          if (entity.uuid().equals(player.uuid())) {
+            AdaptApi.scheduler().runEntity(player, () -> player.removeEffect(INVISIBILITY));
+          }
+        });
+    if (StealthFx.openSmoke(this, cloud, spec, getConfig().radius, ticks, StealthFx.smokeTint(GRAVE_GREY), player)
+        .isEmpty()) {
+      return false;
+    }
+    fx(cloud.add(0, 0.5D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.6F);
+    return true;
   }
 
   private void pulse(PlayerRef player, Loc cloud) {

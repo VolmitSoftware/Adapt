@@ -3,13 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -19,6 +19,9 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.List;
 
 /** Enchanting leading Rift, first ability: enchanted books in your ender chest add bookshelf power at any table. */
 public final class EnderShelf extends PairAbility<EnderShelf.Config> {
@@ -58,8 +61,10 @@ public final class EnderShelf extends PairAbility<EnderShelf.Config> {
     if (shelves <= 0 || !EnchantingOffers.boost(e.offers(), shelves)) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.PORTAL, 10, 0, 0.4D, 0, 0.5D, 0.1D);
+    EnchantingCues.commit(use.player(), e.offers());
+    Vec3 rift = e.table().center().position().add(1.2D, 0.6D, 0D);
+    EnchantingCues.glyphStreams(this, e.table(), List.of(rift), "rift", null, use.player(), (FxEmitter fx) -> fx
+        .particle(Particles.PORTAL, 10, 0, 0.4D, 0, 0.5D, 0.1D));
     return Outcome.INSTANT;
   }
 

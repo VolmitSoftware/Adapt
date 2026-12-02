@@ -3,13 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -62,8 +64,10 @@ public final class SpentHours extends PairAbility<SpentHours.Config> {
     ItemRef poured = bottle.copy();
     ChronoTimeBottle.setStoredSeconds(poured, filled);
     inventory.setItem(slot, poured);
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.REVERSE_PORTAL, 6, 0, 0, 0, 0.3D, 0.03D);
+    EnchantItemEvent e = context(EnchantItemEvent.class);
+    EnchantingCues.feed(this, player.eyeLocation(), e.table().location().add(0.5D, 1D, 0.5D),
+        player.location().add(0, 1D, 0), AdaptParticles.GLYPH.type(), AdaptParticles.SAND_GRAIN.type(), null,
+        FxPriority.AMBIENT, player, (FxEmitter fx) -> fx.particle(Particles.REVERSE_PORTAL, 6, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

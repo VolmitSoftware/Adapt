@@ -5,12 +5,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -18,7 +21,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,6 +67,9 @@ public final class SunderedBrew extends PairAbility<SunderedBrew.Config> {
       }
     }
     double keep = Math.max(0D, 1D - byLevel(getConfig().cutPerStackByLevel, use.level()));
+    AxesKit.cue(this, target, full ? AxesDeclarations.CUE_BROKEN_BREW : AxesDeclarations.CUE_GREYED_BREW,
+        FxArgs.builder().number("stacks", stacks).build(), FxPriority.COMBAT, use.player(), () -> {
+        });
     for (EffectInstance effect : good) {
       target.removeEffect(effect.type());
       if (full && effect == longest) {

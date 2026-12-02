@@ -3,12 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -16,8 +16,10 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.PrepareItemEnchantEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.List;
 import java.util.Set;
 
 /** Enchanting leading Herbalism, first ability: flowers, azaleas and spore blossoms by the table count as bookshelves. */
@@ -61,8 +63,12 @@ public final class VerdantTable extends PairAbility<VerdantTable.Config> {
     if (shelves <= 0 || !EnchantingOffers.boost(e.offers(), shelves)) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.4D, 0, 0.6D, 0.02D);
+    EnchantingCues.commit(use.player(), e.offers());
+    List<Vec3> sources = EnchantingCues.realOffers()
+        ? scans.sources(e.table(), getConfig().radius, (BlockRef block) -> PLANTS.contains(block.type()), shelves)
+        : List.of();
+    EnchantingCues.glyphStreams(this, e.table(), sources, "pollen", null, use.player(), (FxEmitter fx) -> fx
+        .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.4D, 0, 0.6D, 0.02D));
     return Outcome.INSTANT;
   }
 

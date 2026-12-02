@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,7 +24,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -29,9 +33,11 @@ import art.arcane.adapt.platform.value.Id;
  * closed one by one.
  */
 public final class ShatteredStillness extends PairAbility<ShatteredStillness.Config> {
+  private static final Id CUE = Id.adapt("chronos/shattered_stillness");
+
   private static final float SMASH_FALL = 1.5F;
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, null);
   private final ThreadLocal<Boolean> shattering = ThreadLocal.withInitial(() -> false);
 
   public ShatteredStillness(MutationSlot slot) {
@@ -41,16 +47,6 @@ public final class ShatteredStillness extends PairAbility<ShatteredStillness.Con
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
-  }
-
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    fields.landed(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -95,9 +91,13 @@ public final class ShatteredStillness extends PairAbility<ShatteredStillness.Con
       moment.stasis.quit(player);
     }
     fields.endAll(player.uuid());
-    fx(smash.field().center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    ShockPort.current().shock(smash.event().entity().location(),
+        new ShockSpec(smash.field().radius(), 0.6D, 8, player));
+    FxArgs size = FxArgs.builder().number("radius", smash.field().radius()).build();
+    cue(smash.field().center(), new FxCue(CUE, size), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.END_ROD, smash.field().radius(), 24, 0.1D)
-        .burst(Particles.CRIT, 16, smash.field().radius() / 2D);
+        .burst(Particles.CRIT, 16, smash.field().radius() / 2D));
     return Outcome.INSTANT;
   }
 

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -39,7 +43,9 @@ public final class SwingingDecoy extends PairAbility<SwingingDecoy.Config> {
     if (hit == null || getActiveLevel(hit.owner()) <= 0 || ItemKinds.isTool(hit.owner().inventory().mainHand())) {
       return;
     }
-    fire(hit.owner(), hit.attacker(), hit.decoy().location(), false);
+    if (fire(hit.owner(), hit.attacker(), hit.decoy().location(), false)) {
+      StealthKit.swingBack(hit.decoy(), Hand.MAIN_HAND);
+    }
   }
 
   @Override
@@ -50,7 +56,8 @@ public final class SwingingDecoy extends PairAbility<SwingingDecoy.Config> {
     }
     double fist = owner.attributeValue(Attributes.ATTACK_DAMAGE);
     use.target().damage(fist * byLevel(getConfig().fistShareByLevel, use.level()), owner);
-    fx(use.target().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 6, 0.3D);
+    cue(use.target().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_counter")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

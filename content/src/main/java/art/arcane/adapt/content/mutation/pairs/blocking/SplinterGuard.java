@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
-import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -13,8 +13,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -51,6 +53,13 @@ public final class SplinterGuard extends ShieldAbility<SplinterGuard.Config> {
       return Outcome.MISSED;
     }
     double damage = byLevel(getConfig().damageByLevel, use.level());
+    if (GuardFx.lob(defender, floor.state(), defender.location().add(0, 0.2D, 0), attacker, (EntityRef struck) -> {
+      if (attacker.isValid() && !attacker.isDead()) {
+        AbilityDamage.deal(attacker, damage, defender);
+      }
+    })) {
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (attacker.isValid() && !attacker.isDead()) {
         AbilityDamage.deal(attacker, damage, defender);

@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.AdaptModIdentity;
 import art.arcane.adapt.mod.platform.entity.ModAnimalOps;
 import art.arcane.adapt.mod.platform.item.ModItemOps;
 import art.arcane.adapt.platform.Capability;
+import art.arcane.adapt.mod.fidelity.ModFidelity;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.platform.PlatformHost;
@@ -75,6 +76,8 @@ public final class ModPlatformHost implements PlatformHost {
             case DATA_DRIVEN_ENCHANTMENTS -> server.registryAccess().lookup(Registries.ENCHANTMENT).isPresent();
             case BUNDLES -> Items.BUNDLE.isEnabled(server.getWorldData().enabledFeatures());
             case DISPLAY_TELEPORT_INTERPOLATION, TICK_RATE_MANAGER, ITEM_STACK_LIMITS, ITEM_MODEL, ITEM_COOLDOWN_GROUPS, PLAYER_INPUT -> true;
+            case BLOCK_TICK_ACCELERATION, ENTITY_TICK_SCALING, CLIENT_PREDICTED_MOTION, REAL_HOLDS, REGISTERED_CONTENT,
+                 KEY_BINDINGS, GRAVITY_FRAMES, PLAYER_SURFACES -> ModFidelity.supports(feature);
         };
     }
 

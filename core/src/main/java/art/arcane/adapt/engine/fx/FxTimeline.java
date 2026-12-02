@@ -1,14 +1,16 @@
 package art.arcane.adapt.engine.fx;
 
-import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.AdaptLog;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.engine.bridge.FxBridge;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -16,6 +18,7 @@ import art.arcane.adapt.util.common.scheduling.Tasks;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 
 public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
   private static final long OWNER_DISPATCH_TIMEOUT_NANOS = TimeUnit.SECONDS.toNanos(5L);
@@ -26,6 +29,9 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
   private final Rgb color;
   private final EntityRef anchorEntity;
   private final Loc fixedAnchor;
+  private final Predicate<PlayerRef> skipped = WorldEmitter.fallbackSkip();
+  private Id skill;
+  private Id partner;
   private final AtomicBoolean advancePending = new AtomicBoolean();
   private final AtomicBoolean failureReported = new AtomicBoolean();
   private WorldRef world;
@@ -60,14 +66,21 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     if (owner == null || location == null) {
       return dead();
     }
-    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null);
+    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null).owned(owner);
   }
 
   public static FxTimeline follow(ContentComponent owner, EntityRef entity, FxKind kind, PlayerRef cause) {
     if (owner == null || entity == null) {
       return dead();
     }
-    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity);
+    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity).owned(owner);
+  }
+
+  /** Names the skills whose palette a capable client draws this timeline's shapes with. */
+  private FxTimeline owned(ContentComponent owner) {
+    skill = FxBridge.skill(owner);
+    partner = FxBridge.partner(owner);
+    return this;
   }
 
   private static String key(ContentComponent owner) {
@@ -217,7 +230,8 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     }
 
     double progress = durationTicks <= 1 ? 1.0D : (double) tick / (durationTicks - 1);
-    FxEmitter emitter = WorldEmitter.create(world, anchorX, anchorY, anchorZ, priority, cullRadius, particlesOn, soundsOn, color, this::fail);
+    FxEmitter emitter = WorldEmitter.owned(WorldEmitter.create(world, anchorX, anchorY, anchorZ, priority, cullRadius, particlesOn,
+        soundsOn, color, this::fail, skipped), skill, partner);
     frame.render(emitter, tick, progress);
     if (cancelled) {
       return false;

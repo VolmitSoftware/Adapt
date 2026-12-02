@@ -3,7 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -11,7 +11,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -19,6 +21,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * TragOul leading Pickaxe, second ability: Thorns hits back harder for each Stone Skin stack. A stack is a step of the
@@ -58,8 +61,10 @@ public final class StoneThorns extends PairAbility<StoneThorns.Config> {
     }
     double bonus = Math.min(byLevel(getConfig().maxBonusByLevel, use.level()), stacks * getConfig().damagePerStack);
     ThornsHits.strike(this, player, attacker, bonus);
-    fx(attacker.location().add(0, attacker.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 6, 0.3D);
+    Loc hit = attacker.location().add(0, attacker.height() * 0.5D, 0);
+    TragoulCues.play(this, hit, TragOulDeclarations.CUE_STONE_THORNS,
+        TragoulCues.toward(hit, player.location().add(0, 1D, 0)).build(), FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

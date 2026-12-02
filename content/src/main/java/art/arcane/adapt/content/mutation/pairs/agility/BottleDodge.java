@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,9 +41,12 @@ import java.util.concurrent.ThreadLocalRandom;
  * bottle bursting behind you instead, and harmful brews you know from Witch's Shelf are dodged more often.
  */
 public final class BottleDodge extends PairAbility<BottleDodge.Config> {
+  private static final Id CUE = Id.adapt("agility/bottle_dodge");
   private static final Set<Id> KNOWN = Set.of(Id.minecraft("blindness"), Id.minecraft("darkness"), Id.minecraft("wither"),
       Id.minecraft("mining_fatigue"), Id.minecraft("hunger"), Id.minecraft("nausea"), Id.minecraft("slowness"),
       Id.minecraft("weakness"), Id.minecraft("poison"), Id.minecraft("instant_damage"));
+
+  private static final Rgb SPLASH = new Rgb(128, 82, 168);
 
   public BottleDodge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
@@ -84,9 +92,9 @@ public final class BottleDodge extends PairAbility<BottleDodge.Config> {
     Vec3 back = player.location().direction().withY(0D);
     Loc burst = back.lengthSquared() <= 1.0E-4D ? player.location()
         : player.location().add(back.normalize().multiply(-getConfig().burstBehind));
-    fx(burst, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(burst, new FxCue(CUE, FxArgs.builder().id("ability", getId()).color("potion", potionColor(e)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.WITCH, 10, 0.6D)
-        .sound(Sounds.ENTITY_WITCH_THROW, 0.6F, 1.4F);
+        .sound(Sounds.ENTITY_WITCH_THROW, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 
@@ -111,6 +119,11 @@ public final class BottleDodge extends PairAbility<BottleDodge.Config> {
       chance += byLevel(getConfig().knownBonusByLevel, level);
     }
     return Math.min(1D, chance);
+  }
+
+  private static Rgb potionColor(PotionSplashEvent e) {
+    Rgb color = e.item().potionContents().map(PotionContents::color).orElse(null);
+    return color == null ? SPLASH : color;
   }
 
   private static boolean harmful(PotionSplashEvent e) {

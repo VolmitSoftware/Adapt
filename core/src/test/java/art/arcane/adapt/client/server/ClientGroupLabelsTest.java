@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.server;
 
+import art.arcane.adapt.testkit.TestBuilds;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.client.link.ClientLink;
@@ -105,6 +106,6 @@ class ClientGroupLabelsTest {
   }
 
   private void hello(int mask) throws ClientProtocolException {
-    service.receive(player.uuid(), FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, mask)));
+    service.receive(player.uuid(), FrameCodec.encodeClient(new ClientFrame.Hello(ClientProtocol.VERSION, mask, TestBuilds.CLIENT)));
   }
 }

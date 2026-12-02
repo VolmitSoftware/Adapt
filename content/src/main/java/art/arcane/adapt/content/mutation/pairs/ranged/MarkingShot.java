@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -100,11 +105,15 @@ public final class MarkingShot extends PairAbility<MarkingShot.Config> {
       long now = AdaptApi.clock().tick();
       marks.values().removeIf((Mark mark) -> mark.untilTick() < now);
     }
+    int chase = byLevel(getConfig().chaseTicksByLevel, use.level());
+    RangedFidelity.outline(player, "marking", target, new Rgb(120, 200, 255), chase);
     for (MobRef pet : pets.subList(0, count)) {
+      ArrowShots.layer(pet, RangedFidelity.LAYER_PET_INTENT, 0, chase);
       marks.put(pet.uuid(), new Mark(target.uuid(), until, bonus));
       AdaptApi.scheduler().runEntity(pet, () -> pet.setTarget(target));
     }
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.ANGRY_VILLAGER, 4, 0.4D);
+    cue(target, FxCue.of(RangedPairCues.MARKING_SHOT), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ANGRY_VILLAGER, 4, 0.4D));
     return Outcome.INSTANT;
   }
 

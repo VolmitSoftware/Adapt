@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -13,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArmorStandStyle;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -24,12 +29,14 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import java.util.Optional;
 
 /**
  * Agility leading Stealth, third ability: a roll leaves a decoy where you hit the ground, and you roll on unseen while
  * the mobs hunting you go for the copy.
  */
 public final class TuckAndVanish extends PairAbility<TuckAndVanish.Config> {
+  private static final Id CUE_TUCK = Id.adapt("agility/tuck_and_vanish");
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private final AgilityMoves.RollSpotter rolls = new AgilityMoves.RollSpotter();
 
@@ -61,20 +68,35 @@ public final class TuckAndVanish extends PairAbility<TuckAndVanish.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int ticks = (int) byLevel(getConfig().unseenTicksByLevel, use.level());
+    if (DecoyPort.current().available()) {
+      Optional<Decoy> shadow = DecoyPort.current().spawn(player, player.location(), DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DECOY)
+          .lifetimeTicks(ticks).mimicEquipment().lureRadius(getConfig().hunterRadius).hitsToBreak(3).build());
+      if (shadow.isPresent()) {
+        shadow.get().entity().setVelocity(player.velocity());
+        retarget(player, shadow.get().entity());
+        player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
+        cue(player.location(), AgilityMoves.cue(CUE_TUCK, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
+        return Outcome.lasting(player, ticks);
+      }
+    }
     EntityRef decoy = player.world().spawnArmorStand(player.location(), ArmorStandStyle.bare(),
         (EntityRef stand) -> stand.setCustomName(player.name(), false));
+    retarget(player, decoy);
+    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
+    AdaptApi.scheduler().runEntity(decoy, decoy::remove, ticks);
+    cue(player.location(), AgilityMoves.cue(CUE_TUCK, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .burst(Particles.SMOKE, 10, 0.4D)
+        .sound(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.6F, 1.2F));
+    return Outcome.lasting(player, ticks);
+  }
+
+  private void retarget(PlayerRef player, EntityRef decoy) {
     double radius = getConfig().hunterRadius;
     for (EntityRef nearby : player.nearbyEntities(radius, radius, radius)) {
       if (nearby instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())) {
         mob.setTarget(decoy instanceof LivingRef living ? living : null);
       }
     }
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
-    AdaptApi.scheduler().runEntity(decoy, decoy::remove, ticks);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.SMOKE, 10, 0.4D)
-        .sound(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.6F, 1.2F);
-    return Outcome.lasting(player, ticks);
   }
 
   @ConfigDescription("A roll leaves a decoy behind and hides you while hunters go for it.")

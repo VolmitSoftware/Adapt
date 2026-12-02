@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.stealth.StealthAssassinate;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -21,7 +27,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -30,9 +35,11 @@ import art.arcane.adapt.platform.value.Id;
  * Assassinate's multiplier, and Death Mark, which fuses Assassinate, treats the hit as unseen.
  */
 public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
+  private static final Id CUE = Id.adapt("chronos/frozen_prey");
+
   private static final long OPENING_MILLIS = 250L;
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
 
   public FrozenPrey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gray_dye"));
@@ -43,14 +50,23 @@ public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    fields.landed(e);
+  /** Each mob the owner's field pins wears dimmed eyes for the owner while the field holds it. */
+  private void opened(StasisKit.Field field) {
+    PlayerRef owner = AdaptApi.platform().host().player(field.owner());
+    if (owner == null || getActiveLevel(owner) <= 0 || !LayerPort.current().available()) {
+      return;
+    }
+    AdaptApi.scheduler().runAt(field.center(), () -> {
+      for (LivingRef pinned : StasisKit.pinned(this, field, StasisKit.MAX_PINNED)) {
+        LayerPort.current().show(pinned, LayerSpec.of(ChronosFidelity.DIM_EYES_LAYER).forTicks(field.ticks())
+            .onlyFor(owner));
+      }
+      field.onEnd(() -> AdaptApi.scheduler().runAt(field.center(), () -> {
+        for (LivingRef pinned : StasisKit.pinned(this, field, StasisKit.MAX_PINNED)) {
+          LayerPort.current().hide(pinned, ChronosFidelity.DIM_EYES_LAYER);
+        }
+      }));
+    }, 2L);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -83,8 +99,9 @@ public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
     if (bonus > 0D) {
       e.setDamage(e.damage() * (1D + bonus));
     }
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.SCULK_SOUL, 6, 0.3D);
+    cue(target.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .burst(Particles.SCULK_SOUL, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

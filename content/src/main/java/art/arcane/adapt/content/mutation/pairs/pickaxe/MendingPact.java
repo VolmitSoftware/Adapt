@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -55,6 +59,10 @@ public final class MendingPact extends PairAbility<MendingPact.Config> {
         break;
       }
       if (entity.has(EntityTrait.EXPERIENCE_ORB) && entity.isValid()) {
+        cue(entity.location(),
+            new FxCue(PickaxesDeclarations.CUE_ORB_STREAK, FxArgs.builder().entity("target", player.uuid()).build()),
+            FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+            });
         entity.teleport(to, TeleportCause.PLUGIN);
         pulled++;
       }
@@ -62,7 +70,8 @@ public final class MendingPact extends PairAbility<MendingPact.Config> {
     if (pulled == 0) {
       return Outcome.MISSED;
     }
-    fx(to, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.5D, 0.5D);
+    cue(to, new FxCue(PickaxesDeclarations.CUE_ORB_GATHER, FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.5D, 0.5D));
     return Outcome.INSTANT;
   }
 

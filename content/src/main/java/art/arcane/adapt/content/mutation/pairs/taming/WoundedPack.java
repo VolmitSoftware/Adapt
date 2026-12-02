@@ -4,15 +4,18 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -22,9 +25,11 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 import java.util.UUID;
-import org.jetbrains.annotations.Nullable;
 
 /** Taming leading Hunter, third ability: when Last Breath saves one of your pets, Adrenaline fires as if you were at half health. */
 public final class WoundedPack extends PairAbility<WoundedPack.Config> {
@@ -73,7 +78,10 @@ public final class WoundedPack extends PairAbility<WoundedPack.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     frenzyUntil.put(player.uuid(), System.currentTimeMillis() + byLevel(getConfig().millisByLevel, use.level()));
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.DAMAGE_INDICATOR, 6, 0.4D);
+    LivingRef pet = context(LivingRef.class);
+    Loc from = pet == null ? player.location().add(0, 1, 0) : pet.location().add(0, 0.6D, 0);
+    GuardFx.cue(this, from, TamingDeclarations.CUE_RED_PULSE, PetFx.span(from, player.location().add(0, 1, 0)),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx.burst(Particles.DAMAGE_INDICATOR, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

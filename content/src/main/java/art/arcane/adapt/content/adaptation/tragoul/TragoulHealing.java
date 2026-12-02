@@ -25,7 +25,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -34,6 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,7 +46,6 @@ import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
-
 
 public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
   public static final Id ID = Id.adapt("tragoul/healing");
@@ -95,7 +96,21 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
     return TragoulDrain.drainDamage(getConfig().drainDamageStart, getConfig().drainDamageEnd, level, getMaxLevel());
   }
 
-  static void drainFx(Adaptation<?> owner, Loc drainOrigin, PlayerRef defender) {
+  static void drainFx(Adaptation<?> owner, Loc drainOrigin, PlayerRef defender, double amount) {
+    FxArgs args = TragoulCues.toward(defender.location(), drainOrigin.add(0, 1.0D, 0))
+        .vector("from", drainOrigin.add(0, 1.0D, 0).position())
+        .entity("to", defender.uuid())
+        .number("amount", amount)
+        .build();
+    TragoulCues.play(owner, defender, TragOulDeclarations.CUE_DRAIN, args, FxPriority.TRAIL, defender,
+        (FxEmitter ignored) -> {
+          if (!TragoulCues.registered()) {
+            drainParticles(owner, drainOrigin, defender);
+          }
+        });
+  }
+
+  private static void drainParticles(Adaptation<?> owner, Loc drainOrigin, PlayerRef defender) {
     Loc playerLocation = defender.location();
     Loc from = drainOrigin.add(0, 1.0D, 0);
     double dx = playerLocation.x() - from.x();
@@ -113,9 +128,10 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
           }
         })
         .start();
-    Fx.now(owner, defender.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, defender)
-        .dustBurst(HEAL_PINK, 3, 0.18D, 0.8F)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.25F, 1.6F);
+    TragoulCues.play(owner, defender.location().add(0, 1.0D, 0), TragOulDeclarations.CUE_HEAL_PULSE, FxArgs.EMPTY,
+        FxPriority.TRANSITION, defender, (FxEmitter fx) -> fx
+            .dustBurst(HEAL_PINK, 3, 0.18D, 0.8F)
+            .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.25F, 1.6F));
   }
 
   @ConfigDescription("Every eligible attacker that damages you loses a small fixed amount of life, which is restored to you.")

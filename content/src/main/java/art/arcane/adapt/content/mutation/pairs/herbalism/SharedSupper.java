@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
@@ -21,11 +25,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 
 /** Herbalism leading Taming, second ability: when you eat, your pets nearby heal for part of what the meal gave you. */
 public final class SharedSupper extends PairAbility<SharedSupper.Config> {
+  private static final Rgb SUPPER = new Rgb(110, 210, 90);
   public SharedSupper(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_beef"));
   }
@@ -65,10 +71,12 @@ public final class SharedSupper extends PairAbility<SharedSupper.Config> {
         continue;
       }
       fed++;
+      ExcavationFidelity.line(getId().toString(), pet.uuid().toString(), player, player.location().add(0D, 1D, 0D),
+          pet.location().add(0D, pet.height() * 0.5D, 0D), SUPPER, 20);
       AdaptApi.scheduler().runEntity(pet, () -> {
         TameRegeneration.heal(this, player, pet, heal);
-        fx(pet.location().add(0D, pet.height(), 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-            .burst(Particles.HEART, 2, 0.3D);
+        HerbalismFidelity.cue(this, pet.location().add(0D, pet.height(), 0D), "supper_heal", FxArgs.EMPTY,
+            FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.HEART, 2, 0.3D));
       });
     }
     return fed > 0 ? Outcome.INSTANT : Outcome.MISSED;

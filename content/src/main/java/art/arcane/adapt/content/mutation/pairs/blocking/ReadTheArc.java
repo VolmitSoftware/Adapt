@@ -3,6 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -55,7 +61,7 @@ public final class ReadTheArc extends ShieldAbility<ReadTheArc.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef p = use.player();
-    fx(p.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, p).burst(Particles.END_ROD, 6, 0.2D);
+    cue(p.eyeLocation(), new FxCue(BlockingDeclarations.CUE_READ_FOCUS, FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.burst(Particles.END_ROD, 6, 0.2D));
     return Outcome.INSTANT;
   }
 
@@ -75,6 +81,11 @@ public final class ReadTheArc extends ShieldAbility<ReadTheArc.Config> {
       if (near instanceof PlayerRef p && p.isBlocking() && BlockingShields.held(this, p) && getActiveLevel(p) > 0) {
         Vec3 to = p.eyeLocation().position().subtract(shot.location().position());
         if (to.lengthSquared() > 1.0E-6D && to.normalize().dot(heading) >= 0.95D) {
+          FxAttach arc = Fx.attach(this, shot, new FxCue(BlockingDeclarations.CUE_ARC,
+              FxArgs.builder().entity("viewer", p.uuid()).build()), FxKind.FUNCTIONAL, p);
+          if (arc.active()) {
+            continue;
+          }
           Loc eye = p.eyeLocation();
           fx(shot.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, p).line(Particles.END_ROD, eye.x(), eye.y(), eye.z(), 12);
         }

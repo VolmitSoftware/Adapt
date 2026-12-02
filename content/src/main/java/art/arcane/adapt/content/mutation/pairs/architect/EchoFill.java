@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +15,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -31,6 +35,7 @@ import java.util.List;
  * seconds later the same fill runs again one layer further out, paid from your inventory.
  */
 public final class EchoFill extends PairAbility<EchoFill.Config> {
+  private static final String CHANNEL = "architect/echo_fill";
   public EchoFill(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("echo_shard"));
   }
@@ -69,6 +74,18 @@ public final class EchoFill extends PairAbility<EchoFill.Config> {
     List<BlockRef> face = WandFace.around(fill.against(), fill.side(), reach, most, WandFace.sameType(fill.against().type()));
     int layers = byLevel(getConfig().layersByLevel, use.level());
     int every = (int) (getConfig().layerDelayMillis / 50L);
+    if (ArchitectMarks.renders(player)) {
+      for (int layer = 1; layer <= layers; layer++) {
+        int wait = Math.max(1, layer * every);
+        for (BlockRef source : face) {
+          BlockRef spot = source.relative(fill.side(), layer + 1);
+          if (spot.isAir()) {
+            ArchitectMarks.ghost(player, CHANNEL, ArchitectMarks.key(spot), spot.location(), state, ArchitectMarks.GHOST,
+                wait);
+          }
+        }
+      }
+    }
     for (int layer = 1; layer <= layers; layer++) {
       int depth = layer + 1;
       AdaptApi.scheduler().runEntity(player, () -> echo(player, face, fill, state, depth), Math.max(1, layer * every));
@@ -90,8 +107,9 @@ public final class EchoFill extends PairAbility<EchoFill.Config> {
       }
     }
     if (planned > 0 && BuildBatches.start(batch.build())) {
-      fx(fill.against().relative(fill.side(), depth).center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .burst(Particles.REVERSE_PORTAL, 10, 0.6D);
+      cue(fill.against().relative(fill.side(), depth).center(), FxCue.of(ArchitectDeclarations.Cues.FILL_WAVE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback
+          .burst(Particles.REVERSE_PORTAL, 10, 0.6D));
     }
   }
 

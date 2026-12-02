@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +15,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +28,8 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.api.world.SurfacePort;
+import art.arcane.adapt.api.world.SurfaceSpec;
 
 /**
  * Swords leading Nether, third ability: a Lunge Strike over a strip of lava carries you across with a stride, and you
@@ -32,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 public final class LavaLunge extends PairAbility<LavaLunge.Config> {
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
+  private static final Id SURFACE = Id.adapt("swords/lava_lunge");
 
   public LavaLunge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
@@ -69,16 +76,22 @@ public final class LavaLunge extends PairAbility<LavaLunge.Config> {
     Vec3 stride = gap.normalize().multiply(Math.min(getConfig().maxStrideSpeed, distance * getConfig().strideSpeedPerBlock))
         .withY(getConfig().strideLift);
     player.addEffect(EffectInstance.of(FIRE_RESISTANCE, getConfig().fireResistanceTicks, 0).withParticles(false));
+    long landingTicks = getConfig().landingTicksBase + Math.round(distance * getConfig().landingTicksPerBlock);
+    if (SurfacePort.current().grant(player, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, 1.5D,
+        (int) landingTicks + 10)).isPresent() && LungeHelpers.LUNGE_PUSH.push(player, stride)) {
+      fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .chord(Sounds.BLOCK_LAVA_POP, 0.7F, 1.2F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.4F, 1.6F);
+      return Outcome.INSTANT;
+    }
     AdaptApi.scheduler().runEntity(player, () -> {
       if (player.isOnline()) {
         player.setVelocity(stride);
       }
     }, 1L);
-    long landingTicks = getConfig().landingTicksBase + Math.round(distance * getConfig().landingTicksPerBlock);
     AdaptApi.scheduler().runEntity(player, () -> touchDown(player, bank), landingTicks);
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location(), new FxCue(SwordsPairCues.LAVA_STRIDE, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .burst(Particles.FLAME, 12, 0.4D)
-        .chord(Sounds.BLOCK_LAVA_POP, 0.7F, 1.2F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.4F, 1.6F);
+        .chord(Sounds.BLOCK_LAVA_POP, 0.7F, 1.2F, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.4F, 1.6F));
     return Outcome.INSTANT;
   }
 

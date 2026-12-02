@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -54,11 +59,16 @@ public final class KillRush extends PairAbility<KillRush.Config> {
         byLevel(getConfig().speedAmplifierByLevel, level)).withParticles(false));
     Vec3 look = player.location().direction();
     Vec3 flat = look.withY(0);
+    if (GuardFx.fire(player, TamingDeclarations.KERNEL_RUSH, level)) {
+      flat = Vec3.ZERO;
+    }
     if (flat.lengthSquared() > 1.0E-4D) {
       Vec3 dash = flat.normalize().multiply(getConfig().dashStrength);
       player.setVelocity(player.velocity().add(dash.withY(getConfig().dashLift)));
     }
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 8, 0.4D);
+    cue(player.location(), new FxCue(TamingDeclarations.CUE_KILL_RUSH,
+            FxArgs.builder().vector("direction", player.location().direction()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.CLOUD, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

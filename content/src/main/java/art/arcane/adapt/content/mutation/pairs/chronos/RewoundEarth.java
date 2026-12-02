@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -13,7 +16,9 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -29,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * seconds before, and each block it puts back leaves your inventory.
  */
 public final class RewoundEarth extends RewindAbility<RewoundEarth.Config> {
+  private static final int FLIGHT_TICKS = 8;
+  private static final FlyInSpec FLIGHT = new FlyInSpec(1, FLIGHT_TICKS, 0.5D, null);
   private final Map<UUID, Deque<Dug>> journals = new ConcurrentHashMap<>();
 
   public RewoundEarth(MutationSlot slot) {
@@ -56,6 +63,29 @@ public final class RewoundEarth extends RewindAbility<RewoundEarth.Config> {
     }
   }
 
+  /**
+   * The newest dug block first: its item flies from the player to the spot, the block's destroy stages run backward
+   * there, and it sets as the stages close; something else filling the spot meanwhile gets the item back to the player.
+   */
+  private void rebuild(PlayerRef player, Dug dug, Id item, int order) {
+    BlockRef block = dug.block();
+    Loc spot = block.location().add(0.5D, 0.5D, 0.5D);
+    long delay = FLIGHT_TICKS + (order * 2L);
+    AdaptApi.scheduler().runAt(spot, () -> FlyInPort.current().fly(AdaptApi.platform().host().items().create(item, 1),
+        player.location().add(0D, 1D, 0D), spot, FLIGHT), Math.max(1L, order * 2L));
+    AdaptApi.scheduler().runAt(spot, () -> {
+      if (block.isAir()) {
+        block.setState(dug.state(), true);
+      } else {
+        AdaptApi.scheduler().runEntity(player, () -> {
+          for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(item, 1))) {
+            player.world().dropItemNaturally(player.location().position(), leftover);
+          }
+        });
+      }
+    }, delay);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
@@ -75,7 +105,11 @@ public final class RewoundEarth extends RewindAbility<RewoundEarth.Config> {
             || !canBlockPlace(player, dug.block().location()) || player.inventory().removeItem(item, 1) < 1) {
           continue;
         }
-        dug.block().setState(dug.state(), true);
+        if (FlyInPort.current().available() && dug.block().location().sameWorld(player.location())) {
+          rebuild(player, dug, item, restored);
+        } else {
+          dug.block().setState(dug.state(), true);
+        }
         restored++;
       }
     }

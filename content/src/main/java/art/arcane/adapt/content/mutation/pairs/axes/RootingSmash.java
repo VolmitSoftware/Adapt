@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +11,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,7 +26,6 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
-
 /**
  * Axes leading Excavation, second ability: a Ground Smash on soft ground sinks the creatures it hits so they come down
  * stuck in place. Soft Fall, which a mutated line keeps, already cushions your own landing on that ground.
@@ -34,6 +36,17 @@ public final class RootingSmash extends PairAbility<RootingSmash.Config> {
 
   public RootingSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("mud"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
   }
 
   @Override
@@ -77,9 +90,12 @@ public final class RootingSmash extends PairAbility<RootingSmash.Config> {
       if (canDamageTarget(player, target)) {
         target.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().slowAmplifier));
         target.setVelocity(new Vec3(0D, -getConfig().sink, 0D));
+        AxeFidelity.layer(target, AxesDeclarations.LAYER_ROOTED, 1, ticks);
       }
     }
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.POOF, smash.radius(), 16, 0D);
+    AxesKit.cue(this, use.center(), AxesDeclarations.CUE_DIRT_RIPPLE, FxArgs.builder().number("radius", smash.radius()).build(),
+        FxPriority.GAMEPLAY, player,
+        () -> fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.POOF, smash.radius(), 16, 0D));
     return Outcome.INSTANT;
   }
 

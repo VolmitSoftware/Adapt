@@ -4,6 +4,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -13,6 +18,7 @@ import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -94,6 +100,10 @@ public final class EmberBleed extends PairAbility<EmberBleed.Config> {
     }
     PlayerRef player = use.player();
     NetherMagmaRetort.burn(target, byLevel(getConfig().igniteTicksByLevel, use.level()));
+    cue(target, new FxCue(NetherDeclarations.Cues.EMBER_BLEED, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player,
+        (FxEmitter fallback) -> {
+        });
     long now = System.currentTimeMillis();
     Long last = lastFeed.get(player.uuid());
     if ((last == null || now - last >= getConfig().feedGapMillis)

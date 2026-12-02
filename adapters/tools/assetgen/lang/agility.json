@@ -1,0 +1,15 @@
+{
+  "en_us": {
+    "key.category.adapt.agility": "Adapt: Agility",
+    "key.adapt.agility.wall_jump": "Wall Jump",
+    "key.adapt.agility.super_jump": "Super Jump charge",
+    "key.adapt.agility.air_dash": "Air Dash",
+    "key.adapt.agility.slide": "Slide",
+    "key.adapt.agility.vault": "Vault",
+    "key.adapt.agility.kip_up": "Kip-Up",
+    "key.adapt.agility.roll": "Roll Landing",
+    "key.adapt.agility.air_jump": "Air Jump",
+    "key.adapt.agility.grapple": "Grappling Line",
+    "item.adapt.agility.tool.grappling_line": "Grappling Line"
+  }
+}

@@ -1,18 +1,26 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.excavation.Graves;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -21,6 +29,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +43,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * mutation Grave Digger is fused into Gravekeeper, which opens no graves, so earthen shovel digs open the ability's own.
  */
 public final class GraveBrawler extends PairAbility<GraveBrawler.Config> {
+  private static final FlyInSpec BURST = new FlyInSpec(1, 10, 1.4D, null);
   private final Map<UUID, Long> graveReady = new ConcurrentHashMap<>();
-
   public GraveBrawler(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
   }
@@ -82,8 +91,30 @@ public final class GraveBrawler extends PairAbility<GraveBrawler.Config> {
     for (ItemRef drop : e.drops()) {
       again.add(drop.copy());
     }
-    e.drops().addAll(again);
+    burst(e, again);
+    cue(e.entity().location(), FxCue.of(UnarmedDeclarations.cue("grave_spray")), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fx) -> {
+        });
     return Outcome.INSTANT;
+  }
+
+  /**
+   * The second roll bursts out of the ground under the corpse as sprites and drops where each lands; where sprites are
+   * not drawn it joins the normal drops.
+   */
+  static void burst(EntityDeathEvent e, List<ItemRef> again) {
+    FlyInPort flyIn = FlyInPort.current();
+    Loc corpse = e.entity().location();
+    Loc under = corpse.add(0D, -0.6D, 0D);
+    ThreadLocalRandom random = ThreadLocalRandom.current();
+    for (ItemRef drop : again) {
+      Loc landing = corpse.add(random.nextGaussian() * 0.7D, 0.1D, random.nextGaussian() * 0.7D);
+      if (flyIn.fly(drop, under, landing, BURST)) {
+        AdaptApi.scheduler().runAt(landing, () -> landing.world().dropItem(landing.position(), drop), BURST.travelTicks());
+      } else {
+        e.drops().add(drop);
+      }
+    }
   }
 
   @ConfigDescription("Earthen digs open graves; a bare-hand kill on a grave mob can roll its loot again.")

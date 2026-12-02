@@ -7,6 +7,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,13 +16,19 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.chronos.KernelGrants;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkKernel;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
 import art.arcane.adapt.content.adaptation.rift.RiftEnderTaglock;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftManualBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftPearlBounce;
 import art.arcane.adapt.content.adaptation.rift.RiftPearlRebound;
@@ -69,6 +77,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
   private final DoubleJump doubleJump = DoubleJump.create();
   private final Map<UUID, Loc> pendingBlinks = new ConcurrentHashMap<>();
   private final Map<UUID, Tag> tags = playerState();
+  private final KernelGrants predicted = new KernelGrants(RiftBlinkKernel.ID, this::blinked);
   private final RiftPearlBounce bounce = new RiftPearlBounce(
       (int level) -> Math.max(0D, Math.min(RiftPearlRebound.HARD_MAX_AIM_BIAS, getConfig().pearlAimBias)),
       () -> Math.max(0.4D, getConfig().pearlSpeed), (PlayerRef p) -> {
@@ -146,8 +155,17 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
     if (!usesManualTrigger(p)) {
+      predicted.sync(p, null);
       doubleJump.reset(p.uuid());
       return;
+    }
+    if (KernelGrants.available()) {
+      boolean swapping = hasFreshTag(p);
+      predicted.sync(p, swapping ? null : kernelTuning(getActiveLevel(p)));
+      if (!swapping) {
+        doubleJump.reset(p.uuid());
+        return;
+      }
     }
     if (doubleJump.update(p, accepts(UNDERWATER, p)) && !pendingBlinks.containsKey(p.uuid())
         && blinkCooldowns.isReady(p.uuid(), getConfig().cooldownMillis)) {
@@ -164,6 +182,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
   public void on(PlayerQuitEvent e) {
     pendingBlinks.remove(e.player().uuid());
     tags.remove(e.player().uuid());
+    predicted.forget(e.player().uuid());
     doubleJump.reset(e.player().uuid());
   }
 
@@ -178,9 +197,12 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       return;
     }
     tags.put(p.uuid(), new Tag(target, System.currentTimeMillis() + getConfig().tagMillis));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
+    RiftFidelity.outline(p, "phase-tag", target, RiftFidelity.RIFT, (int) Math.max(1L, getConfig().tagMillis / 50L),
+        true);
+    cue(target.location().add(0D, 1D, 0D), FxCue.of(RiftCues.BLINK), FxPriority.COMBAT, FxKind.FUNCTIONAL, p,
+        (FxEmitter cueFx) -> cueFx
         .ring(Particles.PORTAL, 0.8, 10, 1.0)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f));
     addStat(p, "rift.phase-step.tags", 1);
   }
 
@@ -190,13 +212,63 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     PlayerRef p = bounce.thrower(pearl);
     int level = p == null ? 0 : getActiveLevel(p);
     if (level > 0) {
-      bounce.tag(pearl, level);
+      bounce.tag(this, pearl, p, level);
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
     bounce.hit(this, e);
+  }
+
+  private MotionTuning kernelTuning(int level) {
+    double momentum = Double.isFinite(getConfig().momentumCarry) ? Math.max(0D, getConfig().momentumCarry) : 0D;
+    return new MotionTuning(level, Map.of(
+        RiftBlinkKernel.DISTANCE, getDistance(level),
+        RiftBlinkKernel.MIN_DISTANCE, getConfig().minDistance,
+        RiftBlinkKernel.CARRY, momentum,
+        RiftBlinkKernel.SNAP, (double) Math.max(0, getConfig().groundSnapDepth),
+        RiftBlinkKernel.COOLDOWN, (double) Math.max(0L, getConfig().cooldownMillis / 50L),
+        RiftBlinkKernel.PHASE, 1D));
+  }
+
+  private boolean hasFreshTag(PlayerRef p) {
+    Tag tag = tags.get(p.uuid());
+    return tag != null && tag.expiresAt() >= System.currentTimeMillis();
+  }
+
+  /**
+   * A phasing blink the client already made: the server takes the pearl or half a heart, books it as a Phase Step and
+   * confirms the spot in place; with nothing to pay it puts the player back where they left.
+   */
+  private void blinked(PlayerRef p, MotionResult result) {
+    Vec3 offset = result.displacement();
+    if (offset == null || result.cue() == null || !RiftCues.BLINK.equals(result.cue().id())) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(p, () -> {
+      if (!p.isOnline() || p.isDead()) {
+        return;
+      }
+      int level = getActiveLevel(p);
+      Loc arrival = p.location();
+      Loc origin = arrival.add(-offset.x(), -offset.y(), -offset.z());
+      if (level <= 0 || !payBlink(p)) {
+        RiftBlink.fizzleFx(this, p);
+        p.teleport(origin, TeleportCause.PLUGIN);
+        return;
+      }
+      blinkCooldowns.mark(p.uuid(), getConfig().cooldownMillis);
+      p.setFallDistance(0F);
+      RiftTeleports.phased(p, origin, arrival);
+      p.teleport(arrival, TeleportCause.PLUGIN);
+      int resistanceTicks = getResistanceTicks(level);
+      RiftResist.riftResistStackAdd(this, p, resistanceTicks,
+          RiftVoidSkin.clampResistanceAmplifier(getConfig().resistanceAmplifier));
+      addStat(p, "rift.teleports", 1);
+      addStat(p, "rift.phase-step.blinks", 1);
+      cue(p, MutationCue.BOON);
+    });
   }
 
   private void blink(PlayerRef p, int level) {
@@ -343,7 +415,10 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     }
     if (!quiet(p)) {
       RiftBlink.departFx(this, p, origin, destination);
+      RiftCues.play(this, destination, RiftCues.BLINK, RiftCues.path(destination, origin), p, (FxEmitter unused) -> {
+      });
     }
+    RiftFidelity.clearMark(p, "phase-tag");
     CompletableFuture<Boolean> teleport;
     try {
       RiftTeleports.phasing(p, destination);

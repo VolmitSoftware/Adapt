@@ -30,16 +30,24 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -48,6 +56,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.ToDoubleFunction;
 
 public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> {
   public static final Id ID = Id.adapt("seaborne/hydro_jet");
@@ -63,7 +74,11 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
           new PlayerPreference.Choice<>(Priority.TIDE, Text.key("adapt.seabornehydrojet.preferences.preference_priority_tide"), Id.minecraft("trident"), 1))).labelled(Text.key("adapt.seabornehydrojet.preferences.preference_priority"));
 
 
+  private static final Map<String, BiConsumer<PlayerRef, Vec3>> JET_LISTENERS = new ConcurrentHashMap<>();
+  private static volatile ToDoubleFunction<PlayerRef> lavaScale = (PlayerRef player) -> 0D;
+
   private final Map<UUID, Long> lastTap = playerState();
+  private Subscription accepted = Subscription.NONE;
   private final SeaborneCharges charges = new SeaborneCharges(this, playerState(), () -> getConfig().chargeRegenMillis);
 
   public SeaborneHydroJet() {
@@ -89,7 +104,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, GESTURE, RESERVE, PRIORITY);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, GESTURE, RESERVE, PRIORITY), GESTURE);
   }
 
   @Override
@@ -103,9 +118,96 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     statLore(v, getMaxCharges(level), 2);
   }
 
+  /**
+   * Runs {@code listener} with the player and heading of every jet the server accepts from a predicted client,
+   * replacing an earlier listener under {@code key}. A Bukkit server has no predicted jets; its pair abilities watch
+   * the sneak itself.
+   */
+  public static void onJet(String key, BiConsumer<PlayerRef, Vec3> listener) {
+    JET_LISTENERS.put(key, listener);
+  }
+
+  /** Tells every jet listener that the player jetted along {@code heading}. */
+  public static void jetted(PlayerRef p, Vec3 heading) {
+    for (BiConsumer<PlayerRef, Vec3> listener : JET_LISTENERS.values()) {
+      listener.accept(p, heading);
+    }
+  }
+
+  /** Sets the share of jet strength a player keeps in lava, 0 for none. */
+  public static void lavaScale(ToDoubleFunction<PlayerRef> scale) {
+    lavaScale = scale;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    if (PredictedMotion.available()) {
+      accepted = MotionLedger.port().onAct(SeaborneDeclarations.Kernels.HYDRO_JET, this::accepted);
+    }
+  }
+
+  @Override
+  public void unregister() {
+    accepted.cancel();
+    accepted = Subscription.NONE;
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerMoveEvent e) {
+    if (!PredictedMotion.available()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    if (Maelstrom.owns(p)) {
+      return;
+    }
+    int level = isPlayerEnabled(p) ? getActiveLevel(p) : 0;
+    if (level <= 0) {
+      PredictedMotion.sync(p, SeaborneDeclarations.Kernels.HYDRO_JET, null);
+      return;
+    }
+    PredictedMotion.sync(p, SeaborneDeclarations.Kernels.HYDRO_JET, tuning(p, level));
+    boolean fed = SeaborneJet.respectsFoodReserve(p.foodLevel(), p.saturation(), p.exhaustion(),
+        getConfig().hungerCost, preference(p, RESERVE).ordinal() * 4);
+    PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, fed ? charges.available(p, getMaxCharges(level)) : 0);
+  }
+
+  private MotionTuning tuning(PlayerRef p, int level) {
+    boolean yields = preference(p, PRIORITY) == Priority.TIDE && sharesSneak(p) && tideTakesSneak(p);
+    return new MotionTuning(level, Map.of("speed", getBurstForce(level), "ticks", (double) getConfig().jetTicks,
+        "steer", getConfig().jetSteer, "yield", yields ? 1D : 0D, "lava", lavaScale.applyAsDouble(p)));
+  }
+
+  private void accepted(PlayerRef p, MotionResult result) {
+    if (result.chargeSpend() <= 0 || result.velocity() == null || Maelstrom.owns(p)) {
+      return;
+    }
+    withPlayerThread(p, () -> {
+      int level = getActiveLevel(p);
+      if (level <= 0 || !charges.spend(p, getMaxCharges(level))) {
+        return;
+      }
+      p.setExhaustion(p.exhaustion() + (float) getConfig().hungerCost);
+      PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, charges.available(p, getMaxCharges(level)));
+      xp(p, getConfig().jetXp);
+      addStat(p, "seaborne.hydro-jet.jets", 1);
+      jetted(p, result.velocity().normalize());
+    });
+  }
+
+  private boolean tideTakesSneak(PlayerRef p) {
+    for (Adaptation<?> candidate : getSkill().getAdaptations()) {
+      if (candidate instanceof SeaborneTidecaller tide && tide.usesSneakTrigger(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
-    if (!e.isSneaking()) {
+    if (PredictedMotion.available() || !e.isSneaking()) {
       return;
     }
 
@@ -128,13 +230,29 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     charges.forget(e.player().uuid());
+    PredictedMotion.forget(e.player().uuid());
+  }
+
+  /**
+   * Whether Hydro Jet and Tide Dash still answer the same Sneak press, so the priority preference picks one; once the
+   * player binds either to a key of its own each fires on its own key.
+   */
+  public static boolean sharesSneak(PlayerRef p) {
+    return BindingRoute.vanilla(p, SeaborneDeclarations.Bindings.HYDRO_JET)
+        && BindingRoute.vanilla(p, SeaborneDeclarations.Bindings.TIDE_DASH);
+  }
+
+  /** Whether a swimmer's sneak is the player's Hydro Jet rather than Tidecaller's dash. */
+  public boolean claimsSwimSneak(PlayerRef p) {
+    return isPlayerEnabled(p) && getActiveLevel(p) > 0 && preference(p, PRIORITY) == Priority.HYDRO;
   }
 
   public boolean reservesSneak(PlayerRef p) {
-    if (!isPlayerEnabled(p) || getActiveLevel(p) <= 0 || !p.isSwimming()) {
+    if (!isPlayerEnabled(p) || getActiveLevel(p) <= 0 || !p.isSwimming()
+        || !BindingRoute.vanilla(p, SeaborneDeclarations.Bindings.HYDRO_JET)) {
       return false;
     }
-    if (preference(p, PRIORITY) == Priority.TIDE) {
+    if (preference(p, PRIORITY) == Priority.TIDE && sharesSneak(p)) {
       for (Adaptation<?> candidate : getSkill().getAdaptations()) {
         if (candidate instanceof SeaborneTidecaller tide && tide.usesSneakTrigger(p)) {
           return false;
@@ -193,6 +311,10 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     double hungerCost = 2.0;
     @ConfigDoc(value = "Bonus XP granted per jet burst.", impact = "Higher values reward jetting with more skill XP.")
     double jetXp = 6;
+    @ConfigDoc(value = "Ticks a predicted jet keeps driving the swimmer, where the client predicts movement.", impact = "Higher values make each jet carry farther.")
+    int jetTicks = 8;
+    @ConfigDoc(value = "Share of the look a predicted jet turns toward each tick, from 0 to 1.", impact = "Higher values steer the jet more tightly.")
+    double jetSteer = 0.25;
 
     public Config() {
       baseCost = 3;

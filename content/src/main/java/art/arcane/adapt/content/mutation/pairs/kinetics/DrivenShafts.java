@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
@@ -28,6 +33,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Kinetics leading Ranged, second ability: an Impale Pin hit drives your arrows stuck in the target deeper. */
 public final class DrivenShafts extends PairAbility<DrivenShafts.Config> {
+  private static final Id CUE_DRIVE = Id.adapt("kinetics/driven_shafts");
+  private static final Id LAYER_SHAFTS = LayerLook.declare(Id.adapt("kinetics/driven_shafts"), LayerLook.pips(0xC8C8C8));
+  private static final int SHORTEN_TICKS = 10;
   private static final int MAX_TRACKED = 128;
   private final Map<UUID, Shafts> shafts = new ConcurrentHashMap<>();
 
@@ -88,8 +96,11 @@ public final class DrivenShafts extends PairAbility<DrivenShafts.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (stuck.count() * byLevel(getConfig().damagePerArrowByLevel, use.level())));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.CRIT, 4 + stuck.count(), 0.3D);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(LAYER_SHAFTS).value(stuck.count()).forTicks(SHORTEN_TICKS));
+    }
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_DRIVE, KineticsKit.args(this).integer("arrows", stuck.count()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+        .burst(Particles.CRIT, 4 + stuck.count(), 0.3D));
     return Outcome.INSTANT;
   }
 

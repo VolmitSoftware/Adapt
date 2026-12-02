@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -11,7 +12,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,6 +38,8 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
   private static final int MAX_SPOTS = 6;
   private final Map<UUID, List<Survey>> surveys = new ConcurrentHashMap<>();
 
+  private Subscription key = Subscription.NONE;
+
   public LastingSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("spyglass"));
   }
@@ -45,14 +50,32 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
     statLore(v, Format.duration(byLevel(getConfig().memoryMillisByLevel, level), 0), 2);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.QUARRY_SENSE, (PlayerRef player) -> pressed(player));
+  }
+
+  @Override
+  public void unregister() {
+    key.cancel();
+    key = Subscription.NONE;
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !PickaxeSignals.quarryScan(e)) {
+    if (!BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.QUARRY_SENSE) || getActiveLevel(player) <= 0 || !PickaxeSignals.quarryScan(e)) {
       return;
     }
     fire(player, null, player.location(), false);
+  }
+
+  private void pressed(PlayerRef player) {
+    if (player.isOnline() && getActiveLevel(player) > 0 && PickaxeSignals.quarryKey(player)) {
+      fire(player, null, player.location(), false);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

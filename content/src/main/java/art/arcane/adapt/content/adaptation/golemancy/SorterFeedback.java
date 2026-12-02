@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.golem.GolemContext;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -24,7 +25,11 @@ final class SorterFeedback {
   private SorterFeedback() {
   }
 
-  static void play(Adaptation<?> source, PlayerRef owner, Loc at, Kind kind) {
+  static void play(Adaptation<?> source, GolemContext golem, Loc at, Kind kind) {
+    play(source, golem.owner(), at, kind);
+  }
+
+  private static void play(Adaptation<?> source, PlayerRef owner, Loc at, Kind kind) {
     Id sound = switch (kind) {
       case TAKE, DROP -> Sounds.ENTITY_COPPER_GOLEM_ITEM_DROP;
       case HAND -> Sounds.ENTITY_ITEM_PICKUP;

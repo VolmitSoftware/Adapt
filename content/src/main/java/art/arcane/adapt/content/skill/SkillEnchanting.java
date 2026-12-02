@@ -24,6 +24,8 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +37,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingAnvilSavant;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBookshelfAttunement;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoOfKnowledge;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstoneRecovery;
@@ -194,12 +197,20 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     }
     cooldowns.mark(p.uuid());
     enchant.award(p, getConfig().enchantPowerXPMultiplier * power);
-    fx(tableLocation, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-        .particle(Particles.ENCHANT, Math.min(20, 6 + (power * 2)), 0, 0, 0, 0.5D, 0.05D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F);
+    int sparks = Math.min(20, 6 + (power * 2));
+    EnchantingCues.play(this, tableLocation, EnchantingDeclarations.CUE_ENCHANT_SPARK,
+        FxArgs.builder().integer("power", power).build(), FxPriority.AMBIENT, p, (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, sparks, 0, 0, 0, 0.5D, 0.05D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F));
   }
 
   private void celebrateHighEnchant(PlayerRef cause, Loc location) {
+    if (EnchantingCues.registered()) {
+      EnchantingCues.play(this, location, EnchantingDeclarations.CUE_HIGH_ENCHANT, FxArgs.EMPTY, FxPriority.TRANSITION,
+          cause, (FxEmitter ignored) -> {
+          });
+      return;
+    }
     timeline(location, FxKind.AESTHETIC, cause)
         .duration(10)
         .priority(FxPriority.TRANSITION)

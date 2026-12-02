@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -51,6 +55,11 @@ public final class QuarrySwing extends PairAbility<QuarrySwing.Config> {
     int perTier = Math.max(1, getConfig().stacksPerTier);
     PickaxeHardening.Step step = hardening.harden(use.player(), Math.max(1, (stacks + perTier - 1) / perTier), perTier,
         getConfig().stackMillis, getConfig().effectTicks);
+    if (step.gained()) {
+      AxesKit.cue(this, use.player(), AxesDeclarations.CUE_STONE_PLATE, FxArgs.EMPTY, FxPriority.COMBAT, use.player(),
+          () -> {
+      });
+    }
     return step.gained() ? Outcome.INSTANT : Outcome.MISSED;
   }
 

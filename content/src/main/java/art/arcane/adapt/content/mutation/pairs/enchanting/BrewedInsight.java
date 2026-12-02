@@ -3,13 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
@@ -66,8 +67,8 @@ public final class BrewedInsight extends PairAbility<BrewedInsight.Config> {
     if (gain <= 0 || !EnchantingPairKit.charge(player, other, gain)) {
       return Outcome.MISSED;
     }
-    fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 4, 0, 0, 0, 0.3D, 0.02D);
+    EnchantingPairKit.feedBook(this, EnchantingCues.handPoint(player, e.hand()), player, other, AdaptParticles.GLYPH, AdaptParticles.GLYPH, Potions.color(Potions.effects(e.item())),
+        (FxEmitter fx) -> fx.particle(Particles.WITCH, 4, 0, 0, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

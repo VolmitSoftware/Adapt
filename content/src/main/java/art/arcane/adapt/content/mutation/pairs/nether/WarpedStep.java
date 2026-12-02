@@ -7,11 +7,14 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.value.Id;
@@ -20,6 +23,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 
 /** Nether leading Rift, second ability: warped fungus you eat with Crimson Feast sends you along your look in a short blink. */
 public final class WarpedStep extends FeastAbility<WarpedStep.Config> {
@@ -45,6 +50,11 @@ public final class WarpedStep extends FeastAbility<WarpedStep.Config> {
     Loc to = landing(from, byLevel(getConfig().blinkBlocksByLevel, use.level()));
     if (to == null) {
       return Outcome.MISSED;
+    }
+    if (PredictedMotion.available()) {
+      PredictedMotion.arm(player, NetherDeclarations.Kernels.WARPED_STEP, new MotionTuning(use.level(), Map.of(
+          "distance", from.position().distance(to.position()), "ticks", 3D, "flat", 1D)));
+      return Outcome.INSTANT;
     }
     fx(from.add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 16, 0.5D);
     player.teleport(to, TeleportCause.PLUGIN);

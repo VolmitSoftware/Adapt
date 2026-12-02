@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,9 +19,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Rift leading Chronos, second ability: Rift Gate channels run shorter, as if Accelerate ran on them. */
 public final class QuickGate extends PairAbility<QuickGate.Config> {
+  private static final Id CUE = Id.adapt("rift/quick_gate");
+  private static final Rgb CLOCK_RIM = new Rgb(224, 176, 80);
+
   private final RiftGateTimings.Watch watch = new RiftGateTimings.Watch();
 
   public QuickGate(MutationSlot slot) {
@@ -52,11 +58,11 @@ public final class QuickGate extends PairAbility<QuickGate.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, use.level()), false)) {
+    if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, use.level()), false, CLOCK_RIM)) {
       return Outcome.MISSED;
     }
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .ring(Particles.END_ROD, 0.8D, 10, 0.1D);
+    cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .ring(Particles.END_ROD, 0.8D, 10, 0.1D));
     return Outcome.INSTANT;
   }
 

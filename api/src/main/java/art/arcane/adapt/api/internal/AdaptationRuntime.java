@@ -132,6 +132,9 @@ public interface AdaptationRuntime extends ComponentRuntime {
 
   String description();
 
+  /** The {@code .usage} message, or empty when none is declared. */
+  String usage();
+
   String displayName(int level);
 
   String shortName(int level);

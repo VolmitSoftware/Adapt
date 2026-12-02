@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -19,6 +21,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * potion into the cloud, and the mobs inside also get its effects, shorter. One potion per throw.
  */
 public final class LacedSmoke extends SmokeAbility<LacedSmoke.Config> {
+  private static final Rgb LACED_TINT = new Rgb(124, 72, 156);
   private static final Id LINGERING_POTION = Id.minecraft("lingering_potion");
 
   public LacedSmoke(MutationSlot slot) {
@@ -51,6 +55,7 @@ public final class LacedSmoke extends SmokeAbility<LacedSmoke.Config> {
       return Outcome.MISSED;
     }
     Set<UUID> dosed = ConcurrentHashMap.newKeySet();
+    cloud.look(StealthFx.smokeTint(LACED_TINT));
     cloud.each((int left) -> {
       for (LivingRef inside : cloud.occupants(getConfig().maxTargets)) {
         if (inside instanceof PlayerRef || !dosed.add(inside.uuid()) || !canDamageTarget(player, inside)) {
@@ -60,7 +65,8 @@ public final class LacedSmoke extends SmokeAbility<LacedSmoke.Config> {
           inside.addEffect(effect);
         }
       }
-      fx(cloud.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.WITCH, 6, cloud.radius() * 0.5D);
+      cue(cloud.center(), StealthFx.smokeLace(cloud.radius(), LACED_TINT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.burst(Particles.WITCH, 6, cloud.radius() * 0.5D));
     });
     return Outcome.INSTANT;
   }

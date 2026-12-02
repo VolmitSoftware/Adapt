@@ -1,0 +1,37 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "arc",
+        "particle": "adapt:shade",
+        "radius": 0.4,
+        "points": 8,
+        "span": 140,
+        "y": -0.1
+      },
+      "sound": {
+        "id": "minecraft:entity.item.pickup",
+        "volume": 0.6,
+        "pitch": 1.5
+      }
+    },
+    {
+      "at": 1,
+      "shape": {
+        "type": "line",
+        "particle": "adapt:shade",
+        "x": "$dx",
+        "y": "$dy",
+        "z": "$dz",
+        "points": 5
+      },
+      "sound": {
+        "id": "minecraft:entity.villager.no",
+        "volume": 0.3,
+        "pitch": 1.2
+      }
+    }
+  ]
+}

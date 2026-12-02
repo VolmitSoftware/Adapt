@@ -9,8 +9,10 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.blocking.ShieldAbility.Guard;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -66,6 +68,11 @@ public final class FamiliarBlows extends PairAbility<FamiliarBlows.Config> {
     }
     double cut = Math.min(getConfig().mostCut, hit.times() * byLevel(getConfig().cutPerHitByLevel, use.level()));
     hit.hit().setDamage(hit.hit().damage() * (1D - cut));
+    LivingRef attacker = BlockingParry.attacker(hit.hit().damager());
+    if (attacker != null) {
+      GuardFx.accent(this, attacker, BlockingDeclarations.CUE_AFTERIMAGE, GuardFx.args("solid", cut / getConfig().mostCut),
+          use.player());
+    }
     return Outcome.INSTANT;
   }
 

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -34,6 +35,7 @@ public final class EnchantingEchoes {
     int charge = item.data().getOrDefault(CHARGE_KEY, 0) + gain;
     if (charge < threshold) {
       item.data().set(CHARGE_KEY, Math.min(charge, threshold));
+      showBar(item, Math.min(charge, threshold), threshold);
       return new Charge(true, null);
     }
 
@@ -46,7 +48,15 @@ public final class EnchantingEchoes {
       item.setEnchantment(upgradeable, raised);
     }
     item.data().set(CHARGE_KEY, charge - threshold);
+    showBar(item, charge - threshold, threshold);
     return new Charge(true, upgradeable);
+  }
+
+  /** The charge as a component the client draws as a bar over the book's icon. */
+  private static void showBar(ItemRef item, int charge, int threshold) {
+    if (EnchantingCues.registered()) {
+      EnchantingDeclarations.ECHO_CHARGE.write(item, new int[]{charge, threshold});
+    }
   }
 
   public static void announce(PlayerRef p, Id upgraded) {

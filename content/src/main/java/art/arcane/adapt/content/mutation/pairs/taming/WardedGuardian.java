@@ -4,14 +4,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -65,7 +67,8 @@ public final class WardedGuardian extends PairAbility<WardedGuardian.Config> {
     }
     double cut = Math.min(getConfig().maxCut, protection * byLevel(getConfig().cutPerLevelByLevel, use.level()));
     pet.heal(PetEvents.interceptDamage(e.finalDamage()) * cut);
-    fx(pet.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.ENCHANT, 8, 0.4D);
+    GuardFx.cue(this, pet, TamingDeclarations.CUE_WARD_GLYPH, GuardFx.args("protection", protection), FxPriority.COMBAT,
+        use.player(), (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

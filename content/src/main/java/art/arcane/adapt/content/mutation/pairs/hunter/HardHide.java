@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -25,6 +27,7 @@ import java.util.UUID;
  * upgrade that stands in for Stone Skin.
  */
 public final class HardHide extends PairAbility<HardHide.Config> {
+  private static final int FLECK_TICKS = 200;
   private final Map<UUID, Long> mining = playerState();
 
   public HardHide(MutationSlot slot) {
@@ -56,7 +59,11 @@ public final class HardHide extends PairAbility<HardHide.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EternalPick pick = PairAbility.owned(EternalPick.ID, EternalPick.class);
-    return pick != null && pick.hardenStack(use.player()) ? Outcome.INSTANT : Outcome.MISSED;
+    if (pick == null || !pick.hardenStack(use.player())) {
+      return Outcome.MISSED;
+    }
+    HunterFidelity.layer(use.player(), HunterFidelity.LAYER_STONE_FLECKS, 1, new Rgb(130, 130, 130), FLECK_TICKS);
+    return Outcome.INSTANT;
   }
 
   @ConfigDescription("A hit you take while mining adds an Eternal Pick Stone Skin stack.")

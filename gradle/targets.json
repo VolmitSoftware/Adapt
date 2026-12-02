@@ -6,10 +6,11 @@
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
+      "fabric-item-group-api-v1",
+      "fabric-key-binding-api-v1",
       "fabric-lifecycle-events-v1",
       "fabric-networking-api-v1",
-      "fabric-rendering-v1",
-      "fabric-key-binding-api-v1",
+      "fabric-registry-sync-v0", "fabric-rendering-v1",
       "fabric-resource-loader-v0",
       "fabric-transitive-access-wideners-v1"
     ],
@@ -54,10 +55,11 @@
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
+      "fabric-item-group-api-v1",
+      "fabric-key-binding-api-v1",
       "fabric-lifecycle-events-v1",
       "fabric-networking-api-v1",
-      "fabric-rendering-v1",
-      "fabric-key-binding-api-v1",
+      "fabric-registry-sync-v0", "fabric-rendering-v1",
       "fabric-resource-loader-v0",
       "fabric-transitive-access-wideners-v1"
     ],
@@ -107,11 +109,13 @@
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
+      "fabric-creative-tab-api-v1",
+      "fabric-key-mapping-api-v1",
       "fabric-lifecycle-events-v1",
       "fabric-networking-api-v1",
+      "fabric-particles-v1",
       "fabric-recipe-api-v1",
-      "fabric-rendering-v1",
-      "fabric-key-mapping-api-v1",
+      "fabric-registry-sync-v0", "fabric-rendering-v1",
       "fabric-resource-loader-v1",
       "fabric-transitive-access-wideners-v1"
     ],
@@ -161,11 +165,13 @@
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
+      "fabric-creative-tab-api-v1",
+      "fabric-key-mapping-api-v1",
       "fabric-lifecycle-events-v1",
       "fabric-networking-api-v1",
+      "fabric-particles-v1",
       "fabric-recipe-api-v1",
-      "fabric-rendering-v1",
-      "fabric-key-mapping-api-v1",
+      "fabric-registry-sync-v0", "fabric-rendering-v1",
       "fabric-resource-loader-v1",
       "fabric-transitive-access-wideners-v1"
     ],
@@ -215,11 +221,13 @@
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
+      "fabric-creative-tab-api-v1",
+      "fabric-key-mapping-api-v1",
       "fabric-lifecycle-events-v1",
       "fabric-networking-api-v1",
+      "fabric-particles-v1",
       "fabric-recipe-api-v1",
-      "fabric-rendering-v1",
-      "fabric-key-mapping-api-v1",
+      "fabric-registry-sync-v0", "fabric-rendering-v1",
       "fabric-resource-loader-v1",
       "fabric-transitive-access-wideners-v1"
     ],

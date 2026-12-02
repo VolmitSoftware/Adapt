@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -53,6 +58,13 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
+    if (TimePort.current().entitiesAvailable() && TimePort.current().scale(mob, 0D, ticks)) {
+      SeaborneKit.layer(mob, SeaborneDeclarations.Layers.FROST, 0, ticks);
+      cue(mob.location().add(0D, mob.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FROZEN_BOLT,
+              FxArgs.builder().integer("ticks", ticks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter fx) -> fx.ring(Particles.SNOWFLAKE, 0.8D, 12, 0D));
+      return Outcome.INSTANT;
+    }
     boolean gravity = mob.hasGravity();
     AdaptApi.scheduler().runEntity(mob, () -> {
       mob.setAi(false);
@@ -65,9 +77,9 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
         mob.setGravity(gravity);
       }
     }, ticks);
-    fx(mob.location().add(0D, mob.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(mob.location().add(0D, mob.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.FROST_LOCK, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
         .ring(Particles.SNOWFLAKE, 0.8D, 12, 0D)
-        .sound(Sounds.BLOCK_GLASS_PLACE, 0.6F, 0.6F);
+        .sound(Sounds.BLOCK_GLASS_PLACE, 0.6F, 0.6F));
     return Outcome.INSTANT;
   }
 

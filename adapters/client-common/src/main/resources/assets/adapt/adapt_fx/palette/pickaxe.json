@@ -1,0 +1,38 @@
+{
+  "skill": "adapt:pickaxe",
+  "color": "#9B9DAA",
+  "swaps": [
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:rock_chip"
+    },
+    {
+      "vanilla": "minecraft:block",
+      "particle": "adapt:rock_chip"
+    },
+    {
+      "vanilla": "minecraft:wax_on",
+      "particle": "adapt:ore_glint"
+    },
+    {
+      "vanilla": "minecraft:wax_off",
+      "particle": "adapt:ore_glint"
+    },
+    {
+      "vanilla": "minecraft:glow",
+      "particle": "adapt:ore_glint"
+    },
+    {
+      "vanilla": "minecraft:flame",
+      "particle": "adapt:ember"
+    },
+    {
+      "vanilla": "minecraft:lava",
+      "particle": "adapt:ember"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:forge_spark"
+    }
+  ]
+}

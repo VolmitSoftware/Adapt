@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -15,6 +16,11 @@ public final class TrophyReroll extends PaidReroll<TrophyReroll.Config> {
 
   public TrophyReroll(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
+  }
+
+  @Override
+  protected Id feed() {
+    return AdaptParticles.BONE_DUST.type();
   }
 
   @Override

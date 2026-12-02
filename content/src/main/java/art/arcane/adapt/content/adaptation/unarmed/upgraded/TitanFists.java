@@ -1,13 +1,19 @@
 package art.arcane.adapt.content.adaptation.unarmed.upgraded;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -16,16 +22,17 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedBatteringCharge;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFists;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGlassCannon;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPreferences;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedStrike;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
-import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -50,6 +57,7 @@ import java.util.Set;
  */
 public class TitanFists extends SkillUpgrade<TitanFists.Config> {
   public static final Id ID = Id.adapt("unarmed/upgrade/titan_fists");
+  private static final Id SHIELD_CRACK = LayerLook.declare(Id.adapt("unarmed/shield_crack"), LayerLook.crack(LayerLook.Anchor.OFF_HAND));
 
   private final Cooldowns sprintCooldown = cooldowns();
 
@@ -143,11 +151,14 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
       blocker.setCooldown(BlockingShields.SHIELD,
           Math.max(blocker.cooldownTicks(BlockingShields.SHIELD), getConfig().shieldLockTicks));
       fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
+      UnarmedFx.layer(blocker, SHIELD_CRACK, 1, null, getConfig().shieldLockTicks, null);
     }
-    fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.EXPLOSION, 1, 0D, 0D, 0D, 0.05D, 0.0D)
-        .particle(Particles.CLOUD, 10, 0D, 0D, 0D, 0.25D, 0.05D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.7F, 0.7F);
+    cue(target.location().add(0D, 0.8D, 0D), new FxCue(UnarmedDeclarations.cue("titan_burst"), FxArgs.builder()
+        .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.EXPLOSION, 1, 0D, 0D, 0D, 0.05D, 0.0D)
+            .particle(Particles.CLOUD, 10, 0D, 0D, 0D, 0.25D, 0.05D)
+            .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.7F, 0.7F));
     addStat(p, "unarmed.titan-fists.sprint-punches", 1);
     cue(p, MutationCue.BOON);
     return true;
@@ -176,6 +187,13 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
       }
     }
     if (blocks.isEmpty()) {
+      return;
+    }
+    if (UnarmedFx.breakWave(p, blocks, (BlockRef block) -> {
+      if (canBlockBreak(p, block.location())) {
+        block.breakNaturally(AdaptApi.platform().host().items().empty());
+      }
+    })) {
       return;
     }
     BuildBatch.Builder batch = BuildBatch.of(this, p).limit(most).pace(most);

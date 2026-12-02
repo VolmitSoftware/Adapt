@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -130,9 +133,10 @@ public final class Hellgarden extends PairAbility<Hellgarden.Config> {
       return Outcome.MISSED;
     }
     windows.computeIfPresent(player.uuid(), (UUID id, Window old) -> new Window(old.start(), old.grown() + 1));
-    fx(fungus.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIMSON_SPORE, 16, 0, 1D, 0, 1D, 0.02D)
-        .sound(Sounds.BLOCK_FUNGUS_PLACE, 0.8F, 0.6F);
+    HerbalismFidelity.cue(this, fungus.center(), "fungus_build", FxArgs.builder().integer("blocks", plan.size())
+            .id("feature", feature).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.CRIMSON_SPORE, 16, 0, 1D, 0, 1D, 0.02D)
+            .sound(Sounds.BLOCK_FUNGUS_PLACE, 0.8F, 0.6F));
     return Outcome.INSTANT;
   }
 

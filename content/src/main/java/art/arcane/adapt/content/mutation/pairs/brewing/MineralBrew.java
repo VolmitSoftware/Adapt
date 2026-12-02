@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -57,6 +61,7 @@ public final class MineralBrew extends PairAbility<MineralBrew.Config> {
       ItemRef item = drop.item();
       if (REDSTONE.equals(item.type())) {
         item.data().set(MINER, player.uuid().toString());
+        ItemVariants.apply(item, ItemVariants.MINERAL_SPARK);
         drop.setItem(item);
       }
     }
@@ -111,8 +116,9 @@ public final class MineralBrew extends PairAbility<MineralBrew.Config> {
     if (lengthened <= 0) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ELECTRIC_SPARK, 8, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.MINERAL_CRACKLE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.ELECTRIC_SPARK, 8, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,12 +15,15 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +33,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -34,6 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * pet of yours tramples farmland.
  */
 public final class PastureWatch extends PairAbility<PastureWatch.Config> {
+  private static final int BURST_TICKS = 20;
   private static final Id FARMLAND = Id.minecraft("farmland");
 
   public PastureWatch(MutationSlot slot) {
@@ -111,12 +119,20 @@ public final class PastureWatch extends PairAbility<PastureWatch.Config> {
           || AdaptApi.settings().isGrowthBlacklisted(block.type()) || !HerbalismGrowthPulses.mayGrow(this, player, block)) {
         continue;
       }
-      block.setState(state.with("age", String.valueOf(Math.min(state.maxAge(), state.age() + strength))), true);
+      if (!TimePort.current().accelerate(block, 1D + strength, BURST_TICKS)) {
+        block.setState(state.with("age", String.valueOf(Math.min(state.maxAge(), state.age() + strength))), true);
+      }
       XpProvenance.recordBonemeal(block);
       grown++;
     }
     if (grown > 0) {
-      fx(center.add(0, 0.5D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.COMPOSTER, 4, 0.6D);
+      GuardFx.cue(this, center, TamingDeclarations.CUE_GROWTH, GuardFx.args("radius", radius), FxPriority.AMBIENT, player,
+          (FxEmitter emitter) -> {
+          });
+      cue(center.add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_PASTURE_BLOOM,
+              FxArgs.builder().number("radius", radius).build()),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.burst(Particles.COMPOSTER, 4, 0.6D));
     }
     return grown;
   }

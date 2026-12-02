@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
@@ -30,6 +32,7 @@ import java.util.UUID;
 
 /** Kinetics leading Tragoul, second ability: a running Charge Lance hit drains health back to you. */
 public final class LanceDrain extends PairAbility<LanceDrain.Config> {
+  private static final Id CUE_THREAD = Id.adapt("kinetics/lance_drain");
   private final Map<UUID, KineticsKit.Run> runs = playerState();
 
   public LanceDrain(MutationSlot slot) {
@@ -90,9 +93,10 @@ public final class LanceDrain extends PairAbility<LanceDrain.Config> {
     }
     charge.hit().setDamage(charge.hit().damage() + drain);
     p.regainHealth(drain, EntityRegainHealthEvent.Reason.MAGIC);
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_THREAD, KineticsKit.args(this).number("dx", p.location().x() - target.location().x())
+        .number("dz", p.location().z() - target.location().z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .line(Particles.DAMAGE_INDICATOR, p.location().x() - target.location().x(), 1D,
-            p.location().z() - target.location().z(), 6);
+            p.location().z() - target.location().z(), 6));
     return Outcome.INSTANT;
   }
 

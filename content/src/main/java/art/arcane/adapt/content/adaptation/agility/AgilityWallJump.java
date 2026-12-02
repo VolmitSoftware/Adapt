@@ -41,6 +41,10 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -72,6 +76,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   private final Map<UUID, Boolean> sneakState = playerState();
   private final Map<UUID, BlockRef> latchedWalls = playerState();
   private final AgilityWallLatch latch = new AgilityWallLatch(this, latchedWalls);
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_WALL_JUMP);
 
   public AgilityWallJump() {
     super(ID);
@@ -92,6 +97,40 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
         .visibility(AdvancementVisibility.HIDDEN)
         .build());
     registerMilestone("challenge_agility_wall_jump_500", "agility.wall-jump.air-jumps", 500, 500);
+    kernel.onAct(ID, this::kicked);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    kernel.sync(p, ID, new MotionTuning(level, Map.of("jump", getJumpHeight(level))));
+    refillKernel(p);
+  }
+
+  private void kicked(PlayerRef p, MotionResult result) {
+    if (result.chargeSpend() <= 0) {
+      return;
+    }
+    int level = kernel.level(p.uuid());
+    int max = getMaxJumps(level);
+    int used = max - Math.max(0, result.state().charges() - result.chargeSpend());
+    HudStatus.charges(p.uuid(), this, max - used, max);
+    addStat(p, "agility.wall-jump.air-jumps", 1);
+    if (used >= 5 && AdaptApi.settings().advancements()
+        && !getPlayer(p).isGranted(getId(), "challenge_agility_parkour_master")) {
+      getPlayer(p).grant(getId(), "challenge_agility_parkour_master");
+    }
+  }
+
+  private void refillKernel(PlayerRef p) {
+    if (!p.isOnGround() || !kernel.granted(p.uuid())) {
+      return;
+    }
+    int max = getMaxJumps(kernel.level(p.uuid()));
+    if (kernel.state(p).charges() < max) {
+      kernel.charge(p, max, 0);
+      HudStatus.clear(p.uuid(), this, HudGlyph.CHARGES);
+    }
   }
 
   @Override
@@ -108,6 +147,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   @Override
   public void unregister() {
     super.unregister();
+    kernel.clear(ID);
     airjumps.clear();
     horizontalIntent.clear();
     horizontalIntentTime.clear();
@@ -123,6 +163,9 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
+    if (MotionGrant.live()) {
+      return;
+    }
     PlayerRef p = e.player();
     UUID id = p.uuid();
     if (preference(p, CONTROL) == Control.TAP) {
@@ -169,6 +212,10 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   @Handle
   @RunsWithoutLearnedAdaptation
   public void on(PlayerMoveEvent e) {
+    if (MotionGrant.live()) {
+      refillKernel(e.player());
+      return;
+    }
     PlayerRef p = e.player();
     boolean sneaking = preference(p, CONTROL) == Control.TAP ? sneakState.getOrDefault(p.uuid(), false) : p.isSneaking();
     if (!sneaking && airjumps.isEmpty() && !latch.anyLatched()) {

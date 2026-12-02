@@ -3,14 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,7 +60,7 @@ public final class SoulboundRift extends PairAbility<SoulboundRift.Config> {
     Iterator<ItemRef> drops = e.drops().iterator();
     while (drops.hasNext() && saved < left) {
       ItemRef item = drops.next();
-      if (item == null || !item.data().has(EnchantingSoulVault.TOKEN_KEY)) {
+      if (item == null || !EnchantingSoulVault.linked(item)) {
         continue;
       }
       int slot = emptySlot(chest);
@@ -71,15 +74,16 @@ public final class SoulboundRift extends PairAbility<SoulboundRift.Config> {
     if (saved == 0) {
       return Outcome.MISSED;
     }
-    fx(use.player().location().add(0, 1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.PORTAL, 24, 0, 0.5D, 0, 0.6D, 0.2D);
+    EnchantingCues.play(this, use.player().location().add(0, 1D, 0), EnchantingDeclarations.CUE_SOUL_RIFT,
+        FxArgs.builder().integer("items", saved).build(), FxPriority.TRANSITION, use.player(), (FxEmitter fx) -> fx
+            .particle(Particles.PORTAL, 24, 0, 0.5D, 0, 0.6D, 0.2D));
     return Outcome.INSTANT;
   }
 
   private static int linked(List<ItemRef> drops) {
     int count = 0;
     for (ItemRef item : drops) {
-      if (item != null && item.data().has(EnchantingSoulVault.TOKEN_KEY)) {
+      if (item != null && EnchantingSoulVault.linked(item)) {
         count++;
       }
     }

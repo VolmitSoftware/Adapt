@@ -26,12 +26,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * Crafting leading Agility, second ability: fences, walls and gates you craft are hurdles, and vaulting one you placed
  * carries you farther forward.
  */
 public final class HurdleRails extends PairAbility<HurdleRails.Config> {
+  private static final KernelGrants PUSH = new KernelGrants(CraftingDeclarations.KERNEL_PUSH);
   private static final int MOST_HURDLES = 512;
   private final Map<UUID, Set<String>> hurdles = playerState();
 
@@ -101,7 +104,10 @@ public final class HurdleRails extends PairAbility<HurdleRails.Config> {
     }
     PlayerRef player = use.player();
     double push = byLevel(getConfig().carryByLevel, use.level()) * getConfig().speedPerBlock;
-    player.setVelocity(player.velocity().add(ahead.multiply(push)));
+    Vec3 vault = player.velocity().add(ahead.multiply(push));
+    if (!PUSH.push(player, vault)) {
+      player.setVelocity(vault);
+    }
     return Outcome.INSTANT;
   }
 

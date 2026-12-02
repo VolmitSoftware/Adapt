@@ -6,7 +6,6 @@ import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModPlatform;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.ModText;
-import art.arcane.adapt.mod.platform.data.AdaptFlightRequests;
 import art.arcane.adapt.mod.platform.data.AdaptClientLanguage;
 import art.arcane.adapt.mod.platform.data.AdaptCooldowns;
 import art.arcane.adapt.mod.platform.data.AdaptFixedPose;
@@ -29,7 +28,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
-import net.minecraft.world.level.GameType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -187,58 +185,18 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     @Override
     public boolean allowFlight() {
         ServerPlayer player = handle();
-        return player.getAbilities().mayfly && !((AdaptFlightRequests) player).adapt$flightRequests();
+        return player.getAbilities().mayfly;
     }
 
     @Override
     public void setAllowFlight(boolean allow) {
         ServerPlayer player = handle();
-        ((AdaptFlightRequests) player).adapt$setFlightRequests(false);
         Abilities abilities = player.getAbilities();
         abilities.mayfly = allow;
         if (!allow) {
             abilities.flying = false;
         }
         player.onUpdateAbilities();
-    }
-
-    @Override
-    public boolean grantFlightRequests() {
-        ServerPlayer player = handle();
-        AdaptFlightRequests grant = (AdaptFlightRequests) player;
-        if (grant.adapt$flightRequests() || player.getAbilities().mayfly || !survivalLike(player)) {
-            return false;
-        }
-        grant.adapt$setFlightRequests(true);
-        player.getAbilities().mayfly = true;
-        player.onUpdateAbilities();
-        return true;
-    }
-
-    @Override
-    public void revokeFlightRequests() {
-        ServerPlayer player = handle();
-        AdaptFlightRequests grant = (AdaptFlightRequests) player;
-        if (!grant.adapt$flightRequests()) {
-            return;
-        }
-        grant.adapt$setFlightRequests(false);
-        if (survivalLike(player)) {
-            Abilities abilities = player.getAbilities();
-            abilities.mayfly = false;
-            abilities.flying = false;
-            player.onUpdateAbilities();
-        }
-    }
-
-    @Override
-    public boolean flightRequestsGranted() {
-        return ((AdaptFlightRequests) handle()).adapt$flightRequests();
-    }
-
-    private static boolean survivalLike(ServerPlayer player) {
-        GameType mode = player.gameMode.getGameModeForPlayer();
-        return mode == GameType.SURVIVAL || mode == GameType.ADVENTURE;
     }
 
     @Override

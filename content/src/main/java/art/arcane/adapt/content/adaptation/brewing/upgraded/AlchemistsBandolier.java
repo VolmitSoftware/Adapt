@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -8,6 +10,8 @@ import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.item.ToolItems;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -16,6 +20,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,13 +37,17 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.Data> {
   public static final Id ID = Id.adapt("brewing/tool/bandolier");
+  public static final CustomItem.Definition<Data> ITEM =
+      ToolItems.builder(ID, Id.minecraft("leather"), Data.class, new Data()).build();
   private static final int INVENTORY_SLOTS = 36;
   private static final int OFF_HAND = -1;
+  private static final int RADIAL_TICKS = 30;
+  private static final Rgb RADIAL_PICK = Rgb.of(0xE8A33D);
   private static final Set<String> UNREADABLE = ConcurrentHashMap.newKeySet();
   private final MasterDistiller distiller;
 
   public AlchemistsBandolier(MasterDistiller owner) {
-    super(ToolItems.builder(ID, Id.minecraft("leather"), Data.class, new Data()).build(), owner, 1);
+    super(ITEM, owner, 1);
     distiller = owner;
   }
 
@@ -285,6 +294,10 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
       return;
     }
     int index = Math.floorMod(data.active, potions.size());
+    ScreenPort.current().hud(player, HudWidgets.RADIAL, FxArgs.builder().integer(HudWidgets.COUNT, potions.size())
+        .integer(HudWidgets.VALUE, index).id(HudWidgets.ICON_ID, potions.get(index).type())
+        .text(HudWidgets.LABEL, name(potions.get(index))).color(HudWidgets.COLOR, RADIAL_PICK)
+        .integer(HudWidgets.TICKS, RADIAL_TICKS).text(HudWidgets.KEY, "bandolier").build());
     HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.tool.brewing.bandolier.active").withMarkup("potion", name(potions.get(index))).withMarkup("slot", Integer.toString(index + 1)).withMarkup("count", Integer.toString(potions.size())).resolve());
   }
 

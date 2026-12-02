@@ -3,13 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,6 +22,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Enchanting leading Unarmed, second ability: the Thorns on your armor also bites what you punch, at a lower level. */
 public final class ThornyKnuckles extends PairAbility<ThornyKnuckles.Config> {
@@ -50,8 +55,9 @@ public final class ThornyKnuckles extends PairAbility<ThornyKnuckles.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (thorns * getConfig().damagePerLevel));
-    fx(e.entity().location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.CRIT, 4, 0, 0.3D, 0, 0.2D, 0.05D);
+    EnchantingCues.play(this, e.entity().location().add(0, 1D, 0), EnchantingDeclarations.CUE_THORN_BURST,
+        FxArgs.builder().id("p", AdaptParticles.GLYPH.type()).id("fog", AdaptParticles.GLYPH.type()).integer("fogCount", 0)
+            .integer("count", 4 + thorns).color("tint", Rgb.of(0x9DD94A)).build(), FxPriority.COMBAT, use.player(), (FxEmitter fx) -> fx.particle(Particles.CRIT, 4, 0, 0.3D, 0, 0.2D, 0.05D));
     return Outcome.INSTANT;
   }
 

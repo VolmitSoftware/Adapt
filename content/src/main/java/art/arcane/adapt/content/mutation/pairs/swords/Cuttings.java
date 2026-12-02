@@ -14,6 +14,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
+import java.util.function.Consumer;
 
 /** The blocks a Machete swing reaches and the items it hands over, shared by the Machete abilities. */
 final class Cuttings {
@@ -73,6 +76,26 @@ final class Cuttings {
     }
   }
 
+  /** As {@link #give(PlayerRef, List)}, with the items shown flying to the player from {@code from}. */
+  static void give(PlayerRef player, List<ItemRef> items, Loc from) {
+    for (ItemRef item : items) {
+      FidelityKit.fly(item, from, player);
+    }
+    give(player, items);
+  }
+
+  /**
+   * Cuts {@code blocks} with {@code cut}: as a staged wave in swing order where staged breaking runs, else all at
+   * once as before.
+   */
+  static void each(PlayerRef player, List<BlockRef> blocks, Consumer<BlockRef> cut) {
+    if (!SwordsMachete.wave(player, blocks, cut)) {
+      for (BlockRef block : blocks) {
+        cut.accept(block);
+      }
+    }
+  }
+
   static ItemRef item(Id type, int amount) {
     return AdaptApi.platform().host().items().create(type, amount);
   }
@@ -80,7 +103,8 @@ final class Cuttings {
   /** Breaks {@code block} without spilling: its drops for {@code tool} go to the player and the block becomes air. */
   static void harvest(PlayerRef player, BlockRef block, ItemRef tool) {
     List<ItemRef> drops = new ArrayList<>(block.drops(tool, player));
+    Loc from = block.center();
     block.setType(Id.minecraft("air"), true);
-    give(player, drops);
+    give(player, drops, from);
   }
 }

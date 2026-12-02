@@ -1,22 +1,31 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hold.Hold;
+import art.arcane.adapt.api.hold.HoldEnd;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -25,6 +34,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -32,6 +42,8 @@ import java.util.Set;
  * it, and the slam counts toward your Combo Chain.
  */
 public final class TagTeam extends HurlAbility<TagTeam.Config> {
+  private static final Vec3 CATCH_OFFSET = new Vec3(0D, 2.6D, 0.6D);
+
   public TagTeam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_block"));
     needs(PlatformNeed.attribute(Attributes.ATTACK_DAMAGE));
@@ -67,16 +79,41 @@ public final class TagTeam extends HurlAbility<TagTeam.Config> {
       return Outcome.MISSED;
     }
     MobRef body = golem.entity();
+    double share = byLevel(getConfig().slamShareByLevel, use.level());
+    if (HoldPort.current().available()) {
+      HoldSpec spec = HoldSpec.builder(getConfig().maxCatchMass)
+          .handOffset(CATCH_OFFSET)
+          .breakFree(HoldSpec.BreakFree.NEVER)
+          .maxTicks(getConfig().catchTicks)
+          .onEnd((HoldEnd end) -> AdaptApi.scheduler().runEntity(target,
+              () -> slam(player, target, body, share, -getConfig().slamDrop)))
+          .build();
+      Optional<Hold> hold = HoldPort.current().begin(body, target, spec);
+      if (hold.isPresent()) {
+        cue(target.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("tag_team_catch")), FxPriority.COMBAT,
+            FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.6F, 1.4F));
+        return Outcome.lasting(target, getConfig().catchTicks);
+      }
+    }
+    slam(player, target, body, share, getConfig().slamLift);
+    return Outcome.INSTANT;
+  }
+
+  private void slam(PlayerRef player, LivingRef target, MobRef body, double share, double lift) {
+    if (!target.isValid() || target.isDead()) {
+      return;
+    }
     double attack = body.hasAttribute(Attributes.ATTACK_DAMAGE) ? body.attributeValue(Attributes.ATTACK_DAMAGE)
         : getConfig().fallbackAttack;
-    AbilityDamage.deal(target, attack * byLevel(getConfig().slamShareByLevel, use.level()), player);
-    target.setVelocity(new Vec3(0D, getConfig().slamLift, 0D));
+    AbilityDamage.deal(target, attack * share, player);
+    target.setVelocity(new Vec3(0D, lift, 0D));
     body.swingHand(Hand.MAIN_HAND);
+    UnarmedFx.shock(target.location(), 1.5D, 0.4D, player);
     UnarmedKit.buildCombo(player);
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, 1D, 0D), FxCue.of(UnarmedDeclarations.cue("tag_team")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .particle(Particles.EXPLOSION, 1, 0D, 0D, 0D, 0D, 0D)
-        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.9F, 0.9F);
-    return Outcome.INSTANT;
+        .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.9F, 0.9F));
   }
 
   @ConfigDescription("A creature hurled toward your iron golem is caught and slammed by it, counting toward your combo.")
@@ -91,5 +128,11 @@ public final class TagTeam extends HurlAbility<TagTeam.Config> {
     double slamLift = 0.6D;
     @ConfigDoc(value = "Longest a thrown creature is watched, in ticks.", impact = "Higher values catch longer throws.")
     int maxFlightTicks = 40;
+    @ConfigDoc(value = "Ticks the golem holds a caught creature aloft before the slam.", impact = "Higher values hold it longer.")
+    int catchTicks = 12;
+    @ConfigDoc(value = "Heaviest creature the golem can catch.", impact = "Higher values let it catch bigger creatures.")
+    double maxCatchMass = 4D;
+    @ConfigDoc(value = "Downward speed of the slam after a catch.", impact = "Higher values slam harder.")
+    double slamDrop = 0.8D;
   }
 }

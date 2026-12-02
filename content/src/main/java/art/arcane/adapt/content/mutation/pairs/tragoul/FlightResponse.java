@@ -1,14 +1,18 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,7 +22,10 @@ import art.arcane.adapt.content.adaptation.agility.AgilityKip;
 import art.arcane.adapt.content.adaptation.agility.AgilityKipUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBloodPact;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -107,16 +114,34 @@ public final class FlightResponse extends PairAbility<FlightResponse.Config> {
     }
     int kip = byLevel(getConfig().kipTicksByLevel, level);
     if (ThornsHits.level(player, AgilityKipUp.ID) > 0 && kip > 0) {
-      kipUntil.put(player.uuid(), System.currentTimeMillis() + (kip * 50L));
-      grounded.put(player.uuid(), player.isOnGround());
+      if (!predictKip(player, level, kip)) {
+        kipUntil.put(player.uuid(), System.currentTimeMillis() + (kip * 50L));
+        grounded.put(player.uuid(), player.isOnGround());
+      }
       landed = true;
     }
     if (!landed) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 0.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CLOUD, 8, 0.4D);
+    TragoulCues.play(this, player.location().add(0, 0.2D, 0), TragOulDeclarations.CUE_FLIGHT_RESPONSE, FxArgs.EMPTY,
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx.burst(Particles.CLOUD, 8, 0.4D));
     return Outcome.lasting(player, Math.max(kip, 20));
+  }
+
+  /**
+   * Kip-Up's push as the predicted jump kernel for the window, so each jump is pushed on the client the moment it
+   * happens; false where kernels do not run.
+   */
+  private boolean predictKip(PlayerRef player, int level, int kipTicks) {
+    MotionPort motion = MotionLedger.port();
+    if (!motion.available()) {
+      return false;
+    }
+    motion.grant(player, TragOulDeclarations.KERNEL_FLIGHT_RESPONSE,
+        new MotionTuning(level, Map.of("speed", getConfig().kipSpeed)));
+    AdaptApi.scheduler().runEntity(player, () -> motion.revoke(player, TragOulDeclarations.KERNEL_FLIGHT_RESPONSE),
+        kipTicks);
+    return true;
   }
 
   @ConfigDescription("A heavy hit fills Wind Up speed and Armor-Up armor and lets Kip-Up work on every jump for a while.")

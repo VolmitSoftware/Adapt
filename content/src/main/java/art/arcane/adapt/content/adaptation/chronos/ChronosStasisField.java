@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDefaultCost;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -29,20 +30,24 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.item.ItemCooldowns;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -82,6 +87,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   private static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
 
   private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+  private Subscription bound = Subscription.NONE;
   private final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(
       getConfig().removeProjectilesOnExpire, getConfig().slownessAmplifier, getConfig().jumpLockAmplifier,
       getConfig().effectRefreshTicks, getConfig().pulseIntervalMillis, getConfig().outlineParticleCount,
@@ -110,7 +116,13 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.STASIS_SHARD, this::bound);
+  }
+
+  @Override
   public void unregister() {
+    bound.cancel();
     stasis.shutdown();
     cooldowns.clear();
     super.unregister();
@@ -118,7 +130,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, OFFHAND);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, CLOCK_SOUNDS, OFFHAND), OFFHAND);
   }
 
   @Override
@@ -153,7 +165,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     }
 
     PlayerRef player = e.player();
-    if (!player.isSneaking()) {
+    if (!BindingRoute.vanilla(player, ChronosDeclarations.STASIS_SHARD) || !player.isSneaking()) {
       return;
     }
     Hand hand = e.hand();
@@ -165,7 +177,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
         ? player.inventory().offHand()
         : player.inventory().mainHand();
     if (!held.type().equals(AMETHYST_SHARD)
-        || preferenceEnabled(player, OFFHAND) && hand != Hand.OFF_HAND) {
+        || BindingRoute.inputOn(this, player, OFFHAND) && hand != Hand.OFF_HAND) {
       return;
     }
 
@@ -174,6 +186,28 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
       return;
     }
     e.setCancelled(true);
+    deploy(player, context.level(), () -> {
+      held.setAmount(held.amount() - 1);
+      player.inventory().setHand(hand, held);
+      return true;
+    });
+  }
+
+  /** The binding on its own key: the shard is only the cost and comes from anywhere in the inventory. */
+  private void bound(PlayerRef player) {
+    Adaptation.BlockActionContext context = resolveInteractContext(player, player.location());
+    if (context == null) {
+      return;
+    }
+    ItemRef shard = AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1);
+    if (getConfig().consumeShard && !player.inventory().containsAtLeast(shard, 1)) {
+      playReject(player);
+      return;
+    }
+    deploy(player, context.level(), () -> player.inventory().removeSimilar(shard, 1) > 0);
+  }
+
+  private void deploy(PlayerRef player, int level, AbilityDefaultCost takeShard) {
     if (!stasis.isAccepting()) {
       return;
     }
@@ -191,8 +225,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     cooldowns.remove(ownerId, until);
 
     Loc center = player.location().add(0D, getCenterYOffset(), 0D);
-    ChronosStasis.StasisBubble bubble = stasis.open(player, center, getRadius(context.level()), now,
-        now + getDurationMillis(context.level()));
+    ChronosStasis.StasisBubble bubble = stasis.open(player, center, getRadius(level), now,
+        now + getDurationMillis(level));
     if (bubble == null) {
       if (stasis.isAccepting()) {
         playReject(player);
@@ -201,11 +235,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     }
 
     if (getConfig().consumeShard && !payItemCost(player, "shard",
-        AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, () -> {
-          held.setAmount(held.amount() - 1);
-          player.inventory().setHand(hand, held);
-          return true;
-        })) {
+        AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, takeShard)) {
       stasis.retire(bubble);
       return;
     }
@@ -213,7 +243,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     cooldowns.put(ownerId, now + cooldownMillis);
     HudStatus.cooldown(ownerId, this, now, cooldownMillis);
     ItemCooldowns.pushMaterial(player, AMETHYST_SHARD, cooldownMillis);
-    emitDeploy(player, bubble, context.level());
+    emitDeploy(player, bubble, level);
   }
 
   @Override
@@ -233,11 +263,15 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   /** The flash, ring and expanding dome of a fresh bubble. */
   public static void castFx(Adaptation<?> owner, Loc center, double radius) {
-    Fx.now(owner, center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null)
+    ChronosCues.play(owner, center, ChronosCues.STASIS_CAST, FxArgs.builder().number("radius", radius).build(),
+        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
         .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
         .dustRing(new Rgb(120, 200, 255), radius, 24, 1.2F)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 1.5F,
-            Sounds.BLOCK_GLASS_PLACE, 0.5F, 0.7F);
+            Sounds.BLOCK_GLASS_PLACE, 0.5F, 0.7F));
+    if (Declarations.registered()) {
+      return;
+    }
     FxTimeline.at(owner, center, FxKind.FUNCTIONAL, null)
         .duration(4)
         .priority(FxPriority.GAMEPLAY)
@@ -251,15 +285,24 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause) {
-    Fx.now(owner, at, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.END_ROD, 3, 0D, 0D, 0D, 0.1D, 0D);
+    ChronosCues.play(owner, at, ChronosCues.FREEZE, FxPriority.COMBAT, FxKind.AESTHETIC, cause,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.END_ROD, 3, 0D, 0D, 0D, 0.1D, 0D));
   }
 
   /** The spinning shell of a live bubble; each point asks {@code budget} first. */
   public static void outlineFx(Adaptation<?> owner, Loc center, double radius, int points, long now, BooleanSupplier budget) {
     double spin = ((now % 4_000L) / 4_000D) * Math.PI * 2D;
+    if (!budget.getAsBoolean()) {
+      return;
+    }
+    ChronosCues.play(owner, center, ChronosCues.STASIS_SHELL, FxArgs.builder().number("radius", radius).number("spin", spin)
+            .integer("points", points).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
+        (FxEmitter shell) -> shellPoints(shell, radius, points, spin, budget));
+  }
+
+  private static void shellPoints(FxEmitter shell, double radius, int points, double spin, BooleanSupplier budget) {
     double golden = Math.PI * (3D - Math.sqrt(5D));
-    FxEmitter shell = Fx.now(owner, center, FxPriority.AMBIENT, FxKind.FUNCTIONAL, null);
     for (int index = 0; index < points; index++) {
       if (!budget.getAsBoolean()) {
         break;
@@ -283,10 +326,11 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   public static void expiryFx(Adaptation<?> owner, Loc center, double radius) {
-    Fx.now(owner, center, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
+    ChronosCues.play(owner, center, ChronosCues.STASIS_END, FxArgs.builder().number("radius", radius).build(),
+        FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
         .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
         .particle(Particles.PORTAL, 20, 0D, 0D, 0D, radius * 0.4D, 0.5D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5F, 0.9F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5F, 0.9F));
   }
 
   private void playReject(PlayerRef player) {
@@ -315,9 +359,15 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     return clamp(getConfig().centerYOffset, -8D, 8D);
   }
 
-  /** The field's hold on {@code living}: slower movement and, for negative amplifiers, lower jumps. */
+  /**
+   * The field's hold on {@code living}: zero ticks where entities tick for real; elsewhere slower movement and, for
+   * negative amplifiers, lower jumps.
+   */
   public static void applyStasis(Adaptation<?> owner, LivingRef living, int slownessAmplifier, int jumpLockAmplifier,
                                  int refreshTicks) {
+    if (ChronosTime.freeze(living, refreshTicks)) {
+      return;
+    }
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.applyTimed(
         living,

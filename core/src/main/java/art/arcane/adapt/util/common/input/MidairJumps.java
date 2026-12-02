@@ -23,8 +23,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Mid-air jump presses on servers without the player input packet (before 1.21.2), for clients that do not report the
- * jump key themselves. While a {@link DoubleJumpGesture} listens to a survival or adventure player who may not fly, the
+ * Mid-air jump presses on Bukkit servers without the player input packet (before 1.21.2), for clients that do not
+ * report the jump key themselves. Modded servers require the Adapt client, which reports it. While a {@link DoubleJumpGesture} listens to a survival or adventure player who may not fly, the
  * player is granted flight requests ({@link PlayerRef#grantFlightRequests()}): a vanilla client asks to start flying
  * when jump is pressed twice less than 7 ticks apart, which is cancelled and counted as one press. The grant is held on
  * the ground too, so the press that leaves the ground is the first of the two; a client that learned of the grant only

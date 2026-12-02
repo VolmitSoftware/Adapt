@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -77,6 +78,7 @@ public final class FleetfootDraught extends PairAbility<FleetfootDraught.Config>
     }
     boolean roll = level >= getConfig().rollLandingLevel && Brews.carries(Brews.effects(e.item()), List.of(JUMP_BOOST));
     runners.put(e.player().uuid(), new Footwork(level, roll, System.currentTimeMillis() + longest));
+    Brews.mark(e.player(), AdaptIds.Effects.FLEETFOOT, (int) (longest / 50L), 1);
   }
 
   @Handle(priority = EventPriority.HIGH)

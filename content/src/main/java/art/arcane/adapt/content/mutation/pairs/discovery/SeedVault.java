@@ -3,12 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -55,8 +58,9 @@ public final class SeedVault extends PairAbility<SeedVault.Config> {
       return Outcome.MISSED;
     }
     String seed = roll < chance * getConfig().eggShare ? "sniffer_egg" : random.nextBoolean() ? "torchflower_seeds" : "pitcher_pod";
-    PairFinds.give(use.player(), PairFinds.item(seed, 1));
-    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.HAPPY_VILLAGER, 10, 0.4D);
+    PairFinds.give(use.player(), PairFinds.item(seed, 1), use.center());
+    cue(use.center(), new FxCue(Id.adapt("discovery/brushed_find"), FxArgs.EMPTY), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 10, 0.4D));
     return Outcome.INSTANT;
   }
 

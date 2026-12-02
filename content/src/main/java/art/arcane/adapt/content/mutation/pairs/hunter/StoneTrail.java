@@ -8,8 +8,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +32,8 @@ import java.util.UUID;
  * through it, so it can still be followed.
  */
 public final class StoneTrail extends PairAbility<StoneTrail.Config> {
+  private static final String OUTLINE = "stone-trail";
+  private static final int OUTLINE_TICKS = 30;
   private final Map<UUID, EntityRef> shown = playerState();
 
   public StoneTrail(MutationSlot slot) {
@@ -64,17 +68,21 @@ public final class StoneTrail extends PairAbility<StoneTrail.Config> {
     boolean show = prey != null && shows(player, prey, level);
     if (before != null && (!show || !before.uuid().equals(prey.uuid()))) {
       ViewerGlowPort.current().unset(GlowLayers.HUNTER, before, player);
+      MarkPort.current().clearViewerKey(HunterFidelity.MARKS, OUTLINE, player.uuid());
       shown.remove(player.uuid());
     }
     if (show && (before == null || !before.uuid().equals(prey.uuid()))) {
       fire(player, null, null, false, prey);
+    } else if (show) {
+      HunterFidelity.outline(player, OUTLINE, prey, HunterFidelity.BLOOD, OUTLINE_TICKS);
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
     EntityRef prey = context(EntityRef.class);
-    if (prey == null || !ViewerGlowPort.current().set(GlowLayers.HUNTER, prey, use.player(), GlowColor.RED)) {
+    if (prey == null || !HunterFidelity.outline(use.player(), OUTLINE, prey, HunterFidelity.BLOOD, OUTLINE_TICKS)
+        && !ViewerGlowPort.current().set(GlowLayers.HUNTER, prey, use.player(), GlowColor.RED)) {
       return Outcome.MISSED;
     }
     shown.put(use.player().uuid(), prey);

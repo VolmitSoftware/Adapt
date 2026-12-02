@@ -43915,3 +43915,24 @@ lore1 = "Saniye başına can"
 name = "Golem Fırlatma"
 description = "İki elin boşken kendi bakır ya da buz golemine eğilip sağ tıkla, onu baktığın yere fırlat. Çarptığı ilk yaratığa ya da oyuncuya hasar verir ve ona Yavaşlık verir, indiğinde ise düşme hasarı almaz."
 lore1 = "Hasar"
+
+[adapt.client.required]
+missing = "Bu sunucu Adapt modunu gerektirir. {loader} {minecraft} için Adapt {version} kur. {url}"
+mismatch = "Adapt sürümleri eşleşmiyor. Sunucu: {server_version} yapı {server_build}. Sen: {client_version} yapı {client_build}. {url}"
+content = "Adapt içeriği eşleşmiyor. Sende eksik veya farklı: {namespaces}."
+lost = "Adapt modu yanıt vermeyi bıraktı: {reason}. Oynamaya devam etmek için yeniden bağlan."
+
+[adapt.architect.gravity_shift]
+name = "Yerçekimi Kaydırma"
+description = "Ok tuşlarıyla kendi yerçekimini bir duvara veya tavana çevir. Shift ve bir ok seni o duvara çevirir, Yukarı tavana çevirir, Aşağı geri döndürür, Sol bir adım geri alır."
+lore1 = "Dünya yerçekimi dışında geçen saniye"
+lore2 = "Kaydırmadan sonra affedilen düşme blokları"
+lore3 = "3 blok içindeki bir duvara döner"
+lore4 = "Tavan çevirmesini ekler, 8 blok içindeki yüzeyler"
+lore5 = "Yüzey gerekmez; yüzey seçimi 16 bloğa kadar"
+lore = ["Dünya yerçekimi dışında geçen saniye", "Kaydırmadan sonra affedilen düşme blokları", "3 blok içindeki bir duvara döner", "Tavan çevirmesini ekler, 8 blok içindeki yüzeyler", "Yüzey gerekmez; yüzey seçimi 16 bloğa kadar"]
+
+[adapt.skill.architect.group]
+building = "İnşa"
+working = "Şekillendirme"
+moving = "Hareket"

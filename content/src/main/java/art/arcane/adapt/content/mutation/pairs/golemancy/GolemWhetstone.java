@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,9 +19,11 @@ import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -27,7 +31,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -38,6 +44,7 @@ import java.util.List;
 public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
   private static final DataKey<Long> SHARP_UNTIL = DataKey.adapt("golem-whetstone", DataCodecs.LONG);
   private static final Id GRINDSTONE = Id.minecraft("grindstone");
+  private static final int WORK_TICKS = 30;
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
 
   public GolemWhetstone(MutationSlot slot) {
@@ -98,7 +105,8 @@ public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
     for (GolemHandle golem : Golems.near(use.player(), getConfig().radius, (GolemHandle h) -> h.body() == GolemBody.COPPER
         && golems.ready(h.id(), now))) {
       InventoryRef chest = Golems.homeChest(golem);
-      if (chest == null || !atHome(golem) || !besideGrindstone(golem.entity().location())) {
+      BlockRef wheel = chest == null || !atHome(golem) ? null : grindstone(golem.entity().location());
+      if (wheel == null) {
         continue;
       }
       List<ItemRef> contents = chest.contents();
@@ -110,7 +118,14 @@ public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
           chest.setItem(slot, item);
           golems.start(golem.id(), now, getConfig().golemCooldownMillis);
           sharpened++;
-          fx(golem.entity().location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+          MobRef body = golem.entity();
+          if (GolemHands.hold(body, item, WORK_TICKS)) {
+            body.lookAt(wheel.center());
+            cue(wheel.center().add(0, 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_WHET), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+                (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
+          } else {
+            fx(body.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+          }
           break;
         }
       }
@@ -126,19 +141,20 @@ public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
     return dx * dx + dz * dz <= getConfig().homeReach * getConfig().homeReach;
   }
 
-  private boolean besideGrindstone(Loc at) {
+  private @Nullable BlockRef grindstone(Loc at) {
     WorldRef world = at.world();
     int r = getConfig().grindstoneReach;
     for (int dy = -1; dy <= 1 && world != null; dy++) {
       for (int dx = -r; dx <= r; dx++) {
         for (int dz = -r; dz <= r; dz++) {
-          if (GRINDSTONE.equals(world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz).type())) {
-            return true;
+          BlockRef block = world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz);
+          if (GRINDSTONE.equals(block.type())) {
+            return block;
           }
         }
       }
     }
-    return false;
+    return null;
   }
 
   @ConfigDescription("Copper golems at home beside a grindstone sharpen the swords in their home chest.")

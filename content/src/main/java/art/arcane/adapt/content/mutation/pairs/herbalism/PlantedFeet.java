@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -74,8 +77,9 @@ public final class PlantedFeet extends PairAbility<PlantedFeet.Config> {
           && dropped.item().amount() == kept.amount()) {
         dropped.remove();
         player.inventory().setOffHand(kept);
-        fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-            .particle(Particles.COMPOSTER, 6, 0, 0.2D, 0, 0.3D, 0.02D);
+        HerbalismFidelity.cue(this, player.location(), "planted_grip", FxArgs.builder().vector("direction", player.location().direction()).build(), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx
+                .particle(Particles.COMPOSTER, 6, 0, 0.2D, 0, 0.3D, 0.02D));
         return;
       }
     }
@@ -88,6 +92,7 @@ public final class PlantedFeet extends PairAbility<PlantedFeet.Config> {
       return Outcome.MISSED;
     }
     e.setKnockback(e.knockback().multiply(1D - byLevel(getConfig().resistanceByLevel, use.level())));
+    HerbalismFidelity.layer(use.player(), "root_tendrils", null, 20);
     return Outcome.INSTANT;
   }
 

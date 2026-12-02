@@ -4,10 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -24,6 +28,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 /** Herbalism leading Rift, second ability: a Compost Cascade also draws compostable items from your ender chest. */
 public final class VoidCompost extends PairAbility<VoidCompost.Config> {
+  private Subscription cascadeHook = Subscription.NONE;
+
   private static final Id BONE_MEAL = Id.minecraft("bone_meal");
 
   public VoidCompost(MutationSlot slot) {
@@ -38,6 +44,22 @@ public final class VoidCompost extends PairAbility<VoidCompost.Config> {
   @Override
   public boolean paysOut() {
     return true;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
+      BlockRef composter = HerbalismG4Parts.pressTarget(player);
+      if (composter != null && getActiveLevel(player) > 0) {
+        fire(player, null, composter.center(), false, composter);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    cascadeHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -81,9 +103,10 @@ public final class VoidCompost extends PairAbility<VoidCompost.Config> {
       composter.world().dropItem(composter.center().add(0D, 0.7D, 0D).position(),
           AdaptApi.platform().host().items().create(BONE_MEAL, boneMeal));
     }
-    fx(composter.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.PORTAL, 16, 0, 0.5D, 0, 0.5D, 0.2D)
-        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F);
+    cue(composter.center(), new FxCue(Id.adapt("herbalism/compost_fill"), FxArgs.builder().id("accent", Id.adapt("pocket_rift")).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.PORTAL, 16, 0, 0.5D, 0, 0.5D, 0.2D)
+            .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F));
     return Outcome.INSTANT;
   }
 

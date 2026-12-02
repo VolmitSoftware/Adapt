@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -23,6 +27,8 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Kinetics leading Axes, third ability: with an axe in the off hand, an Impale Pin hit also sunders armor. */
 public final class PinningSunder extends PairAbility<PinningSunder.Config> {
+  private static final Id CUE_NOTCH = Id.adapt("kinetics/sunder_notch");
+  private static final Id LAYER_NOTCHES = LayerLook.declare(Id.adapt("kinetics/sunder_notches"), LayerLook.crack(LayerLook.Anchor.CHEST));
   private final AxeSunderMarks sunder = new AxeSunderMarks(this, Id.of("adapt", "kinetics-pinning-sunder"),
       (LivingRef target) -> { }, (PlayerRef player) -> { });
 
@@ -61,8 +67,12 @@ public final class PinningSunder extends PairAbility<PinningSunder.Config> {
     }
     sunder.apply(use.player(), target, byLevel(getConfig().maxStacksByLevel, use.level()), getConfig().shredPerStack,
         getConfig().toughnessRatio, getConfig().sunderTicks);
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .burst(Particles.CRIT, 6, 0.3D);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(LAYER_NOTCHES).value(byLevel(getConfig().maxStacksByLevel, use.level()))
+          .forTicks((int) getConfig().sunderTicks));
+    }
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_NOTCH, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+        .burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

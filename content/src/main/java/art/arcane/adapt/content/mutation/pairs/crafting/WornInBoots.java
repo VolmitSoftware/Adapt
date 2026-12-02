@@ -8,6 +8,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -18,6 +20,7 @@ import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 /**
  * Crafting leading Agility, first ability: boots you craft come out broken in. Wearing them, a sprint starts with a
@@ -56,7 +59,14 @@ public final class WornInBoots extends PairAbility<WornInBoots.Config> {
   @Override
   public Outcome run(BlockUse use) {
     int ticks = (int) Math.round(getConfig().burstTicks * byLevel(getConfig().startByLevel, use.level()) / 0.4D);
-    use.player().addEffect(EffectInstance.of(SPEED, Math.max(10, ticks), 0).withParticles(false));
+    PlayerRef player = use.player();
+    if (MotionGrant.live()) {
+      Vec3 forward = player.location().direction().withY(0D);
+      if (forward.lengthSquared() > 1.0E-6D) {
+        MotionPush.add(player, forward.normalize().multiply(getConfig().burstPush * byLevel(getConfig().startByLevel, use.level()) / 0.4D));
+      }
+    }
+    player.addEffect(EffectInstance.of(SPEED, Math.max(10, ticks), 0).withParticles(false));
     return Outcome.INSTANT;
   }
 
@@ -70,6 +80,8 @@ public final class WornInBoots extends PairAbility<WornInBoots.Config> {
     double[] startByLevel = {0.2D, 0.3D, 0.4D};
     @ConfigDoc(value = "Ticks of Speed I at the top start share, scaled down for lower levels.", impact = "Higher values make the burst last longer.")
     int burstTicks = 40;
+    @ConfigDoc(value = "Forward push of the sprint start at the middle level where the client predicts motion.", impact = "Higher values launch the sprint harder.")
+    double burstPush = 0.35D;
 
     public Config() {
       cooldownMillisByLevel = new long[]{3_000L, 3_000L, 3_000L};

@@ -3,14 +3,17 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -27,6 +30,8 @@ import java.util.List;
  * with your nearest pet instead, so you appear where it was and it takes your place.
  */
 public final class PackSwap extends PairAbility<PackSwap.Config> {
+  private Subscription swapKey = Subscription.NONE;
+
   public PackSwap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
   }
@@ -39,13 +44,29 @@ public final class PackSwap extends PairAbility<PackSwap.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef player = e.player();
-    if (e.isCancelled() || !player.isSneaking() || getActiveLevel(player) <= 0 || StealthKit.decoy(player) != null) {
-      return;
-    }
-    List<LivingRef> pets = StealthKit.pets(player, byLevel(getConfig().rangeByLevel, getActiveLevel(player)), 1);
-    if (!pets.isEmpty() && fire(player, pets.getFirst(), pets.getFirst().location(), false)) {
+    if (!e.isCancelled() && player.isSneaking() && BindingRoute.vanilla(player, StealthDeclarations.PACK_SWAP)
+        && swapWithPet(player)) {
       e.setCancelled(true);
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    swapKey = BindingRoute.on(this, StealthDeclarations.PACK_SWAP, this::swapWithPet);
+  }
+
+  @Override
+  public void unregister() {
+    swapKey.cancel();
+    super.unregister();
+  }
+
+  private boolean swapWithPet(PlayerRef player) {
+    if (getActiveLevel(player) <= 0 || StealthKit.decoy(player) != null) {
+      return false;
+    }
+    List<LivingRef> pets = StealthKit.pets(player, byLevel(getConfig().rangeByLevel, getActiveLevel(player)), 1);
+    return !pets.isEmpty() && fire(player, pets.getFirst(), pets.getFirst().location(), false);
   }
 
   @Override
@@ -57,10 +78,11 @@ public final class PackSwap extends PairAbility<PackSwap.Config> {
     }
     Loc mine = player.location();
     Loc theirs = pet.location().withRotation(mine.yaw(), mine.pitch());
-    player.teleport(theirs, TeleportCause.PLUGIN);
+    if (!StealthFx.blink(player, theirs)) {
+      player.teleport(theirs, TeleportCause.PLUGIN);
+    }
     pet.teleport(mine, TeleportCause.PLUGIN);
-    fx(mine.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
-    fx(theirs.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
+    StealthFx.swapped(this, player, mine, theirs, (FxEmitter fx) -> fx.burst(Particles.REVERSE_PORTAL, 10, 0.3D));
     return Outcome.INSTANT;
   }
 

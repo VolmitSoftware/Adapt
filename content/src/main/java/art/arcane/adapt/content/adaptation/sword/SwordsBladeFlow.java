@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -43,6 +44,11 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.UUID;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
   public static final Id ID = Id.adapt("sword/blade_flow");
@@ -103,17 +109,19 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
 
     addStat(p, "swords.blade-flow.stacks-built", 1);
     xp(p, getConfig().xpPerStack);
+    showTrail(p, next, (long) getConfig().windowMillis);
     if (next > current) {
       float pitch = 0.9F + (0.12F * next);
-      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_FLOW_STACK, FxArgs.builder().integer("stacks", next).build()), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p, (FxEmitter emitter) -> emitter
           .dustBurst(FLOW, Math.min(6, next + 1), 0.25D, 0.9F)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, Math.min(2.0F, pitch));
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, Math.min(2.0F, pitch)));
     }
 
     if (next >= cap && grantOnce(p, "challenge_swords_flow_max")) {
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .burst(Particles.TOTEM, 10, 0.4D)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F);
+      cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_CHALLENGE, FxArgs.builder().integer("variant", 0).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
+              .burst(Particles.TOTEM, 10, 0.4D)
+              .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F));
     }
   }
 
@@ -134,9 +142,21 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
       return;
     }
 
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.01D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.4F, 0.7F);
+    breakTrail(this, p);
+  }
+
+  /** The blade trail behind the swing, as long as the flow is high, for the flow window. */
+  public static void showTrail(PlayerRef p, int stacks, long windowMillis) {
+    FidelityKit.layer(p, SwordsDeclarations.LAYER_BLADE_TRAIL, FLOW, stacks, (int) Math.max(1L, windowMillis / 50L));
+  }
+
+  /** The flow breaking: the trail shatters into steel sparks. */
+  public static void breakTrail(Adaptation<?> owner, PlayerRef p) {
+    FidelityKit.hide(p, SwordsDeclarations.LAYER_BLADE_TRAIL);
+    Fx.cue(owner, p.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_FLOW_BREAK), FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+            .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.01D)
+            .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.4F, 0.7F));
   }
 
   private int getStackCap(int level) {

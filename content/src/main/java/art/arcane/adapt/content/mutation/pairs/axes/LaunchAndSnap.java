@@ -41,6 +41,17 @@ public final class LaunchAndSnap extends PairAbility<LaunchAndSnap.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    landing.listen();
+  }
+
+  @Override
+  public void unregister() {
+    landing.close();
+    super.unregister();
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().petRangeByLevel, level), 0), 1);
     statLore(v, "x" + Format.f(byLevel(getConfig().biteByLevel, level), 2), 2);

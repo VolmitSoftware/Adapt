@@ -24,6 +24,9 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,6 +35,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -127,10 +131,13 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
 
     addStat(p, "crafting.tinkerer.tools-tinkered", 1);
     Mutations.landed(this, p);
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(p.location().add(0, 1, 0), new FxCue(CraftingPairCues.TINKER_GLYPHS, FxArgs.builder()
+            .vector("direction", p.location().direction()).number("pitch", lossless ? 1.6D : 1.0D).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
         .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.4D)
         .burst(Particles.CRIT, 6, 0.2D)
-        .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.1F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, lossless ? 1.6F : 1.0F);
+        .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.1F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, lossless ? 1.6F : 1.0F));
   }
 
   private List<ItemRef> repairInputs(List<ItemRef> matrix, Id resultType) {

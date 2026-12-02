@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * What the sword kill abilities share: Executioner's Edge kills remembered from the finishing hit, the player's
@@ -85,6 +86,12 @@ final class FallenKills {
     for (ItemRef left : player.inventory().addItem(item)) {
       player.world().dropItem(player.location().position(), left);
     }
+  }
+
+  /** As {@link #give(PlayerRef, ItemRef)}, with the item shown flying to the player from {@code from}. */
+  static void give(PlayerRef player, ItemRef item, Loc from) {
+    FidelityKit.fly(item, from, player);
+    give(player, item);
   }
 
   private record Finish(UUID player, long until) {

@@ -1,19 +1,25 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwave;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -28,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * and cuts the fall damage.
  */
 public final class FallingClap extends ClapAbility<FallingClap.Config> {
+  private static final int LANDING_TICKS = 60;
   private final UnarmedShockwave burst = new UnarmedShockwave(this, (PlayerRef player, List<LivingRef> hits) -> {
   });
   private final Map<UUID, Cushion> cushions = new ConcurrentHashMap<>();
@@ -49,14 +56,39 @@ public final class FallingClap extends ClapAbility<FallingClap.Config> {
       return Outcome.MISSED;
     }
     double radius = byLevel(getConfig().radiusByLevel, use.level());
+    cushions.put(player.uuid(), new Cushion(System.currentTimeMillis() + getConfig().cushionMillis,
+        byLevel(getConfig().fallCutByLevel, use.level())));
+    if (MotionLedger.port().available()) {
+      land(player, radius, LANDING_TICKS);
+    } else {
+      push(player, radius);
+    }
+    return Outcome.INSTANT;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    PlayerRef player = e.player();
+    if (e.isSneaking() && !player.isOnGround() && MotionLedger.port().available() && getActiveLevel(player) > 0) {
+      MotionLedger.port().grant(player, UnarmedDeclarations.SLAM, MotionTuning.ofLevel(getActiveLevel(player)));
+    }
+  }
+
+  private void land(PlayerRef player, double radius, int ticksLeft) {
+    if (player.isOnGround() || ticksLeft <= 0) {
+      push(player, radius);
+      UnarmedFx.shock(player.location(), radius, getConfig().force, player);
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> land(player, radius, ticksLeft - 1), 1L);
+  }
+
+  private void push(PlayerRef player, double radius) {
     int candidates = UnarmedShockwave.candidateLimit(UnarmedKit.MAX_CREATURES);
     burst.release(new UnarmedShockwave.Wave(player, player.location(), Vec3.ZERO, radius, getConfig().force,
         getConfig().upwardForce, 0D, UnarmedShockwave.FULL_CIRCLE, candidates,
         UnarmedShockwave.affectedLimit(getConfig().maxPushed, candidates), UnarmedShockwave.targetFxLimit(8),
         Set.of(player.uuid())));
-    cushions.put(player.uuid(), new Cushion(System.currentTimeMillis() + getConfig().cushionMillis,
-        byLevel(getConfig().fallCutByLevel, use.level())));
-    return Outcome.INSTANT;
   }
 
   @Handle(priority = EventPriority.HIGH)

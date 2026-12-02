@@ -25,15 +25,20 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -47,7 +52,6 @@ import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
-
 public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
   public static final Id ID = Id.adapt("rift/enderchest");
   public static final PlayerPreference<Gesture> GESTURE = PlayerPreference.of("gesture", Gesture.class, Gesture.CURRENT, List.of(
@@ -56,6 +60,7 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
           new PlayerPreference.Choice<>(Gesture.RIGHT_AIR, Text.key("adapt.riftenderchest.preferences.preference_gesture_right_air"), Id.minecraft("feather"), 1))).labelled(Text.key("adapt.riftenderchest.preferences.preference_gesture"));
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.riftenderchest.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
   private static final Id ENDER_CHEST = Id.minecraft("ender_chest");
+  private Subscription bound = Subscription.NONE;
 
   public RiftEnderchest() {
     super(ID);
@@ -74,12 +79,23 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, GESTURE, SNEAK);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, GESTURE, SNEAK), GESTURE, SNEAK);
   }
 
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.chest.lore1").resolve());
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, RiftDeclarations.ENDER_CHEST, this::bound);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
   }
 
   @Handle
@@ -94,23 +110,35 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
     }
 
     PlayerRef p = e.player();
-    Gesture gesture = preference(p, GESTURE);
+    Gesture gesture = BindingRoute.input(this, p, GESTURE);
     if ((preferenceEnabled(p, SNEAK) && !p.isSneaking())
         || (gesture == Gesture.LEFT && action == InteractAction.RIGHT_CLICK_AIR)
         || (gesture == Gesture.RIGHT_AIR && action != InteractAction.RIGHT_CLICK_AIR)) {
       return;
     }
     ItemRef hand = p.inventory().mainHand();
-    if (!hand.type().equals(ENDER_CHEST) || !hasActiveAdaptation(p)) {
+    if (!hand.type().equals(ENDER_CHEST) || !BindingRoute.vanilla(p, RiftDeclarations.ENDER_CHEST)) {
       return;
     }
-
-    if (p.hasCooldown(hand.type())) {
+    if (hasActiveAdaptation(p) && !openChest(p)) {
       e.setCancelled(true);
-      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+    }
+  }
+
+  private void bound(PlayerRef p) {
+    if (hasActiveAdaptation(p)) {
+      openChest(p);
+    }
+  }
+
+  /** Opens the ender chest unless it is cooling down; false when it is. */
+  private boolean openChest(PlayerRef p) {
+    if (p.hasCooldown(ENDER_CHEST)) {
+      cue(p.eyeLocation(), FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+          (FxEmitter cueFx) -> cueFx
           .burst(Particles.SMOKE, 2, 0.15)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.5f, 0.6f);
-      return;
+          .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.5f, 0.6f));
+      return false;
     }
 
     p.setCooldown(ENDER_CHEST, 100);
@@ -120,15 +148,16 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
     }
     open(this, p);
     addStat(p, "rift.enderchest.opens", 1);
+    return true;
   }
 
   /** Opens the player's ender chest where they stand, with the rift swirl. */
   public static void open(Adaptation<?> owner, PlayerRef p) {
     Loc origin = p.eyeLocation().add(p.location().direction().multiply(0.5));
-    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    RiftCues.play(owner, origin, RiftCues.POCKET, FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .helix(Particles.PORTAL, 0.4, 0.8, 8, 0)
         .particle(Particles.REVERSE_PORTAL, 3, 0, 0, 0, 0.15, 0.02)
-        .chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);
+        .chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f));
     p.openEnderChest();
   }
 

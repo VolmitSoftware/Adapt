@@ -27,7 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -57,6 +59,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigger.Config> {
+  static final int RISE_TICKS = 30;
   public static final Id ID = Id.adapt("excavation/grave_digger");
   private static final DataKey<Byte> GRAVE_MOB_KEY = DataKey.adapt("excavation_grave_mob", DataCodecs.BYTE);
   private final Cooldowns graveCooldowns = cooldowns();
@@ -88,10 +91,11 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
       return;
     }
 
-    fx(e.entity().location().add(0, 0.5, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, e.killer())
-        .particle(Particles.SOUL, 8, 0, 0.3D, 0, 0.3D, 0.01D)
-        .particle(Particles.ASH, 3, 0, 0.2D, 0, 0.2D, 0.01D)
-        .sound(Sounds.BLOCK_SOUL_SAND_BREAK, 0.6f, 0.8f);
+    ExcavationFidelity.cue(this, e.entity().location().add(0, 0.5, 0), "grave_soul", FxArgs.EMPTY,
+        FxPriority.TRANSITION, FxKind.AESTHETIC, e.killer(), (FxEmitter fx) -> fx
+            .particle(Particles.SOUL, 8, 0, 0.3D, 0, 0.3D, 0.01D)
+            .particle(Particles.ASH, 3, 0, 0.2D, 0, 0.2D, 0.01D)
+            .sound(Sounds.BLOCK_SOUL_SAND_BREAK, 0.6f, 0.8f));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -155,6 +159,36 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     }
 
     BlockStateRef soilData = AdaptApi.platform().host().items().blockState(Id.minecraft("dirt"));
+    rise(grave, p);
+    ExcavationFidelity.cue(this, grave.location().add(0, 0.1, 0), "grave_rise", FxArgs.builder()
+            .entity("mob", grave.uuid()).integer("ticks", RISE_TICKS).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        p, (FxEmitter ignored) -> {
+          if (!Declarations.registered()) {
+            graveFx(grave, soilData, p);
+          }
+        });
+    addStat(p, "excavation.grave-digger.graves-disturbed", 1);
+    xp(p, getConfig().xpPerGrave);
+  }
+
+  /**
+   * Claws a grave mob up out of the ground where the client draws the rise: its AI stays off until it is out.
+   * Elsewhere the mob is simply there.
+   */
+  public static void rise(EntityRef grave, @Nullable PlayerRef target) {
+    if (!(grave instanceof MobRef mob) || !ExcavationFidelity.layer(grave, "grave_rise", 0, null, RISE_TICKS)) {
+      return;
+    }
+    mob.setAware(false);
+    AdaptApi.scheduler().runEntity(grave, () -> {
+      mob.setAware(true);
+      if (target != null && target.isOnline()) {
+        mob.setTarget(target);
+      }
+    }, RISE_TICKS);
+  }
+
+  private void graveFx(EntityRef grave, BlockStateRef soilData, PlayerRef p) {
     timeline(grave.location().add(0, 0.1, 0), FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.GAMEPLAY)
@@ -171,8 +205,6 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
           }
         })
         .start();
-    addStat(p, "excavation.grave-digger.graves-disturbed", 1);
-    xp(p, getConfig().xpPerGrave);
   }
 
   private double getLootChance(int level) {
@@ -185,10 +217,11 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
 
 
   static void unearthFx(Adaptation<?> owner, Loc center, boolean bony, PlayerRef cause) {
-    Fx.now(owner, center, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
-        .particle(Particles.ASH, 8, 0, 0, 0, 0.25D, 0.01D)
-        .particle(bony ? Particles.SOUL : Particles.ENCHANT, bony ? 5 : 3, 0, 0.3D, 0, 0.2D, 0.02D)
-        .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.7f, 0.8f, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.6f, 1.0f);
+    ExcavationFidelity.cue(owner, center, "bone_unearth", FxArgs.builder().flag("bony", bony).build(),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx
+            .particle(Particles.ASH, 8, 0, 0, 0, 0.25D, 0.01D)
+            .particle(bony ? Particles.SOUL : Particles.ENCHANT, bony ? 5 : 3, 0, 0.3D, 0, 0.2D, 0.02D)
+            .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.7f, 0.8f, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.6f, 1.0f));
   }
 
   @ConfigDescription("Digging earthen ground can unearth bone loot, and rarely disturbs a hostile grave.")

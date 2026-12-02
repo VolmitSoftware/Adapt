@@ -12,8 +12,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -27,6 +29,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * remembered where you set it, and a monster near a baited snare springs the bait.
  */
 public final class SnareBait extends PairAbility<SnareBait.Config> {
+  private final CloudFields clouds = new CloudFields();
   private static final double SOAK_REACH = 2D;
   private static final double TRIGGER = 1.5D;
   private static final double LINGERING_SHARE = 0.25D;
@@ -93,6 +97,7 @@ public final class SnareBait extends PairAbility<SnareBait.Config> {
         if (snare.bait() == null && snare.at().sameWorld(at) && snare.at().distance(at) <= SOAK_REACH) {
           owned.set(i, new Snare(snare.at(), snare.until(), List.copyOf(bait)));
           e.cloud().remove();
+          baited(snare.at(), 1);
           return;
         }
       }
@@ -142,6 +147,7 @@ public final class SnareBait extends PairAbility<SnareBait.Config> {
       }
     }
     double radius = byLevel(getConfig().widthByLevel, use.level()) / 2D;
+    baited(sprung.snare().at(), 0);
     Loc at = sprung.monster().location();
     for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, 1.5D, radius)) {
       if (entity instanceof LivingRef living) {
@@ -150,8 +156,16 @@ public final class SnareBait extends PairAbility<SnareBait.Config> {
         }
       }
     }
-    fx(at.add(0D, 0.3D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.WITCH, radius, 16, 0D);
+    if (clouds.open(at, radius, 40, Rgb.of(0xA070C0), false).isEmpty()) {
+      fx(at.add(0D, 0.3D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.WITCH, radius, 16, 0D);
+    }
     return Outcome.INSTANT;
+  }
+
+  private static void baited(Loc snare, int value) {
+    if (BrewingDeclarations.registered()) {
+      HunterFidelity.SNARE.setState(snare.world().blockAt(snare), "baited", value);
+    }
   }
 
   private record Snare(Loc at, long until, List<EffectInstance> bait) {

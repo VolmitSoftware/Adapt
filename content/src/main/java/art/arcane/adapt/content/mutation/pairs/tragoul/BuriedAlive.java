@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,7 +14,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulShift;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.value.Id;
@@ -79,25 +84,53 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
       }
     }
     Loc pocket = new Loc(world, x + 0.5D, y - 2D, z + 0.5D, at.yaw(), at.pitch());
-    player.teleport(pocket, TeleportCause.PLUGIN);
+    if (!TragoulShift.move(player, pocket)) {
+      player.teleport(pocket, TeleportCause.PLUGIN);
+    }
     player.setFallDistance(0F);
-    fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.ASH, 14, 0.6D)
-        .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 1F, 0.6F);
     int ticks = byLevel(getConfig().buriedTicksByLevel, use.level());
+    TragoulCues.play(this, at, TragOulDeclarations.CUE_BURIAL,
+        FxArgs.builder().id("earth", earth).integer("blocks", moved.size()).flag("closing", true).build(),
+        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .burst(Particles.ASH, 14, 0.6D)
+            .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 1F, 0.6F));
     AdaptApi.scheduler().runEntity(player, () -> rise(player, at, pocket, moved), ticks);
     return Outcome.lasting(player, ticks);
   }
 
   private void rise(PlayerRef player, Loc surface, Loc pocket, List<Moved> moved) {
-    if (player.isOnline() && player.location().sameWorld(pocket) && player.location().distanceSquared(pocket) < 4D) {
+    boolean inPocket = player.isOnline() && player.location().sameWorld(pocket)
+        && player.location().distanceSquared(pocket) < 4D;
+    if (inPocket && MotionLedger.port().available()) {
+      AdaptApi.scheduler().runAt(surface, () -> {
+        restore(moved);
+        AdaptApi.scheduler().runEntity(player, () -> lift(player, surface));
+      });
+      return;
+    }
+    if (inPocket) {
       player.teleport(surface, TeleportCause.PLUGIN);
       player.setFallDistance(0F);
-      fx(surface, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .burst(Particles.ASH, 10, 0.5D)
-          .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.8F);
+      TragoulCues.play(this, surface, TragOulDeclarations.CUE_BURIAL, FxArgs.builder().flag("closing", false).build(),
+          FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+              .burst(Particles.ASH, 10, 0.5D)
+              .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.8F));
     }
     AdaptApi.scheduler().runAt(surface, () -> restore(moved));
+  }
+
+  private void lift(PlayerRef player, Loc surface) {
+    if (!player.isOnline()) {
+      return;
+    }
+    if (!TragoulShift.move(player, surface)) {
+      player.teleport(surface, TeleportCause.PLUGIN);
+    }
+    player.setFallDistance(0F);
+    TragoulCues.play(this, surface, TragOulDeclarations.CUE_BURIAL, FxArgs.builder().flag("closing", false).build(),
+        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .burst(Particles.ASH, 10, 0.5D)
+            .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.8F));
   }
 
   private static void restore(List<Moved> moved) {

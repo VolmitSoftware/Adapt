@@ -1,0 +1,35 @@
+{
+  "skill": "adapt:architect",
+  "color": "#D38C7A",
+  "swaps": [
+    {
+      "vanilla": "minecraft:white_ash",
+      "particle": "adapt:architect/chalk_dust"
+    },
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:architect/chalk_dust",
+      "tint": "#E8E4DA"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:architect/blueprint"
+    },
+    {
+      "vanilla": "minecraft:electric_spark",
+      "particle": "adapt:architect/blueprint"
+    },
+    {
+      "vanilla": "minecraft:ash",
+      "particle": "adapt:architect/mortar"
+    },
+    {
+      "vanilla": "minecraft:block",
+      "particle": "adapt:architect/mortar"
+    },
+    {
+      "vanilla": "minecraft:dust",
+      "particle": "adapt:architect/blueprint"
+    }
+  ]
+}

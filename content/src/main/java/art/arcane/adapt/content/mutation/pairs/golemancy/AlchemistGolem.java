@@ -15,6 +15,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
@@ -38,6 +39,7 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
   private static final Id NETHER_WART = Id.minecraft("nether_wart");
   private static final Id POTION = Id.minecraft("potion");
   private static final Id WATER = Id.minecraft("water");
+  private static final int HOME_TICKS = 30;
   private static final Set<Id> BOTTLES = Set.of(POTION, Id.minecraft("splash_potion"), Id.minecraft("lingering_potion"));
 
   public AlchemistGolem(MutationSlot slot) {
@@ -86,14 +88,33 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
         continue;
       }
       for (BrewingStandRef stand : stands(golem.entity().location(), byLevel(getConfig().standsByLevel, use.level()))) {
-        worked += tend(stand, chest) ? 1 : 0;
+        List<ItemRef> fed = new ArrayList<>();
+        List<ItemRef> home = new ArrayList<>();
+        if (tend(stand, chest, fed, home)) {
+          worked++;
+          carry(golem.entity(), stand.block().center(), fed, home);
+        }
       }
     }
     return worked > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  /** Collects finished potions, refuels, refills water and adds wart; true when anything moved. */
-  private static boolean tend(BrewingStandRef stand, InventoryRef chest) {
+  /**
+   * Shows the golem carrying what it fed the stand over in its hands and walking the first finished potion home, where
+   * clients draw golem layers.
+   */
+  private static void carry(MobRef golem, Loc stand, List<ItemRef> fed, List<ItemRef> home) {
+    if (!GolemHands.ferry(golem, stand, fed) && home.isEmpty()) {
+      return;
+    }
+    if (!home.isEmpty() && GolemHands.available()) {
+      ItemRef potion = home.getFirst();
+      AdaptApi.scheduler().runEntity(golem, () -> GolemHands.hold(golem, potion, HOME_TICKS), (long) fed.size() * GolemHands.STEP_TICKS);
+    }
+  }
+
+  /** Collects finished potions, refuels, refills water and adds wart into {@code fed} and {@code home}; true when anything moved. */
+  private static boolean tend(BrewingStandRef stand, InventoryRef chest, List<ItemRef> fed, List<ItemRef> home) {
     if (stand.brewingTime() > 0) {
       return false;
     }
@@ -103,7 +124,9 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
     for (int slot = 0; slot < 3 && idle; slot++) {
       ItemRef bottle = stand.bottle(slot);
       if (bottle != null && !bottle.isEmpty() && BOTTLES.contains(bottle.type()) && !water(bottle)) {
+        ItemRef carried = bottle.copy();
         if (chest.addItem(bottle).isEmpty()) {
+          home.add(carried);
           stand.setBottle(slot, AdaptApi.platform().host().items().empty());
           moved = true;
         }
@@ -112,6 +135,7 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
     ItemRef fuel = stand.fuel();
     if ((fuel == null || fuel.isEmpty()) && stand.fuelLevel() <= 0 && chest.removeItem(BLAZE_POWDER, 1) == 1) {
       stand.setFuel(AdaptApi.platform().host().items().create(BLAZE_POWDER));
+      fed.add(AdaptApi.platform().host().items().create(BLAZE_POWDER));
       moved = true;
     }
     boolean allWater = true;
@@ -120,6 +144,7 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
       if (bottle == null || bottle.isEmpty()) {
         ItemRef water = takeWater(chest);
         if (water != null) {
+          fed.add(water.copy());
           stand.setBottle(slot, water);
           moved = true;
         } else {
@@ -132,6 +157,7 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
     ItemRef current = stand.ingredient();
     if (allWater && (current == null || current.isEmpty()) && chest.removeItem(NETHER_WART, 1) == 1) {
       stand.setIngredient(AdaptApi.platform().host().items().create(NETHER_WART));
+      fed.add(AdaptApi.platform().host().items().create(NETHER_WART));
       moved = true;
     }
     return moved;

@@ -25,7 +25,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -128,9 +129,10 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
 
 
   static void durabilityStopFx(Adaptation<?> owner, Loc originCenter, PlayerRef cause) {
-    Fx.now(owner, originCenter, FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause)
-        .particle(Particles.SMOKE, 2, 0, 0.2D, 0, 0.1D, 0.01D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3f, 1.3f);
+    ExcavationFidelity.cue(owner, originCenter, "tool_strain", FxArgs.builder().id("sound", Sounds.ITEM_SHIELD_BLOCK)
+            .number("pitch", 1.3D).build(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause, (FxEmitter fx) -> fx
+            .particle(Particles.SMOKE, 2, 0, 0.2D, 0, 0.1D, 0.01D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3f, 1.3f));
   }
 
   public static void planeSweepFx(Adaptation<?> owner, Loc origin, List<int[]> cells, List<BlockStateRef> data, int broken, PlayerRef cause) {

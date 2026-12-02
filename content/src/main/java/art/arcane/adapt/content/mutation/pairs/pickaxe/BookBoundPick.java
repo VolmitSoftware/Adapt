@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,7 +17,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -58,7 +63,7 @@ public final class BookBoundPick extends PairAbility<BookBoundPick.Config> {
         || tool.enchantments().containsKey(FORTUNE)) {
       return;
     }
-    if (bookLevel(player, player.isSneaking() ? SILK_TOUCH : FORTUNE) <= 0) {
+    if (bookLevel(player, stance(player) ? SILK_TOUCH : FORTUNE) <= 0) {
       return;
     }
     fire(player, null, e.block().center(), Mutations.farmed(e.block()), e);
@@ -71,13 +76,15 @@ public final class BookBoundPick extends PairAbility<BookBoundPick.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    boolean landed = player.isSneaking() ? silk(e) : fortune(e, Math.min(bookLevel(player, FORTUNE),
+    boolean landed = stance(player) ? silk(e) : fortune(e, Math.min(bookLevel(player, FORTUNE),
         byLevel(getConfig().fortuneCapByLevel, use.level())));
     if (!landed) {
       return Outcome.MISSED;
     }
-    fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.4D, 0.4D);
+    cue(e.block().center(),
+        new FxCue(PickaxesDeclarations.CUE_BOOK_GLINT, FxArgs.builder().flag("silk", stance(player)).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.ENCHANT, 10, 0, 0, 0, 0.4D, 0.4D));
     return Outcome.INSTANT;
   }
 
@@ -130,5 +137,9 @@ public final class BookBoundPick extends PairAbility<BookBoundPick.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Highest Fortune level a book lends at levels 1, 2 and 3.", impact = "Higher values let stronger books pay off.")
     int[] fortuneCapByLevel = {1, 2, 3};
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -127,6 +128,9 @@ public final class SurveyChalk extends PairAbility<SurveyChalk.Config> {
   }
 
   private void show(PlayerRef player, BlockRef ore, int ticks) {
+    if (ArchitectMarks.block(player, getId().toString(), ore, ExcavationSeismicPing.oreTint(ore.type()), ticks)) {
+      return;
+    }
     BlockStateRef state = ore.state();
     Loc at = ore.location();
     BlockDisplayRef display = ore.world().spawnBlockDisplay(at, state, (BlockDisplayRef marker) -> {

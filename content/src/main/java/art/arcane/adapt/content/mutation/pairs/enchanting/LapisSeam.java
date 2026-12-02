@@ -4,13 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -102,10 +105,13 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
       return Outcome.MISSED;
     }
     player.data().set(SEAM, seam(player) - saved);
-    List<ItemRef> overflow = player.inventory().addItem(AdaptApi.platform().host().items().create(LAPIS, saved));
+    ItemRef refund = AdaptApi.platform().host().items().create(LAPIS, saved);
+    EnchantingCues.flyIn(refund, use.center(), player);
+    List<ItemRef> overflow = player.inventory().addItem(refund);
     overflow.forEach((ItemRef item) -> player.world().dropItemNaturally(player.location().position(), item));
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D);
+    EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_LAPIS_POP, FxArgs.builder().integer("count", saved * 2).build(),
+        FxPriority.AMBIENT, player, (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

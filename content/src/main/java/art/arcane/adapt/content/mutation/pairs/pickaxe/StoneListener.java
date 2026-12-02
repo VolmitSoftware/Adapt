@@ -4,12 +4,20 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -63,12 +71,24 @@ public final class StoneListener extends PairAbility<StoneListener.Config> {
     double radius = byLevel(getConfig().radiusByLevel, use.level());
     int ticks = byLevel(getConfig().shownTicksByLevel, use.level());
     Loc at = player.location();
+    MarkPort marks = MarkPort.current();
+    boolean drawn = marks.renders(player);
+    if (drawn) {
+      cue(at.add(0D, 0.1D, 0D), new FxCue(PickaxesDeclarations.CUE_STONE_LISTENER, FxArgs.builder()
+          .number("radius", radius).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          });
+    }
     int shown = 0;
     for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
       if (shown >= getConfig().maxMobs) {
         break;
       }
       if (!entity.has(EntityTrait.MONSTER) || !entity.isValid() || entity.isDead()) {
+        continue;
+      }
+      if (drawn && marks.entity(getId().toString(), "mob-" + entity.entityId(), player, entity,
+          MarkStyle.outline(new Rgb(220, 60, 60)).seenThroughWalls(), ticks)) {
+        shown++;
         continue;
       }
       Box box = entity.boundingBox();

@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -20,12 +27,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Excavation leading Seaborne, second ability: digging sand or mud under water stirs up silt that blinds the monsters
  * around you, as Ink Veil does.
  */
 public final class SiltCloud extends PairAbility<SiltCloud.Config> {
+  private static final Rgb SILT = new Rgb(112, 98, 74);
   private static final Id BLINDNESS = Id.minecraft("blindness");
 
   public SiltCloud(MutationSlot slot) {
@@ -46,12 +55,39 @@ public final class SiltCloud extends PairAbility<SiltCloud.Config> {
     }
   }
 
+  /** A murky water volume that blocks sight while it lasts, opened where hostiles are near; false elsewhere. */
+  private boolean murk(PlayerRef player, Loc at, double radius, int ticks) {
+    FieldPort fields = FieldPort.current();
+    if (!fields.available()) {
+      return false;
+    }
+    boolean hostile = false;
+    for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, radius, radius)) {
+      if (entity instanceof LivingRef living && Digging.hostile(living) && canDamageTarget(player, living)) {
+        hostile = true;
+        break;
+      }
+    }
+    if (!hostile || StealthFx.openSmoke(this, at, FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(ticks).owner(player).blocksSight(), radius, ticks,
+        StealthFx.smokeTint(SILT), player).isEmpty()) {
+      return false;
+    }
+    ExcavationFidelity.cue(this, at, "silt_cloud", FxArgs.EMPTY, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+        });
+    return true;
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     Loc at = player.location();
     double radius = getConfig().radius;
     int ticks = byLevel(getConfig().blindTicksByLevel, use.level());
+    if (murk(player, at, radius, ticks)) {
+      return Outcome.INSTANT;
+    }
     int blinded = 0;
     for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, radius, radius)) {
       if (blinded >= getConfig().maxTargets) {

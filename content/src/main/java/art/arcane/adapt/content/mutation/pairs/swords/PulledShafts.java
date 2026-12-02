@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -89,9 +93,9 @@ public final class PulledShafts extends PairAbility<PulledShafts.Config> {
     }
     int arrows = Math.min(entry.count(), byLevel(getConfig().arrowsByLevel, use.level()));
     PlayerRef player = use.player();
-    FallenKills.give(player, AdaptApi.platform().host().items().create(ARROW, arrows));
-    fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 4, 0.2D, 0.3D, 0.2D, 0.05D, 0D);
+    FallenKills.give(player, AdaptApi.platform().host().items().create(ARROW, arrows), use.center());
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.PULLED_SHAFTS, FxArgs.builder().vector("from", use.center().position()).integer("arrows", arrows).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.CRIT, 4, 0.2D, 0.3D, 0.2D, 0.05D, 0D));
     return Outcome.INSTANT;
   }
 

@@ -3,13 +3,21 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -18,6 +26,7 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -32,6 +41,9 @@ import java.util.List;
 public final class HastedWand extends PairAbility<HastedWand.Config> {
   private static final Id HASTE = Id.minecraft("haste");
   private static final int WAND_REACH = 1;
+  private static final int GHOST_TICKS = 6;
+  private static final String GHOST_CHANNEL = "brewing/hasted_wand";
+  private static final Rgb HASTE_TINT = Rgb.of(0xD9C043);
 
   public HastedWand(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_pickaxe"));
@@ -46,7 +58,7 @@ public final class HastedWand extends PairAbility<HastedWand.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
-    if (e.isCancelled() || !player.isSneaking() || getActiveLevel(player) <= 0 || brewedHaste(player) == null) {
+    if (e.isCancelled() || !ArchitectPlacement.holding(player) || getActiveLevel(player) <= 0 || brewedHaste(player) == null) {
       return;
     }
     fire(player, null, e.block().center(), false, e);
@@ -78,6 +90,19 @@ public final class HastedWand extends PairAbility<HastedWand.Config> {
     if (!BuildBatches.start(batch.build())) {
       return Outcome.MISSED;
     }
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(player)) {
+      MarkStyle tint = MarkStyle.outline(HASTE_TINT).filled(0.25F);
+      int order = 0;
+      for (BlockRef source : ring) {
+        BlockRef spot = source.relative(face);
+        marks.ghost(GHOST_CHANNEL, spot.x() + "," + spot.y() + "," + spot.z(), player, spot.location(),
+            e.block().state(), tint, GHOST_TICKS + order++);
+      }
+    }
+    cue(e.block().center(), FxCue.of(BrewingDeclarations.Cues.HASTE_WAVE), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> {
+        });
     player.addEffect(Brews.withDuration(haste, haste.durationTicks() - spend));
     return Outcome.INSTANT;
   }

@@ -3,11 +3,18 @@ package art.arcane.adapt.content.golem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.golem.gui.GolemGuiItems;
 import art.arcane.adapt.content.golem.item.OwnerBoundDrop;
 import art.arcane.adapt.content.golem.node.NodeIndex;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -236,7 +243,13 @@ final class LiveGolemPlatform implements GolemPlatform {
   @Override
   public void signalFull(MobRef golem) {
     Loc above = golem.location().add(0D, golem.height() + FULL_SIGNAL_LIFT, 0D);
-    AdaptApi.platform().fx().particle(golem.world(), Particles.ANGRY_VILLAGER, above.x(), above.y(), above.z(), 1, 0D, 0D, 0D, 0D);
+    Adaptation<?> owner = bindingPolicy();
+    if (owner == null) {
+      AdaptApi.platform().fx().particle(golem.world(), Particles.ANGRY_VILLAGER, above.x(), above.y(), above.z(), 1, 0D, 0D, 0D, 0D);
+      return;
+    }
+    Fx.cue(owner, above, new FxCue(GolemancyDeclarations.CUE_FULL, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.FUNCTIONAL,
+        null, (FxEmitter fx) -> fx.particle(Particles.ANGRY_VILLAGER, 1, 0D, 0D, 0D, 0D, 0D));
   }
 
   @Override

@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -57,7 +61,9 @@ public final class ScarecrowStance extends PairAbility<ScarecrowStance.Config> {
     }
     ProjectileRef arrow = ArrowShots.arrow(shot);
     arrow.setVelocity(arrow.velocity().multiply(1D + byLevel(getConfig().speedBonusByLevel, use.level())));
-    fx(use.player().location(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player()).burst(Particles.COMPOSTER, 4, 0.3D);
+    cue(use.player().location(), new FxCue(RangedPairCues.SCARECROW_STANCE, FxArgs.builder()
+        .vector("direction", arrow.velocity()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.COMPOSTER, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

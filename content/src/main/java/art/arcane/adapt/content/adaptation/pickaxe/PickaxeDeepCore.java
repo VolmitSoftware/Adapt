@@ -27,6 +27,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,6 +37,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -115,13 +120,17 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
 
     int amplifier = getAmplifier(context.level());
     if (haste.surge(p, hasteMultiplier(amplifier), durationTicks)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .particle(Particles.CRIT, 4, 0, 0.3, 0, 0.2, 0.05)
-          .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);
-      if (amplifier >= getConfig().maxAmplifier) {
-        fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).ring(Particles.WAX_ON, 0.6D, 12, 0.1D);
-      }
+      boolean peak = amplifier >= getConfig().maxAmplifier;
+      AxeFidelity.cue(this, p, PickaxesDeclarations.CUE_DEEP_CORE, FxArgs.builder().flag("peak", peak).build(),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, () -> {
+            fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+                .particle(Particles.CRIT, 4, 0, 0.3, 0, 0.2, 0.05)
+                .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03)
+                .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);
+            if (peak) {
+              fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).ring(Particles.WAX_ON, 0.6D, 12, 0.1D);
+            }
+          });
     }
   }
 
@@ -139,8 +148,10 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
 
     addStat(p, "pickaxe.deep-core.deepslate-mined", 1);
     if (Math.floorMod(b.x() + b.y() + b.z(), 3) == 0) {
-      fx(b.center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-          .particle(Particles.blockCrack(b.state()), 4, 0, 0, 0, 0.2, 0.0);
+      cue(b.center(),
+          new FxCue(PickaxesDeclarations.CUE_DEEPSLATE_DUST, FxArgs.builder().id("block", b.type()).build()),
+          FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+          .particle(Particles.blockCrack(b.state()), 4, 0, 0, 0, 0.2, 0.0));
     }
   }
 

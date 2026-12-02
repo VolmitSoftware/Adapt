@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -13,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -82,11 +85,13 @@ public final class SteepedEnchant extends PairAbility<SteepedEnchant.Config> {
         ItemRef steeped = item.copy();
         steeped.data().set(STEEP, effect.toString());
         steeped.data().set(LEFT, millis);
+        showSteep(steeped, effect, millis, millis);
         menu.setItem(0, steeped);
       }
     }, 1L);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 10, 0, 0.3D, 0, 0.4D, 0.02D);
+    EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_STEEP_SOAK, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.WITCH, 10, 0, 0.3D, 0, 0.4D, 0.02D));
     return Outcome.INSTANT;
   }
 
@@ -97,6 +102,13 @@ public final class SteepedEnchant extends PairAbility<SteepedEnchant.Config> {
       if (player != null) {
         AdaptApi.scheduler().runEntity(player, () -> pulse(player));
       }
+    }
+  }
+
+  /** The soaked potion as a component: its effect, time left and full time, drawn as a bar and a tinted glint. */
+  private static void showSteep(ItemRef item, Id effect, long left, long full) {
+    if (EnchantingCues.registered()) {
+      EnchantingDeclarations.STEEPED.write(item, effect + "|" + left + "|" + Math.max(left, full));
     }
   }
 
@@ -117,8 +129,12 @@ public final class SteepedEnchant extends PairAbility<SteepedEnchant.Config> {
       if (left <= 0L) {
         spent.data().remove(STEEP);
         spent.data().remove(LEFT);
+        if (EnchantingCues.registered()) {
+          EnchantingDeclarations.STEEPED.remove(spent);
+        }
       } else {
         spent.data().set(LEFT, left);
+        showSteep(spent, Id.parse(effect), left, byLevel(getConfig().useMillisByLevel, getActiveLevel(player)));
       }
       player.setEquipment(slot, spent);
       return;

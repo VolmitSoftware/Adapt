@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -108,10 +112,10 @@ public final class WeaversMachete extends PairAbility<WeaversMachete.Config> {
         }
       }
     }
-    Cuttings.give(player, made);
+    Cuttings.give(player, made, swing.center());
     if (!made.isEmpty()) {
-      fx(player.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-          .particle(Particles.WAX_ON, 3, 0, 0, 0, 0.2D, 0D);
+      cue(player.location().add(0, 1, 0), new FxCue(SwordsPairCues.WEAVERS_MACHETE, FxArgs.builder().vector("from", swing.center().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+          .particle(Particles.WAX_ON, 3, 0, 0, 0, 0.2D, 0D));
     }
     return Outcome.INSTANT;
   }

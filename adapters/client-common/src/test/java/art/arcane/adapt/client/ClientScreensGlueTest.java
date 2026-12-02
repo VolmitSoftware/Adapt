@@ -1,5 +1,9 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.client.link.ClientRefusal;
+import java.util.Map;
+import art.arcane.adapt.client.protocol.BuildStamp;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.config.ClientConfig;
 import art.arcane.adapt.client.net.ClientNet;
 import art.arcane.adapt.client.net.ClientTransport;
@@ -54,7 +58,7 @@ class ClientScreensGlueTest {
                 throw new AssertionError(exception);
             }
         }
-    }, ClientConfig.memory());
+    }, ClientConfig.memory(), () -> ClientTestBuilds.BUILD, (ClientRefusal refusal) -> { });
     private final AdaptClient client = new AdaptClient(host, (Consumer<AdaptKey> consumer) -> {
         pressed.forEach(consumer);
         pressed.clear();
@@ -72,7 +76,7 @@ class ClientScreensGlueTest {
     private void negotiate() {
         client.connected();
         client.tick();
-        receive(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo("paper", "26.3", ClientProtocol.SCREENS | ClientProtocol.PANEL)));
+        receive(new ServerFrame.Accept(ClientProtocol.VERSION, new ServerInfo(ServerTier.BUKKIT, new BuildStamp("3.0.0", "test", "paper", "26.3", Map.of()), ClientProtocol.SCREENS | ClientProtocol.PANEL)));
         receive(new ServerFrame.Catalog(PreviewSamples.catalog()));
         receive(new ServerFrame.Player(PreviewSamples.player()));
     }
@@ -83,7 +87,7 @@ class ClientScreensGlueTest {
         assertEquals(screens, net.sinks().capabilities() & screens);
         client.connected();
         client.tick();
-        assertEquals(List.of(new ClientFrame.Hello(ClientProtocol.VERSION, net.sinks().capabilities())), sent);
+        assertEquals(List.of(new ClientFrame.Hello(ClientProtocol.VERSION, net.sinks().capabilities(), ClientTestBuilds.BUILD)), sent);
     }
 
     @Test

@@ -1,5 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import java.util.UUID;
+import java.util.Map;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -27,7 +36,10 @@ import art.arcane.adapt.platform.value.Id;
  * you, and a shot you sidestep can make its shooter lose you.
  */
 public final class BlurSprint extends PairAbility<BlurSprint.Config> {
+  private static final Id CUE = Id.adapt("agility/blur_lost");
+  private static final long BLUR_REFRESH_TICKS = 20L;
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
+  private final Map<UUID, Long> blurredAt = playerState();
 
   public BlurSprint(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
@@ -55,6 +67,24 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    if (!LayerPort.current().available()) {
+      return;
+    }
+    PlayerRef player = e.player();
+    boolean blurred = getActiveLevel(player) > 0 && AgilityMoves.atTopSpeed(player);
+    Long at = blurredAt.get(player.uuid());
+    long now = AgilityMoves.now();
+    if (blurred && (at == null || now - at >= BLUR_REFRESH_TICKS)) {
+      blurredAt.put(player.uuid(), now);
+      LayerPort.current().show(player, LayerSpec.of(AgilityMotionIds.LAYER_BLUR).forTicks((int) BLUR_REFRESH_TICKS + 10));
+    } else if (!blurred && at != null) {
+      blurredAt.remove(player.uuid());
+      LayerPort.current().hide(player, AgilityMotionIds.LAYER_BLUR);
+    }
+  }
+
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {
@@ -78,7 +108,8 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
       return Outcome.MISSED;
     }
     shooter.setTarget(null);
-    fx(shooter.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SMOKE, 6, 0.3D);
+    LostTargetGoal.start(shooter, getConfig().searchTicks);
+    cue(shooter.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).entity("runner", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -86,6 +117,8 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Distance past which mobs cannot start targeting you at top speed, at levels 1, 2 and 3, in blocks.", impact = "Lower values hide you from closer mobs.")
     double[] blurBlocksByLevel = {20D, 16D, 12D};
+    @ConfigDoc(value = "Ticks a shooter that lost you looks around for you.", impact = "Higher values keep it searching longer.")
+    int searchTicks = 60;
 
     public Config() {
       cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};

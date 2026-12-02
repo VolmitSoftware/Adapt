@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -10,7 +11,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * with Wind Up's speed already built.
  */
 public final class CalmBeforeSprint extends MeditationAbility<CalmBeforeSprint.Config> {
+  static final Id CHI_COIL = LayerLook.declare(Id.adapt("unarmed/chi_coil"), LayerLook.aura(0x7FFFD4));
   private final Map<UUID, Double> sessions = new ConcurrentHashMap<>();
   private final Map<UUID, Long> primed = new ConcurrentHashMap<>();
 
@@ -53,6 +56,7 @@ public final class CalmBeforeSprint extends MeditationAbility<CalmBeforeSprint.C
     int level = getActiveLevel(player);
     if (start != null && level > 0 && player.absorption() - start >= byLevel(getConfig().absorptionNeededByLevel, level)) {
       primed.put(player.uuid(), System.currentTimeMillis() + getConfig().primedMillis);
+      UnarmedFx.layer(player, CHI_COIL, 1, null, (int) (getConfig().primedMillis / 50L), null);
     }
   }
 
@@ -77,6 +81,7 @@ public final class CalmBeforeSprint extends MeditationAbility<CalmBeforeSprint.C
     double bonus = getConfig().windUpTop * byLevel(getConfig().windUpByLevel, use.level());
     AdaptAttributeService.get().applyTimed(player, getId().toString(), "wind-up", Attributes.MOVEMENT_SPEED, bonus,
         AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().sprintTicks);
+    LayerPort.current().hide(player, CHI_COIL);
     return Outcome.lasting(player, getConfig().sprintTicks);
   }
 

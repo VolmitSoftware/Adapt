@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,13 +25,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Set;
 
 /** Seaborne leading Blocking, third ability: a shield in the off hand blocks tridents and beams from ahead while you swim. */
 public final class ProwGuard extends PairAbility<ProwGuard.Config> {
-  private static final Id SHIELD = Id.minecraft("shield");
   private static final Set<Id> BEAMERS = Set.of(Id.minecraft("guardian"), Id.minecraft("elder_guardian"));
 
   public ProwGuard(MutationSlot slot) {
@@ -40,7 +45,7 @@ public final class ProwGuard extends PairAbility<ProwGuard.Config> {
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef player) || !player.isSwimming() || !SHIELD.equals(player.inventory().offHand().type())) {
+    if (!(e.entity() instanceof PlayerRef player) || !player.isSwimming() || !BlockingShields.isShield(player.inventory().offHand())) {
       return;
     }
     int level = getActiveLevel(player);
@@ -60,9 +65,19 @@ public final class ProwGuard extends PairAbility<ProwGuard.Config> {
     PlayerRef player = use.player();
     e.setCancelled(true);
     player.damageEquipment(EquipmentSlot.OFF_HAND, getConfig().durabilityPerBlock);
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 10, 0D, 0D, 0D, 0.4D, 0.05D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 1.1F);
+    Vec3 look = player.eyeLocation().direction().normalize();
+    Loc face = player.eyeLocation().add(look.x() * 0.7D, look.y() * 0.7D - 0.2D, look.z() * 0.7D);
+    EntityRef source = source(e.damager());
+    Vec3 back = source == null ? look.multiply(3D)
+        : source.location().position().subtract(face.position());
+    double reach = Math.min(6D, Math.sqrt(back.lengthSquared()));
+    Vec3 toward = back.lengthSquared() < 1.0E-6D ? look.multiply(reach) : back.normalize().multiply(reach);
+    cue(face, new FxCue(SeaborneDeclarations.Cues.PROW_GUARD, FxArgs.builder()
+            .number("dx", toward.x()).number("dy", toward.y()).number("dz", toward.z())
+            .flag("beam", source != null && BEAMERS.contains(source.type())).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.BUBBLE, 10, 0D, 0D, 0D, 0.4D, 0.05D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 1.1F));
     return Outcome.INSTANT;
   }
 

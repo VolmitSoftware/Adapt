@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -76,8 +77,11 @@ public final class StompHarvest extends PairAbility<StompHarvest.Config> {
     if (harvested <= 0) {
       return Outcome.MISSED;
     }
-    fx(center.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .ring(Particles.COMPOSTER, byLevel(getConfig().radiusByLevel, use.level()), 16, 0.1D);
+    double radius = byLevel(getConfig().radiusByLevel, use.level());
+    if (!ExcavationFidelity.shock(center.center(), radius, 0.3D, 8, player)) {
+      fx(center.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+          .ring(Particles.COMPOSTER, radius, 16, 0.1D);
+    }
     return Outcome.INSTANT;
   }
 

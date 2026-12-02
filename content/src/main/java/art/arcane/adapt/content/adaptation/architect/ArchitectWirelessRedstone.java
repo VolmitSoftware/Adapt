@@ -27,16 +27,23 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.RedstonePort;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.BoundRedstoneTorch;
-import art.arcane.adapt.api.item.ItemCooldowns;
+import art.arcane.adapt.content.item.RegisteredItems;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -58,6 +65,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -80,6 +88,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("sneak", Text.key("adapt.architectwirelessredstone.preferences.preference_sneak"), CommonPreferences.Toggle.OFF);
 
   private static final int MAX_SCHEDULE_ATTEMPTS = 3;
+  private static final long ARC_ORIGIN_MILLIS = 2000L;
   private static final long SHUTDOWN_RESTORATION_TIMEOUT_MILLIS = 3000L;
   private static final Map<ArchitectRedstonePulse.Emitter, Long> SHUTDOWN_RESTORATION_OWNERS =
       new ConcurrentHashMap<>();
@@ -87,6 +96,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   private static final BlockFace[] PULSE_NEIGHBOURS = {
       BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST
   };
+  private final Map<UUID, ArcOrigin> arcOrigins = new ConcurrentHashMap<>();
   private static final Id REDSTONE_TORCH = Id.minecraft("redstone_torch");
   private static final Id NOTE_BLOCK = Id.minecraft("note_block");
   private static final String LIT = "lit";
@@ -225,11 +235,11 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   private boolean isRedstoneTorch(ItemRef item) {
-    return REDSTONE_TORCH.equals(item.type());
+    return RegisteredItems.baseOrRegistered(item, BoundRedstoneTorch.ITEM);
   }
 
   private void handleLeftClick(PlayerInteractEvent event, PlayerRef player) {
-    if (!player.isSneaking() || event.hand() != Hand.MAIN_HAND) {
+    if (!(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_REMOTE_LINK) ? BindingRoute.down(player, ArchitectDeclarations.BIND_REMOTE_LINK) : player.isSneaking()) || event.hand() != Hand.MAIN_HAND) {
       return;
     }
 
@@ -290,7 +300,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   private void authorizeAndLinkTorch(PlayerRef player, BindingRequest binding) {
     ItemRef hand = player.inventory().mainHand();
     boolean canUseInCreative = AdaptApi.settings().adaptationsInCreative();
-    if (!isRuntimeRegistered() || !player.isOnline() || !player.isSneaking()
+    if (!isRuntimeRegistered() || !player.isOnline() || !(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_REMOTE_LINK) ? BindingRoute.down(player, ArchitectDeclarations.BIND_REMOTE_LINK) : player.isSneaking())
         || (player.gameMode() == GameMode.CREATIVE && !canUseInCreative)
         || player.inventory().heldSlot() != binding.handSlot()
         || !sameStack(hand, binding.handSnapshot())
@@ -311,7 +321,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     Loc targetLocation = binding.target();
     ItemRef hand = player.inventory().mainHand();
     AtomicBoolean defaultConsumed = new AtomicBoolean();
-    boolean paymentAllowed = payItemCost(player, "bind", AdaptApi.platform().host().items().create(hand.type(), 1), 1, () -> {
+    boolean paymentAllowed = payItemCost(player, "bind", AdaptApi.platform().host().items().create(REDSTONE_TORCH, 1), 1, () -> {
       createBoundTorch(player, hand, binding, true);
       defaultConsumed.set(true);
       return true;
@@ -326,12 +336,18 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
 
     Loc targetCenter = targetLocation.add(0.5D, 0.5D, 0.5D);
-    fx(player.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .line(Particles.ELECTRIC_SPARK, targetCenter.x(), targetCenter.y(), targetCenter.z(), 16);
-    fx(targetCenter, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .dustRing(new Rgb(255, 40, 40), 0.6D, 16, 1.0F)
-        .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.2F, 0.48F,
-            Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.6F);
+    Vec3 eye = player.eyeLocation().position();
+    cue(targetCenter, new FxCue(ArchitectDeclarations.Cues.SIGNAL_BIND, towards(targetCenter.position(), eye).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .line(Particles.ELECTRIC_SPARK, eye.x(), eye.y(), eye.z(), 16)
+            .dustRing(new Rgb(255, 40, 40), 0.6D, 16, 1.0F)
+            .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.2F, 0.48F,
+                Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.6F));
+  }
+
+  /** The offset from {@code at} to {@code from} as cue arguments {@code dx}, {@code dy} and {@code dz}. */
+  static FxArgs.Builder towards(Vec3 at, Vec3 from) {
+    return FxArgs.builder().number("dx", from.x() - at.x()).number("dy", from.y() - at.y()).number("dz", from.z() - at.z());
   }
 
   private void createBoundTorch(
@@ -370,9 +386,11 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
     UUID playerId = player.uuid();
     if (hasCooldown(player) || !pendingPulsePlayers.add(playerId)) {
-      fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-          .burst(Particles.SMOKE, 1, 0.05D)
-          .sound(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 0.1F, 0.9F);
+      cue(player.eyeLocation(), new FxCue(ArchitectDeclarations.Cues.REMOTE_FIZZLE,
+              FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.TRANSITION,
+          FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
+              .burst(Particles.SMOKE, 1, 0.05D)
+              .sound(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 0.1F, 0.9F));
       return;
     }
 
@@ -386,6 +404,15 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
   private boolean hasCooldown(PlayerRef player) {
     return !pulseCd.isReady(player, getConfig().cooldown);
+  }
+
+  /** Pulses {@code item}'s target with the signal arc drawn from {@code arcFrom} instead of the player's eye. */
+  public void triggerPulse(PlayerRef player, ItemRef item, Vec3 arcFrom) {
+    arcOrigins.put(player.uuid(), new ArcOrigin(arcFrom, System.currentTimeMillis() + ARC_ORIGIN_MILLIS));
+    triggerPulse(player, item);
+  }
+
+  private record ArcOrigin(Vec3 from, long untilMillis) {
   }
 
   public void triggerPulse(PlayerRef player, ItemRef item) {
@@ -501,6 +528,11 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
     if (!authorizeSnapshots(player, world, snapshots)) {
       rejectPulse(player);
+      return;
+    }
+    RedstonePort redstone = RedstonePort.current();
+    if (redstone.available() && redstone.pulse(targetBlock, MAX_POWER, ArchitectRedstonePulse.PULSE_TICKS)) {
+      acceptPulse(player, binding.target());
       return;
     }
 
@@ -729,21 +761,28 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
   private void showPulseSuccess(PlayerRef player, Loc target) {
     Loc targetCenter = target.add(0.5D, 0.5D, 0.5D);
-    AdaptApi.scheduler().runAt(targetCenter, () -> fx(targetCenter, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .dustRing(new Rgb(255, 40, 40), 0.5D, 12, 1.0F)
-        .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F));
+    ArcOrigin origin = arcOrigins.get(player.uuid());
+    Vec3 from = origin != null && origin.untilMillis() >= System.currentTimeMillis() ? origin.from()
+        : player.eyeLocation().position();
+    FxCue arc = new FxCue(ArchitectDeclarations.Cues.SIGNAL_ARC, towards(targetCenter.position(), from).build());
+    AdaptApi.scheduler().runAt(targetCenter, () -> cue(targetCenter, arc, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .dustRing(new Rgb(255, 40, 40), 0.5D, 12, 1.0F)
+            .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F)));
     AdaptApi.scheduler().runEntity(player, () -> {
-      fx(player.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+      cue(player.eyeLocation(), FxCue.of(ArchitectDeclarations.Cues.REMOTE_SPARK), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
           .burst(Particles.ELECTRIC_SPARK, 4, 0.15D)
-          .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 2.0F);
+          .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 2.0F));
       addStat(player, "architect.wireless-redstone.pulses", 1);
     });
   }
 
   private void showPulseFailure(PlayerRef player) {
-    AdaptApi.scheduler().runEntity(player, () -> fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-        .burst(Particles.SMOKE, 1, 0.05D)
-        .sound(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 0.1F, 0.9F));
+    AdaptApi.scheduler().runEntity(player, () -> cue(player.eyeLocation(), new FxCue(ArchitectDeclarations.Cues.REMOTE_FIZZLE,
+            FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.TRANSITION,
+        FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
+            .burst(Particles.SMOKE, 1, 0.05D)
+            .sound(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 0.1F, 0.9F)));
   }
 
   private void acceptPulse(PlayerRef player, Loc target) {

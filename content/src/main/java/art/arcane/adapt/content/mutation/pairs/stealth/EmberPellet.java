@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,6 +53,7 @@ public final class EmberPellet extends SmokeAbility<EmberPellet.Config> {
     int fireTicks = (int) (byLevel(getConfig().fireMillisByLevel, use.level()) / 50L);
     int shieldTicks = (int) (byLevel(getConfig().fireResistanceMillisByLevel, use.level()) / 50L);
     PlayerRef thrower = cloud.thrower();
+    cloud.look(FxArgs.builder().id("ammo", cloud.ammo()).flag("ember", true).build());
     cloud.each((int left) -> {
       for (LivingRef inside : cloud.occupants(getConfig().maxTargets)) {
         if (inside.uuid().equals(thrower.uuid())) {
@@ -57,7 +62,8 @@ public final class EmberPellet extends SmokeAbility<EmberPellet.Config> {
           inside.setFireTicks(Math.max(inside.fireTicks(), fireTicks));
         }
       }
-      fx(cloud.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, thrower).burst(Particles.FLAME, 8, cloud.radius() * 0.5D);
+      cue(cloud.center(), FxCue.of(StealthDeclarations.cue("pellet_burst")), FxPriority.GAMEPLAY, FxKind.AESTHETIC, thrower,
+          (FxEmitter fx) -> fx.burst(Particles.FLAME, 8, cloud.radius() * 0.5D));
     });
     return Outcome.INSTANT;
   }

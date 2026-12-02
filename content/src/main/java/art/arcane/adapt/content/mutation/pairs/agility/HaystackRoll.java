@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,6 +35,7 @@ import java.util.UUID;
  * could on bare ground, and the crops you land on are not trampled.
  */
 public final class HaystackRoll extends PairAbility<HaystackRoll.Config> {
+  private static final Id CUE = Id.adapt("agility/haystack_roll");
   private static final Id FARMLAND = Id.minecraft("farmland");
   private static final Set<Id> SOFT = Set.of(Id.minecraft("grass_block"), FARMLAND, Id.minecraft("hay_block"),
       Id.minecraft("moss_block"), Id.minecraft("short_grass"), Id.minecraft("tall_grass"));
@@ -84,9 +88,10 @@ public final class HaystackRoll extends PairAbility<HaystackRoll.Config> {
     }
     e.setCancelled(true);
     PlayerRef player = use.player();
-    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    Id landed = player.world().blockAt(player.location()).relative(BlockFace.DOWN).type();
+    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).id("block", landed).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.CLOUD, 8, 0.4D)
-        .sound(Sounds.BLOCK_GRASS_BREAK, 0.8F, 0.8F);
+        .sound(Sounds.BLOCK_GRASS_BREAK, 0.8F, 0.8F));
     return Outcome.INSTANT;
   }
 

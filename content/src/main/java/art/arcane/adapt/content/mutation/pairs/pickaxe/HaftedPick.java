@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -86,9 +90,12 @@ public final class HaftedPick extends PairAbility<HaftedPick.Config> {
     if (struck == 0) {
       return Outcome.MISSED;
     }
-    fx(e.entity().location().add(0, 0.4D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(e.entity().location().add(0, 0.4D, 0),
+        new FxCue(PickaxesDeclarations.CUE_HAFTED_CLEAVE,
+        FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.3F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.3F));
     return Outcome.INSTANT;
   }
 

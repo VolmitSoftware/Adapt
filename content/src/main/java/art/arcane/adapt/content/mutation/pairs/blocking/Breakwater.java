@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +14,15 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairAbsorption;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -98,7 +104,8 @@ public final class Breakwater extends ShieldAbility<Breakwater.Config> {
     double step = Math.min(getConfig().wardPerBlock, most - gained);
     warded.put(p.uuid(), gained + step);
     PairAbsorption.set(this, p, p.absorption() + step);
-    fx(p.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.BUBBLE, 8, 0, 0.3D, 0.5D, 0.3D, 0.05D);
+    GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_WATER_FILM).value((int) Math.round((gained + step) * 10D)));
+    cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_TIDAL_WARD, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.particle(Particles.BUBBLE, 8, 0, 0.3D, 0.5D, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

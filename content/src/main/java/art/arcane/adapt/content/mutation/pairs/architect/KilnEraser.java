@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -98,9 +101,10 @@ public final class KilnEraser extends PairAbility<KilnEraser.Config> {
             player.world().blockAt(player.location()));
       }
     }, 1);
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .burst(Particles.FLAME, 6, 0.3D)
-        .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.6F, 1.2F);
+    cue(use.center(), FxCue.of(ArchitectDeclarations.Cues.KILN_GLOW), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.FLAME, 6, 0.3D)
+            .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 

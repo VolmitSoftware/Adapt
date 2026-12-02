@@ -360,6 +360,12 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
     return descriptionText == null ? runtime.description() : descriptionText.resolve();
   }
 
+  /** The {@code .usage} message, or empty when the adaptation declares none. */
+  @Override
+  public String getUsage() {
+    return runtime.usage();
+  }
+
   /** The {@linkplain #localizedName() name} in the skill's colour, without a level. */
   @Override
   public String getDisplayName() {

@@ -25,6 +25,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,21 +38,31 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Config> {
   public static final Id ID = Id.adapt("blocking/shield_wall");
+  private static final double COVER_HEIGHT = 2.5D;
+  private final Map<UUID, Field> covers = new ConcurrentHashMap<>();
 
   public BlockingShieldWall() {
     super(ID);
@@ -78,6 +94,41 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     statLore(v, Format.f(getArcDegrees(level), 0), 1);
     statLore(v, Format.pc(getDamageReduction(level), 0), 2);
     statLore(v, Format.f(getRange(level), 1), 3);
+  }
+
+  /**
+   * Where fields exist, raising the shield opens a cover volume behind it that stops projectiles and is drawn as a
+   * translucent arc for allies; it closes when the shield comes down.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
+        || !FieldPort.current().available() || covers.containsKey(p.uuid())) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0 || !BlockingShields.held(this, p)) {
+      return;
+    }
+    FxArgs args = FxArgs.builder().id("look", BlockingDeclarations.CUE_COVER).number("arc", getArcDegrees(level))
+        .flag("allies", true).build();
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.FIELD, getRange(level))
+        .shape(FieldSpec.Shape.DOME, COVER_HEIGHT).owner(p).stopsProjectiles().args(args)
+        .onTick((Field field, EntityRef inside) -> {
+          if (inside.uuid().equals(p.uuid()) && (!p.isOnline() || !p.isBlocking())) {
+            field.close();
+            covers.remove(p.uuid(), field);
+          }
+        }).build();
+    FieldPort.current().attach(p, spec).ifPresent((Field field) -> covers.put(p.uuid(), field));
+  }
+
+  @Override
+  public void unregister() {
+    covers.values().forEach(Field::close);
+    covers.clear();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -149,15 +200,15 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     addStat(blocker, "blocking.shield-wall.damage-shielded", shielded);
     Vec3 look = blocker.eyeLocation().direction();
     Loc shield = blocker.eyeLocation().add(look.x() * 0.55D, look.y() * 0.55D, look.z() * 0.55D);
-    fx(shield, FxPriority.COMBAT, FxKind.AESTHETIC, blocker)
+    cue(shield, new FxCue(BlockingDeclarations.CUE_WALL_BRACE, FxArgs.builder().vector("direction", look).build()), FxPriority.COMBAT, FxKind.AESTHETIC, blocker, (FxEmitter fallback) -> fallback
         .ring(Particles.END_ROD, 0.45D, 6, 0)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F));
   }
 
   private void impactCue(PlayerRef ally, PlayerRef blocker) {
-    fx(ally.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, blocker)
+    cue(ally.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_SHELTERED, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, blocker, (FxEmitter fallback) -> fallback
         .burst(Particles.CRIT, 4, 0.2D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5F, 1.5F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5F, 1.5F));
   }
 
   private double getRange(int level) {

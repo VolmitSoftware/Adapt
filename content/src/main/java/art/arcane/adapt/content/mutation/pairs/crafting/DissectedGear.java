@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,11 +35,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
 
 /** Crafting leading Discovery, third ability: taking apart gear a mob dropped counts toward its Field Notes. */
 public final class DissectedGear extends PairAbility<DissectedGear.Config> {
   private static final DataKey<String> SPECIES = DataKey.adapt("dropped_by_species", DataCodecs.STRING);
   private final Map<UUID, Tally> tallies = playerState();
+  private Subscription salvageKey = Subscription.NONE;
 
   public DissectedGear(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("writable_book"));
@@ -61,18 +67,35 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    salvageKey = CraftingDeconstruction.PRESSES.takeover(this, (PlayerRef p) -> salvage(p, false));
+  }
+
+  @Override
+  public void unregister() {
+    salvageKey.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (e.hand() == Hand.OFF_HAND || !player.isSneaking() || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
-        || getActiveLevel(player) <= 0) {
+    if (e.hand() == Hand.OFF_HAND || !BindingRoute.vanilla(e.player(), CraftingDeclarations.BIND_DECONSTRUCTION)) {
       return;
     }
-    ItemEntityRef drop = Salvage.lookedAt(player);
-    if (drop != null && drop.item().data().get(SPECIES) != null && canSnatchItem(player, drop)
-        && fire(player, null, drop.location(), false, drop)) {
+    if (salvage(e.player(), true)) {
       e.setCancelled(true);
     }
+  }
+
+  private boolean salvage(PlayerRef player, boolean gesture) {
+    if ((gesture && !player.isSneaking()) || !Salvage.SHEARS.equals(player.inventory().mainHand().type())
+        || getActiveLevel(player) <= 0) {
+      return false;
+    }
+    ItemEntityRef drop = Salvage.lookedAt(player);
+    return drop != null && drop.item().data().get(SPECIES) != null && canSnatchItem(player, drop)
+        && fire(player, null, drop.location(), false, drop);
   }
 
   @Override
@@ -96,9 +119,9 @@ public final class DissectedGear extends PairAbility<DissectedGear.Config> {
     }
     Salvage.replace(drop, materials);
     Salvage.wear(player, player.inventory().mainHand(), 8 * source.amount());
-    fx(drop.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(drop.location(), CraftingDeconstruction.deconstructCue(source, false, false, null), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.itemCrack(source), 14, 0, 0, 0, 0.15D, 0.15D)
-        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 0.9F);
+        .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 0.9F));
     return Outcome.INSTANT;
   }
 

@@ -5,6 +5,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +18,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -62,14 +69,24 @@ public final class QuenchingTrident extends PairAbility<QuenchingTrident.Config>
     quenched.mark(target.uuid());
     e.setDamage(e.damage() + byLevel(getConfig().damageByLevel, level));
     target.setFireTicks(0);
+    if (FieldPort.current().available()) {
+      FieldPort.current().open(target.location().add(0D, target.height() * 0.5D, 0D),
+          FieldSpec.builder(AdaptIds.EntityStyles.FIELD, byLevel(getConfig().radiusByLevel, level))
+              .shape(FieldSpec.Shape.SPHERE, byLevel(getConfig().radiusByLevel, level))
+              .lifetimeTicks(getConfig().blindTicks)
+              .owner(player)
+              .blocksSight()
+              .args(FxArgs.builder().id("look", SeaborneDeclarations.Cues.QUENCH).build())
+              .build());
+    }
     for (LivingRef nearby : SeaborneKit.around(player, target.location(), byLevel(getConfig().radiusByLevel, level))) {
       if (nearby.has(EntityTrait.MONSTER)) {
         AdaptApi.scheduler().runEntity(nearby, () -> nearby.addEffect(EffectInstance.of(BLINDNESS, getConfig().blindTicks, 0)));
       }
     }
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.STEAM_BURST, FxArgs.builder().number("radius", byLevel(getConfig().radiusByLevel, level)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.CLOUD, 24, 0D, 0D, 0D, byLevel(getConfig().radiusByLevel, level) * 0.4D, 0.05D)
-        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.9F, 0.9F);
+        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.9F, 0.9F));
     return Outcome.INSTANT;
   }
 

@@ -3,14 +3,14 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -26,7 +26,6 @@ import art.arcane.adapt.platform.value.Id;
  * stretches any Invisibility you have.
  */
 public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
   public QuietRecovery(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_stew"));
@@ -50,7 +49,7 @@ public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
         || !killer.inventory().mainHand().isEmpty()) {
       return;
     }
-    fire(killer, e.entity(), killer.location(), Mutations.farmed(killer, e.entity()));
+    fire(killer, e.entity(), e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()));
   }
 
   @Override
@@ -63,19 +62,19 @@ public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
           getConfig().secondWindRegenTicks, 0);
       paid = true;
     }
-    EffectInstance invisible = player.effect(INVISIBILITY);
+    EffectInstance invisible = player.effect(StealthFx.hide());
     if (invisible != null && !invisible.isInfinite()) {
       int stretched = Math.min(getConfig().maxInvisibilityTicks,
           invisible.durationTicks() + (int) (byLevel(getConfig().invisibilityMillisByLevel, use.level()) / 50L));
       if (stretched > invisible.durationTicks()) {
-        player.addEffect(EffectInstance.of(INVISIBILITY, stretched, invisible.amplifier()).withParticles(false).withIcon(false));
+        player.addEffect(EffectInstance.of(StealthFx.hide(), stretched, invisible.amplifier()).withParticles(false).withIcon(false));
         paid = true;
       }
     }
     if (!paid) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.3D);
+    StealthKit.drawIn(use, "quiet_recovery", null, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

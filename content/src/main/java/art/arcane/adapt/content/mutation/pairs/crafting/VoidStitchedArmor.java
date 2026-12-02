@@ -77,7 +77,10 @@ public final class VoidStitchedArmor extends PairAbility<VoidStitchedArmor.Confi
   @Override
   public Outcome run(BlockUse use) {
     EquipmentSlot slot = context(EquipmentSlot.class);
-    return slot != null && pay(use.player(), slot, use.level()) ? Outcome.INSTANT : Outcome.MISSED;
+    if (slot == null || !pay(use.player(), slot, use.level())) {
+      return Outcome.MISSED;
+    }
+    return Outcome.INSTANT;
   }
 
   /** Burns the level's share of the Masterwork bonus on the piece in {@code slot}; false when it has none. */

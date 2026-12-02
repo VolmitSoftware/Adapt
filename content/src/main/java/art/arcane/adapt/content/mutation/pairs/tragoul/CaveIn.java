@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +13,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -41,6 +48,11 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
     statLore(v, Format.duration(byLevel(getConfig().sealTicksByLevel, level) * 50D, 1), 1);
   }
 
+  private static final int CRUMBLE_STAGE_TICKS = 4;
+  private static final int FALL_TICKS = 4;
+  private static final int FALL_STAGGER_TICKS = 2;
+  private static final double FALL_HEIGHT = 2.5D;
+
   @Override
   protected void saved(PlayerRef player, RitesSaves.Save save) {
     Loc at = save.at();
@@ -63,11 +75,59 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().sealTicksByLevel, use.level());
-    AdaptApi.scheduler().runAt(at, () -> open(shell, rock), ticks);
-    fx(at.add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .burst(Particles.ASH, 16, 0.8D)
-        .chord(Sounds.BLOCK_STONE_PLACE, 1F, 0.6F, Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 0.8F, 0.8F);
+    fallIn(shell);
+    AdaptApi.scheduler().runAt(at, () -> crumble(player, shell, rock), ticks);
+    TragoulCues.play(this, at.add(0, 1, 0), TragOulDeclarations.CUE_BURIAL,
+        FxArgs.builder().id("earth", rock).integer("blocks", shell.size()).flag("closing", true).flag("falls", true)
+            .build(), FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+            .burst(Particles.ASH, 16, 0.8D)
+            .chord(Sounds.BLOCK_STONE_PLACE, 1F, 0.6F, Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 0.8F, 0.8F));
     return Outcome.lasting(player, ticks);
+  }
+
+  /**
+   * The stone is solid from the first tick so the save holds; where block fly-ins draw, each piece is seen dropping
+   * into its cell from above, the low ring first and the cap last.
+   */
+  private static void fallIn(List<Sealed> shell) {
+    FlyInPort flyIns = FlyInPort.current();
+    if (!flyIns.available()) {
+      return;
+    }
+    int lowest = Integer.MAX_VALUE;
+    for (Sealed sealed : shell) {
+      lowest = Math.min(lowest, sealed.block().y());
+    }
+    for (Sealed sealed : shell) {
+      int layer = sealed.block().y() - lowest;
+      Loc cell = sealed.block().center();
+      FlyInSpec drop = new FlyInSpec(1, FALL_TICKS + (layer * FALL_STAGGER_TICKS), 0D, Sounds.BLOCK_STONE_PLACE);
+      flyIns.flyBlock(sealed.block().state(), cell.add(0D, FALL_HEIGHT + layer, 0D), cell, drop);
+    }
+  }
+
+  /** The shell breaks off in order, top first, where staged breaking exists; elsewhere it opens at once. */
+  private static void crumble(PlayerRef player, List<Sealed> shell, Id rock) {
+    BreakWavePort waves = BreakWavePort.current();
+    if (!waves.available()) {
+      open(shell, rock);
+      return;
+    }
+    List<Sealed> ordered = new ArrayList<>(shell);
+    ordered.sort((Sealed a, Sealed b) -> Integer.compare(b.block().y(), a.block().y()));
+    List<BlockRef> blocks = new ArrayList<>(ordered.size());
+    for (Sealed sealed : ordered) {
+      blocks.add(sealed.block());
+    }
+    if (!waves.start(player, blocks, new BreakWaveSpec(2, CRUMBLE_STAGE_TICKS, (BlockRef block) -> {
+      for (Sealed sealed : ordered) {
+        if (sealed.block().x() == block.x() && sealed.block().y() == block.y() && sealed.block().z() == block.z()) {
+          open(List.of(sealed), rock);
+        }
+      }
+    }, null))) {
+      open(shell, rock);
+    }
   }
 
   private List<Sealed> seal(PlayerRef player, Loc at, Id rock) {

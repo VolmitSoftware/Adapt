@@ -1,0 +1,50 @@
+{
+  "skill": "adapt:enchanting",
+  "color": "#9696E1",
+  "swaps": [
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:glyph"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:rune_line"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:glyph"
+    },
+    {
+      "vanilla": "minecraft:portal",
+      "particle": "adapt:glyph"
+    },
+    {
+      "vanilla": "minecraft:reverse_portal",
+      "particle": "adapt:glyph"
+    },
+    {
+      "vanilla": "minecraft:witch",
+      "particle": "adapt:rune_line"
+    },
+    {
+      "vanilla": "minecraft:dust",
+      "particle": "adapt:lapis_mote"
+    },
+    {
+      "vanilla": "minecraft:totem_of_undying",
+      "particle": "adapt:xp_glint"
+    },
+    {
+      "vanilla": "minecraft:happy_villager",
+      "particle": "adapt:xp_glint"
+    },
+    {
+      "vanilla": "minecraft:glow",
+      "particle": "adapt:rune_line"
+    },
+    {
+      "vanilla": "minecraft:flash",
+      "particle": "adapt:glyph"
+    }
+  ]
+}

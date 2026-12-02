@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -51,6 +54,7 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
   private static final double RELEASE_RATIO = 0.8D;
 
   private final Map<UUID, Glide> glides = new ConcurrentHashMap<>();
+  private final MotionGrant kernel = MotionGrant.of(KineticsMotionIds.KERNEL_SKATE);
 
 
   public KineticsSurfaceSkate() {
@@ -59,6 +63,14 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     setIcon(Id.minecraft("packed_ice"));
     setInterval(RECONCILE_INTERVAL_MS);
     pulseOwners(this::getInterval, this::reconcile);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    kernel.sync(p, ID, new MotionTuning(level, Map.of(
+        "glide", Math.min(0.99D, 0.9D + (0.09D * getSlidePercent(level))),
+        "brake", Math.max(0.0D, 1.0D - getSneakBrakePercent()))));
   }
 
   @Override
@@ -80,12 +92,13 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
   @Override
   public void unregister() {
     glides.clear();
+    kernel.clear(ID);
     super.unregister();
   }
 
   @Handle
   public void on(PlayerToggleSprintEvent e) {
-    if (!e.isSprinting()) {
+    if (!e.isSprinting() || MotionGrant.live()) {
       return;
     }
 
@@ -101,7 +114,7 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef p = e.player();
-    if (!e.isSneaking()) {
+    if (!e.isSneaking() || MotionGrant.live()) {
       return;
     }
 
@@ -123,6 +136,9 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerMoveEvent e) {
+    if (MotionGrant.live()) {
+      return;
+    }
     PlayerRef p = e.player();
     UUID id = p.uuid();
     Glide previous = glides.get(id);

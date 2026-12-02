@@ -29,20 +29,31 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.ChronoTimeBombItem;
-import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -74,6 +85,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -87,7 +99,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import art.arcane.adapt.api.declare.Declarations;
 
 public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   public static final Id ID = Id.adapt("chronos/time_bomb");
@@ -99,6 +113,10 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       InteractAction.RIGHT_CLICK_BLOCK
   );
   private static final Set<Id> THROWN_POTIONS = Set.of(Id.minecraft("splash_potion"), Id.minecraft("lingering_potion"));
+  /** Where each real field's held sand look runs. */
+  private static final Id FIELD_LOOKS = Id.adapt("chronos/time_bomb_look");
+  /** Ticks before the field closes that its sand starts drawing in for the final burst. */
+  private static final int TIME_BOMB_COLLAPSE_TICKS = 10;
   private static final long ACTIVE_TICK_INTERVAL_MILLIS = 50L;
   private static final long IDLE_TICK_INTERVAL_MILLIS = Long.MAX_VALUE;
   private static final long MIN_FIELD_SCAN_INTERVAL_MILLIS = 200L;
@@ -116,6 +134,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private static final int HARD_MAX_FIELD_FX_PARTICLES_PER_TICK = 4096;
   private static final int HARD_MAX_FIELD_FX_PARTICLES_PER_FIELD = 64;
   private static final int HARD_MAX_IMMEDIATE_FIELD_FX_PARTICLES = 512;
+  /** Ticks a player may step out of a dome and back in without the fog fading out and in again. */
   private static final int HARD_MAX_FREEZE_FX_PARTICLES_PER_SCAN = 1024;
   private static final int HARD_MAX_FREEZE_FX_PARTICLES_PER_FIELD = 24;
 
@@ -126,6 +145,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private final Map<UUID, FrozenEntityState> frozenEntities;
   private final Map<UUID, FrozenPlayerState> frozenPlayers;
   private final AtomicInteger immediateFieldFxBudget;
+  /** Players whose dome fog is about to be stopped, by the leave that will stop it. */
   private final DataKey<Byte> frozenStampKey;
   private final DataKey<Byte> frozenPlayerStampKey;
   private final AtomicBoolean startupSweepDone;
@@ -304,7 +324,52 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
         ChronosSoundFX.playClockReject(this, p);
       }
+      return;
     }
+    if (ThrownPort.current().available()) {
+      e.setCancelled(true);
+      e.setUseItem(UseResult.DENY);
+      throwBomb(p, hand, now);
+    }
+  }
+
+  /**
+   * The bomb where thrown things are real: one thrown item with its own spin and arc, opening the dome where it lands
+   * instead of a lingering potion's cloud.
+   */
+  private void throwBomb(PlayerRef p, ItemRef hand, long now) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    Loc from = p.eyeLocation();
+    Vec3 velocity = from.direction().multiply(getConfig().thrownSpeed);
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_TIME_BOMB)
+        .spin(18D)
+        .gravity(0.05D)
+        .onHit((ThrownHit hit) -> landed(p.uuid(), level, hit.at()))
+        .build();
+    if (ThrownPort.current().throwItem(p, hand.copyWithAmount(1), from, velocity, spec).isEmpty()) {
+      return;
+    }
+    decrementItemstack(hand, p);
+    long cooldownMillis = getCooldownMillis();
+    cooldowns.put(p.uuid(), now + cooldownMillis);
+    HudStatus.cooldown(p.uuid(), this, now, cooldownMillis);
+    cooldownReadyNotify.put(p.uuid(), true);
+    ItemCooldowns.pushGroup(p, ChronoTimeBombItem.ITEM.id(), cooldownMillis);
+    if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
+      ChronosSoundFX.playTimeBombArm(this, p);
+    }
+  }
+
+  private void landed(UUID ownerId, int level, Loc at) {
+    Loc center = at.add(0, getConfig().fieldCenterYOffset, 0);
+    PlayerRef owner = host().player(ownerId);
+    if (owner != null && !canInteract(owner, center)) {
+      return;
+    }
+    AdaptApi.scheduler().runAt(center, () -> deployField(ownerId, level, center));
   }
 
   /**
@@ -402,6 +467,10 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   }
 
   private void deployField(UUID ownerId, int level, Loc center) {
+    if (FieldPort.current().available() && ChronosTime.real()) {
+      deployRealField(ownerId, level, center);
+      return;
+    }
     long now = System.currentTimeMillis();
     TemporalField field = new TemporalField(
         ownerId,
@@ -427,19 +496,87 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     double fieldRadius = field.radius();
     Loc detonateAt = center;
-    fieldFx(field, fx(detonateAt, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null))
+    Consumer<FxEmitter> burst = (FxEmitter emitter) -> fieldFx(field, emitter)
         .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
         .particle(Particles.ENCHANT, 24, 0, 0.3D, 0, fieldRadius * 0.4D, 0.12D);
-    timeline(detonateAt, FxKind.FUNCTIONAL, null)
-        .duration(4)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(fieldRadius + 24)
-        .frame((f, tick, progress) -> fieldFx(field, f).ring(Particles.END_ROD, 0.5D + (fieldRadius * progress), 16, 0.2D))
-        .start();
+    if (field.privateVisuals) {
+      burst.accept(fx(detonateAt, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null));
+    } else {
+      ChronosCues.functional(this, detonateAt, ChronosCues.TIME_BOMB,
+          FxArgs.builder().number("radius", fieldRadius).build(), owner, burst);
+    }
+    if (field.privateVisuals || !Declarations.registered()) {
+      timeline(detonateAt, FxKind.FUNCTIONAL, null)
+          .duration(4)
+          .priority(FxPriority.GAMEPLAY)
+          .cullRadius(fieldRadius + 24)
+          .frame((f, tick, progress) -> fieldFx(field, f).ring(Particles.END_ROD, 0.5D + (fieldRadius * progress), 16, 0.2D))
+          .start();
+    }
 
     if (owner != null) {
       xp(owner, center, getConfig().xpOnCast + (level * getConfig().xpPerLevel));
     }
+  }
+
+  /**
+   * The dome where entities tick for real: whatever is inside gets zero ticks, so it stops mid-pose and resumes with its
+   * own momentum when it leaves or the dome ends; players inside see the dome's fog.
+   */
+  private void deployRealField(UUID ownerId, int level, Loc center) {
+    PlayerRef owner = host().player(ownerId);
+    double radius = getRadius(level);
+    int ticks = getDurationTicks(level);
+    long endsAt = System.currentTimeMillis() + ticks * 50L;
+    FieldSpec.Builder spec = FieldSpec.builder(AdaptIds.EntityStyles.STASIS, radius)
+        .shape(FieldSpec.Shape.SPHERE, radius)
+        .lifetimeTicks(ticks)
+        .tickScale(0D)
+        .args(FxArgs.builder().number("radius", radius).integer("ticks", ticks).number("alpha", 0D).build())
+        .onEnter((Field field, EntityRef entity) -> enterDome(ownerId, owner, entity, endsAt))
+        .onLeave((Field field, EntityRef entity) -> leaveDome(entity));
+    if (owner != null) {
+      spec.owner(owner);
+    }
+    if (FieldPort.current().open(center, spec.build()).isEmpty()) {
+      return;
+    }
+    if (owner != null && getConfig().playClockSounds && preferenceEnabled(owner, CLOCK_SOUNDS)) {
+      ChronosSoundFX.playTimeBombDetonate(this, owner, center);
+    }
+    ChronosCues.functional(this, center, ChronosCues.TIME_BOMB,
+        FxArgs.builder().number("radius", radius).integer("ticks", ticks).build(), owner,
+        (FxEmitter fallback) -> fallback
+            .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
+            .particle(Particles.ENCHANT, 24, 0, 0.3D, 0, radius * 0.4D, 0.12D));
+    FxArgs look = FxArgs.builder().number("radius", radius).build();
+    AnchorPort.current().place(center, new AnchorSpec(FIELD_LOOKS, ownerId + ":" + System.nanoTime(),
+        new FxCue(ChronosCues.TIME_BOMB_FIELD, look), ticks, false));
+    AdaptApi.scheduler().runAt(center, () -> ChronosCues.play(this, center, ChronosCues.TIME_BOMB_END, look,
+        FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, (FxEmitter none) -> {
+        }), Math.max(1, ticks - TIME_BOMB_COLLAPSE_TICKS));
+    if (owner != null) {
+      xp(owner, center, getConfig().xpOnCast + (level * getConfig().xpPerLevel));
+    }
+  }
+
+  private void enterDome(UUID ownerId, @Nullable PlayerRef owner, EntityRef entity, long endsAt) {
+    int remaining = (int) Math.max(1L, (endsAt - System.currentTimeMillis()) / 50L);
+    if (entity instanceof PlayerRef) {
+      return;
+    }
+    if (entity.uuid().equals(ownerId) || entity instanceof LivingRef living
+        && (owner == null || isProtectedFriendlyOwned(ownerId, living) || !canPVE(owner, living.location()))) {
+      return;
+    }
+    ChronosTime.freeze(entity, remaining);
+  }
+
+  private void leaveDome(EntityRef entity) {
+    if (entity instanceof PlayerRef) {
+      return;
+    }
+    ChronosTime.release(entity);
   }
 
   private TemporalField addFieldBounded(TemporalField field) {
@@ -703,7 +840,9 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
 
     if (pulse.claimFxParticles(3) == 3) {
-      fx(entity.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, null).ring(Particles.END_ROD, 0.8D, 3, 0.15D);
+      cue(entity.location(), new FxCue(ChronosCues.TIME_BOMB, FxArgs.builder().number("radius", 0.5D).build()),
+          FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
+          (FxEmitter cueFx) -> cueFx.ring(Particles.END_ROD, 0.8D, 3, 0.15D));
     }
     recordFieldImpact(ownerId, true, entity instanceof ProjectileRef, pulse.recordSlowed());
   }
@@ -805,7 +944,17 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     double radius = Math.max(0.1, field.radius());
     double spin = ((now % 3000L) / 3000.0D) * Math.PI * 2D;
-    FxEmitter lattice = fieldFx(field, fx(field.center(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null));
+    if (!field.privateVisuals) {
+      ChronosCues.play(this, field.center(), ChronosCues.FIELD_LATTICE, FxArgs.builder().number("radius", radius)
+              .number("spin", spin).integer("points", particleCount).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
+          (FxEmitter lattice) -> latticePoints(lattice, radius, spin, particleCount));
+      return;
+    }
+    latticePoints(fieldFx(field, fx(field.center(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)), radius, spin,
+        particleCount);
+  }
+
+  private static void latticePoints(FxEmitter lattice, double radius, double spin, int particleCount) {
     double goldenAngle = Math.PI * (3D - Math.sqrt(5D));
     for (int i = 0; i < particleCount; i++) {
       double y = 1D - (2D * (i + 0.5D) / particleCount);
@@ -831,10 +980,18 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     Loc center = field.center();
     int portalParticles = Math.max(0, particleBudget - 1);
-    AdaptApi.scheduler().runAt(center, () -> fieldFx(field, fx(center, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null))
+    Consumer<FxEmitter> thaw = (FxEmitter emitter) -> fieldFx(field, emitter)
         .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
         .particle(Particles.PORTAL, portalParticles, 0, 0, 0, field.radius() * 0.4D, 0.6D)
-        .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.6F, 0.9F));
+        .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.6F, 0.9F);
+    AdaptApi.scheduler().runAt(center, () -> {
+      if (field.privateVisuals) {
+        thaw.accept(fx(center, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null));
+        return;
+      }
+      ChronosCues.play(this, center, ChronosCues.STASIS_END, FxArgs.builder().number("radius", field.radius()).build(),
+          FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, thaw);
+    });
   }
 
   @Override
@@ -1301,6 +1458,9 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     double xpOnCast = 28;
     @ConfigDoc(value = "Controls Xp Per Level for the Chronos Time Bomb adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerLevel = 3;
+
+    @ConfigDoc(value = "Speed in blocks per tick a bomb leaves the hand at, where thrown things are real.", impact = "Higher values throw the bomb further.")
+    double thrownSpeed = 0.9;
 
     public Config() {
       baseCost = 5;

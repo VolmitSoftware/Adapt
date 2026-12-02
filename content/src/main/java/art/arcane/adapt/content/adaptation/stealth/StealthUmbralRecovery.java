@@ -25,12 +25,15 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemKillCredit;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -39,10 +42,10 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecovery.Config> {
   public static final Id ID = Id.adapt("stealth/umbral_recovery");
-  private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
   public StealthUmbralRecovery() {
     super(ID);
@@ -93,10 +96,11 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
     int refund = getRefund(level);
     int extension = getExtensionTicks(level);
     int maxInvisibility = Math.max(extension, getConfig().maxInvisibilityTicks);
-    AdaptApi.scheduler().runEntity(killer, () -> applyRecovery(killer, refund, extension, maxInvisibility));
+    Loc corpse = e.entity().location().add(0, 0.8D, 0);
+    AdaptApi.scheduler().runEntity(killer, () -> applyRecovery(killer, corpse, refund, extension, maxInvisibility));
   }
 
-  private void applyRecovery(PlayerRef p, int refund, int extension, int maxInvisibility) {
+  private void applyRecovery(PlayerRef p, Loc corpse, int refund, int extension, int maxInvisibility) {
     if (!p.isOnline()) {
       return;
     }
@@ -109,11 +113,11 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
     }
 
     boolean extended = false;
-    EffectInstance current = p.effect(INVISIBILITY);
+    EffectInstance current = p.effect(StealthFx.hide());
     if (current != null) {
       int newDuration = Math.min(maxInvisibility, current.durationTicks() + extension);
       if (newDuration > current.durationTicks()) {
-        p.addEffect(EffectInstance.of(INVISIBILITY, newDuration, current.amplifier()).withParticles(false).withIcon(false));
+        p.addEffect(EffectInstance.of(StealthFx.hide(), newDuration, current.amplifier()).withParticles(false).withIcon(false));
         extended = true;
       }
     }
@@ -124,10 +128,13 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
 
     addStat(p, "stealth.umbral-recovery.recoveries", 1);
     xp(p, getConfig().xpOnRecovery);
-    fx(p.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
-        .burst(Particles.SMOKE, 4, 0.2D)
-        .particle(Particles.VILLAGER_HAPPY, extended ? 3 : 1, 0, 0.2D, 0, 0.1D, 0)
-        .sound(Sounds.ENTITY_GENERIC_EAT, 0.35F, 1.4F);
+    Loc chest = p.eyeLocation();
+    int happy = extended ? 3 : 1;
+    cue(chest, new FxCue(StealthDeclarations.cue("umbral_recovery"), StealthFx.toward(chest, corpse).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+            .burst(Particles.SMOKE, 4, 0.2D)
+            .particle(Particles.VILLAGER_HAPPY, happy, 0, 0.2D, 0, 0.1D, 0)
+            .sound(Sounds.ENTITY_GENERIC_EAT, 0.35F, 1.4F));
   }
 
   private int getRefund(int level) {

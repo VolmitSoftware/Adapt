@@ -3,16 +3,23 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,6 +34,8 @@ import org.jetbrains.annotations.Nullable;
  * where Interpose covers them. A running start carries the dash farther.
  */
 public final class RushToCover extends PairAbility<RushToCover.Config> {
+  private Subscription rushKey = Subscription.NONE;
+
   public RushToCover(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
   }
@@ -38,8 +47,24 @@ public final class RushToCover extends PairAbility<RushToCover.Config> {
 
   @Handle
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef p = e.player();
-    if (!e.isSneaking() || !p.isBlocking() || !BlockingShields.held(this, p) || getActiveLevel(p) <= 0) {
+    if (e.isSneaking() && BindingRoute.vanilla(e.player(), BlockingDeclarations.RUSH)) {
+      rush(e.player());
+    }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    rushKey = BindingRoute.on(this, BlockingDeclarations.RUSH, this::rush);
+  }
+
+  @Override
+  public void unregister() {
+    rushKey.cancel();
+    super.unregister();
+  }
+
+  private void rush(PlayerRef p) {
+    if (!p.isBlocking() || !BlockingShields.held(this, p) || getActiveLevel(p) <= 0) {
       return;
     }
     PlayerRef ally = allyAhead(p, byLevel(getConfig().reachByLevel, getActiveLevel(p)));
@@ -61,10 +86,14 @@ public final class RushToCover extends PairAbility<RushToCover.Config> {
       return Outcome.MISSED;
     }
     double speed = Math.min(getConfig().maxSpeed, gap * getConfig().speedPerBlock) * (p.isSprinting() ? getConfig().runningStart : 1D);
-    p.setVelocity(toward.normalize().multiply(speed).withY(getConfig().lift));
-    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    GuardFx.tether(this, p, ally, BlockingDeclarations.CUE_INTERPOSE, null, p, (FxEmitter none) -> {
+    });
+    if (!GuardFx.fire(p, BlockingDeclarations.KERNEL_RUSH, use.level())) {
+      p.setVelocity(toward.normalize().multiply(speed).withY(getConfig().lift));
+    }
+    cue(p.location(), new FxCue(BlockingDeclarations.CUE_COVER_DASH, FxArgs.builder().vector("direction", toward).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .particle(Particles.CLOUD, 8, 0, 0.3D, 0.1D, 0.3D, 0.05D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F);
+        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.4F));
     return Outcome.INSTANT;
   }
 

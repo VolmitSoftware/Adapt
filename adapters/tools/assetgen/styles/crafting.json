@@ -1,0 +1,156 @@
+{
+  "ramp": [
+    "#4e381a",
+    "#825e2b",
+    "#c59652",
+    "#dacdba"
+  ],
+  "accent": "#bf8358",
+  "emissive": false,
+  "sprites": [],
+  "particles": {
+    "part": {
+      "family": "chip",
+      "motion": "fall",
+      "lifetime": 22,
+      "size": [
+        0.13,
+        0.09
+      ],
+      "ramp": [
+        "#8f8f8f",
+        "#bdbdbd",
+        "#e2e2e2",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:crit"
+    },
+    "bit": {
+      "family": "chip",
+      "motion": "drift",
+      "lifetime": 12,
+      "size": [
+        0.1,
+        0.07
+      ],
+      "ramp": [
+        "#8f8f8f",
+        "#bdbdbd",
+        "#e2e2e2",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:crit"
+    },
+    "crumb": {
+      "family": "chip",
+      "motion": "fall",
+      "lifetime": 20,
+      "size": [
+        0.07,
+        0.05
+      ],
+      "ramp": [
+        "#7a4a1c",
+        "#b07a3a",
+        "#d9a95e",
+        "#f2d49b"
+      ],
+      "fallback": "minecraft:composter"
+    },
+    "hide": {
+      "family": "chip",
+      "motion": "drift",
+      "lifetime": 18,
+      "size": [
+        0.12,
+        0.06
+      ],
+      "ramp": [
+        "#3e2412",
+        "#6b4122",
+        "#8f5b31",
+        "#b07a4a"
+      ],
+      "fallback": "minecraft:smoke"
+    },
+    "drip": {
+      "family": "droplet",
+      "motion": "fall",
+      "lifetime": 18,
+      "size": [
+        0.09,
+        0.07
+      ],
+      "ramp": [
+        "#9a9a9a",
+        "#c4c4c4",
+        "#e6e6e6",
+        "#ffffff"
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:falling_water"
+    },
+    "plate": {
+      "family": "shard",
+      "motion": "drift",
+      "lifetime": 14,
+      "size": [
+        0.15,
+        0.1
+      ],
+      "ramp": [
+        "#4f5a66",
+        "#7f8a96",
+        "#b4bcc4",
+        "#e4e8ec"
+      ],
+      "emissive": false,
+      "fallback": "minecraft:crit"
+    }
+  },
+  "sounds": {
+    "deconstruct": {
+      "variants": [
+        {
+          "event": "minecraft:block.grindstone.use",
+          "pitch": 1.2,
+          "volume": 0.6
+        }
+      ]
+    },
+    "backpack_open": {
+      "variants": [
+        {
+          "event": "minecraft:item.bundle.drop_contents",
+          "pitch": 1.3,
+          "volume": 0.5
+        },
+        {
+          "event": "minecraft:item.armor.equip_leather",
+          "pitch": 1.1,
+          "volume": 0.6
+        }
+      ]
+    },
+    "backpack_close": {
+      "variants": [
+        {
+          "event": "minecraft:item.armor.equip_leather",
+          "pitch": 0.8,
+          "volume": 0.7
+        }
+      ]
+    },
+    "backpack_insert": {
+      "variants": [
+        {
+          "event": "minecraft:item.bundle.insert",
+          "pitch": 0.9,
+          "volume": 0.7
+        }
+      ]
+    }
+  }
+}

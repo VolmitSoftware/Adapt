@@ -26,6 +26,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -36,12 +39,16 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -51,7 +58,9 @@ import java.util.List;
 
 public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> {
   public static final Id ID = Id.adapt("nether/lava_walker");
+  public static final Id SURFACE = ID;
   private static final Rgb ORANGE = Rgb.of(0xFFA500);
+  private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK_DROP = CommonPreferences.toggle("sneak-drop", Text.key("adapt.netherlavawalker.preferences.preference_sneak_drop"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<FoodReserve> FOOD_RESERVE = PlayerPreference.of("food-reserve", FoodReserve.class, FoodReserve.NONE, List.of(
           new PlayerPreference.Choice<>(FoodReserve.NONE, Text.key("adapt.netherlavawalker.preferences.preference_food_reserve_none"), Id.minecraft("bowl"), 1),
@@ -93,6 +102,10 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
+    if (NetherLavaWalk.available()) {
+      walkSurface(e, p);
+      return;
+    }
     if (p.world().environment() != Environment.NETHER) {
       return;
     }
@@ -108,7 +121,7 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
       }
 
       int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
-      if ((preferenceEnabled(p, SNEAK_DROP) && p.isSneaking())
+      if ((preferenceEnabled(p, SNEAK_DROP) && dropping(p))
           || (reserve > 0 && p.foodLevel() - getHungerCost(level) < reserve)) {
         return;
       }
@@ -120,6 +133,58 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
       xp(p, getConfig().xpPerStride);
       addStat(p, "nether.lava-walker.blocks-walked", 1);
     });
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerQuitEvent e) {
+    NetherLavaWalk.forget(e.player().uuid());
+  }
+
+  /** Whether the player holds the drop-through key: the binding with the client mod, else sneak. */
+  public static boolean dropping(PlayerRef p) {
+    return BindingRoute.vanilla(p, NetherDeclarations.Bindings.LAVA_DROP) ? p.isSneaking()
+        : BindingRoute.down(p, NetherDeclarations.Bindings.LAVA_DROP);
+  }
+
+  /** Lava held solid under the owner: walked at normal speed, hunger charged per block, a crust under each step. */
+  private void walkSurface(PlayerMoveEvent e, PlayerRef p) {
+    int level = isPlayerEnabled(p) ? getActiveLevel(p) : 0;
+    if (level <= 0 || p.world().environment() != Environment.NETHER) {
+      NetherLavaWalk.hold(p, SURFACE, false);
+      return;
+    }
+    int reserve = preference(p, FOOD_RESERVE).ordinal() * 4;
+    boolean dropping = preferenceEnabled(p, SNEAK_DROP) && dropping(p);
+    boolean fed = NetherLavaStride.canStride(p) && p.foodLevel() - getHungerCost(level) >= reserve;
+    if (!NetherLavaWalk.hold(p, SURFACE, fed && !dropping) || !NetherLavaWalk.walking(p, SURFACE) || e.to() == null) {
+      return;
+    }
+    int blocks = NetherLavaWalk.walk(p, SURFACE, e.from(), e.to());
+    if (blocks <= 0) {
+      return;
+    }
+    withPlayerThread(p, e, () -> {
+      p.setFireTicks(0);
+      p.addEffect(EffectInstance.of(FIRE_RESISTANCE, getConfig().fireResistTicks, 0).withParticles(false).withIcon(false));
+      for (int block = 0; block < blocks; block++) {
+        if (addStatBlock(p, level)) {
+          p.setFoodLevel(Math.max(0, p.foodLevel() - getHungerCost(level)));
+        }
+      }
+      NetherLavaWalk.step(this, p);
+    });
+  }
+
+  /** Counts one walked block; true when it completes a stretch that costs hunger. */
+  private boolean addStatBlock(PlayerRef p, int level) {
+    addStat(p, "nether.lava-walker.blocks-walked", 1);
+    long walked = getStorageLong(p, "lavaWalkerBlocks", 0L) + 1L;
+    setStorage(p, "lavaWalkerBlocks", walked);
+    if (walked % Math.max(1, getConfig().blocksPerHunger) != 0L) {
+      return false;
+    }
+    xp(p, getConfig().xpPerStride);
+    return true;
   }
 
   private double getStride(int level) {
@@ -136,15 +201,17 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
 
 
   static void strideFx(Adaptation<?> owner, PlayerRef p, Vec3 dir, boolean hadFireResistance) {
-    Fx.now(owner, p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
+    Fx.cue(owner, p.location(), new FxCue(NetherDeclarations.Cues.LAVA_STRIDE, FxArgs.builder()
+            .vector("direction", dir).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .trail(Particles.LAVA, dir.x(), 0.1D, dir.z(), 1.0D, 6)
         .trail(Particles.FLAME, dir.x(), 0.1D, dir.z(), 0.8D, 4)
         .particle(Particles.SMOKE, 2, 0D, 0.1D, 0D, 0.15D, 0.02D)
-        .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.25F, 1.4F, Sounds.ENTITY_BLAZE_AMBIENT, 0.2F, 1.6F);
+        .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.25F, 1.4F, Sounds.ENTITY_BLAZE_AMBIENT, 0.2F, 1.6F));
     if (!hadFireResistance) {
-      Fx.now(owner, p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-          .dustRing(ORANGE, 0.7D, 8, 1.0F)
-          .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.2F);
+      Fx.cue(owner, p.location(), FxCue.of(NetherDeclarations.Cues.STRIDE_WARD), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .dustRing(ORANGE, 0.7D, 8, 1.0F)
+              .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.2F));
     }
   }
 
@@ -166,6 +233,8 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     int fireResistTicks = 80;
     @ConfigDoc(value = "Controls Xp Per Stride for the Nether Lava Walker adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerStride = 3.5;
+    @ConfigDoc(value = "Blocks walked on solid lava for each hunger charge, where lava can be made solid underfoot.", impact = "Higher values make long lava walks cheaper.")
+    int blocksPerHunger = 8;
 
     public Config() {
       baseCost = 5;

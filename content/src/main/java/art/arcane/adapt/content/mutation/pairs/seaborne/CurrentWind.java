@@ -5,6 +5,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -92,8 +96,9 @@ public final class CurrentWind extends PairAbility<CurrentWind.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED,
         getConfig().topSpeedBonus * wind.share, AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().carryTicks);
     wind.share = 0D;
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 8, 0D, 0.1D, 0D, 0.3D, 0.02D);
+    cue(player.location(), new FxCue(SeaborneDeclarations.Cues.CURRENT_WIND, FxArgs.builder()
+            .integer("ticks", getConfig().carryTicks).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 8, 0D, 0.1D, 0D, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

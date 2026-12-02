@@ -28,6 +28,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * Crafting leading Nether, second ability: wither skeleton skulls you craft can fly charged from Wither Skull Throw,
@@ -85,6 +89,7 @@ public final class CraftedSkullsBurn extends PairAbility<CraftedSkullsBurn.Confi
     if (until != null && until >= System.currentTimeMillis() && level > 0
         && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().chargedByLevel, level)) {
       charged.add(skull.uuid());
+      Fx.attach(this, skull, FxCue.of(CraftingDeclarations.CUE_SKULL_TRAIL), FxKind.AESTHETIC, player);
     }
   }
 

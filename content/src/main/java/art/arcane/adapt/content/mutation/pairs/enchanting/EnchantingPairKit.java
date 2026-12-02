@@ -1,8 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
@@ -15,14 +19,18 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** What several Enchanting abilities share: charging a held book as Echo of Knowledge does, and paying for a reroll. */
@@ -83,6 +91,34 @@ final class EnchantingPairKit {
       EnchantingEchoes.announce(player, charge.upgraded());
     }
     return true;
+  }
+
+  /**
+   * Draws what charged the book in {@code hand}: {@code spark} leaves {@code from} and flows into the book as
+   * {@code stream}. {@code fallback} plays at the player's eyes where the cue does not.
+   */
+  static void feedBook(ContentComponent owner, Loc from, PlayerRef player, Hand hand, ParticleSpec spark,
+                       ParticleSpec stream, @Nullable Rgb tint, Consumer<FxEmitter> fallback) {
+    EnchantingCues.feed(owner, player.eyeLocation(), from, EnchantingCues.handPoint(player, hand), spark.type(),
+        stream.type(), tint, FxPriority.AMBIENT, player, fallback);
+  }
+
+  /** The rune colour an enchantment shows in: red edges, blue wards, gold tools, orange fire, violet for the rest. */
+  static Rgb runeColor(Id enchantment) {
+    String path = enchantment.path();
+    if (path.contains("sharpness") || path.contains("smite") || path.contains("bane") || path.contains("power")) {
+      return Rgb.of(0xE0404A);
+    }
+    if (path.contains("protection") || path.equals("thorns") || path.equals("unbreaking")) {
+      return Rgb.of(0x5C8DF0);
+    }
+    if (path.equals("efficiency") || path.equals("fortune") || path.equals("looting")) {
+      return Rgb.of(0xF2C14E);
+    }
+    if (path.contains("fire") || path.equals("flame")) {
+      return Rgb.of(0xFF8A2A);
+    }
+    return Rgb.of(0xB078FF);
   }
 
   /** A Quick-Click Enchant gesture: an enchanted book on the cursor clicked onto a single item in the inventory. */
@@ -173,7 +209,9 @@ final class EnchantingPairKit {
 
   /** New enchanting table offers, as Offer Reroll gives, with the table cooldown Offer Reroll respects. */
   static void reseed(PlayerRef player, int cooldownTicks) {
-    player.setEnchantmentSeed(ThreadLocalRandom.current().nextInt());
+    if (!EnchantingCues.rerollOpenTable(player)) {
+      player.setEnchantmentSeed(ThreadLocalRandom.current().nextInt());
+    }
     player.setCooldown(EnchantingRerolls.ENCHANTING_TABLE, Math.max(1, cooldownTicks));
   }
 }

@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -60,6 +66,8 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
     }
 
     long braceTicks = getBraceTicks(level);
+    cue(p, FxCue.of(KineticsMotionIds.CUE_BRACE), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+    });
     AdaptAttributeService attributes = AdaptAttributeService.get();
     if (p.hasAttribute(Attributes.KNOCKBACK_RESISTANCE)) {
       attributes.applyTimed(p, getId().toString(), SLOT_KB, Attributes.KNOCKBACK_RESISTANCE, getKbResist(level), AttributeOperation.ADD_VALUE, braceTicks);

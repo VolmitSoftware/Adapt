@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +11,9 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -65,8 +68,10 @@ public final class RhythmMend extends PairAbility<RhythmMend.Config> {
       return Outcome.MISSED;
     }
     pet.setHealth(Math.min(pet.maxHealth(), pet.health() + byLevel(getConfig().healByLevel, use.level())));
-    fx(pet.location().add(0, pet.height(), 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .particle(Particles.HEART, 2, 0, 0.2D, 0, 0.2D, 0D);
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_HEAL_THREAD,
+        FxArgs.builder().entity("target", pet.uuid()).build(),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player, () -> fx(pet.location().add(0, pet.height(), 0), FxPriority.TRAIL,
+            FxKind.AESTHETIC, player).particle(Particles.HEART, 2, 0, 0.2D, 0, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

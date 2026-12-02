@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,13 +14,17 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BuoyancyPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -45,6 +52,22 @@ public final class LavaFishing extends PairAbility<LavaFishing.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onCast(PlayerFishEvent e) {
+    PlayerRef player = e.player();
+    BuoyancyPort buoyancy = BuoyancyPort.current();
+    if (e.state() != PlayerFishEvent.State.FISHING || !buoyancy.available() || getActiveLevel(player) <= 0
+        || !player.hasEffect(FIRE_RESISTANCE)) {
+      return;
+    }
+    EntityRef hook = e.hook();
+    if (buoyancy.buoyant(hook, LAVA, 0)) {
+      cue(hook, FxCue.of(SeaborneDeclarations.Cues.LAVA_BOBBER), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> {
+          });
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerFishEvent e) {
     PlayerRef player = e.player();
     EntityRef hook = e.hook();
@@ -63,11 +86,20 @@ public final class LavaFishing extends PairAbility<LavaFishing.Config> {
       return Outcome.MISSED;
     }
     Id loot = NETHER_LOOT.get(ThreadLocalRandom.current().nextInt(NETHER_LOOT.size()));
-    SeaborneKit.giveCatch(player, SeaborneKit.item(loot, 1));
+    ItemRef caught = SeaborneKit.item(loot, 1);
+    Loc bobber = use.at();
+    if (bobber != null) {
+      SeaborneKit.flyTo(player, caught.copy(), bobber);
+      cue(bobber,
+          new FxCue(SeaborneDeclarations.Cues.LAVA_CATCH, FxArgs.builder().entity("target", player.uuid()).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          });
+    }
+    SeaborneKit.giveCatch(player, caught);
     player.world().spawnExperience(player.location().position(), getConfig().vanillaXp);
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.LAVA_HAUL, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.FLAME, 8, 0D, 0.3D, 0D, 0.3D, 0.02D)
-        .sound(Sounds.BLOCK_LAVA_POP, 0.8F, 1.2F);
+        .sound(Sounds.BLOCK_LAVA_POP, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 

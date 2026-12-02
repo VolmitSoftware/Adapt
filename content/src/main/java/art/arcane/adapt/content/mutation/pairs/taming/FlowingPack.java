@@ -7,8 +7,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -21,6 +24,7 @@ import art.arcane.adapt.platform.value.Id;
  * their bites hit harder.
  */
 public final class FlowingPack extends PairAbility<FlowingPack.Config> {
+  private static final int RIBBON_TICKS = 40;
   public FlowingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_sword"));
   }
@@ -56,6 +60,7 @@ public final class FlowingPack extends PairAbility<FlowingPack.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D + (stacks * byLevel(getConfig().stackShareByLevel, use.level()) * getConfig().bonusPerStack)));
+    GuardFx.layer(e.damager(), LayerSpec.of(TamingDeclarations.LAYER_RIBBON).value(stacks).forTicks(RIBBON_TICKS));
     return Outcome.INSTANT;
   }
 

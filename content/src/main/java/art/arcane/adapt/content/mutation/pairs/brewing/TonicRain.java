@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -26,6 +30,8 @@ import java.util.List;
 
 /** Brewing leading Herbalism, second ability: your Healing or Regeneration splash grows the crops it lands on. */
 public final class TonicRain extends PairAbility<TonicRain.Config> {
+  private static final double GROWTH_FACTOR = 12.0D;
+  private static final int GROWTH_TICKS = 40;
   private static final List<Id> TONICS = List.of(Brews.INSTANT_HEALTH, Brews.REGENERATION);
   private static final int REACH = 4;
   private static final int DEPTH = 2;
@@ -83,6 +89,13 @@ public final class TonicRain extends PairAbility<TonicRain.Config> {
     if (!HerbalismGrowables.isCrop(block.type()) || state.age() < 0 || state.age() >= state.maxAge()
         || !HerbalismGrowthPulses.mayGrow(this, player, block)) {
       return false;
+    }
+    TimePort time = TimePort.current();
+    if (time.blocksAvailable() && time.accelerate(block, 1.0D + stages * GROWTH_FACTOR, GROWTH_TICKS)) {
+      cue(block.center(), FxCue.of(BrewingDeclarations.Cues.GROWTH_PULSE), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> {
+          });
+      return true;
     }
     int age = Math.min(state.maxAge(), state.age() + stages);
     block.setState(state.with("age", Integer.toString(age)), true);

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -11,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -78,11 +82,13 @@ public final class ArrowCatch extends PairAbility<ArrowCatch.Config> {
     PlayerRef player = use.player();
     ItemRef item = arrow.item() == null || arrow.item().isEmpty()
         ? AdaptApi.platform().host().items().create(arrow.type(), 1) : arrow.item().copyWithAmount(1);
+    UnarmedFx.flyIn(item, arrow.location(), player);
     arrow.remove();
     for (ItemRef rest : player.inventory().addItem(item)) {
       player.world().dropItem(player.location().position(), rest);
     }
-    fx(player, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_ITEM_PICKUP, 0.8F, 1.6F);
+    cue(player, FxCue.of(UnarmedDeclarations.cue("catch")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.sound(Sounds.ENTITY_ITEM_PICKUP, 0.8F, 1.6F));
     return Outcome.INSTANT;
   }
 

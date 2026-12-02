@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -28,6 +31,7 @@ import java.util.List;
  * lower of your health and your nearest golem's, and drives your melee hits.
  */
 public final class IronAdrenaline extends PairAbility<IronAdrenaline.Config> {
+
   public IronAdrenaline(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_ingot"));
   }
@@ -65,8 +69,9 @@ public final class IronAdrenaline extends PairAbility<IronAdrenaline.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D + extra));
-    fx(golem.location().add(0D, golem.height(), 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .burst(Particles.CRIT, 4, 0.3D);
+    cue(golem.location().add(0D, golem.height(), 0D), FxCue.of(HunterPairCues.IRON_ADRENALINE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+        .burst(Particles.CRIT, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

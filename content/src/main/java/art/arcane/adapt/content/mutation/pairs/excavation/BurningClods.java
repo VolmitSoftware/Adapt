@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,6 +18,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Nether, first ability: clods of soul sand and soul soil burn and set what they hit on fire.
@@ -23,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
 public final class BurningClods extends PairAbility<BurningClods.Config> {
   public BurningClods(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_soil"));
+    Clods.route(this, this::clod);
   }
 
   @Override
@@ -32,7 +37,10 @@ public final class BurningClods extends PairAbility<BurningClods.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    Clods.Hit hit = Clods.of(e);
+    clod(Clods.of(e));
+  }
+
+  private void clod(@Nullable Clods.Hit hit) {
     if (hit != null && getActiveLevel(hit.owner()) > 0 && Digging.is(hit.block(), "soul_sand", "soul_soil")) {
       fire(hit.owner(), hit.target(), hit.impact(), false);
     }
@@ -45,8 +53,9 @@ public final class BurningClods extends PairAbility<BurningClods.Config> {
     }
     int ticks = byLevel(getConfig().fireTicksByLevel, use.level());
     use.target().setFireTicks(Math.max(use.target().fireTicks(), ticks));
-    fx(use.target().location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.SOUL_FIRE_FLAME, 10, 0, 0.3D, 0, 0.3D, 0.03D);
+    cue(use.target().location().add(0D, 0.8D, 0D), new FxCue(Id.adapt("excavation/burning_clod"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.SOUL_FIRE_FLAME, 10, 0, 0.3D, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

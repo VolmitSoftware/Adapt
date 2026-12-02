@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeavyDraw;
 import art.arcane.adapt.content.adaptation.ranged.RangedPinningShot;
@@ -19,6 +23,7 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -124,6 +129,32 @@ final class ArrowShots {
 
   static boolean holds(@Nullable ItemRef item, Id type) {
     return item != null && !item.isEmpty() && type.equals(item.type());
+  }
+
+  /** Draws {@code item} flying from {@code from} into the player before it lands in the inventory. */
+  static boolean flyHome(@Nullable ItemRef item, Loc from, PlayerRef player) {
+    return RangedFidelity.flyTo(item, from, player, RangedFidelity.RETURN_FLIGHT);
+  }
+
+  /** Draws {@code item} flying from {@code from} to the point {@code to}; false where no client draws it. */
+  static boolean flyTo(@Nullable ItemRef item, Loc from, Loc to) {
+    FlyInPort port = FlyInPort.current();
+    return item != null && !item.isEmpty() && port.available() && port.fly(item, from, to, RangedFidelity.RETURN_FLIGHT);
+  }
+
+  /** Shows {@code item} riding the arrow's tip; false where layers do not exist and the caller keeps its particles. */
+  static boolean tip(ProjectileRef arrow, @Nullable ItemRef item) {
+    LayerPort layers = LayerPort.current();
+    if (item == null || item.isEmpty() || !layers.available()) {
+      return false;
+    }
+    return layers.show(arrow, LayerSpec.of(RangedFidelity.LAYER_TIP_ITEM).item(item.copyWithAmount(1)));
+  }
+
+  /** Shows {@code layer} on the creature for {@code ticks}, at {@code value}; false where layers do not exist. */
+  static boolean layer(LivingRef target, Id layer, int value, int ticks) {
+    LayerPort layers = LayerPort.current();
+    return layers.available() && layers.show(target, LayerSpec.of(layer).value(value).forTicks(ticks));
   }
 
   /** Whether the bow is being drawn right now. */

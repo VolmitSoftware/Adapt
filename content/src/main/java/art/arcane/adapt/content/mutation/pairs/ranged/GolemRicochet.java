@@ -3,15 +3,23 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -24,6 +32,8 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Optional;
 
 /**
  * Ranged leading Golemancy, second ability: your arrow bounces off one of your iron golems, as Ricochet Bolt bounces,
@@ -84,13 +94,25 @@ public final class GolemRicochet extends PairAbility<GolemRicochet.Config> {
     Vec3 velocity = aim.normalize().multiply(Math.max(getConfig().leastSpeed, arrow.velocity().length()));
     Loc start = from.add(aim.normalize().multiply(golem.width()));
     int count = done + 1;
+    Optional<Bolt> bolt = RangedFidelity.seek(arrow, foe, BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
+        .damage(arrow.damage())
+        .pierce(arrow.pierceLevel())
+        .build(), getConfig().homeDegreesPerTick);
+    if (bolt.isPresent()) {
+      bolt.get().steer(velocity);
+      e.setCancelled(true);
+      cue(from, new FxCue(RangedPairCues.GOLEM_RICOCHET, FxArgs.builder().vector("direction", velocity).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
+      return Outcome.INSTANT;
+    }
     ProjectileRef copy = handoff.relaunch(arrow, start, velocity, use.player(), (ProjectileRef next) -> BOUNCES.set(next, count));
     e.setCancelled(true);
     if (copy == null) {
       return Outcome.MISSED;
     }
     arrow.remove();
-    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+    cue(from, new FxCue(RangedPairCues.GOLEM_RICOCHET, FxArgs.builder().vector("direction", velocity).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 
@@ -102,5 +124,7 @@ public final class GolemRicochet extends PairAbility<GolemRicochet.Config> {
     double[] bonusByLevel = {0.1D, 0.2D, 0.3D};
     @ConfigDoc(value = "Least speed of a bounced arrow, in blocks per tick.", impact = "Higher values keep slow arrows lively off the bounce.")
     double leastSpeed = 1.5D;
+    @ConfigDoc(value = "Degrees a bounced bolt turns toward the golem's foe each tick, where the server flies bolts.", impact = "Higher values bend harder onto the foe.")
+    double homeDegreesPerTick = 12D;
   }
 }

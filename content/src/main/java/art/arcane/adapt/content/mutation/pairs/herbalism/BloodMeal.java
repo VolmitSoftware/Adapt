@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -64,7 +67,8 @@ public final class BloodMeal extends PairAbility<BloodMeal.Config> {
           BlockRef crop = origin.relative(dx, dy, dz);
           BlockStateRef state = crop.state();
           if (HerbalismGrowables.isCrop(crop.type()) && state.age() >= 0 && state.age() < state.maxAge()
-              && HerbalismParts.grow(this, player, crop, getConfig().stagesPerCrop) > 0) {
+              && HerbalismParts.stepUp(this, player, crop, getConfig().stagesPerCrop,
+              2L * Math.max(Math.abs(dx), Math.abs(dz)), 3L, null) > 0) {
             grown++;
             break;
           }
@@ -74,7 +78,9 @@ public final class BloodMeal extends PairAbility<BloodMeal.Config> {
     if (grown <= 0) {
       return Outcome.MISSED;
     }
-    fx(at.add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).ring(Particles.COMPOSTER, radius, 16, 0.2D);
+    HerbalismFidelity.cue(this, at.add(0D, 0.1D, 0D), "blood_seep", FxArgs.builder().number("radius", radius).build(),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .ring(Particles.COMPOSTER, radius, 16, 0.2D));
     return Outcome.INSTANT;
   }
 

@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -16,7 +17,11 @@ import art.arcane.adapt.content.adaptation.nether.NetherAshwalker;
 import art.arcane.adapt.content.adaptation.nether.NetherFireFizzle;
 import art.arcane.adapt.content.adaptation.nether.NetherLavaStride;
 import art.arcane.adapt.content.adaptation.nether.NetherLavaSwim;
+import art.arcane.adapt.content.adaptation.nether.NetherLavaWalk;
+import art.arcane.adapt.content.adaptation.nether.NetherLavaWalker;
 import art.arcane.adapt.content.adaptation.nether.NetherSoulStride;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -43,6 +48,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
   public static final Id ID = Id.adapt("nether/upgrade/hellwalker");
+  public static final Id SURFACE = ID;
 
   private static final long CUE_GAP_MILLIS = 3000L;
   private static final long SWIM_PUSH_GAP_MILLIS = 100L;
@@ -53,6 +59,7 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
   private final Cooldowns swimPushes = cooldowns();
   private final Map<UUID, Long> lavaMillis = playerState();
   private final Map<UUID, Boolean> sighted = playerState();
+  private final Map<UUID, Long> lavaBlocks = playerState();
   private final Set<UUID> floating = ConcurrentHashMap.newKeySet();
   private Boolean soulSupported;
 
@@ -103,6 +110,10 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
       if (to != null && soulSupported()) {
         soulStride(p, e.from(), to, level);
       }
+      if (PredictedMotion.available() || NetherLavaWalk.available()) {
+        predictedLava(p, e.from(), to, level);
+        return;
+      }
       if (swimming(p) && to != null) {
         swim(p, e.from(), to, level);
       } else if (p.world().environment() == Environment.NETHER && NetherLavaStride.canStride(p) && NetherLavaStride.onLava(p)) {
@@ -150,6 +161,30 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     });
   }
 
+  /** Lava swum with real fluid movement and walked as a surface, on a platform that predicts both. */
+  private void predictedLava(PlayerRef p, Loc from, Loc to, int level) {
+    PredictedMotion.sync(p, NetherDeclarations.Kernels.LAVA_SWIM, new MotionTuning(level, Map.of(
+        "speed", getConfig().waterSwimSpeed * getSwimShare(level), "sprint", getConfig().sprintSwimFactor,
+        "buoyancy", getConfig().lavaBuoyancy)));
+    boolean nether = p.world().environment() == Environment.NETHER;
+    boolean walk = nether && NetherLavaStride.canStride(p) && !NetherLavaWalker.dropping(p) && !NetherLavaSwim.eyesInLava(p);
+    if (!NetherLavaWalk.hold(p, SURFACE, walk) || !NetherLavaWalk.walking(p, SURFACE) || to == null) {
+      return;
+    }
+    int blocks = NetherLavaWalk.walk(p, SURFACE, from, to);
+    if (blocks <= 0) {
+      return;
+    }
+    long walked = lavaBlocks.merge(p.uuid(), (long) blocks, Long::sum);
+    if (walked >= getConfig().blocksPerHunger) {
+      lavaBlocks.put(p.uuid(), walked - getConfig().blocksPerHunger);
+      p.setFoodLevel(Math.max(0, p.foodLevel() - getConfig().hungerPerStride));
+    }
+    p.setFireTicks(0);
+    NetherLavaWalk.step(this, p);
+    heatCue(p);
+  }
+
   private void soulStride(PlayerRef p, Loc from, Loc to, int level) {
     if (p.isFlying() || p.isGliding() || p.vehicle() != null) {
       return;
@@ -195,7 +230,11 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     }
     lavaMillis.put(p.uuid(), spent);
     p.setFireTicks(0);
-    if (NetherLavaSwim.shield(p)) {
+    if (NetherLavaSwim.registeredSight()) {
+      if (NetherLavaSwim.shieldRegistered(p)) {
+        sighted.put(p.uuid(), Boolean.TRUE);
+      }
+    } else if (NetherLavaSwim.shield(p)) {
       sighted.put(p.uuid(), Boolean.TRUE);
     }
     if (entering) {
@@ -205,7 +244,11 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
 
   private void leaveLava(PlayerRef p) {
     if (lavaMillis.remove(p.uuid()) != null && sighted.remove(p.uuid()) != null) {
-      NetherLavaSwim.clearSight(p);
+      if (NetherLavaSwim.registeredSight()) {
+        NetherLavaSwim.clearRegisteredSight(p);
+      } else {
+        NetherLavaSwim.clearSight(p);
+      }
     }
   }
 
@@ -289,5 +332,11 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     int itemFloatLevel = 2;
     @ConfigDoc(value = "How long a dropped item floats in lava before it can burn, in ticks.", impact = "Higher values give more time to pick items back up.")
     int itemFloatTicks = 100;
+    @ConfigDoc(value = "Blocks walked on solid lava for each hunger charge, where lava can be made solid underfoot.", impact = "Higher values make long lava walks cheaper.")
+    int blocksPerHunger = 8;
+    @ConfigDoc(value = "How much faster a predicted sprint-swim through lava is than a plain swim.", impact = "Higher values make sprint-swimming in lava faster.")
+    double sprintSwimFactor = 1.6;
+    @ConfigDoc(value = "Share of gravity a predicted lava swimmer keeps, from 0 to 1.", impact = "Lower values keep swimmers afloat more easily.")
+    double lavaBuoyancy = 0.15;
   }
 }

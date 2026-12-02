@@ -4,12 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -71,7 +74,8 @@ public final class BrambleArrow extends PairAbility<BrambleArrow.Config> {
       e.hitBlock().setType(Id.minecraft("dirt"), false);
     }
     spot.setState(bush.with("age", Integer.toString(byLevel(getConfig().bushAgeByLevel, use.level()))), true);
-    fx(spot.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 6, 0.3D);
+    cue(spot.center(), FxCue.of(RangedPairCues.BRAMBLE_ARROW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

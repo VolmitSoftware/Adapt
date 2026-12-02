@@ -26,12 +26,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -133,10 +136,12 @@ public class NetherAshwalker extends SimpleAdaptation<NetherAshwalker.Config> {
       addStat(p, "nether.ashwalker.damage-negated", reduced);
     }
     xp(p, prevented * getConfig().xpPerNegatedDamage);
-    fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.SOUL_FIRE_FLAME, 4, 0D, 0.3D, 0D, 0.2D, 0.0D)
-        .particle(Particles.SMOKE, 3, 0D, 0.2D, 0D, 0.2D, 0.0D)
-        .sound(Sounds.BLOCK_SOUL_SAND_STEP, 0.4F, 0.8F);
+    AxeFidelity.cue(this, p, NetherDeclarations.Cues.ASH_PUFF, FxArgs.builder().flag("soul", true)
+            .id("block", p.world().blockAt(p.location().add(0D, -0.2D, 0D)).type()).build(), FxPriority.COMBAT,
+        FxKind.AESTHETIC, p, () -> fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+            .particle(Particles.SOUL_FIRE_FLAME, 4, 0D, 0.3D, 0D, 0.2D, 0.0D)
+            .particle(Particles.SMOKE, 3, 0D, 0.2D, 0D, 0.2D, 0.0D)
+            .sound(Sounds.BLOCK_SOUL_SAND_STEP, 0.4F, 0.8F));
   }
 
   private void negate(PlayerRef p, EntityDamageEvent e, String flavor) {
@@ -223,6 +228,12 @@ public class NetherAshwalker extends SimpleAdaptation<NetherAshwalker.Config> {
 
 
   static void ashFx(Adaptation<?> owner, PlayerRef p, boolean magma, float soundVolume) {
+    AxeFidelity.cue(owner, p, NetherDeclarations.Cues.ASH_PUFF, FxArgs.builder()
+            .id("block", p.world().blockAt(p.location().add(0D, -0.2D, 0D)).type()).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, p, () -> legacyAshFx(owner, p, magma, soundVolume));
+  }
+
+  private static void legacyAshFx(Adaptation<?> owner, PlayerRef p, boolean magma, float soundVolume) {
     FxEmitter feedback = Fx.now(owner, p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.SMOKE, 4, 0.2D, 0.1D, 0.2D, 0.2D, 0.01D)
         .particle(Particles.ASH, 3, 0.2D, 0.1D, 0.2D, 0.1D, 0.0D);

@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,9 +14,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -62,9 +65,10 @@ public final class ShieldedGolems extends PairAbility<ShieldedGolems.Config> {
     e.setDamage(e.damage() - taken);
     ShieldAbility.Guard.takeOnShield(this, guard, taken);
     Loc to = victim.location().add(0, 1D, 0);
-    fx(guard.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, guard)
-        .line(Particles.END_ROD, to.x(), to.y(), to.z(), 6)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F);
+    GuardFx.cue(this, guard.eyeLocation(), BlockingDeclarations.CUE_INTERPOSE, FxArgs.builder().vector("to", to.position()).build(),
+        FxPriority.COMBAT, guard, (FxEmitter emitter) -> emitter
+            .line(Particles.END_ROD, to.x(), to.y(), to.z(), 6)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F));
     return Outcome.INSTANT;
   }
 

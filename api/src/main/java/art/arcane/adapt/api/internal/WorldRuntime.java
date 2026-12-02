@@ -34,6 +34,8 @@ public interface WorldRuntime {
 
   boolean attemptBlockUse(PlayerRef player, BlockRef block);
 
+  boolean attemptEntityInteract(PlayerRef player, EntityRef entity);
+
   boolean attemptBlockPlaceProbe(PlayerRef player, BlockRef block);
 
   boolean attemptTreeGrow(PlayerRef player, BlockRef origin, Id feature, List<BlockChange> blocks);

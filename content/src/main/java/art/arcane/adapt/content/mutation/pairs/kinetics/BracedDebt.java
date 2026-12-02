@@ -4,20 +4,29 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 
 /** Kinetics leading Chronos, second ability: while braced, Borrowed Time pushes more of each hit into later payments. */
 public final class BracedDebt extends PairAbility<BracedDebt.Config> {
+  private static final Id CUE_TICK = Id.adapt("kinetics/debt_tick");
+  private static final Rgb DEBT = new Rgb(150, 110, 200);
   public BracedDebt(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("comparator"));
   }
@@ -54,6 +63,8 @@ public final class BracedDebt extends PairAbility<BracedDebt.Config> {
       AdaptApi.scheduler().runEntity(p, () -> {
         if (p.isOnline() && !p.isDead()) {
           p.setHealth(Math.max(0D, p.health() - pulse));
+          cue(p, KineticsKit.cue(CUE_TICK, this), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+          ScreenPort.current().play(p, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.25F, 6).color(DEBT));
         }
       }, (long) i * getConfig().pulseTicks);
     }

@@ -9,12 +9,15 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.golemancy.GolemIronFrame;
 import art.arcane.adapt.content.adaptation.taming.TamingMountedTactics;
 import art.arcane.adapt.content.golem.GolemBrain;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -27,6 +30,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+
 import java.util.Optional;
 
 /**
@@ -95,6 +99,10 @@ public final class IronSteed extends PairAbility<IronSteed.Config> {
     MobRef golem = context(MobRef.class);
     PlayerRef rider = use.player();
     if (golem == null || !owns(rider, golem)) {
+      return Outcome.MISSED;
+    }
+    GuardFx.layer(golem, LayerSpec.of(TamingDeclarations.LAYER_SADDLE));
+    if (GuardFx.grant(rider, TamingDeclarations.KERNEL_STEED, use.level())) {
       return Outcome.MISSED;
     }
     Vec3 look = rider.location().direction().withY(0);

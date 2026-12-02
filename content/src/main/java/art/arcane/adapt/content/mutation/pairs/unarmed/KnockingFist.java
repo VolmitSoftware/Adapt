@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,14 +15,18 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -33,6 +39,7 @@ import java.util.Set;
  * caves there glow for you as Keen Eye outlines them.
  */
 public final class KnockingFist extends PairAbility<KnockingFist.Config> {
+  private static final Rgb SONAR_TINT = new Rgb(232, 196, 92);
   private static final Set<String> STONE = Set.of("stone", "deepslate", "cobbled_deepslate", "andesite", "diorite",
       "granite", "tuff");
 
@@ -65,13 +72,19 @@ public final class KnockingFist extends PairAbility<KnockingFist.Config> {
     List<Loc> found = sound(punched, player.eyeLocation().direction().normalize(),
         byLevel(getConfig().depthByLevel, use.level()));
     for (Loc spot : found) {
+      if (MarkPort.current().box("unarmed/knocking_fist", spot.blockX() + "," + spot.blockY() + "," + spot.blockZ(), player,
+          Loc.of(spot.world(), new Vec3(spot.blockX(), spot.blockY(), spot.blockZ())), new Vec3(1D, 1D, 1D),
+          MarkStyle.outline(SONAR_TINT).seenThroughWalls(), getConfig().glowPulses * 20)) {
+        continue;
+      }
       for (int pulse = 0; pulse < getConfig().glowPulses; pulse++) {
         AdaptApi.scheduler().runAt(spot, () -> fx(spot, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player)
             .particle(Particles.END_ROD, 6, 0.3D, 0.3D, 0.3D, 0D, 0D), pulse * 20L);
       }
     }
-    fx(punched.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .sound(found.isEmpty() ? Sounds.BLOCK_STONE_HIT : Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.8F, 0.6F);
+    cue(punched.center(), FxCue.of(UnarmedDeclarations.cue("sonar")), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
+        .sound(found.isEmpty() ? Sounds.BLOCK_STONE_HIT : Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.8F, 0.6F));
     return Outcome.INSTANT;
   }
 

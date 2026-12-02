@@ -4,6 +4,7 @@ import art.arcane.adapt.engine.protection.ProtectionProbePort;
 import art.arcane.adapt.mod.event.ModEvents;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.mixin.ItemEntityAccess;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.Hand;
@@ -12,6 +13,7 @@ import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.block.BlockChange;
@@ -56,6 +58,16 @@ public final class ModProtectionProbePort implements ProtectionProbePort {
         PlayerInteractEvent event = postProbe(new PlayerInteractEvent(actor, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
             actor.inventory().mainHand(), block, BlockFace.UP, null, use, use));
         return event.useBlock() != UseResult.DENY;
+    }
+
+    @Override
+    public boolean probeInteractEntity(PlayerRef actor, EntityRef entity) {
+        if (ModRefs.player(actor) == null || ModRefs.entity(entity) == null) {
+            return false;
+        }
+        PlayerInteractEntityEvent event = new PlayerInteractEntityEvent(actor, entity, Hand.MAIN_HAND, null);
+        event.setCancelled(!ProtectionProbePort.super.probeInteractEntity(actor, entity));
+        return !postProbe(event).isCancelled();
     }
 
     @Override

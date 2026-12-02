@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,8 +11,10 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -60,8 +63,9 @@ public final class TrophyNotch extends PairAbility<TrophyNotch.Config> {
     data.set(SwordsHeirloomEdge.KILLS_KEY, data.getOrDefault(SwordsHeirloomEdge.KILLS_KEY, 0)
         + byLevel(getConfig().killsByLevel, use.level()));
     player.inventory().setItem(slot, sword);
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-        .particle(Particles.TOTEM, 4, 0, 0.3D, 0, 0.3D, 0.05D);
+    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_SLOT_HOP, FxArgs.EMPTY, FxPriority.TRAIL, FxKind.AESTHETIC,
+        player, () -> fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+        .particle(Particles.TOTEM, 4, 0, 0.3D, 0, 0.3D, 0.05D));
     return Outcome.INSTANT;
   }
 

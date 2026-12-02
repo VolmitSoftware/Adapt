@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -32,11 +35,13 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * Crafting leading Pickaxe, third ability: flint and an iron nugget craft a chisel that chisels ore as Ore Chisel does,
@@ -80,7 +85,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
   }
 
   ItemRef chisel(int uses) {
-    ItemRef chisel = AdaptApi.platform().host().items().create(FLINT, 1);
+    ItemRef chisel = CraftingDeclarations.stack(CraftingDeclarations.CHISEL, FLINT);
     chisel.setDisplayName(TextFormat.WHITE + Text.key(getLocalizationKey() + ".name").resolve());
     return withUses(chisel, uses);
   }
@@ -122,9 +127,11 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
       ore.world().dropItemNaturally(ore.center().position(), PickaxeChisel.getDropFor(ore.type()));
     }
     player.inventory().setMainHand(uses > 1 ? withUses(held, uses - 1) : AdaptApi.platform().host().items().empty());
-    fx(ore.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 6, 0, 0, 0, 0.08D, 0.1D)
-        .sound(Sounds.BLOCK_STONE_HIT, 1F, 1.6F);
+    Vec3 toward = player.eyeLocation().position().subtract(ore.center().position()).normalize();
+    cue(ore.center(), new FxCue(CraftingDeclarations.CUE_CHISEL, FxArgs.builder().id("block", ore.type()).vector("toward", toward)
+            .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, 6, 0, 0, 0, 0.08D, 0.1D)
+            .sound(Sounds.BLOCK_STONE_HIT, 1F, 1.6F));
     return Outcome.INSTANT;
   }
 

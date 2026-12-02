@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -51,11 +52,18 @@ public final class ArchitectTemporaryBlocks {
   private final AtomicBoolean recoveryScheduled = new AtomicBoolean();
   private final Map<Spot, Long> raisedGenerations = new ConcurrentHashMap<>();
   private final AtomicLong nextGeneration = new AtomicLong();
+  private final int variant;
 
   public ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, Consumer<BlockRef> expired) {
+    this(owner, journal, ArchitectDeclarations.PLAIN, expired);
+  }
+
+  /** As the plain form, raising the registered foundation in {@code variant} where blocks are registered. */
+  public ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, int variant, Consumer<BlockRef> expired) {
     this.owner = owner;
     this.journalKey = DataKey.adapt(journal, DataCodecs.INT_ARRAY);
     this.expired = expired;
+    this.variant = variant;
   }
 
   /** Raises one block where the player may build, for {@code durationTicks}; false when nothing was raised. */
@@ -78,6 +86,9 @@ public final class ArchitectTemporaryBlocks {
     if (!owner.canBlockPlace(player, location)
         || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
       return false;
+    }
+    if (raiseRegistered(player, block, durationTicks)) {
+      return true;
     }
     if (!AdaptApi.scheduler().owns(location)
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(player))
@@ -106,6 +117,43 @@ public final class ArchitectTemporaryBlocks {
     }
   }
 
+  /**
+   * The registered foundation: it removes itself, so nothing is journaled; its phase runs forming, solid, flickering
+   * and fading, and the owner stands on it at once through a player surface.
+   */
+  private boolean raiseRegistered(PlayerRef player, BlockRef block, int durationTicks) {
+    if (!ArchitectDeclarations.FOUNDATION.place(block, durationTicks)) {
+      return false;
+    }
+    ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.VARIANT, variant);
+    ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, ArchitectDeclarations.FORMING);
+    Spot spot = Spot.of(block);
+    long generation = nextGeneration.incrementAndGet();
+    activeBlocks.add(block);
+    raisedGenerations.put(spot, generation);
+    ArchitectSurfaces.add(player, block.pos());
+    Loc location = block.location();
+    int ticks = Math.max(1, durationTicks);
+    AdaptApi.scheduler().runAt(location, () -> phase(block, spot, generation, ArchitectDeclarations.SOLID), Math.min(4, ticks));
+    AdaptApi.scheduler().runAt(location, () -> phase(block, spot, generation, ArchitectDeclarations.FLICKERING), Math.max(1, ticks - 20));
+    AdaptApi.scheduler().runAt(location, () -> phase(block, spot, generation, ArchitectDeclarations.FADING), Math.max(1, ticks - 5));
+    AdaptApi.scheduler().runAt(location, () -> {
+      if (raisedGenerations.remove(spot, generation)) {
+        activeBlocks.remove(block);
+        ArchitectSurfaces.remove(player, block.pos());
+        expired.accept(block);
+      }
+    }, ticks);
+    return true;
+  }
+
+  private void phase(BlockRef block, Spot spot, long generation, int value) {
+    Long current = raisedGenerations.get(spot);
+    if (current != null && current == generation) {
+      ArchitectDeclarations.FOUNDATION.setState(block, ArchitectDeclarations.PHASE, value);
+    }
+  }
+
   private static boolean hasHangingDecoration(List<EntityRef> entities) {
     for (EntityRef entity : entities) {
       if (entity.has(EntityTrait.ITEM_FRAME) || entity.has(EntityTrait.PAINTING)) {
@@ -127,6 +175,13 @@ public final class ArchitectTemporaryBlocks {
     activeBlocks.remove(block);
     WorldRef world = block.world();
     if (!world.isChunkLoaded(block.x() >> 4, block.z() >> 4)) {
+      return;
+    }
+    if (ArchitectDeclarations.FOUNDATION.is(block)) {
+      ArchitectDeclarations.FOUNDATION.remove(block);
+      if (renderEffects) {
+        expired.accept(block);
+      }
       return;
     }
     boolean removed = TINTED_GLASS.equals(block.type());

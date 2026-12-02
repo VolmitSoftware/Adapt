@@ -4,6 +4,11 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,8 +16,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -21,6 +28,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,6 +41,7 @@ import java.util.UUID;
 public final class JetWake extends PairAbility<JetWake.Config> {
   public JetWake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("splash_potion"));
+    SeaborneKit.onJet(this, this::jet);
   }
 
   @Override
@@ -43,11 +52,24 @@ public final class JetWake extends PairAbility<JetWake.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !SeaborneKit.jetted(e) || shared(player, 1).isEmpty()) {
+    if (SeaborneKit.jetted(e)) {
+      jet(e.player(), e.player().velocity().normalize());
+    }
+  }
+
+  private void jet(PlayerRef player, Vec3 heading) {
+    if (getActiveLevel(player) <= 0 || shared(player, 1).isEmpty()) {
       return;
     }
     Set<UUID> passed = new HashSet<>();
+    if (FieldPort.current().available()) {
+      FieldPort.current().attach(player, FieldSpec.builder(AdaptIds.EntityStyles.FIELD, getConfig().reach)
+          .shape(FieldSpec.Shape.CYLINDER, 1.5D)
+          .lifetimeTicks(getConfig().watchTicks)
+          .owner(player)
+          .args(FxArgs.builder().id("look", SeaborneDeclarations.Cues.JET_WAKE).build())
+          .build());
+    }
     SeaborneKit.followJet(player, getConfig().watchTicks, (int tick) -> {
       for (LivingRef nearby : SeaborneKit.around(player, player.location(), getConfig().reach)) {
         if (nearby instanceof PlayerRef ally && passed.add(ally.uuid())) {
@@ -77,8 +99,8 @@ public final class JetWake extends PairAbility<JetWake.Config> {
         ally.addEffect(copy);
       }
     });
-    fx(ally.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
-        .particle(Particles.WITCH, 10, 0D, 0D, 0D, 0.4D, 0D);
+    cue(ally.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.WAKE_SHARE, FxArgs.builder().entity("source", use.player().uuid()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+        .particle(Particles.WITCH, 10, 0D, 0D, 0D, 0.4D, 0D));
     return Outcome.INSTANT;
   }
 

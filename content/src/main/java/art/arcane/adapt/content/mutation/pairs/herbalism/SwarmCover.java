@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.herbalism;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -79,7 +82,8 @@ public final class SwarmCover extends PairAbility<SwarmCover.Config> {
     if (mob instanceof MobRef hunter) {
       hunter.setTarget(null);
     }
-    fx(mob.location().add(0D, mob.height(), 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 6, 0.4D);
+    cue(mob.location().add(0D, mob.height(), 0D), new FxCue(Id.adapt("herbalism/swarm_veil"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 6, 0.4D));
     return Outcome.INSTANT;
   }
 

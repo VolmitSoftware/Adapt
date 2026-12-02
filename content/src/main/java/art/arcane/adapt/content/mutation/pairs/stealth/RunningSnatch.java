@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -71,6 +76,7 @@ public final class RunningSnatch extends PairAbility<RunningSnatch.Config> {
     int pulled = 0;
     for (ItemEntityRef drop : StealthKit.drops(player, byLevel(getConfig().reachByLevel, use.level()),
         byLevel(getConfig().itemsByLevel, use.level()), (ItemEntityRef item) -> canSnatchItem(player, item))) {
+      UnarmedFx.flyIn(drop.item(), drop.location(), player);
       if (safeGiveItem(player, drop, drop.item().copy())) {
         pulled++;
       }
@@ -78,7 +84,9 @@ public final class RunningSnatch extends PairAbility<RunningSnatch.Config> {
     if (pulled == 0) {
       return Outcome.MISSED;
     }
-    fx(player.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 4, 0.3D);
+    cue(player.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("running_snatch"), FxArgs.builder()
+            .vector("direction", player.movement()).integer("count", pulled).build()), FxPriority.TRAIL,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

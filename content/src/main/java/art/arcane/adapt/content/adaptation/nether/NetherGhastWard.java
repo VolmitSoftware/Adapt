@@ -26,12 +26,15 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -101,10 +104,13 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
         if (reduced > 0) {
           addStat(p, "nether.ghast-ward.damage-reduced", reduced);
         }
-        fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-            .burst(Particles.CRIT, 6, 0.3D)
-            .particle(Particles.SOUL, 2, 0D, 0.2D, 0D, 0.2D, 0.0D)
-            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.5F);
+        Vec3 from = damager.location().position().subtract(p.location().position());
+        cue(p.location().add(0D, 1.0D, 0D), new FxCue(NetherDeclarations.Cues.SOUL_DOME, FxArgs.builder()
+                .vector("from", from).number("reduction", getWitherSkeletonReduction(level)).flag("deflect", true).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+                .burst(Particles.CRIT, 6, 0.3D)
+                .particle(Particles.SOUL, 2, 0D, 0.2D, 0D, 0.2D, 0.0D)
+                .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.5F));
       }
     });
   }
@@ -162,20 +168,26 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     Vec3 rel = p.location().position().subtract(fireball.location().position());
     double yaw = Math.atan2(rel.z(), rel.x());
     int arcPoints = 8 + (int) Math.round(reduction * 8D);
-    FxEmitter emit = Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .arc(Particles.SOUL, 1.2D, arcPoints, yaw, Math.PI * 0.6D, 0.0D)
-        .burst(Particles.CRIT, 4, 0.3D)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
-    if (doused) {
-      emit.particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.2D, 0.0D);
-    }
+    FxCue cue = new FxCue(NetherDeclarations.Cues.SOUL_DOME, FxArgs.builder()
+        .vector("from", rel.multiply(-1D)).number("reduction", reduction).flag("doused", doused).build());
+    Fx.cue(owner, p.location().add(0D, 1.0D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      FxEmitter emit = fx
+          .arc(Particles.SOUL, 1.2D, arcPoints, yaw, Math.PI * 0.6D, 0.0D)
+          .burst(Particles.CRIT, 4, 0.3D)
+          .chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
+      if (doused) {
+        emit.particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.2D, 0.0D);
+      }
+    });
   }
 
   static void blastFx(Adaptation<?> owner, PlayerRef p, double reduction) {
     double domeRadius = 0.9D + (reduction * 0.8D);
-    Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+    FxCue cue = new FxCue(NetherDeclarations.Cues.SOUL_DOME, FxArgs.builder()
+        .number("reduction", reduction).number("radius", domeRadius).flag("blast", true).build());
+    Fx.cue(owner, p.location().add(0D, 1.0D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .dome(Particles.SCULK_SOUL, domeRadius, 14)
-        .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.4F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.25F, 0.6F);
+        .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.4F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.25F, 0.6F));
   }
 
   @ConfigDescription("Harden against ghast blasts and wither-skeleton pressure in the Nether.")

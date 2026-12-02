@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.decoy.Decoy;
+import art.arcane.adapt.api.decoy.DecoyPort;
+import art.arcane.adapt.api.decoy.DecoySpec;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,7 +73,13 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
     }
     int ticks = byLevel(getConfig().decoyTicksByLevel, use.level());
     fades.put(p.uuid(), new Fade(mob.uuid(), System.currentTimeMillis() + (ticks * 50L)));
-    p.teleport(aside, TeleportCause.PLUGIN);
+    if (!GuardFx.fire(p, BlockingDeclarations.KERNEL_SLIP, use.level())) {
+      p.teleport(aside, TeleportCause.PLUGIN);
+    }
+    if (shadowDouble(p, mob, spot, ticks)) {
+      fx(spot.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7F, 1.2F);
+      return Outcome.lasting(p, ticks);
+    }
     AdaptApi.scheduler().runEntity(mob, () -> {
       mob.setTarget(null);
       mob.pathTo(spot, 1D);
@@ -100,6 +112,27 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
     } else {
       e.setCancelled(true);
     }
+  }
+
+  /**
+   * Leaves the registered {@code adapt:shadow_double} in the defender's pose where they stood, which the attacker
+   * really targets until it fades; false where decoys are not registered content.
+   */
+  private static boolean shadowDouble(PlayerRef p, MobRef mob, Loc spot, int ticks) {
+    DecoyPort decoys = DecoyPort.current();
+    if (!decoys.available()) {
+      return false;
+    }
+    Decoy shadow = decoys.spawn(p, spot, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
+        .lifetimeTicks(ticks)
+        .mimicEquipment()
+        .lureRadius(0D)
+        .build()).orElse(null);
+    if (shadow == null || !(shadow.entity() instanceof LivingRef body)) {
+      return false;
+    }
+    AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(body));
+    return true;
   }
 
   private static @Nullable Loc aside(PlayerRef p, int blocks) {

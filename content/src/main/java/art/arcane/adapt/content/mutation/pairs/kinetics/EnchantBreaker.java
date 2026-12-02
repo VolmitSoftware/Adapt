@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -33,6 +38,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Kinetics leading Enchanting, first ability: a smash shuts off the highest enchantment on each armor piece of a mob. */
 public final class EnchantBreaker extends PairAbility<EnchantBreaker.Config> {
+  private static final Id CUE_SHATTER = Id.adapt("kinetics/rune_shatter");
+  private static final Id LAYER_STRIPPED = LayerLook.declare(Id.adapt("kinetics/stripped_glint"), LayerLook.pips(0xC9A8FF));
   private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
   private static final Id BOOK = Id.minecraft("enchanted_book");
   private static final int MAX_TRACKED = 64;
@@ -109,9 +116,12 @@ public final class EnchantBreaker extends PairAbility<EnchantBreaker.Config> {
     int ticks = byLevel(getConfig().offTicksByLevel, use.level());
     Broken held = new Broken(use.player().uuid(), List.copyOf(taken), byLevel(getConfig().bookChanceByLevel, use.level()));
     broken.put(target.uuid(), held);
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(target, LayerSpec.of(LAYER_STRIPPED).value(taken.size()).forTicks(ticks));
+    }
     AdaptApi.scheduler().runEntity(target, () -> restore(target, held), ticks, () -> broken.remove(target.uuid(), held));
-    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.6D, 0.2D);
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_SHATTER, KineticsKit.args(this).integer("pieces", taken.size()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
+        .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.6D, 0.2D));
     return Outcome.lasting(target, ticks);
   }
 

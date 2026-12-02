@@ -18,6 +18,10 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -94,6 +98,8 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
   private final AtomicBoolean lifecycleCleanupStarted = new AtomicBoolean(false);
   private final AtomicLong clientTagGeneration = new AtomicLong(0L);
   private final BlockTagSet climbable = new BlockTagSet(Id.minecraft("climbable"));
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_LADDER_SLIDE);
+  private final Map<UUID, Double> climbedByKernel = playerState();
 
   public AgilityLadderSlide() {
     super(ID);
@@ -114,6 +120,31 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
         .build());
     registerMilestone("challenge_agility_ladder_500", "agility.ladder-slide.blocks-climbed", 500, 300);
     registerMilestone("challenge_agility_ladder_10k", "agility.ladder-slide.blocks-climbed", 10000, 1000);
+    kernel.onAct(ID, this::climbed);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernel);
+  }
+
+  private void grantKernel(PlayerRef p) {
+    int level = getActiveLevel(p);
+    double speed = preference(p, SPEED).multiplier();
+    boolean ascent = preference(p, ASCENT) == CommonPreferences.Toggle.ON;
+    boolean descent = preference(p, DESCENT) == CommonPreferences.Toggle.ON;
+    kernel.sync(p, ID, new MotionTuning(ascent || descent ? level : 0, Map.of(
+        "pitch", Math.sin(Math.toRadians(getLookActivation())),
+        "climb", ascent ? Math.min(MAX_VERTICAL_SPEED, getClimbAssist(level) * speed) : 0.0D,
+        "descend", descent ? Math.min(MAX_VERTICAL_SPEED, getDescentSpeed(level) * speed) : 0.0D)));
+  }
+
+  private void climbed(PlayerRef p, MotionResult result) {
+    if (result.velocity() == null) {
+      return;
+    }
+    double total = climbedByKernel.getOrDefault(p.uuid(), 0.0D) + Math.abs(result.velocity().y());
+    if (total >= 1.0D) {
+      addStat(p, "agility.ladder-slide.blocks-climbed", Math.floor(total));
+      total -= Math.floor(total);
+    }
+    climbedByKernel.put(p.uuid(), total);
   }
 
   @Override
@@ -135,6 +166,7 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
         retireControlSession(session);
       }
     }
+    kernel.clear(ID);
     super.unregister();
   }
 
@@ -172,6 +204,9 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
       return;
     }
 
+    if (MotionGrant.live()) {
+      return;
+    }
     PlayerRef p = e.player();
     if (p.isClimbing()) {
       withPlayerThread(p, e, () -> startControl(p));

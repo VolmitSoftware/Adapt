@@ -1,17 +1,24 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -38,6 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * your next punches turn it on the target: Binding roots it, Vanishing hides it and drops what it was after.
  */
 public final class HexPunch extends PairAbility<HexPunch.Config> {
+  private static final String ROOT_SLOT = "root";
   private static final Id BINDING = Id.minecraft("binding_curse");
   private static final Id VANISHING = Id.minecraft("vanishing_curse");
   private static final Id SLOWNESS = Id.minecraft("slowness");
@@ -102,8 +110,11 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
         return Outcome.MISSED;
       }
       hexed.put(player.uuid(), new Hex(curse, byLevel(getConfig().punchesByLevel, use.level())));
-      fx(player.location().add(0, 1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-          .particle(Particles.SOUL, 8, 0, 0.3D, 0, 0.3D, 0.02D);
+      EnchantingCues.layer(player, LayerSpec.of(EnchantingDeclarations.LAYER_HEX_FIST)
+          .value(BINDING.equals(curse) ? 1 : 2));
+      EnchantingCues.play(this, player.location().add(0, 1D, 0), EnchantingDeclarations.CUE_HEX_LIFT, FxArgs.EMPTY, FxPriority.TRANSITION, player,
+          (FxEmitter fx) -> fx
+              .particle(Particles.SOUL, 8, 0, 0.3D, 0, 0.3D, 0.02D));
       return Outcome.INSTANT;
     }
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
@@ -113,11 +124,15 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     }
     if (hex.punches() <= 1) {
       hexed.remove(player.uuid());
+      EnchantingCues.hideLayer(player, EnchantingDeclarations.LAYER_HEX_FIST);
     } else {
       hexed.put(player.uuid(), new Hex(hex.curse(), hex.punches() - 1));
     }
     int ticks = byLevel(getConfig().ticksByLevel, use.level());
-    if (BINDING.equals(hex.curse())) {
+    if (BINDING.equals(hex.curse()) && EnchantingCues.registered()) {
+      AdaptAttributeService.get().applyTimed(target, getId().toString(), ROOT_SLOT, Attributes.MOVEMENT_SPEED, -1D,
+          AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
+    } else if (BINDING.equals(hex.curse())) {
       target.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().rootAmplifier));
       target.setVelocity(new Vec3(0D, 0D, 0D));
     } else {
@@ -126,8 +141,9 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
         mob.setTarget(null);
       }
     }
-    fx(target.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WITCH, 8, 0, 0.4D, 0, 0.3D, 0.02D);
+    EnchantingCues.play(this, target.location().add(0, 1D, 0), EnchantingDeclarations.CUE_HEX_STRIKE, FxArgs.EMPTY, FxPriority.COMBAT, player,
+        (FxEmitter fx) -> fx
+            .particle(Particles.WITCH, 8, 0, 0.4D, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

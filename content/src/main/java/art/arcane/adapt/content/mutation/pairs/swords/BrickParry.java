@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -26,6 +27,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Architect, second ability: a block placed between you and an attacker just before its swing lands
@@ -86,8 +90,8 @@ public final class BrickParry extends PairAbility<BrickParry.Config> {
     }
     Placement placement = placements.remove(player.uuid());
     if (placement != null) {
-      fx(player.location().withPosition(placement.center()), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.CRIT, 10, 0.3D, 0.3D, 0.3D, 0.2D, 0D);
+      cue(player.location().withPosition(placement.center()), new FxCue(SwordsDeclarations.CUE_BRICK_PARRY, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+          .particle(Particles.CRIT, 10, 0.3D, 0.3D, 0.3D, 0.2D, 0D));
     }
     return Outcome.INSTANT;
   }

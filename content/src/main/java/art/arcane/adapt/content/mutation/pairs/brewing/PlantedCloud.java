@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -23,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * holds the cloud's effects are given at its starting radius each second.
  */
 public final class PlantedCloud extends PairAbility<PlantedCloud.Config> {
+  private final CloudFields clouds = new CloudFields();
   private static final int PULSE_TICKS = 20;
   private static final double FULL_RADIUS = 3D;
   private static final double FEET = 3D;
@@ -76,6 +82,8 @@ public final class PlantedCloud extends PairAbility<PlantedCloud.Config> {
     EntityRef cloud = e.cloud();
     Loc center = cloud.location();
     AtomicInteger pulses = new AtomicInteger((int) (byLevel(getConfig().holdMillisByLevel, use.level()) / 50L / PULSE_TICKS));
+    clouds.open(center, FULL_RADIUS, (int) (byLevel(getConfig().holdMillisByLevel, use.level()) / 50L), Rgb.of(0xA070C0),
+        false);
     AtomicReference<TaskHandle> task = new AtomicReference<>();
     task.set(AdaptApi.scheduler().repeatAt(center, () -> {
       boolean held = holding(player, center);
@@ -94,8 +102,10 @@ public final class PlantedCloud extends PairAbility<PlantedCloud.Config> {
           }
         }
       }
-      fx(center.add(0D, 0.3D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-          .ring(Particles.WITCH, FULL_RADIUS, 16, 0D);
+      cue(center.add(0D, 0.3D, 0D), new FxCue(BrewingDeclarations.Cues.CLOUD_DOSE,
+              FxArgs.builder().number("radius", FULL_RADIUS).integer("left", Math.max(0, pulses.get())).build()),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+              .ring(Particles.WITCH, FULL_RADIUS, 16, 0D));
     }, PULSE_TICKS, PULSE_TICKS));
     return Outcome.INSTANT;
   }

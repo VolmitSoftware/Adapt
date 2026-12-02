@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,7 +16,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -77,9 +82,11 @@ public final class TideBinding extends PairAbility<TideBinding.Config> {
     player.setLevel(player.level() - cost);
     e.setCancelled(true);
     AdaptApi.scheduler().runEntity(player, player::updateInventory, 1L);
-    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.BUBBLE, 12, 0, 0, 0, 0.5D, 0.05D)
-        .sound(Sounds.ITEM_TRIDENT_THUNDER, 0.6F, 1.4F);
+    EnchantingCues.play(this, EnchantingCues.menuTop(player), EnchantingDeclarations.CUE_INFUSION,
+        FxArgs.builder().id("p", AdaptParticles.BUBBLE_STREAM.type()).integer("kept", 4).build(), FxPriority.TRANSITION,
+        player, (FxEmitter ignored) -> fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            .particle(Particles.BUBBLE, 12, 0, 0, 0, 0.5D, 0.05D)
+            .sound(Sounds.ITEM_TRIDENT_THUNDER, 0.6F, 1.4F));
     return Outcome.INSTANT;
   }
 

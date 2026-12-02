@@ -80,7 +80,9 @@ public final class HandWraps extends PairAbility<HandWraps.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + byLevel(getConfig().damageByLevel, use.level()));
-    player.inventory().setOffHand(Wraps.withLeft(wraps, Wraps.left(wraps) - 1));
+    ItemRef worn = Wraps.withLeft(wraps, Wraps.left(wraps) - 1);
+    player.inventory().setOffHand(worn);
+    Wraps.show(player, worn);
     return Outcome.INSTANT;
   }
 

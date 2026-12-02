@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,7 +13,10 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -71,6 +77,9 @@ public final class PackLlama extends PairAbility<PackLlama.Config> {
         continue;
       }
       items.remove();
+      if (FlyInPort.current().available()) {
+        FlyInPort.current().fly(item.item().copy(), item.location(), llama, FlyInSpec.SINGLE);
+      }
       ItemEntityRef moved = side.world().dropItem(side.position(), item.item().copy(), (ItemEntityRef prepared) -> {
         prepared.setOwner(player.uuid());
         prepared.setUnlimitedLifetime(true);
@@ -84,7 +93,8 @@ public final class PackLlama extends PairAbility<PackLlama.Config> {
     if (carried == 0) {
       return Outcome.MISSED;
     }
-    fx(side, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.HAPPY_VILLAGER, 4, 0, 0.3D, 0, 0.3D, 0D);
+    cue(side, new FxCue(PickaxesDeclarations.CUE_LLAMA_PACK, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.HAPPY_VILLAGER, 4, 0, 0.3D, 0, 0.3D, 0D));
     return Outcome.INSTANT;
   }
 

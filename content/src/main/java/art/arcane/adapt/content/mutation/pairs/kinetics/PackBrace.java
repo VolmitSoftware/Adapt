@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -26,6 +30,8 @@ import java.util.List;
 
 /** Kinetics leading Taming, third ability: Quake Guard's brace after a smash also goes to your pets nearby. */
 public final class PackBrace extends PairAbility<PackBrace.Config> {
+  private static final Id CUE_BRACE = Id.adapt("kinetics/pack_brace");
+  private static final Id LAYER_BRACE = LayerLook.declare(Id.adapt("kinetics/pack_brace"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
   public PackBrace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_horse_armor"));
   }
@@ -66,7 +72,10 @@ public final class PackBrace extends PairAbility<PackBrace.Config> {
         attributes.applyTimed(pet, getId().toString(), "pack-tough", Attributes.ARMOR_TOUGHNESS,
             guard.getToughness(guardLevel) * share, AttributeOperation.ADD_VALUE, ticks);
       }
-      fx(pet.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).ring(Particles.CLOUD, 0.6D, 8, 0.1D);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(pet, LayerSpec.of(LAYER_BRACE).forTicks((int) ticks));
+      }
+      cue(pet.location(), KineticsKit.cue(CUE_BRACE, this), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.ring(Particles.CLOUD, 0.6D, 8, 0.1D));
     }
     return Outcome.lasting(p, (int) ticks);
   }

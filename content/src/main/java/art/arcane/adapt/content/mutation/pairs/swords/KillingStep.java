@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -27,6 +30,13 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
 
 /**
  * Swords leading Rift, second ability: a sword kill readies a free blink for a few seconds; sneak to blink the way you
@@ -34,6 +44,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class KillingStep extends PairAbility<KillingStep.Config> {
   private final Map<UUID, Long> readyUntil = new ConcurrentHashMap<>();
+  private final KernelGrants step = new KernelGrants(SwordsDeclarations.KERNEL_KILLING_STEP,
+      (PlayerRef player) -> getActiveLevel(player) > 0 ? MotionTuning.ofLevel(getActiveLevel(player)) : null)
+      .onAct((PlayerRef player, MotionResult result) -> readyUntil.remove(player.uuid()));
+  private Subscription stepKey = Subscription.NONE;
 
   public KillingStep(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
@@ -53,10 +67,24 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
     fire(killer, null, killer.location(), false);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    stepKey = BindingRoute.on(this, SwordsDeclarations.BIND_KILLING_STEP, (PlayerRef p) -> activate(p));
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (!e.isSneaking() || readyUntil.isEmpty()) {
+    if (!e.isSneaking()) {
+      return;
+    }
+    if (!BindingRoute.vanilla(e.player(), SwordsDeclarations.BIND_KILLING_STEP)) {
+      return;
+    }
+    activate(e.player());
+  }
+
+  private void activate(PlayerRef player) {
+    if (readyUntil.isEmpty() || step.granted(player)) {
       return;
     }
     Long until = readyUntil.remove(player.uuid());
@@ -74,9 +102,14 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    readyUntil.put(player.uuid(), System.currentTimeMillis() + byLevel(getConfig().readyMillisByLevel, use.level()));
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
-        .particle(Particles.PORTAL, 16, 0.3D, 0.6D, 0.3D, 0.4D, 0D);
+    long readyMillis = byLevel(getConfig().readyMillisByLevel, use.level());
+    readyUntil.put(player.uuid(), System.currentTimeMillis() + readyMillis);
+    step.sync(player);
+    if (step.charge(player, 1)) {
+      AdaptApi.scheduler().runEntity(player, () -> step.charge(player, 0), Math.max(1L, readyMillis / 50L));
+    }
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsPairCues.KILLING_STEP), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.PORTAL, 16, 0.3D, 0.6D, 0.3D, 0.4D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -93,6 +126,13 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
     player.teleport(destination, TeleportCause.PLUGIN);
     RiftBlink.departFx(this, player, origin, destination);
     return true;
+  }
+
+  @Override
+  public void unregister() {
+    stepKey.cancel();
+    step.close();
+    super.unregister();
   }
 
   @ConfigDescription("A sword kill readies a free blink for a few seconds; sneak to blink the way you look.")

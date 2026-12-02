@@ -4,10 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +24,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Loc;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
@@ -35,6 +42,7 @@ public final class PackedSpoil extends PairAbility<PackedSpoil.Config> {
   private static final Id MUD = Id.minecraft("mud");
   private static final Id GRAVEL = Id.minecraft("gravel");
   private static final Id WHEAT = Id.minecraft("wheat");
+  private static final long MERGE_TICKS = 10L;
   private final Map<UUID, Map<Id, Integer>> batches = new ConcurrentHashMap<>();
 
   public PackedSpoil(MutationSlot slot) {
@@ -102,6 +110,18 @@ public final class PackedSpoil extends PairAbility<PackedSpoil.Config> {
       }
       worked = true;
       ItemRef made = AdaptApi.platform().host().items().create(result, amount);
+      if (ExcavationFidelity.flies()) {
+        ItemRef parts = item.copy();
+        if (SAND.equals(type) || CLAY_BALL.equals(type)) {
+          parts.setAmount(Math.min(64, amount * 4));
+        }
+        if (e.items().contains(drop)) {
+          e.items().remove(drop);
+          drop.remove();
+        }
+        mergeInFlight(player, e.block().center(), parts, made);
+        continue;
+      }
       if (e.items().contains(drop)) {
         drop.setItem(made);
       } else {
@@ -109,6 +129,24 @@ public final class PackedSpoil extends PairAbility<PackedSpoil.Config> {
       }
     }
     return worked ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** The raw drops fly up toward the player, close into the worked item halfway, and the worked item flies in. */
+  private void mergeInFlight(PlayerRef player, Loc from, ItemRef parts, ItemRef made) {
+    Loc eye = player.eyeLocation();
+    Loc meet = new Loc(from.world(), (from.x() + eye.x()) / 2D, Math.max(from.y(), eye.y()) + 0.6D,
+        (from.z() + eye.z()) / 2D, 0F, 0F);
+    ExcavationFidelity.flyTo(parts, from, meet, null);
+    AdaptApi.scheduler().runEntity(player, () -> {
+      ExcavationFidelity.cue(this, meet, "spoil_merge", FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter ignored) -> {
+          });
+      if (!ExcavationFidelity.pocket(player, made, meet, Sounds.ENTITY_ITEM_PICKUP)) {
+        for (ItemRef left : player.inventory().addItem(made)) {
+          player.world().dropItemNaturally(player.location().position(), left);
+        }
+      }
+    }, MERGE_TICKS);
   }
 
   @ConfigDescription("Shovel drops arrive worked: sandstone, clay, packed mud and flint.")

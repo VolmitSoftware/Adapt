@@ -6,6 +6,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -16,6 +18,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterRamp;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -87,6 +90,7 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     long now = System.currentTimeMillis();
     int stacks = ramps.hit(p.uuid(), target.uuid(), cap, stacksPerHit(target), getConfig().decayMillis, now);
     HudStatus.duration(p.uuid(), this, now, getConfig().decayMillis, stacks, cap);
+    HunterRamp.reticle(p, target, stacks, cap, getConfig().decayMillis);
 
     double multiplier = HunterRamp.damageMultiplier(stacks, getPerStackBonus(level));
     if (multiplier <= 1.0D) {
@@ -98,9 +102,9 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     xpSilentOn(p, target, getConfig().xpPerRampedHit);
     cue(p, MutationCue.FIGHT);
     if (stacks >= cap) {
-      fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+      cue(target.location().add(0, target.height() * 0.5D, 0), FxCue.of(HunterFidelity.CUE_FOCUS_LOCK), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
           .dustBurst(APEX_RED, 10, 0.35D, 1.3F)
-          .particle(Particles.CRIT, 6, 0, 0.25D, 0, 0.3D, 0.0D);
+          .particle(Particles.CRIT, 6, 0, 0.25D, 0, 0.3D, 0.0D));
     }
   }
 
@@ -132,9 +136,9 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     }
     addStat(killer, "hunter.apex-predator.extra-rolls", 1);
     cue(killer, MutationCue.BOON);
-    fx(victim.location().add(0, victim.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, killer)
+    cue(victim.location().add(0, victim.height() * 0.5D, 0), FxCue.of(HunterFidelity.CUE_APEX_KILL), FxPriority.COMBAT, FxKind.AESTHETIC, killer, (FxEmitter emitter) -> emitter
         .dustBurst(APEX_RED, 14, 0.6D, 1.4F)
-        .particle(Particles.GLOW, 6, 0, 0.5D, 0, 0.4D, 0);
+        .particle(Particles.GLOW, 6, 0, 0.5D, 0, 0.4D, 0));
   }
 
   @Handle
@@ -204,7 +208,15 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     if (level <= 0) {
       return 0;
     }
-    return ramps.hit(owner.uuid(), target.uuid(), getRampCap(level), stacksPerHit(target), getConfig().decayMillis, System.currentTimeMillis());
+    int stacks = ramps.hit(owner.uuid(), target.uuid(), getRampCap(level), stacksPerHit(target), getConfig().decayMillis,
+        System.currentTimeMillis());
+    reticle(owner, target, stacks);
+    return stacks;
+  }
+
+  /** Draws the focus reticle for the player's ramp of {@code stacks} on {@code target}. */
+  public void reticle(PlayerRef player, EntityRef target, int stacks) {
+    HunterRamp.reticle(player, target, stacks, getRampCap(Math.max(1, getActiveLevel(player))), getConfig().decayMillis);
   }
 
   int stacksPerHit(EntityRef target) {

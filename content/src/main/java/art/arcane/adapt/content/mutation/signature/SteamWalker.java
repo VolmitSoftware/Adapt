@@ -1,7 +1,12 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.field.FieldPort;
+import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -17,6 +22,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -158,6 +164,13 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
     e.setCancelled(true);
     pools.add(Spot.of(target));
     target.setType(WATER, true);
+    if (FieldPort.current().available()) {
+      FieldPort.current().open(target.center(), FieldSpec.builder(AdaptIds.EntityStyles.STEAM_POOL, 0.6D)
+          .shape(FieldSpec.Shape.BOX, 1D)
+          .lifetimeTicks(Math.max(1, getConfig().evaporateTicks))
+          .owner(p)
+          .build());
+    }
     if (p.gameMode() != GameMode.CREATIVE) {
       emptyBucket(p);
     }
@@ -271,18 +284,23 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
 
   private void cool(PlayerRef p, BlockRef center, int level) {
     int radius = radius(level);
+    int crusted = 0;
     Map<Long, List<BlockRef>> byChunk = new LinkedHashMap<>();
     for (int dx = -radius; dx <= radius; dx++) {
       for (int dz = -radius; dz <= radius; dz++) {
         BlockRef block = center.relative(dx, 0, dz);
         if (LAVA.equals(block.type()) && !cooled.containsKey(Spot.of(block)) && canBlockPlace(p, block.location())
             && ProtectionProbes.attemptBlockPlaceProbe(p, block)) {
+          if (NetherDeclarations.Blocks.STEAM_CRUST.place(block, Math.max(1, getConfig().cooledTicks))) {
+            crusted++;
+            continue;
+          }
           byChunk.computeIfAbsent(ChunkPos.key(block.x() >> 4, block.z() >> 4), (Long ignored) -> new ArrayList<>())
               .add(block);
         }
       }
     }
-    int cooledNow = 0;
+    int cooledNow = crusted;
     for (List<BlockRef> blocks : byChunk.values()) {
       List<BlockRef> journaled = cool(blocks);
       if (!journaled.isEmpty()) {
@@ -291,7 +309,10 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
       }
     }
     if (cooledNow > 0) {
-      fx(center.center().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, p).burst(Particles.CLOUD, Math.min(8, cooledNow * 2), 0.6D);
+      int puffs = Math.min(8, cooledNow * 2);
+      cue(center.center().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.STEAM_WALKER, FxArgs.builder()
+              .integer("cooled", cooledNow).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
+          (FxEmitter fx) -> fx.burst(Particles.CLOUD, puffs, 0.6D));
     }
   }
 

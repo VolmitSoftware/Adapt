@@ -1,5 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -27,6 +37,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * are more likely to miss too while you keep sprinting.
  */
 public final class FamiliarVolley extends PairAbility<FamiliarVolley.Config> {
+  private static final Id CUE = Id.adapt("agility/familiar_volley");
+  private static final Rgb CLOCK = new Rgb(214, 186, 92);
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
   private final Map<UUID, Map<UUID, Long>> remembered = playerState();
 
@@ -71,6 +83,7 @@ public final class FamiliarVolley extends PairAbility<FamiliarVolley.Config> {
       Map<UUID, Long> known = remembered.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>());
       long now = AgilityMoves.now();
       known.put(shot.shooterId(), now);
+      remember(player, shot.shooter());
       if (known.size() > getConfig().maxRemembered) {
         long memory = byLevel(getConfig().memoryTicksByLevel, Math.max(1, getActiveLevel(player)));
         known.values().removeIf((Long seenAt) -> now - seenAt > memory);
@@ -86,7 +99,19 @@ public final class FamiliarVolley extends PairAbility<FamiliarVolley.Config> {
     }
     e.setCancelled(true);
     AgilityDodge.sidestep(this, use.player(), shot);
+    cue(use.player().location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> { });
     return Outcome.INSTANT;
+  }
+
+  /** Marks the remembered shooter with a faint private clock outline for the dodger while the memory lasts. */
+  private void remember(PlayerRef player, @Nullable EntityRef shooter) {
+    if (shooter == null || !shooter.isValid() || !MarkPort.current().renders(player)) {
+      return;
+    }
+    int memory = (int) byLevel(getConfig().memoryTicksByLevel, Math.max(1, getActiveLevel(player)));
+    MarkPort.current().entity(getId().toString(), shooter.uuid().toString(), player, shooter,
+        MarkStyle.outline(CLOCK).filled(0.08F), memory);
   }
 
   @ConfigDescription("A shooter whose shot you sidestepped misses you more often for a while.")

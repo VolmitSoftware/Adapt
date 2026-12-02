@@ -5,6 +5,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -80,6 +83,7 @@ public final class SavingDraught extends PairAbility<SavingDraught.Config> {
       return Outcome.MISSED;
     }
     List<EffectInstance> effects = Brews.effects(owner.inventory().item(slot));
+    Brews.fly(owner.inventory().item(slot), owner.location().add(0D, 1D, 0D), pet);
     Brews.useUp(owner, slot);
     pet.heal(byLevel(getConfig().healByLevel, use.level()));
     for (EffectInstance effect : effects) {
@@ -89,8 +93,9 @@ public final class SavingDraught extends PairAbility<SavingDraught.Config> {
     }
     readyAt.values().removeIf((Long at) -> at < System.currentTimeMillis());
     readyAt.put(pet.uuid(), System.currentTimeMillis() + byLevel(getConfig().perPetMillisByLevel, use.level()));
-    fx(pet.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-        .particle(Particles.HEART, 5, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    cue(pet.location().add(0D, 0.8D, 0D), FxCue.of(BrewingDeclarations.Cues.BOTTLE_SHATTER), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.HEART, 5, 0.3D, 0.3D, 0.3D, 0D, 0D));
     return Outcome.INSTANT;
   }
 

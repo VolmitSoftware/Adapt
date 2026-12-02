@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -17,6 +20,7 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -37,6 +41,7 @@ import java.util.function.Predicate;
  * you when you drop low and harmful brews at what it is fighting.
  */
 public final class MedicGolem extends PairAbility<MedicGolem.Config> {
+  private static final Id SPLASH_POTION = Id.minecraft("splash_potion");
   private static final Id SPLASH = Id.minecraft("splash_potion");
   private static final Id HARM = Id.minecraft("magic");
   private static final Map<String, Id> HARMFUL = Map.of("poison", Id.minecraft("poison"), "slowness", Id.minecraft("slowness"),
@@ -168,8 +173,13 @@ public final class MedicGolem extends PairAbility<MedicGolem.Config> {
 
   private void splash(PlayerRef owner, MobRef golem, LivingRef at) {
     Vec3 path = at.location().position().subtract(golem.location().position());
-    fx(golem.location().add(0, golem.height(), 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).line(Particles.WITCH, path.x(), path.y(), path.z(), 8);
-    fx(at.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SPLASH, 12, 0.6D);
+    if (Golems.toss(golem, at.location().add(0, 1, 0), AdaptApi.platform().host().items().create(SPLASH_POTION))) {
+      golem.swingHand(Hand.MAIN_HAND);
+    } else {
+      fx(golem.location().add(0, golem.height(), 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).line(Particles.WITCH, path.x(), path.y(), path.z(), 8);
+    }
+    cue(at.location().add(0, 1, 0), new FxCue(Id.adapt("golemancy/medic"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.burst(Particles.SPLASH, 12, 0.6D));
   }
 
   @ConfigDescription("Guardian golems with splash potions in their home chest throw healing at you and harm at their foes.")

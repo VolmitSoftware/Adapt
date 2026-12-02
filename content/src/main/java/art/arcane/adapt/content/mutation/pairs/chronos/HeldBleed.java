@@ -4,6 +4,12 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.Anchor;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -19,7 +25,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -32,9 +37,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * multiplied, when the field lets it go. Witherblade carries the bleed once both lines are mutated.
  */
 public final class HeldBleed extends PairAbility<HeldBleed.Config> {
+  private static final Id CUE = Id.adapt("chronos/held_bleed");
+  private static final Id RELEASE_CUE = Id.adapt("chronos/held_bleed_release");
+
   private static final Id MAGIC = Id.minecraft("magic");
 
-  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, null);
   private final Map<UUID, Paused> paused = new ConcurrentHashMap<>();
   private final ThreadLocal<Boolean> releasing = ThreadLocal.withInitial(() -> false);
 
@@ -45,16 +53,6 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().releaseMultiplierByLevel, level), 2) + "x", 1);
-  }
-
-  @Handle(priority = EventPriority.LOWEST)
-  public void landing(ProjectileHitEvent e) {
-    fields.landing(e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void landed(ProjectileHitEvent e) {
-    fields.landed(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -93,6 +91,7 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
       return fresh;
     });
     held.add(e.damage());
+    held.show(field);
     e.setCancelled(true);
     return Outcome.MISSED;
   }
@@ -107,6 +106,7 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
     if (!paused.remove(held.target.uuid(), held)) {
       return;
     }
+    held.drop();
     LivingRef target = held.target;
     double damage = held.total() * held.multiplier;
     if (damage <= 0D || !target.isValid() || target.isDead() || !held.player.isOnline()) {
@@ -118,8 +118,12 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
     } finally {
       releasing.set(false);
     }
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, held.player)
-        .burst(Particles.DAMAGE_INDICATOR, 8, 0.4D);
+    double hung = target.height() * 0.8D - 1D;
+    FxArgs drops = FxArgs.builder().number("count", Math.max(1, held.pulses())).number("height", hung)
+        .number("mid", hung * 0.5D).build();
+    cue(target.location().add(0D, 1D, 0D), new FxCue(RELEASE_CUE, drops), FxPriority.COMBAT, FxKind.AESTHETIC,
+        held.player, (FxEmitter cueFx) -> cueFx
+        .burst(Particles.DAMAGE_INDICATOR, 8, 0.4D));
   }
 
   /** Bleed held back on one pinned mob. */
@@ -135,8 +139,37 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
       this.multiplier = multiplier;
     }
 
+    private Anchor drops;
+    private int pulses;
+
     private synchronized void add(double damage) {
       total += Math.max(0D, damage);
+      pulses++;
+    }
+
+    /** One more frozen droplet hangs on an anchor beside the mob, where anchors are real. */
+    private synchronized void show(StasisKit.Field field) {
+      FxArgs args = FxArgs.builder().number("count", pulses).number("radius", 0.4D).build();
+      if (drops != null && drops.active()) {
+        drops.update(args);
+        return;
+      }
+      if (AnchorPort.current().available()) {
+        drops = AnchorPort.current().place(target.location().add(0.6D, target.height() * 0.8D, 0D),
+            new AnchorSpec(CUE, target.uuid().toString(), new FxCue(CUE, args), Math.max(1, field.ticks()), false))
+            .orElse(null);
+      }
+    }
+
+    private synchronized void drop() {
+      if (drops != null) {
+        drops.remove();
+        drops = null;
+      }
+    }
+
+    private synchronized int pulses() {
+      return pulses;
     }
 
     private synchronized double total() {

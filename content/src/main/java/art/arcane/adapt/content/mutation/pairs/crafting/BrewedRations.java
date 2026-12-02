@@ -9,11 +9,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
-import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
@@ -137,6 +137,7 @@ public final class BrewedRations extends PairAbility<BrewedRations.Config> {
     List<String> lore = new ArrayList<>(rations.lore());
     lore.add(TextFormat.AQUA + carried.type().path().replace('_', ' ') + " " + TextFormat.GRAY + Format.duration(ticks * 50L, 0));
     rations.setLore(lore);
+    ItemVariants.apply(rations, ItemVariants.BREWED_RATIONS);
     return rations;
   }
 

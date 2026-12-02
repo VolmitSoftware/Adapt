@@ -31,6 +31,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
 
 /**
  * Crafting leading Herbalism, first ability: a hoe you craft can roll Masterwork reach, and a reach hoe makes Harvest
@@ -111,14 +113,25 @@ public final class GardenersMasterwork extends PairAbility<GardenersMasterwork.C
       return Outcome.MISSED;
     }
     int ripe = 0;
+    PlayerRef player = use.player();
+    boolean staged = BreakWavePort.current().available();
+    List<BlockRef> sweep = new ArrayList<>();
     for (int x = -radius; x <= radius; x++) {
       for (int z = -radius; z <= radius; z++) {
         BlockRef cell = center.relative(x, 0, z);
         if ((x != 0 || z != 0) && HerbalismHarvest.isMature(cell)) {
           ripe++;
-          PlayerRef player = use.player();
+          if (staged) {
+            sweep.add(cell);
+            continue;
+          }
           AdaptApi.scheduler().runAt(cell.location(), () -> harvest.harvest(player, cell, hoe), 1 + ripe % 4);
         }
+      }
+    }
+    if (!sweep.isEmpty() && !SwordsMachete.wave(player, sweep, (BlockRef cell) -> harvest.harvest(player, cell, hoe))) {
+      for (BlockRef cell : sweep) {
+        AdaptApi.scheduler().runAt(cell.location(), () -> harvest.harvest(player, cell, hoe), 1);
       }
     }
     return ripe > 0 ? Outcome.INSTANT : Outcome.MISSED;

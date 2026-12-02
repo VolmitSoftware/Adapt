@@ -75,6 +75,7 @@ class TragoulBloodPactHitOrderTest extends AdaptTestBase {
   private static PlayerRef player() {
     PlayerRef player = mock(PlayerRef.class);
     WorldRef world = mock(WorldRef.class);
+    when(world.uid()).thenReturn(UUID.randomUUID());
     when(player.uuid()).thenReturn(UUID.randomUUID());
     when(player.health()).thenReturn(200D);
     when(player.location()).thenAnswer(invocation -> new Loc(world, 0D, 100D, 0D));

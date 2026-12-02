@@ -4,6 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -57,7 +61,9 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
     double speed = Math.min(getConfig().maxSpeedShare, strider.velocity().withY(0D).length() / getConfig().fullSpeed);
     e.setDamage((e.damage() * (1D + (speed * getConfig().speedDamageShare))) + byLevel(getConfig().fireDamageByLevel, use.level()));
     NetherMagmaRetort.burn(target, getConfig().burnTicks);
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.FLAME, 8, 0.4D);
+    cue(target.location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.STRIDER_CHARGE, FxArgs.builder()
+            .number("speed", speed).entity("rider", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fx) -> fx.burst(Particles.FLAME, 8, 0.4D));
     return Outcome.INSTANT;
   }
 

@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -10,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,6 +26,8 @@ import art.arcane.adapt.platform.value.Id;
  * Resistance as Stone Skin's tiers give.
  */
 public final class PetrifiedEscape extends PairAbility<PetrifiedEscape.Config> {
+  private static final Id CUE = Id.adapt("rift/petrified_escape");
+
   private static final Id RESISTANCE = Id.minecraft("resistance");
 
   public PetrifiedEscape(MutationSlot slot) {
@@ -48,9 +53,11 @@ public final class PetrifiedEscape extends PairAbility<PetrifiedEscape.Config> {
     PlayerRef player = use.player();
     player.addEffect(EffectInstance.of(RESISTANCE, Math.max(1, getConfig().durationTicks), stacks(use.level()) - 1)
         .withParticles(false));
-    fx(use.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+    RiftFidelity.layer(player, RiftFidelity.STONE_LAYER, stacks(use.level()), null,
+        Math.max(1, getConfig().durationTicks));
+    cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter cueFx) -> cueFx
         .dome(Particles.CLOUD, 1.2D, 12)
-        .dustRing(0.9D, 12, 1.0F);
+        .dustRing(0.9D, 12, 1.0F));
     return Outcome.INSTANT;
   }
 

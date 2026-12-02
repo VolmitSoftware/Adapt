@@ -28,16 +28,24 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -86,6 +94,12 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     setIcon(Id.minecraft("mushroom_stew"));
     setInterval(getConfig().setInterval);
     states = new ConcurrentHashMap<>();
+    MotionLedger.onReset(this, (StealthSpeed self, PlayerRef player) -> {
+      RuntimeState state = self.states.get(player.uuid());
+      if (state != null) {
+        state.kernelGranted = false;
+      }
+    });
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("leather_boots"))
         .key("challenge_stealth_speed_5k")
@@ -192,10 +206,13 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     } else {
       double levelFactor = getLevelPercent(p);
       applyBoost(p, state, computeSneakScalar(p, levelFactor, crawling), now);
-      applyAutoStepDown(p, state, now);
+      if (!grantStepKernel(p, state)) {
+        applyAutoStepDown(p, state, now);
+      }
 
       if (isMovingHorizontally(p, getConfig().movementVelocityThreshold)) {
-        if (getConfig().showSoulParticles && preferenceEnabled(p, PARTICLES) && (ThreadLocalRandom.current().nextDouble() < getConfig().soulParticleChance)) {
+        if (!UnarmedFx.registered() && getConfig().showSoulParticles && preferenceEnabled(p, PARTICLES)
+            && ThreadLocalRandom.current().nextDouble() < getConfig().soulParticleChance) {
           fx(p.location().add(0, getConfig().soulParticleYOffset, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
               .particle(crawling ? Particles.ASH : Particles.SOUL, 1, 0, 0, 0, 0.12D, 0);
         }
@@ -223,10 +240,13 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
       long cooldown = Math.max(0, getConfig().activationSoundCooldownMs);
       if (cooldown <= 0 || now - state.lastSoundMillis >= cooldown) {
         Vec3 back = p.location().direction().withY(0).multiply(-1);
-        fx(p.location().add(0, 0.15D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .particle(Particles.SOUL, 6, back.x() * 0.3D, 0.1D, back.z() * 0.3D, 0.15D, 0.02D)
-            .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.2D, 0.01D)
-            .chord(Sounds.PARTICLE_SOUL_ESCAPE, getConfig().activationSoundVolume, getConfig().activationSoundPitch, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.3F, 1.4F);
+        cue(p.location().add(0, 0.15D, 0), new FxCue(StealthDeclarations.cue("sneak_start"), FxArgs.builder()
+                .vector("direction", back.multiply(-1)).number("volume", getConfig().activationSoundVolume)
+                .number("pitch", getConfig().activationSoundPitch).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+            (FxEmitter fx) -> fx
+                .particle(Particles.SOUL, 6, back.x() * 0.3D, 0.1D, back.z() * 0.3D, 0.15D, 0.02D)
+                .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.2D, 0.01D)
+                .chord(Sounds.PARTICLE_SOUL_ESCAPE, getConfig().activationSoundVolume, getConfig().activationSoundPitch, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.3F, 1.4F));
         state.lastSoundMillis = now;
       }
     }
@@ -236,7 +256,8 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
       state.appliedSneakScalar = sneakScalar;
     }
 
-    boolean wantStepHeight = getConfig().enableAutoStep && getConfig().enableAutoStepUp && preferenceEnabled(p, STEP_UP);
+    boolean wantStepHeight = getConfig().enableAutoStep && getConfig().enableAutoStepUp && preferenceEnabled(p, STEP_UP)
+        && !MotionLedger.port().available();
     if (wantStepHeight && !state.stepHeightApplied) {
       attributes.apply(p, getId().toString(), SLOT_STEP, Attributes.STEP_HEIGHT, Math.max(0, getConfig().stepHeightBonus), AttributeOperation.ADD_VALUE);
       state.stepHeightApplied = true;
@@ -246,7 +267,31 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     }
   }
 
+  /**
+   * Where movement is predicted, the steps are the client's own kernel: granted once per session with the player's
+   * step preferences, and the server stops teleporting. False where it is not.
+   */
+  private boolean grantStepKernel(PlayerRef p, RuntimeState state) {
+    MotionPort motion = MotionLedger.port();
+    if (!motion.available()) {
+      return false;
+    }
+    if (!state.kernelGranted) {
+      boolean up = getConfig().enableAutoStep && getConfig().enableAutoStepUp && preferenceEnabled(p, STEP_UP);
+      boolean down = getConfig().enableAutoStep && getConfig().enableAutoStepDown && preferenceEnabled(p, STEP_DOWN);
+      motion.grant(p, StealthDeclarations.STEP_KERNEL, new MotionTuning(getActiveLevel(p), Map.of(
+          "stepUp", up ? 1D : 0D, "stepDown", down ? 1D : 0D, "push", getConfig().autoStepForwardPush,
+          "probe", getConfig().autoStepProbeDistance)));
+      state.kernelGranted = true;
+    }
+    return true;
+  }
+
   private void clearBoost(PlayerRef p, RuntimeState state) {
+    if (state.kernelGranted) {
+      MotionLedger.port().revoke(p, StealthDeclarations.STEP_KERNEL);
+      state.kernelGranted = false;
+    }
     if (!state.boosting) {
       return;
     }
@@ -522,6 +567,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     private boolean boosting;
     private double appliedSneakScalar;
     private boolean stepHeightApplied;
+    private boolean kernelGranted;
     private long lastSoundMillis;
     private long lastStatMillis;
     private long lastStepMillis;

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -23,6 +27,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
@@ -33,8 +38,10 @@ import java.util.UUID;
  * speed for a while, and an air dash aimed at it gives its charge back.
  */
 public final class RunItDown extends PairAbility<RunItDown.Config> {
+  private static final Id CUE_CHASE = Id.adapt("agility/run_it_down");
+  private static final Rgb HUNT = new Rgb(200, 60, 40);
   private static final String SLOT = "run-it-down";
-  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watchesDash, this::onDash);
   private final Map<UUID, Trail> trails = playerState();
 
   public RunItDown(MutationSlot slot) {
@@ -70,17 +77,22 @@ public final class RunItDown extends PairAbility<RunItDown.Config> {
 
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    if (trails.containsKey(e.player().uuid())) {
-      dashes.before(e);
-    }
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+    dashes.after(e);
+  }
+
+  private boolean watchesDash(PlayerRef player) {
+    return trails.containsKey(player.uuid());
+  }
+
+  private void onDash(PlayerRef player) {
     Trail trail = trails.get(player.uuid());
     int level = getActiveLevel(player);
-    if (!dashes.dashed(e) || trail == null || level <= 0 || !fresh(trail) || !toward(player, trail.quarry())
+    if (trail == null || level <= 0 || !fresh(trail) || !toward(player, trail.quarry())
         || trail.rearms() >= byLevel(getConfig().rearmsByLevel, level)) {
       return;
     }
@@ -106,7 +118,10 @@ public final class RunItDown extends PairAbility<RunItDown.Config> {
     long ticks = byLevel(getConfig().holdTicksByLevel, use.level());
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MOVEMENT_SPEED, gap,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    if (MarkPort.current().renders(player)) {
+      MarkPort.current().entity(getId().toString(), "quarry", player, trail.quarry(), MarkStyle.outline(HUNT), (int) ticks);
+    }
+    cue(player, new FxCue(CUE_CHASE, AgilityMoves.args(this).color("tint", HUNT).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
     return Outcome.lasting(player, (int) ticks);
   }
 

@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -82,11 +83,12 @@ public class RiftVisage extends SimpleAdaptation<RiftVisage.Config> {
 
   public static void aversionFx(Adaptation<?> owner, EntityRef enderman, PlayerRef player) {
     Loc eye = enderman.location().add(0, 1.5, 0);
-    Fx.now(owner, eye, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+    RiftCues.play(owner, eye, RiftCues.VISAGE, FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 4, 0.2)
-        .sound(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3f, 0.7f);
-    Fx.now(owner, player, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
-        .particle(Particles.REVERSE_PORTAL, 2, 0, 1.0, 0, 0.2, 0.02);
+        .sound(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3f, 0.7f));
+    RiftCues.play(owner, player, RiftCues.VISAGE, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter cueFx) -> cueFx
+        .particle(Particles.REVERSE_PORTAL, 2, 0, 1.0, 0, 0.2, 0.02));
   }
 
   @ConfigDescription("Prevents Endermen from becoming aggressive when you carry Enderpearls.")

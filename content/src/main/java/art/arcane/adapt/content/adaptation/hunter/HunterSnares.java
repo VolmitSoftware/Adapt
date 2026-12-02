@@ -1,9 +1,16 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -33,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.IntUnaryOperator;
 
@@ -46,6 +54,8 @@ public final class HunterSnares {
   private final Adaptation<?> owner;
   /** Told the owner and the mob each time any hunter snare roots or catches something. */
   public static final List<BiConsumer<PlayerRef, LivingRef>> CATCH_LISTENERS = new CopyOnWriteArrayList<>();
+  /** Tests that light a placed snare block's ember state for its owner, as Ember Snare does in the Nether. */
+  public static final List<BiPredicate<PlayerRef, Loc>> EMBER = new CopyOnWriteArrayList<>();
   private final BiConsumer<PlayerRef, LivingRef> onSnared;
   private final List<Snare> snares = new CopyOnWriteArrayList<>();
   private final Capture capture;
@@ -73,18 +83,21 @@ public final class HunterSnares {
   }
 
   public static ItemRef buildSnareItem(int amount) {
-    ItemRef item = AdaptApi.platform().host().items().create(TRIPWIRE_HOOK, amount);
+    boolean registered = Declarations.registered();
+    ItemRef item = registered ? HunterSnareLine.ITEM.create(amount) : AdaptApi.platform().host().items().create(TRIPWIRE_HOOK, amount);
     item.setDisplayName(TextFormat.GREEN + Text.key("adapt.hunter.snare_line.item").resolve());
     item.data().set(SNARE_ITEM_KEY, (byte) 1);
-    ItemArt.applyLook(item, "snare_line");
+    if (!registered) {
+      ItemArt.applyLook(item, "snare_line");
+    }
     return item;
   }
 
   public static boolean isSnareItem(ItemRef item) {
-    if (item == null || item.isEmpty() || !item.type().equals(TRIPWIRE_HOOK)) {
+    if (item == null || item.isEmpty()) {
       return false;
     }
-    return item.data().has(SNARE_ITEM_KEY);
+    return HunterSnareLine.ITEM.id().equals(item.type()) || item.type().equals(TRIPWIRE_HOOK) && item.data().has(SNARE_ITEM_KEY);
   }
 
   /**
@@ -140,7 +153,8 @@ public final class HunterSnares {
         chargesForLevel.applyAsInt(level),
         rootTicksForLevel.applyAsInt(level),
         level,
-        now + (settings.snareLifetimeTicks() * 50L));
+        now + (settings.snareLifetimeTicks() * 50L),
+        placeBlock(p, snareLocation, settings.snareLifetimeTicks()));
     snares.add(snare);
     publishSnares(p.uuid(), settings);
 
@@ -209,7 +223,9 @@ public final class HunterSnares {
     }
 
     double radius = settings.triggerRadius();
-    HunterSnareLine.snareArmedFx(owner, snare.location, radius);
+    if (!snare.block) {
+      HunterSnareLine.snareArmedFx(owner, snare.location, radius);
+    }
 
     int budget = Math.max(1, settings.maxTargetsPerScan());
     int scheduled = 0;
@@ -262,6 +278,7 @@ public final class HunterSnares {
     }
     monster.setVelocity(Vec3.ZERO);
 
+    spring(snare, monster);
     HunterSnareLine.snaredFx(owner, monster);
 
     PlayerRef player = AdaptApi.platform().host().player(snare.owner);
@@ -292,6 +309,7 @@ public final class HunterSnares {
       snares.add(snare);
       return;
     }
+    spring(snare, creature);
     HunterSnareLine.snaredFx(owner, creature);
     emitSnareBreak(snare);
     publishSnares(snare.owner, settings);
@@ -302,7 +320,52 @@ public final class HunterSnares {
     });
   }
 
+  /** The registered snare block at the snare, which removes itself after {@code lifetimeTicks}; false elsewhere. */
+  private static boolean placeBlock(PlayerRef owner, Loc location, long lifetimeTicks) {
+    WorldRef world = location.world();
+    if (world == null || !HunterFidelity.registered()) {
+      return false;
+    }
+    BlockRef block = world.blockAt(location);
+    if (!block.isAir() || !HunterFidelity.SNARE.place(block, (int) Math.min(Integer.MAX_VALUE, lifetimeTicks))) {
+      return false;
+    }
+    for (BiPredicate<PlayerRef, Loc> ember : EMBER) {
+      if (ember.test(owner, location)) {
+        HunterFidelity.SNARE.setState(block, "ember", 1);
+        break;
+      }
+    }
+    return true;
+  }
+
+  /** Shuts the snare block's jaws on the creature with a snap and a tether back to the block. */
+  private void spring(Snare snare, LivingRef creature) {
+    if (!snare.block) {
+      return;
+    }
+    AdaptApi.scheduler().runAt(snare.location, () -> {
+      BlockRef block = snare.location.world().blockAt(snare.location);
+      if (HunterFidelity.SNARE.is(block)) {
+        HunterFidelity.SNARE.setState(block, "sprung", 1);
+      }
+    });
+    Fx.cue(owner, creature, new FxCue(HunterFidelity.CUE_SNARE_SNAP, FxArgs.builder()
+            .vector("anchor", snare.location.position())
+            .integer("ticks", snare.rootDurationTicks)
+            .build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
+        (FxEmitter emitter) -> emitter.sound(HunterFidelity.SOUND_SNARE_SNAP, 0.8F, 1.0F));
+  }
+
   private void emitSnareBreak(Snare snare) {
+    if (snare.block) {
+      AdaptApi.scheduler().runAt(snare.location, () -> {
+        BlockRef block = snare.location.world().blockAt(snare.location);
+        if (HunterFidelity.SNARE.is(block)) {
+          HunterFidelity.SNARE.remove(block);
+        }
+      });
+    }
     AdaptApi.scheduler().runAt(snare.location, () -> HunterSnareLine.snareBrokenFx(owner, AdaptApi.platform().host().player(snare.owner), snare.location));
   }
 
@@ -314,8 +377,11 @@ public final class HunterSnares {
     private final int level;
     private final long expiresAt;
     private final Map<UUID, Long> rearmUntil;
+    private final boolean block;
 
-    private Snare(UUID owner, Loc location, int charges, int rootDurationTicks, int level, long expiresAt) {
+    private Snare(UUID owner, Loc location, int charges, int rootDurationTicks, int level, long expiresAt,
+                  boolean block) {
+      this.block = block;
       this.owner = owner;
       this.location = location;
       this.charges = new AtomicInteger(Math.max(1, charges));

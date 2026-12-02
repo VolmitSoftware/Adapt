@@ -1,28 +1,34 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxeWood;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
-import art.arcane.adapt.api.world.BonusBreaks;
-import art.arcane.adapt.api.world.BuildBatch;
-import art.arcane.adapt.api.world.BuildBatches;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -35,7 +41,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -122,6 +127,10 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     if (!player.isOnline() || !player.world().uid().equals(origin.world().uid())) {
       return;
     }
+    cue(origin.center(), new FxCue(AxesDeclarations.CUE_FOREST_KEEPER, FxArgs.builder()
+            .vector("from", player.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+        });
     replant(player, origin, sapling);
     grow(player, origin, level);
   }
@@ -135,6 +144,10 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     BlockStateRef state = items.blockState(sapling);
     if (state == null || state.isAir()) {
       return;
+    }
+    FlyInPort flyIn = FlyInPort.current();
+    if (flyIn.available()) {
+      flyIn.fly(items.create(sapling, 1), player.eyeLocation(), spot.center(), FlyInSpec.SINGLE);
     }
     BuildBatches.start(BuildBatch.of(this, player).limit(1).pace(1)
         .place(spot, state, items.create(sapling, 1)).build());
@@ -182,6 +195,10 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     }
     block.setState(state.with(STAGE, "1"), true);
     XpProvenance.recordBonemeal(block);
+    TimePort time = TimePort.current();
+    if (time.blocksAvailable() && !time.exempt(block)) {
+      time.accelerate(block, getConfig().tickFactor, getConfig().tickBoostTicks);
+    }
     fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).particle(Particles.HAPPY_VILLAGER, 4, 0.3D, 0.3D, 0.3D, 0D, 0D);
     return true;
   }
@@ -223,6 +240,10 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     int radiusAtTopLevel = 12;
     @ConfigDoc(value = "Blocks above and below the stump searched for saplings.", impact = "Higher values reach saplings on slopes, at more cost per fell.")
     int heightRange = 2;
+    @ConfigDoc(value = "Random-tick speed-up on aged saplings on modded servers.", impact = "Higher values make them grow on faster.")
+    double tickFactor = 4D;
+    @ConfigDoc(value = "Ticks the sapling speed-up lasts on modded servers.", impact = "Higher values keep saplings growing fast longer.")
+    int tickBoostTicks = 200;
     @ConfigDoc(value = "Ticks after the first log before the stump is replanted, once the tree has fallen.", impact = "Raise it if saplings from the leaves arrive late.")
     int delayTicks = 3;
     @ConfigDoc(value = "Cooldown after a tree is tended, in milliseconds.", impact = "Higher values leave more trees untended.")

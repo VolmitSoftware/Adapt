@@ -4,15 +4,22 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -72,17 +79,25 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
       return;
     }
     loosed.put(player.uuid(), now);
+    HudStatus.cooldown(player, this, getConfig().looseIntervalTicks * 50L);
     int level = getActiveLevel(player);
     player.inventory().removeItem(BONE, 1);
     Vec3 aim = player.eyeLocation().direction().normalize().multiply(getConfig().boneSpeed);
     double damage = getConfig().arrowDamage * byLevel(getConfig().damageShareByLevel, level);
-    player.launchProjectile(ArrowShots.ARROW, (ProjectileRef bone) -> {
+    ProjectileRef loosedBone = player.launchProjectile(ArrowShots.ARROW, (ProjectileRef bone) -> {
       bone.setVelocity(aim);
       bone.setDamage(damage);
       bone.setPickupRule(ArrowPickup.DISALLOWED);
       BONES.set(bone, true);
     });
-    fx(player.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.WHITE_ASH, 6, 0.2D);
+    if (loosedBone != null) {
+      RangedFidelity.seek(loosedBone, null, BoltSpec.builder(RangedFidelity.STYLE_BONE_BOLT)
+          .damage(damage)
+          .trail(Id.adapt("bone_shard"))
+          .build(), 0.0D);
+    }
+    cue(player.eyeLocation(), FxCue.of(RangedPairCues.MARROW_LOOSE), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.WHITE_ASH, 6, 0.2D));
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -110,7 +125,8 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
     double drain = byLevel(getConfig().drainByLevel, use.level());
     e.setDamage(e.damage() + drain);
     player.regainHealth(drain, EntityRegainHealthEvent.Reason.MAGIC);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    cue(target, new FxCue(RangedPairCues.MARROW_ARROWS, FxArgs.builder().entity("drinker", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

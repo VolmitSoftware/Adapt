@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -40,6 +43,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BackpackItem;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -64,6 +68,7 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.api.viewer.MenuPort;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
@@ -80,6 +85,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
+import java.util.HashSet;
+import java.util.Set;
+import org.jetbrains.annotations.Nullable;
 
 
 /**
@@ -114,9 +126,51 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   private static final long OPEN_COOLDOWN_MILLIS = 200L;
 
   private final ConcurrentMap<UUID, BackpackView> views = new ConcurrentHashMap<>();
+  private final ConcurrentMap<UUID, String> menus = new ConcurrentHashMap<>();
   private final ConcurrentMap<StorageView, BackpackView> windows = new ConcurrentHashMap<>();
   private final Cooldowns declineCd = cooldowns();
   private final Cooldowns openCd = cooldowns();
+
+  private final Set<UUID> wearing = ConcurrentHashMap.newKeySet();
+
+  /** Shows a backpack carried on the hotbar or worn in the chest slot on the wearer's back. */
+  @Override
+  public void onTick() {
+    Set<UUID> online = new HashSet<>();
+    for (PlayerRef p : AdaptApi.platform().host().onlinePlayers()) {
+      online.add(p.uuid());
+      AdaptApi.scheduler().runEntity(p, () -> showWorn(p));
+    }
+    wearing.retainAll(online);
+  }
+
+  @Override
+  public boolean hasTickDemand() {
+    return LayerPort.current().available();
+  }
+
+  private void showWorn(PlayerRef p) {
+    ItemRef worn = getActiveLevel(p) > 0 ? wornBackpack(p) : null;
+    if (worn != null && FidelityKit.carried(p, CraftingDeclarations.LAYER_BACKPACK, worn, 0, 0)) {
+      wearing.add(p.uuid());
+    } else if (wearing.remove(p.uuid())) {
+      FidelityKit.hide(p, CraftingDeclarations.LAYER_BACKPACK);
+    }
+  }
+
+  private static @Nullable ItemRef wornBackpack(PlayerRef p) {
+    ItemRef chest = p.inventory().armor(EquipmentSlot.CHEST);
+    if (BackpackItem.isBackpack(chest)) {
+      return chest;
+    }
+    for (int slot = 0; slot < 9; slot++) {
+      ItemRef stack = p.inventory().item(slot);
+      if (BackpackItem.isBackpack(stack)) {
+        return stack;
+      }
+    }
+    return null;
+  }
 
   public CraftingBackpacks() {
     super(ID);
@@ -130,7 +184,8 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     // A real registered recipe is what makes the mode cycle consume exactly one
     // backpack and hand back exactly one. A result injected onto a matrix that
     // matches no recipe is taken for free, which duplicates the input.
-    registerRecipe(RecipeSpec.shapeless(CYCLE_RECIPE, List.of(Ingredient.of(BUNDLE)), template()));
+    registerRecipe(RecipeSpec.shapeless(CYCLE_RECIPE, List.of(Ingredient.of(Declarations.registered() ? BackpackItem.ITEM.id() : BUNDLE)),
+        template()));
     AdaptAdvancement backpacksCrafted = AdaptAdvancement.builder().key("challenge_crafting_backpack_25").icon(BUNDLE).title(Text.key("adapt.advancement.challenge_crafting_backpack_25.title")).description(Text.key("adapt.advancement.challenge_crafting_backpack_25.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
     registerAdvancement(backpacksCrafted);
     registerMilestone(backpacksCrafted.key(), "crafting.backpacks.bundles-crafted", 25, 300);
@@ -253,6 +308,9 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     BackpackItem.Mode mode = BackpackItem.Mode.parse(data.getMode());
     int capacity = capacity();
     String id = ensureIdentity(p, hand, data, mode, capacity, stored);
+    if (mode == BackpackItem.Mode.SLOTS && openMenu(p, hand, id, capacity, stored)) {
+      return;
+    }
     BackpackView view = mode == BackpackItem.Mode.BUNDLE
         ? openBundleView(id, capacity, stored)
         : openSlotView(p, id, capacity, stored);
@@ -275,10 +333,95 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     view.stored = null;
     view.kept = null;
 
-    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-        .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.01D)
-        .chord(Sounds.ITEM_BUNDLE_INSERT, 0.5f, 1.2f, Sounds.BLOCK_WOOL_PLACE, 0.4f, 1.1f);
+    look(hand, view.mode, data.getUsed(), view.capacity, true);
+    cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.01D)
+            .chord(Sounds.ITEM_BUNDLE_INSERT, 0.5f, 1.2f, Sounds.BLOCK_WOOL_PLACE, 0.4f, 1.1f));
     Mutations.landed(this, p);
+  }
+
+  /**
+   * Opens a slot-mode backpack as its own registered menu where the platform has one. The stored contents fill it and
+   * go back onto the backpack when it closes, through the same ceiling and identity checks as the chest view.
+   */
+  private boolean openMenu(PlayerRef p, ItemRef hand, String id, int capacity, ItemRef[] stored) {
+    MenuPort port = MenuPort.current();
+    if (!port.available() || capacity % ChestMenu.COLUMNS != 0) {
+      return false;
+    }
+    int rows = Math.max(1, Math.min(6, capacity / ChestMenu.COLUMNS));
+    List<ItemRef> contents = new ArrayList<>(capacity);
+    for (int index = 0; index < capacity; index++) {
+      ItemRef item = index < stored.length ? stored[index] : null;
+      contents.add(item == null ? items().empty() : item);
+    }
+    if (menus.putIfAbsent(p.uuid(), id) != null) {
+      return true;
+    }
+    if (!port.open(p, CraftingDeclarations.backpackMenu(rows), Text.key("adapt.items.backpack.name").resolve(),
+        contents, (List<ItemRef> closed) -> menuClosed(p, id, capacity, closed))) {
+      menus.remove(p.uuid(), id);
+      return false;
+    }
+    look(hand, BackpackItem.Mode.SLOTS, BackpackItem.countStored(stored), capacity, true);
+    cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.01D)
+            .chord(Sounds.ITEM_BUNDLE_INSERT, 0.5f, 1.2f, Sounds.BLOCK_WOOL_PLACE, 0.4f, 1.1f));
+    Mutations.landed(this, p);
+    return true;
+  }
+
+  private void menuClosed(PlayerRef p, String id, int capacity, List<ItemRef> closed) {
+    if (!menus.remove(p.uuid(), id)) {
+      return;
+    }
+    ItemRef[] contents = new ItemRef[capacity];
+    for (int index = 0; index < closed.size(); index++) {
+      ItemRef item = closed.get(index);
+      if (index < capacity) {
+        contents[index] = isEmpty(item) ? null : item;
+      } else if (!isEmpty(item)) {
+        deliver(p, item);
+      }
+    }
+    List<ItemRef> evicted = new ArrayList<>();
+    contents = trimToCeiling(contents, getConfig().maxStoredBytes, evicted);
+    int used = BackpackItem.countStored(contents);
+    int slot = BackpackItem.identitySlot(contents(p.inventory()), id);
+    if (slot < 0) {
+      AdaptApi.log().warn("Backpack " + id + " left " + p.uuid() + " while open; returning its contents.");
+      for (ItemRef stack : contents) {
+        deliver(p, stack);
+      }
+    } else {
+      ItemRef backing = p.inventory().item(slot);
+      if (backing != null && !backing.isEmpty()) {
+        BackpackItem.write(backing, BackpackItem.Data.of(id, BackpackItem.Mode.SLOTS, capacity, used), contents);
+        look(backing, BackpackItem.Mode.SLOTS, used, capacity, false);
+      }
+    }
+    for (ItemRef stack : evicted) {
+      deliver(p, stack);
+    }
+    if (p.isOnline()) {
+      cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_CLOSE), FxPriority.TRANSITION, FxKind.AESTHETIC,
+          p, (FxEmitter emitter) -> {
+          });
+    }
+  }
+
+  /** Whether a click would move the backpack whose menu is open. */
+  private static boolean movesBacking(PlayerRef p, String id, InventoryClickEvent e) {
+    if (isBacking(e.currentItem(), id) || isBacking(e.cursor(), id)) {
+      return true;
+    }
+    if (e.click() == ClickKind.NUMBER_KEY && e.hotbarButton() >= 0
+        && isBacking(p.inventory().item(e.hotbarButton()), id)) {
+      return true;
+    }
+    return e.click() == ClickKind.SWAP_OFFHAND && isBacking(p.inventory().offHand(), id);
   }
 
   /**
@@ -413,6 +556,13 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     PlayerRef p = e.player();
 
     BackpackView view = viewOf(p);
+    String menu = menus.get(p.uuid());
+    if (menu != null && view == null) {
+      if (movesBacking(p, menu, e)) {
+        e.setCancelled(true);
+      }
+      return;
+    }
     if (view == null) {
       if (suppressesVanillaBundling(
           BackpackItem.isBackpack(e.cursor()),
@@ -601,6 +751,9 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
 
     view.heap = BackpackItem.deposit(view.heap, detach(cursor), accepted);
+    cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_INSERT), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> {
+        });
     ItemRef remainder = cursor.copy();
     remainder.setAmount(cursor.amount() - accepted);
     p.inventory().setCursor(remainder.amount() <= 0 ? items().empty() : remainder);
@@ -815,10 +968,26 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     // Mutated in place rather than swapped back through the inventory so a
     // death drop snapshot taken from this same stack still carries the write.
     BackpackItem.write(backing, BackpackItem.Data.of(view.backpackId, view.mode, view.capacity, used), contents);
+    look(backing, view.mode, used, view.capacity, views.get(p.uuid()) == view);
     view.storedBytes = BackpackItem.storedBytes(backing);
     for (ItemRef stack : evicted) {
       deliver(p, stack);
     }
+  }
+
+  /**
+   * Shows the backpack's mode, fill and flap on its model where clients draw item variants; the flap stays open while
+   * its window is.
+   */
+  private static void look(ItemRef backpack, BackpackItem.Mode mode, int used, int capacity, boolean open) {
+    if (!ItemVariants.live()) {
+      return;
+    }
+    boolean bundle = mode == BackpackItem.Mode.BUNDLE;
+    int room = Math.max(1, bundle ? BackpackItem.capacityWeight(BackpackItem.snapCapacity(capacity))
+        : BackpackItem.snapCapacity(capacity));
+    int fill = used <= 0 ? 0 : Math.min(3, 1 + (int) Math.floor(2.999D * used / room));
+    ItemVariants.apply(backpack, ItemVariants.backpack(bundle, fill, open));
   }
 
   private static ItemRef[] slotContents(InventoryRef inventory) {
@@ -872,6 +1041,11 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
 
     persist(p, view);
+    if (p.isOnline()) {
+      cue(p.eyeLocation(), FxCue.of(CraftingDeclarations.CUE_BACKPACK_CLOSE), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter emitter) -> {
+          });
+    }
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -886,32 +1060,40 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemHeldEvent e) {
-    if (views.containsKey(e.player().uuid())) {
+    if (views.containsKey(e.player().uuid()) || menus.containsKey(e.player().uuid())) {
       e.player().closeInventory();
     }
   }
 
   @Handle
   public void on(PlayerDropItemEvent e) {
-    BackpackView view = views.get(e.player().uuid());
-    if (view != null && isBacking(e.itemDrop().item(), view.backpackId)) {
+    String id = backingId(e.player());
+    if (id != null && isBacking(e.itemDrop().item(), id)) {
       e.setCancelled(true);
     }
   }
 
   @Handle
   public void on(PlayerSwapHandItemsEvent e) {
-    BackpackView view = views.get(e.player().uuid());
-    if (view == null) {
+    String id = backingId(e.player());
+    if (id == null) {
       return;
     }
 
-    if (isBacking(e.mainHand(), view.backpackId) || isBacking(e.offHand(), view.backpackId)) {
+    if (isBacking(e.mainHand(), id) || isBacking(e.offHand(), id)) {
       e.setCancelled(true);
     }
   }
 
+  private @Nullable String backingId(PlayerRef p) {
+    BackpackView view = views.get(p.uuid());
+    return view != null ? view.backpackId : menus.get(p.uuid());
+  }
+
   private void closeAndPersist(PlayerRef p) {
+    if (menus.containsKey(p.uuid())) {
+      p.closeInventory();
+    }
     BackpackView view = views.remove(p.uuid());
     if (view == null) {
       return;
@@ -1085,6 +1267,11 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   }
 
   private void cinchDrawstring(PlayerRef p, Loc center) {
+    if (Declarations.registered()) {
+      cue(center, FxCue.of(CraftingPairCues.BACKPACK_CINCH), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+      });
+      return;
+    }
     timeline(center, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)

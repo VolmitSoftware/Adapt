@@ -8,7 +8,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -46,6 +48,7 @@ public final class BarkKnuckles extends PairAbility<BarkKnuckles.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + stacks * byLevel(getConfig().damagePerStackByLevel, use.level()));
+    AxeFidelity.layer(use.player(), AxesDeclarations.LAYER_BARK_KNUCKLES, stacks, 40);
     return Outcome.INSTANT;
   }
 

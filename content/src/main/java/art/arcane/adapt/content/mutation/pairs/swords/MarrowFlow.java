@@ -22,6 +22,9 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Trag'Oul, third ability: a hit your Marrow Armor bones take does not end your Blade Flow; the
@@ -77,8 +80,8 @@ public final class MarrowFlow extends PairAbility<MarrowFlow.Config> {
     }
     int kept = Math.min(held.stacks(), byLevel(getConfig().keptStacksByLevel, use.level()));
     AdaptApi.scheduler().runEntity(player, () -> restore(player, kept), 1L);
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.WHITE_ASH, 8, 0.3D, 0.5D, 0.3D, 0.02D, 0D);
+    cue(player.location().add(0, 1, 0), FxCue.of(SwordsDeclarations.CUE_MARROW_FLOW), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.WHITE_ASH, 8, 0.3D, 0.5D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

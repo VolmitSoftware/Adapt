@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -77,8 +81,10 @@ public final class GeodePicking extends PairAbility<GeodePicking.Config> {
     AdaptApi.scheduler().runAt(spot.location(), () -> {
       if (spot.isAir()) {
         spot.setState(sprout, true);
-        fx(spot.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
-            .particle(Particles.HAPPY_VILLAGER, 4, 0, 0.2D, 0, 0.2D, 0D);
+        cue(spot.center(),
+            new FxCue(PickaxesDeclarations.CUE_REGROW, FxArgs.builder().id("block", spot.type()).build()),
+            FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .particle(Particles.HAPPY_VILLAGER, 4, 0, 0.2D, 0, 0.2D, 0D));
       }
     }, 1L);
     return Outcome.INSTANT;

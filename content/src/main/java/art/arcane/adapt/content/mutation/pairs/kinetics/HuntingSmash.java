@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -33,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * next melee hit on it counts extra Predator Focus stacks.
  */
 public final class HuntingSmash extends PairAbility<HuntingSmash.Config> {
+  private static final Id CUE_MARK = Id.adapt("kinetics/hunting_mark");
   private static final Rgb BLOOD = Rgb.of(0x8A0303);
   private static final int MAX_MARKS = 64;
   private final Map<UUID, Mark> marks = new ConcurrentHashMap<>();
@@ -100,8 +104,14 @@ public final class HuntingSmash extends PairAbility<HuntingSmash.Config> {
         break;
       }
       marks.put(target.uuid(), new Mark(p.uuid(), stacks, until));
-      fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
-          .only(p).dustBurst(BLOOD, 6, 0.3D, 1F);
+      if (MarkPort.current().renders(p)) {
+        int ticks = (int) (getConfig().markMillis / 50L);
+        MarkPort.current().entity(getId().toString(), target.uuid().toString(), p, target, MarkStyle.outline(BLOOD), ticks);
+        MarkPort.current().entityText(getId().toString(), target.uuid() + ":stacks", p, target, List.of("x" + stacks),
+            MarkStyle.outline(BLOOD), ticks);
+      }
+      cue(target.location().add(0D, target.height() * 0.5D, 0D), KineticsKit.cue(CUE_MARK, this), FxPriority.COMBAT, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+          .only(p).dustBurst(BLOOD, 6, 0.3D, 1F));
     }
     return Outcome.INSTANT;
   }

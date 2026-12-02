@@ -1,19 +1,31 @@
 package art.arcane.adapt.content.adaptation.seaborrne.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneCharges;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneHydroJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneJet;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneSurge;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTridents;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,11 +35,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
 
 /**
  * Tidecaller, Hydro Jet, Trident Mastery and Storm Strike fused: a trident swing in water surges and a sneak while
@@ -59,14 +74,74 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
 
     @Override
     public void returning(PlayerRef thrower, Loc tridentLocation) {
-      fx(tridentLocation, FxPriority.TRAIL, FxKind.AESTHETIC, thrower).particle(Particles.BUBBLE, 3, 0D, 0D, 0D, 0.1D, 0.02D);
+      cue(tridentLocation, new FxCue(SeaborneDeclarations.Cues.TRIDENT_WAKE, FxArgs.builder().flag("vortex", true).build()), FxPriority.TRAIL, FxKind.AESTHETIC, thrower, (FxEmitter fallback) -> fallback.particle(Particles.BUBBLE, 3, 0D, 0D, 0D, 0.1D, 0.02D));
     }
   });
+
+  private Subscription accepted = Subscription.NONE;
+  private Subscription surgeKey = Subscription.NONE;
 
   public Maelstrom() {
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("trident"));
+  }
+
+  /** Whether Maelstrom's pool drives the player's predicted jet, in place of Hydro Jet's. */
+  public static boolean owns(PlayerRef player) {
+    Maelstrom maelstrom = AdaptApi.content().adaptation(ID).filter(Maelstrom.class::isInstance).map(Maelstrom.class::cast)
+        .orElse(null);
+    return maelstrom != null && maelstrom.isEnabled() && maelstrom.getActiveLevel(player) > 0;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    if (PredictedMotion.available()) {
+      accepted = MotionLedger.port().onAct(SeaborneDeclarations.Kernels.HYDRO_JET, this::accepted);
+    }
+    surgeKey = BindingRoute.on(this, SeaborneDeclarations.Bindings.MAELSTROM_SURGE, (PlayerRef player) -> surge(player, false));
+  }
+
+  @Override
+  public void unregister() {
+    accepted.cancel();
+    accepted = Subscription.NONE;
+    surgeKey.cancel();
+    surgeKey = Subscription.NONE;
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (!PredictedMotion.available() || !owns(player)) {
+      return;
+    }
+    int level = getActiveLevel(player);
+    PredictedMotion.sync(player, SeaborneDeclarations.Kernels.HYDRO_JET,
+        new MotionTuning(level, Map.of("speed", getJetForce(level))));
+    boolean fed = SeaborneJet.respectsFoodReserve(player.foodLevel(), player.saturation(), player.exhaustion(),
+        getConfig().hungerCost, 0);
+    PredictedMotion.charges(player, SeaborneDeclarations.Kernels.HYDRO_JET,
+        fed ? charges.available(player, getMaxCharges(level)) : 0);
+  }
+
+  private void accepted(PlayerRef player, MotionResult result) {
+    if (result.chargeSpend() <= 0 || result.velocity() == null || !owns(player)) {
+      return;
+    }
+    withPlayerThread(player, () -> {
+      int level = getActiveLevel(player);
+      if (level <= 0 || !charges.spend(player, getMaxCharges(level))) {
+        return;
+      }
+      player.setExhaustion(player.exhaustion() + (float) getConfig().hungerCost);
+      PredictedMotion.charges(player, SeaborneDeclarations.Kernels.HYDRO_JET,
+          charges.available(player, getMaxCharges(level)));
+      addStat(player, "seaborne.maelstrom.jets", 1);
+      cue(player, MutationCue.BOON);
+      SeaborneHydroJet.jetted(player, result.velocity().normalize());
+    });
   }
 
   @Override
@@ -80,7 +155,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
-    if (!e.isSneaking() || !player.isSwimming()) {
+    if (PredictedMotion.available() || !e.isSneaking() || !player.isSwimming()) {
       return;
     }
     int level = getActiveLevel(player);
@@ -102,10 +177,16 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void on(PlayerAnimationEvent e) {
-    PlayerRef player = e.player();
     if (e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
-        || !SeaborneTridents.TRIDENT.equals(player.inventory().mainHand().type()) || !SeaborneSurge.inWater(player)
-        || player.targetBlock(MINING_REACH) != null) {
+        || !BindingRoute.vanilla(e.player(), SeaborneDeclarations.Bindings.MAELSTROM_SURGE)) {
+      return;
+    }
+    surge(e.player(), true);
+  }
+
+  void surge(PlayerRef player, boolean swing) {
+    if (!SeaborneTridents.TRIDENT.equals(player.inventory().mainHand().type()) || !SeaborneSurge.inWater(player)
+        || (swing && player.targetBlock(MINING_REACH) != null)) {
       return;
     }
     int level = getActiveLevel(player);
@@ -125,8 +206,8 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     if (wasSwimming) {
       SeaborneSurge.keepSwimming(player);
     }
-    fx(player.location().add(0D, 1.0D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .trail(Particles.SPLASH, direction.x(), direction.y(), direction.z(), 2.0D, 14);
+    cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.MAELSTROM_SURGE, FxArgs.builder().vector("direction", direction).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .trail(Particles.SPLASH, direction.x(), direction.y(), direction.z(), 2.0D, 14));
     addStat(player, "seaborne.maelstrom.surges", 1);
     cue(player, MutationCue.BOON);
   }
@@ -139,7 +220,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     }
 
     SeaborneTridents.strike(e, getTridentBonus(hit.level()));
-    fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker()).particle(Particles.CRIT, 10, 0D, 0D, 0D, 0.4D, 0.1D);
+    cue(e.entity().location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.TRIDENT_STRIKE, FxArgs.builder().vector("direction", e.entity().location().position().subtract(hit.attacker().location().position())).flag("vortex", true).build()), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker(), (FxEmitter fallback) -> fallback.particle(Particles.CRIT, 10, 0D, 0D, 0D, 0.4D, 0.1D));
     if (hit.trident() != null) {
       SeaborneTridents.release(hit.trident());
     }
@@ -162,6 +243,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerQuitEvent e) {
     charges.forget(e.player().uuid());
+    PredictedMotion.forget(e.player().uuid());
   }
 
   int getMaxCharges(int level) {

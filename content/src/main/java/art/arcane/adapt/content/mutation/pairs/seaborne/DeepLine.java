@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +15,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -65,9 +70,12 @@ public final class DeepLine extends PairAbility<DeepLine.Config> {
       ore = SMELTED.get(ore);
     }
     SeaborneKit.giveCatch(player, SeaborneKit.item(ore, 1));
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    AxeFidelity.cue(this, use.at() == null ? player.location() : use.at(), SeaborneDeclarations.Cues.CATCH_FLY,
+        FxArgs.builder().integer("kind", 1).entity("target", player.uuid()).build(), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player,
+        () -> fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.CRIT, 8, 0D, 0.3D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_STONE_HIT, 0.7F, 1.3F);
+        .sound(Sounds.BLOCK_STONE_HIT, 0.7F, 1.3F));
     return Outcome.INSTANT;
   }
 

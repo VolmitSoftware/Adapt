@@ -1,0 +1,51 @@
+{
+  "skill": "adapt:rift",
+  "color": "#BB8ADD",
+  "swaps": [
+    {
+      "vanilla": "minecraft:reverse_portal",
+      "particle": "adapt:rift_shard"
+    },
+    {
+      "vanilla": "minecraft:portal",
+      "particle": "adapt:void_mote"
+    },
+    {
+      "vanilla": "minecraft:end_rod",
+      "particle": "adapt:tear_edge"
+    },
+    {
+      "vanilla": "minecraft:witch",
+      "particle": "adapt:void_mote",
+      "tint": "#9646DC"
+    },
+    {
+      "vanilla": "minecraft:dragon_breath",
+      "particle": "adapt:void_mote",
+      "tint": "#6E28AA"
+    },
+    {
+      "vanilla": "minecraft:enchant",
+      "particle": "adapt:tear_edge"
+    },
+    {
+      "vanilla": "minecraft:smoke",
+      "particle": "adapt:void_mote",
+      "tint": "#3A2652"
+    },
+    {
+      "vanilla": "minecraft:cloud",
+      "particle": "adapt:void_mote",
+      "tint": "#D8C4F2"
+    },
+    {
+      "vanilla": "minecraft:crit",
+      "particle": "adapt:rift_shard"
+    },
+    {
+      "vanilla": "minecraft:flash",
+      "particle": "adapt:tear_edge",
+      "tint": "#E6D2FF"
+    }
+  ]
+}

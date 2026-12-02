@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -42,7 +46,7 @@ public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (player.isSneaking() && !player.isOnGround() && getActiveLevel(player) > 0 && Footing.using(player)
+    if (ArchitectFoundation.holding(player) && !player.isOnGround() && getActiveLevel(player) > 0 && Footing.using(player)
         && Footing.under(player).isAir()) {
       fire(player, null, player.location(), false);
     }
@@ -62,7 +66,8 @@ public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
       laid = 0;
     }
     owed.put(player.uuid(), laid);
-    fx(under.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.7F, 0.9F);
+    cue(under.center(), FxCue.of(ArchitectDeclarations.Cues.MARROW_KNIT), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.7F, 0.9F));
     return Outcome.INSTANT;
   }
 

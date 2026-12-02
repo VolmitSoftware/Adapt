@@ -4,14 +4,20 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.crafting.CraftingDeconstruction;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
 import art.arcane.adapt.content.adaptation.discovery.RelicAppraisal;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -34,6 +40,8 @@ import java.util.List;
  * experience and breaks it into its materials, as Deconstruction would.
  */
 public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config> {
+  private Subscription appraiseHook = Subscription.NONE;
+
   static final DataKey<Byte> FOUND = DataKey.adapt("found_in_structure", DataCodecs.BYTE);
 
   public AppraisedSalvage(MutationSlot slot) {
@@ -75,15 +83,31 @@ public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config>
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    appraiseHook = DiscoveryRelicAppraiser.PRESSES.before(this, (PlayerRef player) -> salvage(player, PressChain.PRESSED));
+  }
+
+  @Override
+  public void unregister() {
+    appraiseHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (!RelicAppraisal.isAppraisalClick(e) || getActiveLevel(player) <= 0) {
+    if (RelicAppraisal.isAppraisalClick(e)) {
+      salvage(e.player(), e);
+    }
+  }
+
+  private void salvage(PlayerRef player, Object context) {
+    if (getActiveLevel(player) <= 0) {
       return;
     }
     ItemRef hand = player.inventory().mainHand();
     if (!hand.isEmpty() && hand.data().has(FOUND) && !RelicAppraisal.isAppraised(hand)) {
-      fire(player, null, player.location(), false, e);
+      fire(player, null, player.location(), false, context);
     }
   }
 
@@ -93,14 +117,16 @@ public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config>
     CraftingDeconstruction deconstruction = PairAbility.owned(CraftingDeconstruction.ID, CraftingDeconstruction.class);
     PlayerRef player = use.player();
     ItemRef hand = player.inventory().mainHand();
-    if (e == null || deconstruction == null) {
+    if ((e == null && context(PressChain.Pressed.class) == null) || deconstruction == null) {
       return Outcome.MISSED;
     }
     List<ItemRef> offerings = deconstruction.getDeconstructionOfferings(hand);
     if (offerings.isEmpty()) {
       return Outcome.MISSED;
     }
-    e.setCancelled(true);
+    if (e != null) {
+      e.setCancelled(true);
+    }
     player.inventory().setMainHand(AdaptApi.platform().host().items().empty());
     double share = materialShare(use.level());
     for (ItemRef offering : offerings) {
@@ -110,7 +136,8 @@ public final class AppraisedSalvage extends PairAbility<AppraisedSalvage.Config>
       }
     }
     player.giveExp(experience(use.level()));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 12, 0.4D);
+    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("discovery/salvage"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 12, 0.4D));
     return Outcome.INSTANT;
   }
 

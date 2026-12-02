@@ -670,7 +670,7 @@ class GolemStasisTest extends AdaptTestBase {
     lenient().doNothing().when(learned).awakenFx(any(), any());
     lenient().doNothing().when(learned).crumbleFx(any());
     lenient().doNothing().when(learned).rise(any(), any(), any());
-    lenient().doReturn(null).when(learned).channelFx(any(), any());
+    lenient().doNothing().when(learned).channelFx(any(), any());
     return learned;
   }
 

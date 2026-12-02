@@ -1,36 +1,49 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.field.Field;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
-import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * The Smoke Pellet throw the smoke abilities share. Smoke Pellet is a source of Phantom Decoy, so it does not run for
- * a player who mutated Stealth; an ability that changes its cloud brings the throw back: pressing sneak with gunpowder
- * in a hand spends one and throws a cloud where you aim, as Smoke Pellet did. One press throws one cloud, claimed by
- * whichever ability handles the press first, and every ability the player holds adds its effect to that same cloud.
+ * a player who mutated Stealth; an ability that changes its cloud brings the throw back: pressing sneak, or the Smoke
+ * Pellet binding on a key of its own, with gunpowder in a hand spends one and throws a cloud where you aim, as Smoke
+ * Pellet did. One press throws one cloud, claimed by whichever ability handles the press first, and every ability the
+ * player holds adds its effect to that same cloud.
  */
 final class SmokeThrow {
   static final Id GUNPOWDER = Id.minecraft("gunpowder");
@@ -39,14 +52,17 @@ final class SmokeThrow {
   static final double RANGE = 24D;
   static final long THROTTLE_MILLIS = 1_500L;
 
-  private static final Map<UUID, Cloud> THROWN = new ConcurrentHashMap<>();
+  private static final Map<UUID, Pending> THROWN = new ConcurrentHashMap<>();
   private static final Map<UUID, Long> NEXT_THROW = new ConcurrentHashMap<>();
+  private static final Map<BiConsumer<PlayerRef, Long>, Adaptation<?>> PRESSES = new ConcurrentHashMap<>();
+  private static final AtomicLong PRESS_IDS = new AtomicLong();
+  private static Subscription key = Subscription.NONE;
 
   private final StealthSmoke smoke;
 
   /** {@code pulse} draws one pulse of the cloud; {@link #paint} draws the plain one. */
-  SmokeThrow(StealthSmoke.PulseFx pulse) {
-    smoke = new StealthSmoke(pulse);
+  SmokeThrow(ContentComponent owner, StealthSmoke.PulseFx pulse) {
+    smoke = new StealthSmoke(owner, pulse);
   }
 
   /** The plain Smoke Pellet pulse on {@code fx}. */
@@ -55,45 +71,81 @@ final class SmokeThrow {
         .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D);
   }
 
-  /** The cloud this sneak press throws with gunpowder, or null when it throws none. */
-  @Nullable Cloud claim(PlayerToggleSneakEvent e) {
-    return claim(e, GUNPOWDER::equals, 1D);
+  /** Throws the cloud of this press with gunpowder; {@code thrown} gets it once it bursts. */
+  void claim(Adaptation<?> source, PlayerRef player, long press, Consumer<Cloud> thrown) {
+    claim(source, player, press, GUNPOWDER::equals, 1D, thrown);
   }
 
   /**
-   * The cloud this sneak press throws, spending one item that {@code ammo} accepts from a hand, gunpowder first. A
-   * press another ability already threw for returns that cloud. {@code size} scales a cloud this call throws.
+   * Hands each press of the Smoke Pellet binding on its own key to {@code press} with one press id every ability shares,
+   * so they add to one cloud, for players {@code owner} may act for. Cancel the result to stop.
    */
-  @Nullable Cloud claim(PlayerToggleSneakEvent e, Predicate<Id> ammo, double size) {
-    PlayerRef player = e.player();
-    Cloud thrown = THROWN.get(player.uuid());
-    if (thrown != null && thrown.dispatchId() == e.dispatchId()) {
-      return thrown;
+  static synchronized Subscription onKey(Adaptation<?> owner, BiConsumer<PlayerRef, Long> press) {
+    PRESSES.put(press, owner);
+    if (key == Subscription.NONE) {
+      key = BindingRoute.on(StealthDeclarations.SMOKE_PELLET, (PlayerRef player) -> {
+        long id = -PRESS_IDS.incrementAndGet();
+        for (Map.Entry<BiConsumer<PlayerRef, Long>, Adaptation<?>> listener : PRESSES.entrySet()) {
+          if (BindingRoute.permits(player, listener.getValue())) {
+            listener.getKey().accept(player, id);
+          }
+        }
+      });
     }
-    if (!e.isSneaking()) {
-      return null;
+    return () -> {
+      synchronized (SmokeThrow.class) {
+        PRESSES.remove(press);
+        if (PRESSES.isEmpty()) {
+          key.cancel();
+          key = Subscription.NONE;
+        }
+      }
+    };
+  }
+
+  /**
+   * Throws the cloud of this sneak press, spending one item that {@code ammo} accepts from a hand, gunpowder first; a
+   * press another ability already threw for hands over that cloud. {@code size} scales a cloud this call throws.
+   * {@code thrown} gets the cloud where it bursts: at once on the aimed spot, or where thrown entities exist, where
+   * the lobbed pellet lands.
+   */
+  void claim(Adaptation<?> source, PlayerRef player, long press, Predicate<Id> ammo, double size, Consumer<Cloud> thrown) {
+    Pending pending = THROWN.get(player.uuid());
+    if (pending != null && pending.dispatchId == press) {
+      pending.then(thrown);
+      return;
     }
     long now = System.currentTimeMillis();
     Long next = NEXT_THROW.get(player.uuid());
     if (next != null && now < next) {
-      return null;
+      return;
     }
+    ItemRef held = ammoInHand(player, ammo);
     Id spent = spend(player, ammo);
     if (spent == null) {
-      return null;
+      return;
     }
     NEXT_THROW.put(player.uuid(), now + THROTTLE_MILLIS);
-    Cloud cloud = new Cloud(player, impact(player), Math.max(0.5D, RADIUS * size), PULSES, spent, e.dispatchId());
-    THROWN.put(player.uuid(), cloud);
-    smoke.release(player, cloud.center(), cloud.radius(), cloud.pulses());
-    return cloud;
+    HudStatus.cooldown(player.uuid(), source, now, THROTTLE_MILLIS);
+    Pending fresh = new Pending(press);
+    fresh.then(thrown);
+    THROWN.put(player.uuid(), fresh);
+    double radius = Math.max(0.5D, RADIUS * size);
+    long dispatch = press;
+    Consumer<Loc> burst = (Loc at) -> {
+      Field volume = smoke.release(player, at, radius, PULSES, StealthFx.smokeLook(spent));
+      fresh.land(new Cloud(player, at, radius, PULSES, spent, dispatch, volume));
+    };
+    if (held == null || !StealthSmoke.lob(player, held, player.eyeLocation().direction(), burst)) {
+      burst.accept(impact(player));
+    }
   }
 
   /** Releases a cloud of {@code radius} at {@code center} that {@code thrower} caused, outside a sneak press. */
   Cloud release(PlayerRef thrower, Loc center, double radius) {
-    Cloud cloud = new Cloud(thrower, center, Math.max(0.5D, radius), PULSES, GUNPOWDER, -1L);
-    smoke.release(thrower, center, cloud.radius(), cloud.pulses());
-    return cloud;
+    double size = Math.max(0.5D, radius);
+    Field volume = smoke.release(thrower, center, size, PULSES);
+    return new Cloud(thrower, center, size, PULSES, GUNPOWDER, -1L, volume);
   }
 
   /** Keeps mobs from targeting a player this ability's clouds conceal. */
@@ -111,6 +163,53 @@ final class SmokeThrow {
     smoke.close();
     THROWN.clear();
     NEXT_THROW.clear();
+  }
+
+  /** What a throw would spend from a hand, before it is spent; null when nothing fits. */
+  private static @Nullable ItemRef ammoInHand(PlayerRef player, Predicate<Id> ammo) {
+    ItemRef main = player.inventory().mainHand();
+    ItemRef off = player.inventory().offHand();
+    if (GUNPOWDER.equals(main.type()) && ammo.test(GUNPOWDER)) {
+      return main.copy();
+    }
+    if (GUNPOWDER.equals(off.type()) && ammo.test(GUNPOWDER)) {
+      return off.copy();
+    }
+    if (!main.isEmpty() && ammo.test(main.type())) {
+      return main.copy();
+    }
+    return !off.isEmpty() && ammo.test(off.type()) ? off.copy() : null;
+  }
+
+  /** A throw in flight: the abilities that joined it hear the cloud once it bursts. */
+  private static final class Pending {
+    private final long dispatchId;
+    private final List<Consumer<Cloud>> waiting = new ArrayList<>();
+    private @Nullable Cloud cloud;
+
+    private Pending(long dispatchId) {
+      this.dispatchId = dispatchId;
+    }
+
+    synchronized void then(Consumer<Cloud> thrown) {
+      if (cloud != null) {
+        thrown.accept(cloud);
+      } else {
+        waiting.add(thrown);
+      }
+    }
+
+    void land(Cloud landed) {
+      List<Consumer<Cloud>> ready;
+      synchronized (this) {
+        cloud = landed;
+        ready = new ArrayList<>(waiting);
+        waiting.clear();
+      }
+      for (Consumer<Cloud> thrown : ready) {
+        thrown.accept(landed);
+      }
+    }
   }
 
   private static @Nullable Id spend(PlayerRef player, Predicate<Id> ammo) {
@@ -156,9 +255,17 @@ final class SmokeThrow {
   }
 
   /**
-   * One thrown cloud: {@code ammo} is what was spent, {@code dispatchId} the sneak press that threw it.
+   * One thrown cloud: {@code ammo} is what was spent, {@code dispatchId} the press that threw it (an event dispatch id, or a negative binding press id).
    */
-  record Cloud(PlayerRef thrower, Loc center, double radius, int pulses, Id ammo, long dispatchId) {
+  record Cloud(PlayerRef thrower, Loc center, double radius, int pulses, Id ammo, long dispatchId,
+               @Nullable Field volume) {
+    /** Retints the cloud's smoke volume where it is one. */
+    void look(FxArgs args) {
+      if (volume != null) {
+        volume.update(args);
+      }
+    }
+
     /** Runs {@code pulse} at the cloud now and on each later Smoke Pellet pulse, counting the pulses left down to 1. */
     void each(IntConsumer pulse) {
       if (pulses > 0) {

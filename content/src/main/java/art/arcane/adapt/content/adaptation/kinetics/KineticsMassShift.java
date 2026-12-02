@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.content.skill.KineticsDeclarations;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -61,6 +69,7 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
 
   private final Map<UUID, FormState> forms = playerState();
   private final KineticsFormShape shape = new KineticsFormShape(this);
+  private Subscription shiftKey = Subscription.NONE;
 
   public KineticsMassShift() {
     super(ID);
@@ -120,22 +129,45 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    shiftKey.cancel();
+    shiftKey = BindingRoute.on(this, KineticsDeclarations.MASS_SHIFT, (PlayerRef p) -> shift(p));
+  }
+
+  @Override
+  public void unregister() {
+    shiftKey.cancel();
+    shiftKey = Subscription.NONE;
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerSwapHandItemsEvent e) {
     PlayerRef p = e.player();
-    if (!p.isSneaking() || Comet.covers(this, p)) {
+    if (!p.isSneaking() || !BindingRoute.vanilla(p, KineticsDeclarations.MASS_SHIFT)) {
       return;
     }
+    if (shift(p)) {
+      e.setCancelled(true);
+    }
+  }
 
+  /** Changes the player's form; false when Mass Shift does not act for them. */
+  private boolean shift(PlayerRef p) {
+    if (Comet.covers(this, p)) {
+      return false;
+    }
     int level = getActiveLevel(p);
     if (level <= 0) {
-      return;
+      return false;
     }
 
-    e.setCancelled(true);
     FormState current = forms.get(p.uuid());
     int next = current == null ? FORM_TITAN : current.form() == FORM_TITAN ? FORM_POCKET : FORM_NORMAL;
     applyForm(p, preference(p, SELECTION) == Selection.CYCLE ? next : formForPitch(p.location().pitch(), LOOK_PITCH_THRESHOLD), level);
+    return true;
   }
 
   /** Drops the player's form, so a Comet form never stacks on it. */
@@ -147,9 +179,12 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
 
   /**
    * Whether sneak and swap hands shifts this player's form, through Mass Shift or Comet, so another ability on that
-   * gesture must leave it.
+   * gesture must leave it. Once the Mass Shift binding has its own key, the gesture is free.
    */
   public static boolean claimsSwap(PlayerRef player) {
+    if (!BindingRoute.vanilla(player, KineticsDeclarations.MASS_SHIFT)) {
+      return false;
+    }
     Adaptation<?> found = AdaptApi.isRunning() ? AdaptApi.content().adaptation(ID).orElse(null) : null;
     return found instanceof KineticsMassShift shift && (shift.getActiveLevel(player) > 0 || Comet.covers(shift, player));
   }
@@ -251,6 +286,16 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
   }
 
   private boolean ensureFormEffect(PlayerRef p, FormState state) {
+    if (MotionGrant.live()) {
+      Id form = effectType(state.form());
+      if (form == null) {
+        AdaptAttributeService.get().remove(p, getId().toString(), "form-speed", Attributes.MOVEMENT_SPEED);
+      } else {
+        AdaptAttributeService.get().apply(p, getId().toString(), "form-speed", Attributes.MOVEMENT_SPEED,
+            SPEED.equals(form) ? 0.2D : -0.15D, AttributeOperation.ADD_MULTIPLIED_TOTAL);
+      }
+      return false;
+    }
     Id type = effectType(state.form());
     if (type == null) {
       return false;
@@ -340,20 +385,20 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
 
   private void playFormFeedback(PlayerRef p, int form) {
     if (form == FORM_TITAN) {
-      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+      cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
           .ring(Particles.CLOUD, 0.9D, 12, 0.03D)
-          .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.55F);
+          .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.55F));
       return;
     }
     if (form == FORM_POCKET) {
-      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+      cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
           .ring(Particles.CLOUD, 0.45D, 8, 0.03D)
-          .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.6F);
+          .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.6F));
       return;
     }
-    fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+    cue(p, new FxCue(KineticsMotionIds.CUE_MASS_SHIFT, FxArgs.builder().integer("form", form).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
         .ring(Particles.CLOUD, 0.6D, 8, 0.02D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F));
   }
 
   private double getTitanScale(int level) {

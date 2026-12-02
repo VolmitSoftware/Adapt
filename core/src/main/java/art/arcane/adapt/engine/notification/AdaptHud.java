@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.server.hud.ClientHud;
+import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.client.server.hud.ClientHudPort;
 import art.arcane.adapt.client.view.ViewIcons;
 import art.arcane.adapt.localization.MarkupPort;
@@ -41,9 +42,15 @@ public final class AdaptHud {
   /**
    * Starts the HUD on the platform's installed {@link HudPort}, or on Adapt's own compositor when none is, behind a
    * {@link PackHudPort} for pack viewers' HUD and a {@link ClientHudPort} so players with the client HUD get frames.
+   * A modded server, where every player has the client, runs the client HUD alone.
    */
   public static void start() {
     HudPort installed = AdaptPorts.get(HudPort.class, null);
+    if (ClientUiService.modded()) {
+      pack = null;
+      bar = new ClientHudPort(installed == null ? HudPort.NONE : installed);
+      return;
+    }
     pack = PackHudPort.over(installed == null ? new ActionBarHud() : installed);
     bar = new ClientHudPort(pack);
   }

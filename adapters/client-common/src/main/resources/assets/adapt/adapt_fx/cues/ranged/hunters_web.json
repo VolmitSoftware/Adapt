@@ -1,0 +1,22 @@
+{
+  "lifetime": 16,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:web_strand",
+        "count": 8,
+        "spread": 0.6
+      }
+    },
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:block.wool.place",
+        "volume": 0.8,
+        "pitch": 0.9
+      }
+    }
+  ]
+}

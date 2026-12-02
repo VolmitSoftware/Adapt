@@ -2,13 +2,14 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -32,6 +33,9 @@ abstract class PaidReroll<C extends PaidReroll.Config> extends PairAbility<C> {
 
   /** Whether {@code item} can pay for the reroll. */
   protected abstract boolean pays(ItemRef item);
+
+  /** The particle of the payment crumbling into the table. */
+  protected abstract Id feed();
 
   /** How many paying items one reroll takes at {@code level}. */
   protected int cost(PlayerRef player, int level) {
@@ -66,9 +70,10 @@ abstract class PaidReroll<C extends PaidReroll.Config> extends PairAbility<C> {
     }
     e.setCancelled(true);
     EnchantingPairKit.reseed(player, getConfig().tableCooldownTicks);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    HudStatus.cooldown(player, this, Math.max(1, getConfig().tableCooldownTicks) * 50L);
+    EnchantingCues.reroll(this, use.center(), feed(), player, (FxEmitter fx) -> fx
         .particle(Particles.ENCHANT, 12, 0, 0.4D, 0, 0.6D, 0.1D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.3F);
+        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.3F));
     return Outcome.INSTANT;
   }
 

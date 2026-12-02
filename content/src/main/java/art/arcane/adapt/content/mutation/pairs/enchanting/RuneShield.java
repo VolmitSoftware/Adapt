@@ -1,18 +1,21 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -48,7 +51,7 @@ public final class RuneShield extends PairAbility<RuneShield.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(InventoryClickEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !EnchantingPairKit.isBookClick(e) || !ItemKinds.isShield(e.currentItem())
+    if (getActiveLevel(player) <= 0 || !EnchantingPairKit.isBookClick(e) || !BlockingShields.isShield(e.currentItem())
         || e.currentItem().amount() != 1) {
       return;
     }
@@ -81,9 +84,10 @@ public final class RuneShield extends PairAbility<RuneShield.Config> {
     e.setCancelled(true);
     e.setCurrentItem(shield);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    fx(use.player().eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 12, 0, 0, 0, 0.5D, 0.05D)
-        .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.2F);
+    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_SHIELD_RUNES, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 12, 0, 0, 0, 0.5D, 0.05D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 1.2F));
     return Outcome.INSTANT;
   }
 
@@ -107,7 +111,7 @@ public final class RuneShield extends PairAbility<RuneShield.Config> {
     }
     if (e.cause() == DamageCause.ENTITY_ATTACK && e.damager() instanceof PlayerRef attacker) {
       ItemRef off = attacker.inventory().offHand();
-      int sharpness = ItemKinds.isShield(off) ? off.enchantmentLevel(SHARPNESS) : 0;
+      int sharpness = BlockingShields.isShield(off) ? off.enchantmentLevel(SHARPNESS) : 0;
       if (sharpness > 0) {
         e.setDamage(e.damage() + 0.5D + (0.5D * sharpness));
       }
@@ -116,11 +120,11 @@ public final class RuneShield extends PairAbility<RuneShield.Config> {
 
   private static @Nullable ItemRef shield(PlayerRef player) {
     ItemRef off = player.inventory().offHand();
-    if (ItemKinds.isShield(off)) {
+    if (BlockingShields.isShield(off)) {
       return off;
     }
     ItemRef main = player.inventory().mainHand();
-    return ItemKinds.isShield(main) ? main : null;
+    return BlockingShields.isShield(main) ? main : null;
   }
 
   @ConfigDescription("Protection, Thorns and Sharpness books can be clicked onto a shield.")

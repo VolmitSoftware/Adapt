@@ -1,0 +1,38 @@
+{
+  "lifetime": 10,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "column",
+        "particle": "adapt:bone_dust",
+        "count": 8,
+        "height": 1.0
+      },
+      "sound": {
+        "id": "minecraft:block.rooted_dirt.break",
+        "volume": 0.7,
+        "pitch": 0.7
+      }
+    },
+    {
+      "at": 3,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:dirt_clod",
+        "count": 6,
+        "spread": 0.4
+      }
+    },
+    {
+      "at": 6,
+      "shape": {
+        "type": "ring",
+        "particle": "adapt:shade",
+        "radius": 0.5,
+        "points": 10,
+        "y": 0.1
+      }
+    }
+  ]
+}

@@ -3,9 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -13,7 +16,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
 import art.arcane.adapt.content.adaptation.discovery.RelicAppraisal;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
+import art.arcane.adapt.content.item.TimeBottleFill;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,6 +35,8 @@ import java.util.UUID;
  * more for rarer finds.
  */
 public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
+  private Subscription appraiseHook = Subscription.NONE;
+
   private final Map<UUID, Id> appraising = playerState();
 
   public TimewornRelics(MutationSlot slot) {
@@ -41,19 +48,43 @@ public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
     statLore(v, Format.duration(seconds(level) * 1000D, 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    Subscription before = DiscoveryRelicAppraiser.PRESSES.before(this, this::beforeAppraisal);
+    Subscription after = DiscoveryRelicAppraiser.PRESSES.after(this, this::afterAppraisal);
+    appraiseHook = () -> {
+      before.cancel();
+      after.cancel();
+    };
+  }
+
+  @Override
+  public void unregister() {
+    appraiseHook.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    ItemRef hand = player.inventory().mainHand();
-    if (RelicAppraisal.isAppraisalClick(e) && getActiveLevel(player) > 0 && !hand.isEmpty()
-        && DiscoveryRelicAppraiser.isAppraisable(hand) && !RelicAppraisal.isAppraised(hand)) {
-      appraising.put(player.uuid(), hand.type());
+    if (RelicAppraisal.isAppraisalClick(e)) {
+      beforeAppraisal(e.player());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
+    afterAppraisal(e.player());
+  }
+
+  private void beforeAppraisal(PlayerRef player) {
+    ItemRef hand = player.inventory().mainHand();
+    if (getActiveLevel(player) > 0 && !hand.isEmpty() && DiscoveryRelicAppraiser.isAppraisable(hand)
+        && !RelicAppraisal.isAppraised(hand)) {
+      appraising.put(player.uuid(), hand.type());
+    }
+  }
+
+  private void afterAppraisal(PlayerRef player) {
     Id relic = appraising.remove(player.uuid());
     if (relic != null && RelicAppraisal.isAppraised(player.inventory().mainHand())) {
       fire(player, null, player.location(), false, relic);
@@ -75,10 +106,14 @@ public final class TimewornRelics extends PairAbility<TimewornRelics.Config> {
       }
       double weight = DiscoveryRelicAppraiser.rarityWeight(relic, 1D, getConfig().headShare, getConfig().trimShare,
           getConfig().sherdShare);
-      double stored = Math.min(getConfig().maxStoredSeconds, ChronoTimeBottle.getStoredSeconds(item) + seconds(use.level()) * weight);
+      double before = ChronoTimeBottle.getStoredSeconds(item);
+      double stored = Math.min(getConfig().maxStoredSeconds, before + seconds(use.level()) * weight);
       ChronoTimeBottle.setStoredSeconds(item, stored);
       player.inventory().setItem(slot, item);
-      fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.END_ROD, 8, 0.4D);
+      double cap = Math.max(1D, getConfig().maxStoredSeconds);
+      TimeBottleFill.pour(player, slot, before / cap, stored / cap);
+      cue(player, FxCue.of(DiscoveryDeclarations.CUE_BOTTLE_POUR), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+          (FxEmitter emitter) -> emitter.burst(Particles.END_ROD, 8, 0.4D));
       return Outcome.INSTANT;
     }
     return Outcome.MISSED;

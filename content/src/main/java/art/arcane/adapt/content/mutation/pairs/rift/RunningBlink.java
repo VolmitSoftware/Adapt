@@ -4,12 +4,17 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsStride;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkKernel;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -24,10 +29,16 @@ import art.arcane.adapt.platform.value.Id;
  * which serve Wall Jump latches and Air Dash alike, refilled.
  */
 public final class RunningBlink extends PairAbility<RunningBlink.Config> {
+  private static final int PIPS_TICKS = 40;
+
   private final KineticsStride stride = new KineticsStride(playerState());
 
   public RunningBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
+    RiftBlink.contribute(getId(), RiftBlinkKernel.KEEP, (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level <= 0 ? 0D : byLevel(getConfig().keptSpeedByLevel, level);
+    });
   }
 
   @Override
@@ -64,7 +75,7 @@ public final class RunningBlink extends PairAbility<RunningBlink.Config> {
     double speed = stride.speed(player) * byLevel(getConfig().keptSpeedByLevel, use.level());
     stride.forget(player.uuid());
     boolean sprinting = player.isSprinting();
-    if (speed >= getConfig().minSpeed) {
+    if (speed >= getConfig().minSpeed && !RiftMoves.predicted(e)) {
       RiftBlinkShifts.carry(player, RiftBlinkShifts.heading(e).multiply(speed));
     }
     AdaptApi.scheduler().runEntity(player, () -> refill(player, sprinting), 1L);
@@ -82,7 +93,20 @@ public final class RunningBlink extends PairAbility<RunningBlink.Config> {
     Skyrunner skyrunner = PairAbility.owned(Skyrunner.ID, Skyrunner.class);
     if (skyrunner != null && skyrunner.isEnabled()) {
       skyrunner.refreshCharge(player);
+      showCharges(player, skyrunner);
     }
+  }
+
+  /** The refilled mid-air charges as a row of pips above the hotbar, where the client draws HUD widgets. */
+  private static void showCharges(PlayerRef player, Skyrunner skyrunner) {
+    int max = skyrunner.getMidAirCharges(skyrunner.getLevel(player));
+    if (max <= 0) {
+      return;
+    }
+    int count = skyrunner.charges.getOrDefault(player.uuid(), max);
+    ScreenPort.current().hud(player, HudWidgets.PIPS, FxArgs.builder().integer(HudWidgets.COUNT, count)
+        .integer(HudWidgets.MAX, max).integer(HudWidgets.TICKS, PIPS_TICKS)
+        .text(HudWidgets.KEY, "running_blink").build());
   }
 
   @ConfigDescription("A blink keeps your run speed and refills your Skyrunner mid-air charges.")

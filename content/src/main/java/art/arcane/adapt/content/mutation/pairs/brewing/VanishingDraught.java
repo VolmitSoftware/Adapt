@@ -3,17 +3,24 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
@@ -36,7 +43,9 @@ public final class VanishingDraught extends PairAbility<VanishingDraught.Config>
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
-    if (!e.isCancelled() && player.isSneaking() && getActiveLevel(player) > 0 && Brews.brewedBy(e.item(), player)
+    boolean held = BindingRoute.vanilla(player, BrewingDeclarations.BIND_VANISHING_DECOY) ? player.isSneaking()
+        : BindingRoute.down(player, BrewingDeclarations.BIND_VANISHING_DECOY);
+    if (!e.isCancelled() && held && getActiveLevel(player) > 0 && Brews.brewedBy(e.item(), player)
         && Brews.carries(Brews.effects(e.item()), List.of(INVISIBILITY))) {
       fire(player, null, player.location(), false);
     }
@@ -51,8 +60,15 @@ public final class VanishingDraught extends PairAbility<VanishingDraught.Config>
     PlayerRef player = use.player();
     int ticks = (int) (byLevel(getConfig().decoyMillisByLevel, use.level()) / 50L);
     double radius = decoy.getDecoyRadius(Math.max(1, Brews.parentLevel(decoy, player)));
-    return decoy.spawnDecoy(this, player, ticks, radius, (PlayerRef owner) -> {
-    }) == null ? Outcome.MISSED : Outcome.INSTANT;
+    Loc at = player.location();
+    if (decoy.spawnDecoy(this, player, ticks, radius, (PlayerRef owner) -> {
+    }) == null) {
+      return Outcome.MISSED;
+    }
+    cue(at, FxCue.of(BrewingDeclarations.Cues.DECOY_SMOKE), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+        });
+    return Outcome.INSTANT;
   }
 
   @ConfigDescription("Drinking your own Invisibility while sneaking drops a Shadow Decoy where you stood.")

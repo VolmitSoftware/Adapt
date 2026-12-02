@@ -26,13 +26,16 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -44,7 +47,6 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-
 
 public class RiftResist extends SimpleAdaptation<RiftResist.Config> {
   public static final Id ID = Id.adapt("rift/resist");
@@ -72,18 +74,23 @@ public class RiftResist extends SimpleAdaptation<RiftResist.Config> {
 
     boolean refresh = p.effect(RESISTANCE) != null;
     p.addEffect(EffectInstance.of(RESISTANCE, duration, amplifier).withAmbient(true).withParticles(false).withIcon(false));
+    if (Declarations.registered()) {
+      p.addEffect(EffectInstance.of(AdaptIds.Effects.RIFT_RESISTANCE, duration, amplifier).withAmbient(true).withParticles(false));
+    }
 
     if (refresh) {
-      Fx.now(source, location, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+      RiftCues.play(source, location, RiftCues.VOID_SHELL, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+          (FxEmitter cueFx) -> cueFx
           .particle(Particles.REVERSE_PORTAL, 4, 0, 1.1, 0, 0.2, 0.02)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f));
       return;
     }
 
-    Fx.now(source, location, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    RiftCues.play(source, location, RiftCues.VOID_SHELL, FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter cueFx) -> cueFx
         .dome(Particles.ENCHANT, 0.9, 14)
         .particle(Particles.WITCH, 8, 0, 1.0, 0, 0.4, 0.01)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_IRON, 1f, 1.24f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6f, 1.2f, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5f, 0.8f);
+        .chord(Sounds.ITEM_ARMOR_EQUIP_IRON, 1f, 1.24f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6f, 1.2f, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5f, 0.8f));
   }
 
   @Override

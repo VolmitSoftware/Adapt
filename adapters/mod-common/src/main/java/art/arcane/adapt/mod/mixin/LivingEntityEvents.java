@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.event.CombatHooks;
 import art.arcane.adapt.mod.event.EntityHooks;
 import art.arcane.adapt.mod.event.OwnedBy;
 import art.arcane.adapt.mod.event.PlayerHooks;
+import art.arcane.adapt.mod.fidelity.hold.ModHoldPort;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -43,6 +44,10 @@ public abstract class LivingEntityEvents {
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
     private void adapt$damaging(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> callback,
                                 @Local(argsOnly = true) LocalFloatRef damage) {
+        if (source.getEntity() != null && ModHoldPort.shields(((LivingEntity) (Object) this).getUUID(), source.getEntity().getUUID())) {
+            callback.setReturnValue(false);
+            return;
+        }
         float result = CombatHooks.damaging((LivingEntity) (Object) this, level, source, amount);
         if (result < 0.0F) {
             callback.setReturnValue(false);

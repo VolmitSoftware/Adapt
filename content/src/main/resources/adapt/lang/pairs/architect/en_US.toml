@@ -2,372 +2,377 @@
 
 [mutated.signature.architect.agility.first]
 name = "Handhold Masonry"
-description = "Release sneak in midair beside a block you placed recently to kick off it. A Skyrunner wall jump (cling to a wall while sneaking, then release) off your own block launches you higher, and when Skyrunner has no mid-air charge left, your own blocks still give a few extra kicks before you land."
+description = "Blocks you placed recently are handholds: a Wall Jump kick off one launches harder, and your own blocks give extra kicks once Wall Jump runs out."
 lore1 = "Handhold time after placing"
 lore2 = "Extra kicks per airtime"
 lore3 = "Stronger launch"
 
 [mutated.signature.architect.agility.second]
 name = "Running Brickbat"
-description = "Passive: while you sprint, a block you throw with Brickbat (punch a mob with a block in hand to throw the block at it) deals extra damage, more the closer you run to Slipstream's top speed (the sprint speed that builds as you keep running). At a plain sprint it adds nothing."
+description = "Brickbat throws carry your run: a block thrown while Wind Up carries you hits harder the closer you are to top speed."
 lore1 = "Extra damage at top speed"
 
 [mutated.signature.architect.agility.third]
 name = "Demolition Slide"
-description = "Passive: during a Slipstream slide (sneak while sprinting to slide low), blocks you placed in the last few minutes that stand in your path break and go straight into your inventory, so you slide through your own walls."
+description = "Slipstream Slide into blocks you placed and they break straight back into your inventory as you pass through."
 lore1 = "Blocks per slide"
 
 [mutated.signature.architect.blocking.first]
 name = "Mirrored Masonry"
-description = "Passive: glass and glass panes you placed recently can send back projectiles that hit them. A shot from a mob or another player may turn around and fly straight back at whoever fired it, and the glass takes no harm."
+description = "Glass you placed recently can send shots back: a projectile that hits it may fly back at its shooter, and the glass holds."
 lore1 = "Glass mirrors shots for"
 lore2 = "Chance per shot"
 
 [mutated.signature.architect.blocking.second]
 name = "Gate Guard"
-description = "Start sneaking with a shield in either hand to fire a Redstone Remote you carry (a bound torch that pulses its block from afar) without taking it out, so you can shut a gate or light a signal mid-fight. Only a remote whose block is within reach fires. Needs Living Wall."
+description = "Take Bastion Stance and your Redstone Remote pulses its bound block, so planting your shield can slam a gate shut or light a signal."
 lore1 = "Remote reach"
 
 [mutated.signature.architect.blocking.third]
 name = "Return Brick"
-description = "Passive: each hit your raised shield blocks adds a guard stack, up to a cap, and stacks clear a few seconds after your last block. The next Brickbat block (punch a mob with a block in hand to throw it) that hits within those seconds spends them all for extra damage and knocks its target back."
+description = "After your shield blocks a hit, your next Brickbat throw within 3 seconds spends your Counter Guard stacks for damage and knocks its target back."
 lore1 = "Damage per stack"
 
 [mutated.signature.architect.excavation.first]
 name = "Ground Sourced"
-description = "Passive: when you place the last dirt, coarse dirt, sand, red sand, gravel, clay or mud block in your hand, the nearest matching block in the ground around you is dug out and one lands back in your hand. Each dig needs a shovel on your hotbar and costs it durability."
+description = "Placing your last dirt, sand, gravel, clay or mud refills your hand from matching ground nearby, dug with the shovel on your hotbar."
 lore1 = "Ground reach"
 lore2 = "Blocks a minute"
 
 [mutated.signature.architect.excavation.second]
 name = "Wide Eraser"
-description = "Passive: with Wrecking Hand's quick break, blocks you placed moments ago break almost at once and come back to you. Breaking one of your recent blocks also takes the touching blocks of the same type you placed, and those touching them, back into your inventory."
+description = "Mason's Eraser on one of your placed blocks also takes the matching placed blocks touching it."
 lore1 = "Extra blocks per erase"
 
 [mutated.signature.architect.excavation.third]
 name = "Survey Chalk"
-description = "Passive: when you finish a Chalk Wand guide (Master Builder's guide only you see), the ore within a few blocks of its path glows through the rock for a while, so you can plan a road or tunnel around it. Each new or changed guide is surveyed once."
+description = "A Chalk Line guide you finish lights up the ore near its path, so you can plan a road or tunnel around what is in the rock."
 lore1 = "Blocks searched either side"
 lore2 = "Ore glows for"
 
 [mutated.signature.architect.pickaxe.first]
 name = "Face Carver"
-description = "Sneak and left-click a block while holding the same block in your main hand and a pickaxe in your off hand to mine it and the matching blocks around it on that face, one layer deep. Drops go straight to your inventory, ore as ingots when you have Motherlode, and each block costs pickaxe durability."
+description = "With a pickaxe in your off hand, Builder's Wand works in reverse: it mines the face of the block you hold one block deep, drops go to your inventory, Autosmelt applied."
+usage = "Hold a pickaxe in your off hand while using Builder's Wand"
 lore1 = "Blocks per carve"
 lore2 = "Durability per block"
 
 [mutated.signature.architect.pickaxe.second]
 name = "Cobble Foundation"
-description = "Passive: when you sneak with air under your feet, cobblestone or cobbled deepslate from your inventory is laid there as a real block before Skyhook's temporary floor (glass that forms under you while you sneak) would form. Each sneak lays a limited number, then the glass takes over."
+description = "Magic Foundation lays cobblestone or cobbled deepslate from your inventory before its glass, a real floor that costs none of its budget."
 lore1 = "Stone blocks per sneak"
 
 [mutated.signature.architect.pickaxe.third]
 name = "Kiln Eraser"
-description = "Passive: with Wrecking Hand's quick break, blocks you placed moments ago break almost at once and come back to you. While you hold a pickaxe, a block it takes back comes back fired as in a furnace: sand as glass, cobblestone as stone, clay as terracotta, and a few others."
+description = "Mason's Eraser with a pickaxe in hand gives your placed sand back as glass, cobblestone as stone and clay as terracotta."
 lore1 = "Blocks fired a minute"
 
 [mutated.signature.architect.taming.first]
 name = "Hod Carrier"
-description = "Passive: when you place the last block in your hand and Master Builder's hand refill (an emptied stack refills from containers you carry) finds nothing, your nearest tamed donkey, mule or llama walks over to you, one with a chest first. Open its chest to restock."
+description = "When Supply Line has nothing left to refill your last block, your nearest donkey, mule or llama walks over so you can restock from its packs. Chested ones answer first."
 lore1 = "Call range"
 
 [mutated.signature.architect.taming.second]
 name = "Kennel Yard"
-description = "Passive: your pets sitting near a bed you placed heal a little every few seconds while you are far from it. A pet that stands up there gets Speed for a while. Only the last few beds you placed count."
+description = "Pets sitting near a bed you placed heal over time while you are away, and they stand up with Speed."
 lore1 = "Health healed every few seconds"
 lore2 = "Speed on standing"
 
 [mutated.signature.architect.taming.third]
 name = "Chalk Leash"
-description = "Passive: while you carry a Chalk Circle Compass with a drawn circle (a Master Builder guide only you see) in your off hand or hotbar, your standing pets near the circle go back inside it and attack any hostile mob that steps in. A circle wider than the stat line allows does nothing."
+description = "Your standing pets inside a Chalk Line circle you drew stay inside it and go after hostiles that cross the line."
 lore1 = "Widest circle, blocks across"
 
 [mutated.signature.architect.brewing.first]
 name = "Tinctured Mortar"
-description = "Sneak and place blocks with a splash or lingering potion in your off hand to set its brew into them. Every mob or player standing on one, you included, keeps getting the potion's effects until the block runs dry. One potion covers several blocks, then turns into an empty bottle."
+description = "Sneak-place blocks with a splash or lingering potion in your off hand and the brew sets into them. Each creature standing on one gets its effect."
 lore1 = "Blocks per potion"
 lore2 = "Block keeps the brew for"
 
 [mutated.signature.architect.brewing.second]
 name = "Potion Supply Line"
-description = "Passive: when you drink or throw the last potion in your hand, the same brew refills it from a bundle, backpack or shulker box you carry. The empty bottle goes to your inventory."
+description = "Drink or throw the last potion of a kind in your hand and the same brew refills it from your bundles, backpacks and shulker boxes."
 lore1 = "Refills a minute"
 
 [mutated.signature.architect.brewing.third]
 name = "Sealed Stillroom"
-description = "Passive: a brewing stand you place inside a room closed in on every side, floor and roof included, by blocks you placed brews faster, and its potions last longer. A gap, or a block you did not place, in the room's shell stops it."
+description = "A brewing stand inside a room you built yourself, walls, floor and roof, brews faster and its potions last longer."
 lore1 = "Widest room"
 lore2 = "Faster brewing"
 
 [mutated.signature.architect.golemancy.first]
 name = "Mason's Golem"
-description = "Build an iron, snow or copper golem and place its pumpkin head yourself, and it wakes bound to you as Forgemaster's Animus Binding would bind it. Golems you built take less damage, and right-clicking one with its body block (iron, snow or copper block) heals it, using the block."
+description = "Build a frost, iron or copper golem from blocks you placed and it wakes bound to you. A golem you built takes less damage and is repaired by right clicking it with its body block."
 lore1 = "Less damage taken"
 lore2 = "Health per block"
 
 [mutated.signature.architect.golemancy.second]
 name = "Golem Stairwell"
-description = "Passive: your golems standing on an Elevator block you placed (the crafted block you jump or sneak on to ride between floors) are carried up or down its column to the Elevator you placed nearest their home height. This lets them reach their home floor of a tower."
+description = "Your golems ride the Elevators you built toward their home floor, so they can work every floor of your tower."
 lore1 = "Longest ride in blocks"
 lore2 = "Golems per ride"
 
 [mutated.signature.architect.golemancy.third]
 name = "Catch Scaffold"
-description = "Passive: when one of your golems has fallen a few blocks, or is dropping toward lava or the void, a temporary block of tinted glass appears under it and holds it for a while. Each golem can be caught only once in a while."
+description = "When one of your golems falls 4 blocks or more, or drops toward lava or the void, a scaffold of glass appears under it and holds it."
 lore1 = "One catch per golem every"
 lore2 = "Scaffold lasts"
 
 [mutated.signature.architect.ranged.first]
 name = "Masonry Bolt"
-description = "Draw a bow fully with a placeable block in your off hand to fire one block instead of an arrow. The block is placed where it lands if that spot is open and you could build there, and drops as an item if it lands out of range or cannot be placed."
+description = "A fully drawn bow fires a placeable block instead of an arrow, and it is placed where it lands if you could build there."
+usage = "Hold a placeable block in your off hand and draw a bow"
 lore1 = "Placement range in blocks"
 
 [mutated.signature.architect.ranged.second]
 name = "Arrow Slit"
-description = "Passive: an arrow you shoot through a one block gap between two blocks you placed, within a couple of blocks in front of you, deals bonus damage, and you see a line showing its path."
+description = "Shots you fire through a one block gap in a wall you built hit harder and show their path."
 lore1 = "Damage"
 
 [mutated.signature.architect.ranged.third]
 name = "Signal Arrow"
-description = "Passive: when an arrow you shoot hits a Target block you placed, the Redstone Remotes you carry (torches bound to a block, which pulse it from afar) fire as if you used them, so one shot can open a far gate or start a machine. Only remotes whose bound block is within reach of you fire, up to a count per hit."
+description = "An arrow that hits a target block you placed fires your Redstone Remotes, so a shot can open a far gate or start a machine."
 lore1 = "Reach to bound block"
 lore2 = "Remotes fired per hit"
 
 [mutated.signature.architect.tragoul.first]
 name = "Thorned Masonry"
-description = "Passive: blocks you placed recently carry thorns. Once a second, every hostile mob touching one takes damage, and you heal a share of the health it loses."
+description = "Blocks you placed recently carry thorns. A hostile touching one takes damage every second, and you heal part of what it loses."
 lore1 = "Thorns last after placing"
 lore2 = "Damage a second"
 lore3 = "Share of damage healed"
 
 [mutated.signature.architect.tragoul.second]
 name = "Marrow Masonry"
-description = "Passive: while you sneak in midair with nothing under you, as when Skyhook's temporary floor (glass that forms under you while you sneak) has run out, bone blocks form under your feet instead. Every few bone blocks cost half a heart, and it stops when your health drops to a set number of hearts. The bone blocks stay."
+description = "When Magic Foundation runs out and leaves you over the drop, it keeps going on your health and lays bone blocks instead."
 lore1 = "Bone blocks per half heart"
 lore2 = "Hearts left when it stops"
 
 [mutated.signature.architect.tragoul.third]
 name = "Splintering Brick"
-description = "Passive: when a block you throw with Brickbat (punch a mob with a block in hand to throw the block at it) hits a mob, it splinters. A few hostile mobs near the target each take a share of the hit plus some extra damage."
+description = "A Brickbat block that hits a creature splinters, and part of the hit is shared with the hostiles around it."
 lore1 = "Nearby hostile mobs hit"
 lore2 = "Extra damage per splinter"
 
 [mutated.signature.architect.chronos.first]
 name = "Build Memory"
-description = "Passive: blocks you place are remembered for a while. If an explosion, fire or another player destroys one, it drops nothing and comes back on its own after a delay, at no cost. Each blast restores up to a set number of blocks, and only while you are online."
+description = "Blocks you placed remember themselves. One broken by an explosion, fire or another player comes back after a delay at no cost, so a creeper hole closes by itself."
 lore1 = "Remembered for"
 lore2 = "Comes back after"
 lore3 = "Blocks per blast"
 
 [mutated.signature.architect.chronos.second]
 name = "Delay Fuse"
-description = "Right-click with a bound Redstone Remote (a torch that pulses its bound block from afar) while holding a clock in your off hand to send the pulse after a delay instead of at once. At the top level the pulse then repeats a few more times."
+description = "Use a Redstone Remote with a clock in your off hand to send its pulse later instead of now. At the top level it pulses again and again for a short run."
 lore1 = "Delay"
 lore2 = "Extra pulses after the first"
 
 [mutated.signature.architect.chronos.third]
 name = "Echo Fill"
-description = "Passive: each Master Builder face fill (sneak while placing a block onto the same block to fill that face) echoes: a moment later it runs again one layer further out, once for each echo layer. Echoes use blocks you carry and only fill empty spots."
+description = "A Builder's Wand fill echoes: a couple of seconds later the same fill runs again one layer further out, paid from your inventory."
 lore1 = "Echo layers"
 
 [mutated.signature.architect.herbalism.first]
 name = "Garden Wand"
-description = "Sneak and right-click the top of farmland holding seeds, a carrot or a potato, or grass or dirt holding a sapling or flower, to plant the whole square of matching ground around it, one item per spot. It needs Master Builder and uses only the stack in your hand."
+description = "Builder's Wand also plants. Aim at farmland, grass or dirt with seeds, saplings or flowers in hand and the wand fills the flat ground, one item per spot."
 lore1 = "Spots per fill"
 
 [mutated.signature.architect.herbalism.second]
 name = "Bramble Throw"
-description = "Left-click the air holding sweet berries or a cobweb to throw one, as Brickbat (punch a mob with a block in hand to throw the block at it) throws blocks. A mob it hits is stopped, and a berry bush or cobweb appears at its feet and traps it for a moment before vanishing. Each throw uses one item."
+description = "With Brickbat, sweet berries and cobwebs can be thrown. The throw plants a berry bush or a web at the creature's feet, holding it in place."
 lore1 = "Bush or web lasts"
 
 [mutated.signature.architect.herbalism.third]
 name = "Hand Pick"
-description = "Passive: plants you break drop themselves, as if cut with shears: leaves and grass at level 1, ferns and vines from level 2, and moss carpets, azaleas and dripleaf at level 3. It works with any item in hand."
+description = "With an empty hand or a non-tool, breaking leaves, grass, ferns, vines and other plants drops them whole, so you can gather plants without shears."
 lore1 = "Plant groups kept"
 
 [mutated.signature.architect.rift.first]
 name = "Far Elevator"
-description = "Passive: your two newest Elevators (crafted blocks you jump on to go up and sneak on to go down) link as a pair when they stand in different columns. Sneak on one to teleport onto the other, keeping the way you face, as long as they are close enough and the other has room above it."
+description = "Your two newest Elevators that do not share a column link, however far apart, and sneaking on one blinks you to the other, keeping your facing."
 lore1 = "Farthest apart, in blocks"
 
 [mutated.signature.architect.rift.second]
 name = "Pocket Wand"
-description = "Passive: when you start a Master Builder face fill (sneak while placing a block onto the same block) without enough of that block in your hand, the shortfall is pulled into your hand from your ender chest, up to a cap per fill. You do not need the chest with you."
+description = "When Builder's Wand is short of the block you fill with, it tops up your hand from the same stack in your ender chest."
 lore1 = "Most blocks pulled per fill"
 
 [mutated.signature.architect.rift.third]
 name = "Rift Placement"
-description = "Hold an ender pearl in your off hand and right-click the air with a block to place it on the block you look at, past your normal reach. Every few blocks placed this way use up one pearl."
+description = "With an ender pearl in your off hand, you can place a block at a face beyond your reach through a small rift."
+usage = "Hold an ender pearl in your off hand and place while looking at a far face"
 lore1 = "Reach"
 lore2 = "Blocks per pearl"
 
 [mutated.signature.architect.unarmed.first]
 name = "Knuckle Eraser"
-description = "Sneak and punch a block you placed recently to break it at once and get it back in your inventory. Every few blocks cleared this way add an Unbroken Combo stack (bonus damage built by your unarmed hits), up to a cap, and the stacks fade as a combo does."
+description = "Blocks you placed recently break in one sneaking punch without a tool and go back to your inventory, and clearing them builds Combo Chain stacks."
 lore1 = "Blocks per stack"
 lore2 = "Most stacks"
 
 [mutated.signature.architect.unarmed.second]
 name = "Brick Fists"
-description = "Passive: Brickbat hits (punch a mob with a block in hand to throw the block at it) add Unbroken Combo stacks (bonus damage built by your unarmed hits) just as punches do. Every few Brickbat hits also give the target Slowness that stacks up to a cap."
+description = "Brickbat hits count as punches for Combo Chain and carry Pressure Point's Slowness. A stack of cobblestone becomes ranged knuckles."
 lore1 = "Hits per Slowness"
 
 [mutated.signature.architect.unarmed.third]
 name = "Hand Chisel"
-description = "Punch a stone block you placed, with an empty hand and not sneaking, to turn it into the next shape of its family in place, such as stone to stone bricks to chiseled stone bricks. It works on stone, deepslate, sandstone, blackstone, tuff, quartz, copper and similar blocks, up to a number of shapes past what you placed."
+description = "Punching a stone block you placed turns it into its next stonecutter shape in place: stone to bricks, bricks to chiseled, and so on."
+usage = "Punch a stone block you placed"
 lore1 = "Shapes past the placed block"
 
 [mutated.signature.architect.crafting.second]
 name = "Recut in Place"
-description = "Sneak and punch a stair, slab or wall, holding any item, to recut it in place: stairs become slabs, slabs become stairs and walls become stairs. A slab grown into a stair takes a matching slab from you, and a stair cut down gives one back. Stone works at level 1, wood from level 2, every family at level 3."
+description = "Swap a placed stair, slab or wall for another shape of the same family. A bigger shape takes a slab from you, a smaller one gives one back."
+usage = "Sneak-punch a placed stair, slab or wall with a block in hand"
 lore1 = "Families unlocked: stone, wood, all"
 
 [mutated.signature.architect.crafting.third]
 name = "Offcut Refund"
-description = "Passive: with Wrecking Hand's quick break, blocks you placed moments ago break almost at once and come back to you. A stair, slab or wall you placed too long ago for it still goes straight into your inventory as itself when you break it, instead of dropping, up to an age limit. It breaks at normal speed."
+description = "Mason's Eraser works on your older placements too: stairs, slabs and walls you placed long ago come straight back to your inventory."
 lore1 = "Oldest placement returned"
 
 [mutated.signature.architect.hunter.first]
 name = "Pitfall Scaffolds"
-description = "Passive: scaffolding you place while sneaking is armed, up to a few at once. When a hostile mob stands on an armed scaffold, the scaffold vanishes and returns to you, and the mob gets strong Slowness that roots it (stops it in place) for a moment."
+description = "Scaffolds you sneak-place give way under hostile mobs. The mob drops through and is held as if caught in a snare, and the scaffold comes back to you."
 lore1 = "Mob held for"
 lore2 = "Armed scaffolds at once"
 
 [mutated.signature.architect.hunter.second]
 name = "Snare Fence"
-description = "Sneak and right-click a block with a snare from Stalker's Trail (a crafted trap that roots hostile mobs and catches animals) to set it and lay more in a spaced line ahead of you, each armed as if you set it by hand. The extra snares come from the stack in your hand."
+description = "Set a Hunter's Snare with Builder's Wand ready and a line of snares is laid ahead of you from your inventory, each armed as if set by hand."
 lore1 = "Snares per line"
 
 [mutated.signature.architect.hunter.third]
 name = "Stoning the Quarry"
-description = "Passive: with Apex Predator, each Brickbat throw (punch a mob with a block in hand to throw it) that hits the same target within a few seconds adds a focus stack, up to a cap, and each stack makes the next throw hit harder. With Stalker's Trail, a target you hit this way also gets Glowing for a few seconds."
+description = "Brickbat hits build Predator Focus on their target and mark it with Blood Trail, so you can wear down prey before you close in."
 lore1 = "Most focus stacks"
 
 [mutated.signature.architect.seaborne.first]
 name = "Dry Caisson"
-description = "Sneak and place a block in water to close in the water around you, and a moment later that water is pumped out, leaving a dry room, if the enclosed water is small enough. From level 2 you also get Haste for a while to dig inside."
+description = "A Builder's Wand fill underwater pumps out the water it closes in around you, so a sealed box becomes a dry room. From level 2 you dig faster inside."
 lore1 = "Most water blocks pumped"
 
 [mutated.signature.architect.seaborne.second]
 name = "Breathing Scaffold"
-description = "Sneak and place scaffolding in water and it holds a pocket of air for a while. When you swim near one, your air refills a little every second. You can keep only a few pockets at once, and a new one replaces your oldest."
+description = "A scaffold you sneak-place underwater holds a pocket of air. Swimming next to one refills your air a little at a time."
 lore1 = "Bubbles a second"
 lore2 = "Pockets at once"
 
 [mutated.signature.architect.seaborne.third]
 name = "Sea Elevator"
-description = "Passive: an Elevator ride (crafted blocks you jump on to go up and sneak on to go down) that starts or ends in water refills your air bar completely."
+description = "An Elevator ride through water ends with a full air bar."
 lore1 = "Longest ride in blocks"
 
 [mutated.signature.architect.discovery.first]
 name = "Built Bulwark"
-description = "Passive: blocks you placed near you give you bonus armor, more for harder blocks such as stone or obsidian, up to a cap. At level 3, standing in a room you built, with your own blocks above you and on all four sides, gives the full cap."
+description = "Blocks you placed nearby give armor by their hardness. At the top level, standing in a room you built with a roof and four walls gives the most."
 lore1 = "Block hardness multiplier"
 lore2 = "Reach in blocks"
 
 [mutated.signature.architect.discovery.second]
 name = "Lookout Tower"
-description = "Passive: with Omniscience, standing on top of a tall column of scaffolding makes every hostile mob in a wide area around you glow, so you can see it through walls, renewed every couple of seconds."
+description = "Stand on top of a tall scaffolding column and Keen Eye looks all the way around you and farther than usual, lighting up hostiles."
 lore1 = "Column height needed"
 lore2 = "Sight range"
 
 [mutated.signature.architect.discovery.third]
 name = "Studied Brickbat"
-description = "Passive: when a Brickbat (punch a mob with a block in hand to throw it) throw kills a kind of mob for the first time, the kill Explorer's Luck pays a bonus for, the mob's loot is rolled again for extra drops."
+description = "A Brickbat kill of a species new to your Field Notes drops extra rolls of its loot."
 lore1 = "Extra loot rolls"
 
 [mutated.signature.architect.kinetics.first]
 name = "Bounce Pad"
-description = "Passive: a fall onto tinted glass, such as Skyhook's temporary floor (glass that forms under you while you sneak), deals you no damage and bounces you back up part of the height. From level 2, mobs that land on tinted glass near you bounce too."
+description = "Magic Foundation glass bounces you like slime and takes the fall. From level 2, mobs bounce too."
 lore1 = "Bounce height"
 
 [mutated.signature.architect.kinetics.second]
 name = "Momentum Brick"
-description = "Passive: a Brickbat (punch a mob with a block in hand to throw it) throw deals extra damage the faster you are moving when it hits, up to a cap. Standing still adds nothing."
+description = "A Brickbat thrown while you move fast hits harder, the faster the harder. Standing throws are unchanged."
 lore1 = "Blocks a second per damage"
 lore2 = "Most extra damage"
 
 [mutated.signature.architect.kinetics.third]
 name = "Braced Block"
-description = "Passive: for a few seconds after you land a mace smash (a mace hit while falling), the next few blocks you place are braced: explosions cannot destroy them and pistons cannot move them for a while."
+description = "For a few seconds after a landed mace smash, the blocks you place are braced: explosions and pistons cannot move them for a while."
 lore1 = "Blocks braced"
 lore2 = "Braced for"
 
 [mutated.signature.architect.stealth.first]
 name = "Hide Wall"
-description = "Sneak and place a block right between you and a mob that is after you, blocking its view of you, and it loses you for a moment. Your first hit on it before it can find you again deals bonus damage."
+description = "A block you sneak-place between yourself and a mob hunting you breaks its sight: it loses you, and your first hit on it lands as from hiding."
 lore1 = "Hidden for"
 
 [mutated.signature.architect.stealth.second]
 name = "Mortar Dust"
-description = "Passive: when Wrecking Hand's quick break (your recent blocks break at once and come back to you) takes back a block you placed, it throws up a puff of mortar dust. Mobs in the dust that are after you lose you and cannot target you again for a few seconds."
+description = "Erasing one of your blocks with Mason's Eraser kicks up mortar dust. Mobs in it that were after you lose you, as if a Smoke Pellet had hit them, and cannot find you again until it settles."
 lore1 = "Lost for"
 lore2 = "Dust radius"
 
 [mutated.signature.architect.stealth.third]
 name = "Thrown Distraction"
-description = "Passive: when a Brickbat (punch a mob with a block in hand to throw it) throw misses and lands without hitting a mob, it makes a noise, and hostile mobs near the spot that are not after you walk over to look."
+description = "A Brickbat that lands without hitting anything makes a noise where it falls, and nearby hostiles not after you walk over to look."
 lore1 = "Lure range"
 
 [mutated.signature.architect.axes.first]
 name = "Sawyer's Fill"
-description = "Passive: when a Master Builder face fill (sneak with a block that matches the face you look at) of planks is short of blocks, matching logs you carry are cut into planks for it, four each. From level 2, a fill of stripped logs strips your plain logs the same way."
+description = "A Builder's Wand fill of planks that runs short cuts the matching logs you carry into planks. From level 2 it strips logs for stripped log fills."
 lore1 = "Logs per fill"
 
 [mutated.signature.architect.axes.second]
 name = "Log Toss"
-description = "Passive: a log you throw with Brickbat (punch a mob with a block in hand to throw it) deals extra damage when it hits, like an axe blow."
+description = "Brickbat can throw a log, and it lands like an axe blow, adding damage to what it hits."
 lore1 = "Extra damage"
 
 [mutated.signature.architect.axes.third]
 name = "Timber Brace"
-description = "Passive: every few logs you place while sneaking over open air give you a layer of absorption (extra hearts that soak up damage), up to a small cap."
+description = "Logs you sneak-place over open air grow your Bark Hide, one stack of absorption for every few logs."
 lore1 = "Logs per stack"
 
 [mutated.signature.architect.enchanting.first]
 name = "Library Wing"
-description = "Passive: bookshelves you placed anywhere near an enchanting table count toward its offers when you use it, not only those in the ring two blocks around it, up to the usual maximum of shelves."
+description = "Bookshelves you placed near an enchanting table power it, not only the ring two blocks out. It still counts at most 15 shelves."
 lore1 = "Shelf reach"
 
 [mutated.signature.architect.enchanting.second]
 name = "Lapis Footing"
-description = "Passive: when Skyhook's temporary floor (glass that forms under you while you sneak) runs out and leaves you over air, it keeps going by burning lapis lazuli from your inventory, one piece for several more blocks."
+description = "Magic Foundation keeps going past its budget by burning lapis lazuli from your inventory."
 lore1 = "Blocks per lapis"
 
 [mutated.signature.architect.enchanting.third]
 name = "Efficient Eraser"
-description = "Passive: with Wrecking Hand, breaking a block you placed recently with an Efficiency tool also takes back the matching blocks you placed that touch it, straight into your inventory, up to a cap."
+description = "Mason's Eraser with an Efficiency tool takes back several of your placements at once: the block you hit and the matching ones touching it."
 lore1 = "Blocks per hit"
 lore2 = "Efficiency needed"
 
 [mutated.signature.architect.nether.first]
 name = "Lava Footing"
-description = "Passive: while you sneak with Skyhook's temporary floor (glass that forms under you while you sneak), lava under your feet turns to smooth basalt instead, which costs none of the glass. Standing on the basalt keeps you from burning, and it melts back to lava a while after you step off."
+description = "Magic Foundation over lava lays smooth basalt drawn from the lava itself, and you never catch fire standing on it. It melts back after you step off."
 lore1 = "Basalt blocks per sneak"
 
 [mutated.signature.architect.nether.second]
 name = "Magma Brick"
-description = "Passive: a magma block you throw with Brickbat (punch a mob with a block in hand to throw it) sets the target it hits on fire, and thrown netherrack lights a fire where it lands."
+description = "Brickbat can throw magma blocks and netherrack. Magma sets what it hits alight, and netherrack lights a small fire where it lands."
 lore1 = "Burns for"
 
 [mutated.signature.architect.nether.third]
 name = "Ghast Bulwark"
-description = "Passive: with Brimstone, when a ghast fireball hits you, the next few blocks you place within a couple of seconds become blast proof for a while, so you can wall off the ghast."
+description = "When Ghast Ward softens a fireball aimed at you, blocks you place in the next 2 seconds are blast proof for a while."
 lore1 = "Blocks set"
 lore2 = "Blast proof for"
 
 [mutated.signature.architect.swords.first]
 name = "Sharp Masonry"
-description = "Passive: a block you throw with Brickbat (punch a mob with a block in hand to throw it) makes the target bleed (lose a little health every half second) for a moment. A thrown glass block also shatters and bleeds the hostile mobs around where it lands."
+description = "Blocks you throw with Brickbat bleed what they hit. A thrown glass block shatters and bleeds every creature near it too."
 lore1 = "Bleed"
 lore2 = "Shatter radius"
 
 [mutated.signature.architect.swords.second]
 name = "High Ground"
-description = "Passive: while you stand on a block you placed while sneaking, your sword hits on a target well below you deal bonus damage, and a sweep cuts the hostile mobs around it for part of the hit."
+description = "From a pillar you sneak-placed, your sword hits on mobs below you land as falling cyclone swings, hitting harder and cutting the mobs around."
 lore1 = "Damage from above"
 
 [mutated.signature.architect.swords.third]
 name = "Iron Bar Pikes"
-description = "Passive: iron bars you place hurt any hostile mob touching them and make it bleed (lose a little health every half second) for a moment, once per mob every few seconds."
+description = "Iron bars you place cut any hostile pushed or walking into them, with a short bleed."
 lore1 = "Damage"

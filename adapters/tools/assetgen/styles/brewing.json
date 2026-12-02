@@ -1,0 +1,48 @@
+{
+  "ramp": [
+    "#632158",
+    "#a63794",
+    "#d581c7",
+    "#e1c7dc"
+  ],
+  "accent": "#8f8f9f",
+  "emissive": false,
+  "sprites": [],
+  "particles": {
+    "fume": {
+      "family": "puff",
+      "motion": "rise",
+      "lifetime": 24,
+      "size": [
+        0.18,
+        0.42
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:effect"
+    },
+    "bubble_pop": {
+      "family": "ring",
+      "motion": "glint",
+      "lifetime": 6,
+      "size": [
+        0.12,
+        0.2
+      ],
+      "tint": "skill",
+      "emissive": true,
+      "fallback": "minecraft:bubble_pop"
+    },
+    "drip": {
+      "family": "droplet",
+      "motion": "fall",
+      "lifetime": 18,
+      "size": [
+        0.1,
+        0.08
+      ],
+      "tint": "caller",
+      "fallback": "minecraft:dripping_water"
+    }
+  },
+  "sounds": {}
+}

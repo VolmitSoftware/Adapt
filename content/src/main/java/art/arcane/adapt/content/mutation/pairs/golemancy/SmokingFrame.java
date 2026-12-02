@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +12,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthFx;
+import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -22,12 +25,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Golemancy leading Stealth, second ability: a golem that takes a heavy hit puffs out a smoke cloud that blinds the
  * mobs around it and hides you when you stand close.
  */
 public final class SmokingFrame extends PairAbility<SmokingFrame.Config> {
+  private static final Rgb FRAME_SMOKE = new Rgb(92, 88, 84);
   private static final Id BLINDNESS = Id.minecraft("blindness");
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
@@ -91,7 +96,11 @@ public final class SmokingFrame extends PairAbility<SmokingFrame.Config> {
     if (owner.location().sameWorld(at) && owner.location().distanceSquared(at) <= r * r) {
       AdaptApi.scheduler().runEntity(owner, () -> owner.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0)));
     }
-    fx(at.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CAMPFIRE_COSY_SMOKE, 20, r * 0.5D);
+    if (StealthFx.openSmoke(this, at.add(0D, 1D, 0D), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, r)
+        .shape(FieldSpec.Shape.SPHERE, r).blocksSight().lifetimeTicks(ticks).owner(owner), r, ticks,
+        StealthFx.smokeTint(FRAME_SMOKE), owner).isEmpty()) {
+      fx(at.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CAMPFIRE_COSY_SMOKE, 20, r * 0.5D);
+    }
     return Outcome.INSTANT;
   }
 

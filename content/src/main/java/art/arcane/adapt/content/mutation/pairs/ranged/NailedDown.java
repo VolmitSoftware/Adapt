@@ -6,13 +6,19 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.hold.HoldSpec;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -100,11 +106,24 @@ public final class NailedDown extends PairAbility<NailedDown.Config> {
     }
     nailed.put(target.uuid(), now);
     int ticks = byLevel(getConfig().rootTicksByLevel, use.level());
+    if (HoldPort.current().available() && nail(target, ticks)) {
+      ArrowShots.layer(target, RangedFidelity.LAYER_LODGED_ARROW, 1, ticks);
+      cue(target, FxCue.of(RangedPairCues.NAILED_DOWN), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.3D));
+      return Outcome.INSTANT;
+    }
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "nailed", Attributes.MOVEMENT_SPEED, -1D,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     target.setVelocity(Vec3.ZERO);
-    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 8, 0.3D);
+    cue(target, FxCue.of(RangedPairCues.NAILED_DOWN), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.3D));
     return Outcome.INSTANT;
+  }
+
+  /** Mounts the creature on a hold anchor fixed where it stands against the block, for {@code ticks}. */
+  private static boolean nail(LivingRef target, int ticks) {
+    HoldSpec spec = HoldSpec.builder(Double.MAX_VALUE).breakFree(HoldSpec.BreakFree.NEVER).maxTicks(ticks).build();
+    return HoldPort.current().beginFixed(target, target.location(), spec).isPresent();
   }
 
   private boolean againstOwnBlock(PlayerRef player, LivingRef target) {

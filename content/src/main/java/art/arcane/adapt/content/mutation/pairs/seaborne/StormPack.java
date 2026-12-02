@@ -5,6 +5,9 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -59,7 +63,7 @@ public final class StormPack extends PairAbility<StormPack.Config> {
     int count = bites.merge(pet.uuid(), 1, Integer::sum);
     if (count >= byLevel(getConfig().everyByLevel, level)) {
       bites.remove(pet.uuid());
-      fire(owner, target, target.location(), false);
+      fire(owner, target, target.location(), false, new Bite(pet));
     }
   }
 
@@ -70,11 +74,17 @@ public final class StormPack extends PairAbility<StormPack.Config> {
       return Outcome.MISSED;
     }
     PlayerRef owner = use.player();
+    Bite bite = context(Bite.class);
     SeaborneKit.bolt(owner, target, SeaborneKit.stormDamage(owner));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
+    cue(target.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.STORM_BITE, bite == null ? FxArgs.EMPTY
+        : FxArgs.builder().entity("source", bite.pet().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> fallback
         .burst(Particles.ELECTRIC_SPARK, 10, 0.4D)
-        .sound(Sounds.ITEM_TRIDENT_THUNDER, 0.3F, 1.6F);
+        .sound(Sounds.ITEM_TRIDENT_THUNDER, 0.3F, 1.6F));
     return Outcome.INSTANT;
+  }
+
+  private record Bite(EntityRef pet) {
   }
 
   @ConfigDescription("In rain, every few bites of your pets call Storm Strike's lightning on what they bite.")

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import java.util.ArrayList;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -84,18 +88,23 @@ public final class EfficientEraser extends PairAbility<EfficientEraser.Config> {
     if (extra == null) {
       return Outcome.MISSED;
     }
-    int taken = 0;
+    List<BlockRef> erased = new ArrayList<>();
     for (BlockRef block : extra.blocks()) {
-      if (!canBlockBreak(player, block.location())) {
-        continue;
+      if (canBlockBreak(player, block.location())) {
+        erased.add(block);
       }
+    }
+    int taken = erased.size();
+    Waves.run(player, erased, (BlockRef block) -> {
       Id type = block.type();
+      if (type.isAir()) {
+        return;
+      }
       placed.forget(block);
       block.setType(Id.minecraft("air"), true);
       Erasing.giveBack(player, type, block);
-      fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 3, 0.3D);
-      taken++;
-    }
+      cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.GLYPH_STREAM), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.ENCHANT, 3, 0.3D));
+    });
     return taken > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 

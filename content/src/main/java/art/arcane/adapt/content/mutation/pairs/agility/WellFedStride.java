@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -21,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,6 +32,8 @@ import java.util.UUID;
  * before a run gets you to top speed sooner.
  */
 public final class WellFedStride extends PairAbility<WellFedStride.Config> {
+  private static final Id CUE_WARM = Id.adapt("agility/well_fed_stride");
+  private static final Rgb WARM = new Rgb(255, 170, 70);
   private static final String SLOT = "well-fed-stride";
   private final Map<UUID, Long> sampledAt = playerState();
   private final Map<UUID, Boolean> fed = playerState();
@@ -77,7 +82,7 @@ public final class WellFedStride extends PairAbility<WellFedStride.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 4, 0.3D);
+    cue(player, new FxCue(CUE_WARM, AgilityMoves.args(this).color("tint", WARM).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 4, 0.3D));
     return Outcome.INSTANT;
   }
 

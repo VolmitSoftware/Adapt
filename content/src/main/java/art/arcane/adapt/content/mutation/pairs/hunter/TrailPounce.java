@@ -4,11 +4,17 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -51,6 +57,11 @@ public final class TrailPounce extends PairAbility<TrailPounce.Config> {
     }
     e.setDamage(e.damage() * (1D + byLevel(getConfig().bonusByLevel, use.level())));
     stalkers.refresh(player, use.target());
+    cue(use.target().location().add(0D, use.target().height() * 0.5D, 0D), new FxCue(HunterPairCues.TRAIL_POUNCE, FxArgs.builder()
+        .vector("direction", use.target().location().position().subtract(player.location().position()))
+        .number("ground", 0.05D - use.target().height() * 0.5D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter emitter) -> {
+        });
     return Outcome.INSTANT;
   }
 

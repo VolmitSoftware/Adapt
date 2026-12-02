@@ -18,6 +18,12 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -34,6 +40,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -82,41 +90,56 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
 
     @Override
     public void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks) {
-      fx(spawn, FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
-          .trail(Particles.CRIT, direction.x(), direction.y(), direction.z(), 1.3D, 6)
-          .chord(Sounds.ITEM_TRIDENT_THROW, 0.8F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.7F);
-      timeline(axe, FxKind.AESTHETIC, owner)
-          .duration(flightTicks)
-          .priority(FxPriority.TRAIL)
-          .cullRadius(40)
-          .frame((f, tick, progress) -> {
-            f.particle(Particles.CRIT, 2, 0D, 0D, 0D, 0.05D, 0.0D);
-            if ((tick & 1) == 0) {
-              f.particle(Particles.SMOKE, 1, 0D, 0D, 0D, 0.02D, 0.0D);
-            }
-          })
-          .start();
+      Fx.cue(AxeThrowingAxe.this, spawn, new FxCue(AxesDeclarations.CUE_THROW_RELEASE,
+              FxArgs.builder().vector("direction", direction).build()),
+          FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback
+              .trail(Particles.CRIT, direction.x(), direction.y(), direction.z(), 1.3D, 6)
+              .chord(Sounds.ITEM_TRIDENT_THROW, 0.8F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.7F));
+      FxAttach trail = Fx.attach(AxeThrowingAxe.this, axe, new FxCue(AxesDeclarations.CUE_THROW_TRAIL, FxArgs.EMPTY), FxKind.AESTHETIC, owner);
+      if (trail.active()) {
+        AdaptApi.scheduler().runEntity(axe, trail::end, flightTicks, trail::end);
+      } else {
+        timeline(axe, FxKind.AESTHETIC, owner)
+            .duration(flightTicks)
+            .priority(FxPriority.TRAIL)
+            .cullRadius(40)
+            .frame((f, tick, progress) -> {
+              f.particle(Particles.CRIT, 2, 0D, 0D, 0D, 0.05D, 0.0D);
+              if ((tick & 1) == 0) {
+                f.particle(Particles.SMOKE, 1, 0D, 0D, 0D, 0.02D, 0.0D);
+              }
+            })
+            .start();
+      }
     }
 
     @Override
     public void breakFx(PlayerRef owner, Loc impact) {
-      fx(impact, FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-          .burst(Particles.SMOKE, 6, 0.25D)
-          .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 0.9F);
+      Fx.cue(AxeThrowingAxe.this, impact, new FxCue(AxesDeclarations.CUE_AXE_SHATTER, FxArgs.EMPTY),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback
+              .burst(Particles.SMOKE, 6, 0.25D)
+              .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 0.9F));
     }
 
     @Override
     public void hitFx(PlayerRef owner, LivingRef target) {
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
-          .burst(Particles.CRIT, 8, 0.35D)
-          .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.0F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.8F);
+      Fx.cue(AxeThrowingAxe.this, target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_THROW_HIT,
+              FxArgs.builder().vector("direction", AxeThrow.hitDirection(owner, target)).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback
+              .burst(Particles.CRIT, 8, 0.35D)
+              .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.0F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.8F));
     }
 
     @Override
     public void returnFx(PlayerRef owner) {
-      fx(owner.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
-          .burst(Particles.ENCHANT, 8, 0.3D)
-          .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.1F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F);
+      Fx.cue(AxeThrowingAxe.this, owner.eyeLocation(), new FxCue(AxesDeclarations.CUE_THROW_RETURN, FxArgs.EMPTY),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+          (FxEmitter fallback) -> fallback
+              .burst(Particles.ENCHANT, 8, 0.3D)
+              .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.1F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F));
     }
   });
 
@@ -153,7 +176,8 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.IGNORE_PASSIVE);
+    return BindingRoute.preferences(List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.IGNORE_PASSIVE),
+        AxePreferences.SNEAK);
   }
 
   @Override

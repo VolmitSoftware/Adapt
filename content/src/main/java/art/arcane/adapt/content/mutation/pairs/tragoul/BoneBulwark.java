@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private static final Id AIR = Id.minecraft("air");
+  private static final int GROW_TICKS_PER_BLOCK = 2;
 
   private final MarrowSpends spends = new MarrowSpends();
   private final Set<BlockRef> raised = ConcurrentHashMap.newKeySet();
@@ -95,6 +100,10 @@ public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
       return Outcome.MISSED;
     }
     int ticks = (int) Math.max(1L, byLevel(getConfig().wallMillisByLevel, use.level()) / 50L);
+    if (TragoulCues.registered()) {
+      raiseRegistered(player, base, wall, ticks);
+      return Outcome.INSTANT;
+    }
     for (BlockRef cell : wall) {
       cell.setType(BONE_BLOCK, false);
       raised.add(cell);
@@ -104,6 +113,22 @@ public final class BoneBulwark extends PairAbility<BoneBulwark.Config> {
         .column(Particles.WHITE_ASH, 10, wall.size())
         .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 1F, 0.8F);
     return Outcome.INSTANT;
+  }
+
+  /** The registered bone wall grows up out of the ground a block at a time and removes itself on its own tick. */
+  private void raiseRegistered(PlayerRef player, BlockRef base, List<BlockRef> wall, int ticks) {
+    for (int index = 0; index < wall.size(); index++) {
+      BlockRef cell = wall.get(index);
+      int delay = index * GROW_TICKS_PER_BLOCK;
+      AdaptApi.scheduler().runAt(cell.location(), () -> {
+        if (cell.isAir()) {
+          TragOulDeclarations.BONE_WALL.place(cell, Math.max(1, ticks - delay));
+        }
+      }, Math.max(1, delay));
+    }
+    TragoulCues.play(this, base.center(), TragOulDeclarations.CUE_BONE_WALL,
+        FxArgs.builder().integer("height", wall.size()).integer("ticks", ticks).build(), FxPriority.GAMEPLAY, player,
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 1F, 0.8F));
   }
 
   @Handle(priority = EventPriority.LOW)

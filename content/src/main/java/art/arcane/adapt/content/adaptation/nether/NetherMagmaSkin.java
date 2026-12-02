@@ -28,6 +28,9 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -37,6 +40,9 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -44,14 +50,20 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
   public static final Id ID = Id.adapt("nether/magma_skin");
   public static final PlayerPreference<CommonPreferences.Toggle> RETALIATION = CommonPreferences.toggle("retaliation", Text.key("adapt.nethermagmaskin.preferences.preference_retaliation"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> OWN_FIRE = CommonPreferences.toggle("own-fire", Text.key("adapt.nethermagmaskin.preferences.preference_own_fire"), CommonPreferences.Toggle.ON);
+
+  private static final Map<UUID, Integer> MAGMA_PULSES = new ConcurrentHashMap<>();
 
   public NetherMagmaSkin() {
     super(ID);
@@ -134,10 +146,13 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
         AdaptApi.scheduler().runEntity(target, () -> target.setFireTicks(Math.max(target.fireTicks(), fire)));
       }
       xp(p, bonus * getConfig().xpPerBonusDamage);
-      fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
-          .burst(Particles.FLAME, 5, 0.3D)
-          .particle(Particles.SOUL_FIRE_FLAME, 2, 0D, 0.2D, 0D, 0.2D, 0.0D)
-          .sound(Sounds.ENTITY_BLAZE_HURT, 0.35F, 1.5F);
+      showMagma(p, true);
+      cue(target.location().add(0D, 0.8D, 0D), new FxCue(NetherDeclarations.Cues.MAGMA_BRAND, FxArgs.builder()
+              .vector("from", p.location().add(0D, 1.0D, 0D).position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+          (FxEmitter fallback) -> fallback
+              .burst(Particles.FLAME, 5, 0.3D)
+              .particle(Particles.SOUL_FIRE_FLAME, 2, 0D, 0.2D, 0D, 0.2D, 0.0D)
+              .sound(Sounds.ENTITY_BLAZE_HURT, 0.35F, 1.5F));
     });
   }
 
@@ -162,11 +177,34 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
   }
 
 
-  static void retortFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+  static void retortFx(Adaptation<?> owner, PlayerRef p, LivingRef attacker) {
+    showMagma(p, true);
+    FxCue cue = new FxCue(NetherDeclarations.Cues.MAGMA_SPATTER, FxArgs.builder().entity("to", attacker.uuid()).build());
+    Fx.cue(owner, p.location().add(0D, 1.0D, 0D), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .burst(Particles.FLAME, 6, 0.35D)
         .particle(Particles.LAVA, 2, 0D, 0.3D, 0D, 0.2D, 0.0D)
-        .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.3F, Sounds.BLOCK_FIRE_AMBIENT, 0.3F, 1.0F);
+        .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.3F, Sounds.BLOCK_FIRE_AMBIENT, 0.3F, 1.0F));
+  }
+
+  /**
+   * The magma layer cracked across a burning player's skin and armor for as long as they burn, its seams pulsing on a
+   * retaliation; nothing where layers are not drawn.
+   */
+  public static void showMagma(PlayerRef p, boolean pulse) {
+    if (!LayerPort.current().available() || p.fireTicks() <= 0) {
+      return;
+    }
+    int pulses = MAGMA_PULSES.merge(p.uuid(), pulse ? 1 : 0, Integer::sum);
+    LayerPort.current().show(p, LayerSpec.of(NetherDeclarations.Layers.MAGMA).value(pulses)
+        .forTicks(Math.max(20, p.fireTicks())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void onBurn(EntityDamageEvent e) {
+    if (e.entity() instanceof PlayerRef p && NetherBlazeLeech.isFireDamage(e) && LayerPort.current().available()
+        && getActiveLevel(p) > 0) {
+      showMagma(p, false);
+    }
   }
 
   @ConfigDescription("While burning, melee attackers catch fire and your own strikes deal bonus fire damage.")

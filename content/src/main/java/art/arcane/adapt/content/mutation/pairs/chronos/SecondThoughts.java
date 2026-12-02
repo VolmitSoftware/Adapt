@@ -4,11 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.GlintPort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -17,6 +22,7 @@ import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Map;
@@ -29,6 +35,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
   private static final Id LAPIS = Id.minecraft("lapis_lazuli");
+  /** How long the glint takes to drain off an item held in a hand. */
+  private static final int GLINT_DRAIN_TICKS = 20;
+  private static final int OFF_HAND_SLOT = 40;
   private final Map<UUID, Enchanted> lastEnchant = new ConcurrentHashMap<>();
 
   public SecondThoughts(MutationSlot slot) {
@@ -66,7 +75,11 @@ public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
           item.removeEnchantment(enchantment);
         }
         inventory.setItem(slot, item);
+        drainGlint(player, inventory, slot);
         player.setLevel(player.level() + enchanted.cost());
+        Loc hand = player.eyeLocation().add(player.eyeLocation().direction().multiply(0.6D)).add(0D, -0.4D, 0D);
+        ChronosFidelity.fly(AdaptApi.platform().host().items().create(LAPIS, enchanted.cost()), hand, player);
+        ChronosFidelity.accent(this, hand, ChronosCues.SAND_POUR, FxArgs.EMPTY, player);
         for (ItemRef spill : inventory.addItem(AdaptApi.platform().host().items().create(LAPIS, enchanted.cost()))) {
           player.world().dropItem(player.location().position(), spill);
         }
@@ -74,6 +87,15 @@ public final class SecondThoughts extends RewindAbility<SecondThoughts.Config> {
       }
     }
     return Outcome.MISSED;
+  }
+
+  /** A held item loses its glint over a moment, the enchant running out in reverse, instead of at once. */
+  private static void drainGlint(PlayerRef player, PlayerInventoryRef inventory, int slot) {
+    EquipmentSlot held = slot == inventory.heldSlot() ? EquipmentSlot.MAIN_HAND
+        : slot == OFF_HAND_SLOT ? EquipmentSlot.OFF_HAND : null;
+    if (held != null && GlintPort.current().available()) {
+      GlintPort.current().glint(player, held, 1F, 0F, GLINT_DRAIN_TICKS);
+    }
   }
 
   private static boolean carries(ItemRef item, Enchanted enchanted) {

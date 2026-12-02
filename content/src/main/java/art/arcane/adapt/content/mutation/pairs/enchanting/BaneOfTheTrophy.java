@@ -4,7 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -12,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -70,11 +73,15 @@ public final class BaneOfTheTrophy extends PairAbility<BaneOfTheTrophy.Config> {
         ItemRef baned = weapon.copy();
         baned.data().set(BANE, species);
         baned.data().set(BANE_LEVEL, level);
+        if (EnchantingCues.registered()) {
+          EnchantingDeclarations.TROPHY_BANE.write(baned, species + ":" + level);
+        }
         menu.setItem(0, baned);
       }
     }, 1L);
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.SOUL, 10, 0, 0.3D, 0, 0.4D, 0.02D);
+    EnchantingCues.play(this, use.center(), EnchantingDeclarations.CUE_GLYPH_BURN,
+        FxArgs.builder().entity("holder", player.uuid()).text("hand", "off").build(), FxPriority.TRANSITION, player,
+        (FxEmitter fx) -> fx.particle(Particles.SOUL, 10, 0, 0.3D, 0, 0.4D, 0.02D));
     return Outcome.INSTANT;
   }
 

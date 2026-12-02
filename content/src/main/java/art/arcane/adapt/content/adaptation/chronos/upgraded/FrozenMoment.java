@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.chronos.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDefaultCost;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,9 +9,13 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
@@ -18,6 +23,9 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -47,10 +55,13 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   private static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
   private static final Id SNOWBALL = Id.minecraft("snowball");
 
+  private static final Map<Id, FieldListener> LISTENERS = new ConcurrentHashMap<>();
+
   private final Cooldowns throwCooldowns = cooldowns();
   private final Map<UUID, Long> rootReadyAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextFieldAt = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
+  private Subscription bound = Subscription.NONE;
   public final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
       getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L));
 
@@ -72,7 +83,13 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.STASIS_SHARD, this::bound);
+  }
+
+  @Override
   public void unregister() {
+    bound.cancel();
     stasis.shutdown();
     armedThrows.clear();
     rootReadyAt.clear();
@@ -124,7 +141,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     PlayerRef p = e.player();
     Hand hand = e.hand();
     if ((action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
-        || hand == null || !p.isSneaking()) {
+        || hand == null || !BindingRoute.vanilla(p, ChronosDeclarations.STASIS_SHARD) || !p.isSneaking()) {
       return;
     }
     ItemRef held = p.inventory().hand(hand);
@@ -134,21 +151,44 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     }
 
     e.setCancelled(true);
+    toss(p, level, () -> {
+      held.setAmount(held.amount() - 1);
+      p.inventory().setHand(hand, held);
+      return true;
+    });
+  }
+
+  /** The binding on its own key: the shard thrown comes from anywhere in the inventory. */
+  private void bound(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    ItemRef shard = AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1);
+    if (!p.inventory().containsAtLeast(shard, 1)) {
+      ChronosSoundFX.playClockReject(this, p);
+      return;
+    }
+    toss(p, level, () -> p.inventory().removeSimilar(shard, 1) > 0);
+  }
+
+  private void toss(PlayerRef p, int level, AbilityDefaultCost takeShard) {
     long cooldownMillis = getConfig().throwCooldownMillis;
     if (!stasis.isAccepting() || !throwCooldowns.isReady(p.uuid(), cooldownMillis)
         || nextFieldAt.getOrDefault(p.uuid(), 0L) > System.currentTimeMillis()) {
       ChronosSoundFX.playClockReject(this, p);
       return;
     }
-    if (!payItemCost(p, "shard", AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, () -> {
-      held.setAmount(held.amount() - 1);
-      p.inventory().setHand(hand, held);
-      return true;
-    })) {
+    if (!payItemCost(p, "shard", AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, takeShard)) {
       return;
     }
 
     throwCooldowns.mark(p.uuid(), cooldownMillis);
+    if (ThrownPort.current().available()) {
+      throwShard(p, level);
+      ChronosSoundFX.playTimeBombArm(this, p);
+      return;
+    }
     ProjectileRef thrown = p.launchProjectile(SNOWBALL, (ProjectileRef projectile) -> projectile.setItem(
         AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1)));
     armedThrows.arm(thrown.uuid(), p.uuid(), level, System.currentTimeMillis());
@@ -158,19 +198,40 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(ProjectileHitEvent e) {
     ChronosArmedThrows.Armed armed = armedThrows.land(e.projectile().uuid());
-    if (armed == null) {
-      return;
+    if (armed != null) {
+      land(armed.owner(), armed.level(), e.projectile().location());
     }
-    PlayerRef owner = AdaptApi.platform().host().player(armed.owner());
-    Loc center = e.projectile().location();
+  }
+
+  /**
+   * The shard where thrown things are real: one spinning amethyst shard on its own arc, opening the field where it
+   * lands with no snowball under it.
+   */
+  private void throwShard(PlayerRef p, int level) {
+    Loc from = p.eyeLocation();
+    UUID ownerId = p.uuid();
+    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+        .spin(32D)
+        .gravity(0.03D)
+        .drag(0.01D)
+        .onHit((ThrownHit hit) -> land(ownerId, level, hit.at()))
+        .build();
+    if (ThrownPort.current().throwItem(p, AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), from,
+        from.direction().multiply(1.5D), spec).isEmpty()) {
+      throwCooldowns.clear(ownerId);
+    }
+  }
+
+  private void land(UUID ownerId, int level, Loc center) {
+    PlayerRef owner = AdaptApi.platform().host().player(ownerId);
     if (owner == null || !owner.isOnline()) {
       return;
     }
 
     long now = System.currentTimeMillis();
-    long durationMillis = getDurationMillis(armed.level());
+    long durationMillis = getDurationMillis(level);
     ChronosStasis.StasisBubble bubble = canInteract(owner, center)
-        ? stasis.open(owner, center, getRadius(armed.level()), now, now + durationMillis)
+        ? stasis.open(owner, center, getRadius(level), now, now + durationMillis)
         : null;
     if (bubble == null) {
       throwCooldowns.clear(owner.uuid());
@@ -183,6 +244,21 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     cue(owner, MutationCue.FIGHT);
     LingeringSound lingering = linger(owner);
     AdaptApi.scheduler().runEntity(owner, lingering::stop, (int) Math.max(1L, durationMillis / 50L));
+    int ticks = (int) Math.max(1L, durationMillis / 50L);
+    double radius = getRadius(level);
+    for (FieldListener listener : LISTENERS.values()) {
+      listener.opened(owner, level, center, radius, ticks);
+    }
+  }
+
+  /** Hears every Frozen Moment field the moment it opens, whichever way its shard flew. */
+  public interface FieldListener {
+    void opened(PlayerRef owner, int level, Loc center, double radius, int ticks);
+  }
+
+  /** Listens under {@code key}; a later call with the same key replaces the earlier listener. */
+  public static void listen(Id key, FieldListener listener) {
+    LISTENERS.put(key, listener);
   }
 
   @Handle(priority = EventPriority.HIGHEST)

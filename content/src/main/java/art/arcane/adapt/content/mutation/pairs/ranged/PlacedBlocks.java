@@ -44,6 +44,11 @@ final class PlacedBlocks {
     return player.equals(owners.get(Key.of(block)));
   }
 
+  boolean any(UUID player) {
+    Deque<Key> keys = order.get(player);
+    return keys != null && !keys.isEmpty();
+  }
+
   void forget(UUID player) {
     Deque<Key> keys = order.remove(player);
     if (keys != null) {

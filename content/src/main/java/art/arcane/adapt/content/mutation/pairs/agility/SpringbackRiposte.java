@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -31,7 +37,11 @@ import java.util.UUID;
  * riposte on it with no shield needed, and your first sword hit on it before you land is the riposte.
  */
 public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Config> {
-  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter();
+  private static final Id CUE_RISE = Id.adapt("agility/springback_rise");
+  private static final Id CUE_RIPOSTE = Id.adapt("agility/springback_riposte");
+  private static final Id LAYER_GLINT = LayerLook.declare(Id.adapt("agility/riposte_glint"), LayerLook.item(LayerLook.Anchor.HAND));
+  private static final int GLINT_TICKS = 30;
+  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter(this, this::watchesKip, this::onKip);
   private final Map<UUID, EntityRef> attackers = playerState();
   private final Map<UUID, UUID> armed = playerState();
 
@@ -57,17 +67,19 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
     if (!armed.isEmpty() && e.player().isOnGround()) {
       armed.remove(e.player().uuid());
     }
-    if (getActiveLevel(e.player()) > 0) {
-      kips.before(e);
-    }
+    kips.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    if (!kips.kipped(e)) {
-      return;
-    }
+    kips.after(e);
+  }
+
+  private boolean watchesKip(PlayerRef player) {
+    return getActiveLevel(player) > 0;
+  }
+
+  private void onKip(PlayerRef player) {
     EntityRef attacker = attackers.remove(player.uuid());
     Vec3 jump = player.velocity().withY(0D);
     if (attacker == null || !attacker.isValid() || jump.lengthSquared() <= 1.0E-4D) {
@@ -77,6 +89,14 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
     if (toward.lengthSquared() <= getConfig().maxRange * getConfig().maxRange
         && toward.lengthSquared() > 1.0E-4D && toward.normalize().dot(jump.normalize()) >= getConfig().aimCos) {
       armed.put(player.uuid(), attacker.uuid());
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(player, LayerSpec.of(LAYER_GLINT).item(player.inventory().mainHand()).forTicks(GLINT_TICKS));
+      }
+      if (MotionGrant.live()) {
+        MotionPush.velocity(player, toward.normalize().multiply(getConfig().lungeSpeed)
+            .withY(Math.max(player.velocity().y(), getConfig().lungeLift)));
+      }
+      cue(player, AgilityMoves.cue(CUE_RISE, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
     }
   }
 
@@ -100,14 +120,18 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + (getConfig().riposteDamage * byLevel(getConfig().bonusShareByLevel, use.level())));
-    fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+    cue(e.entity().location(), AgilityMoves.cue(CUE_RIPOSTE, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 12, 0.4D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.3F);
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.3F));
     return Outcome.INSTANT;
   }
 
   @ConfigDescription("A recovery jump toward the attacker arms a riposte your next airborne sword hit delivers.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Speed of the rising lunge toward the attacker, in blocks per tick.", impact = "Higher values close the gap faster.")
+    double lungeSpeed = 0.6D;
+    @ConfigDoc(value = "Least upward speed of the rising lunge, in blocks per tick.", impact = "Higher values rise higher into the riposte.")
+    double lungeLift = 0.42D;
     @ConfigDoc(value = "Share of the riposte bonus dealt at levels 1, 2 and 3.", impact = "Higher values riposte harder.")
     double[] bonusShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Full riposte bonus damage.", impact = "Higher values riposte harder at every level.")

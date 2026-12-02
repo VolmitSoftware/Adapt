@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class MasterworkMerge extends PairAbility<MasterworkMerge.Config> {
   private static final OmniTool OMNI_TOOL = new OmniTool();
+  private int[] room;
 
   public MasterworkMerge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
@@ -49,7 +50,9 @@ public final class MasterworkMerge extends PairAbility<MasterworkMerge.Config> {
     }
     int components = OMNI_TOOL.explode(e.cursor()).size() + OMNI_TOOL.explode(e.currentItem()).size();
     int base = omni.getSlots(omniLevel);
-    if (components > base && components <= base + byLevel(getConfig().extraSlotsByLevel, level)) {
+    int extra = byLevel(getConfig().extraSlotsByLevel, level);
+    if (components > base && components <= base + extra) {
+      room = new int[] {components, base, extra};
       fire(player, null, player.location(), false, e);
     }
   }
@@ -64,7 +67,12 @@ public final class MasterworkMerge extends PairAbility<MasterworkMerge.Config> {
     ItemRef clicked = e.currentItem().copy();
     e.setCancelled(true);
     e.setCursor(AdaptApi.platform().host().items().empty());
-    e.setCurrentItem(OMNI_TOOL.build(cursor, clicked));
+    ItemRef merged = OMNI_TOOL.build(cursor, clicked);
+    int[] slots = room;
+    if (slots != null) {
+      OmniTool.slots(merged, slots[0], slots[1], slots[2]);
+    }
+    e.setCurrentItem(merged);
     return Outcome.INSTANT;
   }
 

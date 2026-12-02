@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -94,7 +98,8 @@ public final class CleavingShot extends PairAbility<CleavingShot.Config> {
     double damage = e.damage() * byLevel(getConfig().shareByLevel, use.level());
     for (LivingRef near : behind.subList(0, Math.min(behind.size(), byLevel(getConfig().extraMobsByLevel, use.level())))) {
       near.damage(damage, use.player());
-      fx(near, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.SWEEP_ATTACK, 1, 0.1D);
+      cue(near, new FxCue(RangedFidelity.CUE_CLEAVING_SHOT, FxArgs.builder().vector("from", origin).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
+          (FxEmitter emitter) -> emitter.burst(Particles.SWEEP_ATTACK, 1, 0.1D));
     }
     return Outcome.INSTANT;
   }

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -73,6 +76,8 @@ public final class DistilledLevels extends PairAbility<DistilledLevels.Config> {
     for (int slot : slots) {
       if (player.totalExperience() >= cost) {
         player.giveExp(-cost);
+        Brews.fly(AdaptApi.platform().host().items().create(Id.minecraft("experience_bottle"), 1),
+            player.location().add(0D, 1D, 0D), use.center());
         paid++;
       } else {
         ItemRef glass = AdaptApi.platform().host().items().create(GLASS_BOTTLE, 1);
@@ -82,8 +87,9 @@ public final class DistilledLevels extends PairAbility<DistilledLevels.Config> {
     if (paid <= 0) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.ENCHANT, 12, 0.3D, 0.3D, 0.3D, 0.2D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.XP_DISTILL), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.ENCHANT, 12, 0.3D, 0.3D, 0.3D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 

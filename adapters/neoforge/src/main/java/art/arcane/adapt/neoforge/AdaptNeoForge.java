@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.AdaptModBootstrap;
 import art.arcane.adapt.mod.AdaptModIdentity;
 import art.arcane.adapt.mod.ModLoader;
 import art.arcane.adapt.mod.feature.loader.LoaderRecipeSync;
+import art.arcane.optics.gravity.neoforge.GravityNeoForge;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -25,8 +26,11 @@ public final class AdaptNeoForge {
     private final NeoForgePermissions permissions = new NeoForgePermissions(FMLPaths.CONFIGDIR.get());
 
     public AdaptNeoForge(IEventBus modBus) {
+        NeoForgeContentRegistry.register(modBus);
         LoaderRecipeSync.install();
         NeoForgeUiChannel.register(modBus);
+        NeoForgeFidelityChannels.register(modBus);
+        GravityNeoForge.initialize(modBus);
         NeoForge.EVENT_BUS.addListener((PermissionGatherEvent.Nodes event) -> permissions.gather(event));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> bootstrap.registerCommands(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> bootstrap.serverStarting(event.getServer()));

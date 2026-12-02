@@ -10,14 +10,20 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeQuarrySense;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -27,6 +33,11 @@ import java.util.function.Predicate;
  * cobwebs, as it bores, with the wood sent to your inventory. Chests are always left standing.
  */
 public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
+  private static final Set<Id> CHESTS = Set.of(Id.minecraft("chest"), Id.minecraft("trapped_chest"), Id.minecraft("barrel"));
+  private static final BlockFace[] SIDES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH,
+      BlockFace.EAST, BlockFace.WEST};
+  private static final Rgb CHEST_OUTLINE = new Rgb(200, 150, 70);
+  private static final int CHEST_OUTLINE_TICKS = 200;
   private static final Set<Id> RAILS_AND_WEBS = Set.of(Id.minecraft("rail"), Id.minecraft("powered_rail"),
       Id.minecraft("detector_rail"), Id.minecraft("activator_rail"), Id.minecraft("cobweb"));
 
@@ -45,7 +56,7 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
       return;
     }
     PlayerRef player = e.player();
-    if (BonusBreaks.isActive(player) || !player.isSneaking() || getActiveLevel(player) <= 0
+    if (BonusBreaks.isActive(player) || !stance(player) || getActiveLevel(player) <= 0
         || !ItemKinds.isPickaxe(player.inventory().mainHand())
         || PickaxeSignals.active(PickaxeSignals.TUNNEL_BORE, player) == null) {
       return;
@@ -71,7 +82,10 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
     if (cells.isEmpty()) {
       return Outcome.MISSED;
     }
-    AdaptApi.scheduler().runEntity(player, () -> SoftVeins.harvest(player, cells, clears), 1);
+    AdaptApi.scheduler().runEntity(player, () -> {
+      SoftVeins.harvest(player, cells, clears);
+      outlineChests(player, cells);
+    }, 1);
     return Outcome.INSTANT;
   }
 
@@ -81,9 +95,26 @@ public final class MineshaftBore extends PairAbility<MineshaftBore.Config> {
     return type.isMinecraft() && (path.endsWith("_planks") || (path.endsWith("_fence") && !path.startsWith("nether_brick")));
   }
 
+  /** Chests the bore left standing beside its cells get an outline for the player who bored past them. */
+  private void outlineChests(PlayerRef player, List<BlockRef> cells) {
+    Set<Long> seen = new HashSet<>();
+    for (BlockRef cell : cells) {
+      for (BlockFace face : SIDES) {
+        BlockRef side = cell.relative(face);
+        if (CHESTS.contains(side.type()) && seen.add(side.pos().asLong())) {
+          PickaxeQuarrySense.showOre(this, player, side.location(), side.type(), CHEST_OUTLINE, CHEST_OUTLINE_TICKS);
+        }
+      }
+    }
+  }
+
   @ConfigDescription("Tunnel Bore clears mineshaft planks, fences, rails and cobwebs, sending the wood to you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Level from which rails and cobwebs are cleared too.", impact = "Lower values clear more of a mineshaft sooner.")
     int railsLevel = 2;
+  }
+
+  private static boolean stance(PlayerRef player) {
+    return BindingRoute.vanilla(player, PickaxesDeclarations.Bindings.MINING_STANCE) ? player.isSneaking() : BindingRoute.down(player, PickaxesDeclarations.Bindings.MINING_STANCE);
   }
 }

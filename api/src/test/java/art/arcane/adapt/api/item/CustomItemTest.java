@@ -59,6 +59,12 @@ class CustomItemTest {
   }
 
   @Test
+  void onlyAnItemMarkedAsAProjectileKeepsItsBasesProjectileUse() {
+    assertThat(CustomItem.builder(STONE, AMETHYST).build().projectile()).isFalse();
+    assertThat(CustomItem.builder(STONE, AMETHYST).projectile().build().projectile()).isTrue();
+  }
+
+  @Test
   void fixedAndPerStackUsesExcludeEachOther() {
     assertThatThrownBy(() -> CustomItem.builder(STONE, AMETHYST).allow(VanillaUse.USE)
         .allowPerStack((ItemRef stack) -> Set.of())).isInstanceOf(IllegalStateException.class);

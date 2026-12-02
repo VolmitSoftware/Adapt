@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBulkArtisan;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
@@ -76,10 +80,18 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
     inventory.removeItem(STICK, sets);
     inventory.removeItem(FEATHER, sets);
     int arrows = Math.min(wanted, sets * perSet);
+    Loc hand = player.eyeLocation();
+    int side = 0;
+    for (Id part : List.of(FLINT, STICK, FEATHER)) {
+      double angle = Math.toRadians(player.location().yaw() + 90D * (side++ - 1));
+      ArrowShots.flyTo(AdaptApi.platform().host().items().create(part, 1),
+          hand.add(-Math.sin(angle) * 1.2D, -0.4D, Math.cos(angle) * 1.2D), hand);
+    }
     for (ItemRef leftover : inventory.addItem(AdaptApi.platform().host().items().create(ArrowShots.ARROW, arrows))) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
+    cue(player.location().add(0D, 1D, 0D), FxCue.of(RangedPairCues.QUIVER_CRAFT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

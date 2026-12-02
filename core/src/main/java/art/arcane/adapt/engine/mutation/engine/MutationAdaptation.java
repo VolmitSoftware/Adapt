@@ -43,7 +43,7 @@ public final class MutationAdaptation extends SimpleAdaptation<MutationAdaptatio
     this.signature = signature;
     needs(signature.getPlatformNeeds().toArray(new PlatformNeed[0]));
     registerConfiguration(Config.class);
-    AdaptationHost.of(this).useFixedConfig(Config.of(MutationPrice.ABILITY));
+    AdaptationHost.of(this).useFixedConfig(Config.of(signature.price()));
     setIcon(signature.getIcon());
   }
 
@@ -77,6 +77,11 @@ public final class MutationAdaptation extends SimpleAdaptation<MutationAdaptatio
   @Override
   public String getDescription() {
     return AdaptLanguage.render(MutatedText.description(MutatedText.VIEWER, skill.parents(), slot.ability()));
+  }
+
+  @Override
+  public String getUsage() {
+    return AdaptLanguage.render(MutatedText.usage(MutatedText.VIEWER, skill.parents(), slot.ability()));
   }
 
   /** The enable switch, then the signature's own preferences, so their choices are set on the ability they run in. */
@@ -115,7 +120,7 @@ public final class MutationAdaptation extends SimpleAdaptation<MutationAdaptatio
     }
   }
 
-  /** Pricing from {@link MutationPrice#ABILITY}. */
+  /** Pricing from the signature's {@link Signature#price()}. */
   public static final class Config extends AdaptationConfig {
     static Config of(MutationPrice price) {
       Config config = new Config();

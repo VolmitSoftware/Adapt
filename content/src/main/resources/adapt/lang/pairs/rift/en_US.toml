@@ -2,352 +2,359 @@
 
 [mutated.signature.rift.excavation.third]
 name = "Earthbound Pearl"
-description = "Passive: when an ender pearl lands you on soft ground (dirt, grass, sand, gravel, clay, mud, soul sand or snow), the landing hurts you less."
+description = "Ender pearl landings on dirt, sand, gravel or other soft ground hurt you less."
 lore1 = "Less pearl damage"
 
 [mutated.signature.rift.blocking.second]
 name = "Shield Locker"
-description = "Passive: when a shield you hold breaks, the next shield in your ender chest moves into your off hand, as long as that hand is empty."
+description = "When your shield breaks, the next shield in your ender chest moves straight to your off hand."
 lore1 = "Shield moved from your ender chest per break"
 
 [mutated.signature.rift.blocking.third]
 name = "Arrow Hoard"
-description = "Passive: arrows your raised shield blocks are moved into your ender chest once they come to rest near you, sneaking or not. At higher levels blocked tridents are taken too. Arrows that could not be picked up, such as Infinity arrows, are left alone."
+description = "Arrows and tridents your shield stops are pulled into your ender chest instead of dropping, even while you are not sneaking."
 lore1 = "Pull range in blocks"
 lore2 = "Level from which tridents are pulled too"
 
 [mutated.signature.rift.crafting.first]
 name = "Void Compactor"
-description = "Passive: Pocket Realm's magnet pulls nearby drops into your ender chest. While you sneak with it, any ingot, raw ore, coal, redstone, lapis, glowstone dust, diamond or emerald your ender chest holds enough of is pressed into blocks there. Blocks that do not fit go to your inventory."
+description = "While Void Magnet is armed, materials that reach a full stack in your ender chest are compacted there, iron into blocks and so on."
 lore1 = "Units of one material before it is compacted"
 
 [mutated.signature.rift.crafting.third]
 name = "Void Return"
-description = "Passive: when a tool, weapon or piece of armor breaks, a share of the main material it was crafted from (the iron of an iron pickaxe, say) goes into your ender chest. What does not fit goes to your inventory."
+description = "When a tool or piece of armor breaks, it is salvaged as Deconstruction would and the parts wait for you in your ender chest."
 lore1 = "Of its main material returned"
 
 [mutated.signature.rift.tragoul.second]
 name = "Void Ossuary"
-description = "Passive: when a hit lands and you carry no bones, Deathless spends a bone from your ender chest to absorb part of it, as it would a bone from your inventory. That bone absorbs a share of the usual part, rising with level. Light hits do not spend one."
+description = "With no bones in your inventory, Marrow Armor reaches into your ender chest for one."
 lore1 = "Of the usual share absorbed"
 
 [mutated.signature.rift.tragoul.third]
 name = "Banked Globes"
-description = "Passive: Bone Harvest globes (blood or bone globes your kills can drop, giving a buff when picked up) that you leave lying for a few seconds go to your ender chest. Hold a banked globe in your main hand and right-click to take its buff."
+description = "Bone Harvest globes you leave behind are not lost. After a short while they go to your ender chest; right-click a banked globe to take its buff."
 lore1 = "Before a globe goes to your ender chest"
 
 [mutated.signature.rift.brewing.second]
 name = "Void Refill"
-description = "Passive: when a potion effect on you runs out, a drinkable potion with that effect is drunk straight from your ender chest, giving you all of its effects again. The empty bottle stays in your ender chest. Splash and lingering potions are never used."
+description = "When a potion effect runs out, a potion with the same effect is drunk from your ender chest if one is there."
 lore1 = "Potion drunk from your ender chest per refill"
 
 [mutated.signature.rift.enchanting.third]
 name = "Void Grind"
-description = "Passive: while you sneak with Pocket Realm's magnet (it pulls nearby drops into your ender chest), enchanted tools, weapons and armor that drop within its reach are destroyed for experience, a share of what a grindstone gives. Your Soulforged linked item, thrown gear and gear near a recent player death are spared."
+description = "Enchanted tools and armor your armed Void Magnet reaches are ground down to experience, as a grindstone would, unless they are Soul Linked."
 lore1 = "Of the grindstone experience"
 [mutated.signature.rift.kinetics.second]
 name = "Slingshot Blink"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) while running, the blink reaches farther the faster you were moving, up to a cap, and you land still carrying that speed in the blink's direction."
+description = "A blink adds your running speed to the blink's length, and you keep that speed when you come out."
 lore1 = "Most extra blink blocks"
 
 [mutated.signature.rift.ranged.second]
 name = "Blink Draw"
-description = "Passive: if you Phase Step blink (double jump to teleport where you look) while drawing a bow, the arrow you loose right after landing homes in on the mob or player in your sights. It does nothing while you hold Trueflight, which steers your shots itself."
+description = "A blink while you draw a bow keeps the draw, and the arrow you loose within a second of landing locks on as a Heartseeker shot."
 lore1 = "Lock range in blocks"
 
 [mutated.signature.rift.unarmed.first]
 name = "Blink Jab"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) while facing a mob close by, you land just behind it, facing it. Punch it with an empty main hand right after landing for bonus damage."
+description = "A blink toward a mob close by ends right behind it, and your next punch within a second counts as a Sucker Punch."
 lore1 = "Mob reach in blocks"
 lore2 = "Punch bonus damage"
 
 [mutated.signature.rift.unarmed.second]
 name = "Phase Dodge"
-description = "Passive: while both your hands are empty, a melee hit on you has a chance to miss as you teleport a step to the side. It fails when there is no safe spot beside you."
+description = "With empty hands, a melee hit can pass through you as you phase a step aside."
 lore1 = "Dodge chance"
 
 [mutated.signature.rift.seaborne.first]
 name = "Deep Blink"
-description = "Passive: a Phase Step blink (double jump to teleport where you look) that you start in water reaches farther and refills part of your air. Ender pearls you throw in water fly straight instead of sinking until they leave the water."
+description = "A blink underwater goes further and refills part of your air bar, and a pearl thrown underwater flies straight instead of sinking."
 lore1 = "Blink length multiplier in water"
 lore2 = "Air bubbles refilled"
 
 [mutated.signature.rift.seaborne.third]
 name = "Surface Shift"
-description = "Passive: when you start to drown, you teleport straight up to the nearest open air above you instead of taking the damage. It fails when no such spot lies within reach above you."
+description = "When your air runs out, you blink straight up to the nearest air above you instead of starting to drown."
 lore1 = "Most blocks up"
 
 [mutated.signature.rift.agility.first]
 name = "Running Blink"
-description = "Passive: a Phase Step blink (double jump to teleport where you look) keeps a share of your running speed, so you land still moving the way you blinked. If you land in midair, your Skyrunner charges (each pays for a midair jump, wall jump or air dash) refill."
+description = "A blink keeps your running speed instead of stopping you, and you arrive with your Skyrunner mid-air charges for wall jumps and air dashes refilled."
 lore1 = "Speed kept"
 
 [mutated.signature.rift.excavation.second]
 name = "Blink Burrow"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) while looking steeply down and land on dirt, sand, gravel or other shovel ground, a shaft is dug straight down from there and you drop to its bottom."
+description = "A blink aimed down into soft ground digs a Burrow shaft and drops you to its bottom."
 lore1 = "Shaft depth in blocks"
 
 [mutated.signature.rift.hunter.first]
 name = "Predator Blink"
-description = "Passive: your first melee hit soon after a Phase Step blink (double jump to teleport where you look) starts Apex Predator's stacks (bonus damage for hitting one target again and again) partway up. From level 2 that hit also leaves a Stalker's Trail blood trail, seen only by you, on a mob whatever its health."
+description = "After a blink, your next melee hit starts your Apex Predator ramp partway up. From level 2 it also starts a blood trail on that target whatever its health."
 lore1 = "Of Apex Predator's stack cap"
 lore2 = "Time to land the hit"
 
 [mutated.signature.rift.stealth.first]
 name = "Ghost Wake"
-description = "Passive: each Phase Step blink (double jump to teleport where you look) leaves a decoy where you stood, a copy of you that nearby mobs attack instead of you until it fades. No Smoke Pellet is used."
+description = "A Phase Step blink leaves a Phantom Decoy where you stood, with no Smoke Pellet, and the mobs hunting you turn on it while you land somewhere else."
 lore1 = "Decoy lasts"
 
 [mutated.signature.rift.axes.second]
 name = "Axe Anchor"
-description = "Passive: if you Phase Step blink (double jump to teleport where you look) while your Worldsplitter axe (left-click the air with an axe to throw it) is still flying nearby, you land where the axe is and it returns to your hand."
+description = "A blink while your thrown axe is still in flight within range takes you to it and brings it back to your hand."
 lore1 = "Axe reach in blocks"
 
 [mutated.signature.rift.swords.first]
 name = "Through Cut"
-description = "Passive: a Phase Step blink is a double jump to teleport where you look. When you blink with a sword in your main hand, each mob, or player where PvP is allowed, along the path takes a share of your sword's damage. Each also starts to bleed (small damage over a few seconds)."
+description = "A blink that passes through creatures cuts each one with your held sword and starts a bleed."
 lore1 = "Of your sword's damage per cut"
 [mutated.signature.rift.taming.first]
 name = "Pack Step"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) or land an ender pearl, your nearest pets from where you left come with you and arrive beside you. Pets told to sit stay behind."
+description = "A thrown ender pearl or a Rift Blink brings your nearest pets along, landing beside you."
 lore1 = "Pets brought"
 lore2 = "Pet reach in blocks"
 
 [mutated.signature.rift.taming.second]
 name = "Void Rations"
-description = "Sneak and right-click one of your hurt pets with an empty hand to feed it a food it likes from your ender chest, which heals it. Wolves take meat, cats and ocelots fish, horses and llamas wheat, apples or hay, camels cactus and foxes berries. Needs Pocket Realm."
+description = "Inflated Pocket Dimension feeds a hurt pet a food it likes from your ender chest, healing it as Tame Regeneration does."
+usage = "Sneak + right-click a hurt pet empty-handed."
 lore1 = "Half hearts healed per bite"
 
 [mutated.signature.rift.blocking.first]
 name = "Blink Bulwark"
-description = "Passive: for a moment after each Phase Step blink (double jump to teleport where you look), hits from mobs and players cannot hurt you, and projectiles that hit you fly back at whoever shot them with a share of their damage. No shield is needed."
+description = "For a moment after a Rift Blink you block from every side, and projectiles that hit you go back to their shooters."
 lore1 = "Guard after a blink"
 lore2 = "Damage sent back"
 
 [mutated.signature.rift.tragoul.first]
 name = "Servant Gate"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) or land an ender pearl, your nearest skeleton servants (raised by Skeletal Servant or Deathless) from where you left come along and arrive around you."
+description = "When you Rift Blink or land an ender pearl, your Skeletal Servants nearby come with you and arrive around you."
 lore1 = "Servants brought"
 lore2 = "Servant reach in blocks"
 
 [mutated.signature.rift.architect.first]
 name = "Landing Pad"
-description = "Passive: when an ender pearl lands you with open air or lava under your feet, a tinted glass floor appears beneath you for a few seconds and stops your fall."
+description = "An ender pearl that sets you down over a drop lays a tinted glass floor under your feet, so pearls off cliffs or over lava become safe crossings."
 lore1 = "Floor size"
 lore2 = "Floor lasts"
 
 [mutated.signature.rift.brewing.first]
 name = "Arrival Splash"
-description = "Passive: when an ender pearl lands you while you hold a potion in your off hand, one potion breaks over your arrival. Its helpful effects go to you, players near you and your pets, and its harmful effects go to the other mobs around you."
+description = "With a potion in your off hand, an ender pearl landing breaks it over the arrival. Helpful effects land on you and your allies, harmful ones on mobs around you."
+usage = "Hold a potion in your off hand and throw a pearl."
 lore1 = "Splash radius in blocks"
 
 [mutated.signature.rift.chronos.first]
 name = "Blink Wake"
-description = "Passive: each Phase Step blink (double jump to teleport where you look) or ender pearl landing leaves a stasis field where you stood. The field is a sphere where mobs slow to a crawl and cannot jump, and projectiles hang still in the air, for a moment. It never slows players or your pets."
+description = "Each Rift Blink or pearl landing leaves a Stasis bubble where you left, freezing projectiles aimed at you and pinning the mobs that chased you."
 lore1 = "Field lasts"
 lore2 = "Field radius in blocks"
 
 [mutated.signature.rift.enchanting.first]
 name = "Lapis Rift"
-description = "Passive: when you put an item in an enchanting table, lapis from your ender chest tops up the table's lapis slot, more at higher levels. Lapis left in the table goes to your inventory when you close it, as usual. Needs Pocket Realm."
+description = "An enchanting table you use tops its lapis up from your ender chest through Inflated Pocket Dimension, enough for the cheapest offer at first and any offer at level 3. Lapis left in the table comes back to your inventory when you close it."
 lore1 = "Lapis the slot is filled to"
 
 [mutated.signature.rift.enchanting.second]
 name = "Orb Rift"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) or land an ender pearl, experience orbs near where you left are moved to you."
+description = "Experience orbs near where you leave come through the rift with you when you pearl or blink away, so you can leave a fight without leaving its experience."
 lore1 = "Orb reach in blocks"
 
 [mutated.signature.rift.kinetics.first]
 name = "Arrival Shock"
-description = "Passive: when an ender pearl lands you, mobs, and players where PvP is allowed, around you are thrown back. For a few seconds after, you resist knockback, gain armor toughness and can fall a few blocks farther without damage."
+description = "Landing from an ender pearl throws the mobs around you as Windburst does and braces you as Quake Guard does for a few seconds."
 lore1 = "Burst radius in blocks"
 lore2 = "Brace lasts"
 
 [mutated.signature.rift.excavation.first]
 name = "Crater Landing"
-description = "Passive: when an ender pearl lands you on soft ground (dirt, sand, gravel, clay, mud or snow), the ground under you is blown out and drops as items, and clods of it strike the nearest mobs, or players where PvP is allowed, for damage."
+description = "An ender pearl that lands on soft ground blows out a hollow under you, and the loose soil flies at nearby mobs as clods."
 lore1 = "Hollow size"
 lore2 = "Clods thrown"
 
 [mutated.signature.rift.axes.first]
 name = "Splitting Arrival"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look) or land an ender pearl with an axe in your main hand, you smash the ground on arrival. Targets around you take damage, less at the edge, are launched, and have their armor shredded (armor points removed) for a few seconds."
+description = "With an axe in your main hand, an ender pearl or blink landing hits like Axe Ground Smash: creatures near you take its damage, get launched and gain one Sunder stack."
 lore1 = "Smash radius in blocks"
 lore2 = "Smash damage"
 
 [mutated.signature.rift.golemancy.first]
 name = "Retinue Rift"
-description = "Passive: when you Phase Step blink (double jump to teleport where you look), land an ender pearl, or travel by Rift Gate or a Rift Anchor, your nearest golems set to follow you come along and arrive beside you."
+description = "Golems following you arrive beside you after a pearl, a blink or a Rift Gate trip, so they never fall behind."
 lore1 = "Golems brought"
 lore2 = "Golem reach in blocks"
 
 [mutated.signature.rift.pickaxe.second]
 name = "Ore Taglock"
-description = "Sneak and left-click an ore while holding a plain ender pearl to tag that ore with the pearl. Right-click the tagged pearl later to use it up and mine the ore from afar with a pickaxe from your off hand or hotbar. The drops go to your inventory, smelted when you hold Motherlode."
+description = "Tag an ore with a plain ender pearl, then throw it to mine the ore from afar and pull its drops to you, smelted when Autosmelt works for you."
+usage = "Sneak-hit an ore with an ender pearl, then throw."
 lore1 = "Farthest tagged ore (blocks)"
 
 [mutated.signature.rift.chronos.third]
 name = "Frozen Arrival"
-description = "Passive: a mob you send with Ender Taglock (sneak and hit it holding an ender pearl, then throw that pearl to teleport the mob where it lands) arrives rooted (stopped in place) and cannot hurt anyone until the hold ends."
+description = "A mob you send away with Ender Taglock arrives held in time, pinned in place and unable to attack for a moment."
 lore1 = "Hold on arrival"
 
 [mutated.signature.rift.kinetics.third]
 name = "Anchor Rift"
-description = "Passive: when you end Levitation with Voidborn (sneak while levitating) while holding a mace in midair, you dive down fast. On landing, mobs and players around you take damage that grows with how far you fell, up to a cap."
+description = "When Anti-Levitation drops you with a mace in hand, the fall becomes a Meteor Cadence dive, and landing smashes the ground around you harder the farther you fell."
 lore1 = "Most blocks of fall counted"
 
 [mutated.signature.rift.axes.third]
 name = "Tree Taglock"
-description = "Sneak and left-click a log while holding a plain ender pearl to tag that tree with the pearl. Right-click the tagged pearl later to use it up and fell the tree's logs from afar, up to a cap, straight into your inventory. Leaves are left standing."
+description = "Tag a log with a plain ender pearl, then throw it to fell the whole tree as Timberfall does, logs sent to your inventory."
+usage = "Sneak-hit a log with an ender pearl, then throw."
 lore1 = "Most logs felled"
 
 [mutated.signature.rift.discovery.second]
 name = "Tagged Study"
-description = "Passive: when you tag a mob with Ender Taglock (sneak and hit it holding an ender pearl), its Insight readout (health and other details) shows on your action bar, and it glows for you alone, through walls, for a while."
+description = "A creature you tag with Ender Taglock shows you its Insight readout and stays outlined for you through walls."
 lore1 = "Outline time"
 
 [mutated.signature.rift.golemancy.second]
 name = "Taglock Swap"
-description = "Sneak and hit one of your own golems while holding a plain ender pearl to tag it with the pearl. Right-click the tagged pearl later to use it up and swap places with that golem."
+description = "Ender Taglock works on your own golems: tag one, then throw the pearl to swap places with it."
+usage = "Sneak-hit a golem with an ender pearl, then throw."
 lore1 = "Farthest golem (blocks)"
 
 [mutated.signature.rift.chronos.second]
 name = "Quick Gate"
-description = "Passive: your Rift Gate channel (the wait, blind and floating, before a recall gate teleports you to its bound spot) is shorter, so you stand exposed for less time."
+description = "Your Rift Gate channels finish sooner, as if Accelerate were running on them, so you spend less time standing exposed."
 lore1 = "Shorter channel"
 
 [mutated.signature.rift.agility.second]
 name = "Gate Sprint"
-description = "Passive: if you have been sprinting without a break for a few seconds when you start a Rift Gate channel (the wait, blind and floating, before a recall gate teleports you), the channel is shorter."
+description = "Start a Rift Gate channel at full Wind Up, after an unbroken sprint, and the channel and its Blindness end sooner."
 lore1 = "Shorter channel"
 lore2 = "Sprint needed first"
 
 [mutated.signature.rift.nether.first]
 name = "Shortcut Through Hell"
-description = "Passive: a Rift Gate channel (the wait, blind and floating, before a recall gate teleports you) that you start in the Nether is shorter, and at the top level you arrive with no Blindness."
+description = "A Rift Gate channel you start in the Nether takes less time, and at the top level leaves no Blindness when you arrive."
 lore1 = "Of the usual channel time"
 lore2 = "Blindness after arrival"
 
 [mutated.signature.rift.architect.second]
 name = "Conduit Supply"
-description = "Passive: the Rift Conduit container (one you linked to another with an ender pearl) you last closed becomes your home supply. When you place the last block of a stack and nothing on you refills it, a matching stack comes from that container, from anywhere in its world. Needs Master Builder."
+description = "The Rift Conduit container you last closed feeds your Supply Line from anywhere in its world. When your last block runs out and nothing on you can refill it, the stack comes from that chest."
 lore1 = "Home refills vs Supply Line budget"
 
 [mutated.signature.rift.crafting.second]
 name = "Conduit Crafter"
-description = "Passive: crafters touching one of your Rift Conduit containers (two containers linked with an ender pearl) learn the recipe they first craft with redstone. When you close the other container, they craft from what it sent over and the results come back to the container you closed."
+description = "Crafters touching the far end of a Rift Conduit craft what you send. A crafter learns its recipe the first time it crafts, then works through each delivery and sends the results back to you."
 lore1 = "Crafts per second per crafter"
 lore2 = "Crafters that work"
 
 [mutated.signature.rift.seaborne.second]
 name = "Salvage Portkey"
-description = "Sneak and left-click the air with a Reliquary Portkey (Remote Access's key for opening a bound container from anywhere) to bind the underwater chest or barrel you are looking at, from far beyond normal reach. Right-click the Portkey to open it."
+description = "Bind a sunken chest or barrel with a Reliquary Portkey and open it from the surface."
+usage = "Sneak + left-click the water with a Portkey, looking at the chest."
 lore1 = "Bind reach in blocks"
 
 [mutated.signature.rift.golemancy.third]
 name = "Remote Cargo"
-description = "Sneak and right-click one of your golems with a Reliquary Portkey (Remote Access's key for opening a container from anywhere) to bind it to that golem. Right-click the Portkey anywhere in the golem's world to open what it carries and take items out. Items you put in come back to you."
+description = "Bind one of your golems with a Reliquary Portkey, then open its cargo from anywhere in its world."
+usage = "Sneak + right-click a golem with a Portkey."
 lore1 = "Golems bound at once"
 title = "Golem Cargo"
 [mutated.signature.rift.ranged.first]
 name = "Quiver Rift"
-description = "Passive: while you sneak with Pocket Realm's magnet (it pulls nearby drops into your ender chest), your arrows stuck in blocks and dropped arrows near you fly into your inventory. Right-click a bow or crossbow with no arrows on you to take a handful from your ender chest."
+description = "While your Void Magnet is armed it also pulls your stuck and dropped arrows to you. Drawing a bow with no arrows on you takes some from your ender chest."
 lore1 = "Arrow pull radius"
 lore2 = "Arrows from the ender chest"
 
 [mutated.signature.rift.unarmed.third]
 name = "Knuckle Stash"
-description = "Passive: when you kill a mob with your bare hand, its drops go straight into your ender chest, up to a cap per kill, and the rest fall as usual. Needs Pocket Realm."
+description = "Drops from mobs you kill with bare hands go straight into your ender chest, as your Void Magnet would send them."
 lore1 = "Items stashed per kill"
 
 [mutated.signature.rift.stealth.second]
 name = "Hushed Magnet"
-description = "Passive: while you sneak with Pocket Realm's magnet (it pulls nearby drops into your ender chest), a second pull with no sound or particles draws nearby drops into your inventory, reaching farther at higher levels. From level 2, what you cannot carry goes into your ender chest."
+description = "While your Void Magnet is armed, a silent pulse reaching a little past it pulls nearby drops into your inventory without breaking Shadowmeld. From level 2, what you cannot carry goes into your ender chest."
 lore1 = "Extra pull radius"
 
 [mutated.signature.rift.discovery.third]
 name = "Ruin Magnet"
-description = "Passive: while you sneak with Pocket Realm's magnet (it pulls nearby drops into your ender chest) inside a structure such as a village, temple or stronghold, it reaches farther. Only structure types Explorer's Luck has recorded you entering count."
+description = "Your Void Magnet reaches farther inside the kinds of structures you have found."
 lore1 = "Extra pull radius"
 
 [mutated.signature.rift.herbalism.second]
 name = "Seed Supply"
-description = "Passive: when a stack of seeds in your hotbar runs out, the same seeds come from your ender chest into that slot, so Wildgrowth's sowing keeps going. Needs Wildgrowth and Pocket Realm."
+description = "When Seed Sower runs out of seeds in a hotbar slot, Inflated Pocket Dimension refills it from your ender chest and the sowing keeps going."
 lore1 = "Seeds per refill"
 
 [mutated.signature.rift.nether.second]
 name = "Lava Catch"
-description = "Passive: an item on the ground near you that lava or fire starts to burn goes into your ender chest instead, if there is room. Needs Pocket Realm."
+description = "Your Void Magnet catches items about to burn in lava or fire near you and sends them to your ender chest."
 lore1 = "Catch range in blocks"
 
 [mutated.signature.rift.swords.third]
 name = "Bleeding Pull"
-description = "Passive: a mob you hit with a sword while it has Witherblade's Wither (your sword hits give Wither and a bleed) is marked. While you sneak with Pocket Realm's magnet, each marked mob that still has Wither is dragged a step toward you every second."
+description = "While your Void Magnet is armed, each pulse drags the creatures your sword has bled a step toward you."
 lore1 = "Blocks dragged each second"
 
 [mutated.signature.rift.taming.third]
 name = "Pet Anchor"
-description = "Passive: when Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot), you land beside your nearest pet instead, if one is close enough."
+description = "When Void Skin blinks you to safety, you land beside your nearest pet instead of a random safe spot."
 lore1 = "Pet range in blocks"
 
 [mutated.signature.rift.pickaxe.first]
 name = "Burrowing Pearl"
-description = "Passive: when an ender pearl you throw hits stone, cobblestone, deepslate, tuff, andesite, diorite, granite or calcite, it bores a hole into that rock and you arrive inside. The mined rock goes into your inventory."
+description = "An ender pearl that lands on stone bores a plug into it and you arrive inside. The stone goes to your inventory."
 lore1 = "Hole width x depth x height"
 
 [mutated.signature.rift.pickaxe.third]
 name = "Petrified Escape"
-description = "Passive: when Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot), you also gain Resistance for a few seconds, stronger at higher levels."
+description = "When Void Skin saves you, you also gain Stone Skin stacks for a short while."
 lore1 = "Resistance level"
 lore2 = "Resistance duration"
 
 [mutated.signature.rift.architect.third]
 name = "Panic Room"
-description = "Passive: when Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot), tinted glass walls you in where you land for a few seconds, then breaks away."
+description = "When Void Skin blinks you away from a killing hit, tinted glass walls you in where you land, giving you a few seconds to drink or eat."
 lore1 = "Box duration"
 
 [mutated.signature.rift.brewing.third]
 name = "Rebound Splash"
-description = "Passive: splash and lingering potions you throw bounce off walls instead of breaking, then break on the next thing they hit, letting you bank one past a corner. Floors and ceilings break them as usual."
+description = "A splash potion you throw rebounds off walls, as Pearl Rebound does, and breaks on the next impact. Bank a splash around a corner."
 lore1 = "Wall rebounds"
 
 [mutated.signature.rift.ranged.third]
 name = "Banked Pearl"
-description = "Passive: ender pearls you throw bounce off blocks a few more times, after Phase Step's own bounce, before they land you, and each bounce keeps the pearl's speed. Needs Trueflight."
+description = "With Ricochet Bolt learned, thrown pearls rebound more times, and each bounce keeps its speed."
 lore1 = "Extra rebounds"
 
 [mutated.signature.rift.agility.third]
 name = "Void Kip"
-description = "Passive: after Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot), your next jump within a few seconds launches you forward the way you face, with a burst of speed."
+description = "Escaping a killing hit through Void Skin turns your next jump into a stronger Kip-Up launch, so you can get clear of where you landed."
 lore1 = "Launch strength"
 lore2 = "Time to jump after a save"
 
 [mutated.signature.rift.hunter.second]
 name = "Trail Pearl"
-description = "Passive: while one of your Stalker's Trail blood trails shows (a trail only you see, left by a badly wounded mob), an ender pearl you land teleports you next to that mob instead of where the pearl fell."
+description = "A pearl thrown while one of your blood trails shows lands you at the newest point of the trail instead of where it falls."
 lore1 = "Prey range in blocks"
 
 [mutated.signature.rift.hunter.third]
 name = "Cornered Void"
-description = "Passive: when Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot), you get Hunter's Regeneration, Speed and Resistance at once for a few seconds, each at the level your Hunter skill gives it."
+description = "A Void Skin save sets off all of your Hunter hit reactions at once."
 lore1 = "Of the usual effect time"
 
 [mutated.signature.rift.stealth.third]
 name = "Void Fade"
-description = "Passive: when Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot), you turn invisible for a few seconds and mobs cannot target you. Hitting anything ends it."
+description = "When Void Skin blinks you away from a killing hit, you land in Shadowmeld, invisible and untargeted. Striking ends it."
 lore1 = "Invisibility duration"
 
 [mutated.signature.rift.herbalism.third]
 name = "Chorus Escape"
-description = "Passive: when a hit would kill you and you carry no plain ender pearl, Voidborn can spend chorus fruit instead to save you (teleport you to a safe spot). Each save uses some chorus fruit, fewer at higher levels."
+description = "Void Skin can spend chorus fruit in place of an ender pearl when you have none."
 lore1 = "Chorus fruit per save"
 
 [mutated.signature.rift.nether.third]
 name = "Molten Rebound"
-description = "Passive: an ender pearl you throw that lands in lava bounces back up off the surface instead of being lost. Once its bounces are used, its next lava landing sets you down on the nearest safe block nearby."
+description = "An ender pearl that lands in lava bounces off it instead of being lost. Once its bounces are spent, you land on the nearest solid block."
 lore1 = "Lava bounces per pearl"
 
 [mutated.signature.rift.swords.second]
 name = "Parting Cut"
-description = "Passive: when Voidborn saves you from a killing hit (an ender pearl teleports you to a safe spot) while you hold a sword, the attacker takes a cut for a share of your attack damage, if it was near where you stood."
+description = "Void Skin's escape blink leaves an after image where you stood, and it cuts the attacker once with your sword."
 lore1 = "Of your attack damage per cut"

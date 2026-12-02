@@ -11,6 +11,8 @@ import art.arcane.adapt.content.golem.node.NodeContainers;
 import art.arcane.adapt.content.golem.node.NodeIndex;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeService;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -53,12 +55,18 @@ final class HerbalismG5Parts {
 
   /** The container of the owner's Deposit Node nearest {@code at} within {@code radius} that they may open, or null. */
   static @Nullable InventoryRef deposit(Adaptation<?> owner, PlayerRef player, Loc at, double radius) {
+    BlockRef node = depositNode(owner, player, at, radius);
+    return node == null ? null : NodeContainers.inventory(node).orElse(null);
+  }
+
+  /** The block of the owner's Deposit Node nearest {@code at} within {@code radius} that they may open, or null. */
+  static @Nullable BlockRef depositNode(Adaptation<?> owner, PlayerRef player, Loc at, double radius) {
     NodeService service = GolemancyRuntime.nodes().orElse(null);
     if (service == null) {
       return null;
     }
     WorldRef world = at.world();
-    InventoryRef nearest = null;
+    BlockRef nearest = null;
     double best = Double.MAX_VALUE;
     for (NodeIndex.Entry entry : service.index().near(world.uid(), at.x(), at.y(), at.z(), radius)) {
       NodeKey key = entry.key();
@@ -69,10 +77,9 @@ final class HerbalismG5Parts {
       if (!AdaptApi.scheduler().owns(block.location()) || !owner.canAccessChest(player, block.location())) {
         continue;
       }
-      InventoryRef inventory = NodeContainers.inventory(block).orElse(null);
       double distance = key.distanceSquared(at.x(), at.y(), at.z());
-      if (inventory != null && distance < best) {
-        nearest = inventory;
+      if (distance < best && NodeContainers.inventory(block).isPresent()) {
+        nearest = block;
         best = distance;
       }
     }
@@ -88,10 +95,18 @@ final class HerbalismG5Parts {
     PlayerRef player = e.player();
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.useBlock() == UseResult.DENY
         || composter == null || !COMPOSTER.equals(composter.type()) || !player.isSneaking()
-        || player.hasCooldown(COMPOSTER) || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0) {
+        || player.hasCooldown(COMPOSTER) || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0
+        || !BindingRoute.vanilla(player, HerbalismDeclarations.COMPOST_CASCADE)) {
       return null;
     }
     return composter;
+  }
+
+  /** The composter a press of the Compost Cascade binding runs a cascade on, or null. */
+  static @Nullable BlockRef pressTarget(PlayerRef player) {
+    BlockRef composter = HerbalismCompostCascade.aimedComposter(player);
+    return composter == null || player.hasCooldown(COMPOSTER)
+        || HerbalismParts.level(HerbalismCompostCascade.ID, player) <= 0 ? null : composter;
   }
 
   /** Raises the composter by {@code levels}, at most to full; the levels that did not fit. */

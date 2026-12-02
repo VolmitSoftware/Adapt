@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -30,6 +33,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Trag'Oul, first ability: a creature the Crimson Cyclone slash cut and bled that dies soon after rises
@@ -109,12 +115,13 @@ public final class ReapingCyclone extends PairAbility<ReapingCyclone.Config> {
     }
     int ticks = (int) Math.max(1L, byLevel(getConfig().servantMillisByLevel, use.level()) / 50L);
     MobRef servant = servants.raise(player, victim.location(), Math.max(1, SwordsKit.level(player, servants)), ticks);
-    fx(victim.location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(victim.location().add(0D, 0.5D, 0D), FxCue.of(SwordsPairCues.REAPING_CYCLONE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .burst(Particles.SOUL, 10, 0.4D)
-        .sound(Sounds.ENTITY_SKELETON_AMBIENT, 0.7F, 0.8F);
+        .sound(Sounds.ENTITY_SKELETON_AMBIENT, 0.7F, 0.8F));
     if (servant == null) {
       return Outcome.MISSED;
     }
+    FidelityKit.layer(servant, SwordsDeclarations.LAYER_SERVANT_TINGE, Rgb.of(0xA0182A), 0, ticks);
     mine.add(servant);
     return Outcome.lasting(servant, ticks);
   }

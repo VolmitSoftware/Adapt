@@ -10,22 +10,26 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Axes leading Discovery, second ability: a thrown axe hit pins the creature's readout and where it is on your screen. */
 public final class ScoutsHatchet extends PairAbility<ScoutsHatchet.Config> {
+  private static final Rgb SCOUT = new Rgb(120, 200, 230);
   private static final String[] DIRECTIONS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
 
   public ScoutsHatchet(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
+    AxesKit.onImpact(Id.adapt("axes/pair/scouts_hatchet"), this::impact);
   }
 
   @Override
@@ -36,9 +40,15 @@ public final class ScoutsHatchet extends PairAbility<ScoutsHatchet.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(ProjectileHitEvent e) {
-    ProjectileRef ball = e.projectile();
-    PlayerRef player = AxesKit.thrower(ball);
-    if (player == null || !(e.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0
+    AxesKit.Impact impact = AxesKit.impact(e);
+    if (impact != null) {
+      impact(impact);
+    }
+  }
+
+  private void impact(AxesKit.Impact impact) {
+    PlayerRef player = impact.thrower();
+    if (!(impact.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0
         || !player.world().uid().equals(target.world().uid())) {
       return;
     }
@@ -55,6 +65,13 @@ public final class ScoutsHatchet extends PairAbility<ScoutsHatchet.Config> {
     }
     int period = Math.max(1, getConfig().refreshTicks);
     int repeats = (int) Math.max(1L, byLevel(getConfig().readoutMillisByLevel, use.level()) / 50L / period);
+    int lasting = repeats * period;
+    AxesKit.mark(this, player, target, SCOUT, true, lasting);
+    MarkPort marks = MarkPort.current();
+    if (marks.renders(player)) {
+      marks.pointer(getId().toString(), target.uuid().toString(), player, target.location(), MarkPort.Pointer.SCREEN_EDGE,
+          MarkStyle.outline(SCOUT), lasting);
+    }
     show(player, target);
     for (int i = 1; i < repeats; i++) {
       AdaptApi.scheduler().runEntity(player, () -> {

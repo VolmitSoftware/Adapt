@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -73,7 +76,8 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
     if (EnchantingRerolls.reroll(this, player, getConfig().lapisCost, getConfig().levelCost) != EnchantingRerolls.Outcome.REROLLED) {
       return Outcome.MISSED;
     }
-    fx(table.location().add(0.5D, 1D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 20, 0.6D);
+    cue(table.location().add(0.5D, 1D, 0.5D), FxCue.of(RangedPairCues.REROLL_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 20, 0.6D));
     return Outcome.INSTANT;
   }
 

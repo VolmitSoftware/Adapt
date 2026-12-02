@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,9 +15,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.sword.SwordFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,7 +82,10 @@ public final class HotFlow extends PairAbility<HotFlow.Config> {
           AttributeOperation.ADD_MULTIPLIED_BASE, getConfig().windowMillis / 50L);
     }
     if (step.stacks() > step.previous()) {
-      fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.FUNCTIONAL, player).burst(Particles.FLAME, step.stacks() + 1, 0.25D);
+      AxeFidelity.cue(this, player, NetherDeclarations.Cues.BLADE_FLAME,
+          FxArgs.builder().integer("stacks", step.stacks()).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, player,
+          () -> fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.FUNCTIONAL,
+          player).burst(Particles.FLAME, step.stacks() + 1, 0.25D));
     }
     return Outcome.INSTANT;
   }

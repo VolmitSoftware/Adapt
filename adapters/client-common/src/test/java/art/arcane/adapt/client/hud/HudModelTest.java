@@ -163,6 +163,33 @@ class HudModelTest {
     }
 
     @Test
+    void aLongCooldownCountsDownItsSecondsThenChimesOnceWhenReady() {
+        model.status(status("cool", clock.epoch, 8000L, 0));
+        HudStatusEntry entry = model.statuses().get(0);
+        assertTrue(entry.countsDown(clock.millis));
+        assertEquals(8, entry.secondsLeft(clock.millis));
+        clock.advance(4500L);
+        assertEquals(4, entry.secondsLeft(clock.millis));
+        clock.advance(1000L);
+        assertFalse(entry.countsDown(clock.millis));
+        assertFalse(model.readyCue(clock.millis));
+        clock.advance(2500L);
+        assertTrue(model.readyCue(clock.millis));
+        assertFalse(model.readyCue(clock.millis));
+        model.status(status("cool", clock.epoch, 8000L, 0));
+        clock.advance(8000L);
+        assertTrue(model.readyCue(clock.millis));
+    }
+
+    @Test
+    void aShortCooldownEndsWithoutAChime() {
+        model.status(status("cool", clock.epoch, 2000L, 0));
+        assertFalse(model.statuses().get(0).countsDown(clock.millis));
+        clock.advance(2000L);
+        assertFalse(model.readyCue(clock.millis));
+    }
+
+    @Test
     void aNewStateOfAnAdaptationTakesTheSlotOfItsFinishedCooldown() {
         model.status(glyph("adapt:status:architect-foundation.cooldown", HudGlyph.COOLDOWN, "architect", clock.epoch, 5000L,
                 0, 0, false));

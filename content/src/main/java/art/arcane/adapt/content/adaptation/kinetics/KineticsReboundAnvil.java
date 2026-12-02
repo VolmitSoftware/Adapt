@@ -1,5 +1,13 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -78,6 +86,9 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
     if (p.hasAttribute(Attributes.FALL_DAMAGE_MULTIPLIER) && preferenceEnabled(p, CUSHION)) {
       attributes.applyTimed(p, getId().toString(), SLOT_CUSHION, Attributes.FALL_DAMAGE_MULTIPLIER, -getFallRelief(level), AttributeOperation.ADD_MULTIPLIED_TOTAL, windowTicks);
     }
+    LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_SPRING).forTicks((int) windowTicks));
+    cue(p, FxCue.of(KineticsMotionIds.CUE_SPRING), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+    });
     addStat(p, "kinetics.rebound.windows", 1);
   }
 

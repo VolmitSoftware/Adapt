@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -70,11 +74,9 @@ public final class JunglePath extends PairAbility<JunglePath.Config> {
     if (chain.isEmpty()) {
       return Outcome.MISSED;
     }
-    for (BlockRef leaf : chain) {
-      Cuttings.harvest(player, leaf, swing.sword());
-    }
-    fx(swing.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+    Cuttings.each(player, chain, (BlockRef leaf) -> Cuttings.harvest(player, leaf, swing.sword()));
+    cue(swing.center(), new FxCue(SwordsPairCues.JUNGLE_PATH, FxArgs.builder().vector("to", player.location().add(0, 1, 0).position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
     return Outcome.INSTANT;
   }
 

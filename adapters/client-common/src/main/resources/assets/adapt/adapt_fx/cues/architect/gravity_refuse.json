@@ -1,0 +1,13 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "sound": {
+        "id": "minecraft:block.note_block.bass",
+        "volume": 0.6,
+        "pitch": 0.6
+      }
+    }
+  ]
+}

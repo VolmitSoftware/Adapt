@@ -17,6 +17,7 @@ adaptation adapt:architect/demolition
 adaptation adapt:architect/elevator
 adaptation adapt:architect/foundation
 adaptation adapt:architect/glass
+adaptation adapt:architect/gravity_shift
 adaptation adapt:architect/placement
 adaptation adapt:architect/scaffolder
 adaptation adapt:architect/smart_shape
@@ -349,6 +350,7 @@ adaptation-advancement adapt:architect/demolition adaptation/adapt/architect/dem
 adaptation-advancement adapt:architect/elevator adaptation/adapt/architect/elevator
 adaptation-advancement adapt:architect/foundation adaptation/adapt/architect/foundation
 adaptation-advancement adapt:architect/glass adaptation/adapt/architect/glass
+adaptation-advancement adapt:architect/gravity_shift adaptation/adapt/architect/gravity_shift
 adaptation-advancement adapt:architect/placement adaptation/adapt/architect/placement
 adaptation-advancement adapt:architect/scaffolder adaptation/adapt/architect/scaffolder
 adaptation-advancement adapt:architect/smart_shape adaptation/adapt/architect/smart_shape
@@ -681,6 +683,7 @@ adaptation-config adapt/architect/demolition.toml
 adaptation-config adapt/architect/elevator.toml
 adaptation-config adapt/architect/foundation.toml
 adaptation-config adapt/architect/glass.toml
+adaptation-config adapt/architect/gravity_shift.toml
 adaptation-config adapt/architect/placement.toml
 adaptation-config adapt/architect/scaffolder.toml
 adaptation-config adapt/architect/smart_shape.toml
@@ -1013,6 +1016,7 @@ adaptation-permission adapt.use.adapt.architect.demolition
 adaptation-permission adapt.use.adapt.architect.elevator
 adaptation-permission adapt.use.adapt.architect.foundation
 adaptation-permission adapt.use.adapt.architect.glass
+adaptation-permission adapt.use.adapt.architect.gravity_shift
 adaptation-permission adapt.use.adapt.architect.placement
 adaptation-permission adapt.use.adapt.architect.scaffolder
 adaptation-permission adapt.use.adapt.architect.smart_shape
@@ -1345,6 +1349,7 @@ adaptation-text adapt.architect.demolition
 adaptation-text adapt.architect.elevator
 adaptation-text adapt.architect.foundation
 adaptation-text adapt.architect.glass
+adaptation-text adapt.architect.gravity_shift
 adaptation-text adapt.architect.placement
 adaptation-text adapt.architect.scaffolder
 adaptation-text adapt.architect.smart_shape
@@ -1696,6 +1701,7 @@ catalog-item adapt:excavation/tool/grading_stakes
 catalog-item adapt:golemancy
 catalog-item adapt:herbalism/tool/scarecrow
 catalog-item adapt:hunter/tool/trackers_compass
+catalog-item adapt:mixed_splash
 catalog-item adapt:pickaxe/tool/prospectors_charge
 catalog-item adapt:ranged/tool/quiver
 catalog-item adapt:ranged/tool/ricochet_arrow
@@ -1944,6 +1950,7 @@ skill-advancement adapt:architect adapt:adaptation/adapt/architect/demolition
 skill-advancement adapt:architect adapt:adaptation/adapt/architect/elevator
 skill-advancement adapt:architect adapt:adaptation/adapt/architect/foundation
 skill-advancement adapt:architect adapt:adaptation/adapt/architect/glass
+skill-advancement adapt:architect adapt:adaptation/adapt/architect/gravity_shift
 skill-advancement adapt:architect adapt:adaptation/adapt/architect/placement
 skill-advancement adapt:architect adapt:adaptation/adapt/architect/scaffolder
 skill-advancement adapt:architect adapt:adaptation/adapt/architect/smart_shape

@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 
 import art.arcane.adapt.api.AdaptApi;
@@ -106,9 +110,10 @@ public final class SoulfireDistillery extends Signature<SoulfireDistillery.Confi
       return Outcome.MISSED;
     }
     if (use.at() != null) {
-      fx(use.at().add(0D, 0.2D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-          .ring(Particles.SOUL_FIRE_FLAME, 0.5D, 12, 0D)
-          .burst(Particles.SOUL, 4, 0.2D);
+      cue(use.at().add(0D, 0.2D, 0D), FxCue.of(BrewingDeclarations.Cues.SOULFIRE_DISTILLERY), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
+              .ring(Particles.SOUL_FIRE_FLAME, 0.5D, 12, 0D)
+              .burst(Particles.SOUL, 4, 0.2D));
     }
     return Outcome.INSTANT;
   }
@@ -140,9 +145,37 @@ public final class SoulfireDistillery extends Signature<SoulfireDistillery.Confi
     if (!any) {
       return false;
     }
-    potion.setPotionContents(PotionContents.EMPTY.withColor(current.color()).withCustomEffects(raised).withName(current.name()));
+    Id registered = registeredBottle(raised);
+    if (registered != null) {
+      List<EffectInstance> rest = new ArrayList<>();
+      for (EffectInstance effect : raised) {
+        if (!BOOSTED.contains(effect.type())) {
+          rest.add(effect);
+        }
+      }
+      potion.setPotionContents(PotionContents.of(registered).withCustomEffects(rest));
+    } else {
+      potion.setPotionContents(PotionContents.EMPTY.withColor(current.color()).withCustomEffects(raised).withName(current.name()));
+    }
     potion.data().set(RAISED, (byte) 1);
     return true;
+  }
+
+  /** The registered Soulfire bottle for a brew that raised exactly one effect, where potions are registered. */
+  private static @Nullable Id registeredBottle(List<EffectInstance> raised) {
+    if (!BrewingDeclarations.registered()) {
+      return null;
+    }
+    Id found = null;
+    for (EffectInstance effect : raised) {
+      if (BOOSTED.contains(effect.type())) {
+        if (found != null) {
+          return null;
+        }
+        found = BrewingDeclarations.soulfire(effect.type().path());
+      }
+    }
+    return found;
   }
 
   static boolean heated(BlockRef stand) {

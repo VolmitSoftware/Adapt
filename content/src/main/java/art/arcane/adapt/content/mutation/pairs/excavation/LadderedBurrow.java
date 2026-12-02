@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -32,6 +33,7 @@ import java.util.Locale;
  * and at the top level a trapdoor from your inventory caps it.
  */
 public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
+  private static final int LADDER_TICKS = 2;
   private static final Id LADDER = Id.minecraft("ladder");
   private static final List<BlockFace> WALLS = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST);
 
@@ -78,7 +80,18 @@ public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
         if (!cell.isAir() || !cell.relative(wall).isSolid() || !canBlockPlace(player, cell.location())) {
           break;
         }
-        cell.setState(state, false);
+        if (ExcavationFidelity.waves()) {
+          long delay = (long) (lineTop - y) * LADDER_TICKS;
+          AdaptApi.scheduler().runAt(cell.location(), () -> {
+            if (cell.isAir()) {
+              cell.setState(state, false);
+            } else {
+              world.dropItemNaturally(cell.center().position(), AdaptApi.platform().host().items().create(LADDER));
+            }
+          }, Math.max(1L, delay));
+        } else {
+          cell.setState(state, false);
+        }
         placed++;
       }
       inventory.removeItem(LADDER, placed);

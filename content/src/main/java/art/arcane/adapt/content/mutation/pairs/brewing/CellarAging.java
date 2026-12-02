@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -120,14 +124,18 @@ public final class CellarAging extends PairAbility<CellarAging.Config> {
       }
       Brews.setEffects(potion, longer);
       potion.data().set(AGED, next);
+      BrewingDeclarations.AGED.write(potion, next);
+      ItemVariants.apply(potion, ItemVariants.AGED.get(Math.max(0, Math.min(ItemVariants.AGED.size(),
+          (int) Math.ceil(ItemVariants.AGED.size() * next / (double) Math.max(1, cap)))) - 1));
       stand.setBottle(slot, potion);
       aged++;
     }
     if (aged <= 0) {
       return Outcome.MISSED;
     }
-    fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .particle(Particles.ENCHANT, 8, 0.3D, 0.3D, 0.3D, 0.1D, 0D);
+    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.DUST_FILM), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fallback) -> fallback
+        .particle(Particles.ENCHANT, 8, 0.3D, 0.3D, 0.3D, 0.1D, 0D));
     return Outcome.INSTANT;
   }
 

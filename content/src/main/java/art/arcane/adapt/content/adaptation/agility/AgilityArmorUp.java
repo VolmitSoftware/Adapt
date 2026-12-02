@@ -18,6 +18,12 @@
 
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -274,13 +280,15 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     state.lastBracket = 0;
     state.fullyArmored = false;
     AdaptAttributeService.get().remove(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR);
-    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    LayerPort.current().hide(p, AgilityMotionIds.LAYER_WIND_PLATES);
+    cue(p.location(), new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().vector("direction", p.movement())
+            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .burst(Particles.SMOKE, 3, 0.1D)
-        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F);
+        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F));
   }
 
   private void emitPlatingFeedback(PlayerRef p, RuntimeState state, double progress) {
-    if (progress >= 1.0D && (ThreadLocalRandom.current().nextDouble() < 0.2)) {
+    if (progress >= 1.0D && !LayerPort.current().available() && (ThreadLocalRandom.current().nextDouble() < 0.2)) {
       fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.05D, 0);
     }
 
@@ -296,6 +304,10 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       }
 
       state.fullyArmored = true;
+      if (LayerPort.current().show(p, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).value(4))) {
+        sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F, FxKind.FUNCTIONAL, p);
+        return;
+      }
       fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .dome(Particles.WAX_ON, 0.8D, 10)
           .chord(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.6F, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F);
@@ -311,13 +323,17 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       case 2 -> 1.0F;
       default -> 1.3F;
     };
+    if (LayerPort.current().show(p, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).value(bracket))) {
+      sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch, FxKind.FUNCTIONAL, p);
+      return;
+    }
     fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .helix(Particles.END_ROD, 0.6D, 1.4D, 6, 0)
         .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch);
   }
 
   private void emitDecayShimmer(PlayerRef p) {
-    if (!(ThreadLocalRandom.current().nextDouble() < 0.1)) {
+    if (LayerPort.current().available() || !(ThreadLocalRandom.current().nextDouble() < 0.1)) {
       return;
     }
 

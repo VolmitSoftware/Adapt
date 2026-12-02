@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -24,6 +25,9 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Chronos, third ability: in a duel, with Deja Vu, you remember your foe's attacks for twice Deja
@@ -79,8 +83,9 @@ public final class ReadTheDuel extends PairAbility<ReadTheDuel.Config> {
     double weaker = Math.min(1D, byLevel(getConfig().weakerPerRepeatByLevel, use.level()) * remembered.repeats());
     e.setDamage(e.damage() * (1D - weaker));
     PlayerRef player = use.player();
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .ring(Particles.REVERSE_PORTAL, 0.8D, 6, 0D);
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_READ_THE_DUEL, FxArgs.builder()
+        .vector("foe", e.damager().location().add(0, 1, 0).position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .ring(Particles.REVERSE_PORTAL, 0.8D, 6, 0D));
     return Outcome.INSTANT;
   }
 

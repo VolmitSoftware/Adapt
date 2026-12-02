@@ -7,8 +7,6 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillEnchanting;
-import art.arcane.adapt.platform.data.DataCodecs;
-import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
@@ -121,7 +119,7 @@ class EnchantingRuntimeTest {
     learn(EnchantingSoulLink.class, 5);
     player.setLevel(30);
     FakeItem marked = FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 5);
-    marked.data().set(DataKey.adapt("soul-link-token", DataCodecs.STRING), "token-1");
+    EnchantingSoulVault.link(marked, "token-1");
     EnchantingSoulLink soulLink = (EnchantingSoulLink) adaptation(EnchantingSoulLink.class);
     soulLink.setStorage(player, "soul-link-token", "token-1");
     List<ItemRef> drops = new ArrayList<>(List.of(marked, FakeItem.of("dirt")));
@@ -144,7 +142,7 @@ class EnchantingRuntimeTest {
     learn(EnchantingSoulLink.class, 5);
     player.setLevel(30);
     FakeItem marked = FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 5);
-    marked.data().set(DataKey.adapt("soul-link-token", DataCodecs.STRING), "token-1");
+    EnchantingSoulVault.link(marked, "token-1");
     EnchantingSoulLink soulLink = (EnchantingSoulLink) adaptation(EnchantingSoulLink.class);
     soulLink.setStorage(player, "soul-link-token", "token-1");
     player.inventory().setItem(0, marked);

@@ -9,6 +9,8 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +19,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBrushEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -73,10 +76,22 @@ public final class PocketBrushing extends PairAbility<PocketBrushing.Config> {
     }
     PlayerRef p = use.player();
     ItemRef reward = DiscoveryArchaeologist.rollReward(false);
+    Loc at = use.at();
+    if (at != null && FlyInPort.current().available() && FlyInPort.current().fly(reward, at, p, FlyInSpec.SINGLE)) {
+      AdaptApi.scheduler().runEntity(p, () -> give(p, reward), FlyInSpec.SINGLE.travelTicks());
+      return Outcome.INSTANT;
+    }
+    give(p, reward);
+    return Outcome.INSTANT;
+  }
+
+  private static void give(PlayerRef p, ItemRef reward) {
+    if (!p.isOnline()) {
+      return;
+    }
     for (ItemRef left : p.inventory().addItem(reward.copy())) {
       p.world().dropItemNaturally(p.location().position(), left);
     }
-    return Outcome.INSTANT;
   }
 
   private static void dust(BlockRef block) {

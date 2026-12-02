@@ -3,6 +3,11 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.field.Anchor;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.integration.PluginContainer;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -48,6 +53,7 @@ public final class RiftRemoteContainers {
   private final RiftAccessViewRegistry activeViews = new RiftAccessViewRegistry();
   private final ConcurrentMap<RiftAccessViewRegistry.ChunkKey, Loc> ticketAnchors = new ConcurrentHashMap<>();
   private final AtomicBoolean acceptingViews = new AtomicBoolean(true);
+  private final Map<UUID, Anchor> tears = new ConcurrentHashMap<>();
   private final long ticketOwner = TICKET_OWNER_SEQUENCE.incrementAndGet();
 
   /** {@code opened} and {@code failed} run on the player's thread after a view opens or would not open. */
@@ -95,15 +101,37 @@ public final class RiftRemoteContainers {
   }
 
   public void viewClosed(PlayerRef player) {
+    endTear(player.uuid());
     releaseSession(activeViews.closeView(player.uuid(), player.openMenuInventory()), false);
   }
 
   public void playerLeft(UUID player) {
+    endTear(player);
     releaseSession(activeViews.closePlayer(player), false);
   }
 
   public void closeFor(UUID player) {
+    endTear(player);
     releaseSession(activeViews.closePlayer(player), true);
+  }
+
+  /**
+   * The small rift window that hangs in front of the player's eyes while the remote container is open; the view
+   * cannot turn while the container is open, so it is held at one point.
+   */
+  private void showTear(PlayerRef player, Loc target) {
+    Loc eye = player.eyeLocation();
+    Loc at = eye.add(eye.direction().multiply(0.8D));
+    FxCue cue = new FxCue(RiftCues.ACCESS_TEAR, FxArgs.builder().vector("to", target.position()).build());
+    AnchorSpec spec = new AnchorSpec(RiftCues.ANCHOR_CHANNEL, "access:" + player.uuid(), cue, 0, false);
+    AnchorPort.current().place(at, spec).ifPresent((Anchor tear) -> tears.put(player.uuid(), tear));
+  }
+
+  private void endTear(UUID player) {
+    Anchor tear = tears.remove(player);
+    if (tear != null) {
+      tear.remove();
+    }
   }
 
   public void chunkUnloaded(WorldRef world, int chunkX, int chunkZ) {
@@ -262,6 +290,7 @@ public final class RiftRemoteContainers {
       }
 
       opened.accept(player);
+      showTear(player, target);
     } catch (Throwable error) {
       AdaptApi.log().error("Failed to open a remote container for " + player.name() + " at " + target + ".", null);
       AdaptApi.log().error("RiftRemoteContainers failed", error);

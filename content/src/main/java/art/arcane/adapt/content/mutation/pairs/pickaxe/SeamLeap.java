@@ -1,19 +1,29 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,6 +43,8 @@ import art.arcane.adapt.platform.world.BlockRef;
 public final class SeamLeap extends PairAbility<SeamLeap.Config> {
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
 
+  private Subscription key = Subscription.NONE;
+
   public SeamLeap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
   }
@@ -42,14 +54,31 @@ public final class SeamLeap extends PairAbility<SeamLeap.Config> {
     statLore(v, byLevel(getConfig().reachByLevel, level), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    key = BindingRoute.on(this, PickaxesDeclarations.Bindings.SEAM_LEAP, (PlayerRef player) -> pressed(player));
+  }
+
+  @Override
+  public void unregister() {
+    key.cancel();
+    key = Subscription.NONE;
+    super.unregister();
+  }
+
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
     InteractAction action = e.action();
-    if ((action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
-        || (e.hand() != null && e.hand() != Hand.MAIN_HAND) || !ItemKinds.isPickaxe(player.inventory().mainHand())
-        || getActiveLevel(player) <= 0 || PickaxeSignals.active(PickaxeSignals.ORE_CHISEL, player) == null
+    if (!BindingRoute.vanilla(e.player(), PickaxesDeclarations.Bindings.SEAM_LEAP) || (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK)
+        || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
+      return;
+    }
+    pressed(e.player());
+  }
+
+  private void pressed(PlayerRef player) {
+    if (!player.isOnline() || getActiveLevel(player) <= 0 || !PickaxeSignals.chiselKey(player)
         || PickaxeSignals.active(AgilityWallJump.ID, player) == null) {
       return;
     }
@@ -76,6 +105,20 @@ public final class SeamLeap extends PairAbility<SeamLeap.Config> {
       return Outcome.MISSED;
     }
     double speed = Math.min(getConfig().maxSpeed, distance * getConfig().speedPerBlock);
+    Vec3 pull = toward.normalize().multiply(speed).add(0D, getConfig().lift, 0D);
+    if (MotionLedger.port().available() && MotionLedger.port().impulse(player, pull)) {
+      player.setFallDistance(0F);
+      Vec3 flat = toward.withY(0D);
+      Vec3 normal = flat.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : flat.normalize().multiply(-1D);
+      long travel = Math.max(2L, (long) Math.ceil(distance / Math.max(0.2D, speed)));
+      AdaptApi.scheduler().runEntity(player, () -> MotionLedger.port().enter(player, AgilityMotionIds.KERNEL_WALL_JUMP,
+          AgilityKernels.LATCHED, normal), travel);
+      cue(player.location(), new FxCue(PickaxesDeclarations.CUE_SEAM_LINE, FxArgs.builder().vector("to", ore.position())
+              .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+          .line(Particles.CRIT, ore.x(), ore.y(), ore.z(), 10)
+          .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F));
+      return Outcome.lasting(player, getConfig().holdTicks);
+    }
     player.setVelocity(toward.normalize().multiply(speed).add(0D, getConfig().lift, 0D));
     player.setFallDistance(0F);
     player.addEffect(EffectInstance.of(SLOW_FALLING, Math.max(1, getConfig().holdTicks), 0).withParticles(false));

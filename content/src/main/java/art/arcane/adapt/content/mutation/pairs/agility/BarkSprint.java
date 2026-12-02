@@ -1,5 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -29,6 +38,8 @@ import art.arcane.adapt.platform.value.Id;
  * Bark Hide absorption for a while instead of letting it drain away.
  */
 public final class BarkSprint extends PairAbility<BarkSprint.Config> {
+  private static final Id CUE = Id.adapt("agility/bark_plates");
+  private static final Id BARK_PLATES = LayerLook.declare(Id.adapt("agility/bark_plates"), LayerLook.tint(Id.minecraft("oak_log"), 0xCC8A6A44).withCount());
   private static final String SLOT = "bark-sprint";
   private static final Id OAK_WOOD = Id.minecraft("oak_wood");
 
@@ -64,9 +75,18 @@ public final class BarkSprint extends PairAbility<BarkSprint.Config> {
     AdaptAttributeService.get().applyTimed(player, getId().toString(), SLOT, Attributes.MAX_ABSORPTION, points,
         AttributeOperation.ADD_VALUE, getConfig().barkTicks);
     player.setAbsorption(Math.max(player.absorption(), points));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+    if (LayerPort.current().available()) {
+      LayerPort.current().hide(player, AgilityMotionIds.LAYER_WIND_PLATES);
+      LayerPort.current().show(player, LayerSpec.of(BARK_PLATES).value((int) points).forTicks((int) getConfig().barkTicks));
+    }
+    ScreenPort.current().hud(player, HudWidgets.HEARTS, FxArgs.builder()
+        .text(HudWidgets.LABEL, "bark")
+        .flag(HudWidgets.ABSORPTION, true)
+        .integer(HudWidgets.TICKS, (int) getConfig().barkTicks)
+        .build());
+    cue(player.location().add(0D, 1D, 0D), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(OAK_WOOD)), 8, 0.3D, 0.6D, 0.3D, 0.02D, 0D)
-        .sound(Sounds.BLOCK_WOOD_PLACE, 0.6F, 0.8F);
+        .sound(Sounds.BLOCK_WOOD_PLACE, 0.6F, 0.8F));
     return Outcome.lasting(player, (int) getConfig().barkTicks);
   }
 

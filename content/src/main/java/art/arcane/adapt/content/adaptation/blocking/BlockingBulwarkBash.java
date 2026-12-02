@@ -27,16 +27,19 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -100,6 +103,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   public void on(PlayerToggleSprintEvent e) {
     if (e.isSprinting()) {
       sprintTimestamps.mark(e.player().uuid());
+      GuardFx.grant(e.player(), BlockingDeclarations.KERNEL_BASH, getActiveLevel(e.player()));
     }
   }
 
@@ -112,7 +116,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
 
     PlayerRef p = combat.attacker();
     LivingRef target = combat.target();
-    if (!SHIELD.equals(p.inventory().offHand().type()) || p.hasCooldown(SHIELD)) {
+    if (!BlockingShields.isShield(p.inventory().offHand()) || p.hasCooldown(SHIELD)) {
       return;
     }
 
@@ -245,17 +249,24 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   }
 
   private void bashShockwave(PlayerRef p, double radius, boolean hype) {
-    FxEmitter burst = fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-        .particle(Particles.SWEEP_ATTACK, 1, 0, 1.0D, 0, 0, 0)
-        .particle(Particles.CLOUD, 18, 0, 0.3D, 0, 0.35D, 0.06D);
-    if (hype) {
-      burst.burst(Particles.FLASH, 1, 0)
-          .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.0F);
-    } else {
-      burst.chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 1.4F);
-    }
+    FxArgs args = FxArgs.builder().number("radius", radius).flag("hype", hype)
+        .vector("dir", p.location().direction().withY(0)).build();
+    GuardFx.cue(this, p, BlockingDeclarations.CUE_BASH, args, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> {
+      FxEmitter burst = fallback
+          .particle(Particles.SWEEP_ATTACK, 1, 0, 1.0D, 0, 0, 0)
+          .particle(Particles.CLOUD, 18, 0, 0.3D, 0, 0.35D, 0.06D);
+      if (hype) {
+        burst.burst(Particles.FLASH, 1, 0)
+            .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.0F);
+      } else {
+        burst.chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.85F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, 0.7F, Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 1.4F);
+      }
+    });
 
     double maxRadius = Math.max(0.5D, radius);
+    if (GuardFx.shock(p.location(), maxRadius, hype ? 1.0D : 0.6D, p)) {
+      return;
+    }
     timeline(p.location(), FxKind.FUNCTIONAL, p)
         .duration(5)
         .priority(FxPriority.GAMEPLAY)
@@ -275,8 +286,8 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     BlockingBash.impact(target, playerOrigin, fallbackDirection, knockback, upwardKnockback, stunTicks, stunAmplifier);
 
     if (visual) {
-      fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-          .burst(Particles.CRIT, 3, 0.2D);
+      cue(target.location().add(0, 1.0D, 0), new FxCue(BlockingDeclarations.CUE_BASH_HIT, FxArgs.builder().vector("direction", target.location().position().subtract(playerOrigin.position())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, cause, (FxEmitter fallback) -> fallback
+          .burst(Particles.CRIT, 3, 0.2D));
     }
   }
 

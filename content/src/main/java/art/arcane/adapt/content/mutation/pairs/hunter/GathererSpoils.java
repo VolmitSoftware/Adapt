@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.GolemGathererCore;
 import art.arcane.adapt.content.adaptation.hunter.HunterDropToInventory;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemKillCredit;
@@ -70,6 +71,8 @@ public final class GathererSpoils extends PairAbility<GathererSpoils.Config> {
       if (overflow <= 0) {
         continue;
       }
+      HunterFidelity.flyTo(drop.copyWithAmount(overflow), e.entity().location().add(0D, e.entity().height() * 0.5D, 0D),
+          gatherer);
       gatherer.world().dropItem(gatherer.location().position(), drop.copyWithAmount(overflow));
       if (overflow >= drop.amount()) {
         drops.remove();

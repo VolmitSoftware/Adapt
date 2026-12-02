@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -15,7 +18,9 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -104,8 +109,12 @@ public final class SplashCatch extends ShieldAbility<SplashCatch.Config> {
       p.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
     }
     hit.setCancelled(true);
+    ItemRef bottle = potion.item();
+    if (bottle != null && !bottle.isEmpty()) {
+      GuardFx.flyIn(bottle, potion.location(), p);
+    }
     potion.remove();
-    fx(p.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.HAPPY_VILLAGER, 8, 0, 0.3D, 0.3D, 0.3D, 0.02D);
+    cue(p.eyeLocation(), new FxCue(BlockingDeclarations.CUE_SPLASH_DRAIN, FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.particle(Particles.HAPPY_VILLAGER, 8, 0, 0.3D, 0.3D, 0.3D, 0.02D));
     return Outcome.INSTANT;
   }
 

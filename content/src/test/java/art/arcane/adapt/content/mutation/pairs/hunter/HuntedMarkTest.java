@@ -2,7 +2,9 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
+import art.arcane.adapt.content.input.FakeBindings;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
@@ -73,6 +75,26 @@ class HuntedMarkTest {
     swap();
 
     assertThat(hunter.bench.player.location().x()).isEqualTo(10.5D);
+  }
+
+  @Test
+  void onItsOwnKeyTheChronosTriggerTakesTheMarkWithoutSneaking() {
+    hunter.close();
+    FakeBindings keys = FakeBindings.install();
+    keys.rebind(ChronosDeclarations.TRIGGER);
+    start();
+    hunter.relearn(AbilitySlot.SECOND, 1);
+    hunter.tick(AbilitySlot.SECOND);
+    moveAway();
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 4D);
+    swap();
+    assertThat(hunter.bench.player.location().x()).isEqualTo(10.5D);
+
+    hunter.bench.player.setSneaking(false);
+    keys.press(hunter.bench.player, ChronosDeclarations.TRIGGER);
+    hunter.bench.advance(2);
+
+    assertThat(hunter.bench.player.location().x()).isEqualTo(0.5D);
   }
 
   private void moveAway() {

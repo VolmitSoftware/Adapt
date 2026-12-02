@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -61,6 +65,8 @@ public final class HoundsOfHell extends PairAbility<HoundsOfHell.Config> {
     }
   }
 
+  private static final int BOND_TICKS = 60;
+
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent bite = context(EntityDamageByEntityEvent.class);
@@ -70,7 +76,10 @@ public final class HoundsOfHell extends PairAbility<HoundsOfHell.Config> {
         return Outcome.MISSED;
       }
       NetherMagmaRetort.burn(target, NetherKit.magmaFireTicks(use.player()));
-      fx(target.location().add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.FLAME, 5, 0.3D);
+      NetherKit.layer(bite.damager(), NetherDeclarations.Layers.HELLHOUND, 1, BOND_TICKS);
+      cue(target.location().add(0D, 0.6D, 0D), new FxCue(NetherDeclarations.Cues.HOUND_BITE, FxArgs.builder()
+              .vector("from", bite.damager().location().add(0D, 0.6D, 0D).position()).build()), FxPriority.COMBAT,
+          FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 5, 0.3D));
       return Outcome.INSTANT;
     }
     EntityDamageEvent burn = context(EntityDamageEvent.class);
@@ -79,6 +88,7 @@ public final class HoundsOfHell extends PairAbility<HoundsOfHell.Config> {
     }
     burn.setCancelled(true);
     burn.entity().setFireTicks(0);
+    NetherKit.layer(burn.entity(), NetherDeclarations.Layers.HELLHOUND, 0, BOND_TICKS);
     return Outcome.INSTANT;
   }
 

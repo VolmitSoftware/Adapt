@@ -13,6 +13,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -26,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,6 +40,12 @@ import java.util.UUID;
  * next falling strike within a few seconds lands part of its damage on the mobs around the servant too.
  */
 public final class FallingServant extends ServantRaiseAbility<FallingServant.Config> {
+  private static final double LANDING_RADIUS = 2D;
+  private static final double GRAVITY = 0.08D;
+  private static final double ARC_LIFT = 0.6D;
+  private static final double ARC_LIFT_SPEED = 0.3D;
+  private static final double MIN_ARC_TICKS = 6D;
+  private static final int MAX_FALL_TICKS = 100;
   private final Map<UUID, Drop> drops = playerState();
 
   public FallingServant(MutationSlot slot) {
@@ -64,11 +73,18 @@ public final class FallingServant extends ServantRaiseAbility<FallingServant.Con
     if (ground == null) {
       return Outcome.MISSED;
     }
-    servant.teleport(ground, TeleportCause.PLUGIN);
-    servant.setFallDistance(0F);
     drops.put(player.uuid(), new Drop(servant, System.currentTimeMillis() + getConfig().windowMillis,
         byLevel(getConfig().shareByLevel, use.level())));
-    fx(ground.add(0, 0.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 10, 0.4D);
+    if (ShockPort.current().available()) {
+      servant.setVelocity(arc(servant.location(), ground));
+      land(servant, player, 0);
+      return Outcome.lasting(servant, (int) (getConfig().windowMillis / 50L));
+    }
+    servant.teleport(ground, TeleportCause.PLUGIN);
+    servant.setFallDistance(0F);
+    if (!TragoulCues.shock(ground, LANDING_RADIUS, 0.4D, player)) {
+      fx(ground.add(0, 0.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 10, 0.4D);
+    }
     return Outcome.lasting(servant, (int) (getConfig().windowMillis / 50L));
   }
 
@@ -100,9 +116,36 @@ public final class FallingServant extends ServantRaiseAbility<FallingServant.Con
         });
       }
     }
+    if (TragoulCues.shock(drop.servant().location(), radius, 0.8D, player)) {
+      fx(drop.servant().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 1F, 0.5F);
+      return;
+    }
     fx(drop.servant().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .ring(Particles.CLOUD, radius * 0.7D, 14, 0.1D)
         .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 1F, 0.5F);
+  }
+
+  /** A throw from {@code from} that falls onto {@code to} under mob gravity and drag. */
+  static Vec3 arc(Loc from, Loc to) {
+    double drop = Math.max(0D, from.y() - to.y());
+    double ticks = Math.max(MIN_ARC_TICKS, Math.sqrt((2D * (drop + ARC_LIFT)) / GRAVITY));
+    return new Vec3((to.x() - from.x()) / ticks, ARC_LIFT_SPEED, (to.z() - from.z()) / ticks);
+  }
+
+  /** Waits for the thrown servant to touch down, then rings the landing. */
+  private void land(MobRef servant, PlayerRef player, int waited) {
+    AdaptApi.scheduler().runEntity(servant, () -> {
+      if (!servant.isValid() || servant.isDead()) {
+        return;
+      }
+      if (servant.isOnGround() || waited >= MAX_FALL_TICKS) {
+        servant.setFallDistance(0F);
+        TragoulCues.shock(servant.location(), LANDING_RADIUS, 0.4D, player);
+        return;
+      }
+      land(servant, player, waited + 1);
+    }, 1L);
   }
 
   /** The ground a few blocks ahead of the player, below them. */

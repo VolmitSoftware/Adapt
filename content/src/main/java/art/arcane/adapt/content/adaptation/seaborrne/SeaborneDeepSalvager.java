@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -35,6 +37,9 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -213,8 +218,12 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
     int added = 0;
     for (int i = 0; i < rolls; i++) {
       ItemRef loot = rollTreasure(random, 0);
+      ItemRef shown = loot.copy();
       if (inventory.addItem(loot).isEmpty()) {
         added++;
+        if (FlyInPort.current().available()) {
+          FlyInPort.current().fly(shown, block.center(), p, FlyInSpec.SINGLE);
+        }
       }
     }
 
@@ -229,10 +238,11 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
   }
 
   void playSalvageEffects(PlayerRef player, BlockRef block) {
-    fx(block.location().add(0.5D, 1.0D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
-        .ring(Particles.GLOW, 0.6D, 12, 0.3D)
-        .particle(Particles.END_ROD, 6, 0D, 0.3D, 0D, 0.35D, 0.02D)
-        .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.6F);
+    cue(block.location().add(0.5D, 1.0D, 0.5D), FxCue.of(SeaborneDeclarations.Cues.SALVAGE), FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .ring(Particles.GLOW, 0.6D, 12, 0.3D)
+            .particle(Particles.END_ROD, 6, 0D, 0.3D, 0D, 0.35D, 0.02D)
+            .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.6F));
   }
 
   private static boolean isSubmerged(BlockRef block) {

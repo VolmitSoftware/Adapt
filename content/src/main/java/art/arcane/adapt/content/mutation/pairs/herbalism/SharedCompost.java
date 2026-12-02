@@ -4,10 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -27,6 +31,8 @@ import art.arcane.adapt.platform.world.BlockRef;
  * your golems delivered there and puts bone meal back in the node for each Harvester nearby.
  */
 public final class SharedCompost extends PairAbility<SharedCompost.Config> {
+  private Subscription cascadeHook = Subscription.NONE;
+
   private static final Id BONE_MEAL = Id.minecraft("bone_meal");
 
   public SharedCompost(MutationSlot slot) {
@@ -41,6 +47,22 @@ public final class SharedCompost extends PairAbility<SharedCompost.Config> {
   @Override
   public boolean paysOut() {
     return true;
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    cascadeHook = HerbalismCompostCascade.PRESSES.before(this, (PlayerRef player) -> {
+      BlockRef composter = HerbalismG5Parts.pressTarget(player);
+      if (composter != null && getActiveLevel(player) > 0) {
+        fire(player, null, composter.center(), false, composter);
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    cascadeHook.cancel();
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -88,9 +110,10 @@ public final class SharedCompost extends PairAbility<SharedCompost.Config> {
         composter.world().dropItem(composter.center().add(0D, 0.7D, 0D).position(), rest);
       }
     }
-    fx(composter.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.COMPOSTER, 12, 0, 0.5D, 0, 0.5D, 0.02D)
-        .sound(Sounds.BLOCK_COMPOSTER_FILL, 0.6F, 1.1F);
+    cue(composter.center(), new FxCue(Id.adapt("herbalism/compost_fill"), FxArgs.builder().id("accent", Id.adapt("sprout")).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter
+            .particle(Particles.COMPOSTER, 12, 0, 0.5D, 0, 0.5D, 0.02D)
+            .sound(Sounds.BLOCK_COMPOSTER_FILL, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 

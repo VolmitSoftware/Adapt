@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -73,17 +74,26 @@ public final class BreachCharge extends PairAbility<BreachCharge.Config> {
     if (wall.isEmpty()) {
       return Outcome.MISSED;
     }
-    for (BlockRef block : wall) {
-      ItemRef item = AdaptApi.platform().host().items().create(block.state().placementItem(), 1);
-      fx(block.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.blockCrack(block.state()), 8, 0.3D, 0.3D, 0.3D, 0.1D, 0D);
-      block.setType(AIR, true);
-      for (ItemRef rest : player.inventory().addItem(item)) {
-        player.world().dropItem(player.location().position(), rest);
+    UnarmedFx.shock(punched.center(), 1.5D, 0.5D, player);
+    if (!UnarmedFx.breakWave(player, wall, (BlockRef block) -> breach(player, block, true))) {
+      for (BlockRef block : wall) {
+        breach(player, block, false);
       }
     }
     fx(punched.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 1.2F);
     return Outcome.INSTANT;
+  }
+
+  private void breach(PlayerRef player, BlockRef block, boolean flies) {
+    ItemRef item = AdaptApi.platform().host().items().create(block.state().placementItem(), 1);
+    if (!flies || !UnarmedFx.flyIn(item, block.center(), player)) {
+      fx(block.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .particle(Particles.blockCrack(block.state()), 8, 0.3D, 0.3D, 0.3D, 0.1D, 0D);
+    }
+    block.setType(AIR, true);
+    for (ItemRef rest : player.inventory().addItem(item)) {
+      player.world().dropItem(player.location().position(), rest);
+    }
   }
 
   @ConfigDescription("A Battering Charge into placed blocks smashes through and sends them to your inventory.")

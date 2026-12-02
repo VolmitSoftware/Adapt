@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -20,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
@@ -69,7 +71,9 @@ public final class SpoilCart extends PairAbility<SpoilCart.Config> {
       return Outcome.MISSED;
     }
     boolean moved = false;
+    Loc lid = new Loc(world, anchor.x() + 0.5D, anchor.y() + 1D, anchor.z() + 0.5D);
     for (ItemEntityRef drop : new ArrayList<>(haul.event().items())) {
+      ExcavationFidelity.flyTo(drop.item(), drop.location(), lid, null);
       List<ItemRef> left = chest.addItem(drop.item().copy());
       if (left.isEmpty()) {
         haul.event().items().remove(drop);

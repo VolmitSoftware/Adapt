@@ -14,10 +14,14 @@ import java.util.List;
 
 /** An eye bound to the anchor network: right-click anywhere to pick an anchor and travel there. */
 public class RiftEye extends MutationTool<CustomItem.Plain> {
+  /** The eye as a registered item where the platform has registered content, with its own model. */
+  public static final CustomItem.Definition<CustomItem.Plain> ITEM =
+      ToolItems.plain(Id.adapt("rift/tool/eye"), Id.minecraft("ender_eye")).build();
+
   private final PocketRealm realm;
 
   public RiftEye(PocketRealm realm) {
-    super(ToolItems.plain(Id.adapt("rift/tool/eye"), Id.minecraft("ender_eye")).build(), realm, 1);
+    super(ITEM, realm, 1);
     this.realm = realm;
   }
 

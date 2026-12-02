@@ -4,6 +4,8 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +15,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.AxeSunderMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,7 +49,9 @@ public final class ArmedDecoy extends PairAbility<ArmedDecoy.Config> {
     if (hit == null || getActiveLevel(hit.owner()) <= 0 || !ItemKinds.isAxe(hit.owner().inventory().mainHand())) {
       return;
     }
-    fire(hit.owner(), hit.attacker(), hit.decoy().location(), false, hit);
+    if (fire(hit.owner(), hit.attacker(), hit.decoy().location(), false, hit)) {
+      StealthKit.swingBack(hit.decoy(), Hand.MAIN_HAND);
+    }
   }
 
   @Override
@@ -62,9 +68,10 @@ public final class ArmedDecoy extends PairAbility<ArmedDecoy.Config> {
       sunder.apply(owner, attacker, stacks, getConfig().shredPerStack, getConfig().toughnessShredRatio,
           getConfig().sunderTicks);
     }
-    fx(attacker.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
+    cue(attacker.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("decoy_counter")), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
-        .burst(Particles.CRIT, 6, 0.3D);
+        .burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;
   }
 

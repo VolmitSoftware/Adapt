@@ -1,8 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.field.AnchorPort;
+import art.arcane.adapt.api.field.AnchorSpec;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,6 +18,7 @@ import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -32,6 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * armor made there with extra durability, as a Masterwork roll would add.
  */
 public final class MindfulCraft extends MeditationAbility<MindfulCraft.Config> {
+  private static final Id MINDFUL = Id.adapt("unarmed/mindful_craft");
+  private static final int CHARGE_GLOW_TICKS = 6000;
   private static final Id TABLE = Id.minecraft("crafting_table");
   private final Map<UUID, Integer> seconds = new ConcurrentHashMap<>();
   private final Map<UUID, Charge> charges = new ConcurrentHashMap<>();
@@ -57,14 +65,21 @@ public final class MindfulCraft extends MeditationAbility<MindfulCraft.Config> {
       return false;
     }
     int sat = seconds.merge(player.uuid(), 1, Integer::sum);
-    if (sat < byLevel(getConfig().secondsByLevel, level)) {
+    int needed = byLevel(getConfig().secondsByLevel, level);
+    if (sat < needed) {
+      ScreenPort.current().resultBar(player, table, sat / (float) needed, 30);
       return false;
     }
     seconds.remove(player.uuid());
-    charges.put(player.uuid(), new Charge(table.center(), byLevel(getConfig().bonusByLevel, level)));
-    fx(table.center().add(0D, 0.6D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    double bonus = byLevel(getConfig().bonusByLevel, level);
+    charges.put(player.uuid(), new Charge(table.center(), bonus));
+    ScreenPort.current().resultBar(player, table, (float) (1D + bonus), CHARGE_GLOW_TICKS);
+    AnchorPort.current().place(table.center(), new AnchorSpec(MINDFUL, player.uuid().toString(),
+        FxCue.of(UnarmedDeclarations.cue("mindful")), CHARGE_GLOW_TICKS, false));
+    cue(table.center().add(0D, 0.6D, 0D), FxCue.of(UnarmedDeclarations.cue("mindful")), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx
         .particle(Particles.ENCHANT, 12, 0.3D, 0.3D, 0.3D, 0.3D, 0D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F);
+        .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F));
     return true;
   }
 
@@ -85,6 +100,7 @@ public final class MindfulCraft extends MeditationAbility<MindfulCraft.Config> {
       return;
     }
     charges.remove(player.uuid());
+    ScreenPort.current().resultBar(player, player.world().blockAt(charge.table()), 0F, 1);
     ItemRef made = result.copy();
     int max = Math.max(1, MaxDurability.of(made));
     MaxDurability.set(made, max + (int) Math.round(max * charge.bonus()));

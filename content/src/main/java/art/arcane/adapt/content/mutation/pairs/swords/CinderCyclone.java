@@ -34,6 +34,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.sword.SwordsCrimsonCyclone;
 
 /**
  * Swords leading Nether, first ability: the Crimson Cyclone slash leaves the ground around its target burning for a
@@ -107,9 +109,9 @@ public final class CinderCyclone extends PairAbility<CinderCyclone.Config> {
     if (placed == 0) {
       return Outcome.MISSED;
     }
-    fx(target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(target.location(), SwordsCrimsonCyclone.cycloneCue(Math.max(1D, SwordsKit.cycloneRadius(player)), 1), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .ring(Particles.FLAME, Math.max(1D, SwordsKit.cycloneRadius(player)), 16, 0.1D)
-        .sound(Sounds.ITEM_FIRECHARGE_USE, 0.6F, 1.1F);
+        .sound(Sounds.ITEM_FIRECHARGE_USE, 0.6F, 1.1F));
     return Outcome.INSTANT;
   }
 

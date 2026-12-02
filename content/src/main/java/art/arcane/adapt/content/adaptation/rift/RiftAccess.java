@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -291,21 +292,24 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     }
 
     Loc center = block.location().add(0.5, 0.5, 0.5);
-    timeline(center, FxKind.AESTHETIC, player)
-        .duration(10)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          fx.ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0);
-          fx.particle(Particles.END_ROD, 1, 0, 1.0 - progress, 0, 0.02, 0);
-          if (tick == 0) {
-            fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, 1.6f);
-          }
-          if (tick == 9) {
-            fx.sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 0.8f);
-          }
-        })
-        .start();
+    RiftFidelity.tether(player, "access-bind", RiftFidelity.hand(player), center, 30);
+    RiftFidelity.outlineBlock(player, "access-bound", block.location(), RiftFidelity.TEAR, 40);
+    RiftCues.playOr(this, center, new FxCue(RiftCues.ACCESS_BIND, RiftCues.path(center, RiftFidelity.hand(player))),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, () -> timeline(center, FxKind.AESTHETIC, player)
+            .duration(10)
+            .priority(FxPriority.TRANSITION)
+            .cullRadius(24)
+            .frame((fx, tick, progress) -> {
+              fx.ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0);
+              fx.particle(Particles.END_ROD, 1, 0, 1.0 - progress, 0, 0.02, 0);
+              if (tick == 0) {
+                fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, 1.6f);
+              }
+              if (tick == 9) {
+                fx.sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 0.8f);
+              }
+            })
+            .start());
   }
 
   static boolean shouldReplaceBoundPearl(boolean defaultConsumed, boolean handEmpty) {
@@ -327,32 +331,34 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
 
 
   private void opened(PlayerRef player) {
-    timeline(player, FxKind.AESTHETIC, player)
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .frame((fx, tick, progress) -> {
-          fx.helix(Particles.PORTAL, 0.5, 1.4, 8, progress * Math.PI * 2.0);
-          if (tick == 0) {
-            fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f);
-          }
-        })
-        .start();
+    RiftCues.playOr(this, player, FxCue.of(RiftCues.ACCESS_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        () -> timeline(player, FxKind.AESTHETIC, player)
+            .duration(6)
+            .priority(FxPriority.TRANSITION)
+            .frame((fx, tick, progress) -> {
+              fx.helix(Particles.PORTAL, 0.5, 1.4, 8, progress * Math.PI * 2.0);
+              if (tick == 0) {
+                fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f);
+              }
+            })
+            .start());
     addStat(player, "rift.access.remote-opens", 1);
   }
 
   private void showOpenFailure(PlayerRef player) {
-    timeline(player, FxKind.FUNCTIONAL, player)
-        .duration(3)
-        .priority(FxPriority.TRANSITION)
-        .frame((fx, tick, progress) -> {
-          if (tick == 0) {
-            fx.burst(Particles.SMOKE, 3, 0.2).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 1f, 0.8f);
-          }
-          if (tick == 2) {
-            fx.sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.6f);
-          }
-        })
-        .start();
+    RiftCues.playOr(this, player, FxCue.of(RiftCues.BLINK_FIZZLE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+        () -> timeline(player, FxKind.FUNCTIONAL, player)
+            .duration(3)
+            .priority(FxPriority.TRANSITION)
+            .frame((fx, tick, progress) -> {
+              if (tick == 0) {
+                fx.burst(Particles.SMOKE, 3, 0.2).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 1f, 0.8f);
+              }
+              if (tick == 2) {
+                fx.sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.6f);
+              }
+            })
+            .start());
   }
 
   @ConfigDescription("Craft a Reliquary Portkey to access marked containers remotely.")

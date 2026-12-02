@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -25,6 +26,9 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
  * Swords leading Kinetics, second ability: in a duel, a foe that strikes you from inside your space is shoved back
@@ -85,9 +89,9 @@ public final class DuelistsSpace extends PairAbility<DuelistsSpace.Config> {
       }
     });
     marks.put(player.uuid(), new Mark(foe.uuid(), System.currentTimeMillis() + getConfig().bonusWindowMillis));
-    fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+    cue(player.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_DUELISTS_SPACE, FxArgs.builder().vector("direction", away).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-        .particle(Particles.CLOUD, 4, 0.3D, 0.2D, 0.3D, 0.02D, 0D);
+        .particle(Particles.CLOUD, 4, 0.3D, 0.2D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 

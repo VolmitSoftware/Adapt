@@ -3,6 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,12 +15,16 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
+import art.arcane.adapt.content.adaptation.rift.RiftCues;
+import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -27,10 +35,32 @@ import art.arcane.adapt.platform.value.Rgb;
  * point, where the wounded prey stands now.
  */
 public final class TrailPearl extends PairAbility<TrailPearl.Config> {
+  private static final Id CUE = Id.adapt("rift/trail_pearl");
+
+  private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
   private static final Rgb BLOOD = new Rgb(170, 20, 20);
 
   public TrailPearl(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
+  }
+
+  /** A pearl thrown while a trail shows carries a tether to the trailed prey, so the drop point is plain to see. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileLaunchEvent e) {
+    ProjectileRef pearl = e.projectile();
+    if (!ENDER_PEARL.equals(pearl.type()) || !(pearl.shooter() instanceof PlayerRef player)
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    StalkersTrail trail = PairAbility.owned(StalkersTrail.ID, StalkersTrail.class);
+    EntityRef prey = trail == null ? null : trail.trailedPrey(player);
+    double range = byLevel(getConfig().rangeByLevel, getActiveLevel(player));
+    if (prey != null && prey.location().sameWorld(player.location())
+        && prey.location().distanceSquared(player.location()) <= range * range) {
+      FxArgs.Builder args = RiftCues.path(FxArgs.builder().entity("target", prey.uuid()), pearl.location(),
+          prey.location().add(0D, prey.height() * 0.5D, 0D));
+      Fx.attach(this, pearl, new FxCue(RiftCues.TETHER, args.build()), FxKind.AESTHETIC, player);
+    }
   }
 
   @Override
@@ -46,11 +76,11 @@ public final class TrailPearl extends PairAbility<TrailPearl.Config> {
     }
     StalkersTrail trail = PairAbility.owned(StalkersTrail.ID, StalkersTrail.class);
     EntityRef prey = trail == null ? null : trail.trailedPrey(player);
-    if (!(prey instanceof LivingRef living) || !prey.location().sameWorld(e.from())) {
+    if (!(prey instanceof LivingRef living) || !prey.location().sameWorld(RiftMoves.from(e))) {
       return;
     }
     double range = byLevel(getConfig().rangeByLevel, getActiveLevel(player));
-    if (prey.location().distanceSquared(e.from()) <= range * range) {
+    if (prey.location().distanceSquared(RiftMoves.from(e)) <= range * range) {
       fire(player, living, prey.location(), false, e);
     }
   }
@@ -67,11 +97,12 @@ public final class TrailPearl extends PairAbility<TrailPearl.Config> {
       return Outcome.MISSED;
     }
     e.setTo(spot.withRotation(e.to().yaw(), e.to().pitch()));
-    fx(spot, FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
+    RiftFidelity.tear(this, spot, use.player());
+    cue(spot, FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
         .only(use.player())
-        .dustRing(BLOOD, 0.8D, 12, 1.0F);
-    fx(e.from(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
-        .particle(Particles.REVERSE_PORTAL, 8, 0, 0.8D, 0, 0.3D, 0.03D);
+        .dustRing(BLOOD, 0.8D, 12, 1.0F));
+    cue(RiftMoves.from(e), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, use.player(), (FxEmitter cueFx) -> cueFx
+        .particle(Particles.REVERSE_PORTAL, 8, 0, 0.8D, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
 

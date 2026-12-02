@@ -20,6 +20,9 @@ Map<String, List<String>> expectedFabricEntrypoints = (Map<String, List<String>>
 String mixinConfig = 'adapt.mixins.json'
 String platformMixinConfig = 'adapt-platform.mixins.json'
 List<String> mixinConfigs = [mixinConfig, platformMixinConfig, 'adapt.feature.mixins.json', 'adapt.gap-block.mixins.json', 'adapt.gap-entity.mixins.json']
+// The :pack module's classes, which only the Bukkit jar carries.
+List<String> packSources = fileTree('../../pack/src/main/java').matching { include('**/*.java') }.files
+    .collect { File source -> file('../../pack/src/main/java').toPath().relativize(source.toPath()).toString().replace(File.separatorChar, (char) '/') }
 TaskProvider<Task> verification = tasks.register('verifyArtifact') {
     group = 'verification'
     description = 'Checks mod metadata, entry points and platform boundaries of the mod jar.'
@@ -28,6 +31,7 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
     inputs.file(artifactFile)
     inputs.properties(adapt)
     inputs.property('minecraftTargets', minecraftTargets)
+    inputs.property('packSources', packSources)
     inputs.property('fabricEntrypoints', expectedFabricEntrypoints)
     if (platform == 'fabric') {
         inputs.property('fabricModuleVersions', providers.provider { project.ext.fabricModuleVersions })
@@ -64,10 +68,9 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
             List<String> forbidden = ['org/bukkit/', 'org/spigotmc/', 'io/papermc/', 'com/destroystokyo/', 'net/md_5/',
                 'net/minecraft/', 'com/mojang/', 'net/minecraftforge/', 'net/neoforged/', 'net/fabricmc/']
             Set<String> classes = new HashSet<>()
+            Set<String> packClasses = packSources.collect { String path -> path.replaceFirst('\\.java$', '') }.toSet()
             Pattern clientReference = Pattern.compile('art/arcane/adapt/client/[A-Za-z0-9_/$]+')
             Pattern serverShared = Pattern.compile('art/arcane/adapt/client/(?:protocol/|view/|link/|server/|theme/(?:ThemeKit|ThemeSprite|DressMove|DressSlot|DressSprite|BandScene|PageTone|ToneRule|SkillInk)\\b|ui/UiTexture\\b|skin/SkinPlan\\b)')
-            // The pack bake draws book pages on the server with the client's theme composer, compiled from the Minecraft-free sources pack/build.gradle lists.
-            Pattern composer = Pattern.compile('art/arcane/adapt/client/(?:theme/|ui/Ui|ui/PngLuma\\b|ui/kit/|qa/UiProbe\\b|config/UiSettings\\b|hud/HudPaint\\b)')
             List<String> minecraftGson = ['com/mojang/serialization/JsonOps', 'net/minecraft/util/GsonHelper']
             archive.entries().each { JarEntry entry ->
                 if (!entry.name.endsWith('.class')) {
@@ -75,6 +78,7 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                 }
                 require(classes.add(entry.name), "duplicate class ${entry.name}")
                 String classPath = entry.name.replaceFirst('^META-INF/versions/[0-9]+/', '')
+                require(!packClasses.contains(classPath.replaceFirst('\\$.*', '').replaceFirst('\\.class$', '')), "the resource pack is Bukkit-only but ${entry.name} is bundled")
                 require(!forbidden.any { String prefix -> classPath.startsWith(prefix) }, "bundled platform class ${entry.name}")
                 if (classPath.startsWith('art/arcane/adapt/') && !classPath.startsWith('art/arcane/adapt/shadow/')) {
                     archive.getInputStream(entry).withCloseable { InputStream stream ->
@@ -87,17 +91,13 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                         String constants = new String(bytecode, StandardCharsets.ISO_8859_1)
                         require(dormantBukkitReferences.contains(classPath) || !constants.contains('org/bukkit/'), "Bukkit reference in ${entry.name}")
                         // A dedicated server must never load client code: only client packages may name it. The protocol, view, link and server packages are shared with the server, as is the theme kit model.
-                        // The pack bake may also name the composer, and the composer may name only itself and the shared classes, never Minecraft.
-                        boolean composerClass = composer.matcher(classPath).lookingAt()
-                        if (!classPath.contains('/client/') || composerClass) {
-                            boolean composerAllowed = composerClass || classPath.startsWith('art/arcane/adapt/pack/')
+                        if (!classPath.contains('/client/')) {
                             Matcher references = clientReference.matcher(constants)
                             while (references.find()) {
                                 String reference = references.group()
-                                require(serverShared.matcher(reference).lookingAt() || (composerAllowed && composer.matcher(reference).lookingAt()), "${entry.name} references client code ${reference}")
+                                require(serverShared.matcher(reference).lookingAt(), "${entry.name} references client code ${reference}")
                             }
                         }
-                        require(!composerClass || !(constants.contains('net/minecraft/') || constants.contains('com/mojang/')), "${entry.name} runs in the server's pack bake but references Minecraft")
                         // Minecraft's JSON codecs work on its own Gson types, and the bundled relocated Gson is a different set of classes.
                         require(!constants.contains('art/arcane/adapt/shadow/gson/') || !minecraftGson.any { String type -> constants.contains(type) },
                             "${entry.name} hands relocated Gson to Minecraft")
@@ -156,7 +156,7 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                 }
                 List<Map<String, String>> mods = sections('mods')
                 require(mods.size() == 1 && mods[0].modId == adapt.projectId && mods[0].version == adapt.projectVersion && mods[0].displayName == adapt.projectName, 'mod identity does not match build properties')
-                require(mods[0].displayTest == 'IGNORE_SERVER_VERSION', 'the mod must not be required on clients')
+                require(mods[0].displayTest == 'MATCH_VERSION', 'the server must show clients that it requires this Adapt version')
                 List<Map<String, String>> dependencies = sections('dependencies.' + adapt.projectId)
                 require(dependencies.every { Map<String, String> dependency -> dependency.side == 'BOTH' }, 'mod dependencies must apply on both sides')
                 Map<String, String> minecraft = dependencies.find { Map<String, String> dependency -> dependency.modId == 'minecraft' }

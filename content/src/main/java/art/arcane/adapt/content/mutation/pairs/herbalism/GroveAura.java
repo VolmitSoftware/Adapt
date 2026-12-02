@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -131,6 +132,12 @@ public final class GroveAura extends PairAbility<GroveAura.Config> {
         continue;
       }
       BlockStateRef state = block.state();
+      if (HerbalismFidelity.grow(block, 1)) {
+        XpProvenance.recordBonemeal(block);
+        HerbalismGrowthAura.growFx(this, player, block, false);
+        aged++;
+        continue;
+      }
       if ("0".equals(state.property(STAGE))) {
         block.setState(state.with(STAGE, "1"), true);
         XpProvenance.recordBonemeal(block);

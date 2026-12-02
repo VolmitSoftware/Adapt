@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -109,7 +110,7 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
 
     int level = getActiveLevel(p);
     if (level > 0 && preferenceEnabled(p, REBOUND) && (!preferenceEnabled(p, SNEAK) || p.isSneaking())) {
-      bounce.tag(pearl, level);
+      bounce.tag(this, pearl, p, level);
     }
   }
 
@@ -183,10 +184,10 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
   }
 
   public static void bounceFx(Adaptation<?> owner, PlayerRef p, Loc spawnAt) {
-    Fx.now(owner, spawnAt, FxPriority.TRAIL, FxKind.AESTHETIC, p)
+    RiftCues.play(owner, spawnAt, RiftCues.PEARL_BANK, FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 4, 0.15)
         .particle(Particles.REVERSE_PORTAL, 6, 0, 0.2, 0, 0.25, 0.03)
-        .chord(Sounds.BLOCK_SLIME_BLOCK_HIT, 0.7f, 1.4f, Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.4f, 1.6f);
+        .chord(Sounds.BLOCK_SLIME_BLOCK_HIT, 0.7f, 1.4f, Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.4f, 1.6f));
   }
 
   @ConfigDescription("Plain thrown pearls bounce once off the first surface toward your crosshair, and their ender pearl landing damage is reduced.")

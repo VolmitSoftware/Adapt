@@ -28,6 +28,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -190,10 +192,11 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
     }
     fxCooldown.mark(p.uuid());
     Loc loc = p.location().add(0, 1.0D, 0);
-    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
+    cue(loc, FxCue.of(HunterFidelity.CUE_RESISTANCE), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter emitter) -> emitter
         .dustRing(STEEL, 0.9D, 14, 1.2F)
         .particle(Particles.ELECTRIC_SPARK, 4, 0, 0.2D, 0, 0.3D, 0)
-        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 0.9F, Sounds.BLOCK_ANVIL_PLACE, 0.2F, 1.8F);
+        .chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 0.9F, Sounds.BLOCK_ANVIL_PLACE, 0.2F, 1.8F));
   }
 
   private void starveFx(PlayerRef p) {

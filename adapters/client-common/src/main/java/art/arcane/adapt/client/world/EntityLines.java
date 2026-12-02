@@ -1,0 +1,63 @@
+package art.arcane.adapt.client.world;
+
+import art.arcane.adapt.client.projectile.ProjectileClient;
+import art.arcane.adapt.client.projectile.TrailBuffer;
+import art.arcane.adapt.mod.registry.entity.AdaptBolt;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.Entity;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Line segments that follow live entities: the trails behind bolts and the streak a homing bolt is drawn as. ENTITY marks
+ * are glow outlines, never boxes.
+ */
+final class EntityLines {
+    private static final int TRAIL_COLOR = 0xFFFFFF;
+    private static final Set<Integer> TRAILED = new HashSet<>();
+
+    private EntityLines() {
+    }
+
+    static void add(List<double[]> lines, float partialTick) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            trails(lines, level, partialTick);
+        }
+    }
+
+    private static void trails(List<double[]> lines, ClientLevel level, float partialTick) {
+        Set<Integer> seen = new HashSet<>();
+        for (Entity entity : level.entitiesForRendering()) {
+            if (!(entity instanceof AdaptBolt) || entity.isRemoved()) {
+                continue;
+            }
+            seen.add(entity.getId());
+            if (entity instanceof AdaptBolt bolt && bolt.link() >= 0) {
+                BoltStreak.add(lines, bolt.flownAt(partialTick), bolt.flownPath());
+                continue;
+            }
+            net.minecraft.world.phys.Vec3 at = entity.getPosition(partialTick);
+            TrailBuffer trail = ProjectileClient.trail(entity.getId(),
+                    new art.arcane.adapt.platform.value.Vec3(at.x, at.y, at.z));
+            List<art.arcane.adapt.platform.value.Vec3> points = trail.points();
+            for (int index = 0; index + 1 < points.size(); index++) {
+                art.arcane.adapt.platform.value.Vec3 from = points.get(index);
+                art.arcane.adapt.platform.value.Vec3 to = points.get(index + 1);
+                int alpha = Math.round(trail.taper(index) * 200.0F);
+                lines.add(new double[]{from.x(), from.y(), from.z(), to.x(), to.y(), to.z(),
+                        (alpha << 24) | TRAIL_COLOR});
+            }
+        }
+        for (Integer gone : TRAILED) {
+            if (!seen.contains(gone)) {
+                ProjectileClient.forget(gone);
+            }
+        }
+        TRAILED.clear();
+        TRAILED.addAll(seen);
+    }
+}

@@ -1,0 +1,30 @@
+{
+  "lifetime": 40,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:afterimage",
+        "count": 8,
+        "spread": 0.5
+      },
+      "sound": {
+        "id": "minecraft:block.amethyst_cluster.break",
+        "volume": 0.6,
+        "pitch": 1.2
+      }
+    },
+    {
+      "at": 8,
+      "every": 8,
+      "until": 40,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:afterimage",
+        "count": 3,
+        "spread": 0.55
+      }
+    }
+  ]
+}

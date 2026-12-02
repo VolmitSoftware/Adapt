@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -66,6 +67,7 @@ public final class StealthPockets {
 
     List<ItemRef> leftovers = new ArrayList<>();
     for (ItemRef stack : stolen) {
+      UnarmedFx.flyIn(stack, targetLocation.add(0D, 0.9D, 0D), p);
       List<ItemRef> remaining = p.inventory().addItem(stack);
       if (remaining != null) {
         leftovers.addAll(remaining);

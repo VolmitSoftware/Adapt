@@ -8,11 +8,15 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
+import art.arcane.adapt.content.adaptation.nether.NetherMagmaSkin;
 import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -43,6 +47,7 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
       Id.minecraft("barrel"), Id.minecraft("ender_chest"), Id.minecraft("gold_block"), Id.minecraft("raw_gold_block"),
       Id.minecraft("gilded_blackstone"), Id.minecraft("gold_ore"), Id.minecraft("deepslate_gold_ore"),
       Id.minecraft("nether_gold_ore"));
+  private static final int CALM_TICKS = 100;
   private final Cooldowns feedCooldowns = cooldowns();
   private final Map<UUID, Long> provokedAt = playerState();
 
@@ -70,7 +75,7 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
     if (Mutations.farmed(broker, e.piglin())) {
       return;
     }
-    if (NetherPiglinBroker.improve(this, broker, e.outcome(), getConfig().barterExtraRollChance,
+    if (NetherPiglinBroker.improve(this, e.piglin().location(), broker, e.outcome(), getConfig().barterExtraRollChance,
         getConfig().barterRareBonusChance, getConfig().barterAmountMultiplier)) {
       cue(broker, MutationCue.WORK);
     }
@@ -81,7 +86,12 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
     if (!e.entity().type().equals(PIGLIN) || !(e.target() instanceof PlayerRef p) || provoked(p)) {
       return;
     }
-    withActiveLevel(p, (int level) -> e.setCancelled(true));
+    withActiveLevel(p, (int level) -> {
+      e.setCancelled(true);
+      if (LayerPort.current().available()) {
+        LayerPort.current().show(e.entity(), LayerSpec.of(NetherDeclarations.Layers.PIGLIN_CALM).forTicks(CALM_TICKS));
+      }
+    });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -135,8 +145,11 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
       }
 
       long cooldownMillis = getFeedCooldownMillis(level);
+      if (NetherBlazeLeech.isFireDamage(e)) {
+        NetherMagmaSkin.showMagma(p, false);
+      }
       if (NetherBlazeLeech.isFireDamage(e) && feedCooldowns.isReady(p.uuid(), cooldownMillis)) {
-        feedCooldowns.mark(p.uuid());
+        feedCooldowns.mark(p.uuid(), cooldownMillis);
         NetherBlazeFeed.feed(this, p, getFoodRestore(level), getConfig().saturationRestore, getRegenTicks(level),
             level >= getMaxLevel() ? getConfig().regenAmplifierAtMaxLevel : 0, true);
         cue(p, MutationCue.BOON);

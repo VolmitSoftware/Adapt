@@ -1,0 +1,19 @@
+{
+  "lifetime": 6,
+  "steps": [
+    {
+      "at": 0,
+      "shape": {
+        "type": "burst",
+        "particle": "adapt:map_ink",
+        "count": 5,
+        "spread": 0.3
+      },
+      "sound": {
+        "id": "minecraft:ui.cartography_table.take_result",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    }
+  ]
+}

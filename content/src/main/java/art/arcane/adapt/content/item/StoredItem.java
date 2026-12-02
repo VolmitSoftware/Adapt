@@ -16,7 +16,8 @@ import java.util.function.BiConsumer;
 
 /**
  * A built-in item whose stacks carry one {@link StoredJson} object under a pinned data key, with a name and lore drawn
- * from the data. Only stacks of the definition's base item count, as in the Bukkit plugin.
+ * from the data. Stacks of the base item count when they carry the data, as in the Bukkit plugin; where the item is
+ * registered, every stack of it counts.
  */
 final class StoredItem<D> {
   private final CustomItem.Definition<D> definition;
@@ -41,12 +42,21 @@ final class StoredItem<D> {
     return definition.baseItem();
   }
 
+  /** A stack of the registered item, or of the base item carrying the data. */
   boolean has(@Nullable ItemRef stack) {
-    return stack != null && !stack.isEmpty() && definition.baseItem().equals(stack.type()) && stack.data().has(raw);
+    if (stack == null || stack.isEmpty()) {
+      return false;
+    }
+    Id type = stack.type();
+    return definition.id().equals(type) || definition.baseItem().equals(type) && stack.data().has(raw);
   }
 
+  /** The stored data; the default for a registered stack that has none yet. */
   @Nullable D read(@Nullable ItemRef stack) {
-    return has(stack) ? stack.data().get(key) : null;
+    if (!has(stack)) {
+      return null;
+    }
+    return stack.data().has(raw) ? stack.data().get(key) : definition.defaultData();
   }
 
   /** A new stack carrying {@code data}. */
@@ -75,7 +85,7 @@ final class StoredItem<D> {
    * position in a world that is not loaded reads back as null but stays stored).
    */
   boolean storesField(@Nullable ItemRef stack, String field) {
-    if (!has(stack)) {
+    if (!has(stack) || !stack.data().has(raw)) {
       return false;
     }
     return Json.parse(stack.data().get(raw)) instanceof Map<?, ?> stored && stored.get(field) != null;

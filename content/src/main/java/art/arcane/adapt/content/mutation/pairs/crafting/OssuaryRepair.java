@@ -4,6 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -12,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
+import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -115,8 +119,8 @@ public final class OssuaryRepair extends PairAbility<OssuaryRepair.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    fx(use.player().location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
-        .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 1.2F);
+    cue(use.player().location().add(0, 1, 0), FxCue.of(CraftingPairCues.OSSUARY_MEND), FxPriority.AMBIENT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fx) -> fx.sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 1.2F));
     return Outcome.INSTANT;
   }
 
@@ -142,6 +146,7 @@ public final class OssuaryRepair extends PairAbility<OssuaryRepair.Config> {
     ItemRef mended = piece.copyWithAmount(1);
     mended.setDamage(Math.max(0, piece.damage() - (bones * byLevel(getConfig().repairPerBoneByLevel, level))));
     mended.data().set(MARROW, byLevel(getConfig().marrowByLevel, level));
+    ItemVariants.apply(mended, ItemVariants.OSSUARY_REPAIR);
     return mended;
   }
 

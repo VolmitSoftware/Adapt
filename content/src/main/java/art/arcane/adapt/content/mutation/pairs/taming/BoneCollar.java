@@ -4,15 +4,19 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -21,6 +25,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * for a short while, still fighting at your side.
  */
 public final class BoneCollar extends PairAbility<BoneCollar.Config> {
+  private static final Rgb COLLAR = Rgb.of(0xC0503A);
   private final Map<UUID, Long> rose = new ConcurrentHashMap<>();
 
   public BoneCollar(MutationSlot slot) {
@@ -78,7 +85,10 @@ public final class BoneCollar extends PairAbility<BoneCollar.Config> {
     if (servant == null) {
       return Outcome.MISSED;
     }
-    fx(pet.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, owner).burst(Particles.SOUL, 12, 0.5D);
+    PetFx.collar(servant, COLLAR);
+    GuardFx.cue(this, pet.location().add(0, 1, 0), TamingDeclarations.CUE_ASSEMBLE,
+        FxArgs.builder().entity("servant", servant.uuid()).build(), FxPriority.TRANSITION, owner,
+        (FxEmitter emitter) -> emitter.burst(Particles.SOUL, 12, 0.5D));
     return Outcome.INSTANT;
   }
 

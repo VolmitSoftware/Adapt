@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -11,7 +14,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
+import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -72,10 +77,14 @@ public final class ChimneyClimb extends PairAbility<ChimneyClimb.Config> {
       return Outcome.MISSED;
     }
     lifts.put(player.uuid(), used + 1);
-    player.setVelocity(new Vec3(0D, getConfig().lift, 0D));
+    Vec3 lift = new Vec3(0D, getConfig().lift, 0D);
+    if (!MotionLedger.port().available() || !MotionLedger.port().impulse(player, lift)) {
+      player.setVelocity(lift);
+    }
     player.setFallDistance(0F);
-    fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.2D, 0.02D);
+    cue(player.location(), new FxCue(PickaxesDeclarations.CUE_CLIMB_KICK, FxArgs.EMPTY), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
 

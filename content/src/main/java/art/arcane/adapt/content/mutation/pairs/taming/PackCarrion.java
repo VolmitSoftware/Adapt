@@ -4,6 +4,9 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,8 +15,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,12 +28,14 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Taming leading Tragoul, first ability: a kill by one of your pets sets off Corpse Explosion at the corpse, and the
  * pet heals for part of what the blast deals.
  */
 public final class PackCarrion extends PairAbility<PackCarrion.Config> {
+  private static final Rgb BLOOD = Rgb.of(0x8A1A1A);
   public PackCarrion(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_meal"));
   }
@@ -93,7 +100,13 @@ public final class PackCarrion extends PairAbility<PackCarrion.Config> {
       return Outcome.MISSED;
     }
     pet.heal(dealt * byLevel(getConfig().healShareByLevel, use.level()));
-    fx(center.add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).dome(Particles.DAMAGE_INDICATOR, radius * 0.5D, 16);
+    GuardFx.shock(center, radius, 0.7D, owner);
+    GuardFx.tether(this, corpse, pet, TamingDeclarations.CUE_TETHER, BLOOD, owner, (FxEmitter none) -> {
+    });
+    cue(center.add(0, 0.5D, 0), new FxCue(TamingDeclarations.CUE_CARRION_FEAST,
+            FxArgs.builder().number("radius", radius).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fallback) -> fallback.dome(Particles.DAMAGE_INDICATOR, radius * 0.5D, 16));
     return Outcome.INSTANT;
   }
 

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -70,7 +72,10 @@ public final class ConcussionFlask extends PairAbility<ConcussionFlask.Config> {
       living.setVelocity(push.add(0D, force * 0.6D, 0D));
       thrown++;
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player).ring(Particles.GUST, radius, 12, 0.2D);
+    ShockPort shock = ShockPort.current();
+    if (!shock.available() || !shock.shock(at, new ShockSpec(radius, force, 6, player))) {
+      fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, player).ring(Particles.GUST, radius, 12, 0.2D);
+    }
     return thrown > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 

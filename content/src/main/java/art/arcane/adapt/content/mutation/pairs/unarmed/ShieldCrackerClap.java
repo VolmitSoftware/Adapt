@@ -1,17 +1,21 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -21,6 +25,7 @@ import java.util.List;
 
 /** Unarmed leading Blocking, second ability: a Shockwave Clap shoves through raised shields and knocks them down. */
 public final class ShieldCrackerClap extends ClapAbility<ShieldCrackerClap.Config> {
+  private static final Id SHIELD_CRACK = LayerLook.declare(Id.adapt("unarmed/shield_crack"), LayerLook.crack(LayerLook.Anchor.OFF_HAND));
   public ShieldCrackerClap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("shield"));
   }
@@ -48,7 +53,9 @@ public final class ShieldCrackerClap extends ClapAbility<ShieldCrackerClap.Confi
         shielded.setCooldown(BlockingShields.SHIELD, Math.max(shielded.cooldownTicks(BlockingShields.SHIELD), ticks));
       }
       blocker.stopUsingItem();
-      fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
+      UnarmedFx.layer(blocker, SHIELD_CRACK, 1, null, ticks, null);
+      cue(blocker, FxCue.of(UnarmedDeclarations.cue("shield_crack")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fx) -> fx.sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F));
     }
     release(player, 0D);
     return Outcome.INSTANT;
@@ -58,7 +65,7 @@ public final class ShieldCrackerClap extends ClapAbility<ShieldCrackerClap.Confi
     if (living instanceof PlayerRef shielded) {
       return shielded.isBlocking();
     }
-    return living.isHandRaised() && ItemKinds.isShield(living.activeItem());
+    return living.isHandRaised() && BlockingShields.isShield(living.activeItem());
   }
 
   @ConfigDescription("A Shockwave Clap shoves through raised shields and knocks them out of use.")

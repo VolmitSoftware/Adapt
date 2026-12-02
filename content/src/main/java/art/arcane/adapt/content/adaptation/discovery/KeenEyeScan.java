@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.discovery;
 
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -114,7 +113,7 @@ public final class KeenEyeScan {
   /** Keen Eye's glow on a chest or spawner that only {@code player} sees, on {@code owner}'s display channel. */
   public static void glimmer(Adaptation<?> owner, PlayerRef player, BlockRef state, Rgb color, int ticks) {
     Loc at = new Loc(state.world(), state.x(), state.y(), state.z());
-    ViewerDisplayPort.current().showBlock(
+    MarkViews.block(
         owner.getId().toString(),
         "target-" + state.x() + ":" + state.y() + ":" + state.z(),
         player,

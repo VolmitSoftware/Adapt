@@ -28,6 +28,11 @@ public final class PiglinApothecary extends BarterAbility<PiglinApothecary.Confi
   }
 
   @Override
+  protected int toss() {
+    return 4;
+  }
+
+  @Override
   protected double chance(PlayerRef broker, int level) {
     return byLevel(getConfig().chanceByLevel, level);
   }

@@ -1,14 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsQuakeGuard;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -20,6 +26,8 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Kinetics leading Excavation, third ability: Quake Guard's brace after a smash on soft ground lasts longer and holds you fast. */
 public final class SandbagBrace extends PairAbility<SandbagBrace.Config> {
+  private static final Id CUE_BANK = Id.adapt("kinetics/sandbag_brace");
+  private static final Id LAYER_SANDBAG = LayerLook.declare(Id.adapt("kinetics/sandbag"), LayerLook.tint(Id.minecraft("sand"), 0xCCE0D6A8));
   public SandbagBrace(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sandstone"));
   }
@@ -54,6 +62,10 @@ public final class SandbagBrace extends PairAbility<SandbagBrace.Config> {
       attributes.applyTimed(p, getId().toString(), "sandbag-tough", Attributes.ARMOR_TOUGHNESS,
           guard.getToughness(guardLevel), AttributeOperation.ADD_VALUE, ticks);
     }
+    if (LayerPort.current().available()) {
+      LayerPort.current().show(p, LayerSpec.of(LAYER_SANDBAG).forTicks((int) ticks));
+    }
+    cue(p.location(), KineticsKit.cue(CUE_BANK, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     return Outcome.lasting(p, (int) ticks);
   }
 

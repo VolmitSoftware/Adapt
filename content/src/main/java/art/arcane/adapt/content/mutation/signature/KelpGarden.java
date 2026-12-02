@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -24,6 +26,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -139,7 +142,9 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
     if (columns > 0) {
       BuildBatches.start(batch.build());
     }
-    fx(at.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).ring(Particles.BUBBLE, radius, 24, 0D);
+    cue(at.add(0.5D, 0.5D, 0.5D), new FxCue(SeaborneDeclarations.Cues.KELP_GARDEN, FxArgs.builder()
+            .number("radius", radius).flag("harvest", true).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p,
+        (FxEmitter fx) -> fx.ring(Particles.BUBBLE, radius, 24, 0D));
     return Outcome.INSTANT;
   }
 
@@ -175,6 +180,9 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
 
   private void pulse(PlayerRef p, PlayerProfile learner, int level, Loc center) {
     double radius = growthRadius(level);
+    cue(center, new FxCue(SeaborneDeclarations.Cues.KELP_GARDEN, FxArgs.builder().number("radius", radius).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+        });
     ThreadLocalRandom random = ThreadLocalRandom.current();
     for (int sample = 0; sample < samples(level); sample++) {
       double angle = random.nextDouble(Math.PI * 2D);
@@ -242,7 +250,8 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
 
   private void grown(PlayerRef p, BlockRef block) {
     XpProvenance.recordBonemeal(block);
-    fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, p).burst(Particles.BUBBLE, 3, 0.3D);
+    cue(block.center(), new FxCue(SeaborneDeclarations.Cues.KELP_GARDEN, FxArgs.builder().flag("grow", true).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.burst(Particles.BUBBLE, 3, 0.3D));
   }
 
   /** Leaves one pickle and drops the rest; returns how many were taken. */

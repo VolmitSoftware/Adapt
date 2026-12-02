@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -20,6 +23,7 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Kinetics leading Unarmed, second ability: in Pocket form, the combo's grace window is longer. */
 public final class SmallFists extends PairAbility<SmallFists.Config> {
+  private static final Id CUE_PULSE = Id.adapt("kinetics/small_fists");
   public SmallFists(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_hide"));
   }
@@ -70,6 +74,8 @@ public final class SmallFists extends PairAbility<SmallFists.Config> {
     }
     long grace = Math.round(chain.getComboWindowMillis(chainLevel) * byLevel(getConfig().graceByLevel, use.level()));
     chain.combo.hold(p, chain.getMaxStacks(chainLevel), grace, System.currentTimeMillis());
+    cue(p.eyeLocation().add(p.location().direction().multiply(0.6D)), KineticsKit.cue(CUE_PULSE, this), FxPriority.TRAIL,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
     return Outcome.INSTANT;
   }
 

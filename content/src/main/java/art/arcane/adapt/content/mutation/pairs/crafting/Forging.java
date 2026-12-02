@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
+import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
  * What the crafting abilities share: who crafted a piece, and a Masterwork roll for items Masterwork itself skips,
@@ -122,6 +123,9 @@ public final class Forging {
       MaxDurability.set(marked, MaxDurability.of(marked) + points);
     }
     marked.data().set(POINTS, points);
+    if (CraftingMasterwork.stamp(marked, new CraftingDeclarations.Masterwork(points, false, 0))) {
+      return marked;
+    }
     List<String> lore = new ArrayList<>(marked.lore());
     lore.add(TextFormat.AQUA + Text.key("adapt.crafting.masterwork.bonus")
         .withMarkup("bonus", TextFormat.GRAY + String.valueOf(points)).resolve());

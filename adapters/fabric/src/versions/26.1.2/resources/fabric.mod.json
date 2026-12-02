@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "${projectId}",
+  "version": "${projectVersion}",
+  "name": "${projectName}",
+  "description": "Skills and adaptations for survival servers.",
+  "icon": "adapt_icon.png",
+  "authors": ["Volmit Software"],
+  "license": "GPL-3.0",
+  "environment": "*",
+  "entrypoints": ${fabricEntrypoints},
+  "mixins": ["adapt.mixins.json", "adapt-platform.mixins.json", "adapt.feature.mixins.json", "adapt.gap-block.mixins.json", "adapt.gap-entity.mixins.json", "adapt-fabric.mixins.json"],
+  "jars": ${fabricNestedJars},
+  "accessWidener": "adapt.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabricLoaderVersion}",
+    "minecraft": "${minecraftVersion}",
+    "java": ">=${javaVersion}"
+  }
+}

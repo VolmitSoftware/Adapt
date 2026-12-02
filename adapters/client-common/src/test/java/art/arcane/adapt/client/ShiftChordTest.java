@@ -1,33 +1,33 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.api.input.KeyModifier;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShiftChordTest {
     @Test
     void onlyOpenSkillsDefaultsToShift() {
-        assertTrue(AdaptKey.OPEN_SKILLS.shiftByDefault());
-        assertFalse(AdaptKey.OPEN_HUD_EDITOR.shiftByDefault());
-        assertFalse(AdaptKey.TOGGLE_HUD.shiftByDefault());
+        assertEquals(KeyModifier.SHIFT, AdaptKey.OPEN_SKILLS.binding().key().modifier());
+        assertEquals(KeyModifier.NONE, AdaptKey.OPEN_HUD_EDITOR.binding().key().modifier());
+        assertEquals(KeyModifier.NONE, AdaptKey.TOGGLE_HUD.binding().key().modifier());
     }
 
     @Test
-    void atDefaultOnlyAShiftPressIsClaimed() {
-        assertTrue(ShiftChord.claims(true, true));
-        assertFalse(ShiftChord.claims(true, false));
+    void clientKeysShareTheAdaptCategory() {
+        for (AdaptKey key : AdaptKey.values()) {
+            assertEquals("adapt:main", key.binding().category().toString());
+            assertEquals("key.adapt." + key.id().path(), key.binding().nameKey());
+        }
     }
 
     @Test
-    void atDefaultThePlainKeyKeepsItsVanillaMeaning() {
-        assertFalse(ShiftChord.plainKey(true));
-    }
-
-    @Test
-    void reboundTheBindingIsAPlainKeyWithoutShift() {
-        assertTrue(ShiftChord.plainKey(false));
-        assertFalse(ShiftChord.claims(false, true));
-        assertFalse(ShiftChord.claims(false, false));
+    void aChordFiresOnlyWithItsModifierAndThePlainKeyYieldsToIt() {
+        assertTrue(ShiftChord.selects(KeyModifier.SHIFT, true, false, false, false));
+        assertFalse(ShiftChord.selects(KeyModifier.SHIFT, false, false, false, false));
+        assertFalse(ShiftChord.selects(KeyModifier.NONE, true, false, false, true));
+        assertTrue(ShiftChord.selects(KeyModifier.NONE, false, false, false, false));
     }
 }

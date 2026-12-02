@@ -4,15 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
+import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.ChronosDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,6 +34,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -36,9 +45,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * where its trail began, the spot of your first hit on it, once per trail. Its health stays as it is.
  */
 public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
+  private static final Id CUE = Id.adapt("chronos/back_to_the_wound");
+
   private static final int MAX_WOUNDS = 128;
   private static final long KEEP_MILLIS = 30_000L;
   private final Map<UUID, Wound> wounds = new ConcurrentHashMap<>();
+  private Subscription bound = Subscription.NONE;
 
   public BackToTheWound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone"));
@@ -69,6 +81,9 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
     }
     if (wounds.size() < MAX_WOUNDS) {
       wounds.put(prey.uuid(), new Wound(hunter.uuid(), prey.location(), now, false));
+      double width = prey.width();
+      ChronosFidelity.box(hunter, "wound-" + prey.uuid(), prey.location().add(-width / 2D, 0D, -width / 2D),
+          new Vec3(width, prey.height(), width), ChronosFidelity.CHRONO, (int) (KEEP_MILLIS / 50L));
     }
   }
 
@@ -77,10 +92,33 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
     wounds.remove(e.entity().uuid());
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    bound = BindingRoute.on(this, ChronosDeclarations.RECALL, this::bound);
+  }
+
+  @Override
+  public void unregister() {
+    bound.cancel();
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.action() == InteractAction.PHYSICAL || !RecallKit.holdsClock(player) || getActiveLevel(player) <= 0) {
+    if (e.action() == InteractAction.PHYSICAL || !BindingRoute.vanilla(player, ChronosDeclarations.RECALL)
+        || !RecallKit.holdsClock(player)) {
+      return;
+    }
+    pull(player);
+  }
+
+  private void bound(PlayerRef player) {
+    pull(player);
+  }
+
+  private void pull(PlayerRef player) {
+    if (getActiveLevel(player) <= 0) {
       return;
     }
     StalkersTrail trail = owned(StalkersTrail.ID, StalkersTrail.class);
@@ -104,8 +142,9 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
     wounds.put(prey.uuid(), new Wound(wound.hunter(), wound.at(), wound.when(), true));
     Loc from = prey.location().add(0D, prey.height() * 0.5D, 0D);
     Loc to = wound.at().add(0D, prey.height() * 0.5D, 0D);
-    fx(from, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .line(Particles.REVERSE_PORTAL, to.x(), to.y(), to.z(), 12);
+    MarkPort.current().clearViewerKey(ChronosFidelity.MARKS, "wound-" + prey.uuid(), player.uuid());
+    cue(from, new FxCue(CUE, ChronosCues.path(from, to)), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .line(Particles.REVERSE_PORTAL, to.x(), to.y(), to.z(), 12));
     AdaptApi.scheduler().runEntity(prey, () -> {
       if (prey.isValid() && !prey.isDead()) {
         prey.teleport(wound.at(), TeleportCause.PLUGIN);

@@ -5,6 +5,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -19,7 +20,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Chronos leading Rift, second ability: Pearl Stasis holds your pearl in your field. */
+/** Chronos leading Rift, second ability: Pearl Stasis stops your pearls in flight on a press. */
 class PearlStasisTest {
   @TempDir
   Path data;
@@ -39,66 +40,89 @@ class PearlStasisTest {
   private static final Vec3 FLIGHT = new Vec3(1D, 0.2D, 0D);
 
   @Test
-  void aPearlThrownIntoYourFieldHangsThere() {
+  void swappingHandsStopsEveryPearlYouHaveInFlight() {
     learn(1);
-    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
-    FakeProjectile pearl = pearl(3.5D);
+    FakeProjectile near = pearl(3.5D);
+    FakeProjectile far = pearl(30.5D);
 
-    bench.advance(1);
+    PlayerSwapHandItemsEvent swap = swap(false);
 
-    assertThat(pearl.velocity()).isEqualTo(Vec3.ZERO);
-    assertThat(pearl.hasGravity()).isFalse();
+    assertThat(swap.isCancelled()).isTrue();
+    assertThat(near.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(far.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(near.hasGravity()).isFalse();
   }
 
   @Test
-  void theFirstLevelLetsThePearlFlyOnAfterSixSeconds() {
+  void theFirstLevelLetsThePearlsFlyOnAfterSixSeconds() {
     learn(1);
-    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
     FakeProjectile pearl = pearl(3.5D);
-    bench.advance(1);
-    clearOfTheBubble(pearl);
+    swap(false);
 
-    bench.advance(121);
+    bench.advance(119);
+    Vec3 stillHeld = pearl.velocity();
+    bench.advance(2);
 
+    assertThat(stillHeld).isEqualTo(Vec3.ZERO);
     assertThat(pearl.velocity()).isEqualTo(FLIGHT);
     assertThat(pearl.hasGravity()).isTrue();
   }
 
   @Test
-  void theTopLevelHoldsThePearlUntilTheFieldEnds() {
+  void aSecondPressLetsThemGoEarly() {
     learn(3);
-    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
     FakeProjectile pearl = pearl(3.5D);
-    bench.advance(1);
-    clearOfTheBubble(pearl);
+    swap(false);
+    bench.advance(5);
 
-    bench.advance(121);
-    Vec3 stillHeld = pearl.velocity();
-    bench.advance(160);
+    swap(false);
 
-    assertThat(stillHeld).isEqualTo(Vec3.ZERO);
     assertThat(pearl.velocity()).isEqualTo(FLIGHT);
   }
 
   @Test
-  void aPearlOutsideTheFieldFliesFree() {
+  void aSneakingSwapIsLeftToTheChronosTrigger() {
     learn(3);
-    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
-    FakeProjectile pearl = pearl(20.5D);
+    FakeProjectile pearl = pearl(3.5D);
 
-    bench.advance(1);
+    PlayerSwapHandItemsEvent swap = swap(true);
+
+    assertThat(swap.isCancelled()).isFalse();
+    assertThat(pearl.velocity()).isEqualTo(FLIGHT);
+  }
+
+  @Test
+  void withNoPearlOutSwappingHandsStaysASwap() {
+    learn(3);
+
+    assertThat(swap(false).isCancelled()).isFalse();
+  }
+
+  @Test
+  void anUnlearnedPlayerCannotStopPearls() {
+    learn(0);
+    FakeProjectile pearl = pearl(3.5D);
+
+    PlayerSwapHandItemsEvent swap = swap(false);
+
+    assertThat(swap.isCancelled()).isFalse();
 
     assertThat(pearl.velocity()).isEqualTo(FLIGHT);
   }
 
   private void learn(int level) {
-    bench.ability("chronos", "rift", AbilitySlot.SECOND, level);
+    if (level > 0) {
+      bench.ability("chronos", "rift", AbilitySlot.SECOND, level);
+    }
     bench.handler("chronos", "rift", AbilitySlot.SECOND, PearlStasis.class);
   }
 
-  /** Moves a held pearl past Frozen Moment's own bubble, which would hold it again on its next pulse. */
-  private void clearOfTheBubble(FakeProjectile pearl) {
-    pearl.moveTo(new Loc(bench.world, 16.5D, 62D, 0.5D));
+  private PlayerSwapHandItemsEvent swap(boolean sneaking) {
+    bench.player.setSneaking(sneaking);
+    PlayerSwapHandItemsEvent swap = bench.adapt.post(new PlayerSwapHandItemsEvent(bench.player,
+        bench.player.inventory().mainHand(), bench.player.inventory().offHand()));
+    bench.player.setSneaking(false);
+    return swap;
   }
 
   private FakeProjectile pearl(double x) {

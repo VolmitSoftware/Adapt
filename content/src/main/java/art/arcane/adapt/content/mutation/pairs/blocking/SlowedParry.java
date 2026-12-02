@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -27,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * stacks at once, and an attacker parried often enough is rooted where it stands.
  */
 public final class SlowedParry extends ShieldAbility<SlowedParry.Config> {
+  private static final double SLOW_PER_AMPLIFIER = 0.5D;
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private final Map<UUID, Long> lastParried = new ConcurrentHashMap<>();
   private final Map<UUID, Integer> stacks = new ConcurrentHashMap<>();
@@ -68,9 +70,16 @@ public final class SlowedParry extends ShieldAbility<SlowedParry.Config> {
     int total = held + added;
     EffectInstance existing = attacker.effect(SLOWNESS);
     int amplifier = Math.min(getConfig().maxAmplifier, (existing == null ? -1 : existing.amplifier()) + added);
-    attacker.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, Math.max(0, amplifier)).withAmbient(true));
+    TimePort time = TimePort.current();
+    boolean scaled = total < getConfig().rootAtStacks
+        && time.scale(attacker, 1D / (1D + Math.max(0, amplifier + 1) * SLOW_PER_AMPLIFIER), getConfig().slowTicks);
+    if (!scaled) {
+      attacker.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, Math.max(0, amplifier)).withAmbient(true));
+    }
     if (total >= getConfig().rootAtStacks) {
-      ChronosRoot.root(attacker, getConfig().rootTicks, getConfig().rootAmplifier);
+      if (!time.scale(attacker, 0D, getConfig().rootTicks)) {
+        ChronosRoot.root(attacker, getConfig().rootTicks, getConfig().rootAmplifier);
+      }
       ChronosAberrantTouch.rootFx(this, attacker);
       stacks.remove(attacker.uuid());
     } else {

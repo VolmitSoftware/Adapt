@@ -13,7 +13,7 @@
       "class": "Maelstrom",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/seaborrne/upgraded/Maelstrom.java",
       "fuses": ["adapt:seaborne/tidecaller", "adapt:seaborne/hydro_jet", "adapt:seaborne/trident_mastery", "adapt:seaborne/storm_strike"],
-      "triggers": ["PlayerToggleSneakEvent", "PlayerAnimationEvent", "EntityDamageByEntityEvent", "ProjectileLaunchEvent", "PlayerQuitEvent"]
+      "triggers": ["PlayerToggleSneakEvent", "PlayerAnimationEvent", "EntityDamageByEntityEvent", "ProjectileLaunchEvent", "PlayerQuitEvent", "PlayerMoveEvent"]
     },
     {
       "name": "adapt:seaborne/upgrade/deep_fortune",

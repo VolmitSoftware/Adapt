@@ -1,5 +1,11 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.world.ShockPort;
+import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -137,11 +143,16 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
   }
 
   public static void impactFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    Fx.now(owner, at, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.CLOUD, 3, 0, 0, 0, 0.15D, 0.03D);
+    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_IMPACT), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .particle(Particles.CLOUD, 3, 0, 0, 0, 0.15D, 0.03D));
   }
 
   static void burstFx(Adaptation<?> owner, PlayerRef p, Loc origin, double radius) {
+    if (ShockPort.current().shock(origin, new ShockSpec(radius, 1.0D, Math.max(4, (int) Math.round(radius * 2.0D)), p))) {
+      Fx.cue(owner, origin, new FxCue(KineticsMotionIds.CUE_WINDBURST, FxArgs.builder().number("radius", radius).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> { });
+      return;
+    }
     Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.GUST, 1, 0, 0, 0, 0.1D, 0.02D)
         .chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.9F, 0.8F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.6F);

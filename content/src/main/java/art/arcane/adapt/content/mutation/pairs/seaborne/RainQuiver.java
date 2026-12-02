@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -63,9 +67,11 @@ public final class RainQuiver extends PairAbility<RainQuiver.Config> {
     for (ItemRef left : player.inventory().addItem(SeaborneKit.item(ARROW, 1))) {
       player.world().dropItemNaturally(player.location().position(), left);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+    cue(player.location().add(0D, 1D, 0D),
+        new FxCue(SeaborneDeclarations.Cues.ARROW_RETURN, FxArgs.builder().entity("target", player.uuid()).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.3D, 0.05D)
-        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.5F);
+        .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.5F));
     return Outcome.INSTANT;
   }
 

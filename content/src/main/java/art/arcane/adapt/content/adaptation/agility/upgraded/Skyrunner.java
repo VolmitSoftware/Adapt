@@ -1,5 +1,18 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.content.skill.AgilityDeclarations;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -13,6 +26,7 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.agility.AgilityDash;
 import art.arcane.adapt.content.adaptation.agility.AgilityHighJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityStamina;
+import art.arcane.adapt.content.adaptation.agility.AgilitySuperJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -49,12 +63,146 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   public final Map<UUID, Integer> wallRefreshes = playerState();
   public final AgilityWallLatch latch = new AgilityWallLatch(this, playerState());
   private final GrapplingLine grapple;
+  private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SKYRUNNER);
+  private final MotionGrant line = MotionGrant.of(AgilityMotionIds.KERNEL_GRAPPLE);
+  private final Map<UUID, Bolt> hooks = playerState();
+  private Subscription chargeKey = Subscription.NONE;
 
   public Skyrunner() {
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("feather"));
     grapple = registerTool(new GrapplingLine(this, playerState()));
+    kernel.onAct(ID, this::kernelActed);
+    line.onAct(ID, this::lineActed);
+    pulseOwners(() -> 1000L, kernel::hasGrants, (UUID id) -> MotionGrant.live(), this::grantKernels);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    chargeKey = BindingRoute.hold(this, AgilityDeclarations.SUPER_JUMP,
+        (PlayerRef p) -> withAdaptedPlayer(p, () -> chargeStart(p)), (PlayerRef p) -> AgilityHighJump.remove(this, p));
+  }
+
+  @Override
+  public void unregister() {
+    chargeKey.cancel();
+    super.unregister();
+    kernel.clear(ID);
+    line.clear(ID);
+    for (Bolt hook : hooks.values()) {
+      hook.remove();
+    }
+    hooks.clear();
+  }
+
+  private void grantKernels(PlayerRef p) {
+    int level = getActiveLevel(p);
+    kernel.sync(p, ID, new MotionTuning(level, Map.of(
+        "jump", getWallJumpVelocity(level),
+        "airJump", AgilityHighJump.launchVelocity(getHighJumpHeight(level)),
+        "speed", getDashForce(level),
+        "lift", getConfig().dashUpwardLift)));
+    line.sync(p, ID, new MotionTuning(level, Map.of(
+        "range", getGrappleRange(level),
+        "reel", getReelSpeed(level),
+        "maxTicks", (double) getConfig().maxReelTicks)));
+  }
+
+  private void kernelMove(PlayerRef p) {
+    UUID id = p.uuid();
+    int level = getActiveLevel(p);
+    if (level <= 0 || !kernel.granted(id)) {
+      return;
+    }
+    int full = getMidAirCharges(level);
+    if (p.isOnGround()) {
+      wallRefreshes.remove(id);
+      if (charges.remove(id) != null) {
+        HudStatus.clear(id, this, HudGlyph.CHARGES);
+      }
+      if (kernel.state(p).charges() != full) {
+        kernel.charge(p, full, 0);
+      }
+    } else if (!charges.containsKey(id)) {
+      setCharges(p, groundGrapples.remove(id) == null ? full : full - 1, full);
+    }
+    int lineCharge = grapple.is(p.inventory().mainHand()) && (p.isOnGround() || charges.getOrDefault(id, 0) > 0)
+        ? 1 : 0;
+    if (line.state(p).charges() != lineCharge && line.state(p).phase() != AgilityKernels.SWINGING) {
+      line.charge(p, lineCharge, 0);
+    }
+  }
+
+  private void kernelActed(PlayerRef p, MotionResult result) {
+    UUID id = p.uuid();
+    int level = getActiveLevel(p);
+    if (level <= 0 || result.cue() == null) {
+      return;
+    }
+    Id played = result.cue().id();
+    int full = getMidAirCharges(level);
+    if (played.equals(AgilityMotionIds.CUE_WALL_LATCH)) {
+      if (wallRefreshes.getOrDefault(id, 0) < getConfig().wallRefreshesPerJump) {
+        wallRefreshes.merge(id, 1, Integer::sum);
+        setCharges(p, Math.min(full, charges.getOrDefault(id, 0) + 1), full);
+      }
+      return;
+    }
+    if (result.chargeSpend() <= 0) {
+      return;
+    }
+    int left = Math.max(0, result.state().charges() - result.chargeSpend());
+    charges.put(id, left);
+    HudStatus.charges(id, this, left, full);
+    cue(p, MutationCue.WORK);
+    if (played.equals(AgilityMotionIds.CUE_WALL_KICK)) {
+      addStat(p, "agility.skyrunner.wall-jumps", 1);
+    } else if (played.equals(AgilityMotionIds.CUE_AIR_JUMP)) {
+      p.setFallDistance(0F);
+      addStat(p, "agility.skyrunner.air-jumps", 1);
+    } else if (played.equals(AgilityMotionIds.CUE_DASH)) {
+      AgilityStamina.spend(p, getConfig().dashHungerCost);
+      addStat(p, "agility.skyrunner.dashes", 1);
+    }
+  }
+
+  private void lineActed(PlayerRef p, MotionResult result) {
+    if (result.cue() == null || getActiveLevel(p) <= 0) {
+      return;
+    }
+    UUID id = p.uuid();
+    if (result.cue().id().equals(AgilityMotionIds.CUE_GRAPPLE_RELEASE)) {
+      Bolt hook = hooks.remove(id);
+      if (hook != null) {
+        hook.remove();
+      }
+      return;
+    }
+    if (!result.cue().id().equals(AgilityMotionIds.CUE_GRAPPLE_FIRE)) {
+      return;
+    }
+    if (!spendGrappleCharge(p)) {
+      return;
+    }
+    damageHand(p, getConfig().grappleDurabilityCost);
+    grappled(p);
+    p.setFallDistance(0F);
+    Vec3 anchor = result.state().memory();
+    Loc eye = p.eyeLocation();
+    Vec3 toward = anchor.subtract(eye.position());
+    double distance = toward.length();
+    if (distance > 1.0E-3D) {
+      BoltPort.current().fire(p, eye, toward.multiply(Math.min(3.0D, distance) / distance),
+          BoltSpec.builder(AdaptIds.EntityStyles.HOOK).gravity(0.0D).drag(0.0D).pins()
+              .lifetimeTicks(getConfig().maxReelTicks + 20).build())
+          .ifPresent((Bolt hook) -> {
+            Bolt before = hooks.put(id, hook);
+            if (before != null) {
+              before.remove();
+            }
+          });
+    }
   }
 
   @Override
@@ -69,6 +217,10 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
+    if (MotionGrant.live()) {
+      kernelMove(p);
+      return;
+    }
     UUID id = p.uuid();
     boolean groundNow = p.isOnGround();
     Boolean previousGround = wasOnGround.put(id, groundNow);
@@ -106,6 +258,18 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
       return;
     }
 
+    if (!BindingRoute.vanilla(p, AgilityDeclarations.SUPER_JUMP)) {
+      return;
+    }
+    if (MotionGrant.live()) {
+      if (!e.isSneaking()) {
+        AgilityHighJump.remove(this, p);
+      } else {
+        chargeStart(p);
+      }
+      return;
+    }
+
     if (!e.isSneaking()) {
       if (p.isOnGround()) {
         AgilityHighJump.remove(this, p);
@@ -136,17 +300,26 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     }
   }
 
+  /** The ground charge of the mid-air high jump, which sneak or the Super Jump binding starts. */
+  private void chargeStart(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level > 0 && p.isOnGround() && canHighJump()) {
+      AgilityHighJump.apply(this, p, getHighJumpHeight(level));
+      AgilityHighJump.crouch(this, p);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerJumpEvent e) {
     PlayerRef p = e.player();
-    if (p.isSneaking() && canHighJump() && getActiveLevel(p) > 0) {
+    if (AgilitySuperJump.charging(p) && canHighJump() && getActiveLevel(p) > 0) {
       AgilityHighJump.burst(this, p, getHighJumpHeight(getActiveLevel(p)));
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.LEFT_CLICK_AIR) {
+    if (e.action() != InteractAction.LEFT_CLICK_AIR || MotionGrant.live()) {
       return;
     }
 
@@ -253,6 +426,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     UUID id = p.uuid();
     int next = Math.max(0, count);
     Integer previous = charges.put(id, next);
+    kernel.charge(p, next, 0);
     HudStatus.charges(id, this, next, full);
     if (previous != null && next > previous) {
       cue(p, MutationCue.BOON);

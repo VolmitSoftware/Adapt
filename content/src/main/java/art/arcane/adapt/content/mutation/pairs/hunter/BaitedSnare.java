@@ -7,6 +7,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +16,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -29,6 +33,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.Map;
@@ -106,7 +111,12 @@ public final class BaitedSnare extends PairAbility<BaitedSnare.Config> {
     baits.add(new Bait(player.uuid(), spot, eaters, System.currentTimeMillis() + getConfig().baitMillis,
         byLevel(getConfig().lureRadiusByLevel, level), byLevel(getConfig().holdTicksByLevel, level),
         ConcurrentHashMap.newKeySet()));
-    fx(spot, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player).particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.2D, 0.3D, 0.02D, 0D);
+    BlockRef snare = spot.world() == null ? null : spot.world().blockAt(spot);
+    if (snare != null && HunterFidelity.SNARE.is(snare)) {
+      HunterFidelity.SNARE.setState(snare, "baited", 1);
+      return;
+    }
+    cue(spot, FxCue.of(HunterPairCues.BAIT_SET), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player, (FxEmitter emitter) -> emitter.particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.2D, 0.3D, 0.02D, 0D));
   }
 
   @Override
@@ -151,7 +161,7 @@ public final class BaitedSnare extends PairAbility<BaitedSnare.Config> {
     animal.stopPathing();
     AdaptAttributeService.get().applyTimed(animal, getId().toString(), "bait", Attributes.MOVEMENT_SPEED, -1D,
         AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
-    fx(animal.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null).burst(Particles.HAPPY_VILLAGER, 4, 0.3D);
+    cue(animal.location(), FxCue.of(HunterPairCues.BAIT_TAKE), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null, (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 4, 0.3D));
   }
 
   private int count(UUID owner) {

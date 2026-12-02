@@ -88,14 +88,15 @@ public final class BackpackItem {
   private static void applyLore(Data data, List<String> lore) {
     Mode mode = Mode.parse(data.getMode());
     int capacity = snapCapacity(data.getCapacity());
-    if (mode == Mode.BUNDLE) {
-      addWrapped(lore, TextFormat.GRAY, Text.key("adapt.items.backpack.mode_bundle").withMarkup("stacks", String.valueOf(capacity)).resolve());
-      addWrapped(lore, TextFormat.DARK_GRAY, Text.key("adapt.items.backpack.items_stored").withMarkup("used", String.valueOf(Math.max(0, data.getUsed()))).withMarkup("total", String.valueOf(capacityWeight(capacity))).resolve());
-    } else {
-      addWrapped(lore, TextFormat.GRAY, Text.key("adapt.items.backpack.mode_slots").withMarkup("slots", String.valueOf(capacity)).resolve());
-      addWrapped(lore, TextFormat.DARK_GRAY, Text.key("adapt.items.backpack.slots_used").withMarkup("used", String.valueOf(Math.max(0, data.getUsed()))).withMarkup("total", String.valueOf(capacity)).resolve());
-    }
-    addWrapped(lore, TextFormat.GRAY, Text.key("adapt.items.backpack.usage1").resolve());
+    int used = Math.max(0, data.getUsed());
+    ModeLines.add(lore, List.of(
+        Text.key("adapt.items.backpack.mode_slots").withMarkup("slots", String.valueOf(capacity)).resolve(),
+        Text.key("adapt.items.backpack.mode_bundle").withMarkup("stacks", String.valueOf(capacity)).resolve()),
+        mode == Mode.BUNDLE ? 1 : 0);
+    addWrapped(lore, TextFormat.GRAY, mode == Mode.BUNDLE
+        ? Text.key("adapt.items.backpack.items_stored").withMarkup("used", String.valueOf(used)).withMarkup("total", String.valueOf(capacityWeight(capacity))).resolve()
+        : Text.key("adapt.items.backpack.slots_used").withMarkup("used", String.valueOf(used)).withMarkup("total", String.valueOf(capacity)).resolve());
+    addWrapped(lore, TextFormat.DARK_GRAY, Text.key("adapt.items.backpack.usage1").resolve());
     addWrapped(lore, TextFormat.DARK_GRAY, Text.key("adapt.items.backpack.usage2").resolve());
   }
 
@@ -137,6 +138,7 @@ public final class BackpackItem {
     item.setDisplayName(TextFormat.GOLD + Text.key("adapt.items.backpack.name").resolve());
     item.setMaxStackSize(1);
     item.hideTooltip(TooltipPart.ATTRIBUTES);
+    item.hideTooltip(TooltipPart.ADDITIONAL);
     normalizeBundleComponent(item);
   }
 
@@ -195,10 +197,7 @@ public final class BackpackItem {
 
     for (int index = 0; index < contents.length; index++) {
       ItemRef candidate = contents[index];
-      if (candidate == null || candidate.isEmpty() || !candidate.type().equals(BUNDLE)) {
-        continue;
-      }
-      if (id.equals(identityOf(candidate))) {
+      if (isBackpack(candidate) && id.equals(identityOf(candidate))) {
         return index;
       }
     }

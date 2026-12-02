@@ -26,6 +26,11 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.input.BindingPort;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -38,6 +43,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -94,7 +100,9 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getForce(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 2);
-    v.addLore(TextFormat.GRAY + Text.key("adapt.unarmed.grapple.lore3").resolve());
+    if (!BindingPort.current().available()) {
+      v.addLore(TextFormat.GRAY + Text.key("adapt.unarmed.grapple.lore3").resolve());
+    }
     statLore(v, TextFormat.RED, "- ", Format.f(getConfig().exhaustionPerThrow, 1), 4);
   }
 
@@ -120,20 +128,44 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     }
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    grab.open();
+  }
+
+  @Override
+  public void unregister() {
+    grab.close();
+    super.unregister();
+  }
+
   static void grabFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
     Loc mob = victim.location().add(0, 1, 0);
-    Fx.now(owner, mob, FxPriority.COMBAT, FxKind.AESTHETIC, p)
-        .particle(Particles.CRIT, 6, 0, 0, 0, 0.3D, 0.05D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.0F, 0.7F, Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.4F, 0.8F);
-    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-        .line(Particles.CRIT, mob.x(), mob.y(), mob.z(), 8);
+    Fx.cue(owner, victim, FxCue.of(UnarmedDeclarations.cue("grab")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.particle(Particles.CRIT, 6, 0, 1, 0, 0.3D, 0.05D)
+            .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.0F, 0.7F, Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.4F, 0.8F));
+    if (!HoldPort.current().available()) {
+      Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
+          .line(Particles.CRIT, mob.x(), mob.y(), mob.z(), 8);
+    }
+  }
+
+  /** A creature too heavy or too strong to hold. */
+  static void strainFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
+    Fx.cue(owner, victim, FxCue.of(UnarmedDeclarations.cue("strain")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.particle(Particles.SMOKE, 6, 0, 1, 0, 0.25D, 0.02D)
+            .sound(Sounds.ENTITY_PLAYER_HURT, 0.6F, 0.6F));
   }
 
   static void hurlFx(Adaptation<?> owner, PlayerRef cause, LivingRef target, Vec3 velocity) {
-    Fx.now(owner, target.location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.CLOUD, 8, 0, 0, 0, 0.25D, 0.05D)
-        .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 1.6D, 6)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 1.2F);
+    FxArgs args = FxArgs.builder().vector("velocity", velocity).build();
+    Fx.cue(owner, target, new FxCue(UnarmedDeclarations.cue("hurl"), args), FxPriority.COMBAT, FxKind.AESTHETIC, cause,
+        (FxEmitter fx) -> fx.particle(Particles.CLOUD, 8, 0, 0.8D, 0, 0.25D, 0.05D)
+            .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 1.6D, 6)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 1.2F));
+    if (HoldPort.current().available()) {
+      return;
+    }
     FxTimeline.follow(owner, target, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRAIL)
@@ -151,7 +183,8 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
 
   private UnarmedGrab.Throw getThrow(int level) {
     return new UnarmedGrab.Throw(getForce(level), getConfig().upwardBoost + (getLevelPercent(level) * getConfig().upwardBoostFactor),
-        getConfig().maxHurlRange, getCooldownMillis(level), getConfig().exhaustionPerThrow);
+        getConfig().maxHurlRange, getCooldownMillis(level), getConfig().exhaustionPerThrow,
+        getConfig().maxHoldMassBase + (getLevelPercent(level) * getConfig().maxHoldMassFactor));
   }
 
   private double getForce(int level) {
@@ -184,6 +217,10 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     double exhaustionPerThrow = 2.0;
     @ConfigDoc(value = "XP granted per hurled target.", impact = "Higher values speed up unarmed skill progression from grapples.")
     double xpPerHurl = 32;
+    @ConfigDoc(value = "Heaviest creature a real hold can lift at level 1, where holds exist.", impact = "Higher values let low levels hold bigger creatures.")
+    double maxHoldMassBase = 40;
+    @ConfigDoc(value = "Extra holdable mass granted at max level, where holds exist.", impact = "Higher values let high levels hold bigger creatures.")
+    double maxHoldMassFactor = 80;
 
     public Config() {
       baseCost = 3;

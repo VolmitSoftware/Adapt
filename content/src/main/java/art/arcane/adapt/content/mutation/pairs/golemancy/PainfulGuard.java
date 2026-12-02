@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -14,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -21,6 +25,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /** Golemancy leading TragOul, third ability: a mob that hits your Guardian loses health and the golem takes it. */
 public final class PainfulGuard extends PairAbility<PainfulGuard.Config> {
@@ -63,8 +68,9 @@ public final class PainfulGuard extends PairAbility<PainfulGuard.Config> {
     }
     AdaptApi.scheduler().runEntity(attacker, () -> attacker.damage(drain, DRAIN));
     golem.heal(drain);
-    fx(golem.location().add(0, golem.height() * 0.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
-        .burst(Particles.DAMAGE_INDICATOR, 4, 0.3D);
+    Loc chest = golem.location().add(0, golem.height() * 0.6D, 0);
+    cue(chest, GolemCues.tether(chest, attacker.location().add(0, attacker.height() * 0.6D, 0), AdaptParticles.BLOOD_MOTE.type()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter.burst(Particles.DAMAGE_INDICATOR, 4, 0.3D));
     return Outcome.INSTANT;
   }
 
