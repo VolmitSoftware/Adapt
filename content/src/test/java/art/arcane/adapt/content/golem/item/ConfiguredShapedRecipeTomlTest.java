@@ -22,9 +22,9 @@ class ConfiguredShapedRecipeTomlTest {
     Path configPath = temporaryDirectory.resolve("recipes.toml");
     Holder defaults = new Holder();
 
-    ConfigFileSupport.load(configPath.toFile(), null, Holder.class, defaults, true, "adaptation:test-recipes", "created");
+    ConfigFileSupport.load(configPath.toFile(), Holder.class, defaults, true, "adaptation:test-recipes", "created");
     String raw = Files.readString(configPath);
-    Holder loaded = ConfigFileSupport.load(configPath.toFile(), null, Holder.class, new Holder(), false, "adaptation:test-recipes", "unused");
+    Holder loaded = ConfigFileSupport.load(configPath.toFile(), Holder.class, new Holder(), false, "adaptation:test-recipes", "unused");
 
     assertThat(raw)
         .contains("[crook]")

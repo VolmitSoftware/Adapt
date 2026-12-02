@@ -322,7 +322,6 @@ public class AdaptConfig {
     File canonicalFile = AdaptEnvironment.dataFile("adapt.toml");
     return ConfigFileSupport.load(
         canonicalFile,
-        null,
         AdaptConfig.class,
         fallback,
         overwriteOnFailure,

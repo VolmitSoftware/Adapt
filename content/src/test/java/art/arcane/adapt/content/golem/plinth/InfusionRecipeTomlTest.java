@@ -21,9 +21,9 @@ class InfusionRecipeTomlTest {
     Path configPath = temporaryDirectory.resolve("golemancy.toml");
     Holder defaults = new Holder();
 
-    ConfigFileSupport.load(configPath.toFile(), null, Holder.class, defaults, true, "skill:test-infusions", "created");
+    ConfigFileSupport.load(configPath.toFile(), Holder.class, defaults, true, "skill:test-infusions", "created");
     String raw = Files.readString(configPath);
-    Holder loaded = ConfigFileSupport.load(configPath.toFile(), null, Holder.class, new Holder(), false, "skill:test-infusions", "unused");
+    Holder loaded = ConfigFileSupport.load(configPath.toFile(), Holder.class, new Holder(), false, "skill:test-infusions", "unused");
 
     assertThat(raw)
         .contains("[infusionRecipes.swiftness_1]")

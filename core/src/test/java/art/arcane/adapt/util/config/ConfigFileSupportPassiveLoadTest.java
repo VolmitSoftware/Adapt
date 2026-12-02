@@ -22,7 +22,6 @@ class ConfigFileSupportPassiveLoadTest {
 
     TestConfig loaded = ConfigFileSupport.load(
         configPath.toFile(),
-        null,
         TestConfig.class,
         new TestConfig(),
         false,
@@ -43,7 +42,6 @@ class ConfigFileSupportPassiveLoadTest {
 
     assertThatThrownBy(() -> ConfigFileSupport.load(
         configPath.toFile(),
-        null,
         TestConfig.class,
         new TestConfig(),
         false,
@@ -52,28 +50,6 @@ class ConfigFileSupportPassiveLoadTest {
     )).isInstanceOf(IOException.class)
         .hasMessageContaining("missing");
     assertThat(configPath).doesNotExist();
-  }
-
-  @Test
-  void passiveLoadReadsLegacyConfigWithoutMigratingIt() throws IOException {
-    Path configPath = temporaryDirectory.resolve("config.toml");
-    Path legacyPath = temporaryDirectory.resolve("config.json");
-    Files.writeString(legacyPath, "{\"enabled\":true,\"count\":9}");
-
-    TestConfig loaded = ConfigFileSupport.load(
-        configPath.toFile(),
-        legacyPath.toFile(),
-        TestConfig.class,
-        new TestConfig(),
-        false,
-        "test-hotload",
-        "unused"
-    );
-
-    assertThat(loaded.count).isEqualTo(9);
-    assertThat(loaded.enabled).isTrue();
-    assertThat(configPath).doesNotExist();
-    assertThat(legacyPath).exists();
   }
 
   @Test

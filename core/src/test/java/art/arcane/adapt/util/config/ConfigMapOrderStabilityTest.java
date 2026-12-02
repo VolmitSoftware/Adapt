@@ -51,6 +51,6 @@ class ConfigMapOrderStabilityTest extends AdaptTestBase {
 
   @SuppressWarnings({"unchecked", "rawtypes"})
   private static void load(File file, Class type, Object fallback) throws Exception {
-    ConfigFileSupport.load(file, null, type, fallback, true, "adaptation:stability", "created", null, true);
+    ConfigFileSupport.load(file, type, fallback, true, "adaptation:stability", "created", null, true);
   }
 }

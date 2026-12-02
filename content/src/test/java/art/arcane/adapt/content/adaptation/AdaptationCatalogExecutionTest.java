@@ -161,7 +161,7 @@ class AdaptationCatalogExecutionTest {
     constructor.setAccessible(true);
     T defaults = constructor.newInstance();
     Path file = dataFolder.resolve("config.toml");
-    T written = ConfigFileSupport.load(file.toFile(), null, type, defaults, true, "adaptation:test", "");
+    T written = ConfigFileSupport.load(file.toFile(), type, defaults, true, "adaptation:test", "");
     T loaded = ConfigFileSupport.parseSnapshot(Files.readString(file), file.toFile(), type, "adaptation:test", null);
     assertThat(loaded).usingRecursiveComparison().isEqualTo(written);
     assertThat(loaded).isInstanceOf(AdaptationConfig.class);

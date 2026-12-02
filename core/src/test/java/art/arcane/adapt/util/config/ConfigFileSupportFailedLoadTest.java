@@ -19,7 +19,7 @@ class ConfigFileSupportFailedLoadTest {
     String raw = "count = 7\nenabled = tru\n[broken\n";
     Files.writeString(configPath, raw);
 
-    TestConfig loaded = ConfigFileSupport.load(configPath.toFile(), null, TestConfig.class, new TestConfig(), true,
+    TestConfig loaded = ConfigFileSupport.load(configPath.toFile(), TestConfig.class, new TestConfig(), true,
         "core-config", "unused", null, true);
 
     assertThat(loaded.count).isEqualTo(3);
@@ -32,7 +32,7 @@ class ConfigFileSupportFailedLoadTest {
     String raw = "# a hand edit\ncount = -1\nenabled = true\n";
     Files.writeString(configPath, raw);
 
-    TestConfig loaded = ConfigFileSupport.load(configPath.toFile(), null, TestConfig.class, new TestConfig(), true,
+    TestConfig loaded = ConfigFileSupport.load(configPath.toFile(), TestConfig.class, new TestConfig(), true,
         "skill:test", "unused", (TestConfig config) -> {
           if (config.count < 0) {
             throw new IllegalArgumentException("count must not be negative");

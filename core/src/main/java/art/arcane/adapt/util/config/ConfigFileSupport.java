@@ -14,7 +14,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public final class ConfigFileSupport {
@@ -27,30 +26,17 @@ public final class ConfigFileSupport {
 
   public static <T> T load(
       File canonicalFile,
-      File legacyFile,
       Class<T> type,
       T fallback,
       boolean overwriteOnReadFailure,
       String sourceTag,
       String createdMessage
   ) throws IOException {
-    return load(
-        canonicalFile,
-        legacyFile,
-        type,
-        fallback,
-        overwriteOnReadFailure,
-        sourceTag,
-        createdMessage,
-        null,
-        false,
-        null
-    );
+    return load(canonicalFile, type, fallback, overwriteOnReadFailure, sourceTag, createdMessage, null, false);
   }
 
   public static <T> T load(
       File canonicalFile,
-      File legacyFile,
       Class<T> type,
       T fallback,
       boolean overwriteOnReadFailure,
@@ -58,32 +44,6 @@ public final class ConfigFileSupport {
       String createdMessage,
       Consumer<T> normalizeBeforeWrite,
       boolean forceCanonicalizeExisting
-  ) throws IOException {
-    return load(
-        canonicalFile,
-        legacyFile,
-        type,
-        fallback,
-        overwriteOnReadFailure,
-        sourceTag,
-        createdMessage,
-        normalizeBeforeWrite,
-        forceCanonicalizeExisting,
-        null
-    );
-  }
-
-  public static <T> T load(
-      File canonicalFile,
-      File legacyFile,
-      Class<T> type,
-      T fallback,
-      boolean overwriteOnReadFailure,
-      String sourceTag,
-      String createdMessage,
-      Consumer<T> normalizeBeforeWrite,
-      boolean forceCanonicalizeExisting,
-      BiFunction<String, File, String> migrateBeforeRead
   ) throws IOException {
     long maxConfigBytes = maxConfigBytesForSourceTag(sourceTag);
     boolean canonicalizeExisting = overwriteOnReadFailure
@@ -94,8 +54,7 @@ public final class ConfigFileSupport {
           throw new IOException("Config file is too large (" + canonicalFile.length() + " bytes)");
         }
         String raw = IO.readAll(canonicalFile);
-        String migratedRaw = migrateRaw(raw, canonicalFile, migrateBeforeRead);
-        T loaded = normalizeConfig(deserialize(migratedRaw, canonicalFile, type), normalizeBeforeWrite);
+        T loaded = normalizeConfig(deserialize(raw, canonicalFile, type), normalizeBeforeWrite);
         if (loaded == null) {
           throw new IOException("Config parser returned null.");
         }
@@ -107,9 +66,6 @@ public final class ConfigFileSupport {
             IO.writeAll(canonicalFile, canonical);
           }
         }
-        if (overwriteOnReadFailure) {
-          deleteLegacyFileIfMigrated(canonicalFile, legacyFile, sourceTag);
-        }
         return loaded;
       } catch (Throwable e) {
         if (overwriteOnReadFailure) {
@@ -118,34 +74,6 @@ public final class ConfigFileSupport {
         }
 
         throw new IOException("Invalid config", e);
-      }
-    }
-
-    if (legacyFile != null && legacyFile.exists()) {
-      try {
-        if (legacyFile.length() > maxConfigBytes) {
-          throw new IOException("Legacy config file is too large (" + legacyFile.length() + " bytes)");
-        }
-        String raw = IO.readAll(legacyFile);
-        String migratedRaw = migrateRaw(raw, legacyFile, migrateBeforeRead);
-        T loaded = normalizeConfig(deserialize(migratedRaw, legacyFile, type), normalizeBeforeWrite);
-        if (loaded == null) {
-          throw new IOException("Config parser returned null.");
-        }
-
-        if (overwriteOnReadFailure) {
-          IO.writeAll(canonicalFile, serialize(loaded, canonicalFile, sourceTag));
-          AdaptEnvironment.info("Migrated legacy config [" + legacyPath(legacyFile) + "] -> [" + legacyPath(canonicalFile) + "].");
-          deleteLegacyFileIfMigrated(canonicalFile, legacyFile, sourceTag);
-        }
-        return loaded;
-      } catch (Throwable e) {
-        if (overwriteOnReadFailure) {
-          ConfigRewriteReporter.reportFallback(legacyFile, sourceTag, reason("invalid legacy config", e));
-          return normalizeConfig(fallback, normalizeBeforeWrite);
-        }
-
-        throw new IOException("Invalid legacy config", e);
       }
     }
 
@@ -228,13 +156,6 @@ public final class ConfigFileSupport {
     return replaceExtension(file, ".toml");
   }
 
-  public static File toJsonFile(File file) {
-    if (file == null) {
-      return null;
-    }
-    return replaceExtension(file, ".json");
-  }
-
   public static File replaceExtension(File file, String extension) {
     String name = file.getName();
     int idx = name.lastIndexOf('.');
@@ -283,29 +204,6 @@ public final class ConfigFileSupport {
     return TomlCodec.toToml(element);
   }
 
-  public static boolean deleteLegacyFileIfMigrated(File canonicalFile, File legacyFile, String sourceTag) {
-    if (canonicalFile == null || legacyFile == null) {
-      return false;
-    }
-    if (!canonicalFile.exists() || !canonicalFile.isFile() || !legacyFile.exists() || !legacyFile.isFile()) {
-      return false;
-    }
-    if (canonicalFile.getAbsoluteFile().equals(legacyFile.getAbsoluteFile())) {
-      return false;
-    }
-
-    try {
-      boolean deleted = Files.deleteIfExists(legacyFile.toPath());
-      if (deleted) {
-        AdaptEnvironment.verbose("Deleted migrated legacy config [" + legacyPath(legacyFile) + "] for [" + (sourceTag == null ? "config" : sourceTag) + "].");
-      }
-      return deleted;
-    } catch (Throwable e) {
-      AdaptEnvironment.warn("Failed to delete migrated legacy config [" + legacyPath(legacyFile) + "]: " + e.getMessage());
-      return false;
-    }
-  }
-
   private static <T> T deserialize(String raw, File sourceFile, Class<T> type) throws IOException {
     try {
       if (isTomlFile(sourceFile)) {
@@ -322,14 +220,6 @@ public final class ConfigFileSupport {
       normalizer.accept(config);
     }
     return config;
-  }
-
-  private static String migrateRaw(
-      String raw,
-      File sourceFile,
-      BiFunction<String, File, String> migration
-  ) {
-    return migration == null ? raw : migration.apply(raw, sourceFile);
   }
 
   private static String serialize(Object loaded, File targetFile, String sourceTag) {
@@ -368,20 +258,5 @@ public final class ConfigFileSupport {
       }
     }
     return message == null ? prefix : prefix + ": " + message;
-  }
-
-  private static String legacyPath(File file) {
-    if (file == null) {
-      return "<unknown>";
-    }
-    try {
-      Path dataFolder = AdaptEnvironment.dataDirectory();
-      if (dataFolder == null) {
-        return file.getPath();
-      }
-      return dataFolder.relativize(file.toPath()).toString().replace(File.separatorChar, '/');
-    } catch (Throwable ignored) {
-      return file.getPath();
-    }
   }
 }

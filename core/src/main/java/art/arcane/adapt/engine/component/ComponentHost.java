@@ -333,7 +333,7 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
   @SuppressWarnings({"unchecked", "rawtypes"})
   private Object loadConfig(File file, Object fallback, boolean overwriteOnReadFailure) throws IOException {
     Class type = getConfigurationClass();
-    return ConfigFileSupport.load(file, null, type, fallback, overwriteOnReadFailure, kind() + ":" + getId(),
+    return ConfigFileSupport.load(file, type, fallback, overwriteOnReadFailure, kind() + ":" + getId(),
         "Created missing " + kind() + " config [" + AdaptEnvironment.contentConfigPath(configFolder, getId())
             + "] from defaults.",
         loaded -> normalizeConfiguration(loaded), true);
