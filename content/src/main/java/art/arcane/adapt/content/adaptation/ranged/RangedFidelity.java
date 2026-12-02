@@ -67,6 +67,7 @@ public final class RangedFidelity {
   public static final Id CUE_SEEKER_LOCK = cue("seeker_lock");
   public static final Id CUE_SEEKER_PASS = cue("seeker_pass");
   public static final Id CUE_SEEKER_SNUFF = cue("seeker_snuff");
+  public static final Id CUE_SEEK_TRAIL = cue("seek_trail");
   public static final Id CUE_PIERCE_STREAK = cue("pierce_streak");
   public static final Id CUE_PIN_DRAG = cue("pin_drag");
   public static final Id CUE_SIGHT_DRAW = cue("sight_draw");

@@ -19,6 +19,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAberrantTouch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFieldDamage;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -61,7 +63,8 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   private final Map<UUID, Long> nextFieldAt = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
   public final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
-      getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L));
+      getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L,
+      getConfig().damageTakenBonus, getConfig().projectileDamageBonus, getConfig().lingerTicks));
 
   public FrozenMoment() {
     super(ID);
@@ -78,6 +81,9 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     statLore(v, Format.duration(getConfig().rootTicks * 50D, 1), 3);
     statLore(v, TextFormat.RED, "* ", Format.duration(getConfig().throwCooldownMillis, 1), 4);
     statLore(v, TextFormat.RED, "* ", Format.duration(getFieldBreakMillis(), 1), 5);
+    statLore(v, Format.pc(getConfig().damageTakenBonus, 0), 6);
+    statLore(v, Format.pc(getConfig().projectileDamageBonus, 0), 7);
+    statLore(v, Format.duration(getConfig().lingerTicks * 50D, 1), 8);
   }
 
   @Override
@@ -125,6 +131,12 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     if (e.entity() instanceof ProjectileRef projectile) {
       stasis.forgetProjectile(projectile.uuid());
     }
+    ChronosFieldDamage.forget(e.entity().uuid());
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    ChronosFieldDamage.handle(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -290,5 +302,11 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     int rootAmplifier = 6;
     @ConfigDoc(value = "Time before the same target can be rooted again, in milliseconds.", impact = "Lower values allow chaining roots.")
     long rootCooldownMillis = 3000;
+    @ConfigDoc(value = "Extra damage enemies inside the field take from every source, as a fraction; overlapping fields do not stack.", impact = "0.25 means +25%; 0 turns it off.")
+    double damageTakenBonus = 0.25;
+    @ConfigDoc(value = "Extra damage a projectile deals to an enemy of the thrower once it has been inside the field, as a fraction; applies to its first hit.", impact = "0.25 means +25%; 0 turns it off.")
+    double projectileDamageBonus = 0.25;
+    @ConfigDoc(value = "Ticks enemies keep the damage taken bonus after the field ends or they leave it.", impact = "Higher values leave a longer window to follow up.")
+    int lingerTicks = 30;
   }
 }

@@ -56,6 +56,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -98,7 +99,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   private final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(
       getConfig().removeProjectilesOnExpire, getConfig().slownessAmplifier, getConfig().jumpLockAmplifier,
       getConfig().effectRefreshTicks, getConfig().pulseIntervalMillis, getConfig().outlineParticleCount,
-      getConfig().outlineRefreshMillis));
+      getConfig().outlineRefreshMillis, getConfig().damageTakenBonus, getConfig().projectileDamageBonus,
+      getConfig().lingerTicks));
 
   public ChronosStasisField() {
     super(ID);
@@ -139,6 +141,9 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "+ ", Format.duration(getDurationMillis(level), 1), 2);
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(), 1), 3);
+    statLore(v, Format.pc(getConfig().damageTakenBonus, 0), 4);
+    statLore(v, Format.pc(getConfig().projectileDamageBonus, 0), 5);
+    statLore(v, Format.duration(getConfig().lingerTicks * 50D, 1), 6);
     if (getConfig().consumeShard) {
       v.addLore(TextFormat.RED + "* " + Text.key("adapt.chronos.stasis_field.lore_cost_shard").resolve());
     }
@@ -155,6 +160,12 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     if (e.entity() instanceof ProjectileRef projectile) {
       stasis.forgetProjectile(projectile.uuid());
     }
+    ChronosFieldDamage.forget(e.entity().uuid());
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    ChronosFieldDamage.handle(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -453,6 +464,12 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     int outlineParticleCount = 10;
     @ConfigDoc(value = "Milliseconds between bubble outline refreshes.", impact = "Lower values redraw the outline more often within the global FX limit.")
     long outlineRefreshMillis = 400L;
+    @ConfigDoc(value = "Extra damage enemies inside the bubble take from every source, as a fraction; overlapping fields do not stack.", impact = "0.25 means +25%; 0 turns it off.")
+    double damageTakenBonus = 0.25D;
+    @ConfigDoc(value = "Extra damage a projectile deals to an enemy of the caster once it has been inside the bubble, as a fraction; applies to its first hit.", impact = "0.25 means +25%; 0 turns it off.")
+    double projectileDamageBonus = 0.25D;
+    @ConfigDoc(value = "Ticks enemies keep the damage taken bonus after the bubble ends or they leave it.", impact = "Higher values leave a longer window to follow up.")
+    int lingerTicks = 30;
     @ConfigDoc(value = "XP granted when an admitted bubble is deployed.", impact = "Higher values grant more skill XP per cast.")
     double xpOnCast = 22D;
     @ConfigDoc(value = "Extra XP granted per adaptation level on an admitted cast.", impact = "Higher values scale cast XP faster.")

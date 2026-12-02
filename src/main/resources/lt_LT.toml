@@ -3684,6 +3684,9 @@ description = "Pagaminta laiko bomba, kuri sukuria laiko lauką, lėtinantį esy
 lore1 = "Laiko lauko spindulys"
 lore2 = "Laiko lauko trukmė"
 lore3 = "Bombos pakartotinio naudojimo laikas"
+lore4 = "Gaunama žala lauke"
+lore5 = "Sviedinių žala iš lauko"
+lore6 = "Poveikis po lauko"
 lore = ["Laiko lauko spindulys", "Laiko lauko trukmė", "Bombos pakartotinio naudojimo laikas"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Stazės burbulas, kuris sustabdo sviedinius ore ir sukausto viduj
 lore1 = "Stazės lauko spindulys"
 lore2 = "Stazės lauko trukmė"
 lore3 = "Pakartotinio naudojimo laikas"
+lore4 = "Gaunama žala lauke"
+lore5 = "Sviedinių žala iš lauko"
+lore6 = "Poveikis po lauko"
 lore = ["Stazės lauko spindulys", "Stazės lauko trukmė", "Atsistatymo laikas"]
 lore_cost_shard = "Panaudojus sunaudojama ametisto šukė"
 
@@ -34776,6 +34782,9 @@ lore2 = "Lauko trukmė"
 lore3 = "Įkalinimo vietoje trukmė"
 lore4 = "Metimo pakartotinio naudojimo laikas"
 lore5 = "Pertrauka po lauko"
+lore6 = "Gaunama žala lauke"
+lore7 = "Sviedinių žala iš lauko"
+lore8 = "Poveikis po lauko"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Sėlinkite ir kaskite rūdą"

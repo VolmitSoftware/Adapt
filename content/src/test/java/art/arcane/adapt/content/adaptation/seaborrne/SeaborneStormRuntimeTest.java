@@ -195,14 +195,67 @@ class SeaborneStormRuntimeTest {
   }
 
   @Test
-  void passiveMobsAreStruckOnlyWhenTheSettingAllowsIt() {
-    SeaborneStormStrike storm = openStorm(learn(SeaborneStormStrike.class, 5));
+  void rainStrikesAnAnimalOrANeutralMobLikeAHostileOne() {
+    SeaborneStormStrike storm = openStorm(learn(SeaborneStormStrike.class, 1));
     platform.world().weather(true, false);
-    FakeLiving cow = platform.world().add(new FakeLiving(Id.minecraft("cow"), new Loc(platform.world(), 2.5D, 61D, 0.5D)));
+    FakeLiving cow = mob("cow", 2.5D, EntityTrait.ANIMAL);
+    FakeLiving golem = mob("iron_golem", 4.5D, EntityTrait.GOLEM);
 
-    assertThat(melee(cow)).as("cow by default").isEqualTo(HIT);
-    storm.getConfig().strikePassiveMobs = true;
-    assertThat(melee(cow)).as("cow once allowed").isGreaterThan(HIT);
+    assertThat(melee(cow)).as("cow in the rain").isCloseTo(HIT + storm.getDamage(1, false), within(1.0E-9D));
+    assertThat(melee(golem)).as("iron golem in the rain").isGreaterThan(HIT);
+    assertThat(platform.world().lightningStrikes()).containsExactly(cow.location().position(), golem.location().position());
+    assertThat(XpPaid.by(profile, storm)).as("strikes on animals and golems pay nothing").isZero();
+  }
+
+  @Test
+  void waterStrikesAPassiveMobUnderAClearSky() {
+    openStorm(learn(SeaborneStormStrike.class, 1));
+    player.setInWater(true);
+    FakeLiving pig = mob("pig", 2.5D, EntityTrait.ANIMAL);
+
+    assertThat(melee(pig)).isGreaterThan(HIT);
+    assertThat(platform.world().lightningStrikes()).containsExactly(pig.location().position());
+  }
+
+  @Test
+  void aThunderstormStrikesAPassiveMobEveryOtherHit() {
+    openStorm(learn(SeaborneStormStrike.class, 1));
+    platform.world().weather(true, true);
+    FakeLiving sheep = mob("sheep", 2.5D, EntityTrait.ANIMAL);
+
+    List<Integer> struck = new ArrayList<>();
+    for (int hit = 1; hit <= 5; hit++) {
+      if (melee(sheep) > HIT) {
+        struck.add(hit);
+      }
+    }
+
+    assertThat(struck).containsExactly(1, 3, 5);
+  }
+
+  @Test
+  void aThrownTridentStrikesANeutralMobInTheRain() {
+    openStorm(learn(SeaborneStormStrike.class, 1));
+    platform.world().weather(true, false);
+    FakeProjectile trident = platform.world().add(new FakeProjectile(SeaborneTridents.TRIDENT,
+        new Loc(platform.world(), 2.5D, 61D, 0.5D)));
+    trident.setShooter(player);
+    FakeLiving wolf = mob("wolf", 6.5D, EntityTrait.TAMEABLE);
+
+    EntityDamageByEntityEvent thrown = adapt.post(new EntityDamageByEntityEvent(wolf, trident, player,
+        DamageCause.PROJECTILE, Id.minecraft("trident"), HIT, false, FinalDamage.IDENTITY));
+
+    assertThat(thrown.damage()).isGreaterThan(HIT);
+    assertThat(platform.world().lightningStrikes()).containsExactly(wolf.location().position());
+  }
+
+  @Test
+  void anArmorStandIsNeverStruck() {
+    openStorm(learn(SeaborneStormStrike.class, 5));
+    platform.world().weather(true, true);
+
+    assertThat(melee(mob("armor_stand", 2.5D, EntityTrait.ARMOR_STAND))).isEqualTo(HIT);
+    assertThat(platform.world().lightningStrikes()).isEmpty();
   }
 
   @Test
@@ -518,6 +571,12 @@ class SeaborneStormRuntimeTest {
     FakeLiving zombie = platform.world().add(new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), x, 61D, 0.5D)));
     zombie.trait(EntityTrait.ENEMY);
     return zombie;
+  }
+
+  private FakeLiving mob(String type, double x, EntityTrait trait) {
+    FakeLiving mob = platform.world().add(new FakeLiving(Id.minecraft(type), new Loc(platform.world(), x, 61D, 0.5D)));
+    mob.trait(trait);
+    return mob;
   }
 
   private double melee(FakeLiving target) {

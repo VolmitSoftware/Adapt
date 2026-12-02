@@ -3684,6 +3684,9 @@ description = "Uma bomba temporal fabricada que cria um campo temporal, abrandan
 lore1 = "Raio do campo temporal"
 lore2 = "Duração do campo temporal"
 lore3 = "Tempo de recarga da bomba"
+lore4 = "Dano sofrido no campo"
+lore5 = "Dano de projéteis do campo"
+lore6 = "Persistência após o campo"
 lore = ["Raio do campo temporal", "Duração do campo temporal", "Tempo de recarga da bomba"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Uma bolha de estase que congela projéteis no ar e imobiliza os m
 lore1 = "Raio do campo de estase"
 lore2 = "Duração do campo de estase"
 lore3 = "Tempo de recarga"
+lore4 = "Dano sofrido no campo"
+lore5 = "Dano de projéteis do campo"
+lore6 = "Persistência após o campo"
 lore = ["Raio do campo de estase", "Duração do campo de estase", "Tempo de recarga"]
 lore_cost_shard = "Consome o fragmento de ametista ao ativar"
 
@@ -34776,6 +34782,9 @@ lore2 = "Duração do Campo"
 lore3 = "Duração do Enraizamento"
 lore4 = "Tempo de Recarga do Arremesso"
 lore5 = "Pausa Após um Campo"
+lore6 = "Dano sofrido no campo"
+lore7 = "Dano de projéteis do campo"
+lore8 = "Persistência após o campo"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Agacha-te e minera um minério"

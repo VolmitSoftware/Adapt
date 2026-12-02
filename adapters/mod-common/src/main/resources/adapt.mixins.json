@@ -118,6 +118,8 @@
     "fidelity.client.HurtTiltEvents",
     "fidelity.client.SoundPitchEvents",
     "fidelity.client.VeilSelfEvents",
+    "fidelity.client.SeekTrailEvents",
+    "fidelity.client.SeekTrailSparkEvents",
     "fidelity.client.OutlineGlowEvents",
     "fidelity.client.OutlineColorEvents",
     "fidelity.client.MenuHeaderEvents",

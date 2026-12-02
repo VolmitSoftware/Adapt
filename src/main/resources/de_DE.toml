@@ -3684,6 +3684,9 @@ description = "Eine hergestellte Chronobombe, die ein Zeitfeld erzeugt, das Wese
 lore1 = "Zeitfeld-Radius"
 lore2 = "Zeitfeld-Dauer"
 lore3 = "Bomben-Abklingzeit"
+lore4 = "Erlittener Schaden im Feld"
+lore5 = "Projektilschaden aus dem Feld"
+lore6 = "Nachwirkung nach dem Feld"
 lore = ["Zeitfeld-Radius", "Zeitfeld-Dauer", "Bomben-Abklingzeit"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Eine Stasisblase, die Projektile in der Luft einfriert und Mobs d
 lore1 = "Radius des Stasisfelds"
 lore2 = "Dauer des Stasisfelds"
 lore3 = "Abklingzeit"
+lore4 = "Erlittener Schaden im Feld"
+lore5 = "Projektilschaden aus dem Feld"
+lore6 = "Nachwirkung nach dem Feld"
 lore = ["Radius des Stasisfelds", "Dauer des Stasisfelds", "Abklingzeit"]
 lore_cost_shard = "Verbraucht beim Wirken die Amethystscherbe"
 
@@ -34776,6 +34782,9 @@ lore2 = "Felddauer"
 lore3 = "Festwurzeldauer"
 lore4 = "Abklingzeit des Wurfs"
 lore5 = "Pause nach einem Feld"
+lore6 = "Erlittener Schaden im Feld"
+lore7 = "Projektilschaden aus dem Feld"
+lore8 = "Nachwirkung nach dem Feld"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Schleichen und ein Erz abbauen"

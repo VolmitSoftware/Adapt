@@ -7,6 +7,7 @@ import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -33,6 +34,9 @@ public final class NatureLooks {
     private static final int BEAM_FADE = 10;
     private static final int POLLEN = 0xF4D860;
     private static final Map<CueInstance, Integer> BEAM_OUT = new WeakHashMap<>();
+    private static final double BEAM_SPEED = 0.2D;
+    private static final double BEAM_PIXEL = 0.06D;
+    private static final Map<Double, double[]> BEAM_ORBIT = new HashMap<>();
 
     private NatureLooks() {
     }
@@ -207,6 +211,24 @@ public final class NatureLooks {
      * A thin shaft of light from the feet to above the head of the player it follows, circling them slowly at the
      * aura's {@code radius}. Only that player sees it; {@code out} fades it away before the server ends it.
      */
+    /**
+     * The orbit angle for the beam keyed by {@code phase}: it advances by a fixed speed along the circle each tick, so
+     * a changed radius or a restarted cue carries on from where the pixel was instead of jumping.
+     */
+    static double orbit(double phase, int age, double radius) {
+        double[] state = BEAM_ORBIT.get(phase);
+        if (state == null || age < state[1] - 1.0D) {
+            state = state == null ? new double[]{phase, age} : new double[]{state[0], age};
+            BEAM_ORBIT.put(phase, state);
+            return state[0];
+        }
+        if (age > state[1]) {
+            state[0] += (age - state[1]) * BEAM_SPEED / Math.max(1.0D, radius);
+            state[1] = age;
+        }
+        return state[0];
+    }
+
     private static boolean auraBeam(CueInstance cue) {
         CueKit k = CueKit.of(cue, Integer.MAX_VALUE);
         if (k == null || !k.followsSelf()) {
@@ -223,16 +245,16 @@ public final class NatureLooks {
             return true;
         }
         double radius = Math.max(0.5D, k.number("radius", 4.0D));
-        double angle = k.age() * (0.08D / Math.max(2.0D, radius)) + k.number("phase", 0.0D);
-        Vec3 foot = k.anchor().add(Math.cos(angle) * radius, 0.0D, Math.sin(angle) * radius);
-        double height = k.number("height", 2.0D);
+        double angle = orbit(k.number("phase", 0.0D), k.age(), radius);
+        double height = k.number("height", 2.0D) * 0.6D;
+        Vec3 center = k.anchor().add(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
         int tint = Looks.tint(k);
-        double[] heights = {height, height * 0.8D, height * 0.2D, 0.0D};
-        double[] fades = {0.0D, 1.0D, 1.0D, 0.0D};
-        k.mesh(0, WorldMeshes.lathe(BEAM_TEXTURE, foot, new double[]{0.045D, 0.045D, 0.045D, 0.045D}, heights).segments(6)
-                .rows(0.0D, height).scroll(0.0D, -k.age() * 0.01D).fades(fades).tint(tint).alpha(0.8D * strength));
-        k.mesh(1, WorldMeshes.lathe(BEAM_TEXTURE, foot, new double[]{0.12D, 0.12D, 0.12D, 0.12D}, heights).segments(8)
-                .rows(0.0D, height * 0.5D).scroll(0.0D, k.age() * 0.006D).fades(fades).tint(tint).alpha(0.22D * strength));
+        double[] cube = {BEAM_PIXEL, BEAM_PIXEL};
+        double[] glow = {BEAM_PIXEL * 2.5D, BEAM_PIXEL * 2.5D};
+        k.mesh(0, WorldMeshes.lathe(BEAM_TEXTURE, center.add(0.0D, -BEAM_PIXEL, 0.0D), cube,
+                new double[]{BEAM_PIXEL * 2.0D, 0.0D}).segments(4).tint(tint).alpha(0.9D * strength));
+        k.mesh(1, WorldMeshes.lathe(BEAM_TEXTURE, center.add(0.0D, -BEAM_PIXEL * 2.5D, 0.0D), glow,
+                new double[]{BEAM_PIXEL * 5.0D, 0.0D}).segments(4).tint(tint).alpha(0.18D * strength));
         return true;
     }
 }

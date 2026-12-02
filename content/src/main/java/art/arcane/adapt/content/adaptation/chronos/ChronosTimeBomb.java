@@ -70,6 +70,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
@@ -204,6 +205,10 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
   @Override
   public void unregister() {
+    long now = System.currentTimeMillis();
+    for (TemporalField field : fields) {
+      field.zone.end(now);
+    }
     fields.clear();
     DisplayRig.closeAll(this);
     activeBombProjectiles.clear();
@@ -251,6 +256,15 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "+ ", (getDurationTicks(level) / 20D) + "s", 2);
     statLore(v, TextFormat.RED, "* ", (getCooldownMillis() / 1000D) + "s", 3);
+    statLore(v, Format.pc(getConfig().damageTakenBonus, 0), 4);
+    statLore(v, Format.pc(getConfig().projectileDamageBonus, 0), 5);
+    statLore(v, Format.duration(getConfig().lingerTicks * 50D, 1), 6);
+  }
+
+  private ChronosFieldDamage.Zone openZone(UUID ownerId, Loc center, double radius, long endsAt) {
+    return ChronosFieldDamage.open(ownerId, center, radius, endsAt,
+        ChronosFieldDamage.Bonus.of(getConfig().damageTakenBonus, getConfig().projectileDamageBonus,
+            getConfig().lingerTicks), this::isProtectedFriendlyOwned);
   }
 
   private double getRadius(int level) {
@@ -491,7 +505,11 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     PlayerRef owner = host().player(ownerId);
     field.clockSounds = preferenceEnabled(owner, CLOCK_SOUNDS);
     field.privateVisuals = preferenceEnabled(owner, PRIVATE_VISUALS);
+    field.zone = openZone(ownerId, center, field.radius(), field.expiresAt());
     TemporalField replaced = addFieldBounded(field);
+    if (replaced != null) {
+      replaced.zone.end(now);
+    }
     if (!Declarations.registered()) {
       field.rig = sandDome(field, now);
     }
@@ -527,18 +545,21 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     PlayerRef owner = host().player(ownerId);
     double radius = getRadius(level);
     int ticks = getDurationTicks(level);
-    long endsAt = System.currentTimeMillis() + ticks * 50L;
+    long now = System.currentTimeMillis();
+    long endsAt = now + ticks * 50L;
+    ChronosFieldDamage.Zone zone = openZone(ownerId, center, radius, endsAt);
     FieldSpec.Builder spec = FieldSpec.builder(AdaptIds.EntityStyles.STASIS, radius)
         .shape(FieldSpec.Shape.SPHERE, radius)
         .lifetimeTicks(ticks)
         .tickScale(0D)
         .args(FxArgs.builder().number("radius", radius).integer("ticks", ticks).number("alpha", 0D).build())
-        .onEnter((Field field, EntityRef entity) -> enterDome(ownerId, owner, entity, endsAt))
-        .onLeave((Field field, EntityRef entity) -> leaveDome(entity));
+        .onEnter((Field field, EntityRef entity) -> enterDome(ownerId, owner, entity, endsAt, zone))
+        .onLeave((Field field, EntityRef entity) -> leaveDome(entity, zone));
     if (owner != null) {
       spec.owner(owner);
     }
     if (FieldPort.current().open(center, spec.build()).isEmpty()) {
+      zone.end(now);
       return;
     }
     if (owner != null && getConfig().playClockSounds && preferenceEnabled(owner, CLOCK_SOUNDS)) {
@@ -560,19 +581,29 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
   }
 
-  private void enterDome(UUID ownerId, @Nullable PlayerRef owner, EntityRef entity, long endsAt) {
-    int remaining = (int) Math.max(1L, (endsAt - System.currentTimeMillis()) / 50L);
-    if (entity instanceof PlayerRef) {
+  private void enterDome(UUID ownerId, @Nullable PlayerRef owner, EntityRef entity, long endsAt,
+                         ChronosFieldDamage.Zone zone) {
+    long now = System.currentTimeMillis();
+    int remaining = (int) Math.max(1L, (endsAt - now) / 50L);
+    if (entity instanceof PlayerRef player) {
+      if (owner != null && !player.uuid().equals(ownerId) && !isProtectedFriendlyOwned(ownerId, player)
+          && canPVP(owner, player.location())) {
+        ChronosFieldDamage.enter(zone, player, now);
+      }
       return;
     }
     if (entity.uuid().equals(ownerId) || entity instanceof LivingRef living
         && (owner == null || isProtectedFriendlyOwned(ownerId, living) || !canPVE(owner, living.location()))) {
       return;
     }
+    if (entity instanceof LivingRef || entity instanceof ProjectileRef) {
+      ChronosFieldDamage.enter(zone, entity, now);
+    }
     ChronosTime.freeze(entity, remaining);
   }
 
-  private void leaveDome(EntityRef entity) {
+  private void leaveDome(EntityRef entity, ChronosFieldDamage.Zone zone) {
+    ChronosFieldDamage.leave(zone, entity, System.currentTimeMillis());
     if (entity instanceof PlayerRef) {
       return;
     }
@@ -681,6 +712,12 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (frozenEntities.remove(entityId) != null) {
       TemporalFreezeRegistry.forget(entityId);
     }
+    ChronosFieldDamage.forget(entityId);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    ChronosFieldDamage.handle(e);
   }
 
   private void sweepStrandedFrozenEntities() {
@@ -829,6 +866,9 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       return;
     }
 
+    if (entity instanceof LivingRef || entity instanceof ProjectileRef) {
+      ChronosFieldDamage.seen(field.zone, entity, now);
+    }
     if (entity instanceof PlayerRef player) {
       applyFieldDebuffs(player, getConfig().slownessAmplifier);
       freezePlayer(player, field.id());
@@ -1493,6 +1533,12 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     @ConfigDoc(value = "Speed in blocks per tick a bomb leaves the hand at; 1.5 is a snowball's.", impact = "Higher values throw the bomb further.")
     double thrownVelocity = 1.5;
+    @ConfigDoc(value = "Extra damage enemies inside the field take from every source, as a fraction; overlapping fields do not stack.", impact = "0.25 means +25%; 0 turns it off.")
+    double damageTakenBonus = 0.25;
+    @ConfigDoc(value = "Extra damage a projectile deals to an enemy of the thrower once it has been inside the field, as a fraction; applies to its first hit.", impact = "0.25 means +25%; 0 turns it off.")
+    double projectileDamageBonus = 0.25;
+    @ConfigDoc(value = "Ticks enemies keep the damage taken bonus after the field ends or they leave it.", impact = "Higher values leave a longer window to follow up.")
+    int lingerTicks = 30;
 
     public Config() {
       baseCost = 5;
@@ -1507,6 +1553,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     private boolean clockSounds = true;
     private boolean privateVisuals;
     private volatile ChronosSandDome rig;
+    private volatile ChronosFieldDamage.Zone zone;
     private final Loc center;
     private final double radius;
     private final long expiresAt;

@@ -3684,6 +3684,9 @@ description = "Wytworzona bomba czasowa tworząca pole temporalne, które spowal
 lore1 = "Promień pola czasowego"
 lore2 = "Czas trwania pola czasowego"
 lore3 = "Czas odnowienia bomby"
+lore4 = "Otrzymywane obrażenia w polu"
+lore5 = "Obrażenia pocisków z pola"
+lore6 = "Utrzymanie po polu"
 lore = ["Promień pola czasowego", "Czas trwania pola czasowego", "Czas odnowienia bomby"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Bańka stazy, która zatrzymuje pociski w powietrzu i unieruchami
 lore1 = "Promień pola stazy"
 lore2 = "Czas trwania pola stazy"
 lore3 = "Czas odnowienia"
+lore4 = "Otrzymywane obrażenia w polu"
+lore5 = "Obrażenia pocisków z pola"
+lore6 = "Utrzymanie po polu"
 lore = ["Promień pola stazy", "Czas trwania pola stazy", "Czas odnowienia"]
 lore_cost_shard = "Zużywa odłamek ametystu przy użyciu"
 
@@ -34776,6 +34782,9 @@ lore2 = "Czas trwania pola"
 lore3 = "Czas unieruchomienia"
 lore4 = "Czas odnowienia rzutu"
 lore5 = "Przerwa po polu"
+lore6 = "Otrzymywane obrażenia w polu"
+lore7 = "Obrażenia pocisków z pola"
+lore8 = "Utrzymanie po polu"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Skradaj się i wydobywaj rudę"

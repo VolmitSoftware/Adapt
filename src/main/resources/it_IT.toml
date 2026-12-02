@@ -3684,6 +3684,9 @@ description = "Una bomba crono fabbricata che crea un campo temporale, rallentan
 lore1 = "Raggio del campo temporale"
 lore2 = "Durata del campo temporale"
 lore3 = "Tempo di recupero della bomba"
+lore4 = "Danni subiti nel campo"
+lore5 = "Danni dei proiettili dal campo"
+lore6 = "Persistenza dopo il campo"
 lore = ["Raggio del campo temporale", "Durata del campo temporale", "Tempo di recupero della bomba"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Una bolla di stasi che blocca a mezz'aria i proiettili e immobili
 lore1 = "Raggio del campo di stasi"
 lore2 = "Durata del campo di stasi"
 lore3 = "Tempo di recupero"
+lore4 = "Danni subiti nel campo"
+lore5 = "Danni dei proiettili dal campo"
+lore6 = "Persistenza dopo il campo"
 lore = ["Raggio del campo di stasi", "Durata del campo di stasi", "Tempo di ricarica"]
 lore_cost_shard = "Consuma il frammento di ametista all'attivazione"
 
@@ -34776,6 +34782,9 @@ lore2 = "Durata del campo"
 lore3 = "Durata dell'immobilizzazione"
 lore4 = "Tempo di recupero del lancio"
 lore5 = "Pausa dopo un campo"
+lore6 = "Danni subiti nel campo"
+lore7 = "Danni dei proiettili dal campo"
+lore8 = "Persistenza dopo il campo"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Accovacciati e scava un minerale"

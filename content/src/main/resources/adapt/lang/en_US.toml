@@ -3304,6 +3304,9 @@ lore2 = "Field Duration"
 lore3 = "Root Duration"
 lore4 = "Throw Cooldown"
 lore5 = "Break After a Field"
+lore6 = "Damage Taken in Field"
+lore7 = "Projectile Damage from Field"
+lore8 = "Bonus Linger After Field"
 name = "Frozen Moment"
 description = "A stasis field you can throw; your hits inside it root targets."
 usage = "Sneak + right-click with an amethyst shard."
@@ -4674,6 +4677,9 @@ usage = "Right-click with the bomb to throw it."
 lore1 = "Temporal field radius"
 lore2 = "Temporal field duration"
 lore3 = "Bomb cooldown"
+lore4 = "Damage taken in field"
+lore5 = "Projectile damage from field"
+lore6 = "Bonus linger after field"
 lore = ["Temporal field radius", "Temporal field duration", "Bomb cooldown"]
 
 [chronos.temporal_echo]
@@ -4691,6 +4697,9 @@ usage = "Sneak + right-click with an amethyst shard."
 lore1 = "Stasis field radius"
 lore2 = "Stasis field duration"
 lore3 = "Cooldown"
+lore4 = "Damage taken in field"
+lore5 = "Projectile damage from field"
+lore6 = "Bonus linger after field"
 lore = ["Stasis field radius", "Stasis field duration", "Cooldown"]
 lore_cost_shard = "Consumes the amethyst shard on cast"
 
@@ -6881,10 +6890,10 @@ lore = ["Regeneration Level While Wet", "Damage Reduction While Wet"]
 name = "Storm Strike"
 description = "While rain falls on you or you are in water, your melee and trident hits call lightning: the first hit on each target, then every few hits. Thunderstorms strike harder and more often."
 lore1 = "Lightning Damage"
-lore2 = "Hits Between Strikes"
+lore2 = "Hits per Strike"
 lore3 = "Lightning Damage in a Thunderstorm"
-lore4 = "Hits Between Strikes in a Thunderstorm"
-lore = ["Lightning Damage", "Hits Between Strikes", "Lightning Damage in a Thunderstorm", "Hits Between Strikes in a Thunderstorm"]
+lore4 = "Hits per Strike in a Thunderstorm"
+lore = ["Lightning Damage", "Hits per Strike", "Lightning Damage in a Thunderstorm", "Hits per Strike in a Thunderstorm"]
 
 [seaborn.rain_fed]
 name = "Rain-Fed"

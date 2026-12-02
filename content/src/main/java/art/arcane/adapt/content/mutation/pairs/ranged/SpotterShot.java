@@ -76,7 +76,7 @@ public final class SpotterShot extends PairAbility<SpotterShot.Config> {
       LivingRef foe = golem.target();
       if (foe != null && foe.isValid() && !foe.isDead() && !foe.uuid().equals(player.uuid()) && canDamageTarget(player, foe)) {
         double turn = Math.toRadians(getConfig().heartseekerTurnDegrees * byLevel(getConfig().turnShareByLevel, use.level()));
-        seekers.track(ArrowShots.arrow(shot), foe, turn, getConfig().seekTicks, getConfig().seekRange);
+        seekers.track(ArrowShots.arrow(shot), foe, turn, getConfig().seekTicks, getConfig().seekRange, this);
         return Outcome.INSTANT;
       }
     }

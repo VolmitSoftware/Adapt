@@ -3684,6 +3684,9 @@ description = "Varlıkları yavaşlatan ve mermileri donduran zamansal bir alan 
 lore1 = "Zamansal alan yarıçapı"
 lore2 = "Zamansal alan süresi"
 lore3 = "Bomba bekleme süresi"
+lore4 = "Alanda alınan hasar"
+lore5 = "Alandan geçen mermi hasarı"
+lore6 = "Alan sonrası kalıcılık"
 lore = ["Zamansal alan yarıçapı", "Zamansal alan süresi", "Bomba bekleme süresi"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Mermileri havada donduran ve içindeki yaratıkları kilitleyen b
 lore1 = "Durgunluk alanı yarıçapı"
 lore2 = "Durgunluk alanı süresi"
 lore3 = "Bekleme süresi"
+lore4 = "Alanda alınan hasar"
+lore5 = "Alandan geçen mermi hasarı"
+lore6 = "Alan sonrası kalıcılık"
 lore = ["Staz alanı yarıçapı", "Staz alanı süresi", "Bekleme süresi"]
 lore_cost_shard = "Kullanıldığında ametist parçasını tüketir"
 
@@ -34776,6 +34782,9 @@ lore2 = "Alan Süresi"
 lore3 = "Sabitleme Süresi"
 lore4 = "Fırlatma Bekleme Süresi"
 lore5 = "Alan Sonrası Ara"
+lore6 = "Alanda alınan hasar"
+lore7 = "Alandan geçen mermi hasarı"
+lore8 = "Alan sonrası kalıcılık"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Eğil ve bir cevher kaz"

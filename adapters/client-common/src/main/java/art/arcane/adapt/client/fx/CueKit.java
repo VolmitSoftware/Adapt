@@ -235,6 +235,11 @@ public final class CueKit {
         return attached;
     }
 
+    /** Network id of the entity this cue follows, or -1 without one. */
+    public int entityId() {
+        return entityId;
+    }
+
     /** How far through its lifetime the cue is, 0 on the first tick and 1 on the last. */
     public double progress() {
         return lifetime <= 1 ? 1.0D : Math.min(1.0D, (double) age / (lifetime - 1));

@@ -18,6 +18,7 @@ import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.ranged.SeekTrail;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -172,6 +173,7 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
         flight.arcDirection, position.distance(flight.arcOrigin), flight.arcActive);
     flight.arcActive = turn.arcActive();
     HeartseekerGuidance.fly(arrow, turn.direction(), flight.speed);
+    SeekTrail.hold(this, arrow);
     AdaptApi.scheduler().runEntity(arrow, () -> steer(flight), 1);
   }
 

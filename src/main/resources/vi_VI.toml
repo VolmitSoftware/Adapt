@@ -3684,6 +3684,9 @@ description = "Một quả bom thời gian chế tạo được, tạo vùng th�
 lore1 = "Bán kính trường thời không"
 lore2 = "Thời lượng trường thời không"
 lore3 = "Thời gian hồi bom"
+lore4 = "Sát thương nhận trong trường"
+lore5 = "Sát thương đạn từ trường"
+lore6 = "Kéo dài sau trường"
 lore = ["Bán kính trường thời không", "Thời lượng trường thời không", "Thời gian hồi bom"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Một bong bóng đình trệ đóng băng đạn giữa không t
 lore1 = "Bán kính vùng đình trệ"
 lore2 = "Thời lượng vùng đình trệ"
 lore3 = "Thời Gian Hồi Chiêu"
+lore4 = "Sát thương nhận trong trường"
+lore5 = "Sát thương đạn từ trường"
+lore6 = "Kéo dài sau trường"
 lore = ["Bán kính vùng đình trệ", "Thời lượng vùng đình trệ", "Thời Gian Hồi Chiêu"]
 lore_cost_shard = "Tiêu hao mảnh thạch anh tím khi dùng"
 
@@ -34776,6 +34782,9 @@ lore2 = "Thời Lượng Trường"
 lore3 = "Thời Lượng Giữ Chân"
 lore4 = "Thời Gian Hồi Ném"
 lore5 = "Khoảng Nghỉ Sau Trường"
+lore6 = "Sát thương nhận trong trường"
+lore7 = "Sát thương đạn từ trường"
+lore8 = "Kéo dài sau trường"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Cúi người và đào quặng"

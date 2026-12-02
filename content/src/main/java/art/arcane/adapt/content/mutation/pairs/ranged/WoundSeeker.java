@@ -93,7 +93,7 @@ public final class WoundSeeker extends PairAbility<WoundSeeker.Config> {
     if (best == null) {
       return Outcome.MISSED;
     }
-    seekers.track(ArrowShots.arrow(shot), best, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range);
+    seekers.track(ArrowShots.arrow(shot), best, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range, this);
     if (!RangedFidelity.outline(player, "wound", best, new Rgb(120, 30, 40), getConfig().seekTicks)) {
       fx(best, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).burst(Particles.DAMAGE_INDICATOR, 3, 0.3D);
     }

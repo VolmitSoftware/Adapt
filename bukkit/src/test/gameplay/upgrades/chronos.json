@@ -20,7 +20,7 @@
       "class": "FrozenMoment",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/upgraded/FrozenMoment.java",
       "fuses": ["adapt:chronos/stasis_field", "adapt:chronos/time_bomb", "adapt:chronos/aberrant_touch"],
-      "triggers": ["PlayerQuitEvent", "EntityRemoveEvent", "PlayerInteractEvent", "ProjectileHitEvent", "EntityDamageByEntityEvent"]
+      "triggers": ["PlayerQuitEvent", "EntityRemoveEvent", "PlayerInteractEvent", "ProjectileHitEvent", "EntityDamageByEntityEvent", "EntityDamageEvent"]
     }
   ]
 }

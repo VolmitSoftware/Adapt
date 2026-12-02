@@ -3680,6 +3680,9 @@ description = "Une bombe chrono fabriquée qui crée un champ temporel, ralentis
 lore1 = "Rayon du champ temporel"
 lore2 = "Durée du champ temporel"
 lore3 = "Temps de recharge de la bombe"
+lore4 = "Dégâts subis dans le champ"
+lore5 = "Dégâts des projectiles du champ"
+lore6 = "Persistance après le champ"
 lore = ["Rayon du champ temporel", "Durée du champ temporel", "Temps de recharge de la bombe"]
 
 [adapt.chronos.temporal_echo]
@@ -3697,6 +3700,9 @@ description = "Une bulle de stase qui fige les projectiles en l'air et immobilis
 lore1 = "Rayon du champ de stase"
 lore2 = "Durée du champ de stase"
 lore3 = "Temps de recharge"
+lore4 = "Dégâts subis dans le champ"
+lore5 = "Dégâts des projectiles du champ"
+lore6 = "Persistance après le champ"
 lore = ["Rayon du champ de stase", "Durée du champ de stase", "Temps de recharge"]
 lore_cost_shard = "Consomme l'éclat d'améthyste à l'activation"
 
@@ -34772,6 +34778,9 @@ lore2 = "Durée du champ"
 lore3 = "Durée d'enracinement"
 lore4 = "Temps de recharge du lancer"
 lore5 = "Pause après un champ"
+lore6 = "Dégâts subis dans le champ"
+lore7 = "Dégâts des projectiles du champ"
+lore8 = "Persistance après le champ"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Accroupissez-vous et minez un minerai"

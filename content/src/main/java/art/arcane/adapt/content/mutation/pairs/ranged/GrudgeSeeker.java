@@ -97,7 +97,7 @@ public final class GrudgeSeeker extends PairAbility<GrudgeSeeker.Config> {
         || attacker.location().distanceSquared(player.location()) > range * range || !canDamageTarget(player, attacker)) {
       return Outcome.MISSED;
     }
-    seekers.track(ArrowShots.arrow(shot), attacker, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range);
+    seekers.track(ArrowShots.arrow(shot), attacker, Math.toRadians(getConfig().turnDegreesPerTick), getConfig().seekTicks, range, this);
     if (!RangedFidelity.outline(player, "grudge", attacker, new Rgb(220, 80, 60), getConfig().seekTicks)) {
       fx(attacker, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(player).burst(Particles.ANGRY_VILLAGER, 3, 0.3D);
     }

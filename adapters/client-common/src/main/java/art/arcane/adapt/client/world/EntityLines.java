@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Line segments that follow live entities: the trails behind bolts and the streak a homing bolt is drawn as. ENTITY marks
- * are glow outlines, never boxes.
+ * Line segments that follow live entities: the trails behind bolts, and the streak a homing bolt or a steered arrow
+ * carrying the seek trail is drawn as. ENTITY marks are glow outlines, never boxes.
  */
 final class EntityLines {
     private static final int TRAIL_COLOR = 0xFFFFFF;
@@ -31,8 +31,20 @@ final class EntityLines {
 
     private static void trails(List<double[]> lines, ClientLevel level, float partialTick) {
         Set<Integer> seen = new HashSet<>();
+        Set<Integer> seeking = SeekTrails.advance(level.getGameTime());
         for (Entity entity : level.entitiesForRendering()) {
-            if (!(entity instanceof AdaptBolt) || entity.isRemoved()) {
+            if (entity.isRemoved()) {
+                continue;
+            }
+            if (!seeking.isEmpty() && seeking.contains(entity.getId())) {
+                seen.add(entity.getId());
+                net.minecraft.world.phys.Vec3 last = entity.getPosition(0.0F);
+                net.minecraft.world.phys.Vec3 head = entity.getPosition(partialTick);
+                SeekTrails.draw(lines, entity.getId(), new art.arcane.adapt.platform.value.Vec3(last.x, last.y, last.z),
+                        new art.arcane.adapt.platform.value.Vec3(head.x, head.y, head.z));
+                continue;
+            }
+            if (!(entity instanceof AdaptBolt)) {
                 continue;
             }
             seen.add(entity.getId());

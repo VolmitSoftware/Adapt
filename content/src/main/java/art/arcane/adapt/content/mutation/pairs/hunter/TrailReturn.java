@@ -70,7 +70,7 @@ public final class TrailReturn extends PairAbility<TrailReturn.Config> {
     }
     double speed = Math.max(getConfig().minSpeed, projectile.velocity().length());
     HeartseekerGuidance.fly(projectile, to, speed);
-    HeartseekerGuidance.home(projectile, prey, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
+    HeartseekerGuidance.home(this, projectile, prey, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
   }
 
   @ConfigDescription("Shots Mirror Guard sends back bend toward the nearest mob on your blood trail.")

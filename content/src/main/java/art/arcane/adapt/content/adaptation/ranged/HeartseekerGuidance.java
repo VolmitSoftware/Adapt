@@ -75,8 +75,14 @@ public final class HeartseekerGuidance {
     arrow.setVelocity(normalized.multiply(speed));
   }
 
-  /** Draws {@code accent} for {@code owner} once where the arrow flies; null draws nothing. */
-  public static void accent(ContentComponent owner, ProjectileRef arrow, @Nullable ParticleSpec accent) {
+  /**
+   * Keeps {@code owner}'s {@link SeekTrail} on the arrow; where no client draws it, draws {@code accent} once where the
+   * arrow flies instead. A null accent draws nothing.
+   */
+  public static void trail(ContentComponent owner, ProjectileRef arrow, @Nullable ParticleSpec accent) {
+    if (SeekTrail.hold(owner, arrow)) {
+      return;
+    }
     PlayerRef shooter = arrow.shooter() instanceof PlayerRef player ? player : null;
     if (accent == null || !Fx.particlesAllowed(owner, FxKind.AESTHETIC, shooter)) {
       return;
@@ -87,16 +93,18 @@ public final class HeartseekerGuidance {
 
   /**
    * Bends the fired arrow itself toward the middle of {@code target} by up to {@code degreesPerTick} a tick for
-   * {@code ticks}, flying at {@code speed} and facing along its flight. It stops once the arrow strikes or lands, or
-   * either one is gone.
+   * {@code ticks}, flying at {@code speed}, facing along its flight and drawn as {@code owner}'s {@link SeekTrail}. It
+   * stops once the arrow strikes or lands, or either one is gone.
    */
-  public static void home(ProjectileRef arrow, EntityRef target, double degreesPerTick, int ticks, double speed) {
+  public static void home(ContentComponent owner, ProjectileRef arrow, EntityRef target, double degreesPerTick,
+                          int ticks, double speed) {
     if (ticks > 0) {
-      AdaptApi.scheduler().runEntity(arrow, () -> homeStep(arrow, target, degreesPerTick, ticks, speed), 1L);
+      AdaptApi.scheduler().runEntity(arrow, () -> homeStep(owner, arrow, target, degreesPerTick, ticks, speed), 1L);
     }
   }
 
-  private static void homeStep(ProjectileRef arrow, EntityRef target, double degreesPerTick, int ticks, double speed) {
+  private static void homeStep(ContentComponent owner, ProjectileRef arrow, EntityRef target, double degreesPerTick,
+                               int ticks, double speed) {
     if (!arrow.isValid() || arrow.isDead() || arrow.isInBlock() || arrow.isOnGround() || !target.isValid()
         || target.isDead() || !target.world().uid().equals(arrow.world().uid())
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(target))) {
@@ -115,7 +123,8 @@ public final class HeartseekerGuidance {
           HOMING_LUNGE_RADIUS);
       fly(arrow, HeartseekerFlightMath.turnTowards(current, toTarget, Math.toRadians(turnDegrees)), speed);
     }
-    home(arrow, target, degreesPerTick, ticks - 1, speed);
+    SeekTrail.hold(owner, arrow);
+    home(owner, arrow, target, degreesPerTick, ticks - 1, speed);
   }
 
   /**

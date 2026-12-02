@@ -40,7 +40,8 @@ import java.util.function.Supplier;
 
 /**
  * Stasis Field's bubble: while it lasts, projectiles inside hang frozen and creatures inside are slowed and kept from
- * jumping; when it ends the projectiles fall or vanish.
+ * jumping; when it ends the projectiles fall or vanish. Enemies inside and the projectiles it held take the field
+ * damage bonus of {@link ChronosFieldDamage}.
  */
 public final class ChronosStasis {
   /** How many times its own time a bubble can be stretched to by {@link #extend}. */
@@ -94,7 +95,8 @@ public final class ChronosStasis {
   /** The field's behaviour, read on every pulse. Values are clamped to safe ranges. */
   public record Tuning(boolean removeProjectilesOnExpire, int slownessAmplifier, int jumpLockAmplifier,
                        int effectRefreshTicks, long pulseIntervalMillis, int outlineParticleCount,
-                       long outlineRefreshMillis) {
+                       long outlineRefreshMillis, double damageTakenBonus, double projectileDamageBonus,
+                       int lingerTicks) {
   }
 
   public ChronosStasis(Adaptation<?> owner, Supplier<Tuning> tuning) {
@@ -115,10 +117,15 @@ public final class ChronosStasis {
       return null;
     }
 
+    Tuning tuned = tuning.get();
+    ChronosFieldDamage.Zone zone = ChronosFieldDamage.open(ownerId, center, radius, expiresAt,
+        ChronosFieldDamage.Bonus.of(tuned.damageTakenBonus(), tuned.projectileDamageBonus(), tuned.lingerTicks()),
+        this::isShieldedTarget);
     StasisBubble bubble = new StasisBubble(bubbleId, generation, ownerId, player, center, radius, expiresAt, now, 0L,
-        lifecycle.get());
+        lifecycle.get(), zone);
     bubbles.put(bubbleId, bubble);
     if (!coordinator.activate(bubbleId, generation)) {
+      zone.end(now);
       bubbles.remove(bubbleId, bubble);
       coordinator.remove(bubbleId, generation);
       return null;
@@ -146,7 +153,7 @@ public final class ChronosStasis {
         .owner(bubble.owner)
         .tickScale(0D)
         .onEnter((Field field, EntityRef entity) -> freezeReal(bubble, entity, false))
-        .onLeave((Field field, EntityRef entity) -> leaveReal(entity))
+        .onLeave((Field field, EntityRef entity) -> leaveReal(bubble, entity))
         .args(FxArgs.builder().number("alpha", 0D).build())
         .build();
     bubble.real = FieldPort.current().open(bubble.center, spec).orElse(null);
@@ -174,6 +181,7 @@ public final class ChronosStasis {
       }
       long room = bubble.openedAt + (bubble.firstMillis * EXTEND_ROOM) - 50L;
       bubble.expiresAt = Math.min(room, bubble.expiresAt + Math.max(0, ticks) * 50L);
+      bubble.zone.extendTo(bubble.expiresAt);
       Field field = bubble.real;
       if (field != null) {
         for (EntityRef entity : field.inside()) {
@@ -189,12 +197,19 @@ public final class ChronosStasis {
     if (!isBubbleCurrent(bubble)) {
       return;
     }
-    if (entity instanceof PlayerRef) {
+    if (entity instanceof PlayerRef player) {
+      if (!player.uuid().equals(bubble.ownerId) && !isShieldedTarget(bubble.ownerId, player)
+          && owner.canPVP(bubble.owner, player.location())) {
+        ChronosFieldDamage.enter(bubble.zone, player, System.currentTimeMillis());
+      }
       return;
     }
     if (entity instanceof LivingRef living && (isShieldedTarget(bubble.ownerId, living)
         || !owner.canPVE(bubble.owner, living.location()))) {
       return;
+    }
+    if (entity instanceof LivingRef || entity instanceof ProjectileRef) {
+      ChronosFieldDamage.enter(bubble.zone, entity, System.currentTimeMillis());
     }
     int remaining = (int) Math.max(1L, (bubble.expiresAt - System.currentTimeMillis()) / 50L);
     if (TimePort.current().scale(entity, 0D, remaining) && entity instanceof ProjectileRef) {
@@ -203,7 +218,8 @@ public final class ChronosStasis {
     }
   }
 
-  private void leaveReal(EntityRef entity) {
+  private void leaveReal(StasisBubble bubble, EntityRef entity) {
+    ChronosFieldDamage.leave(bubble.zone, entity, System.currentTimeMillis());
     if (entity instanceof PlayerRef) {
       return;
     }
@@ -224,7 +240,7 @@ public final class ChronosStasis {
     boolean remove = tuning.get().removeProjectilesOnExpire();
     for (EntityRef entity : field.inside()) {
       AdaptApi.scheduler().runEntity(entity, () -> {
-        leaveReal(entity);
+        leaveReal(bubble, entity);
         if (remove && entity instanceof ProjectileRef && entity.isValid()) {
           entity.remove();
         }
@@ -272,6 +288,7 @@ public final class ChronosStasis {
     for (StasisBubbleCoordinator.Lease lease : coordinator.removeOwner(player.uuid())) {
       StasisBubble bubble = bubbles.remove(lease.bubbleId());
       if (bubble != null && bubble.generation == lease.generation()) {
+        bubble.zone.end(System.currentTimeMillis());
         closeDome(bubble, false);
         closeReal(bubble);
         releaseBubbleProjectiles(bubble);
@@ -293,7 +310,9 @@ public final class ChronosStasis {
     acceptingCasts.set(false);
     lifecycle.incrementAndGet();
     coordinator.clear();
+    long now = System.currentTimeMillis();
     for (StasisBubble bubble : bubbles.values()) {
+      bubble.zone.end(now);
       closeDome(bubble, false);
       closeReal(bubble);
     }
@@ -380,7 +399,7 @@ public final class ChronosStasis {
     for (EntityRef entity : world.entitiesIn(
         Box.around(center.position(), radius, radius, radius),
         candidate -> candidate instanceof ProjectileRef
-            || (candidate instanceof LivingRef && !(candidate instanceof PlayerRef)))) {
+            || (candidate instanceof LivingRef && !candidate.uuid().equals(bubble.ownerId)))) {
       if (inspected >= HARD_MAX_INSPECTIONS_PER_BUBBLE
           || handoffs >= HARD_MAX_INITIAL_HANDOFFS_PER_BUBBLE
           || !workBudget.tryInspection()) {
@@ -409,7 +428,7 @@ public final class ChronosStasis {
       freezeProjectileOwned(bubble, projectile);
       return;
     }
-    if (!(entity instanceof LivingRef living) || living instanceof PlayerRef
+    if (!(entity instanceof LivingRef living) || living.uuid().equals(bubble.ownerId)
         || isShieldedTarget(bubble.ownerId, living)) {
       return;
     }
@@ -423,7 +442,8 @@ public final class ChronosStasis {
 
   private void validateLivingTargetOwnerOwned(StasisBubble bubble, LivingTargetSnapshot target) {
     if (!isBubbleCurrent(bubble) || !bubble.owner.isOnline()
-        || !owner.canPVE(bubble.owner, target.location)) {
+        || !(target.entity instanceof PlayerRef ? owner.canPVP(bubble.owner, target.location)
+        : owner.canPVE(bubble.owner, target.location))) {
       return;
     }
     if (!workBudget.tryEntityHandoff()) {
@@ -439,6 +459,10 @@ public final class ChronosStasis {
       return;
     }
 
+    ChronosFieldDamage.seen(bubble.zone, living, System.currentTimeMillis());
+    if (living instanceof PlayerRef) {
+      return;
+    }
     int refreshTicks = getEffectRefreshTicks();
     if (refreshTicks <= 0) {
       return;
@@ -475,6 +499,7 @@ public final class ChronosStasis {
     }
 
     frozenByBubble.computeIfAbsent(bubble.id, ignored -> ConcurrentHashMap.newKeySet()).add(projectileId);
+    ChronosFieldDamage.seen(bubble.zone, projectile, System.currentTimeMillis());
     frozenAuditQueue.add(projectileId);
     projectile.setPersistent(false);
     projectile.setGravity(false);
@@ -490,7 +515,7 @@ public final class ChronosStasis {
     }
   }
 
-  private boolean isShieldedTarget(UUID ownerId, LivingRef target) {
+  private boolean isShieldedTarget(UUID ownerId, EntityRef target) {
     return owner.isProtectedFriendlyOwned(ownerId, target)
         || Minions.isMinion(target);
   }
@@ -499,6 +524,7 @@ public final class ChronosStasis {
     if (!coordinator.remove(bubble.id, bubble.generation)) {
       return;
     }
+    bubble.zone.end(System.currentTimeMillis());
     bubbles.remove(bubble.id, bubble);
     closeDome(bubble, showFx);
     closeReal(bubble);
@@ -736,10 +762,11 @@ public final class ChronosStasis {
     private volatile Field real;
     private volatile Anchor look;
     private volatile ShellRig dome;
+    private final ChronosFieldDamage.Zone zone;
 
     private StasisBubble(UUID id, long generation, UUID ownerId, PlayerRef owner,
                          Loc center, double radius, long expiresAt,
-                         long nextPulseAt, long nextVisualAt, long lifecycleToken) {
+                         long nextPulseAt, long nextVisualAt, long lifecycleToken, ChronosFieldDamage.Zone zone) {
       this.id = id;
       this.generation = generation;
       this.ownerId = ownerId;
@@ -753,6 +780,7 @@ public final class ChronosStasis {
       this.nextPulseAt = nextPulseAt;
       this.nextVisualAt = nextVisualAt;
       this.lifecycleToken = lifecycleToken;
+      this.zone = zone;
     }
   }
 

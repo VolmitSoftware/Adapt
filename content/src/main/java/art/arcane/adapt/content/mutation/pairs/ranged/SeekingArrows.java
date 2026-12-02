@@ -23,17 +23,20 @@ final class SeekingArrows {
   private static final int LIMIT = 64;
   private final Map<UUID, Seek> seeking = new ConcurrentHashMap<>();
 
-  /** Steers {@code arrow} toward {@code target} by up to {@code turnRadians} a tick for {@code ticks}, within {@code range}. */
-  void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range) {
-    track(arrow, target, turnRadians, ticks, range, null, null);
+  /**
+   * Steers {@code arrow} toward {@code target} by up to {@code turnRadians} a tick for {@code ticks}, within
+   * {@code range}, drawn as {@code owner}'s seek trail.
+   */
+  void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range, ContentComponent owner) {
+    track(arrow, target, turnRadians, ticks, range, owner, null);
   }
 
   /**
-   * As {@link #track(ProjectileRef, LivingRef, double, int, double)}; {@code accent} marks the arrow's path for
-   * {@code owner}.
+   * As {@link #track(ProjectileRef, LivingRef, double, int, double, ContentComponent)}; where no client draws the seek
+   * trail, {@code accent} marks the arrow's path.
    */
   void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range,
-             @Nullable ContentComponent owner, @Nullable ParticleSpec accent) {
+             ContentComponent owner, @Nullable ParticleSpec accent) {
     if (seeking.size() < LIMIT) {
       seeking.put(arrow.uuid(), new Seek(arrow, target, turnRadians, AdaptApi.clock().tick() + ticks, range * range,
           arrow.velocity().length(), owner, accent));
@@ -80,9 +83,7 @@ final class SeekingArrows {
       return;
     }
     HeartseekerGuidance.fly(arrow, turn(velocity.normalize(), aim.normalize(), seek.turnRadians()), speed);
-    if (seek.owner() != null) {
-      HeartseekerGuidance.accent(seek.owner(), arrow, seek.accent());
-    }
+    HeartseekerGuidance.trail(seek.owner(), arrow, seek.accent());
   }
 
   /** {@code from} turned toward {@code to} by at most {@code maxRadians}; both are unit vectors. */
@@ -97,6 +98,6 @@ final class SeekingArrows {
   }
 
   private record Seek(ProjectileRef arrow, LivingRef target, double turnRadians, long untilTick, double rangeSquared,
-                      double launchSpeed, @Nullable ContentComponent owner, @Nullable ParticleSpec accent) {
+                      double launchSpeed, ContentComponent owner, @Nullable ParticleSpec accent) {
   }
 }

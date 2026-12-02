@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.SeekTrails;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -22,7 +23,7 @@ final class RangedHitCues {
         nocks(cues);
     }
 
-    /** Heartseeker's lock, pass-through and lost-target beats, and Piercing's streak. */
+    /** Heartseeker's lock, pass-through and lost-target beats, the steered-arrow streak, and Piercing's streak. */
     private static void seeker(CueSet cues) {
         cues.cue("seeker_lock", 12, (CueKit k) -> {
             if (k.at(6)) {
@@ -43,6 +44,7 @@ final class RangedHitCues {
                 k.sound("minecraft:block.note_block.flute", 0.4D, block ? 0.8D : 0.7D);
             }
         });
+        cues.cue("seek_trail", 1, RangedHitCues::seekTrail);
         cues.cue("pierce_streak", 16, (CueKit k) -> {
             if (k.at(0)) {
                 int hits = Math.max(3, k.integer("hits", 3));
@@ -54,6 +56,11 @@ final class RangedHitCues {
                 k.sound("minecraft:block.rooted_dirt.step", 0.5D, 0.8D);
             }
         });
+    }
+
+    /** A steered arrow drawn as its streak for as long as the server keeps the cue on it. */
+    static void seekTrail(CueKit k) {
+        SeekTrails.hold(k.entityId());
     }
 
     /** Trajectory Sight: drawing, loosing, a locked preview target and an aimed kill. */

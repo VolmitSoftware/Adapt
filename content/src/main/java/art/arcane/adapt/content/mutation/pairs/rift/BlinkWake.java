@@ -23,7 +23,7 @@ import art.arcane.adapt.platform.value.Loc;
 /** Rift leading Chronos, first ability: each blink or pearl landing leaves a Stasis bubble where you left. */
 public final class BlinkWake extends PairAbility<BlinkWake.Config> {
   private final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
-      getConfig().slownessAmplifier, getConfig().jumpLockAmplifier, 20, 250L, 10, 400L));
+      getConfig().slownessAmplifier, getConfig().jumpLockAmplifier, 20, 250L, 10, 400L, 0D, 0D, 0));
 
   public BlinkWake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));

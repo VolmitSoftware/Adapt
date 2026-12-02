@@ -922,7 +922,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
           return;
         }
         HeartseekerGuidance.fly(arrow, exitDirection, state.speed);
-        updateTrailOwned(state, arrowLocation, now);
+        updateTrailOwned(arrow, state, arrowLocation, now);
         return;
       }
     }
@@ -999,11 +999,11 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     direction = clearDirection;
 
     HeartseekerGuidance.fly(arrow, direction, state.speed);
-    updateTrailOwned(state, arrowLocation, now);
+    updateTrailOwned(arrow, state, arrowLocation, now);
   }
 
-  private void updateTrailOwned(HomingState state, Loc arrowLocation, long now) {
-    if (state.lastTrail != null && state.lastTrail.sameWorld(arrowLocation)
+  private void updateTrailOwned(ProjectileRef arrow, HomingState state, Loc arrowLocation, long now) {
+    if (!SeekTrail.hold(this, arrow) && state.lastTrail != null && state.lastTrail.sameWorld(arrowLocation)
         && Fx.particlesAllowed(this, FxKind.AESTHETIC, state.owner)) {
       drawTrailSegmentOwned(state.lastTrail, arrowLocation);
     }

@@ -3684,6 +3684,9 @@ description = "Een gemaakte tijdbom die een temporeel veld vormt, entiteiten ver
 lore1 = "Temporeel veld radius"
 lore2 = "Temporeel veld duur"
 lore3 = "Bom-herlaadtijd"
+lore4 = "Ontvangen schade in veld"
+lore5 = "Projectielschade uit veld"
+lore6 = "Nawerking na veld"
 lore = ["Temporeel veld radius", "Temporeel veld duur", "Bom-herlaadtijd"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Een stasisbel die projectielen in de lucht bevriest en mobs erin 
 lore1 = "Straal van het stasisveld"
 lore2 = "Duur van het stasisveld"
 lore3 = "Afkoeltijd"
+lore4 = "Ontvangen schade in veld"
+lore5 = "Projectielschade uit veld"
+lore6 = "Nawerking na veld"
 lore = ["Straal van het stasisveld", "Duur van het stasisveld", "Hersteltijd"]
 lore_cost_shard = "Verbruikt de amethistscherf bij gebruik"
 
@@ -34776,6 +34782,9 @@ lore2 = "Duur van het veld"
 lore3 = "Duur vastzetten"
 lore4 = "Afkoeltijd worp"
 lore5 = "Pauze na een veld"
+lore6 = "Ontvangen schade in veld"
+lore7 = "Projectielschade uit veld"
+lore8 = "Nawerking na veld"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Sluip en hak een erts"

@@ -39,7 +39,8 @@ import java.util.UUID;
  * Melee and trident hits call lightning while the attacker is wet: the first hit on each target and every few hits
  * after it. The bolt is drawn with particles and sounds and its damage rides on the hit itself, so it starts no fire,
  * charges no creeper, converts no mob, powers no lightning rod and passes every protection and PvP check the hit
- * already passed. Farmed mobs, minions and the attacker's own pets are never struck.
+ * already passed. Any mob the hit can damage is struck; armor stands, minions and the attacker's own pets never are,
+ * and only natural hostile mobs pay XP.
  */
 public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Config> {
   public static final Id ID = Id.adapt("seaborne/storm_strike");
@@ -102,7 +103,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     e.setDamage(e.damage() + damage);
     bolt(attacker, target, thunder);
     addStat(attacker, "seaborne.storm-strike.strikes", 1);
-    if (!(target instanceof PlayerRef) && MobOrigin.paysKillReward(getSkill(), attacker, target)) {
+    if (target.has(EntityTrait.ENEMY) && MobOrigin.paysKillReward(getSkill(), attacker, target)) {
       xp(attacker, target.location(), getConfig().xpPerStrike);
     }
   }
@@ -137,7 +138,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     if (target instanceof PlayerRef) {
       return getConfig().strikePlayers;
     }
-    return target.has(EntityTrait.ENEMY) || getConfig().strikePassiveMobs;
+    return !target.has(EntityTrait.ARMOR_STAND);
   }
 
   /** A lightning bolt that deals no damage of its own on the target, with sparks and a crack at its feet. */
@@ -249,10 +250,8 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     long strikeGapMillis = 600;
     @ConfigDoc(value = "Time a target is remembered after your last hit on it, in milliseconds; after that the next hit counts as the first again.", impact = "Lower values let returning to a target strike again sooner.")
     long targetMemoryMillis = 20000;
-    @ConfigDoc(value = "Seaborne XP for each strike on a natural mob; strikes on players pay none.", impact = "Higher values level Seaborne faster in storms.")
+    @ConfigDoc(value = "Seaborne XP for each strike on a natural hostile mob; strikes on other mobs and players pay none.", impact = "Higher values level Seaborne faster in storms.")
     double xpPerStrike = 4;
-    @ConfigDoc(value = "Whether strikes land on mobs that are not hostile, such as animals, villagers and mobs that only fight back.", impact = "True lets lightning hit passive and neutral mobs.")
-    boolean strikePassiveMobs = false;
     @ConfigDoc(value = "Whether strikes land on other players where PvP is allowed.", impact = "True lets lightning hit players.")
     boolean strikePlayers = false;
 

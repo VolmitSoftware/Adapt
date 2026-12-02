@@ -99,7 +99,7 @@ public final class GolemRicochet extends PairAbility<GolemRicochet.Config> {
       BOUNCES.set(arrow, count);
       HeartseekerGuidance.fly(arrow, foe.location().add(0D, foe.height() * 0.5D, 0D).position()
           .subtract(arrow.location().position()), speed);
-      HeartseekerGuidance.home(arrow, foe, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
+      HeartseekerGuidance.home(this, arrow, foe, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
       cue(from, new FxCue(RangedPairCues.GOLEM_RICOCHET, FxArgs.builder().vector("direction", velocity).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
           (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
       return Outcome.INSTANT;
@@ -113,7 +113,7 @@ public final class GolemRicochet extends PairAbility<GolemRicochet.Config> {
       return Outcome.MISSED;
     }
     arrow.remove();
-    HeartseekerGuidance.home(copy, foe, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
+    HeartseekerGuidance.home(this, copy, foe, getConfig().homeDegreesPerTick, getConfig().homeTicks, speed);
     cue(from, new FxCue(RangedPairCues.GOLEM_RICOCHET, FxArgs.builder().vector("direction", velocity).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
     return Outcome.INSTANT;

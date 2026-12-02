@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -75,6 +78,31 @@ class SpotterShotTest {
       Vec3 heading = arrow.velocity().normalize();
       assertThat((double) arrow.yaw()).isCloseTo(Math.toDegrees(Math.atan2(heading.x(), heading.z())), within(0.5D));
     }
+  }
+
+  @Test
+  void theSteeredArrowCarriesTheSeekTrail() {
+    bench.ability("ranged", "golemancy", AbilitySlot.FIRST, 1);
+    SpotterShot spotter = bench.handler("ranged", "golemancy", AbilitySlot.FIRST, SpotterShot.class);
+    golems.golem(4.5D, 4.5D).setTarget(zombie);
+    List<AdaptEffectEvent> attached = new ArrayList<>();
+    bench.adapt.bus().register(this, AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.ATTACH && RangedFidelity.CUE_SEEK_TRAIL.equals(event.cue())) {
+        attached.add(event);
+      }
+    });
+
+    FakeProjectile arrow = archery.loose();
+    arrow.setOnGround(false);
+    spotter.onTick();
+    bench.advance(1);
+    spotter.onTick();
+    bench.advance(1);
+
+    assertThat(attached).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.entity()).isSameAs(arrow);
+      assertThat(event.owner()).isSameAs(spotter);
+    });
   }
 
   @Test

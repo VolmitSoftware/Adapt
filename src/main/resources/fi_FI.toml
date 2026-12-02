@@ -3684,6 +3684,9 @@ description = "Valmistettu aikapommi, joka luo aikakentän, hidastaa olentoja ja
 lore1 = "Ajallisen kentän säde"
 lore2 = "Ajallisen kentän kesto"
 lore3 = "Pommin jäähyaika"
+lore4 = "Otettu vahinko kentässä"
+lore5 = "Ammusten vahinko kentästä"
+lore6 = "Jälkivaikutus kentän jälkeen"
 lore = ["Ajallisen kentän säde", "Ajallisen kentän kesto", "Pommin jäähyaika"]
 
 [adapt.chronos.temporal_echo]
@@ -3701,6 +3704,9 @@ description = "Pysähdyskupla, joka jäädyttää ammukset ilmaan ja lukitsee si
 lore1 = "Pysähdyskentän säde"
 lore2 = "Pysähdyskentän kesto"
 lore3 = "Palautumisaika"
+lore4 = "Otettu vahinko kentässä"
+lore5 = "Ammusten vahinko kentästä"
+lore6 = "Jälkivaikutus kentän jälkeen"
 lore = ["Pysähdyskentän säde", "Pysähdyskentän kesto", "Latausaika"]
 lore_cost_shard = "Kuluttaa ametistinsirpaleen käytettäessä"
 
@@ -34776,6 +34782,9 @@ lore2 = "Kentän kesto"
 lore3 = "Juurrutuksen kesto"
 lore4 = "Heiton jäähyaika"
 lore5 = "Tauko kentän jälkeen"
+lore6 = "Otettu vahinko kentässä"
+lore7 = "Ammusten vahinko kentästä"
+lore8 = "Jälkivaikutus kentän jälkeen"
 
 [adapt.upgrade.pickaxe.motherlode]
 usage = "Hiivi ja louhi malmia"

@@ -189,7 +189,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
         position.distance(flight.arcOrigin()), flight.arcActive());
     flight.arcActive = turn.arcActive();
     HeartseekerGuidance.fly(arrow, turn.direction(), flight.speed());
-    HeartseekerGuidance.accent(this, arrow, AdaptParticles.SCENT);
+    HeartseekerGuidance.trail(this, arrow, AdaptParticles.SCENT);
     AdaptApi.scheduler().runEntity(arrow, () -> steer(flight), 1);
   }
 

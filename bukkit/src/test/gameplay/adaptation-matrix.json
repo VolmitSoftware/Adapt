@@ -1921,6 +1921,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "EntityRemoveEvent",
         "PlayerInteractEvent",
         "PlayerQuitEvent",
@@ -1974,6 +1975,7 @@
       },
       "triggers": [
         "ChunkEntitiesEvent",
+        "EntityDamageEvent",
         "EntityRemoveEvent",
         "LingeringPotionSplashEvent",
         "PlayerInteractEvent",

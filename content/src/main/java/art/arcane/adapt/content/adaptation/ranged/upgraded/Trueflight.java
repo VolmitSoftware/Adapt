@@ -25,6 +25,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedPreferences;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedTrajectorySight;
 import art.arcane.adapt.content.adaptation.ranged.RicochetHandoff;
+import art.arcane.adapt.content.adaptation.ranged.SeekTrail;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.ranged.TrajectoryInk;
 import art.arcane.adapt.platform.entity.ArrowPickup;
@@ -348,6 +349,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
         flight.arcOrigin(), flight.arcDirection(), position.distance(flight.arcOrigin()), flight.arcActive());
     flight.arcActive(turn.arcActive());
     HeartseekerGuidance.fly(arrow, turn.direction(), flight.speed());
+    SeekTrail.hold(this, arrow);
   }
 
   private void preview(Lock lock) {
