@@ -512,6 +512,55 @@ class PackOffersTest {
   }
 
   @Test
+  void aLoadedPackAnotherPluginDiscardedIsSentAgain() {
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
+    offers.joined(player);
+    runDelayed();
+    offers.status(player, first.id(), PackState.LOADED);
+
+    offers.status(player, first.id(), PackState.DISCARDED);
+
+    assertThat(link.sent).containsExactly("offer " + first.id(), "offer " + first.id());
+    assertThat(viewers.state(player)).contains(PackState.OFFERED);
+    assertThat(players.told).isEmpty();
+  }
+
+  @Test
+  void aPackDiscardedAgainRightAfterIsNotSentUntilTheIntervalPassed() {
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
+    offers.joined(player);
+    runDelayed();
+    offers.status(player, first.id(), PackState.LOADED);
+    offers.status(player, first.id(), PackState.DISCARDED);
+    offers.status(player, first.id(), PackState.LOADED);
+
+    offers.status(player, first.id(), PackState.DISCARDED);
+    assertThat(link.sent).hasSize(2);
+    assertThat(viewers.loaded(player)).isFalse();
+
+    offers.status(player, first.id(), PackState.LOADED);
+    now += PackOffers.RESTORE_MILLIS;
+    offers.status(player, first.id(), PackState.DISCARDED);
+    assertThat(link.sent).hasSize(3);
+  }
+
+  @Test
+  void theDiscardOfAPackAdaptReplacedItselfSendsNothingMore() {
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
+    offers.joined(player);
+    runDelayed();
+    offers.status(player, first.id(), PackState.LOADED);
+    offers.published(first, "http://host.test/abc.zip", PackOffers.Reach.EVERYONE);
+
+    offers.status(player, first.id(), PackState.DISCARDED);
+
+    assertThat(link.sent).containsExactly("offer " + first.id(), "remove " + first.id(), "offer " + first.id());
+  }
+
+  @Test
   void firstOpenWaitsForAMenu() {
     players.joinNudge = false;
     PackOffers offers = offers(PackOffers.Policy.FIRST_OPEN);

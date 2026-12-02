@@ -23,6 +23,9 @@ import java.util.function.LongSupplier;
  * the pack nudges again at most every {@link #NUDGE_MILLIS}: the steps after a decline, else an invitation that offers
  * the pack again. {@link Switches#joinNudge} and {@link Switches#menuNudge} turn those off.
  * <p>
+ * A loaded pack the client discards without Adapt removing it, as when another plugin replaces every server pack, is
+ * sent again, at most once every {@link #RESTORE_MILLIS}.
+ * <p>
  * A pack published for {@link Reach#PRIVATE_NETWORKS} goes only to players connecting from a private network; the
  * others are treated as if no pack were hosted, and are neither offered nor nudged.
  * <p>
@@ -34,6 +37,8 @@ public final class PackOffers {
   static final long READ_RETRY_MILLIS = 500L;
   /** The shortest time between two nudges to one player. */
   static final long NUDGE_MILLIS = 120_000L;
+  /** The shortest time between two sends of a pack the client discarded, so a plugin answering each one cannot loop. */
+  static final long RESTORE_MILLIS = 30_000L;
   private final PackLink link;
   private final PackViewers viewers;
   private final Players players;
@@ -137,6 +142,7 @@ public final class PackOffers {
 
   /** One client report; the platform link delivers these. */
   public synchronized void status(UUID playerId, UUID packId, PackState state) {
+    boolean held = viewers.loaded(playerId);
     if (!viewers.status(playerId, packId, state)) {
       return;
     }
@@ -146,6 +152,10 @@ public final class PackOffers {
     }
     if (players.clientMod(playerId)) {
       withdraw(playerId, session);
+      return;
+    }
+    if (state == PackState.DISCARDED && held) {
+      restore(playerId, session);
       return;
     }
     if (state != PackState.DECLINED || session.declined) {
@@ -276,6 +286,17 @@ public final class PackOffers {
     return switches.required() && !players.optional(playerId);
   }
 
+  /** Sends the pack again after the client discarded it, unless it was sent again lately. */
+  private void restore(UUID playerId, Session session) {
+    long now = clock.getAsLong();
+    if (!eligible(playerId) || session.restored != Long.MIN_VALUE && now - session.restored < RESTORE_MILLIS) {
+      return;
+    }
+    session.restored = now;
+    session.offered = null;
+    offer(playerId, session, true);
+  }
+
   private void withdraw(UUID playerId, Session session) {
     if (session.offered == null) {
       return;
@@ -403,6 +424,7 @@ public final class PackOffers {
     private boolean declined;
     private boolean required;
     private long nudged = Long.MIN_VALUE;
+    private long restored = Long.MIN_VALUE;
     private UUID offered;
     private String url;
   }
