@@ -50,6 +50,8 @@ public class AdaptAdvancement {
   private static final String MISSING_TITLE = "MISSING TITLE";
   private static final Pattern PADDED_FRAME = Pattern.compile("^((?:\u00a7.)*)\\[\\s{2,}(.*?)(?:\u00a7.)*\\s{2,}]$");
   private static final String MISSING_DESCRIPTION = "MISSING DESCRIPTION";
+  /** Width over height of the advancement window's visible area, in advancement cells. */
+  private static final double TAB_ASPECT = 2D;
 
   private String background;
   @Builder.Default
@@ -181,10 +183,92 @@ public class AdaptAdvancement {
         : AdaptCore.platform().host().items().create(getIcon());
   }
 
+  /**
+   * Where each advancement of this tab sits. Every child of the root is a block, its own subtree laid out left to
+   * right; the blocks wrap into rows so the tab comes out about as wide as the advancement window instead of one
+   * tall column. The root is centred to the left of the rows.
+   */
   Map<AdaptAdvancement, LayoutPosition> layoutPositions() {
     Map<AdaptAdvancement, LayoutPosition> positions = new IdentityHashMap<>();
-    assignLayout(positions, new LayoutCursor(), 0);
+    float height = 1F;
+    if (children != null && !children.isEmpty()) {
+      List<LayoutBlock> blocks = new ArrayList<>();
+      for (AdaptAdvancement child : children) {
+        blocks.add(LayoutBlock.of(child));
+      }
+      height = 0F;
+      for (List<LayoutBlock> row : rows(blocks)) {
+        int rowHeight = height(row);
+        int column = 1;
+        for (LayoutBlock block : row) {
+          block.place(positions, 1F + column, 1F + height + (rowHeight - block.height()) / 2F);
+          column += block.width();
+        }
+        height += rowHeight;
+      }
+    }
+    positions.put(this, new LayoutPosition(1F, 1F + (height - 1F) / 2F));
     return positions;
+  }
+
+  /** {@code blocks} wrapped at the row width whose tab is nearest to {@link #TAB_ASPECT}. */
+  private static List<List<LayoutBlock>> rows(List<LayoutBlock> blocks) {
+    int narrowest = 0;
+    int widest = 0;
+    for (LayoutBlock block : blocks) {
+      narrowest = Math.max(narrowest, block.width());
+      widest += block.width();
+    }
+    List<List<LayoutBlock>> best = List.of();
+    double bestError = Double.MAX_VALUE;
+    for (int rowWidth = narrowest; rowWidth <= widest; rowWidth++) {
+      List<List<LayoutBlock>> rows = wrap(blocks, rowWidth);
+      int width = 0;
+      int height = 0;
+      for (List<LayoutBlock> row : rows) {
+        width = Math.max(width, width(row));
+        height += height(row);
+      }
+      double error = Math.abs(Math.log((1D + width) / height / TAB_ASPECT));
+      if (error < bestError) {
+        best = rows;
+        bestError = error;
+      }
+    }
+    return best;
+  }
+
+  private static List<List<LayoutBlock>> wrap(List<LayoutBlock> blocks, int rowWidth) {
+    List<List<LayoutBlock>> rows = new ArrayList<>();
+    List<LayoutBlock> row = new ArrayList<>();
+    int used = 0;
+    for (LayoutBlock block : blocks) {
+      if (!row.isEmpty() && used + block.width() > rowWidth) {
+        rows.add(row);
+        row = new ArrayList<>();
+        used = 0;
+      }
+      row.add(block);
+      used += block.width();
+    }
+    rows.add(row);
+    return rows;
+  }
+
+  private static int width(List<LayoutBlock> row) {
+    int width = 0;
+    for (LayoutBlock block : row) {
+      width += block.width();
+    }
+    return width;
+  }
+
+  private static int height(List<LayoutBlock> row) {
+    int height = 0;
+    for (LayoutBlock block : row) {
+      height = Math.max(height, block.height());
+    }
+    return height;
   }
 
   private String resolveTitle() {
@@ -238,18 +322,36 @@ public class AdaptAdvancement {
       y = (firstChildY + lastChildY) / 2F;
     }
 
-    positions.put(this, new LayoutPosition(1F + depth, 1F + y));
+    cursor.depth = Math.max(cursor.depth, depth);
+    positions.put(this, new LayoutPosition(depth, y));
     return y;
   }
 
   record LayoutPosition(float x, float y) {
   }
 
-  private static final class LayoutCursor {
-    private float nextRow;
+  /** One child of the root with its subtree, laid out from its own corner: columns by depth, a row per leaf. */
+  private record LayoutBlock(Map<AdaptAdvancement, LayoutPosition> positions, int width, int height) {
+    private static LayoutBlock of(AdaptAdvancement advancement) {
+      Map<AdaptAdvancement, LayoutPosition> positions = new IdentityHashMap<>();
+      LayoutCursor cursor = new LayoutCursor();
+      advancement.assignLayout(positions, cursor, 0);
+      return new LayoutBlock(positions, cursor.depth + 1, cursor.nextRow);
+    }
 
-    private float claimRow() {
-      float row = nextRow;
+    private void place(Map<AdaptAdvancement, LayoutPosition> tab, float x, float y) {
+      for (Map.Entry<AdaptAdvancement, LayoutPosition> entry : positions.entrySet()) {
+        tab.put(entry.getKey(), new LayoutPosition(x + entry.getValue().x(), y + entry.getValue().y()));
+      }
+    }
+  }
+
+  private static final class LayoutCursor {
+    private int nextRow;
+    private int depth;
+
+    private int claimRow() {
+      int row = nextRow;
       nextRow++;
       return row;
     }
