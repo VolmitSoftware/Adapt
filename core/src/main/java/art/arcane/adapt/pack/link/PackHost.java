@@ -23,10 +23,12 @@ import java.util.function.LongSupplier;
  * Hands out the URL clients download the pack from. Serving mode runs a small JDK HTTP listener that answers GET and
  * HEAD only on {@code /<random token>/<sha1>.zip}, one route per published artifact; anything else is a 404. A
  * replaced artifact keeps its route for {@link #RETIRED_MILLIS} so downloads already under way finish. External mode
- * opens nothing and returns the operator's URL with {@code {sha1}} filled in.
+ * opens nothing and returns the operator's URL with {@code {sha1}} filled in. A host points at one artifact per slot:
+ * {@link #PACK} is the Adapt pack, and a second slot serves another zip beside it.
  */
 public final class PackHost {
   public static final String SHA1_PLACEHOLDER = "{sha1}";
+  public static final String PACK = "pack";
   static final long RETIRED_MILLIS = 120_000L;
   private static final String WILDCARD = "0.0.0.0";
   private static final int THREADS = 2;
@@ -40,7 +42,7 @@ public final class PackHost {
   private final LongSupplier clock;
   private final SecureRandom random = new SecureRandom();
   private final Map<String, Route> routes = new ConcurrentHashMap<>();
-  private volatile Route current;
+  private final Map<String, Route> current = new ConcurrentHashMap<>();
 
   private PackHost(HttpServer server, ExecutorService executor, String bind, String publicUrl, String externalUrl,
                    LongSupplier clock) {
@@ -86,18 +88,24 @@ public final class PackHost {
   }
 
   /** Makes {@code artifact} the one new offers point at and returns its URL. */
-  public synchronized String publish(PackArtifact artifact) {
+  public String publish(PackArtifact artifact) {
+    return publish(PACK, artifact);
+  }
+
+  /** Makes {@code artifact} the one {@code slot} points at and returns its URL. */
+  public synchronized String publish(String slot, PackArtifact artifact) {
+    Objects.requireNonNull(slot, "slot");
     Objects.requireNonNull(artifact, "artifact");
     if (server == null) {
       return externalUrl.replace(SHA1_PLACEHOLDER, artifact.sha1Hex());
     }
-    Route previous = current;
+    Route previous = current.get(slot);
     if (previous != null && previous.artifact.equals(artifact)) {
       return url(previous);
     }
     Route route = new Route("/" + token() + "/" + artifact.sha1Hex() + ".zip", artifact);
     routes.put(route.path, route);
-    current = route;
+    current.put(slot, route);
     if (previous != null) {
       previous.retiredAt = clock.getAsLong();
     }
@@ -105,10 +113,14 @@ public final class PackHost {
     return url(route);
   }
 
-  /** Stops pointing at any artifact; routes already handed out retire as usual. */
-  public synchronized void withdraw() {
-    Route previous = current;
-    current = null;
+  /** Stops pointing at the Adapt pack; routes already handed out retire as usual. */
+  public void withdraw() {
+    withdraw(PACK);
+  }
+
+  /** Stops {@code slot} pointing at any artifact; routes already handed out retire as usual. */
+  public synchronized void withdraw(String slot) {
+    Route previous = current.remove(slot);
     if (previous != null) {
       previous.retiredAt = clock.getAsLong();
     }
@@ -142,7 +154,7 @@ public final class PackHost {
 
   public synchronized void stop() {
     routes.clear();
-    current = null;
+    current.clear();
     if (server != null) {
       server.stop(0);
       executor.shutdownNow();

@@ -9,6 +9,8 @@ import art.arcane.adapt.api.internal.PackLookViewers;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.client.server.ClientUiService;
+import art.arcane.adapt.pack.neighbor.NeighborPacks;
+import art.arcane.adapt.pack.neighbor.PackBridges;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -29,7 +31,8 @@ import java.util.function.Supplier;
  * The running pack pipeline: takes the artifact from the installed {@link PackSource}, sends players to the released
  * copy while it is that pack (see {@link PackRelease}), else hosts it, exports it, offers it through the installed
  * {@link PackLink} by the {@code pack} config, and tracks who loaded it. With
- * {@code pack.merged} it only exports, and counts any server pack a client loaded. A platform calls {@link #start} once
+ * {@code pack.merged} it only exports, and counts any server pack a client loaded. Unless merged, {@link PackBridges}
+ * keeps Adapt's item art drawing next to other plugins' packs. A platform calls {@link #start} once
  * the core runtime runs and {@link #stop} before it stops.
  */
 public final class PackDelivery {
@@ -37,6 +40,7 @@ public final class PackDelivery {
   public static final String OPTIONAL_PERMISSION = "adapt.pack.optional";
   static final String UNHOSTED = "pack.serve is false and pack.externalUrl is blank, so the Adapt pack is not offered to "
       + "players. Set one of them, or set pack.merged when players get the pack inside another pack.";
+  private static final String BRIDGE_SLOT = "bridge";
   private static volatile PackDelivery current;
   /** Players who draw the pack's effect models: those who see book menus. */
   private static final PackLookViewers LOOK_VIEWERS = new PackLookViewers() {
@@ -54,6 +58,7 @@ public final class PackDelivery {
   private final PackOffers offers;
   private final PackRelease release;
   private final Runnable unsubscribe;
+  private final PackBridges bridges;
   private PackHost host;
   private PackArtifact published;
 
@@ -68,6 +73,7 @@ public final class PackDelivery {
     this.viewers = config.isMerged() ? PackViewers.merged(bedrock) : new PackViewers();
     this.offers = new PackOffers(link, viewers, new Players(core, link, bedrock), PackOffers.Switches.CONFIG,
         this::later, System::currentTimeMillis, config.offerPolicy(), config.getHandshakeWindowMillis());
+    this.bridges = config.isMerged() || !config.isItemBridge() ? null : bridges(config, link, viewers);
     link.listen(this::status);
     core.getRegistrar().register(this);
     unsubscribe = source.subscribe(this::refresh);
@@ -98,6 +104,9 @@ public final class PackDelivery {
       AdaptLog.warn("pack.required is on, but Adapt offers no pack of its own here, so no player is required to load it.");
     }
     delivery.refresh();
+    if (delivery.bridges != null) {
+      delivery.bridges.start();
+    }
     for (PlayerRef player : core.getPlatform().host().onlinePlayers()) {
       delivery.offers.present(player.uuid());
     }
@@ -155,6 +164,9 @@ public final class PackDelivery {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
     offers.quit(event.player().uuid());
+    if (bridges != null) {
+      bridges.quit(event.player().uuid());
+    }
   }
 
   /**
@@ -171,6 +183,9 @@ public final class PackDelivery {
     if (next.isEmpty()) {
       published = null;
       offers.published(null, null, PackOffers.Reach.EVERYONE);
+      if (bridges != null) {
+        bridges.pack(null);
+      }
       if (host != null) {
         host.withdraw();
       }
@@ -194,11 +209,17 @@ public final class PackDelivery {
       AdaptLog.info("Players download the Adapt pack from " + url + ".");
     }
     offers.published(artifact, url, reach(release, host, artifact));
+    if (bridges != null) {
+      bridges.pack(url == null ? null : artifact);
+    }
   }
 
   /** One client report. A failed download from the release moves delivery to this server's own host. */
   private synchronized void status(UUID playerId, UUID packId, PackState state) {
     offers.status(playerId, packId, state);
+    if (bridges != null) {
+      bridges.status(playerId, packId, state);
+    }
     PackArtifact artifact = published;
     if (release == null || artifact == null || !artifact.id().equals(packId) || !release.report(artifact, state)) {
       return;
@@ -229,6 +250,40 @@ public final class PackDelivery {
       return PackOffers.Reach.EVERYONE;
     }
     return PackOffers.Reach.PRIVATE_NETWORKS;
+  }
+
+  private PackBridges bridges(AdaptConfig.Pack config, PackLink link, PackViewers viewers) {
+    Path data = AdaptEnvironment.dataDirectory();
+    NeighborPacks neighbors = new NeighborPacks(data == null ? null : data.toAbsolutePath().getParent(), data,
+        config::getNeighborPacks);
+    return new PackBridges(link, viewers, neighbors, new PackBridges.Host() {
+      @Override
+      public PackBridges.Hosted publish(PackArtifact bridge) {
+        return publishBridge(bridge);
+      }
+
+      @Override
+      public void withdraw() {
+        withdrawBridge();
+      }
+    }, System::currentTimeMillis);
+  }
+
+  /** Serves {@code bridge} from the built-in listener, which an external pack address cannot stand in for. */
+  private synchronized PackBridges.Hosted publishBridge(PackArtifact bridge) {
+    if (!config.getExternalUrl().isEmpty() || !link.available()) {
+      return null;
+    }
+    if (host == null) {
+      host = openHost(config);
+    }
+    return host == null ? null : new PackBridges.Hosted(host.publish(BRIDGE_SLOT, bridge), host.advertisesPrivateAddress());
+  }
+
+  private synchronized void withdrawBridge() {
+    if (host != null) {
+      host.withdraw(BRIDGE_SLOT);
+    }
   }
 
   /** Opens the external host or the built-in listener; a listener handing out a private address is warned about once. */
@@ -267,6 +322,9 @@ public final class PackDelivery {
   private synchronized void close() {
     unsubscribe.run();
     link.listen(null);
+    if (bridges != null) {
+      bridges.stop();
+    }
     core.getRegistrar().unregister(this);
     if (host != null) {
       host.stop();

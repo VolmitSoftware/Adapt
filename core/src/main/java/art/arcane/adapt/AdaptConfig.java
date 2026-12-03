@@ -561,6 +561,10 @@ public class AdaptConfig {
     private boolean export = true;
     @ConfigDoc(value = "Set when players get the Adapt pack inside another pack, such as one merged into Nexo, ItemsAdder or CraftEngine or set in server.properties.", impact = "Adapt then neither serves nor offers its own pack, but still bakes and exports it; a player gets book menus once their client reports any server pack loaded, until a pack is declined, fails or is discarded. A client that loaded an unrelated pack counts too. Bedrock players keep chest menus. Applies on restart.")
     private boolean merged = false;
+    @ConfigDoc(value = "Keeps Adapt's item art and another plugin's on the same vanilla item by sending a second, small pack on top of both.", impact = "Adapt reads the packs ItemsAdder, CraftEngine, Nexo and Oraxen build in their folders and the paths in neighborPacks, looks again every 30 seconds, and serves the small pack from the built-in listener, so serve must be on and externalUrl blank. Off, the pack loaded last wins on a shared item. Not used while merged is on. Applies on restart.")
+    private boolean itemBridge = true;
+    @ConfigDoc(value = "Other resource packs to keep item art next to: paths of pack zips or unzipped pack folders.", impact = "Read like the packs found in plugin folders. Applies on restart.")
+    private List<String> neighborPacks = List.of();
     @ConfigDoc(value = "Threads that bake the pack at start and after asset changes; 0 uses half the cores, at most four.", impact = "More threads bake faster and need more memory. Clamped to 0-16. Applies on restart.")
     private int bakeThreads = 0;
 

@@ -9,12 +9,12 @@ import java.net.InetAddress;
  * 10/8, 172.16/12 and 192.168/16, link-local 169.254/16, carrier-grade NAT 100.64/10, and IPv6 unique-local fc00::/7
  * and link-local fe80::/10.
  */
-final class PrivateNetworks {
+public final class PrivateNetworks {
   private PrivateNetworks() {
   }
 
   /** True when {@code address} is in one of the private ranges; false for null. */
-  static boolean contains(InetAddress address) {
+  public static boolean contains(InetAddress address) {
     if (address == null) {
       return false;
     }
