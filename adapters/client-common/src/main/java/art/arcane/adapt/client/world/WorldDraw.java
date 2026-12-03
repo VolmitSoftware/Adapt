@@ -2,29 +2,32 @@ package art.arcane.adapt.client.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import org.joml.Vector3fc;
 
 import java.util.List;
 
-/** Draws world meshes, line ribbons among them, as unlit translucent entity geometry of the frame being collected. */
+/**
+ * Draws world meshes, line ribbons among them, as unlit translucent entity geometry of the frame being collected. Each
+ * batch is submitted the way the entity dispatcher submits an entity: the pose moves from the camera to the batch's
+ * origin, and the vertices are placed round it.
+ */
 final class WorldDraw {
     private static final int FULL_BRIGHT = 0xF000F0;
 
     private WorldDraw() {
     }
 
-    /** The main camera's look and field of view, which line ribbons size their width by. */
+    /** The look and projection of the frame's camera state, which line ribbons size their width by. */
     static LineRibbons.View view() {
-        Minecraft minecraft = Minecraft.getInstance();
-        Camera camera = minecraft.gameRenderer.mainCamera();
-        Vector3fc forward = camera.forwardVector();
-        return LineRibbons.View.of(forward.x(), forward.y(), forward.z(), camera.getFov(), minecraft.getWindow().getHeight());
+        CameraRenderState camera = WorldSubmit.camera();
+        int height = Minecraft.getInstance().getWindow().getHeight();
+        return LineRibbons.View.ofFocal(-camera.viewRotationMatrix.m02(), -camera.viewRotationMatrix.m12(),
+                -camera.viewRotationMatrix.m22(), camera.projectionMatrix.m11(), height);
     }
 
     static void meshes(WorldLayers.Frame frame, List<WorldMeshes.Batch> batches) {
@@ -32,10 +35,15 @@ final class WorldDraw {
         if (collector == null) {
             return;
         }
+        PoseStack poseStack = frame.poseStack();
         for (WorldMeshes.Batch batch : batches) {
             Identifier texture = Identifier.fromNamespaceAndPath(batch.texture().namespace(), batch.texture().path());
-            collector.submitCustomGeometry(frame.poseStack(), RenderTypes.entityTranslucentEmissive(texture),
+            poseStack.pushPose();
+            poseStack.translate(batch.originX() - frame.cameraX(), batch.originY() - frame.cameraY(),
+                    batch.originZ() - frame.cameraZ());
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(texture),
                     (PoseStack.Pose pose, VertexConsumer buffer) -> fill(pose, buffer, batch));
+            poseStack.popPose();
         }
     }
 

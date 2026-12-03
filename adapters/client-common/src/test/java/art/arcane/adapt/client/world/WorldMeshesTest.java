@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,7 +34,7 @@ class WorldMeshesTest {
     void shouldPlaceVerticesRelativeToTheCamera() {
         WorldMeshes.show("a", WorldMeshes.disc(TEXTURE, new Vec3(5.0D, 1.0D, 5.0D), 1.0D, 2.0D).segments(4));
 
-        float[] vertices = WorldMeshes.frame(5.0D, 0.0D, 5.0D, 1.0F).get(0).vertices();
+        float[] vertices = BatchPoints.fromCamera(WorldMeshes.frame(5.0D, 0.0D, 5.0D, 1.0F).get(0), 5.0D, 0.0D, 5.0D);
 
         for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
             double x = vertices[vertex * WorldMeshes.STRIDE];
@@ -51,7 +52,7 @@ class WorldMeshesTest {
         WorldMeshes.show("a", WorldMeshes.card(TEXTURE, new Vec3(0.0D, 0.0D, 0.0D), new double[]{0.5D, 0.5D},
                 new double[]{1.0D, -1.0D}).across(across));
 
-        float[] vertices = WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0).vertices();
+        float[] vertices = BatchPoints.fromCamera(WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0), 0.0D, 0.0D, 0.0D);
 
         assertEquals(4 * WorldMeshes.STRIDE, vertices.length);
         for (int vertex = 0; vertex < 4; vertex++) {
@@ -97,7 +98,7 @@ class WorldMeshesTest {
     void shouldDrawOnlyTheSweptPartOfADisc() {
         WorldMeshes.show("a", WorldMeshes.disc(TEXTURE, new Vec3(0.0D, 0.0D, 0.0D), 1.0D, 2.0D).segments(8).sweep(0.0D, Math.PI * 0.5D));
 
-        float[] vertices = WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0).vertices();
+        float[] vertices = BatchPoints.fromCamera(WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0), 0.0D, 0.0D, 0.0D);
 
         assertEquals(8 * 4 * WorldMeshes.STRIDE, vertices.length);
         for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
@@ -111,7 +112,7 @@ class WorldMeshesTest {
         WorldMeshes.show("a", WorldMeshes.band(TEXTURE, new Vec3(0.0D, 0.0D, 0.0D), 1.0D, 0.0D, 0.5D).segments(16).sweep(0.0D, Math.PI * 4.0D)
                 .climb(4.0D));
 
-        float[] vertices = WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0).vertices();
+        float[] vertices = BatchPoints.fromCamera(WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0), 0.0D, 0.0D, 0.0D);
 
         double highest = 0.0D;
         for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
@@ -136,7 +137,7 @@ class WorldMeshesTest {
 
         WorldMeshes.tick();
         WorldMeshes.tick();
-        float[] last = WorldMeshes.frame(0.0D, 2.0D, 4.0D, 1.0F).get(0).vertices();
+        float[] last = BatchPoints.fromCamera(WorldMeshes.frame(0.0D, 2.0D, 4.0D, 1.0F).get(0), 0.0D, 2.0D, 4.0D);
         WorldMeshes.tick();
         WorldMeshes.tick();
 
@@ -150,7 +151,7 @@ class WorldMeshesTest {
                 .axis(new Vec3(1.0D, 0.0D, 0.0D)).segments(4).ends(0.0D, 0.5D));
 
         WorldMeshes.Batch batch = WorldMeshes.frame(0.0D, 0.0D, 10.0D, 1.0F).get(0);
-        float[] vertices = batch.vertices();
+        float[] vertices = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 10.0D);
         int[] colors = batch.colors();
 
         assertEquals(4 * 4, colors.length);
@@ -167,5 +168,90 @@ class WorldMeshesTest {
         assertEquals(0.0F, vertices[3], 1.0E-6F);
         assertEquals(0, colors[colors.length - 1] >>> 24);
         assertEquals(1.0F, vertices[(colors.length - 1) * WorldMeshes.STRIDE + 3], 1.0E-6F);
+    }
+
+    @Test
+    void shouldPlaceABatchRoundItsFirstMeshLikeAnEntity() {
+        WorldMeshes.show("a", WorldMeshes.disc(TEXTURE, new Vec3(1000.5D, 70.0D, -2000.25D), 1.0D, 2.0D).segments(4));
+
+        WorldMeshes.Batch batch = WorldMeshes.frame(990.0D, 72.0D, -1990.0D, 1.0F).get(0);
+
+        assertEquals(1000.5D, batch.originX());
+        assertEquals(70.0D, batch.originY());
+        assertEquals(-2000.25D, batch.originZ());
+        float[] vertices = batch.vertices();
+        for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
+            double x = vertices[vertex * WorldMeshes.STRIDE];
+            double z = vertices[vertex * WorldMeshes.STRIDE + 2];
+            double reach = Math.sqrt(x * x + z * z);
+            assertEquals(0.0D, vertices[vertex * WorldMeshes.STRIDE + 1], 1.0E-6D);
+            assertTrue(Math.abs(reach - 1.0D) < 1.0E-6D || Math.abs(reach - 2.0D) < 1.0E-6D);
+        }
+    }
+
+    @Test
+    void shouldBuildTheSameSurfaceWhereverTheCameraIs() {
+        WorldMeshes.show("a", WorldMeshes.sphere(TEXTURE, new Vec3(12.0D, 64.0D, -7.0D), 3.0D));
+        WorldMeshes.show("b", WorldMeshes.band(TEXTURE, new Vec3(20.0D, 66.0D, -3.0D), 2.0D, 0.0D, 1.0D));
+
+        WorldMeshes.Batch here = WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F).get(0);
+        WorldMeshes.Batch there = WorldMeshes.frame(153.7D, 90.2D, -48.9D, 1.0F).get(0);
+
+        assertEquals(here.originX(), there.originX());
+        assertEquals(here.originY(), there.originY());
+        assertEquals(here.originZ(), there.originZ());
+        assertArrayEquals(here.vertices(), there.vertices());
+    }
+
+    @Test
+    void shouldKeepASecondMeshOfABatchAtItsOwnCentre() {
+        WorldMeshes.show("a", WorldMeshes.disc(TEXTURE, new Vec3(4.0D, 60.0D, 4.0D), 0.5D, 1.0D).segments(4));
+        WorldMeshes.show("b", WorldMeshes.disc(TEXTURE, new Vec3(-6.0D, 63.0D, 9.0D), 0.5D, 1.0D).segments(4));
+
+        WorldMeshes.Batch batch = WorldMeshes.frame(1.0D, 62.0D, 1.0D, 1.0F).get(0);
+        float[] vertices = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 0.0D);
+
+        int near = 0;
+        int far = 0;
+        for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
+            double x = vertices[vertex * WorldMeshes.STRIDE];
+            double y = vertices[vertex * WorldMeshes.STRIDE + 1];
+            double z = vertices[vertex * WorldMeshes.STRIDE + 2];
+            if (Math.abs(y - 60.0D) < 1.0E-5D && Math.hypot(x - 4.0D, z - 4.0D) < 1.0001D) {
+                near++;
+            } else if (Math.abs(y - 63.0D) < 1.0E-5D && Math.hypot(x + 6.0D, z - 9.0D) < 1.0001D) {
+                far++;
+            }
+        }
+        assertEquals(16, near);
+        assertEquals(16, far);
+    }
+
+    @Test
+    void shouldTurnASpriteToTheCameraWithoutMovingItsCentre() {
+        Vec3 center = new Vec3(8.0D, 65.0D, 8.0D);
+        WorldMeshes.show("a", WorldMeshes.sprite(TEXTURE, center, 1.0D, 1.0D));
+
+        for (double[] camera : new double[][]{{0.0D, 65.0D, 8.0D}, {8.0D, 65.0D, 30.0D}, {-3.0D, 80.0D, -5.0D}}) {
+            WorldMeshes.Batch batch = WorldMeshes.frame(camera[0], camera[1], camera[2], 1.0F).get(0);
+            float[] vertices = batch.vertices();
+            double[] middle = new double[3];
+            for (int vertex = 0; vertex < 4; vertex++) {
+                for (int axis = 0; axis < 3; axis++) {
+                    middle[axis] += vertices[vertex * WorldMeshes.STRIDE + axis] / 4.0D;
+                }
+            }
+            double[] sight = {center.x() - camera[0], center.y() - camera[1], center.z() - camera[2]};
+            for (int vertex = 0; vertex < 4; vertex++) {
+                double across = 0.0D;
+                for (int axis = 0; axis < 3; axis++) {
+                    across += (vertices[vertex * WorldMeshes.STRIDE + axis] - middle[axis]) * sight[axis];
+                }
+                assertEquals(0.0D, across, 1.0E-4D, "the quad lies across the line of sight");
+            }
+            assertEquals(center.x(), batch.originX() + middle[0], 1.0E-5D);
+            assertEquals(center.y(), batch.originY() + middle[1], 1.0E-5D);
+            assertEquals(center.z(), batch.originZ() + middle[2], 1.0E-5D);
+        }
     }
 }

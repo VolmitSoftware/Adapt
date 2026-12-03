@@ -13,7 +13,10 @@ import org.joml.Vector3fc;
 
 import java.util.List;
 
-/** Draws world meshes, line ribbons among them, as unlit translucent entity geometry through the frame's buffers. */
+/**
+ * Draws world meshes, line ribbons among them, as unlit translucent entity geometry through the frame's buffers. Each
+ * batch is placed the way an entity is: the pose moves from the camera to the batch's origin.
+ */
 final class WorldDraw {
     private static final int FULL_BRIGHT = 0xF000F0;
 
@@ -33,8 +36,12 @@ final class WorldDraw {
             return;
         }
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        PoseStack.Pose pose = frame.poseStack().last();
+        PoseStack poseStack = frame.poseStack();
         for (WorldMeshes.Batch batch : batches) {
+            poseStack.pushPose();
+            poseStack.translate(batch.originX() - frame.cameraX(), batch.originY() - frame.cameraY(),
+                    batch.originZ() - frame.cameraZ());
+            PoseStack.Pose pose = poseStack.last();
             RenderType type = RenderTypes.entityTranslucentEmissive(
                     Identifier.fromNamespaceAndPath(batch.texture().namespace(), batch.texture().path()));
             VertexConsumer buffer = buffers.getBuffer(type);
@@ -47,6 +54,7 @@ final class WorldDraw {
                         .setNormal(pose, 0.0F, 1.0F, 0.0F);
             }
             buffers.endBatch(type);
+            poseStack.popPose();
         }
     }
 }

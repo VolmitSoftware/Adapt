@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -18,10 +19,11 @@ class LineRibbonsTest {
         return new double[]{x1, y1, z1, x2, y2, z2, argb & 0xFFFFFFFFL, width};
     }
 
+    /** A vertex in the world: the batch's origin plus the vertex. */
     private static double[] vertex(WorldMeshes.Batch batch, int index) {
         float[] vertices = batch.vertices();
         int at = index * WorldMeshes.STRIDE;
-        return new double[]{vertices[at], vertices[at + 1], vertices[at + 2]};
+        return new double[]{batch.originX() + vertices[at], batch.originY() + vertices[at + 1], batch.originZ() + vertices[at + 2]};
     }
 
     private static double dot(double[] a, double[] b) {
@@ -69,7 +71,7 @@ class LineRibbonsTest {
                 100.0D, 50.0D, 0.0D, VIEW);
 
         assertEquals(2.0D * PIXEL * 10.0D, length(minus(vertex(batch, 0), vertex(batch, 1))), 1.0E-6D);
-        assertEquals(-1.0D, vertex(batch, 0)[0], 0.05D);
+        assertEquals(99.0D, vertex(batch, 0)[0], 0.05D);
     }
 
     @Test
@@ -187,5 +189,67 @@ class LineRibbonsTest {
         for (int index = 0; index < expected.length; index++) {
             assertEquals(expected[index], actual[index], 1.0E-5D);
         }
+    }
+
+    @Test
+    void shouldPlaceTheBatchWhereItsFirstDrawnLineStarts() {
+        List<double[]> lines = List.of(
+                line(5.0D, 5.0D, 5.0D, 5.0D, 5.0D, 5.0D, WHITE, 2.0D),
+                line(1200.5D, 70.0D, -3400.0D, 1202.5D, 70.0D, -3400.0D, WHITE, 2.0D),
+                line(1210.0D, 71.0D, -3395.0D, 1211.0D, 73.0D, -3395.0D, WHITE, 2.0D));
+
+        WorldMeshes.Batch batch = LineRibbons.build(lines, 1201.0D, 71.5D, -3380.0D, VIEW);
+
+        assertEquals(1200.5D, batch.originX());
+        assertEquals(70.0D, batch.originY());
+        assertEquals(-3400.0D, batch.originZ());
+        assertEquals(8, batch.colors().length);
+        float[] vertices = batch.vertices();
+        for (int at = 0; at < vertices.length; at += WorldMeshes.STRIDE) {
+            assertTrue(Math.abs(vertices[at]) < 12.0F && Math.abs(vertices[at + 1]) < 4.0F && Math.abs(vertices[at + 2]) < 6.0F,
+                    "vertices stay near the origin however far the world coordinates run");
+        }
+        double[] middle = new double[3];
+        for (int index = 4; index < 8; index++) {
+            double[] corner = vertex(batch, index);
+            for (int axis = 0; axis < 3; axis++) {
+                middle[axis] += corner[axis] / 4.0D;
+            }
+        }
+        assertEquals(1210.5D, middle[0], 1.0E-3D);
+        assertEquals(72.0D, middle[1], 1.0E-3D);
+        assertEquals(-3395.0D, middle[2], 1.0E-3D);
+    }
+
+    @Test
+    void shouldBuildTheSameRibbonWhenCameraAndLinesMoveTogether() {
+        double[] move = {4096.0D, -32.0D, -8192.0D};
+        List<double[]> lines = List.of(
+                line(-2.0D, 1.0D, -10.0D, 0.0D, 0.5D, -11.0D, WHITE, 3.0D),
+                line(0.0D, 0.5D, -11.0D, 2.0D, 1.5D, -9.0D, WHITE, 3.0D));
+        List<double[]> moved = List.of(
+                line(-2.0D + move[0], 1.0D + move[1], -10.0D + move[2], move[0], 0.5D + move[1], -11.0D + move[2], WHITE, 3.0D),
+                line(move[0], 0.5D + move[1], -11.0D + move[2], 2.0D + move[0], 1.5D + move[1], -9.0D + move[2], WHITE, 3.0D));
+
+        WorldMeshes.Batch here = LineRibbons.build(lines, 0.25D, 1.0D, 0.5D, VIEW);
+        WorldMeshes.Batch there = LineRibbons.build(moved, 0.25D + move[0], 1.0D + move[1], 0.5D + move[2], VIEW);
+
+        assertEquals(here.originX() + move[0], there.originX());
+        assertEquals(here.originY() + move[1], there.originY());
+        assertEquals(here.originZ() + move[2], there.originZ());
+        assertArrayEquals(here.vertices(), there.vertices(), 1.0E-5F);
+    }
+
+    @Test
+    void shouldReadTheSameViewFromAProjectionAsFromItsFieldOfView() {
+        double focal = 1.0D / Math.tan(Math.toRadians(90.0D) * 0.5D);
+
+        LineRibbons.View fromFov = LineRibbons.View.of(0.0D, 0.6D, -0.8D, 90.0D, 1080);
+        LineRibbons.View fromFocal = LineRibbons.View.ofFocal(0.0D, 1.2D, -1.6D, focal, 1080);
+
+        assertEquals(fromFov.pixel(), fromFocal.pixel(), 1.0E-12D);
+        assertEquals(fromFov.forwardX(), fromFocal.forwardX(), 1.0E-12D);
+        assertEquals(fromFov.forwardY(), fromFocal.forwardY(), 1.0E-12D);
+        assertEquals(fromFov.forwardZ(), fromFocal.forwardZ(), 1.0E-12D);
     }
 }

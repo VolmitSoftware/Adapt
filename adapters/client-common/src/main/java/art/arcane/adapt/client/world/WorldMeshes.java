@@ -18,7 +18,7 @@ import java.util.function.IntFunction;
  * once per client tick; the frame draws it eased from last tick's values, and a key not shown again is dropped.
  */
 public final class WorldMeshes {
-    /** Floats per vertex in a batch: x, y, z from the camera, then u, v. */
+    /** Floats per vertex in a batch: x, y, z from the batch origin, then u, v. */
     public static final int STRIDE = 5;
     private static final double TAU = Math.PI * 2.0D;
     private static final Map<Object, Entry> ENTRIES = new ConcurrentHashMap<>();
@@ -28,8 +28,11 @@ public final class WorldMeshes {
     private WorldMeshes() {
     }
 
-    /** The quads of one texture this frame. */
-    public record Batch(Id texture, float[] vertices, int[] colors) {
+    /**
+     * The quads of one texture this frame, placed the way an entity is: the vertices sit round a world origin, and the
+     * draw moves the pose from the camera to that origin.
+     */
+    public record Batch(Id texture, double originX, double originY, double originZ, float[] vertices, int[] colors) {
     }
 
     /**
@@ -309,7 +312,7 @@ public final class WorldMeshes {
         ENTRIES.clear();
     }
 
-    /** This frame's quads by texture, relative to the camera. */
+    /** This frame's quads by texture, each batch round the centre of its first mesh; the camera only turns sprites. */
     public static List<Batch> frame(double cameraX, double cameraY, double cameraZ, float partialTick) {
         if (ENTRIES.isEmpty()) {
             return List.of();
@@ -330,11 +333,11 @@ public final class WorldMeshes {
             if (mesh.alpha <= 0.004D) {
                 continue;
             }
-            Builder builder = builders.computeIfAbsent(mesh.texture, (Id ignored) -> new Builder());
+            Builder builder = builders.computeIfAbsent(mesh.texture, (Id ignored) -> new Builder(mesh.center));
             if (mesh.sprite) {
                 sprite(builder, mesh, cameraX, cameraY, cameraZ);
             } else {
-                lathe(builder, mesh, cameraX, cameraY, cameraZ);
+                lathe(builder, mesh);
             }
         }
         List<Batch> batches = new ArrayList<>(builders.size());
@@ -387,14 +390,14 @@ public final class WorldMeshes {
         return mixed;
     }
 
-    private static void lathe(Builder out, Mesh mesh, double cameraX, double cameraY, double cameraZ) {
+    private static void lathe(Builder out, Mesh mesh) {
         Vec3 up = mesh.axis;
         Vec3 side = Math.abs(up.y()) > 0.999D ? new Vec3(1.0D, 0.0D, 0.0D) : unit(new Vec3(up.z(), 0.0D, -up.x()));
         Vec3 front = new Vec3(up.y() * side.z() - up.z() * side.y(), up.z() * side.x() - up.x() * side.z(),
                 up.x() * side.y() - up.y() * side.x());
-        double ox = mesh.center.x() - cameraX;
-        double oy = mesh.center.y() - cameraY;
-        double oz = mesh.center.z() - cameraZ;
+        double ox = mesh.center.x() - out.originX;
+        double oy = mesh.center.y() - out.originY;
+        double oz = mesh.center.z() - out.originZ;
         int segments = mesh.segments;
         int points = mesh.radii.length;
         double span = mesh.sweepTo - mesh.sweepFrom;
@@ -451,16 +454,19 @@ public final class WorldMeshes {
     }
 
     private static void sprite(Builder out, Mesh mesh, double cameraX, double cameraY, double cameraZ) {
-        double ox = mesh.center.x() - cameraX;
-        double oy = mesh.center.y() - cameraY;
-        double oz = mesh.center.z() - cameraZ;
-        double distance = Math.sqrt(ox * ox + oy * oy + oz * oz);
+        double cx = mesh.center.x() - cameraX;
+        double cy = mesh.center.y() - cameraY;
+        double cz = mesh.center.z() - cameraZ;
+        double distance = Math.sqrt(cx * cx + cy * cy + cz * cz);
         if (distance < 1.0E-6D) {
             return;
         }
-        double level = Math.sqrt(ox * ox + oz * oz);
-        Vec3 toward = mesh.upright && level > 1.0E-6D ? new Vec3(-ox / level, 0.0D, -oz / level)
-                : new Vec3(-ox / distance, -oy / distance, -oz / distance);
+        double level = Math.sqrt(cx * cx + cz * cz);
+        Vec3 toward = mesh.upright && level > 1.0E-6D ? new Vec3(-cx / level, 0.0D, -cz / level)
+                : new Vec3(-cx / distance, -cy / distance, -cz / distance);
+        double ox = mesh.center.x() - out.originX;
+        double oy = mesh.center.y() - out.originY;
+        double oz = mesh.center.z() - out.originZ;
         Vec3 right = Math.abs(toward.y()) > 0.999D ? new Vec3(1.0D, 0.0D, 0.0D) : unit(new Vec3(toward.z(), 0.0D, -toward.x()));
         Vec3 up = new Vec3(toward.y() * right.z() - toward.z() * right.y(), toward.z() * right.x() - toward.x() * right.z(),
                 toward.x() * right.y() - toward.y() * right.x());
@@ -493,6 +499,15 @@ public final class WorldMeshes {
         private float[] vertices = new float[STRIDE * 256];
         private int[] colors = new int[256];
         private int count;
+        private final double originX;
+        private final double originY;
+        private final double originZ;
+
+        Builder(Vec3 origin) {
+            this.originX = origin.x();
+            this.originY = origin.y();
+            this.originZ = origin.z();
+        }
 
         void vertex(double ox, double oy, double oz, Vec3 side, Vec3 front, Vec3 up, double a, double b, double c, double u,
                     double v, int argb) {
@@ -511,7 +526,8 @@ public final class WorldMeshes {
         }
 
         Batch batch(Id texture) {
-            return new Batch(texture, Arrays.copyOf(vertices, count * STRIDE), Arrays.copyOf(colors, count));
+            return new Batch(texture, originX, originY, originZ, Arrays.copyOf(vertices, count * STRIDE),
+                    Arrays.copyOf(colors, count));
         }
     }
 }

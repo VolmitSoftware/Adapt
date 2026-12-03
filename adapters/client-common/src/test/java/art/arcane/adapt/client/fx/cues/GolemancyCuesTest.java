@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -81,7 +82,7 @@ class GolemancyCuesTest {
     private static List<Vec3> vertices() {
         List<Vec3> points = new ArrayList<>();
         for (WorldMeshes.Batch batch : WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F)) {
-            float[] v = batch.vertices();
+            float[] v = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 0.0D);
             for (int at = 0; at < v.length; at += WorldMeshes.STRIDE) {
                 points.add(new Vec3(v[at], v[at + 1], v[at + 2]));
             }

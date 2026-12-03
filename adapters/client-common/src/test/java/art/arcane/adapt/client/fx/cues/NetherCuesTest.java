@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -126,7 +127,7 @@ class NetherCuesTest {
         if (ribs == null) {
             return standing;
         }
-        float[] vertices = ribs.vertices();
+        float[] vertices = BatchPoints.fromCamera(ribs, ANCHOR.x(), ANCHOR.y(), ANCHOR.z());
         for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
             double x = vertices[vertex * WorldMeshes.STRIDE];
             double y = vertices[vertex * WorldMeshes.STRIDE + 1];
@@ -192,7 +193,7 @@ class NetherCuesTest {
                 assertTrue(drawn.at().y() >= ANCHOR.y());
             }
             for (WorldMeshes.Batch batch : surfaces(age)) {
-                float[] vertices = batch.vertices();
+                float[] vertices = BatchPoints.fromCamera(batch, ANCHOR.x(), ANCHOR.y(), ANCHOR.z());
                 for (int vertex = 0; vertex < vertices.length / WorldMeshes.STRIDE; vertex++) {
                     double x = vertices[vertex * WorldMeshes.STRIDE];
                     double y = vertices[vertex * WorldMeshes.STRIDE + 1];

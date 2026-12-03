@@ -14,14 +14,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The world-render hook other client systems draw through: lines, ribbons, meshes, ghost blocks. Each loader calls
- * {@link #render} once per frame after translucent geometry, with the pose stack in camera space.
+ * {@link #render} once per frame with the pose stack the level places its entities on and the camera it places them
+ * from, so what is drawn here goes through the same transforms as an entity.
  */
 public final class WorldLayers {
     private static final Logger LOGGER = LoggerFactory.getLogger("Adapt");
     private static final List<Layer> LAYERS = new CopyOnWriteArrayList<>();
     private static volatile boolean hooked;
 
-    /** One frame of the world pass: the camera-space pose and the camera's world position. */
+    /** One frame of the world pass: the pose stack entities are placed on and the world position of the frame's camera. */
     public record Frame(PoseStack poseStack, double cameraX, double cameraY, double cameraZ, float partialTick) {
     }
 

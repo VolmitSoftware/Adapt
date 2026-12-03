@@ -30,6 +30,17 @@ public final class LineRibbons {
      * front of it.
      */
     public record View(double forwardX, double forwardY, double forwardZ, double pixel) {
+        /**
+         * A view along {@code forward}, of any length, through a projection whose vertical focal length (its second
+         * diagonal term) is {@code focal}, on a framebuffer {@code height} pixels tall.
+         */
+        public static View ofFocal(double forwardX, double forwardY, double forwardZ, double focal, int height) {
+            double length = Math.sqrt(forwardX * forwardX + forwardY * forwardY + forwardZ * forwardZ);
+            double scale = length > TINY ? 1.0D / length : 0.0D;
+            return new View(forwardX * scale, forwardY * scale, forwardZ * scale,
+                    2.0D / (Math.max(1.0E-6D, Math.abs(focal)) * Math.max(1, height)));
+        }
+
         /** A view of {@code fovDegrees} vertical field of view on a framebuffer {@code height} pixels tall. */
         public static View of(double forwardX, double forwardY, double forwardZ, double fovDegrees, int height) {
             return new View(forwardX, forwardY, forwardZ,
@@ -38,8 +49,9 @@ public final class LineRibbons {
     }
 
     /**
-     * The ribbons of {@code lines} ({x1, y1, z1, x2, y2, z2, argb, width in pixels}, width optional) relative to the
-     * camera at {@code cameraX, cameraY, cameraZ}, or null when nothing shows.
+     * The ribbons of {@code lines} ({x1, y1, z1, x2, y2, z2, argb, width in pixels}, width optional) as seen from the
+     * camera at {@code cameraX, cameraY, cameraZ}, or null when nothing shows. The batch's origin is where the first
+     * drawn line starts.
      */
     public static WorldMeshes.Batch build(List<double[]> lines, double cameraX, double cameraY, double cameraZ, View view) {
         int count = lines.size();
@@ -48,6 +60,7 @@ public final class LineRibbons {
         }
         Builder out = new Builder(count);
         double[] camera = {cameraX, cameraY, cameraZ};
+        double[] shift = null;
         double[] from = new double[6];
         double[] to = new double[6];
         int start = 0;
@@ -56,15 +69,20 @@ public final class LineRibbons {
                 start++;
                 continue;
             }
+            if (shift == null) {
+                double[] first = lines.get(start);
+                out.origin(first[0], first[1], first[2]);
+                shift = new double[]{cameraX - first[0], cameraY - first[1], cameraZ - first[2]};
+            }
             int end = start + 1;
             while (end < count && joined(lines.get(end - 1), lines.get(end))) {
                 end++;
             }
             boolean closed = end - start >= 3 && joined(lines.get(end - 1), lines.get(start));
             int segments = end - start;
-            edge(lines, start, end, closed, 0, camera, view, from);
+            edge(lines, start, end, closed, 0, camera, shift, view, from);
             for (int segment = 0; segment < segments; segment++) {
-                edge(lines, start, end, closed, segment + 1, camera, view, to);
+                edge(lines, start, end, closed, segment + 1, camera, shift, view, to);
                 int argb = (int) (long) lines.get(start + segment)[6];
                 if ((argb >>> 24) != 0) {
                     out.quad(from, to, argb);
@@ -112,10 +130,10 @@ public final class LineRibbons {
 
     /**
      * Writes the left and right corners at point {@code point} of the chain {@code start} to {@code end} into
-     * {@code out}, relative to the camera.
+     * {@code out}: placed by the line of sight from {@code camera}, then moved by {@code shift} to the batch origin.
      */
-    private static void edge(List<double[]> lines, int start, int end, boolean closed, int point, double[] camera, View view,
-                             double[] out) {
+    private static void edge(List<double[]> lines, int start, int end, boolean closed, int point, double[] camera,
+                             double[] shift, View view, double[] out) {
         int segments = end - start;
         int previous = point > 0 ? start + point - 1 : closed ? end - 1 : -1;
         int next = point < segments ? start + point : closed ? start : -1;
@@ -200,12 +218,12 @@ public final class LineRibbons {
                 half /= Math.max(cos, 1.0D / MITER_LIMIT);
             }
         }
-        out[0] = px + sx * half;
-        out[1] = py + sy * half;
-        out[2] = pz + sz * half;
-        out[3] = px - sx * half;
-        out[4] = py - sy * half;
-        out[5] = pz - sz * half;
+        out[0] = px + sx * half + shift[0];
+        out[1] = py + sy * half + shift[1];
+        out[2] = pz + sz * half + shift[2];
+        out[3] = px - sx * half + shift[0];
+        out[4] = py - sy * half + shift[1];
+        out[5] = pz - sz * half + shift[2];
     }
 
     private static double squared(double x, double y, double z) {
@@ -216,10 +234,19 @@ public final class LineRibbons {
         private float[] vertices;
         private int[] colors;
         private int count;
+        private double originX;
+        private double originY;
+        private double originZ;
 
         Builder(int segments) {
             this.vertices = new float[segments * 4 * WorldMeshes.STRIDE];
             this.colors = new int[segments * 4];
+        }
+
+        void origin(double x, double y, double z) {
+            originX = x;
+            originY = y;
+            originZ = z;
         }
 
         void quad(double[] from, double[] to, int argb) {
@@ -245,8 +272,8 @@ public final class LineRibbons {
         }
 
         WorldMeshes.Batch batch() {
-            return new WorldMeshes.Batch(TEXTURE, count * WorldMeshes.STRIDE == vertices.length ? vertices
-                    : Arrays.copyOf(vertices, count * WorldMeshes.STRIDE),
+            return new WorldMeshes.Batch(TEXTURE, originX, originY, originZ,
+                    count * WorldMeshes.STRIDE == vertices.length ? vertices : Arrays.copyOf(vertices, count * WorldMeshes.STRIDE),
                     count == colors.length ? colors : Arrays.copyOf(colors, count));
         }
     }

@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.world;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -13,7 +14,10 @@ import org.joml.Vector3f;
 
 import java.util.List;
 
-/** Draws world meshes, line ribbons among them, as unlit translucent entity geometry in camera space. */
+/**
+ * Draws world meshes, line ribbons among them, as unlit translucent entity geometry on the level's pose stack. Each
+ * batch is placed the way an entity is: the pose moves from the camera to the batch's origin.
+ */
 final class WorldDraw {
     private static final int FULL_BRIGHT = 0xF000F0;
     private static final float DEFAULT_FOCAL = 1.4281480F;
@@ -26,9 +30,13 @@ final class WorldDraw {
             return;
         }
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        Matrix4f matrix = frame.poseStack().last().pose();
-        Matrix3f normal = frame.poseStack().last().normal();
+        PoseStack poseStack = frame.poseStack();
         for (WorldMeshes.Batch batch : batches) {
+            poseStack.pushPose();
+            poseStack.translate(batch.originX() - frame.cameraX(), batch.originY() - frame.cameraY(),
+                    batch.originZ() - frame.cameraZ());
+            Matrix4f matrix = poseStack.last().pose();
+            Matrix3f normal = poseStack.last().normal();
             RenderType type = RenderType.entityTranslucentEmissive(new ResourceLocation(batch.texture().namespace(), batch.texture().path()));
             VertexConsumer buffer = buffers.getBuffer(type);
             float[] vertices = batch.vertices();
@@ -42,6 +50,7 @@ final class WorldDraw {
                         .normal(normal, 0.0F, 1.0F, 0.0F).endVertex();
             }
             buffers.endBatch(type);
+            poseStack.popPose();
         }
     }
 
