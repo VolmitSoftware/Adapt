@@ -62,7 +62,7 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
         .icon(Id.minecraft("kelp"))
         .key("challenge_seaborne_brine_72k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_seaborne_brine_72k", "seaborne.brine-skin.wet-ticks", 72000, 400);
   }

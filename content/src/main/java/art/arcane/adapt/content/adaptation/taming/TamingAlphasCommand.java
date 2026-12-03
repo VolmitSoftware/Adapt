@@ -70,12 +70,12 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
         .icon(Id.minecraft("bone"))
         .key("challenge_taming_command_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(ContentIds.itemOr(Id.minecraft("wolf_armor"), Id.minecraft("iron_horse_armor")))
             .key("challenge_taming_command_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_command_250", "taming.alphas-command.commands", 250, 400);

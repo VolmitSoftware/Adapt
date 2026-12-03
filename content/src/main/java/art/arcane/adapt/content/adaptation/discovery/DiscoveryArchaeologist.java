@@ -89,12 +89,12 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
         .icon(Id.minecraft("brush"))
         .key("challenge_discovery_archaeologist_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("decorated_pot"))
             .key("challenge_discovery_archaeologist_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_archaeologist_50", "discovery.archaeologist.bonus-finds", 50, 300);

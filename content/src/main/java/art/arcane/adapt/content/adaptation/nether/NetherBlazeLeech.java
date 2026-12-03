@@ -65,12 +65,12 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
         .icon(Id.minecraft("blaze_rod"))
         .key("challenge_nether_blaze_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("blaze_powder"))
             .key("challenge_nether_blaze_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_blaze_200", "nether.blaze-leech.health-from-fire", 200, 300);

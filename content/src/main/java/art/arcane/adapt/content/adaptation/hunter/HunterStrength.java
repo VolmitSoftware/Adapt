@@ -71,7 +71,7 @@ public class HunterStrength extends SimpleAdaptation<HunterStrength.Config> {
         .icon(Id.minecraft("blaze_powder"))
         .key("challenge_hunter_strength_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_strength_200", "hunter.strength.activations", 200, 300);
   }

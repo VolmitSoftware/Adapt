@@ -100,12 +100,12 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
         .icon(Id.minecraft("wither_rose"))
         .key("challenge_tragoul_corpse_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherrack"))
             .key("challenge_tragoul_corpse_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_tragoul_corpse_500", "tragoul.corpse-explosion.mobs-detonated", 500, 400);

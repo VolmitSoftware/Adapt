@@ -70,13 +70,13 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
         .icon(Id.minecraft("iron_axe"))
         .key("challenge_axe_ground_smash_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("netherite_axe"))
         .key("challenge_axe_ground_smash_5")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_axe_ground_smash_500", "axe.ground-smash.mobs-hit", 500, 500);
   }

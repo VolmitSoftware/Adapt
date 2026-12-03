@@ -100,12 +100,12 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
         .icon(Id.minecraft("ender_eye"))
         .key("challenge_chronos_rewind_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("recovery_compass"))
             .key("challenge_chronos_rewind_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_chronos_rewind_50", "chronos.rewind.rewinds", 50, 350);

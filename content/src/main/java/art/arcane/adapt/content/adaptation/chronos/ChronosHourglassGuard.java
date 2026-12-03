@@ -80,7 +80,7 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
         .icon(Id.minecraft("totem_of_undying"))
         .key("challenge_chronos_hourglass_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_hourglass_10", "chronos.hourglass-guard.saves", 10, 800);
   }

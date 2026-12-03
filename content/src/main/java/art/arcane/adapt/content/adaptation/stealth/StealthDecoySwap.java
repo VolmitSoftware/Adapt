@@ -77,12 +77,12 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
         .icon(Id.minecraft("armor_stand"))
         .key("challenge_stealth_decoy_swap_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("ender_pearl"))
             .key("challenge_stealth_decoy_swap_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_stealth_decoy_swap_100", "stealth.decoy-swap.swaps", 100, 400);

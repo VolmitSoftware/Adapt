@@ -106,12 +106,12 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
         .icon(Id.minecraft("sculk_sensor"))
         .key("challenge_stealth_trap_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("sculk_shrieker"))
             .key("challenge_stealth_trap_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_stealth_trap_500", "stealth.trap-sense.traps-revealed", 500, 400);

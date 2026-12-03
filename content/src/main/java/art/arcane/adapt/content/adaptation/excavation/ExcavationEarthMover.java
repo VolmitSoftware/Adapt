@@ -88,7 +88,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
         .icon(Id.minecraft("dirt"))
         .key("challenge_excavation_earthmover_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_earthmover_250", "excavation.earth-mover.waves-unleashed", 250, 450);
   }

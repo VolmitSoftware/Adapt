@@ -79,12 +79,12 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
         .icon(Id.minecraft("oak_planks"))
         .key("challenge_crafting_bulk_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("chest"))
             .key("challenge_crafting_bulk_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_crafting_bulk_1k", "crafting.bulk-artisan.batch-crafted", 1000, 400);

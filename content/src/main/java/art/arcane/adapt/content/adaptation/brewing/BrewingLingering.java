@@ -70,12 +70,12 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
         .icon(Id.minecraft("lingering_potion"))
         .key("challenge_brewing_lingering_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("dragon_breath"))
             .key("challenge_brewing_lingering_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_brewing_lingering_200", "brewing.lingering.potions-extended", 200, 300);

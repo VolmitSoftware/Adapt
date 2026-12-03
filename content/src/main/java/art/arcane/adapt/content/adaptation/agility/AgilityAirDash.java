@@ -88,12 +88,12 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
         .icon(Id.minecraft("phantom_membrane"))
         .key("challenge_agility_air_dash_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("elytra"))
             .key("challenge_agility_air_dash_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_air_dash_500", "agility.air-dash.dashes", 500, 400);

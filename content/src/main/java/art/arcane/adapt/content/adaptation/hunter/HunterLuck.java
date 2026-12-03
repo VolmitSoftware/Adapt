@@ -82,7 +82,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
         .icon(Id.minecraft("emerald"))
         .key("challenge_hunter_luck_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_luck_200", "hunter.luck.activations", 200, 300);
   }

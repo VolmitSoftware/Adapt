@@ -182,13 +182,13 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_stealth_silent_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("diamond_sword"))
         .key("challenge_stealth_silent_5in10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_stealth_silent_200", "stealth.silent-step.backstabs", 200, 400);
   }

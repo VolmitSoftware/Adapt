@@ -74,7 +74,7 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
         .icon(Id.minecraft("shulker_shell"))
         .key("challenge_ranged_floaters_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_ranged_floaters_200", "ranged.floaters.targets-levitated", 200, 300);
   }

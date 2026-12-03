@@ -72,14 +72,14 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
         .icon(Id.minecraft("turtle_helmet"))
         .key("challenge_seaborne_oxygen_12k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_seaborne_oxygen_12k", "seaborne.oxygen.bonus-air-ticks", 12000, 300);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("turtle_helmet"))
         .key("challenge_seaborne_vision_72k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_seaborne_vision_72k", "seaborne.turtles-vision.time-underwater", 72000, 400);
   }

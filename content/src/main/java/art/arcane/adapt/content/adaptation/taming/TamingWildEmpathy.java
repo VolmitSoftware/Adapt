@@ -87,12 +87,12 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
         .icon(Id.minecraft("dandelion"))
         .key("challenge_taming_empathy_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("oxeye_daisy"))
             .key("challenge_taming_empathy_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_empathy_100", "taming.wild-empathy.tames", 100, 400);

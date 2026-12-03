@@ -64,7 +64,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
         .icon(Id.minecraft("ghast_tear"))
         .key("challenge_nether_ghast_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_nether_ghast_500", "nether.ghast-ward.damage-reduced", 500, 400);
   }

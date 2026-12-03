@@ -131,12 +131,12 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_conduit_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("conduit"))
             .key("challenge_rift_conduit_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_conduit_10", "rift.conduit.links-formed", 10, 500);

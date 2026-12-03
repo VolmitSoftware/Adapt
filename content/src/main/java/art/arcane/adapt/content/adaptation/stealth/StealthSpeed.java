@@ -104,7 +104,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
         .icon(Id.minecraft("leather_boots"))
         .key("challenge_stealth_speed_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_stealth_speed_5k", "stealth.speed.blocks-sneak-sprinted", 5000, 400);
   }

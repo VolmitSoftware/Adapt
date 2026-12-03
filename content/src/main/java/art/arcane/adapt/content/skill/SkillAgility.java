@@ -108,12 +108,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
         .icon(Id.minecraft("leather_boots"))
         .key("challenge_move_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("golden_boots"))
             .key("challenge_sprint_marathon")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_move_1k", "move", 1000, () -> getConfig().challengeMove1kReward);
@@ -121,12 +121,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("golden_boots")).key("challenge_sprint_dist_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_boots"))
             .key("challenge_sprint_dist_50k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_sprint_dist_5k", "move.sprint", 5000, () -> getConfig().challengeSprint5kReward);
@@ -134,12 +134,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("lily_pad")).key("challenge_agility_swim_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("heart_of_the_sea"))
             .key("challenge_agility_swim_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_swim_1k", "move.swim", 1000, () -> getConfig().challengeSprint5kReward);
@@ -147,12 +147,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("feather")).key("challenge_fly_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("elytra"))
             .key("challenge_fly_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_fly_1k", "move.fly", 1000, () -> getConfig().challengeSprint5kReward);
@@ -160,12 +160,12 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("leather_leggings")).key("challenge_agility_sneak_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("iron_leggings"))
             .key("challenge_agility_sneak_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_sneak_500", "move.sneak", 500, () -> getConfig().challengeSprint5kReward);

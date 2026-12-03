@@ -56,12 +56,12 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
         .icon(Id.minecraft("beef"))
         .key("challenge_stealth_umbral_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("cooked_beef"))
             .key("challenge_stealth_umbral_2k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_stealth_umbral_200", "stealth.umbral-recovery.recoveries", 200, 400);

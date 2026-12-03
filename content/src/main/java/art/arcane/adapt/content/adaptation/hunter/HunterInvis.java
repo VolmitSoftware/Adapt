@@ -71,7 +71,7 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
         .icon(Id.minecraft("glass"))
         .key("challenge_hunter_invis_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_invis_200", "hunter.invis.activations", 200, 300);
   }

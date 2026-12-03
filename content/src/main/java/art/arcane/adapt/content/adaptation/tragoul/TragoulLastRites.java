@@ -67,12 +67,12 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
         .icon(Id.minecraft("totem_of_undying"))
         .key("challenge_tragoul_last_rites_5")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("soul_torch"))
             .key("challenge_tragoul_last_rites_50")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_tragoul_last_rites_5", "tragoul.last-rites.deaths-defied", 5, 500);

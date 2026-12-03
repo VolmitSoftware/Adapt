@@ -54,7 +54,7 @@ public class CraftingLeather extends SimpleAdaptation<CraftingLeather.Config> {
     setIcon(Id.minecraft("leather"));
     setInterval(17776);
     registerRecipe(RecipeSpec.cooking(Id.adapt("crafting-leather"), RecipeSpec.CookingStation.CAMPFIRE, Ingredient.of(ROTTEN_FLESH), AdaptApi.platform().host().items().create(Id.minecraft("leather"), 1), 1, 100));
-    AdaptAdvancement leatherCrafted = AdaptAdvancement.builder().key("challenge_crafting_leather_100").icon(Id.minecraft("leather")).title(Text.key("adapt.advancement.challenge_crafting_leather_100.title")).description(Text.key("adapt.advancement.challenge_crafting_leather_100.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
+    AdaptAdvancement leatherCrafted = AdaptAdvancement.builder().key("challenge_crafting_leather_100").icon(Id.minecraft("leather")).title(Text.key("adapt.advancement.challenge_crafting_leather_100.title")).description(Text.key("adapt.advancement.challenge_crafting_leather_100.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).build();
     registerAdvancement(leatherCrafted);
     registerMilestone(leatherCrafted.key(), "crafting.leather.leather-crafted", 100, 300);
   }

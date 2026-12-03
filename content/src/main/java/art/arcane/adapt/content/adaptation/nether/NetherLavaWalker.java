@@ -75,12 +75,12 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
         .icon(Id.minecraft("magma_block"))
         .key("challenge_nether_lava_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_ingot"))
             .key("challenge_nether_lava_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_lava_1k", "nether.lava-walker.blocks-walked", 1000, 300);

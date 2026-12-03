@@ -82,7 +82,7 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
         .icon(Id.minecraft("arrow"))
         .key("challenge_ranged_pinning_300")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_ranged_pinning_300", "ranged.pinning-shot.targets-pinned", 300, 400);
   }

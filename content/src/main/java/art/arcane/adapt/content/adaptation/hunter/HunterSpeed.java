@@ -68,7 +68,7 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
         .icon(Id.minecraft("sugar"))
         .key("challenge_hunter_speed_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_speed_200", "hunter.speed.activations", 200, 300);
   }

@@ -85,14 +85,14 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
         .icon(Id.minecraft("spider_eye"))
         .key("challenge_swords_poison_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_swords_poison_500", "swords.poisoned-blade.poison-applied", 500, 400);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("fermented_spider_eye"))
         .key("challenge_swords_poison_kills_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_swords_poison_kills_50", "swords.poisoned-blade.poison-kills", 50, 1000);
   }

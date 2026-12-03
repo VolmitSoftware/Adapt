@@ -59,12 +59,12 @@ public class BlockingInterpose extends SimpleAdaptation<BlockingInterpose.Config
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_interpose_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_ingot"))
             .key("challenge_blocking_interpose_2k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_blocking_interpose_250", "blocking.interpose.damage-redirected", 250, 500);

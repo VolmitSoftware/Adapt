@@ -68,7 +68,7 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
         .icon(Id.minecraft("netherite_pickaxe"))
         .key("challenge_pickaxe_pact_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_pickaxe_pact_100", "pickaxe.unbreakable-pact.saves", 100, 400);
   }

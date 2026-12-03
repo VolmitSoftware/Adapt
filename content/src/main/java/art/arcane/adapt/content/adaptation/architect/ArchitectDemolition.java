@@ -94,12 +94,12 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
         .icon(Id.minecraft("tnt"))
         .key("challenge_architect_demolition_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("tnt"))
             .key("challenge_architect_demolition_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_demolition_500", "architect.demolition.blocks-demolished", 500, 300);

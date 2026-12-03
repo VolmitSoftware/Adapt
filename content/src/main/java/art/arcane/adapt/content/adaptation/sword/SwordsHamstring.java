@@ -60,12 +60,12 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_swords_hamstring_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_sword"))
             .key("challenge_swords_hamstring_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_swords_hamstring_200", "swords.hamstring.hamstrings", 200, 400);

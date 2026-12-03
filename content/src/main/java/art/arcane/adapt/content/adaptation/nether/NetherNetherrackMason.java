@@ -81,12 +81,12 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
         .icon(Id.minecraft("netherrack"))
         .key("challenge_nether_mason_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("gilded_blackstone"))
             .key("challenge_nether_mason_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_mason_1k", "nether.netherrack-mason.blocks-mined", 1000, 300);

@@ -83,7 +83,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
         .icon(Id.minecraft("bell"))
         .key("challenge_excavation_seismic_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_seismic_200", "excavation.seismic-ping.pings-triggered", 200, 400);
   }

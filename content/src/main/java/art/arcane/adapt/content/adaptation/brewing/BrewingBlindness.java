@@ -70,7 +70,7 @@ public class BrewingBlindness extends SimpleAdaptation<BrewingBlindness.Config> 
         .icon(Id.minecraft("ink_sac"))
         .key("challenge_brewing_blindness_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_blindness_25", "brewing.blindness.potions-brewed", 25, 300);
   }

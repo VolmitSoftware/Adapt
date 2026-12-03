@@ -62,12 +62,12 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_swords_execute_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_sword"))
             .key("challenge_swords_execute_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_swords_execute_200", "swords.executioners-edge.executions", 200, 400);
@@ -76,7 +76,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
         .icon(Id.minecraft("netherite_axe"))
         .key("challenge_swords_execute_5in10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

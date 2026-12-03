@@ -60,7 +60,7 @@ public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> 
         .icon(Id.minecraft("dragon_head"))
         .key("challenge_pickaxe_gempolish_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_pickaxe_gempolish_25", "pickaxe.gem-polish.trophies-polished", 25, 400);
   }

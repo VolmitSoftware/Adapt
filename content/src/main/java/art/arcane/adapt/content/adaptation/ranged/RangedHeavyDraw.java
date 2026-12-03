@@ -64,12 +64,12 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
         .icon(Id.minecraft("anvil"))
         .key("challenge_ranged_heavy_hits_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_block"))
             .key("challenge_ranged_heavy_hits_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_ranged_heavy_hits_250", "ranged.heavy-draw.heavy-hits", 250, 500);

@@ -104,12 +104,12 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
         .icon(Id.minecraft("scaffolding"))
         .key("challenge_architect_foundation_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("scaffolding"))
             .key("challenge_architect_foundation_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_foundation_1k", "architect.foundation.blocks-placed", 1000, 300);

@@ -112,12 +112,12 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
         .icon(Id.minecraft("saddle"))
         .key("challenge_taming_stable_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_horse_armor"))
             .key("challenge_taming_stable_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_stable_100", "taming.stable-hand.animals-shaped", 100, 400);

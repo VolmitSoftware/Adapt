@@ -68,12 +68,12 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
         .icon(Id.minecraft("leather_boots"))
         .key("challenge_discovery_trailblazer_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("filled_map"))
             .key("challenge_discovery_trailblazer_100")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_trailblazer_25", "discovery.trailblazer.discoveries", 25, 400);

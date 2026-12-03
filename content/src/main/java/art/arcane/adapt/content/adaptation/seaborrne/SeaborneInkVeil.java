@@ -93,12 +93,12 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
         .icon(Id.minecraft("ink_sac"))
         .key("challenge_seaborne_ink_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("glow_ink_sac"))
             .key("challenge_seaborne_ink_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_seaborne_ink_100", "seaborne.ink-veil.clouds-burst", 100, 300);

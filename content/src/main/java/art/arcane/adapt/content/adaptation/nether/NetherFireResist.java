@@ -58,12 +58,12 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
         .icon(Id.minecraft("fire_charge"))
         .key("challenge_nether_fire_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("magma_cream"))
             .key("challenge_nether_fire_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_fire_200", "nether.fire-resist.negated", 200, 300);

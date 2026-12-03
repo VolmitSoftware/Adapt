@@ -84,14 +84,14 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_phalanx_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_blocking_phalanx_25", "blocking.phalanx-crafter.items-crafted", 25, 400);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("netherite_ingot"))
         .key("challenge_blocking_phalanx_netherite")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

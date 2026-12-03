@@ -62,12 +62,12 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
         .icon(Id.minecraft("anvil"))
         .key("challenge_blocking_tempered_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_ingot"))
             .key("challenge_blocking_tempered_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_blocking_tempered_500", "blocking.tempered-guard.durability-repaired", 500, 500);

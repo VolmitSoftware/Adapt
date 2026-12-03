@@ -73,13 +73,13 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
         .title(Text.key("adapt.ranged.force_shot.advancementname"))
         .description(Text.key("adapt.ranged.force_shot.advancementlore"))
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("spectral_arrow"))
         .key("challenge_ranged_force_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_ranged_force_500", "ranged.force.long-range-hits", 500, 500);
   }

@@ -49,12 +49,12 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
         .icon(Id.minecraft("arrow"))
         .key("challenge_ranged_arrow_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("spectral_arrow"))
             .key("challenge_ranged_arrow_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_ranged_arrow_500", "ranged.arrow-recovery.arrows-recovered", 500, 300);

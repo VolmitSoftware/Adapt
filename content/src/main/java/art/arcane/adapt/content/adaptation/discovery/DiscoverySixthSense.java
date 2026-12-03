@@ -93,12 +93,12 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
         .icon(Id.minecraft("echo_shard"))
         .key("challenge_discovery_sixthsense_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("sculk_sensor"))
             .key("challenge_discovery_sixthsense_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_sixthsense_100", "discovery.sixth-sense.senses", 100, 300);

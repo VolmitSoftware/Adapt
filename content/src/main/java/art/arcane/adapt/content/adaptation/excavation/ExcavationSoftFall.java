@@ -69,7 +69,7 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
         .icon(Id.minecraft("sand"))
         .key("challenge_excavation_softfall_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_softfall_1k", "excavation.soft-fall.damage-prevented", 1000, 500);
   }

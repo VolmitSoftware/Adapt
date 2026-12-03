@@ -109,7 +109,7 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
         .icon(Id.minecraft("glistering_melon_slice"))
         .key("challenge_chronos_overtime_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_overtime_1k", "chronos.overtime.seconds-extended", 1000, 750);
   }

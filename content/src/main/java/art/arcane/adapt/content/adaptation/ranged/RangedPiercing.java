@@ -69,13 +69,13 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
         .icon(Id.minecraft("spectral_arrow"))
         .key("challenge_ranged_piercing_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("spectral_arrow"))
         .key("challenge_ranged_piercing_4")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_ranged_piercing_500", "ranged.piercing.extra-hits", 500, 400);
   }

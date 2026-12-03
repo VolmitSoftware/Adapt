@@ -108,12 +108,12 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
         .icon(Id.minecraft("tube_coral_block"))
         .key("challenge_seaborne_coral_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("brain_coral_block"))
             .key("challenge_seaborne_coral_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_seaborne_coral_500", "seaborne.coral-gardener.coral-placed", 500, 300);

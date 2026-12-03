@@ -66,7 +66,7 @@ public class BrewingHunger extends SimpleAdaptation<BrewingHunger.Config> {
         .icon(Id.minecraft("rotten_flesh"))
         .key("challenge_brewing_hunger_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_hunger_25", "brewing.hunger.potions-brewed", 25, 300);
   }

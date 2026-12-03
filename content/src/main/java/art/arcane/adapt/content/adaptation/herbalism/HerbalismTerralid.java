@@ -61,7 +61,7 @@ public class HerbalismTerralid extends SimpleAdaptation<HerbalismTerralid.Config
         .icon(Id.minecraft("grass_block"))
         .key("challenge_herbalism_terralid_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_terralid_200", "herbalism.terralid.grass-crafted", 200, 300);
   }

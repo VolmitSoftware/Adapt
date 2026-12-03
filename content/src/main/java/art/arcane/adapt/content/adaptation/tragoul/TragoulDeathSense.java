@@ -111,7 +111,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
         .icon(Id.minecraft("spider_eye"))
         .key("challenge_tragoul_death_sense_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_tragoul_death_sense_1k", "tragoul.death-sense.prey-sensed", 1000, 600);
   }

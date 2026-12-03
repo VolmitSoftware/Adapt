@@ -83,7 +83,7 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
         .icon(Id.minecraft("powered_rail"))
         .key("challenge_agility_wind_up_10min")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_agility_wind_up_10min", "agility.wind-up.max-speed-ticks", 12000, 400);
   }

@@ -131,12 +131,12 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
         .icon(Id.minecraft("bricks"))
         .key("challenge_architect_placement_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("bricks"))
             .key("challenge_architect_placement_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_placement_1k", "architect.placement.blocks-placed", 1000, 300);

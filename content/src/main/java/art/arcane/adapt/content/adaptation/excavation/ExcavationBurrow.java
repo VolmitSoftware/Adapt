@@ -83,7 +83,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
         .icon(Id.minecraft("coarse_dirt"))
         .key("challenge_excavation_burrow_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_burrow_100", "excavation.burrow.burrows-dug", 100, 450);
   }

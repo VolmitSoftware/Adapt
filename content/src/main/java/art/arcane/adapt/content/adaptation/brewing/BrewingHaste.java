@@ -71,7 +71,7 @@ public class BrewingHaste extends SimpleAdaptation<BrewingHaste.Config> {
         .icon(Id.minecraft("brewing_stand"))
         .key("challenge_brewing_haste_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_haste_25", "brewing.haste.potions-brewed", 25, 300);
   }

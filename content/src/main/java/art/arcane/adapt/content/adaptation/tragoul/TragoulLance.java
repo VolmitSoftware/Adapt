@@ -104,13 +104,13 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_tragoul_lance_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("diamond_sword"))
         .key("challenge_tragoul_lance_kills_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_tragoul_lance_200", "tragoul.lance.lances-spawned", 200, 400);
     registerMilestone("challenge_tragoul_lance_kills_100", "tragoul.lance.lance-kills", 100, 1000);

@@ -90,12 +90,12 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
         .icon(Id.minecraft("clock"))
         .key("challenge_chronos_bottle_seconds_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("recovery_compass"))
             .key("challenge_chronos_bottle_seconds_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone(

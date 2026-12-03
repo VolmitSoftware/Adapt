@@ -65,12 +65,12 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
         .icon(Id.minecraft("iron_pickaxe"))
         .key("challenge_crafting_tinkerer_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_pickaxe"))
             .key("challenge_crafting_tinkerer_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_crafting_tinkerer_50", "crafting.tinkerer.tools-tinkered", 50, 400);

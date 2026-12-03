@@ -70,12 +70,12 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
         .icon(Id.minecraft("arrow"))
         .key("challenge_ranged_lunge_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("feather"))
             .key("challenge_ranged_lunge_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_ranged_lunge_200", "ranged.lunge-shot.lunges", 200, 300);

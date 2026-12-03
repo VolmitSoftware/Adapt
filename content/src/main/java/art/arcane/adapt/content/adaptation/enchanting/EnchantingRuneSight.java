@@ -56,12 +56,12 @@ public class EnchantingRuneSight extends SimpleAdaptation<EnchantingRuneSight.Co
         .icon(Id.minecraft("spyglass"))
         .key("challenge_enchanting_rune_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanting_table"))
             .key("challenge_enchanting_rune_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_rune_100", "enchanting.rune-sight.offers-revealed", 100, 300);

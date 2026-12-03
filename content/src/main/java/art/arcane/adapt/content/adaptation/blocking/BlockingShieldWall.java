@@ -74,12 +74,12 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_shieldwall_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_ingot"))
             .key("challenge_blocking_shieldwall_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_blocking_shieldwall_500", "blocking.shield-wall.damage-shielded", 500, 500);

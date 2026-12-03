@@ -67,20 +67,20 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
         .icon(Id.minecraft("iron_ingot"))
         .key("challenge_unarmed_combo_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_unarmed_combo_5k", "unarmed.combo-chain.total-combo-hits", 5000, 400);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("blaze_powder"))
         .key("challenge_unarmed_combo_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("blaze_rod"))
         .key("challenge_unarmed_combo_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

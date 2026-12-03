@@ -110,12 +110,12 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
         .icon(Id.minecraft("ladder"))
         .key("challenge_agility_ladder_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("iron_chain"))
             .key("challenge_agility_ladder_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_ladder_500", "agility.ladder-slide.blocks-climbed", 500, 300);

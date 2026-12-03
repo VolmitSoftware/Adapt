@@ -76,12 +76,12 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
         .icon(Id.minecraft("iron_ingot"))
         .key("challenge_unarmed_disarm_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond"))
             .key("challenge_unarmed_disarm_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_unarmed_disarm_100", "unarmed.disarm.disarms", 100, 400);

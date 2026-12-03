@@ -62,12 +62,12 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_hunter_adrenaline_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_sword"))
             .key("challenge_hunter_adrenaline_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_hunter_adrenaline_100", "hunter.adrenaline.low-health-kills", 100, 400);

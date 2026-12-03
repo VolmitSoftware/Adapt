@@ -112,12 +112,12 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
         .icon(Id.minecraft("spyglass"))
         .key("challenge_discovery_insight_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("writable_book"))
             .key("challenge_discovery_insight_1000")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_insight_100", "discovery.insight.entities-inspected", 100, 300);

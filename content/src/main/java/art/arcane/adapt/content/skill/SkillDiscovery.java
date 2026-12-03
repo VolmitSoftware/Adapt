@@ -155,12 +155,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("item_frame")).key("challenge_discover_items_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("chest"))
             .key("challenge_discover_items_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discover_items_50", "discovery.items", 50, 500);
@@ -169,12 +169,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("grass_block")).key("challenge_discover_blocks_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("stone_bricks"))
             .key("challenge_discover_blocks_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discover_blocks_50", "discovery.blocks", 50, 500);
@@ -183,12 +183,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("egg")).key("challenge_discover_mobs_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("spawner"))
             .key("challenge_discover_mobs_75")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discover_mobs_25", "discovery.mobs", 25, 500);
@@ -197,12 +197,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("map")).key("challenge_discover_biomes_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("filled_map"))
             .key("challenge_discover_biomes_40")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discover_biomes_10", "discovery.biomes", 10, 500);
@@ -211,12 +211,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("apple")).key("challenge_discover_foods_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("golden_apple"))
             .key("challenge_discover_foods_30")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discover_foods_10", "discovery.foods", 10, 500);

@@ -79,12 +79,12 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
         .icon(Id.minecraft("shulker_box"))
         .key("challenge_architect_supply_line_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("shulker_box"))
             .key("challenge_architect_supply_line_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_supply_line_100", "architect.supply-line.refills", 100, 300);

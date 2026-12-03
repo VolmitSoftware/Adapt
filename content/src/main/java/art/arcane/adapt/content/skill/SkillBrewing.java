@@ -116,11 +116,11 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("potion")).key("challenge_brew_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA).child(AdaptAdvancement.builder()
+        .visibility(AdvancementVisibility.PARENT_GRANTED).child(AdaptAdvancement.builder()
             .icon(Id.minecraft("potion"))
             .key("challenge_brew_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_brew_1k", "brewing.consumed", 1000, () -> getConfig().challengeBrew1k);
@@ -129,11 +129,11 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("splash_potion")).key("challenge_brewsplash_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA).child(AdaptAdvancement.builder()
+        .visibility(AdvancementVisibility.PARENT_GRANTED).child(AdaptAdvancement.builder()
             .icon(Id.minecraft("splash_potion"))
             .key("challenge_brewsplash_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_brewsplash_1k", "brewing.splashes", 1000, () -> getConfig().challengeBrewSplash1k);
@@ -142,12 +142,12 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("brewing_stand")).key("challenge_brew_stands_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("blaze_rod"))
             .key("challenge_brew_stands_50")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_brew_stands_10", "brewing.stands.placed", 10, () -> getConfig().challengeBrew1k);
@@ -156,12 +156,12 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("glowstone_dust")).key("challenge_brew_strong_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("dragon_breath"))
             .key("challenge_brew_strong_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_brew_strong_25", "brewing.strong", 25, () -> getConfig().challengeBrew1k);
@@ -170,12 +170,12 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("splash_potion")).key("challenge_brew_splash_hits_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("lingering_potion"))
             .key("challenge_brew_splash_hits_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_brew_splash_hits_50", "brewing.splash.hits", 50, () -> getConfig().challengeBrewSplash1k);

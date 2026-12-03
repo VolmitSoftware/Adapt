@@ -142,19 +142,19 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
         .icon(Id.minecraft("clock"))
         .key("challenge_chronos_recall_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("recovery_compass"))
             .key("challenge_chronos_recall_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("recovery_compass"))
         .key("challenge_chronos_recall_cheat_death")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_recall_50", "chronos.instant-recall.recalls", 50, 300);
     registerMilestone("challenge_chronos_recall_1k", "chronos.instant-recall.recalls", 1000, 1500);

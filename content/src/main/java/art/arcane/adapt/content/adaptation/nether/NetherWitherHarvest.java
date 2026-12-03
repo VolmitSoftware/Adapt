@@ -52,12 +52,12 @@ public class NetherWitherHarvest extends SimpleAdaptation<NetherWitherHarvest.Co
         .icon(Id.minecraft("bone"))
         .key("challenge_nether_harvest_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("wither_skeleton_skull"))
             .key("challenge_nether_harvest_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_harvest_100", "nether.wither-harvest.skeletons-harvested", 100, 300);

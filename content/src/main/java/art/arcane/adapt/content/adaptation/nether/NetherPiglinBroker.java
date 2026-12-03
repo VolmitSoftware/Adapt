@@ -68,12 +68,12 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
         .icon(Id.minecraft("gold_ingot"))
         .key("challenge_nether_piglin_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("gold_block"))
             .key("challenge_nether_piglin_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_piglin_100", "nether.piglin-broker.improved-barters", 100, 300);

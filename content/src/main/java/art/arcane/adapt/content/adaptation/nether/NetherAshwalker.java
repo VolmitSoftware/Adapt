@@ -63,12 +63,12 @@ public class NetherAshwalker extends SimpleAdaptation<NetherAshwalker.Config> {
         .icon(Id.minecraft("campfire"))
         .key("challenge_nether_ash_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("soul_campfire"))
             .key("challenge_nether_ash_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_ash_200", "nether.ashwalker.damage-negated", 200, 300);

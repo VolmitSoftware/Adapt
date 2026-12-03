@@ -76,12 +76,12 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_rebound_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("slime_ball"))
             .key("challenge_rift_rebound_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_rebound_100", "rift.pearl-rebound.rebounds", 100, 400);

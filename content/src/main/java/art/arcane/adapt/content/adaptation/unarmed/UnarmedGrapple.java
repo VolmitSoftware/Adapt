@@ -77,12 +77,12 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
         .icon(Id.minecraft("iron_ingot"))
         .key("challenge_unarmed_grapple_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond"))
             .key("challenge_unarmed_grapple_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_unarmed_grapple_100", "unarmed.grapple.hurled-mobs", 100, 400);

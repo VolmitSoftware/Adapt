@@ -63,12 +63,12 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
         .icon(Id.minecraft("redstone"))
         .key("challenge_tragoul_healing_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("red_dye"))
             .key("challenge_tragoul_healing_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_tragoul_healing_500", "tragoul.healing.health-stolen", 500, 400);

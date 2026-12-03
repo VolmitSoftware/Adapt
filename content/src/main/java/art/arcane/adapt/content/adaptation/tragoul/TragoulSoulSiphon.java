@@ -64,12 +64,12 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
         .icon(Id.minecraft("soul_lantern"))
         .key("challenge_tragoul_siphon_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("soul_campfire"))
             .key("challenge_tragoul_siphon_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_tragoul_siphon_500", "tragoul.soul-siphon.health-siphoned", 500, 400);

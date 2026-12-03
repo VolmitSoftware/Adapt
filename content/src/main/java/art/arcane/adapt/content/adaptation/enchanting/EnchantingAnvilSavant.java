@@ -59,12 +59,12 @@ public class EnchantingAnvilSavant extends SimpleAdaptation<EnchantingAnvilSavan
         .icon(Id.minecraft("anvil"))
         .key("challenge_enchanting_anvil_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("anvil"))
             .key("challenge_enchanting_anvil_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_anvil_200", "enchanting.anvil-savant.levels-saved", 200, 400);

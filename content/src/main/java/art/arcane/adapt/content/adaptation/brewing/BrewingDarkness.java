@@ -65,7 +65,7 @@ public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
         .icon(Id.minecraft("brewing_stand"))
         .key("challenge_brewing_darkness_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_darkness_25", "brewing.darkness.potions-brewed", 25, 300);
   }

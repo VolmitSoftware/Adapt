@@ -129,7 +129,7 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
         .icon(Id.minecraft("sugar"))
         .key("challenge_chronos_accelerate_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_accelerate_1k", "chronos.accelerate.blocks-accelerated", 1000, 600);
   }

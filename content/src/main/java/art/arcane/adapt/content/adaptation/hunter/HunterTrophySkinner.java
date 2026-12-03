@@ -64,12 +64,12 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
         .icon(Id.minecraft("skeleton_skull"))
         .key("challenge_hunter_trophy_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("zombie_head"))
             .key("challenge_hunter_trophy_heads_100")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_hunter_trophy_50", "hunter.trophy-skinner.trophies-collected", 50, 400);

@@ -85,12 +85,12 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
         .icon(Id.minecraft("lightning_rod"))
         .key("challenge_architect_steady_hands_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("lightning_rod"))
             .key("challenge_architect_steady_hands_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_steady_hands_500", "architect.steady-hands.bridge-blocks", 500, 300);

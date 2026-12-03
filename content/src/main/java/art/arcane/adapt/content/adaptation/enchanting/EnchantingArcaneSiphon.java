@@ -78,12 +78,12 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
         .icon(Id.minecraft("soul_lantern"))
         .key("challenge_enchanting_siphon_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_book"))
             .key("challenge_enchanting_siphon_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_siphon_25", "enchanting.arcane-siphon.books-siphoned", 25, 400);

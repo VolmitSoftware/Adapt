@@ -61,12 +61,12 @@ public class SeaborneFishersFantasy extends SimpleAdaptation<SeaborneFishersFant
         .icon(Id.minecraft("fishing_rod"))
         .key("challenge_seaborne_fish_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("tropical_fish"))
             .key("challenge_seaborne_fish_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_seaborne_fish_500", "seaborne.fishers-fantasy.fish-caught", 500, 300);

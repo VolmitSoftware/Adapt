@@ -65,7 +65,7 @@ public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropTo
         .icon(Id.minecraft("chest"))
         .key("challenge_excavation_dti_10k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_dti_10k", "excavation.drop-to-inv.items-caught", 10000, 500);
   }

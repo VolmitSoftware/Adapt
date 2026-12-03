@@ -73,8 +73,8 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
     registerRecipe(skull("crafting-zombieskull", "rotten_flesh", "zombie_head"));
     registerRecipe(skull("crafting-creeperhead", "gunpowder", "creeper_head"));
     registerRecipe(skull("crafting-dragonhead", "dragon_breath", "dragon_head"));
-    AdaptAdvancement skulls100 = AdaptAdvancement.builder().key("challenge_crafting_skulls_100").icon(Id.minecraft("wither_skeleton_skull")).title(Text.key("adapt.advancement.challenge_crafting_skulls_100.title")).description(Text.key("adapt.advancement.challenge_crafting_skulls_100.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
-    AdaptAdvancement skulls10 = AdaptAdvancement.builder().key("challenge_crafting_skulls_10").icon(Id.minecraft("skeleton_skull")).title(Text.key("adapt.advancement.challenge_crafting_skulls_10.title")).description(Text.key("adapt.advancement.challenge_crafting_skulls_10.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).child(skulls100).build();
+    AdaptAdvancement skulls100 = AdaptAdvancement.builder().key("challenge_crafting_skulls_100").icon(Id.minecraft("wither_skeleton_skull")).title(Text.key("adapt.advancement.challenge_crafting_skulls_100.title")).description(Text.key("adapt.advancement.challenge_crafting_skulls_100.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).build();
+    AdaptAdvancement skulls10 = AdaptAdvancement.builder().key("challenge_crafting_skulls_10").icon(Id.minecraft("skeleton_skull")).title(Text.key("adapt.advancement.challenge_crafting_skulls_10.title")).description(Text.key("adapt.advancement.challenge_crafting_skulls_10.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).child(skulls100).build();
     registerAdvancement(skulls10);
     registerMilestone(skulls10.key(), "crafting.skulls.skulls-crafted", 10, 300);
     registerMilestone(skulls100.key(), "crafting.skulls.skulls-crafted", 100, 1000);

@@ -63,12 +63,12 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
         .icon(Id.minecraft("experience_bottle"))
         .key("challenge_discovery_unity_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanting_table"))
             .key("challenge_discovery_unity_50k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_unity_5k", "discovery.unity.orbs-distributed", 5000, 400);

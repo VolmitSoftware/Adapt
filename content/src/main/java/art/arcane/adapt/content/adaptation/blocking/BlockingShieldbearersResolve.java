@@ -59,12 +59,12 @@ public class BlockingShieldbearersResolve extends SimpleAdaptation<BlockingShiel
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_resolve_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_ingot"))
             .key("challenge_blocking_resolve_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_blocking_resolve_100", "blocking.shieldbearers-resolve.recoveries", 100, 600);

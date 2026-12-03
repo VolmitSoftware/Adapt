@@ -89,12 +89,12 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
         .icon(Id.minecraft("tripwire_hook"))
         .key("challenge_hunter_snare_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("lead"))
             .key("challenge_hunter_snare_2k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_hunter_snare_200", "hunter.snare-line.mobs-snared", 200, 400);

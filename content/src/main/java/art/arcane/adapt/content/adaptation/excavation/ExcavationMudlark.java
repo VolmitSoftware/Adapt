@@ -78,7 +78,7 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
         .icon(Id.minecraft("mud"))
         .key("challenge_excavation_mudlark_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_mudlark_1k", "excavation.mudlark.bonus-drops", 1000, 500);
   }

@@ -107,12 +107,12 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
         .icon(Id.minecraft("totem_of_undying"))
         .key("challenge_enchanting_soul_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("nether_star"))
             .key("challenge_enchanting_soul_100")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_soul_10", "enchanting.soul-link.items-saved", 10, 400);

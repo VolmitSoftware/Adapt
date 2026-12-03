@@ -64,7 +64,7 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
         .icon(Id.minecraft("chest"))
         .key("challenge_pickaxe_dti_25k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_pickaxe_dti_25k", "pickaxe.drop-to-inv.items-caught", 25000, 500);
   }

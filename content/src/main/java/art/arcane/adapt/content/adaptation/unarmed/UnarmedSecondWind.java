@@ -63,12 +63,12 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
         .icon(Id.minecraft("iron_ingot"))
         .key("challenge_unarmed_second_wind_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond"))
             .key("challenge_unarmed_second_wind_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_unarmed_second_wind_100", "unarmed.second-wind.second-winds", 100, 400);

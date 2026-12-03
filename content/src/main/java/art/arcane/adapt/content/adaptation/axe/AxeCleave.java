@@ -64,12 +64,12 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
         .icon(Id.minecraft("diamond_axe"))
         .key("challenge_axe_cleave_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_axe"))
             .key("challenge_axe_cleave_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_axe_cleave_1k", "axe.cleave.targets-hit", 1000, 500);

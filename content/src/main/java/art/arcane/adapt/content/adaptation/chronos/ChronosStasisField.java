@@ -117,12 +117,12 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
         .icon(Id.minecraft("amethyst_shard"))
         .key("challenge_chronos_stasis_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("clock"))
             .key("challenge_chronos_stasis_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_chronos_stasis_50", "chronos.stasis-field.casts", 50, 400);

@@ -99,12 +99,12 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
         .icon(Id.minecraft("rabbit_foot"))
         .key("challenge_herbalism_luck_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("emerald"))
             .key("challenge_herbalism_luck_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_herbalism_luck_100", "herbalism.luck.lucky-drops", 100, 300);

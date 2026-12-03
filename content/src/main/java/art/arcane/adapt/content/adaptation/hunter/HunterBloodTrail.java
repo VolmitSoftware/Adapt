@@ -80,12 +80,12 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
         .icon(Id.minecraft("redstone"))
         .key("challenge_hunter_blood_trail_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("redstone_block"))
             .key("challenge_hunter_blood_trail_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_hunter_blood_trail_250", "hunter.blood-trail.trails-followed", 250, 400);

@@ -79,12 +79,12 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
         .icon(Id.minecraft("gold_nugget"))
         .key("challenge_stealth_cutpurse_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("emerald"))
             .key("challenge_stealth_cutpurse_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_stealth_cutpurse_100", "stealth.cutpurse.pockets-picked", 100, 400);

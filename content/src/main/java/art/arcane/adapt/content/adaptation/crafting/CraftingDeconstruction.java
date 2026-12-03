@@ -75,8 +75,8 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     registerConfiguration(Config.class);
     setIcon(SHEARS);
     setInterval(5590);
-    AdaptAdvancement deconstruction5k = AdaptAdvancement.builder().key("challenge_crafting_decon_5k").icon(Id.minecraft("iron_ingot")).title(Text.key("adapt.advancement.challenge_crafting_decon_5k.title")).description(Text.key("adapt.advancement.challenge_crafting_decon_5k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
-    AdaptAdvancement deconstruction200 = AdaptAdvancement.builder().key("challenge_crafting_decon_200").icon(SHEARS).title(Text.key("adapt.advancement.challenge_crafting_decon_200.title")).description(Text.key("adapt.advancement.challenge_crafting_decon_200.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).child(deconstruction5k).build();
+    AdaptAdvancement deconstruction5k = AdaptAdvancement.builder().key("challenge_crafting_decon_5k").icon(Id.minecraft("iron_ingot")).title(Text.key("adapt.advancement.challenge_crafting_decon_5k.title")).description(Text.key("adapt.advancement.challenge_crafting_decon_5k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).build();
+    AdaptAdvancement deconstruction200 = AdaptAdvancement.builder().key("challenge_crafting_decon_200").icon(SHEARS).title(Text.key("adapt.advancement.challenge_crafting_decon_200.title")).description(Text.key("adapt.advancement.challenge_crafting_decon_200.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).child(deconstruction5k).build();
     registerAdvancement(deconstruction200);
     registerMilestone(deconstruction200.key(), "crafting.deconstruction.items-deconstructed", 200, 300);
     registerMilestone(deconstruction5k.key(), "crafting.deconstruction.items-deconstructed", 5000, 1000);

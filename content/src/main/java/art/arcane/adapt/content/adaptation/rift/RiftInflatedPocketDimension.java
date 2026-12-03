@@ -84,12 +84,12 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
         .icon(Id.minecraft("ender_chest"))
         .key("challenge_rift_pocket_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("ender_chest"))
             .key("challenge_rift_pocket_store_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_pocket_5k", "rift.inflated-pocket.items-pulled", 5000, 400);

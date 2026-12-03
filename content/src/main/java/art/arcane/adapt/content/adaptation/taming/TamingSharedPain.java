@@ -66,12 +66,12 @@ public class TamingSharedPain extends SimpleAdaptation<TamingSharedPain.Config> 
         .icon(Id.minecraft("shield"))
         .key("challenge_taming_shared_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("totem_of_undying"))
             .key("challenge_taming_shared_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_shared_500", "taming.shared-pain.damage-taken", 500, 400);

@@ -68,7 +68,7 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
         .icon(Id.minecraft("chest"))
         .key("challenge_herbalism_dti_10k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_dti_10k", "herbalism.drop-to-inv.items-caught", 10000, 500);
   }

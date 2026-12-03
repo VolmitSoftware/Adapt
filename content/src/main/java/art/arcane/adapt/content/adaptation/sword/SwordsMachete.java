@@ -89,12 +89,12 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_swords_machete_2500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_sword"))
             .key("challenge_swords_machete_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_swords_machete_2500", "swords.machete.foliage-cut", 2500, 300);

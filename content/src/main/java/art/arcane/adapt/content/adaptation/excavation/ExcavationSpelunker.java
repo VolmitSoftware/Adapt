@@ -95,12 +95,12 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
         .icon(Id.minecraft("spyglass"))
         .key("challenge_excavation_spelunker_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_ore"))
             .key("challenge_excavation_spelunker_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_excavation_spelunker_1k", "excavation.spelunker.ores-revealed", 1000, 400);

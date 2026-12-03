@@ -43,12 +43,12 @@ public class AgilityMarathoner extends SimpleAdaptation<AgilityMarathoner.Config
         .icon(Id.minecraft("leather_boots"))
         .key("challenge_agility_marathoner_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("golden_boots"))
             .key("challenge_agility_marathoner_50k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_marathoner_5k", "agility.marathoner.saturation-saved", 5000, 400);

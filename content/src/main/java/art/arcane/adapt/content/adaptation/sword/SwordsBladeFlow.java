@@ -63,12 +63,12 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_swords_flow_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_sword"))
             .key("challenge_swords_flow_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_swords_flow_1k", "swords.blade-flow.stacks-built", 1000, 400);
@@ -77,7 +77,7 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
         .icon(Id.minecraft("netherite_sword"))
         .key("challenge_swords_flow_max")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

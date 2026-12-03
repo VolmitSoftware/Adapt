@@ -90,12 +90,12 @@ public class TamingDamage extends SimpleAdaptation<TamingDamage.Config> {
         .icon(Id.minecraft("bone"))
         .key("challenge_taming_damage_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_sword"))
             .key("challenge_taming_damage_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_damage_500", "taming.damage.pet-kills", 500, 400);

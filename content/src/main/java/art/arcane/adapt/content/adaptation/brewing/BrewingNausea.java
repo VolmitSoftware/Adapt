@@ -70,7 +70,7 @@ public class BrewingNausea extends SimpleAdaptation<BrewingNausea.Config> {
         .icon(Id.minecraft("poisonous_potato"))
         .key("challenge_brewing_nausea_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_nausea_25", "brewing.nausea.potions-brewed", 25, 300);
   }

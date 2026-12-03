@@ -75,7 +75,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
         .icon(Id.minecraft("bone"))
         .key("challenge_excavation_gravedigger_300")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_gravedigger_300", "excavation.grave-digger.bones-unearthed", 300, 450);
   }

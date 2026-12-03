@@ -75,12 +75,12 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
         .icon(Id.minecraft("grindstone"))
         .key("challenge_enchanting_cleanse_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("shears"))
             .key("challenge_enchanting_cleanse_100")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_cleanse_10", "enchanting.curse-cleansing.curses-removed", 10, 300);

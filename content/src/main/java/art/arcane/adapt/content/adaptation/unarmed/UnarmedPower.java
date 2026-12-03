@@ -77,12 +77,12 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
         .icon(Id.minecraft("iron_ingot"))
         .key("challenge_unarmed_power_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond"))
             .key("challenge_unarmed_power_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_unarmed_power_500", "unarmed.power.unarmed-kills", 500, 400);

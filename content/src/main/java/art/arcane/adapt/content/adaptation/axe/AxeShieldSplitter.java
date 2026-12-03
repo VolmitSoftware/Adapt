@@ -65,7 +65,7 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
         .icon(Id.minecraft("shield"))
         .key("challenge_axe_shield_splitter_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_axe_shield_splitter_250", "axe.shield-splitter.shields-broken", 250, 700);
   }

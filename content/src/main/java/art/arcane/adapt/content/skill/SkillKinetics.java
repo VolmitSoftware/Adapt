@@ -188,7 +188,7 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
         .icon(Id.minecraft("anvil"))
         .key("challenge_kinetics_anvil_drop")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_kinetics_anvil_drop", "kinetics.anvil.deep-kills", 1, () -> getConfig().anvilDropReward);
     pulseLearners(this::getInterval, this::pulseKinetics);

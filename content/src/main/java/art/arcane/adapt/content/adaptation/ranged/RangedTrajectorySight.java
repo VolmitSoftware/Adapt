@@ -132,7 +132,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
         .icon(Id.minecraft("spyglass"))
         .key("challenge_ranged_trajectory_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_ranged_trajectory_100", "ranged.trajectory-sight.kills-while-aiming", 100, 400);
   }

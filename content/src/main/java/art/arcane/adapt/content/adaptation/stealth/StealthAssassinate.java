@@ -94,12 +94,12 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_stealth_assassinate_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("wither_rose"))
             .key("challenge_stealth_assassinate_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_stealth_assassinate_50", "stealth.assassinate.executions", 50, 500);

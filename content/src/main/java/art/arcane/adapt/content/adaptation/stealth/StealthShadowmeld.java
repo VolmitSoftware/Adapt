@@ -95,12 +95,12 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
         .icon(Id.minecraft("black_wool"))
         .key("challenge_stealth_shadowmeld_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("sculk_shrieker"))
             .key("challenge_stealth_shadowmeld_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_stealth_shadowmeld_100", "stealth.shadowmeld.melds", 100, 350);

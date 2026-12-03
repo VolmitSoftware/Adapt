@@ -78,12 +78,12 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
         .icon(Id.minecraft("writable_book"))
         .key("challenge_enchanting_rebind_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_book"))
             .key("challenge_enchanting_rebind_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_rebind_50", "enchanting.tome-rebinding.books-split", 50, 400);

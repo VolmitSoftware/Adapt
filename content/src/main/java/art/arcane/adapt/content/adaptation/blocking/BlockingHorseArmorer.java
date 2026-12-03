@@ -79,7 +79,7 @@ public class BlockingHorseArmorer extends SimpleAdaptation<BlockingHorseArmorer.
         .icon(Id.minecraft("iron_horse_armor"))
         .key("challenge_blocking_horse_armor_10")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_blocking_horse_armor_10", "blocking.horse-armorer.armor-crafted", 10, 400);
   }

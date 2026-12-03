@@ -39,9 +39,12 @@ import lombok.Data;
 import lombok.Singular;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 @Builder
@@ -50,8 +53,14 @@ public class AdaptAdvancement {
   private static final String MISSING_TITLE = "MISSING TITLE";
   private static final Pattern PADDED_FRAME = Pattern.compile("^((?:\u00a7.)*)\\[\\s{2,}(.*?)(?:\u00a7.)*\\s{2,}]$");
   private static final String MISSING_DESCRIPTION = "MISSING DESCRIPTION";
-  /** Width over height of the advancement window's visible area, in advancement cells. */
-  private static final double TAB_ASPECT = 2D;
+  /** The columns and rows of advancements the advancement window shows without scrolling. */
+  private static final int WINDOW_COLUMNS = 8;
+  private static final int WINDOW_ROWS = 4;
+  /** The size of one cell on screen, in pixels. */
+  private static final double CELL_WIDTH = 28D;
+  private static final double CELL_HEIGHT = 27D;
+  private static final Comparator<double[]> NEAREST = Comparator.<double[]>comparingDouble(distances -> distances[0])
+      .thenComparingDouble(distances -> distances[1]);
 
   private String background;
   @Builder.Default
@@ -184,91 +193,121 @@ public class AdaptAdvancement {
   }
 
   /**
-   * Where each advancement of this tab sits. Every child of the root is a block, its own subtree laid out left to
-   * right; the blocks wrap into rows so the tab comes out about as wide as the advancement window instead of one
-   * tall column. The root is centred to the left of the rows.
+   * Where each advancement of this tab sits. The tab is a lattice of cells the size of one advancement, of which the
+   * advancement window shows {@link #WINDOW_COLUMNS} by {@link #WINDOW_ROWS} without scrolling. The root sits in the
+   * middle of that window and its children take the cells nearest to it, in order around it, so a tab whose
+   * advancements past the first level are still hidden fits the window. Every deeper advancement takes the free cell
+   * nearest to its parent.
    */
   Map<AdaptAdvancement, LayoutPosition> layoutPositions() {
     Map<AdaptAdvancement, LayoutPosition> positions = new IdentityHashMap<>();
-    float height = 1F;
-    if (children != null && !children.isEmpty()) {
-      List<LayoutBlock> blocks = new ArrayList<>();
-      for (AdaptAdvancement child : children) {
-        blocks.add(LayoutBlock.of(child));
-      }
-      height = 0F;
-      for (List<LayoutBlock> row : rows(blocks)) {
-        int rowHeight = height(row);
-        int column = 1;
-        for (LayoutBlock block : row) {
-          block.place(positions, 1F + column, 1F + height + (rowHeight - block.height()) / 2F);
-          column += block.width();
-        }
-        height += rowHeight;
+    LayoutPosition centre = new LayoutPosition((WINDOW_COLUMNS - 1) / 2F, (WINDOW_ROWS - 1) / 2F);
+    positions.put(this, centre);
+    Set<LayoutCell> taken = new HashSet<>();
+    for (int column = WINDOW_COLUMNS / 2 - 1; column <= WINDOW_COLUMNS / 2; column++) {
+      for (int row = WINDOW_ROWS / 2 - 1; row <= WINDOW_ROWS / 2; row++) {
+        taken.add(new LayoutCell(column, row));
       }
     }
-    positions.put(this, new LayoutPosition(1F, 1F + (height - 1F) / 2F));
-    return positions;
+
+    List<AdaptAdvancement> level = children == null ? List.of() : children;
+    List<LayoutCell> ring = ring(level.size(), centre);
+    for (int index = 0; index < level.size(); index++) {
+      taken.add(ring.get(index));
+      positions.put(level.get(index), ring.get(index).position());
+    }
+    while (!level.isEmpty()) {
+      level = placeChildren(level, positions, taken, centre);
+    }
+    return fromOrigin(positions);
   }
 
-  /** {@code blocks} wrapped at the row width whose tab is nearest to {@link #TAB_ASPECT}. */
-  private static List<List<LayoutBlock>> rows(List<LayoutBlock> blocks) {
-    int narrowest = 0;
-    int widest = 0;
-    for (LayoutBlock block : blocks) {
-      narrowest = Math.max(narrowest, block.width());
-      widest += block.width();
+  /** {@code positions} moved so the leftmost is at x 0 and the topmost at y 0; a tab takes no negative position. */
+  private static Map<AdaptAdvancement, LayoutPosition> fromOrigin(Map<AdaptAdvancement, LayoutPosition> positions) {
+    float left = Float.MAX_VALUE;
+    float top = Float.MAX_VALUE;
+    for (LayoutPosition position : positions.values()) {
+      left = Math.min(left, position.x());
+      top = Math.min(top, position.y());
     }
-    List<List<LayoutBlock>> best = List.of();
-    double bestError = Double.MAX_VALUE;
-    for (int rowWidth = narrowest; rowWidth <= widest; rowWidth++) {
-      List<List<LayoutBlock>> rows = wrap(blocks, rowWidth);
-      int width = 0;
-      int height = 0;
-      for (List<LayoutBlock> row : rows) {
-        width = Math.max(width, width(row));
-        height += height(row);
+    Map<AdaptAdvancement, LayoutPosition> moved = new IdentityHashMap<>();
+    for (Map.Entry<AdaptAdvancement, LayoutPosition> entry : positions.entrySet()) {
+      moved.put(entry.getKey(), new LayoutPosition(entry.getValue().x() - left, entry.getValue().y() - top));
+    }
+    return moved;
+  }
+
+  /** The {@code count} cells of the window's rows nearest to {@code centre}, in order around it. */
+  private static List<LayoutCell> ring(int count, LayoutPosition centre) {
+    List<LayoutCell> cells = new ArrayList<>();
+    int reach = WINDOW_COLUMNS / 2 + count;
+    for (int column = WINDOW_COLUMNS / 2 - reach; column < WINDOW_COLUMNS / 2 + reach; column++) {
+      for (int row = 0; row < WINDOW_ROWS; row++) {
+        LayoutCell cell = new LayoutCell(column, row);
+        if (!cell.covers(centre)) {
+          cells.add(cell);
+        }
       }
-      double error = Math.abs(Math.log((1D + width) / height / TAB_ASPECT));
-      if (error < bestError) {
-        best = rows;
-        bestError = error;
+    }
+    cells.sort(Comparator.comparingDouble((LayoutCell cell) -> cell.windowDistance(centre))
+        .thenComparingInt(LayoutCell::row).thenComparingInt(LayoutCell::column));
+    List<LayoutCell> ring = new ArrayList<>(cells.subList(0, count));
+    ring.sort(Comparator.comparingDouble((LayoutCell cell) -> cell.angle(centre)));
+    return ring;
+  }
+
+  /**
+   * Places the children of every advancement in {@code parents}, one child of each parent in turn so no parent takes
+   * all the cells near its neighbours, and returns the children placed.
+   */
+  private static List<AdaptAdvancement> placeChildren(List<AdaptAdvancement> parents,
+                                                      Map<AdaptAdvancement, LayoutPosition> positions,
+                                                      Set<LayoutCell> taken, LayoutPosition centre) {
+    List<AdaptAdvancement> placed = new ArrayList<>();
+    boolean more = true;
+    for (int turn = 0; more; turn++) {
+      more = false;
+      for (AdaptAdvancement parent : parents) {
+        List<AdaptAdvancement> children = parent.children == null ? List.of() : parent.children;
+        if (turn >= children.size()) {
+          continue;
+        }
+        more = true;
+        LayoutCell cell = nearestFree(positions.get(parent), taken, centre);
+        taken.add(cell);
+        positions.put(children.get(turn), cell.position());
+        placed.add(children.get(turn));
+      }
+    }
+    return placed;
+  }
+
+  /** The free cell nearest to {@code from}; of equally near cells, the one farther from {@code centre}. */
+  private static LayoutCell nearestFree(LayoutPosition from, Set<LayoutCell> taken, LayoutPosition centre) {
+    int column = Math.round(from.x());
+    int row = Math.round(from.y());
+    LayoutCell best = null;
+    int found = Integer.MAX_VALUE;
+    for (int reach = 1; reach <= found; reach++) {
+      for (int dx = -reach; dx <= reach; dx++) {
+        for (int dy = -reach; dy <= reach; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) != reach) {
+            continue;
+          }
+          LayoutCell cell = new LayoutCell(column + dx, row + dy);
+          if (taken.contains(cell)) {
+            continue;
+          }
+          if (best == null || NEAREST.compare(cell.distances(from, centre), best.distances(from, centre)) < 0) {
+            best = cell;
+          }
+        }
+      }
+      if (best != null && found == Integer.MAX_VALUE) {
+        found = reach + 1;
       }
     }
     return best;
-  }
-
-  private static List<List<LayoutBlock>> wrap(List<LayoutBlock> blocks, int rowWidth) {
-    List<List<LayoutBlock>> rows = new ArrayList<>();
-    List<LayoutBlock> row = new ArrayList<>();
-    int used = 0;
-    for (LayoutBlock block : blocks) {
-      if (!row.isEmpty() && used + block.width() > rowWidth) {
-        rows.add(row);
-        row = new ArrayList<>();
-        used = 0;
-      }
-      row.add(block);
-      used += block.width();
-    }
-    rows.add(row);
-    return rows;
-  }
-
-  private static int width(List<LayoutBlock> row) {
-    int width = 0;
-    for (LayoutBlock block : row) {
-      width += block.width();
-    }
-    return width;
-  }
-
-  private static int height(List<LayoutBlock> row) {
-    int height = 0;
-    for (LayoutBlock block : row) {
-      height = Math.max(height, block.height());
-    }
-    return height;
   }
 
   private String resolveTitle() {
@@ -309,51 +348,35 @@ public class AdaptAdvancement {
     return AdaptLanguage.text(textKey);
   }
 
-  private float assignLayout(Map<AdaptAdvancement, LayoutPosition> positions, LayoutCursor cursor, int depth) {
-    float y;
-    if (children == null || children.isEmpty()) {
-      y = cursor.claimRow();
-    } else {
-      float firstChildY = children.getFirst().assignLayout(positions, cursor, depth + 1);
-      float lastChildY = firstChildY;
-      for (int index = 1; index < children.size(); index++) {
-        lastChildY = children.get(index).assignLayout(positions, cursor, depth + 1);
-      }
-      y = (firstChildY + lastChildY) / 2F;
-    }
-
-    cursor.depth = Math.max(cursor.depth, depth);
-    positions.put(this, new LayoutPosition(depth, y));
-    return y;
-  }
-
   record LayoutPosition(float x, float y) {
   }
 
-  /** One child of the root with its subtree, laid out from its own corner: columns by depth, a row per leaf. */
-  private record LayoutBlock(Map<AdaptAdvancement, LayoutPosition> positions, int width, int height) {
-    private static LayoutBlock of(AdaptAdvancement advancement) {
-      Map<AdaptAdvancement, LayoutPosition> positions = new IdentityHashMap<>();
-      LayoutCursor cursor = new LayoutCursor();
-      advancement.assignLayout(positions, cursor, 0);
-      return new LayoutBlock(positions, cursor.depth + 1, cursor.nextRow);
+  /** One cell of the tab's lattice. */
+  private record LayoutCell(int column, int row) {
+    private LayoutPosition position() {
+      return new LayoutPosition(column, row);
     }
 
-    private void place(Map<AdaptAdvancement, LayoutPosition> tab, float x, float y) {
-      for (Map.Entry<AdaptAdvancement, LayoutPosition> entry : positions.entrySet()) {
-        tab.put(entry.getKey(), new LayoutPosition(x + entry.getValue().x(), y + entry.getValue().y()));
-      }
+    private boolean covers(LayoutPosition position) {
+      return Math.abs(column - position.x()) < 1F && Math.abs(row - position.y()) < 1F;
     }
-  }
 
-  private static final class LayoutCursor {
-    private int nextRow;
-    private int depth;
+    /** The distance to {@code position} in a measure under which the window's edges are all equally far. */
+    private double windowDistance(LayoutPosition position) {
+      return Math.hypot((column - position.x()) / WINDOW_COLUMNS, (row - position.y()) / WINDOW_ROWS);
+    }
 
-    private int claimRow() {
-      int row = nextRow;
-      nextRow++;
-      return row;
+    /** The direction from {@code position}, 0 at the left and growing clockwise on screen. */
+    private double angle(LayoutPosition position) {
+      return Math.atan2(position.y() - row, position.x() - column);
+    }
+
+    /** The distance to {@code from} on screen, then the negated distance to {@code centre}. */
+    private double[] distances(LayoutPosition from, LayoutPosition centre) {
+      return new double[]{
+          Math.hypot((column - from.x()) * CELL_WIDTH, (row - from.y()) * CELL_HEIGHT),
+          -Math.hypot((column - centre.x()) * CELL_WIDTH, (row - centre.y()) * CELL_HEIGHT)
+      };
     }
   }
 }

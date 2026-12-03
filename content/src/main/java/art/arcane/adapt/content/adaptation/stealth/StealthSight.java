@@ -109,7 +109,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
         .icon(Id.minecraft("ender_eye"))
         .key("challenge_stealth_sight_sneak_1h")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone(
         "challenge_stealth_sight_sneak_1h",

@@ -68,12 +68,12 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
         .icon(Id.minecraft("hopper"))
         .key("challenge_taming_fetch_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("chest"))
             .key("challenge_taming_fetch_10k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_fetch_1k", "taming.fetch.items-fetched", 1000, 400);

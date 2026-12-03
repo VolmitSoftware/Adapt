@@ -73,12 +73,12 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
         .icon(Id.minecraft("stonecutter"))
         .key("challenge_architect_stonecutter_savant_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("stonecutter"))
             .key("challenge_architect_stonecutter_savant_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_stonecutter_savant_50", "architect.stonecutter-savant.uses", 50, 300);

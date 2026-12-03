@@ -73,14 +73,14 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_counter_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_blocking_counter_500", "blocking.counter-guard.damage-reflected", 500, 500);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_counter_max")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

@@ -71,12 +71,12 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
         .icon(Id.minecraft("cactus"))
         .key("challenge_tragoul_thorns_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("iron_chestplate"))
             .key("challenge_tragoul_thorns_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_tragoul_thorns_500", "tragoul.thorns.damage-reflected", 500, 400);
@@ -85,7 +85,7 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
         .icon(Id.minecraft("cactus"))
         .key("challenge_tragoul_thorns_kill")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

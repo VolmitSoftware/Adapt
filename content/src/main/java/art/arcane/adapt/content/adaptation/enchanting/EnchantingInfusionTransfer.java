@@ -71,12 +71,12 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
         .icon(Id.minecraft("anvil"))
         .key("challenge_enchanting_infusion_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_book"))
             .key("challenge_enchanting_infusion_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_infusion_25", "enchanting.infusion-transfer.transfers", 25, 400);

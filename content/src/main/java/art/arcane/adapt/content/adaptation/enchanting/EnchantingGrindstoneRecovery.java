@@ -71,12 +71,12 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
         .icon(Id.minecraft("grindstone"))
         .key("challenge_enchanting_grindstone_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("grindstone"))
             .key("challenge_enchanting_grindstone_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_grindstone_50", "enchanting.grindstone-recovery.enchants-recovered", 50, 300);

@@ -63,7 +63,7 @@ public class AxeDropToInventory extends SimpleAdaptation<AxeDropToInventory.Conf
         .icon(Id.minecraft("chest"))
         .key("challenge_axe_dti_5k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_axe_dti_5k", "axe.drop-to-inv.items-caught", 5000, 500);
   }

@@ -81,7 +81,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
         .icon(Id.minecraft("iron_pickaxe"))
         .key("challenge_pickaxe_chisel_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_pickaxe_chisel_500", "pickaxe.chisel.extra-ores", 500, 400);
   }

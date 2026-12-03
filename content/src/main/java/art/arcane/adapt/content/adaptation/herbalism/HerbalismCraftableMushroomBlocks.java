@@ -67,7 +67,7 @@ public class HerbalismCraftableMushroomBlocks extends SimpleAdaptation<Herbalism
         .icon(Id.minecraft("red_mushroom_block"))
         .key("challenge_herbalism_mushroom_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_mushroom_100", "herbalism.mushroom-blocks.crafted", 100, 300);
   }

@@ -71,7 +71,7 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
         .icon(Id.minecraft("oak_wood"))
         .key("challenge_axe_bark_hide_2500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_axe_bark_hide_2500", "axe.bark-hide.stacks-gained", 2500, 700);
   }

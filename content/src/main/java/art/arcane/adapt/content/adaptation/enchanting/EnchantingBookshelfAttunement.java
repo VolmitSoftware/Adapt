@@ -70,7 +70,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
         .icon(Id.minecraft("bookshelf"))
         .key("challenge_enchanting_bookshelf_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_enchanting_bookshelf_100", "enchanting.bookshelf-attunement.enchants-boosted", 100, 400);
   }

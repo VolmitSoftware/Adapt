@@ -80,12 +80,12 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
         .icon(Id.minecraft("shield"))
         .key("challenge_agility_kip_up_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_scrap"))
             .key("challenge_agility_kip_up_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_kip_up_100", "agility.kip-up.recoveries", 100, 300);

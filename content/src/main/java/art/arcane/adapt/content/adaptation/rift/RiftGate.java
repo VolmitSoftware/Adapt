@@ -130,12 +130,12 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_gate_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("ender_eye"))
             .key("challenge_rift_gate_50k_dist")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_gate_100", "rift.gate.teleports", 100, 400);

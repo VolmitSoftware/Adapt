@@ -219,12 +219,12 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         .icon(Id.minecraft("bone"))
         .key("challenge_tragoul_servant_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("skeleton_skull"))
             .key("challenge_tragoul_servant_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_tragoul_servant_50", "tragoul.skeletal-servant.servants-summoned", 50, 400);

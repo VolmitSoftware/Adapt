@@ -95,7 +95,7 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
         .icon(Id.minecraft("golden_apple"))
         .key("challenge_taming_health_boost_72k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_taming_health_boost_72k", "taming.health-boost.ticks-active", 72000, 400);
   }

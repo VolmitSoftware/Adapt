@@ -89,8 +89,8 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("crafting_table"));
     setInterval(9248);
-    AdaptAdvancement stations5k = AdaptAdvancement.builder().key("challenge_crafting_stations_5k").icon(Id.minecraft("smithing_table")).title(Text.key("adapt.advancement.challenge_crafting_stations_5k.title")).description(Text.key("adapt.advancement.challenge_crafting_stations_5k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
-    AdaptAdvancement stations200 = AdaptAdvancement.builder().key("challenge_crafting_stations_200").icon(Id.minecraft("crafting_table")).title(Text.key("adapt.advancement.challenge_crafting_stations_200.title")).description(Text.key("adapt.advancement.challenge_crafting_stations_200.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).child(stations5k).build();
+    AdaptAdvancement stations5k = AdaptAdvancement.builder().key("challenge_crafting_stations_5k").icon(Id.minecraft("smithing_table")).title(Text.key("adapt.advancement.challenge_crafting_stations_5k.title")).description(Text.key("adapt.advancement.challenge_crafting_stations_5k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).build();
+    AdaptAdvancement stations200 = AdaptAdvancement.builder().key("challenge_crafting_stations_200").icon(Id.minecraft("crafting_table")).title(Text.key("adapt.advancement.challenge_crafting_stations_200.title")).description(Text.key("adapt.advancement.challenge_crafting_stations_200.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).child(stations5k).build();
     registerAdvancement(stations200);
     registerMilestone(stations200.key(), "crafting.stations.portable-opens", 200, 300);
     registerMilestone(stations5k.key(), "crafting.stations.portable-opens", 5000, 1000);

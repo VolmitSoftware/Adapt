@@ -95,12 +95,12 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
         .icon(Id.minecraft("quartz_stairs"))
         .key("challenge_architect_smart_shape_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("quartz_stairs"))
             .key("challenge_architect_smart_shape_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_smart_shape_200", "architect.smart-shape.rotations", 200, 300);

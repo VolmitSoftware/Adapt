@@ -62,12 +62,12 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
         .icon(Id.minecraft("iron_axe"))
         .key("challenge_axe_sunder_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_axe"))
             .key("challenge_axe_sunder_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_axe_sunder_500", "axe.sunder.stacks-applied", 500, 500);

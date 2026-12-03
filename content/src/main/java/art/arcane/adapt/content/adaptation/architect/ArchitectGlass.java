@@ -68,12 +68,12 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
         .icon(Id.minecraft("glass"))
         .key("challenge_architect_glass_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("glass"))
             .key("challenge_architect_glass_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_glass_200", "architect.glass.blocks-recovered", 200, 300);

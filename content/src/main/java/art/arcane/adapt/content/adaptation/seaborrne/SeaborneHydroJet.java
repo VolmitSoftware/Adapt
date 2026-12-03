@@ -91,12 +91,12 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
         .icon(Id.minecraft("prismarine_crystals"))
         .key("challenge_seaborne_hydro_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("heart_of_the_sea"))
             .key("challenge_seaborne_hydro_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_seaborne_hydro_200", "seaborne.hydro-jet.jets", 200, 300);

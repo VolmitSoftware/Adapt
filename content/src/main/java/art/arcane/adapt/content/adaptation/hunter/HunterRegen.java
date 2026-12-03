@@ -68,7 +68,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
         .icon(Id.minecraft("golden_apple"))
         .key("challenge_hunter_regen_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_regen_500", "hunter.regen.health-regened", 500, 400);
   }

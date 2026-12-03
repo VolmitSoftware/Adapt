@@ -52,7 +52,7 @@ public class StealthEnderVeil extends SimpleAdaptation<StealthEnderVeil.Config> 
         .icon(Id.minecraft("ender_eye"))
         .key("challenge_stealth_ender_veil_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_stealth_ender_veil_200", "stealth.ender-veil.stares-survived", 200, 300);
   }

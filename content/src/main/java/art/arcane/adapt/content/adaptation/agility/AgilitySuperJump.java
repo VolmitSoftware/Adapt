@@ -89,12 +89,12 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
         .icon(Id.minecraft("leather_boots"))
         .key("challenge_agility_super_jump_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("golden_boots"))
             .key("challenge_agility_super_jump_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_super_jump_100", "agility.super-jump.jumps", 100, 300);

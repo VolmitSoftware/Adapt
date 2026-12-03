@@ -149,12 +149,12 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         .icon(Id.minecraft("string"))
         .key("challenge_architect_chalk_line_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("string"))
             .key("challenge_architect_chalk_line_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_chalk_line_50", "architect.chalk-line.guides-drafted", 50, 300);

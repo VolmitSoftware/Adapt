@@ -58,12 +58,12 @@ public class NetherWitherResist extends SimpleAdaptation<NetherWitherResist.Conf
         .icon(Id.minecraft("wither_rose"))
         .key("challenge_nether_wither_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("nether_star"))
             .key("challenge_nether_wither_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_wither_100", "nether.wither-resist.negated", 100, 300);

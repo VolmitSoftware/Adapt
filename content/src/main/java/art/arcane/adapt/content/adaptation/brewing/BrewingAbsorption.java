@@ -72,7 +72,7 @@ public class BrewingAbsorption extends SimpleAdaptation<BrewingAbsorption.Config
         .icon(Id.minecraft("golden_apple"))
         .key("challenge_brewing_absorption_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_absorption_25", "brewing.absorption.potions-brewed", 25, 300);
   }

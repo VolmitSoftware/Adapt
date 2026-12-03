@@ -64,7 +64,7 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
         .icon(Id.minecraft("emerald"))
         .key("challenge_excavation_treasure_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_treasure_500", "excavation.treasure-hunter.treasures-found", 500, 500);
   }

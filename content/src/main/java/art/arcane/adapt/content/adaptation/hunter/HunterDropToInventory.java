@@ -74,7 +74,7 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
         .icon(Id.minecraft("chest"))
         .key("challenge_hunter_dti_10k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_dti_10k", "hunter.drop-to-inv.items-caught", 10000, 500);
   }

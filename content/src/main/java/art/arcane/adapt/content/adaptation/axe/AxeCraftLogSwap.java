@@ -79,7 +79,7 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
         .icon(Id.minecraft("oak_sapling"))
         .key("challenge_axe_log_swap_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_axe_log_swap_500", "axe.log-swap.conversions", 500, 400);
   }

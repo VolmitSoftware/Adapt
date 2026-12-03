@@ -87,12 +87,12 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
         .icon(Id.minecraft("diamond_sword"))
         .key("challenge_taming_bond_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_sword"))
             .key("challenge_taming_bond_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_bond_250", "taming.battle-bond.kills", 250, 400);

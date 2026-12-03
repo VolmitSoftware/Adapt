@@ -87,12 +87,12 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_void_skin_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("echo_shard"))
             .key("challenge_rift_void_skin_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_void_skin_50", "rift.void-skin.escapes", 50, 400);

@@ -102,12 +102,12 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
         .icon(Id.minecraft("scaffolding"))
         .key("challenge_architect_scaffolder_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("scaffolding"))
             .key("challenge_architect_scaffolder_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_scaffolder_500", "architect.scaffolder.blocks-scaffolded", 500, 300);

@@ -70,7 +70,7 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
         .icon(Id.minecraft("ender_chest"))
         .key("challenge_rift_enderchest_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_rift_enderchest_200", "rift.enderchest.opens", 200, 300);
   }

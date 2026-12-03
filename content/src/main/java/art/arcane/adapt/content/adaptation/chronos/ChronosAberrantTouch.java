@@ -79,13 +79,13 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
         .icon(Id.minecraft("clock"))
         .key("challenge_chronos_aberrant_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("clock"))
         .key("challenge_chronos_aberrant_frozen")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_aberrant_500", "chronos.aberrant-touch.slowness-stacks-applied", 500, 400);
   }

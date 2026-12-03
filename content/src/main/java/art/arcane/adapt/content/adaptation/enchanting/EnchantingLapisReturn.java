@@ -67,12 +67,12 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
         .icon(Id.minecraft("lapis_lazuli"))
         .key("challenge_enchanting_lapis_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("lapis_block"))
             .key("challenge_enchanting_lapis_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_lapis_100", "enchanting.lapis-return.lapis-saved", 100, 300);

@@ -71,7 +71,7 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
         .icon(Id.minecraft("iron_chestplate"))
         .key("challenge_hunter_resistance_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_resistance_500", "hunter.resistance.activations", 500, 400);
   }

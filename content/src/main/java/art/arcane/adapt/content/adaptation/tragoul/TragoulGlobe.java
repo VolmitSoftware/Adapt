@@ -113,14 +113,14 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
         .icon(Id.minecraft("glass"))
         .key("challenge_tragoul_globe_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_tragoul_globe_1k", "tragoul.globe.mobs-shared-with", 1000, 400);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("glass"))
         .key("challenge_tragoul_globe_5")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

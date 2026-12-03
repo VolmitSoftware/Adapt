@@ -93,13 +93,13 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
         .icon(Id.minecraft("redstone"))
         .key("challenge_tragoul_pact_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("netherite_sword"))
         .key("challenge_tragoul_pact_kills_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_tragoul_pact_200", "tragoul.blood-pact.health-sacrificed", 200, 400);
     registerMilestone("challenge_tragoul_pact_kills_500", "tragoul.blood-pact.empowered-kills", 500, 1000);
@@ -107,7 +107,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
         .icon(Id.minecraft("redstone"))
         .key("challenge_tragoul_pact_all_in")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
   }
 

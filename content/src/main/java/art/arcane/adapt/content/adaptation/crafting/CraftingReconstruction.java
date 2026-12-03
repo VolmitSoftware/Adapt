@@ -89,7 +89,7 @@ public class CraftingReconstruction extends SimpleAdaptation<CraftingReconstruct
         .icon(Id.minecraft("raw_iron"))
         .key("challenge_crafting_recon_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_crafting_recon_100", "crafting.reconstruction.ores-reconstructed", 100, 300);
   }

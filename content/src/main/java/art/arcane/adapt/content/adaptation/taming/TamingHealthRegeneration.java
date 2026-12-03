@@ -83,7 +83,7 @@ public class TamingHealthRegeneration extends SimpleAdaptation<TamingHealthRegen
         .icon(Id.minecraft("glistering_melon_slice"))
         .key("challenge_taming_regen_1k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_taming_regen_1k", "taming.health-regen.health-regened", 1000, 400);
   }

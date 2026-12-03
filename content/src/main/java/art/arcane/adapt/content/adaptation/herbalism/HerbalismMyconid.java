@@ -58,7 +58,7 @@ public class HerbalismMyconid extends SimpleAdaptation<HerbalismMyconid.Config> 
         .icon(Id.minecraft("mycelium"))
         .key("challenge_herbalism_myconid_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_myconid_100", "herbalism.myconid.mycelium-crafted", 100, 300);
   }

@@ -65,7 +65,7 @@ public class RiftResist extends SimpleAdaptation<RiftResist.Config> {
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_resist_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_rift_resist_200", "rift.resist.activations", 200, 300);
   }

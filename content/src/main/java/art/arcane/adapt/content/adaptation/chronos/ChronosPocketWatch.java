@@ -91,7 +91,7 @@ public class ChronosPocketWatch extends SimpleAdaptation<ChronosPocketWatch.Conf
         .icon(Id.minecraft("feather"))
         .key("challenge_chronos_pocket_watch_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_pocket_watch_500", "chronos.pocket-watch.slow-fall-seconds", 500, 650);
   }

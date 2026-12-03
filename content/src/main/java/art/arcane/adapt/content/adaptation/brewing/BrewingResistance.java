@@ -70,7 +70,7 @@ public class BrewingResistance extends SimpleAdaptation<BrewingResistance.Config
         .icon(Id.minecraft("iron_chestplate"))
         .key("challenge_brewing_resistance_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_resistance_25", "brewing.resistance.potions-brewed", 25, 300);
   }

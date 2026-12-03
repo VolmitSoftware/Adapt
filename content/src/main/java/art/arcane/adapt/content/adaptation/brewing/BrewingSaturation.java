@@ -66,7 +66,7 @@ public class BrewingSaturation extends SimpleAdaptation<BrewingSaturation.Config
         .icon(Id.minecraft("golden_carrot"))
         .key("challenge_brewing_saturation_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_saturation_25", "brewing.saturation.potions-brewed", 25, 300);
   }

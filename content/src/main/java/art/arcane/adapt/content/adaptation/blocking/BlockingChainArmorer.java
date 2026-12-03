@@ -73,7 +73,7 @@ public class BlockingChainArmorer extends SimpleAdaptation<BlockingChainArmorer.
         .icon(Id.minecraft("chainmail_chestplate"))
         .key("challenge_blocking_chain_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_blocking_chain_25", "blocking.chain-armorer.pieces-crafted", 25, 400);
   }

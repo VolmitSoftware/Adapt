@@ -82,7 +82,7 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
         .icon(Id.minecraft("rabbit_foot"))
         .key("challenge_hunter_jump_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_hunter_jump_200", "hunter.jump-boost.activations", 200, 300);
   }

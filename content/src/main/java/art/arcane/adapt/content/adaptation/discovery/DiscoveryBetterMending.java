@@ -67,12 +67,12 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
         .icon(Id.minecraft("anvil"))
         .key("challenge_discovery_mending_10k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_golden_apple"))
             .key("challenge_discovery_mending_100k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_mending_10k", "discovery.better-mending.durability-restored", 10000, 400);

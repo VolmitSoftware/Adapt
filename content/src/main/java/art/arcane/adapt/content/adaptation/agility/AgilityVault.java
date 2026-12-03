@@ -101,12 +101,12 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
         .icon(Id.minecraft("oak_fence"))
         .key("challenge_agility_vault_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("nether_brick_fence"))
             .key("challenge_agility_vault_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_vault_250", "agility.vault.vaults", 250, 300);

@@ -61,7 +61,7 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
         .icon(Id.minecraft("item_frame"))
         .key("challenge_chronos_deja_vu_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_chronos_deja_vu_500", "chronos.deja-vu.damage-absorbed", 500, 700);
   }

@@ -84,12 +84,12 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
         .icon(Id.minecraft("compass"))
         .key("challenge_discovery_cartographer_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("filled_map"))
             .key("challenge_discovery_cartographer_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_cartographer_100", "discovery.cartographer-pulse.pulses", 100, 300);

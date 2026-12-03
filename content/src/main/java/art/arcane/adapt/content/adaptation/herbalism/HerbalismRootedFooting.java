@@ -82,7 +82,7 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
         .icon(Id.minecraft("farmland"))
         .key("challenge_herbalism_rooted_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_rooted_500", "herbalism.rooted-footing.farmland-saved", 500, 300);
   }

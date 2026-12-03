@@ -77,12 +77,12 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
         .icon(Id.minecraft("tropical_fish"))
         .key("challenge_seaborne_charm_2k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("cod"))
             .key("challenge_seaborne_charm_20k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_seaborne_charm_2k", "seaborne.fish-whisperer.charmed", 2000, 300);

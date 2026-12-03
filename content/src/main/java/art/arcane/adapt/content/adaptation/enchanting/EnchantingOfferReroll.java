@@ -67,12 +67,12 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
         .icon(Id.minecraft("enchanting_table"))
         .key("challenge_enchanting_reroll_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanting_table"))
             .key("challenge_enchanting_reroll_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_reroll_100", "enchanting.offer-reroll.rerolls", 100, 300);

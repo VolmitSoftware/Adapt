@@ -55,12 +55,12 @@ public class AgilityCatReflexes extends SimpleAdaptation<AgilityCatReflexes.Conf
         .icon(Id.minecraft("rabbit_hide"))
         .key("challenge_agility_cat_reflexes_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("phantom_membrane"))
             .key("challenge_agility_cat_reflexes_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_agility_cat_reflexes_100", "agility.cat-reflexes.dodges", 100, 300);

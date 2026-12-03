@@ -69,12 +69,12 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
         .icon(Id.minecraft("shield"))
         .key("challenge_taming_guardian_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_chestplate"))
             .key("challenge_taming_guardian_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_guardian_250", "taming.guardian-instinct.intercepts", 250, 400);

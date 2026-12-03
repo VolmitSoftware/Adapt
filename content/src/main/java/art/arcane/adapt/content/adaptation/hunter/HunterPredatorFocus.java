@@ -60,12 +60,12 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
         .icon(Id.minecraft("target"))
         .key("challenge_hunter_predator_focus_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("spyglass"))
             .key("challenge_hunter_predator_focus_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_hunter_predator_focus_500", "hunter.predator-focus.ramped-hits", 500, 400);

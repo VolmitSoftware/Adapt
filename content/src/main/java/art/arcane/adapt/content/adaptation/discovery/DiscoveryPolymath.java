@@ -61,12 +61,12 @@ public class DiscoveryPolymath extends SimpleAdaptation<DiscoveryPolymath.Config
         .icon(Id.minecraft("knowledge_book"))
         .key("challenge_discovery_polymath_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_book"))
             .key("challenge_discovery_polymath_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_discovery_polymath_500", "discovery.polymath.boosts", 500, 400);

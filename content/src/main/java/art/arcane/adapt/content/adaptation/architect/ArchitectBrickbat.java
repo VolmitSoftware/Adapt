@@ -185,7 +185,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
         .icon(Id.minecraft("bricks"))
         .key("challenge_architect_brickbat_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_architect_brickbat_500", "architect.brickbat.hits", 500, 600);
   }

@@ -68,12 +68,12 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
         .icon(Id.minecraft("lead"))
         .key("challenge_taming_recall_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("ender_pearl"))
             .key("challenge_taming_recall_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_recall_100", "taming.beast-recall.recalls", 100, 300);

@@ -62,8 +62,8 @@ public class CraftingXP extends SimpleAdaptation<CraftingXP.Config> {
     registerConfiguration(CraftingXP.Config.class);
     setIcon(Id.minecraft("enchanted_book"));
     setInterval(5580);
-    AdaptAdvancement xp25k = AdaptAdvancement.builder().key("challenge_crafting_xp_25k").icon(Id.minecraft("experience_bottle")).title(Text.key("adapt.advancement.challenge_crafting_xp_25k.title")).description(Text.key("adapt.advancement.challenge_crafting_xp_25k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
-    AdaptAdvancement xp1k = AdaptAdvancement.builder().key("challenge_crafting_xp_1k").icon(Id.minecraft("crafting_table")).title(Text.key("adapt.advancement.challenge_crafting_xp_1k.title")).description(Text.key("adapt.advancement.challenge_crafting_xp_1k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).child(xp25k).build();
+    AdaptAdvancement xp25k = AdaptAdvancement.builder().key("challenge_crafting_xp_25k").icon(Id.minecraft("experience_bottle")).title(Text.key("adapt.advancement.challenge_crafting_xp_25k.title")).description(Text.key("adapt.advancement.challenge_crafting_xp_25k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).build();
+    AdaptAdvancement xp1k = AdaptAdvancement.builder().key("challenge_crafting_xp_1k").icon(Id.minecraft("crafting_table")).title(Text.key("adapt.advancement.challenge_crafting_xp_1k.title")).description(Text.key("adapt.advancement.challenge_crafting_xp_1k.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).child(xp25k).build();
     registerAdvancement(xp1k);
     registerMilestone(xp1k.key(), "crafting.xp.items-crafted", 1000, 300);
     registerMilestone(xp25k.key(), "crafting.xp.items-crafted", 25000, 1500);

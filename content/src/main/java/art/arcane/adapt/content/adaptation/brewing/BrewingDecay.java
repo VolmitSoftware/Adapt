@@ -71,7 +71,7 @@ public class BrewingDecay extends SimpleAdaptation<BrewingDecay.Config> {
         .icon(Id.minecraft("wither_rose"))
         .key("challenge_brewing_decay_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_brewing_decay_25", "brewing.decay.potions-brewed", 25, 300);
   }

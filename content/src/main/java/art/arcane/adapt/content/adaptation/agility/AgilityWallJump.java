@@ -93,7 +93,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
         .icon(Id.minecraft("ladder"))
         .key("challenge_agility_wall_jump_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("feather"))

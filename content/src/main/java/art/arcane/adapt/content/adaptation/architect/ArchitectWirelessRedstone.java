@@ -131,12 +131,12 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
         .icon(Id.minecraft("redstone"))
         .key("challenge_architect_wireless_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("redstone"))
             .key("challenge_architect_wireless_5k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_architect_wireless_100", "architect.wireless-redstone.pulses", 100, 300);

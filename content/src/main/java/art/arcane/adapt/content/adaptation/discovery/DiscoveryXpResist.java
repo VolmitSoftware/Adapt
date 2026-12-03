@@ -72,19 +72,19 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
         .icon(Id.minecraft("totem_of_undying"))
         .key("challenge_discovery_xp_resist_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_golden_apple"))
             .key("challenge_discovery_xp_resist_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("totem_of_undying"))
         .key("challenge_discovery_xp_resist_clutch")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_discovery_xp_resist_25", "discovery.xp-resist.saves", 25, 500);
     registerMilestone("challenge_discovery_xp_resist_250", "discovery.xp-resist.saves", 250, 2000);

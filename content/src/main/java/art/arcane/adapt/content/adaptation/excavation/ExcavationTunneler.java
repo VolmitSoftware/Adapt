@@ -72,7 +72,7 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
         .icon(Id.minecraft("iron_shovel"))
         .key("challenge_excavation_tunneler_10k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_tunneler_10k", "excavation.tunneler.blocks-tunneled", 10000, 600);
   }

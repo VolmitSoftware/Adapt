@@ -85,12 +85,12 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
         .icon(Id.minecraft("heart_of_the_sea"))
         .key("challenge_seaborne_speed_10k")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("trident"))
             .key("challenge_seaborne_speed_100k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_seaborne_speed_10k", "seaborne.speed.blocks-swum", 10000, 300);

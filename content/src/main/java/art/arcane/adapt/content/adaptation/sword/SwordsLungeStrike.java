@@ -80,12 +80,12 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
         .icon(Id.minecraft("iron_sword"))
         .key("challenge_swords_lunge_250")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_sword"))
             .key("challenge_swords_lunge_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_swords_lunge_250", "swords.lunge-strike.lunges", 250, 400);

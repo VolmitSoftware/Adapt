@@ -162,7 +162,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
         .icon(Id.minecraft("coarse_dirt"))
         .key("challenge_excavation_clod_hurler_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_excavation_clod_hurler_500", "excavation.clod-hurler.hits", 500, 600);
   }

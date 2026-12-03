@@ -65,12 +65,12 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
         .icon(Id.minecraft("knowledge_book"))
         .key("challenge_enchanting_echo_25")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("enchanted_book"))
             .key("challenge_enchanting_echo_250")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_enchanting_echo_25", "enchanting.echo-of-knowledge.levels-charged", 25, 400);

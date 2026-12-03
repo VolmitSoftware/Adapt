@@ -80,12 +80,12 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
         .icon(Id.minecraft("wheat_seeds"))
         .key("challenge_herbalism_replant_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("composter"))
             .key("challenge_herbalism_replant_25k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_herbalism_replant_500", "herbalism.replant.crops-replanted", 500, 300);

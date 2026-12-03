@@ -42,12 +42,12 @@ public class RiftVisage extends SimpleAdaptation<RiftVisage.Config> {
         .icon(Id.minecraft("ender_eye"))
         .key("challenge_rift_visage_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("dragon_head"))
             .key("challenge_rift_visage_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_visage_100", "rift.visage.stares-survived", 100, 300);

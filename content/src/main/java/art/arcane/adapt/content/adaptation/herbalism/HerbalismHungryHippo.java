@@ -99,7 +99,7 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
         .icon(Id.minecraft("golden_apple"))
         .key("challenge_herbalism_hippo_500")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_hippo_500", "herbalism.hungry-hippo.bonus-saturation", 500, 400);
   }

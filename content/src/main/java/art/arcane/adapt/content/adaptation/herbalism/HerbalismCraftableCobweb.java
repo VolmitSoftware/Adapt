@@ -62,7 +62,7 @@ public class HerbalismCraftableCobweb extends SimpleAdaptation<HerbalismCraftabl
         .icon(Id.minecraft("cobweb"))
         .key("challenge_herbalism_cobweb_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_herbalism_cobweb_100", "herbalism.cobweb.cobwebs-crafted", 100, 300);
   }

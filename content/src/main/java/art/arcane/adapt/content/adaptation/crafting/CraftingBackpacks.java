@@ -189,7 +189,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     // matches no recipe is taken for free, which duplicates the input.
     registerRecipe(RecipeSpec.shapeless(CYCLE_RECIPE, List.of(Ingredient.of(Declarations.registered() ? BackpackItem.ITEM.id() : BUNDLE)),
         template()));
-    AdaptAdvancement backpacksCrafted = AdaptAdvancement.builder().key("challenge_crafting_backpack_25").icon(BUNDLE).title(Text.key("adapt.advancement.challenge_crafting_backpack_25.title")).description(Text.key("adapt.advancement.challenge_crafting_backpack_25.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.VANILLA).build();
+    AdaptAdvancement backpacksCrafted = AdaptAdvancement.builder().key("challenge_crafting_backpack_25").icon(BUNDLE).title(Text.key("adapt.advancement.challenge_crafting_backpack_25.title")).description(Text.key("adapt.advancement.challenge_crafting_backpack_25.description")).frame(AdvancementFrame.CHALLENGE).visibility(AdvancementVisibility.PARENT_GRANTED).build();
     registerAdvancement(backpacksCrafted);
     registerMilestone(backpacksCrafted.key(), "crafting.backpacks.bundles-crafted", 25, 300);
   }

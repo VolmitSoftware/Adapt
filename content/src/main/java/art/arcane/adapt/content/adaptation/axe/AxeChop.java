@@ -76,19 +76,19 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
         .icon(Id.minecraft("iron_axe"))
         .key("challenge_axe_chop_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("diamond_axe"))
             .key("challenge_axe_chop_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("netherite_axe"))
         .key("challenge_axe_chop_one_swing")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_axe_chop_100", "axe.chop.trees-felled", 100, 400);
     registerMilestone("challenge_axe_chop_2500", "axe.chop.trees-felled", 2500, 1500);

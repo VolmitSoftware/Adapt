@@ -80,13 +80,13 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
         .icon(Id.minecraft("wither_skeleton_skull"))
         .key("challenge_nether_skull_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("wither_skeleton_skull"))
         .key("challenge_nether_skull_kills_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("wither_skeleton_skull"))

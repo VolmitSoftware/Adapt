@@ -98,14 +98,14 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
         .icon(Id.minecraft("iron_ingot"))
         .key("challenge_unarmed_charge_300")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_unarmed_charge_300", "unarmed.battering-charge.charges", 300, 400);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("diamond"))
         .key("challenge_unarmed_charge_kills_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_unarmed_charge_kills_100", "unarmed.battering-charge.charge-kills", 100, 1000);
   }

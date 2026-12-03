@@ -74,12 +74,12 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
         .icon(Id.minecraft("magma_cream"))
         .key("challenge_nether_magma_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("magma_block"))
             .key("challenge_nether_magma_2500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_nether_magma_100", "nether.magma-skin.attackers-ignited", 100, 300);

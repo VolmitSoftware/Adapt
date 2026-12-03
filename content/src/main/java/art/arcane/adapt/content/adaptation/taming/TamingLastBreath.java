@@ -78,12 +78,12 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
         .icon(Id.minecraft("totem_of_undying"))
         .key("challenge_taming_lastbreath_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("nether_star"))
             .key("challenge_taming_lastbreath_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_taming_lastbreath_50", "taming.last-breath.saves", 50, 400);

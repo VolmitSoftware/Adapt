@@ -156,12 +156,12 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
         .icon(Id.minecraft("target"))
         .key("challenge_ranged_heartseeker_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("ender_eye"))
             .key("challenge_ranged_heartseeker_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_ranged_heartseeker_100", "ranged.heartseeker.hits", 100, 500);

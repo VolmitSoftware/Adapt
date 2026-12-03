@@ -127,12 +127,12 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
         .icon(Id.minecraft("iron_chestplate"))
         .key("challenge_crafting_masterwork_50")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("netherite_chestplate"))
             .key("challenge_crafting_masterwork_500")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_crafting_masterwork_50", "crafting.masterwork.pieces-forged", 50, 400);

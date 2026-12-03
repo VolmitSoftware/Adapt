@@ -89,7 +89,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
         .icon(Id.minecraft("cobweb"))
         .key("challenge_ranged_web_200")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .build());
     registerMilestone("challenge_ranged_web_200", "ranged.web-bomb.mobs-trapped", 200, 300);
   }

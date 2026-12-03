@@ -76,12 +76,12 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_descent_100")
         .frame(AdvancementFrame.CHALLENGE)
-        .visibility(AdvancementVisibility.VANILLA)
+        .visibility(AdvancementVisibility.PARENT_GRANTED)
         .child(AdaptAdvancement.builder()
             .icon(Id.minecraft("shulker_shell"))
             .key("challenge_rift_descent_1k")
             .frame(AdvancementFrame.CHALLENGE)
-            .visibility(AdvancementVisibility.VANILLA)
+            .visibility(AdvancementVisibility.PARENT_GRANTED)
             .build())
         .build());
     registerMilestone("challenge_rift_descent_100", "rift.descent.levitation-cancelled", 100, 300);
