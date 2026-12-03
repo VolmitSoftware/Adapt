@@ -63,6 +63,20 @@ class FamiliarPatternTest {
     assertThat(handedBack()).isZero();
   }
 
+  @Test
+  void aRepeatHandsBackCommonPartsInsteadOfTheNetherStar() {
+    FamiliarPattern pattern = craft.ability(AbilitySlot.THIRD, 3, FamiliarPattern.class);
+    pattern.getConfig().rareRefundChance = 0D;
+
+    for (int craftCount = 0; craftCount < 10; craftCount++) {
+      craft.craft(CraftingBench.item("beacon"), Id.minecraft("beacon"), CraftingBench.item("glass"),
+          CraftingBench.item("obsidian"), CraftingBench.item("nether_star"));
+    }
+
+    assertThat(craft.bench.count(Id.minecraft("nether_star"))).isZero();
+    assertThat(craft.bench.count(Id.minecraft("glass")) + craft.bench.count(Id.minecraft("obsidian"))).isEqualTo(18);
+  }
+
   private void piston() {
     craft.craft(CraftingBench.item("piston"), PISTON, CraftingBench.item("oak_planks"), CraftingBench.item("cobblestone"),
         CraftingBench.item("iron_ingot"), CraftingBench.item("redstone"));

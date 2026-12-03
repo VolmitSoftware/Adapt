@@ -430,6 +430,12 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
     enchantmentSeed = seed;
   }
 
+  /** Players drop everything they hold, as on a real server. */
+  @Override
+  public float equipmentDropChance(EquipmentSlot slot) {
+    return 1F;
+  }
+
   @Override
   public int foodLevel() {
     return foodLevel;

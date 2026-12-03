@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.TemporaryBlockJournal;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulShift;
@@ -24,6 +25,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -39,7 +41,9 @@ import java.util.List;
  */
 public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+  private static final Id AIR = Id.minecraft("air");
   private final StandingCells standing = new StandingCells();
+  private final TemporaryBlockJournal journal = new TemporaryBlockJournal(this, "tragoul-buried-alive", this::recover);
 
   public BuriedAlive(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rooted_dirt"));
@@ -58,6 +62,22 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
         && soft(world.blockAt(at.blockX(), at.blockY() - 2, at.blockZ()))) {
       super.saved(player, save);
     }
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    journal.recoverLoadedChunks();
+  }
+
+  @Override
+  public void unregister() {
+    journal.stop();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ChunkEvent e) {
+    journal.on(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -83,6 +103,10 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
     BlockRef lower = world.blockAt(x, y - 2, z);
     if (!soft(upper) || !soft(lower) || !canBlockBreak(player, upper.location())
         || !canBlockBreak(player, lower.location())) {
+      return Outcome.MISSED;
+    }
+    if (!journal.journal(upper, earthTag(upper.type())) || !journal.journal(lower, earthTag(lower.type()))) {
+      journal.unjournal(upper);
       return Outcome.MISSED;
     }
     Id earth = upper.type();
@@ -152,19 +176,36 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
       if (block.block().type().equals(block.placed())) {
         block.block().setState(block.before(), false);
       }
+      journal.unjournal(block.block());
     }
   }
 
   private static void dig(BlockRef block, List<Moved> moved) {
-    moved.add(new Moved(block, block.state(), Id.minecraft("air")));
-    block.setType(Id.minecraft("air"), false);
+    moved.add(new Moved(block, block.state(), AIR));
+    block.setType(AIR, false);
   }
 
   private void fill(PlayerRef player, BlockRef block, Id earth, List<Moved> moved) {
-    if ((block.isAir() || (block.isReplaceable() && !block.isLiquid())) && canBlockPlace(player, block.location())) {
+    if ((block.isAir() || (block.isReplaceable() && !block.isLiquid())) && canBlockPlace(player, block.location())
+        && journal.journal(block)) {
       moved.add(new Moved(block, block.state(), earth));
       block.setType(earth, false);
       standing.add(block);
+    }
+  }
+
+  /** The journal tag for ground dug out of {@code earth}: its soft ground index plus one; 0 is open air. */
+  private static int earthTag(Id earth) {
+    return ExcavationSoftFall.softGround().indexOf(earth.path()) + 1;
+  }
+
+  /** After a restart: earth that filled an open cell goes, and a dug cell gets its ground back. */
+  private void recover(BlockRef block, int tag) {
+    standing.remove(block);
+    List<String> ground = ExcavationSoftFall.softGround();
+    Id before = tag <= 0 || tag > ground.size() ? AIR : Id.minecraft(ground.get(tag - 1));
+    if (block.isAir() || ExcavationSoftFall.isSoftGround(block.type())) {
+      block.setType(before, false);
     }
   }
 

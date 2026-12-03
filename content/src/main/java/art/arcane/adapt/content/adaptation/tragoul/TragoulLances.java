@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -65,6 +66,8 @@ public final class TragoulLances {
 
     double unarmoredDamageMultiplier();
 
+    double maxDamage();
+
     double selfDamage(int level);
   }
 
@@ -118,7 +121,7 @@ public final class TragoulLances {
         victim instanceof PlayerRef,
         adaptation.isProtectedFriendly(null, victim),
         tameOwnerId,
-        Math.max(0D, damage.finalDamage())
+        killingBlow(victim, damage)
     );
     AdaptApi.scheduler().runEntity(owner, () -> prepareChainOwnerOwned(owner, snapshot));
   }
@@ -143,8 +146,8 @@ public final class TragoulLances {
     int remainingHits = Math.max(1, Math.min(HARD_MAX_CHAIN_HITS, level));
     double range = Math.max(1D, Math.min(HARD_MAX_RANGE, 5D + (4D * level)));
     boolean unarmored = !Armor.isArmored(owner);
-    double damage = lanceDamage(source.damage(), seekerDamageMultiplier(),
-        unarmoredDamageMultiplier(), unarmored);
+    double damage = Math.min(lanceDamage(source.damage(), seekerDamageMultiplier(),
+        unarmoredDamageMultiplier(), unarmored), maxDamage());
     if (damage <= 0D) {
       admission.complete(ownerId, token);
       return;
@@ -430,6 +433,18 @@ public final class TragoulLances {
   private double unarmoredDamageMultiplier() {
     double configured = settings.unarmoredDamageMultiplier();
     return Double.isFinite(configured) ? Math.max(1D, Math.min(10D, configured)) : 1D;
+  }
+
+  private double maxDamage() {
+    double configured = settings.maxDamage();
+    return Double.isFinite(configured) ? Math.max(0D, configured) : 0D;
+  }
+
+  /** The killing blow a lance copies: never more than the victim's max health, so overkill adds nothing. */
+  public static double killingBlow(LivingRef victim, LastDamage last) {
+    double dealt = last == null || !Double.isFinite(last.finalDamage()) ? 0D : Math.max(0D, last.finalDamage());
+    double maxHealth = victim.attributeValue(Attributes.MAX_HEALTH);
+    return Double.isFinite(maxHealth) && maxHealth > 0D ? Math.min(dealt, maxHealth) : dealt;
   }
 
   static double lanceDamage(double killingDamage, double baseMultiplier,

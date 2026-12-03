@@ -117,7 +117,19 @@ final class PetBench {
 
   /** Posts {@code victim}'s death by {@code pet}'s bite with the owner as the killer, as the server credits a pet kill. */
   EntityDeathEvent ownerCreditedKill(LivingRef victim, LivingRef pet, ItemRef... drops) {
+    if (victim instanceof PetMob mob) {
+      mob.creditKillTo(player);
+    }
     return bench.adapt.post(new EntityDeathEvent(victim, player, pet, pet, DamageCause.ENTITY_ATTACK,
+        new ArrayList<>(List.of(drops)), 0));
+  }
+
+  /** Posts {@code victim}'s death by the player's own hit. */
+  EntityDeathEvent ownKill(LivingRef victim, ItemRef... drops) {
+    if (victim instanceof PetMob mob) {
+      mob.creditKillTo(player);
+    }
+    return bench.adapt.post(new EntityDeathEvent(victim, player, player, player, DamageCause.ENTITY_ATTACK,
         new ArrayList<>(List.of(drops)), 0));
   }
 }

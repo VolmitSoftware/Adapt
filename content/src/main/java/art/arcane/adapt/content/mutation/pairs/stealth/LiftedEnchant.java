@@ -36,13 +36,16 @@ import java.util.Map;
 
 /**
  * Stealth leading Enchanting, first ability: an unseen hit on a mob wearing or holding enchanted gear lifts its highest
- * enchantment onto a book in your inventory, and the mob's item loses it. Once per mob.
+ * enchantment onto a book in your inventory, and the mob's item loses it. Once per mob. Gear the mob picked up, such as
+ * a player's dropped sword, is left alone.
  */
 public final class LiftedEnchant extends PairAbility<LiftedEnchant.Config> {
   private static final DataKey<Byte> LIFTED = DataKey.adapt("stealth_enchant_lifted", DataCodecs.BYTE);
   private static final Id BOOK = Id.minecraft("enchanted_book");
   private static final EquipmentSlot[] GEAR = {EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
       EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+  /** Vanilla marks gear a mob picked up with a drop chance above 1, so it always drops back. */
+  private static final float PICKED_UP_DROP_CHANCE = 1F;
 
   public LiftedEnchant(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
@@ -80,7 +83,7 @@ public final class LiftedEnchant extends PairAbility<LiftedEnchant.Config> {
     int bestLevel = 0;
     for (EquipmentSlot slot : GEAR) {
       ItemRef item = mob.equipment(slot);
-      if (item == null || item.isEmpty()) {
+      if (item == null || item.isEmpty() || mob.equipmentDropChance(slot) > PICKED_UP_DROP_CHANCE) {
         continue;
       }
       for (Map.Entry<Id, Integer> enchant : item.enchantments().entrySet()) {

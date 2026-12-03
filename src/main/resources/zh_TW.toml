@@ -3355,7 +3355,7 @@ lore3 = "副手需持有切石機"
 lore = ["隨時可用的攜帶式切石機", "物品欄中需要有切石機", "副手需持有切石機"]
 
 [adapt.axe.chop]
-usage = "對樹木底部的原木按右鍵"
+usage = "潛行並對樹木底部的原木按右鍵"
 name = "斧頭砍伐"
 short_name = "砍伐"
 description = "從底部原木砍倒整棵樹。"
@@ -3534,7 +3534,8 @@ name = "淬鍊防禦"
 description = "格擋的攻擊可淬鍊你的裝備，恢復少許盾牌與護甲耐久度。"
 lore1 = "每次成功格擋的修復機率"
 lore2 = "每次修復恢復的耐久度"
-lore = ["每次成功格擋的修復機率", "每次修復恢復的耐久度"]
+lore3 = "單次攻擊磨損的最大恢復比例"
+lore = ["每次成功格擋的修復機率", "每次修復恢復的耐久度", "單次攻擊磨損的最大恢復比例"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "盾牌手的決心"
@@ -3643,11 +3644,12 @@ max_stored_lore = "最大儲存時間"
 
 [adapt.chronos.aberrant_touch]
 name = "異常觸碰"
-description = "近戰攻擊消耗飢餓值疊加緩速，對玩家有嚴格上限。疊滿五層會定住目標。"
+description = "近戰攻擊消耗飢餓值疊加緩速，對玩家有嚴格上限。疊滿五層會定住生物，並讓玩家更強地緩速。"
 lore1 = "近戰攻擊施加疊加緩速"
 lore2 = "對生物的緩速持續時間上限"
 lore3 = "對玩家的緩速等級上限"
-root_lore = "{stacks} 層使目標定身 {seconds} 秒"
+root_lore = "{stacks} 層使生物定身 {seconds} 秒"
+root_player_lore = "玩家改為獲得 {seconds} 秒的緩速 {level}"
 lore = ["近戰攻擊施加疊加緩速", "對生物的緩速持續時間上限", "對玩家的緩速等級上限"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["批量合成也會從物品欄取用相符的材料", "每次批量合�
 
 [adapt.crafting.thrifty_hands]
 name = "節儉之手"
-description = "使用至少三種不同材料的合成，有機率退還一份材料。"
+description = "使用至少三種不同材料的合成，有機率退還一份材料。鍛造模板和地獄之星等稀有材料幾乎不會返還。"
 lore1 = "返還一個原料的機率（至少3種不同材料）"
 lore = ["返還一個原料的機率（至少3種不同材料）"]
 
@@ -4122,9 +4124,9 @@ lore = ["附魔等級總和上限", "無法對超過 ", "能力的物品附魔"]
 [adapt.enchanting.return]
 name = "經驗返還"
 description = "完成附魔後會定期返還一顆有上限的原版經驗球。"
-lore1 = "完成附魔後經過冷卻時間返還原版經驗"
-lore2 = "每次附魔的經驗點數"
-lore = ["完成附魔後經過冷卻時間返還原版經驗", "每次附魔的經驗點數"]
+lore1 = "生存模式附魔經過冷卻時間後返還原版經驗，不會超過其花費"
+lore2 = "每次附魔的最多經驗點數"
+lore = ["生存模式附魔經過冷卻時間後返還原版經驗，不會超過其花費", "每次附魔的最多經驗點數"]
 
 [adapt.enchanting.anvil_savant]
 name = "鐵砧專家"
@@ -5408,7 +5410,7 @@ lore = ["血跡持續秒數", "能看到血跡的距離（格）", "追蹤血跡
 [adapt.hunter.snare_line]
 usage = "用線和鐵合成陷阱，然後右鍵點擊地面"
 name = "陷阱線"
-description = "獵人陷阱會短暫定住經過的敵對生物。"
+description = "獵人陷阱會短暫定住經過的敵對生物。首領、伏守者和遠古深海守衛免疫。"
 item = "獵人陷阱"
 lore1 = "生物被定身的秒數"
 lore2 = "每個陷阱的觸發次數"
@@ -6012,8 +6014,8 @@ lore = ["珍珠、終界之眼與裂痕動作給予抗性", "閃現、傳送門�
 [adapt.rift.visage]
 name = "裂痕面紗"
 description = "攜帶終界珍珠時，終界使者會保持冷靜。"
-lore1 = "物品欄中有終界珍珠時，終界使者不會對你產生敵意。"
-lore = ["物品欄中有終界珍珠時，終界使者不會對你產生敵意。"]
+lore1 = "物品欄中有終界珍珠時，終界使者不會對你產生敵意，除非你攻擊牠們。"
+lore = ["物品欄中有終界珍珠時，終界使者不會對你產生敵意，除非你攻擊牠們。"]
 
 [adapt.rift.void_magnet]
 usage = "潛行以吸取物品。"
@@ -6591,11 +6593,12 @@ lore = ["你潛行時終界使者無視你", "終界使者始終無視你"]
 
 [adapt.stealth.silent_step]
 name = "潛行"
-description = "背刺、扒手和暗殺的核心隱蔽能力。潛行、隱形或陰影偽裝能讓你保持不被察覺。"
+description = "背刺、扒手和暗殺的核心隱蔽能力。潛行、隱形或陰影偽裝能讓你保持不被察覺。發現你或被你攻擊的生物仍會反擊，而首領、伏守者和夜魅能看穿它。"
 lore1 = "甩開生物的額外半徑"
 lore2 = "對生物的背刺傷害加成"
 lore3 = "對玩家的背刺傷害加成"
-lore = ["甩開生物的額外半徑", "對生物的背刺傷害加成", "對玩家的背刺傷害加成"]
+lore4 = "潛行時可額外安全下落的方塊數"
+lore = ["甩開生物的額外半徑", "對生物的背刺傷害加成", "對玩家的背刺傷害加成", "潛行時可額外安全下落的方塊數"]
 
 [adapt.stealth.shadow_decoy]
 usage = "停止潛行。"
@@ -6743,9 +6746,9 @@ lore = ["額外傷害", "傷害減免"]
 usage = "手持劍，潛行並右鍵點擊砂輪"
 name = "磨刀儀式"
 description = "消耗耐久度和經驗等級，在砂輪上為劍磨出暫時的鋒利加成。"
-lore1 = "鋒利等級"
+lore1 = "劍擊額外傷害"
 lore2 = "增益持續時間"
-lore = ["鋒利等級", "增益持續時間"]
+lore = ["劍擊額外傷害", "增益持續時間"]
 
 [adapt.sword.crescent_guard]
 name = "新月守衛"
@@ -6898,6 +6901,7 @@ lore1 = "致命一擊會射出追蹤屍矛，包括屍矛連鎖擊殺"
 lore2 = "固定生命消耗從 3 顆心降至 1 顆心，且適用一般的傷害減免"
 lore3 = "每串最多矛數： "
 max = "每串最多矛數：{level}"
+max_damage = "每支矛最大傷害：{damage}"
 lore = ["致命一擊會射出追蹤屍矛，包括屍矛連鎖擊殺", "固定生命消耗從 3 顆心降至 1 顆心，且適用一般的傷害減免", "每串最多矛數： "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "可在水下呼吸，並保護霜凍魔像免受水傷害"
 swim = "水中移動效率：+{value}"
 channels = "最多選擇{value}個頻道"
 retry = "失敗工作重試間隔縮短{value}%"
-yield = "符合條件的工作掉落物有{value}%機率加倍"
+yield = "符合條件的工作掉落物有{value}%機率加倍（附魔物品除外）"
 weakness = "攻擊施加虛弱{level}，持續{value}秒"
 armor = "護甲：+{value}"
 toughness = "護甲強度：+{value}"
@@ -9526,6 +9530,10 @@ description = ["釀造技能兩次觸發之間的冷卻時間。"]
 label = "飛濺倍率"
 description = ["套用於釀造技能的倍率。"]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "飲用效果強度上限"
+description = ["計入飲用經驗的自訂效果強度上限，即（等級 + 1）乘以秒數的總和。", "效果：數值越低，延長過的藥水越難比普通藥水多得大量經驗。"]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "玩家偏好"
 description = ["控制Chronos技能的玩家偏好。"]
@@ -9633,6 +9641,10 @@ description = ["控制Chronos技能的迅捷藥水遞減下限。"]
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "迅捷藥水重置窗口"
 description = ["控制Chronos技能的迅捷藥水重置窗口。"]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "迅捷藥水時鐘經驗上限"
+description = ["時鐘能將一瓶迅捷藥水的 Chronos 經驗提高到的最大值。", "效果：時鐘不會降低藥水經驗；數值越低，持時鐘刷藥水的收益越少。"]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "每分鐘生存經驗"
@@ -14250,6 +14262,10 @@ description = ["套用於「淬鍊防禦」適應項的倍率。"]
 label = "每點修復耐久度經驗"
 description = ["「淬鍊防禦」適應項的經驗獲取調整。"]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "最大磨損修復比例"
+description = ["一次被格擋攻擊造成的盾牌磨損中，一次淬鍊最多可恢復的比例，由盾牌與盔甲共用。", "效果：數值越高，每次攻擊修復越多；達到 1 或以上時，幸運的淬鍊會抵銷整次攻擊。"]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -14893,6 +14909,14 @@ description = ["「異常觸碰」適應項使用的持續時間或時機。"]
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "定身增幅"
 description = ["控制「異常觸碰」適應項的定身增幅。"]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "玩家定身時長（刻）"
+description = ["玩家代替定身所受強力緩速的刻數。", "效果：數值越高，玩家被拖住越久。"]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "玩家定身強度"
+description = ["玩家代替定身所受的緩速等級加成；3 為緩速 IV。", "效果：數值越高，玩家緩速越強；10 以上會像生物一樣被定身。"]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "層數重置毫秒數"
@@ -15878,6 +15902,10 @@ description = ["控制「時光之瓶」適應項的每秒充能。"]
 label = "每級每秒充能"
 description = ["控制「時光之瓶」適應項的每級每秒充能。"]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "為所有攜帶的瓶子充能"
+description = ["每秒為每個攜帶的瓶子充能，而不只是第一個未滿的瓶子。", "效果：開啟後，儲存的時間會依攜帶的瓶子數量成倍增加。"]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "每輪最大玩家數"
 description = ["一輪瓶子充能處理中處理的已學會玩家上限。", "效果：數值越高可立即更新越多物品欄；數值越低會將擁有者執行緒的物品欄工作分散到多輪。"]
@@ -16682,6 +16710,14 @@ description = ["隨等級額外增加的返還機率。", "效果：數值越高
 label = "返還機率上限"
 description = ["滿級時的最大返還機率。", "效果：數值越高，返還機率的上限越高。"]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "稀有材料"
+description = ["只會偶爾返還的材料。使用物品 ID；開頭的 * 會符合以其餘部分結尾的任何 ID。", "效果：加入幾乎不應透過返還拿回的物品。"]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "稀有返還機率"
+description = ["返還落在稀有材料上時將其返還的機率；否則改為返還一種普通材料。", "效果：數值越高，鍛造模板、地獄之星等稀有材料返還越頻繁。"]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -17233,6 +17269,10 @@ description = ["每次掃描標示的容器上限，內部上限為 8。", "效�
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "掃描間隔毫秒數"
 description = ["單一玩家兩次視線掃描之間的毫秒數。", "效果：數值越高掃描越少，可減少光線追蹤工作量。"]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "記住的閃光上限"
+description = ["每位玩家記住的、已計入閃光里程碑的箱子與生怪磚的最大數量。", "效果：數值越高，越少的重複造訪會再次計數，但玩家存檔更大。"]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "玩家偏好"
@@ -25474,6 +25514,10 @@ description = ["「熾足獸羈絆」適應項的經驗獲取調整。"]
 label = "每次救援經驗"
 description = ["「熾足獸羈絆」適應項的經驗獲取調整。"]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "救援經驗冷卻時間毫秒數"
+description = ["一次給予經驗的熔岩救援後，下一次救援再次給予經驗前的毫秒數；救援本身一定會發生。", "效果：數值越高，越能阻止透過反覆上下坐騎刷取救援經驗。"]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -29238,6 +29282,14 @@ description = ["若為 true，所有附近生物（包含被動生物）在有�
 label = "鎖定黑名單類型"
 description = ["不會被隱匿鎖定抑制所忽略的實體類型。", "效果：列於此處的生物仍可偵測或鎖定使用隱匿的潛行玩家。"]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "每級安全下落方塊"
+description = ["每級潛行讓潛行玩家可額外不受傷害下落的方塊數。", "效果：數值越高，潛行時更長的墜落越輕。"]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "反擊記憶（毫秒）"
+description = ["被玩家傷害的生物在該玩家潛行時仍可繼續鎖定其的毫秒數。", "效果：數值越高，被攻擊的生物反擊越久。"]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "威脅掃描間隔毫秒數"
 description = ["潛行時兩次附近威脅感知掃描之間的毫秒數。", "效果：數值越低，威脅發光更新越快，但會增加附近實體的掃描頻率。"]
@@ -32618,6 +32670,10 @@ description = ["最高等級長矛命中時對施法者造成的固定傷害。"
 label = "無護甲傷害倍率"
 description = ["擁有者未裝備任何護甲時套用的傷害倍率。", "效果：數值越高，不穿任何護甲戰鬥的獎勵越大。"]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "長矛最大傷害"
+description = ["一支矛在所有倍率之後造成的最大傷害。", "效果：數值越高，重擊致死產生的矛打得越重；配對能力的矛也從此上限起算。"]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "玩家偏好"
 description = ["此適應項玩家偏好的伺服器預設值與允許的選項。", "效果：每個已註冊的控制項都可鎖定或限制，而不會改變其他玩家已儲存的選擇。"]
@@ -32932,7 +32988,7 @@ description = ["僕從掃描可攻擊敵對生物的半徑，上限為 24 格。
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "每次召喚經驗"
-description = ["每次召喚僕從給予的經驗。", "效果：數值越高，此適應項帶來的技能進度越快。"]
+description = ["每次將僕從召喚到空閒隊伍位置時給予的經驗；替換最老僕從的召喚不給經驗。", "效果：數值越高，此適應項帶來的技能進度越快。"]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "啟用生命值消耗"
@@ -34715,7 +34771,7 @@ lore8 = "錨點可跨維度使用"
 
 [adapt.upgrade.rift.voidborn]
 name = "虛空之子"
-description = "致命傷害會將你閃現至安全處，終界使者無視你，飄浮效果聽你控制。"
+description = "致命傷害會將你閃現至安全處，除非你攻擊終界使者，否則牠們無視你，飄浮效果聽你控制。"
 lore1 = "脫逃冷卻時間"
 lore2 = "脫險後抗性提升持續時間"
 lore3 = "解除漂浮冷卻時間"
@@ -34802,6 +34858,7 @@ spawner_mob = "生物：{mob}"
 spawner_worn = "需要 {durability} 點鎬耐久度"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "潛行並挖掘石頭、深板岩或黑曜石"
 name = "撼地者"
 description = "以挖石頭的速度在石頭、深板岩與黑曜石中鑿出 3×3 的面，並用探礦炸藥炸出礦石。"
 lore1 = "鑽孔大小"
@@ -35430,8 +35487,7 @@ name = "擲土塊"
 description = "把挖起的鬆軟方塊擲向最近的敵對生物。掉落物會飛回你身邊。"
 lore1 = "傷害倍率"
 lore2 = "投擲距離"
-lore3 = "投擲冷卻時間"
-lore = ["傷害倍率", "投擲距離", "投擲冷卻時間"]
+lore = ["傷害倍率", "投擲距離"]
 
 [adapt.pack]
 prompt = "Adapt 書本選單"
@@ -35851,7 +35907,7 @@ lore2 = "合成後的時間"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "熟悉的圖樣"
-description = "不久後再次合成相同配方會返還部分材料。每次重複都會重新計時。"
+description = "不久後再次合成相同配方會返還部分材料。每次重複都會重新計時。地獄之星等稀有材料幾乎不會返還。"
 lore1 = "每次重複返還的材料"
 lore2 = "重複合成的時間"
 
@@ -37081,7 +37137,7 @@ lore3 = "恢復的傷害比例"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "骨髓砌築"
-description = "魔法地基耗盡、讓你懸在落差上方時，會改為消耗你的生命值繼續鋪設，並鋪上骨塊。"
+description = "魔法地基耗盡、讓你懸在落差上方時，會改為消耗你的生命值繼續鋪設，並鋪上骨塊。每隔幾分鐘只能鋪設有限數量。"
 lore1 = "每半顆心的骨塊數"
 lore2 = "停止時剩餘的心數"
 
@@ -41577,7 +41633,7 @@ lore2 = "額外追蹤範圍"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "陷阱弩箭"
-description = "箭矢帶著陷阱飛出。被擊中的生物會被困在原地，射偏時陷阱會設在箭的落點。"
+description = "箭矢帶著陷阱飛出。被擊中的生物會被困在原地，射偏時陷阱會設在箭的落點。首領、伏守者和遠古深海守衛能掙脫它。"
 lore1 = "困住的時間"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "死亡印記生命值上限提高到"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "潛獵者助跑"
-description = "未被察覺的攻擊會讓目標的掠食者專注加成從中途開始，並在牠身上留下血跡，讓伏擊後的追擊從第一擊起就打得很重。"
+description = "未被察覺的攻擊會讓目標身上代替掠食者專注的頂級掠食者加成從中途開始，並在牠身上留下血跡，讓伏擊後的追擊從第一擊起就打得很重。"
 lore1 = "遞增起點，佔完整遞增的比例"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "藥水持續時間倍數"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "剝離附魔"
-description = "以未被察覺的攻擊打中穿戴或手持附魔裝備的生物時，會把其最高的附魔轉移到你物品欄中的一本書上，生物的物品則失去該附魔。每隻生物一次。"
+description = "以未被察覺的攻擊打中穿戴或手持附魔裝備的生物時，會把其最高的附魔轉移到你物品欄中的一本書上，生物的物品則失去該附魔。每隻生物一次。生物撿起的裝備不受影響。"
 lore1 = "書上損失的附魔等級"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Adapt 模組停止回應：{reason}。請重新連線以繼續遊戲。"
 
 [adapt.architect.gravity_shift]
 unlimited = "離開世界重力時無限制"
-usage = "潛行鍵加方向鍵：方向鍵轉到該側牆面，上翻轉到天花板，下恢復原狀，左退回上一步"
+usage = "潛行鍵加方向鍵轉到該方向的牆面；朝向世界地面的方向鍵恢復正常重力"
 name = "重力轉換"
-description = "用方向鍵把自己的重力轉向牆面或天花板。Shift 加方向鍵轉向那面牆，上翻到天花板，下返回，左退回一步。"
+description = "用方向鍵把自己的重力轉向牆面或天花板。Shift 加方向鍵轉向那面牆，朝向世界地面的方向鍵恢復正常重力。"
 lore1 = "脫離世界重力的秒數"
 lore2 = "轉換後免除的墜落格數"
 lore3 = "轉向 3 格內的牆面"
-lore4 = "加入天花板翻轉，8 格內的表面"
-lore5 = "無需表面；選面最遠 16 格"
-lore = ["脫離世界重力的秒數", "轉換後免除的墜落格數", "轉向 3 格內的牆面", "加入天花板翻轉，8 格內的表面", "無需表面；選面最遠 16 格"]
+lore4 = "轉向 8 格內的表面"
+lore5 = "轉向無需附近有表面"
+lore = ["脫離世界重力的秒數", "轉換後免除的墜落格數", "轉向 3 格內的牆面", "轉向 8 格內的表面", "轉向無需附近有表面"]
 
 [adapt.skill.architect.group]
 building = "建造"

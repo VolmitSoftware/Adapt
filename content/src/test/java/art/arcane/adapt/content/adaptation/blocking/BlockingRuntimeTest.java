@@ -27,6 +27,7 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.BlockedDamage;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -102,6 +103,29 @@ class BlockingRuntimeTest {
     zombie.trait(EntityTrait.MONSTER);
     zombie.trait(EntityTrait.ENEMY);
     return platform.world().add(zombie);
+  }
+
+  @Test
+  void aBulwarkBashLeavesTheShieldUsableAndGatesTheNextBash() {
+    learn(BlockingBulwarkBash.class, 1);
+    player.holding(FakeItem.tool("iron_sword", 250));
+    player.setSprinting(true);
+    player.setOnGround(false);
+    player.setFallDistance(1F);
+    FakeLiving first = zombie();
+
+    EntityDamageByEntityEvent bash = new EntityDamageByEntityEvent(first, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 2D, false, null);
+    adapt.post(bash);
+
+    assertThat(bash.damage()).isGreaterThan(2D);
+    assertThat(player.hasCooldown(Id.minecraft("shield"))).isFalse();
+
+    EntityDamageByEntityEvent again = new EntityDamageByEntityEvent(zombie(), player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 2D, false, null);
+    adapt.post(again);
+
+    assertThat(again.damage()).isEqualTo(2D);
   }
 
   private Map<?, ?> stanceStates(BlockingBastionStance stance) throws ReflectiveOperationException {
@@ -337,6 +361,27 @@ class BlockingRuntimeTest {
     hit(zombie());
     wear();
     assertThat(player.inventory().offHand().damage()).isLessThan(100);
+  }
+
+  @Test
+  void temperedGuardRestoresLessThanTheHitWoreAcrossShieldAndArmor() {
+    BlockingTemperedGuard guard = learn(BlockingTemperedGuard.class, 5);
+    guard.getConfig().repairChanceBase = 1D;
+    guard.getConfig().maxRepairChance = 1D;
+    ItemRef shield = player.inventory().offHand();
+    shield.setDamage(100);
+    player.inventory().setOffHand(shield);
+    FakeItem boots = FakeItem.tool("iron_boots", 195);
+    boots.setDamage(100);
+    player.inventory().setArmor(EquipmentSlot.FEET, boots);
+    player.setBlocking(true);
+
+    hit(zombie());
+    wear();
+
+    assertThat(player.inventory().offHand().damage()).isEqualTo(97);
+    assertThat(player.inventory().armor(EquipmentSlot.FEET).damage()).isEqualTo(100);
+    assertThat(profile.getData().getStat("blocking.tempered-guard.durability-repaired")).isEqualTo(3D);
   }
 
   @Test

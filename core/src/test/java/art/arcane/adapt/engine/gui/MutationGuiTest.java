@@ -129,10 +129,10 @@ class MutationGuiTest {
 
     assertThat(preview.name()).isEqualTo("Silent Duelist");
     assertThat(preview.level()).isEqualTo(17);
-    assertThat(preview.knowledge()).isEqualTo(5L + AdaptationHost.refundCostFor(stealthHeld, 0, 2));
+    assertThat(preview.knowledge()).isEqualTo(5L + AdaptationHost.refundCostFor(stealthHeld, null, 0, 2));
     assertThat(preview.higher()).isSameAs(skill("swords"));
     assertThat(preview.lostLevels()).isEqualTo(5);
-    assertThat(preview.lostKnowledge()).isEqualTo(9L + AdaptationHost.refundCostFor(swordsHeld, 0, 1));
+    assertThat(preview.lostKnowledge()).isEqualTo(9L + AdaptationHost.refundCostFor(swordsHeld, null, 0, 1));
     assertThat(preview.unlearned()).extracting(SkillMutations.HeldAdaptation::adaptation)
         .containsExactlyInAnyOrder(swordsHeld, stealthHeld);
     assertThat(preview.upgrades()).containsExactlyElementsOf(

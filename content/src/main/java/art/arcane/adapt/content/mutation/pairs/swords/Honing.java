@@ -1,11 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -71,9 +68,7 @@ final class Honing {
     long now = System.currentTimeMillis();
     int ticks = Math.max(1, durationTicks);
     ritual.sharpUntil.put(player.uuid(), now + (ticks * 50L));
-    AdaptAttributeService.get().applyTimed(player, ritual.getId().toString(), SwordsWhetstoneRitual.SHARP_SLOT,
-        Attributes.ATTACK_DAMAGE, SwordsWhetstoneRitual.sharpnessDamage(Math.max(0, steps - 1)),
-        AttributeOperation.ADD_VALUE, ticks);
+    ritual.sharpen(player, SwordsWhetstoneRitual.sharpnessDamage(Math.max(0, steps - 1)), ticks);
     HudStatus.duration(player.uuid(), ritual, now, ticks * 50L);
     if (cooldownMillis > 0L) {
       ritual.ritualCooldown.mark(player.uuid(), cooldownMillis);

@@ -3355,7 +3355,7 @@ lore3 = "Reikia akmenpjovės kitoje rankoje"
 lore = ["Nešiojama akmenpjovė bet kada", "Reikia akmenpjovės jūsų inventoriuje", "Reikia akmenpjovės kitoje rankoje"]
 
 [adapt.axe.chop]
-usage = "Spustelėkite dešiniuoju apatinį medžio rąstą"
+usage = "Sėlinkite ir spustelėkite dešiniuoju apatinį medžio rąstą"
 name = "Kirvio kirtimas"
 short_name = "Kirtimas"
 description = "Nukirskite visą medį nuo jo apatinio rąsto."
@@ -3534,7 +3534,8 @@ name = "Grūdinta gynyba"
 description = "Užblokuoti smūgiai gali grūdinti jūsų įrangą, atkurdami dalį skydo ir šarvų patvarumo."
 lore1 = "Taisymo tikimybė per užblokuotą smūgį"
 lore2 = "Patvarumas, atkuriamas už taisymą"
-lore = ["Taisymo tikimybė per užblokuotą smūgį", "Patvarumas, atkuriamas už taisymą"]
+lore3 = "Didžiausia atkuriama smūgio nusidėvėjimo dalis"
+lore = ["Taisymo tikimybė per užblokuotą smūgį", "Patvarumas, atkuriamas už taisymą", "Didžiausia atkuriama smūgio nusidėvėjimo dalis"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Skydnešio ryžtas"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Didžiausias sukauptas laikas"
 
 [adapt.chronos.aberrant_touch]
 name = "Iškrypęs prisilietimas"
-description = "Artimos kovos smūgiai kaupia lėtumą už alkio kainą, su griežtomis PvP ribomis. Penkios krūvos sukausto taikinį."
+description = "Artimos kovos smūgiai kaupia lėtumą už alkio kainą, su griežtomis PvP ribomis. Penkios krūvos sukausto padarą ir stipriau sulėtina žaidėją."
 lore1 = "Artimos kovos atakos uždeda kaupiamą lėtumą"
 lore2 = "Lėtumo trukmės riba padarams"
 lore3 = "Lėtumo lygio riba žaidėjams"
-root_lore = "{stacks} krūviai prikausto taikinį {seconds} sek."
+root_lore = "{stacks} krūviai prikausto padarą {seconds} sek."
+root_player_lore = "Žaidėjai vietoj to gauna Lėtumą {level} {seconds} sek."
 lore = ["Artimos kovos atakos uždeda kaupiamą lėtumą", "Lėtumo trukmės riba padarams", "Lėtumo lygio riba žaidėjams"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Partijų gamyba taip pat paima tinkamus ingredientus iš inventoriaus",
 
 [adapt.crafting.thrifty_hands]
 name = "Taupios rankos"
-description = "Gaminiai iš bent trijų skirtingų medžiagų turi tikimybę grąžinti vieną ingrediento vienetą."
+description = "Gaminiai iš bent trijų skirtingų medžiagų turi tikimybę grąžinti vieną ingrediento vienetą. Retos medžiagos, pvz., kalvystės šablonai ir Nether žvaigždės, beveik niekada negrįžta."
 lore1 = "galimybė grąžinti vieną ingrediento vienetą (3+ skirtingos medžiagos)"
 lore = ["galimybė grąžinti vieną ingrediento vienetą (3+ skirtingos medžiagos)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Daugiausia bendrų užkeikimų lygių", "Negalima užkerėti daikto, ku
 [adapt.enchanting.return]
 name = "XP grąžinimas"
 description = "Atlikti kerai periodiškai grąžina ribotą įprastos patirties rutulį."
-lore1 = "Atlikti užkerėjimai po pakartotinio naudojimo laiko grąžina įprastą XP"
-lore2 = "Patirties taškai už užkeikimą"
-lore = ["Atlikti užkerėjimai po pakartotinio naudojimo laiko grąžina įprastą XP", "Patirties taškai už užkeikimą"]
+lore1 = "Išgyvenimo užkerėjimai po pakartotinio naudojimo laiko grąžina įprastą XP, niekada ne daugiau nei kainavo"
+lore2 = "Daugiausia patirties taškų už užkeikimą"
+lore = ["Išgyvenimo užkerėjimai po pakartotinio naudojimo laiko grąžina įprastą XP, niekada ne daugiau nei kainavo", "Daugiausia patirties taškų už užkeikimą"]
 
 [adapt.enchanting.anvil_savant]
 name = "Priekalo žinovas"
@@ -5408,7 +5410,7 @@ lore = ["Sekundės, kiek pėdsakas išlieka", "Blokai, iš kurių matote pėdsak
 [adapt.hunter.snare_line]
 usage = "Pagaminkite spąstus iš siūlo ir geležies, tada spustelėkite dešiniuoju žemę"
 name = "Spąstų linija"
-description = "Medžiotojo spąstai trumpam sukausto juos perėjusius priešiškus padarus."
+description = "Medžiotojo spąstai trumpam sukausto juos perėjusius priešiškus padarus. Bosams, sargams ir vyresniesiems sargams tai neveikia."
 item = "Medžiotojo spąstai"
 lore1 = "Kiek sekundžių padarai lieka įstrigę"
 lore2 = "Suveikimų skaičius vieniems spąstams"
@@ -6012,8 +6014,8 @@ lore = ["Perlai, akys ir plyšio judesiai suteikia Atsparumą", "Taip pat po tel
 [adapt.rift.visage]
 name = "Plyšio veidas"
 description = "Enderiai lieka ramūs, kol nešiojatės Enderio perlų."
-lore1 = "Endermenai netaps agresyvūs, jei jūsų inventoriuje yra Enderio perlų."
-lore = ["Endermenai netaps agresyvūs, jei jūsų inventoriuje yra Enderio perlų."]
+lore1 = "Endermenai netaps agresyvūs, jei jūsų inventoriuje yra Enderio perlų, nebent juos smogsite."
+lore = ["Endermenai netaps agresyvūs, jei jūsų inventoriuje yra Enderio perlų, nebent juos smogsite."]
 
 [adapt.rift.void_magnet]
 usage = "Sėlinkite, kad pritrauktumėte daiktus."
@@ -6591,11 +6593,12 @@ lore = ["Enderiai jūsų nepaiso, kol sėlinate", "Enderiai jūsų nepaiso visad
 
 [adapt.stealth.silent_step]
 name = "Tylus žingsnis"
-description = "Pagrindinis slėpimasis smūgiams į nugarą, Kišenvagiui ir Nužudymui. Sėlinimas, nematomumas ar Šešėlio masalas jus laiko nepastebėtą."
+description = "Pagrindinis slėpimasis smūgiams į nugarą, Kišenvagiui ir Nužudymui. Sėlinimas, nematomumas ar Šešėlio masalas jus laiko nepastebėtą. Padarai, kurie jus pastebi arba kuriuos smogiate, vis tiek priešinasi, o bosai, sargai ir fantomai mato kiaurai."
 lore1 = "Papildomas spindulys padarams atsikratyti"
 lore2 = "Papildoma žala puolant padarą iš nugaros"
 lore3 = "Papildoma žala puolant žaidėją iš nugaros"
-lore = ["Papildomas spindulys padarams atsikratyti", "Papildoma žala puolant padarą iš nugaros", "Papildoma žala puolant žaidėją iš nugaros"]
+lore4 = "Papildomi blokai, kuriuos galite nukristi sėlindami"
+lore = ["Papildomas spindulys padarams atsikratyti", "Papildoma žala puolant padarą iš nugaros", "Papildoma žala puolant žaidėją iš nugaros", "Papildomi blokai, kuriuos galite nukristi sėlindami"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Nustokite sėlinti."
@@ -6743,9 +6746,9 @@ lore = ["Papildoma žala", "Žalos sumažinimas"]
 usage = "Sėlinkite ir spustelėkite dešiniuoju tekėlą su kardu"
 name = "Galąstuvo ritualas"
 description = "Užgaląskite laikiną aštrumo stiprinimą kardui už patvarumą ir XP lygius."
-lore1 = "Aštrumo lygis"
+lore1 = "Papildoma žala kardo smūgiais"
 lore2 = "Sustiprinimo trukmė"
-lore = ["Aštrumo lygis", "Sustiprinimo trukmė"]
+lore = ["Papildoma žala kardo smūgiais", "Sustiprinimo trukmė"]
 
 [adapt.sword.crescent_guard]
 name = "Pusmėnulio sargyba"
@@ -6898,6 +6901,7 @@ lore1 = "Mirtini smūgiai paleidžia taikinio ieškančias lavonų ietis, įskai
 lore2 = "Fiksuota gyvybės kaina mažėja nuo 3 iki 1 širdies ir mažinama įprastomis žalos apsaugomis"
 lore3 = "Daugiausia iečių grandinėje: "
 max = "Daugiausia iečių grandinėje: {level}"
+max_damage = "Didžiausia ieties žala: {damage}"
 lore = ["Mirtini smūgiai paleidžia taikinio ieškančias lavonų ietis, įskaitant iečių grandininius nužudymus", "Fiksuota gyvybės kaina mažėja nuo 3 iki 1 širdies ir mažinama įprastomis žalos apsaugomis", "Daugiausia iečių grandinėje: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Kvėpuoja po vandeniu ir apsaugo šerkšną nuo vandens žalos"
 swim = "Judėjimo vandenyje našumas: +{value}"
 channels = "Pasirinkite iki {value} kanalų"
 retry = "Nesėkmingo darbo kartojimo pauzė: {value}% trumpesnė"
-yield = "Tinkamas darbo grobis: {value}% tikimybė padvigubėti"
+yield = "Tinkamas darbo grobis: {value}% tikimybė padvigubėti (išskyrus užkerėtus daiktus)"
 weakness = "Atakos suteikia Silpnumą {level} {value} sekundžių"
 armor = "Šarvai: +{value}"
 toughness = "Šarvų tvirtumas: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Pakartotinio naudojimo laikas tarp įgūdžio „Eliksyrų virim
 label = "Metamų eliksyrų daugiklis"
 description = ["Mastelio daugiklis, taikomas įgūdžiui „Eliksyrų virimas“."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Gėrimo efektų galios riba"
+description = ["Didžiausia pasirinktinių efektų galia, (stiprumas + 1) kart sekundės suma, įskaičiuojama į gėrimo XP.", "Poveikis: Mažesnės reikšmės neleidžia pailgintiems eliksyrams duoti daug daugiau nei įprastiems."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Valdo nustatymą „Žaidėjo nuostatos“ įgūdžiui „Chronos“."]
@@ -9633,6 +9641,10 @@ description = ["Valdo nustatymą „Greičio eliksyro mažėjančios grąžos mi
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Greičio eliksyro atstatymo langas"
 description = ["Valdo nustatymą „Greičio eliksyro atstatymo langas“ įgūdžiui „Chronos“."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Laikrodžio XP riba greičio eliksyrams"
+description = ["Didžiausia Chronos XP, iki kurios laikrodis gali pakelti vieną greičio eliksyrą.", "Poveikis: Laikrodis niekada nesumažina eliksyro XP; mažesnės reikšmės mažina naudą iš eliksyrų kartojimo su laikrodžiu."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "Išgyvenimo XP per minutę"
@@ -14250,6 +14262,10 @@ description = ["Mastelio daugiklis, taikomas adaptacijai „Grūdinta gynyba“.
 label = "XP už pataisytą patvarumą"
 description = ["XP gavimo derinimas adaptacijai „Grūdinta gynyba“."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Didžiausia taisoma nusidėvėjimo dalis"
+description = ["Didžiausia užblokuoto smūgio skydo nusidėvėjimo dalis, kurią vienas grūdinimas gali atkurti, padalyta tarp skydo ir šarvų.", "Poveikis: Didesnės reikšmės pataiso daugiau per smūgį; nuo 1 sėkmingas grūdinimas panaikina visą smūgį."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -14893,6 +14909,14 @@ description = ["Adaptacijos „Iškrypęs prisilietimas“ trukmė arba laiko nu
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Įšaknijimo stiprintuvas"
 description = ["Valdo nustatymą „Įšaknijimo stiprintuvas“ adaptacijai „Iškrypęs prisilietimas“."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Žaidėjo prikaustymo trukmė (tikai)"
+description = ["Stipraus sulėtinimo, kurį žaidėjas gauna vietoj prikaustymo, trukmė tikais.", "Poveikis: didesnės reikšmės ilgiau sulaiko žaidėjus."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Žaidėjo prikaustymo stiprintuvas"
+description = ["Lėtumo stiprintuvas, kurį žaidėjas gauna vietoj prikaustymo; 3 yra Lėtumas IV.", "Poveikis: didesnės reikšmės labiau sulėtina žaidėjus; nuo 10 jie prikaustomi kaip padarai."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Sluoksnių atstatymas milisekundėmis"
@@ -15878,6 +15902,10 @@ description = ["Valdo nustatymą „Įkrova per sekundę“ adaptacijai „Laika
 label = "Įkrova per sekundę už lygį"
 description = ["Valdo nustatymą „Įkrova per sekundę už lygį“ adaptacijai „Laikas butelyje“."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Įkrauti visus nešamus butelius"
+description = ["Leidžia kas sekundę įsikrauti kiekvienam nešamam buteliui, o ne tik pirmajam nepilnam.", "Poveikis: įjungus sukaupto laiko kiekis padauginamas iš nešamų butelių skaičiaus."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Didžiausias žaidėjų skaičius per ciklą"
 description = ["Didžiausias adaptaciją išmokusių žaidėjų, apdorojamų per vieną butelio įkrovimo ciklą, skaičius.", "Poveikis: didesnės reikšmės iškart atnaujina daugiau inventorių; mažesnės paskirsto savininko gijos inventoriaus darbą per kelis ciklus."]
@@ -16682,6 +16710,14 @@ description = ["Papildoma grąžinimo tikimybė, įgyjama per lygius.", "Poveiki
 label = "Didžiausia grąžinimo tikimybė"
 description = ["Didžiausia grąžinimo tikimybė pilname lygyje.", "Poveikis: didesnės reikšmės kelia grąžinimo tikimybės viršutinę ribą."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Retos medžiagos"
+description = ["Medžiagos, grąžinamos tik retai. Naudokite daiktų ID; pradžioje esanti * atitinka bet kurį ID, kuris baigiasi likusia dalimi.", "Poveikis: Pridėkite daiktus, kurie beveik niekada neturėtų grįžti per grąžinimą."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Retos medžiagos grąžinimo tikimybė"
+description = ["Tikimybė, kad grąžinimas, pataikęs į retą medžiagą, ją grąžins; kitaip vietoj jos grįžta įprasta medžiaga.", "Poveikis: Didesnės reikšmės dažniau grąžina kalvystės šablonus, Nether žvaigždes ir kitas retas dalis."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -17233,6 +17269,10 @@ description = ["Didžiausias paryškinamų talpyklų skaičius per skenavimą, v
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Skenavimo intervalas milisekundėmis"
 description = ["Milisekundės tarp vieno žaidėjo matymo linijos skenavimų.", "Poveikis: didesnės reikšmės skenuoja rečiau ir mažina spindulių sekimo darbą."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Daugiausia įsimintų žybsnių"
+description = ["Daugiausia skrynių ir kūrėjų, įsimenamų kiekvienam žaidėjui kaip jau įskaičiuotų žybsnių etapams.", "Poveikis: Didesnės reikšmės neleidžia daugiau pakartotinių apsilankymų skaičiuoti iš naujo, bet žaidėjo failas didėja."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -25474,6 +25514,10 @@ description = ["XP gavimo derinimas adaptacijai „Lavos klajūno ryšys“."]
 label = "XP už išgelbėjimą"
 description = ["XP gavimo derinimas adaptacijai „Lavos klajūno ryšys“."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Gelbėjimo XP laukimo laikas milisekundėmis"
+description = ["Milisekundės po XP davusio gelbėjimo iš lavos, kol kitas gelbėjimas vėl duos XP; pats gelbėjimas įvyksta visada.", "Poveikis: Didesnės reikšmės neleidžia rinkti gelbėjimo XP kartojant užlipimą ir nulipimą."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -29238,6 +29282,14 @@ description = ["Jei true, visi netoliese esantys padarai (įskaitant taikius) ga
 label = "Taikymosi juodojo sąrašo tipai"
 description = ["Esybių tipai, kurių NEIGNORUOJA slaptumo taikymosi slopinimas.", "Poveikis: čia išvardyti padarai vis tiek gali aptikti slaptumą naudojančius sėlinančius žaidėjus ar į juos taikytis."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Saugaus kritimo blokai lygiui"
+description = ["Papildomi blokai, kuriuos sėlinantis žaidėjas gali nukristi be žalos, kiekvienam Tylaus žingsnio lygiui.", "Poveikis: Didesnės reikšmės sušvelnina ilgesnius kritimus sėlinant."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Atsako atmintis (ms)"
+description = ["Milisekundės, kurias žaidėjo sužeistas padaras gali toliau į jį taikytis jam sėlinant.", "Poveikis: Didesnės reikšmės leidžia sužeistiems padarams ilgiau priešintis."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Grėsmių skenavimo intervalas milisekundėmis"
 description = ["Milisekundės tarp netoliese esančių grėsmių skenavimų sėlinant.", "Poveikis: mažesnės reikšmės greičiau atnaujina grėsmių švytėjimą, bet padidina netoliese esančių esybių skenavimo dažnį."]
@@ -32618,6 +32670,10 @@ description = ["Fiksuota žala, padaroma naudotojui pataikius didžiausio lygio 
 label = "Žalos be šarvų daugiklis"
 description = ["Žalos daugiklis, taikomas, kai savininkas nedėvi šarvų.", "Poveikis: didesnės reikšmės apdovanoja kovą visai be šarvų."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Didžiausia ieties žala"
+description = ["Didžiausia vienos ieties padaroma žala po visų daugiklių.", "Poveikis: didesnės reikšmės leidžia ietims iš stiprių mirtinų smūgių smogti stipriau; porų ietys taip pat prasideda nuo šios ribos."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Žaidėjo nuostatos"
 description = ["Serverio numatytieji nustatymai ir leidžiami pasirinkimai šios adaptacijos žaidėjų nuostatoms.", "Poveikis: kiekvieną registruotą valdiklį galima užrakinti arba apriboti nekeičiant kitų žaidėjų išsaugotų pasirinkimų."]
@@ -32932,7 +32988,7 @@ description = ["Spindulys, kuriame tarnas ieško priešiškų padarų pulti, rib
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP už iškvietimą"
-description = ["XP, suteikiama už kiekvieną tarno iškvietimą.", "Poveikis: didesnės reikšmės pagreitina įgūdžio pažangą už šią adaptaciją."]
+description = ["XP, suteikiama už kiekvieną tarno iškvietimą į laisvą būrio vietą; iškvietimas, pakeičiantis seniausią tarną, nieko neduoda.", "Poveikis: didesnės reikšmės pagreitina įgūdžio pažangą už šią adaptaciją."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Sveikatos kaina įjungta"
@@ -34715,7 +34771,7 @@ lore8 = "Inkarai veikia tarp dimensijų"
 
 [adapt.upgrade.rift.voidborn]
 name = "Tuštumos vaikas"
-description = "Mirtina žala nukelia jus į saugią vietą, enderiai jūsų nepaiso, o levitacija jums paklūsta."
+description = "Mirtina žala nukelia jus į saugią vietą, enderiai jūsų nepaiso, nebent juos smogsite, o levitacija jums paklūsta."
 lore1 = "Pabėgimo pakartotinio naudojimo laikas"
 lore2 = "Atsparumo trukmė po pabėgimo"
 lore3 = "Levitacijos nutraukimo pakartotinio naudojimo laikas"
@@ -34802,6 +34858,7 @@ spawner_mob = "Padaras: {mob}"
 spawner_worn = "Reikia {durability} kirtiklio patvarumo"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Sėlinkite ir kaskite akmenį, gilųjį skalūną ar obsidianą"
 name = "Žemės drebintojas"
 description = "Akmens greičiu gręžkite 3 x 3 sieną per akmenį, gilųjį skalūną ir obsidianą, o rūdą sprogdinkite Žvalgo užtaisais."
 lore1 = "Gręžimo dydis"
@@ -35430,8 +35487,7 @@ name = "Grumstų svaidytojas"
 description = "Sviedžia iškastus minkštus blokus į artimiausią priešišką padarą. Grobis skrenda atgal pas jus."
 lore1 = "Žalos daugiklis"
 lore2 = "Metimo nuotolis"
-lore3 = "Metimo atsinaujinimas"
-lore = ["Žalos daugiklis", "Metimo nuotolis", "Metimo atsinaujinimas"]
+lore = ["Žalos daugiklis", "Metimo nuotolis"]
 
 [adapt.pack]
 prompt = "Adapt knygos meniu"
@@ -35851,7 +35907,7 @@ lore2 = "Laikas po gamybos"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Pažįstamas raštas"
-description = "Netrukus vėl gaminant tą patį receptą, dalis ingredientų grąžinama. Kiekvienas pakartojimas atnaujina langą."
+description = "Netrukus vėl gaminant tą patį receptą, dalis ingredientų grąžinama. Kiekvienas pakartojimas atnaujina langą. Retos dalys, pvz., Nether žvaigždės, beveik niekada negrįžta."
 lore1 = "Ingredientai, grąžinami per pakartojimą"
 lore2 = "Laikas pakartoti gamybą"
 
@@ -37081,7 +37137,7 @@ lore3 = "Pagydoma žalos dalis"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Čiulpų mūras"
-description = "Kai Magiški pamatai baigiasi ir palieka jus virš bedugnės, jie tęsiasi jūsų gyvybės sąskaita ir kloja kaulų blokus."
+description = "Kai Magiški pamatai baigiasi ir palieka jus virš bedugnės, jie tęsiasi jūsų gyvybės sąskaita ir kloja kaulų blokus. Kas kelias minutes jis padeda tik ribotą skaičių."
 lore1 = "Kaulų blokai pusei širdies"
 lore2 = "Širdys likę, kai sustoja"
 
@@ -41577,7 +41633,7 @@ lore2 = "Papildomas ieškojimo siekis"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Spąstų strėlė"
-description = "Strėlė neša spąstus. Pataikytas padaras sugaunamas vietoje, o nepataikius spąstai pastatomi ten, kur strėlė nusileidžia."
+description = "Strėlė neša spąstus. Pataikytas padaras sugaunamas vietoje, o nepataikius spąstai pastatomi ten, kur strėlė nusileidžia. Bosai, sargai ir vyresnieji sargai ją nusipurto."
 lore1 = "Sulaikytas"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Mirties žymės gyvybės riba pakelta iki"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Persekiotojo rampa"
-description = "Nepastebėtas smūgis pradeda taikiniui Plėšrūno susikaupimo didėjimą ne nuo nulio ir atveria jam Kraujo pėdsaką, todėl gaudynės po pasalos smogia stipriai nuo pirmo mosto."
+description = "Nepastebėtas smūgis pradeda taikiniui Viršūnės plėšrūno, kuris pakeičia Plėšrūno susikaupimą, didėjimą ne nuo nulio ir atveria jam Kraujo pėdsaką, todėl gaudynės po pasalos smogia stipriai nuo pirmo mosto."
 lore1 = "Rampos pradžia, pilnos rampos dalis"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Gėrimo trukmės daugiklis"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Pakeltas kerėjimas"
-description = "Nepastebėtas smūgis padarui, dėvinčiam ar laikančiam užkeiktą įrangą, perkelia jo aukščiausią kerą į knygą jūsų inventoriuje, o padaro daiktas jo netenka. Kartą per padarą."
+description = "Nepastebėtas smūgis padarui, dėvinčiam ar laikančiam užkeiktą įrangą, perkelia jo aukščiausią kerą į knygą jūsų inventoriuje, o padaro daiktas jo netenka. Kartą per padarą. Padaro pakelta įranga nepaliečiama."
 lore1 = "Kerėjimo lygiai, prarasti knygoje"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Adapt modas nustojo atsakinėti: {reason}. Prisijunk iš naujo, kad gal�
 
 [adapt.architect.gravity_shift]
 unlimited = "Ne pasaulio gravitacijoje laiko riba netaikoma"
-usage = "Shift ir rodyklės klavišas: kryptis pasuka ant tos sienos, Aukštyn apverčia ant lubų, Žemyn grąžina, Kairėn žingsnis atgal"
+usage = "Shift ir rodyklės klavišas pasuka ant sienos ta kryptimi; rodyklė pasaulio grindų link grąžina įprastą gravitaciją"
 name = "Gravitacijos posūkis"
-description = "Rodyklių klavišais nukreipk savo gravitaciją į sieną ar lubas. Shift ir rodyklė pasuka ant tos sienos, Aukštyn apverčia ant lubų, Žemyn grąžina, Kairėn grįžta žingsniu atgal."
+description = "Rodyklių klavišais nukreipk savo gravitaciją į sieną ar lubas. Shift ir rodyklė pasuka ant tos sienos; rodyklė pasaulio grindų link grąžina įprastą gravitaciją."
 lore1 = "Sekundės be pasaulio gravitacijos"
 lore2 = "Atleisti kritimo blokai po posūkio"
 lore3 = "Pasuka ant sienos iki 3 blokų"
-lore4 = "Prideda apvertimą ant lubų, paviršiai iki 8 blokų"
-lore5 = "Paviršiaus nereikia; paviršiaus pasirinkimas iki 16 blokų"
-lore = ["Sekundės be pasaulio gravitacijos", "Atleisti kritimo blokai po posūkio", "Pasuka ant sienos iki 3 blokų", "Prideda apvertimą ant lubų, paviršiai iki 8 blokų", "Paviršiaus nereikia; paviršiaus pasirinkimas iki 16 blokų"]
+lore4 = "Pasuka ant paviršių iki 8 blokų"
+lore5 = "Posūkiams nereikia artimo paviršiaus"
+lore = ["Sekundės be pasaulio gravitacijos", "Atleisti kritimo blokai po posūkio", "Pasuka ant sienos iki 3 blokų", "Pasuka ant paviršių iki 8 blokų", "Posūkiams nereikia artimo paviršiaus"]
 
 [adapt.skill.architect.group]
 building = "Statyba"

@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Draws thrown items, thrown blocks, bolts and hooks: the entity's shown item facing the camera, or its shown block.
+ * Draws thrown items, thrown blocks, bolts and hooks: a spinning item tumbles end over end edge-on along its flight,
+ * other items face the camera, and a shown block turns in place.
  * A bolt with no shown item draws an arrow and a hook a tripwire hook; a homing bolt draws nothing here, its streak
  * is a world line.
  */
@@ -36,10 +37,13 @@ public final class StyleRenderer<T extends AdaptEntity> extends EntityRenderer<T
     public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft minecraft = Minecraft.getInstance();
         BlockState block = entity.shownBlock();
+        Tumble.Track track = entity.kind() == EntityKind.BOLT || entity.kind() == EntityKind.HOOK ? null : Tumble.track(entity, partialTick);
+        boolean spins = track != null && track.spins();
+        float spin = spins ? track.spin() : 0.0F;
         if (!block.isAir() && block.getRenderShape() != RenderShape.INVISIBLE) {
             pose.pushPose();
             pose.translate(0.0D, 0.5D, 0.0D);
-            pose.mulPose(Axis.XP.rotationDegrees(spin(entity)));
+            pose.mulPose(Axis.XP.rotationDegrees(spin));
             pose.translate(-0.5D, -0.5D, -0.5D);
             minecraft.getBlockRenderer().renderSingleBlock(block, pose, buffers, light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
@@ -47,22 +51,17 @@ public final class StyleRenderer<T extends AdaptEntity> extends EntityRenderer<T
             ItemStack shown = shown(entity);
             if (!shown.isEmpty()) {
                 pose.pushPose();
-                float spin = spin(entity);
-                if (spin == 0.0F) {
-                    pose.mulPose(entityRenderDispatcher.cameraOrientation());
+                if (spins) {
+                    Tumble.apply(pose, track.heading(Tumble.restingHeading(entity)), spin, entity.getBbHeight() * 0.5F);
                 } else {
-                    Tumble.apply(pose, Tumble.heading(entity), spin, entity.getBbHeight() * 0.5F);
+                    pose.mulPose(entityRenderDispatcher.cameraOrientation());
                 }
-                minecraft.getItemRenderer().renderStatic(shown, spin == 0.0F ? ItemDisplayContext.GROUND : ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers,
+                minecraft.getItemRenderer().renderStatic(shown, spins ? ItemDisplayContext.NONE : ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                         entity.level(), entity.getId());
                 pose.popPose();
             }
         }
         super.render(entity, yaw, partialTick, pose, buffers, light);
-    }
-
-    private static float spin(AdaptEntity entity) {
-        return entity.kind() == EntityKind.BOLT || entity.kind() == EntityKind.HOOK ? 0.0F : entity.spin();
     }
 
     private static ItemStack shown(AdaptEntity entity) {

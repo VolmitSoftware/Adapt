@@ -37,6 +37,7 @@ import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -81,7 +82,7 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
   public void on(EnchantItemEvent e) {
     PlayerRef p = e.player();
     int level = getActiveLevel(p);
-    if (level <= 0) {
+    if (level <= 0 || p.gameMode() == GameMode.CREATIVE || p.gameMode() == GameMode.SPECTATOR) {
       return;
     }
 
@@ -90,7 +91,8 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
       return;
     }
 
-    int xpAmount = rewardXp(level, getConfig().vanillaXpAtLevelOne, getConfig().vanillaXpPerAdditionalLevel, getConfig().maximumXpPerEnchant);
+    int xpAmount = Math.min(spentPoints(p.level(), e.button() + 1),
+        rewardXp(level, getConfig().vanillaXpAtLevelOne, getConfig().vanillaXpPerAdditionalLevel, getConfig().maximumXpPerEnchant));
     if (xpAmount <= 0) {
       return;
     }
@@ -110,6 +112,23 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
   static int rewardXp(int level, int atLevelOne, int perAdditionalLevel, int maximum) {
     long reward = Math.max(0, atLevelOne) + ((long) Math.max(0, level - 1) * Math.max(0, perAdditionalLevel));
     return (int) Math.min(Math.max(0, maximum), reward);
+  }
+
+  /** Vanilla XP points an enchant costing {@code levelsSpent} levels takes from a player at {@code levelBefore}. */
+  static int spentPoints(int levelBefore, int levelsSpent) {
+    int before = Math.max(0, levelBefore);
+    return pointsAt(before) - pointsAt(Math.max(0, before - Math.max(0, levelsSpent)));
+  }
+
+  private static int pointsAt(int level) {
+    long l = Math.min(level, 100_000);
+    if (l <= 16L) {
+      return (int) (l * l + 6L * l);
+    }
+    if (l <= 31L) {
+      return (int) Math.min(Integer.MAX_VALUE, (5L * l * l - 81L * l + 720L) / 2L);
+    }
+    return (int) Math.min(Integer.MAX_VALUE, (9L * l * l - 325L * l + 4440L) / 2L);
   }
 
   private void xpRefundFx(PlayerRef p, int level) {

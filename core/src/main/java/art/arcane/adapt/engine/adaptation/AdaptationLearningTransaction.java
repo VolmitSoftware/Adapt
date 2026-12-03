@@ -8,6 +8,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.engine.player.ProgressEvents;
 import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerAdaptation;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -94,6 +95,8 @@ public final class AdaptationLearningTransaction {
 
     try {
       skillLine.setAdaptation(adaptation, normalizedTarget);
+      skillLine.markGrantedLevels(adaptation, paidLevel, normalizedTarget,
+          bypassCosts || AdaptDebugMode.isActive(player));
       if (regionGranted) {
         markRegionGranted(skillLine, adaptation.getId().toString(), false);
       }
@@ -154,7 +157,8 @@ public final class AdaptationLearningTransaction {
 
     int paidLevel = isRegionGranted(skillLine, adaptation.getId().toString()) ? 0 : currentLevel;
     int refundFloor = Math.min(normalizedTarget, paidLevel);
-    int knowledgeRefund = AdaptationHost.refundCostFor(adaptation, refundFloor, paidLevel);
+    int knowledgeRefund = AdaptationHost.refundCostFor(adaptation,
+        skillLine.getAdaptation(adaptation.getId().toString()), refundFloor, paidLevel);
     boolean refunds = !bypassCosts && !AdaptConfig.get().isHardcoreNoRefunds();
     if (!ProgressEvents.unlearn(player, adaptation.getId(), skillLine.getLine(), currentLevel,
         normalizedTarget > floor ? normalizedTarget : 0, refunds ? knowledgeRefund : 0L, bypassCosts)) {
@@ -178,10 +182,27 @@ public final class AdaptationLearningTransaction {
       AdaptationRequirements.forfeitLevels(
           List.of(new AdaptationRequirements.Lowering(adaptation, paidLevel)),
           adaptPlayer.getData(),
-          player.name()
+          player.name(),
+          false
       );
     }
     return Result.UNLEARNED;
+  }
+
+  /**
+   * Gives back what a refunding unlearn of {@code adaptation} from its level down to {@code floor} would: the knowledge
+   * of its paid levels and their Vault receipts. The caller removes the levels afterwards. A null {@code player} queues
+   * the Vault refund for the next learn or unlearn.
+   */
+  public static void refundRemoved(Adaptation<?> adaptation, PlayerSkillLine skillLine, int floor, PlayerRef player) {
+    PlayerAdaptation held = skillLine.getAdaptation(adaptation.getId().toString());
+    if (held == null || held.isRegionGranted() || AdaptConfig.get().isHardcoreNoRefunds()) {
+      return;
+    }
+    String adaptationName = adaptation.getId().toString();
+    skillLine.giveKnowledge(AdaptationHost.refundCostFor(adaptation, held, floor, held.getLevel()));
+    refundOrQueue(player, skillLine, refundReceiptAmount(skillLine, adaptationName, floor, held.getLevel()),
+        adaptationName);
   }
 
   static String formattedLearnCost(int knowledgeCost) {
@@ -279,7 +300,7 @@ public final class AdaptationLearningTransaction {
       return;
     }
     LearningEconomyPort economy = currentEconomy();
-    if (economy != null && economy.deposit(
+    if (economy != null && player != null && economy.deposit(
         player.uuid(),
         amount,
         "Adapt unlearning refund for " + adaptationName + " and " + player.uuid()

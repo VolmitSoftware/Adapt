@@ -232,7 +232,7 @@ lore2 = "Extra seeking range"
 
 [mutated.signature.ranged.hunter.second]
 name = "Snare Bolt"
-description = "The arrow carries the snare. A mob it hits is snared in place, and a miss sets the snare where the arrow lands."
+description = "The arrow carries the snare. A mob it hits is snared in place, and a miss sets the snare where the arrow lands. Bosses, wardens and elder guardians shrug it off."
 usage = "Fully draw a bow with a Snare Line snare in your off hand"
 lore1 = "Held for"
 

@@ -3355,7 +3355,7 @@ lore3 = "Richiede un tagliapietre nella mano secondaria"
 lore = ["Tagliapietre portatile su richiesta", "Richiede un tagliapietre nel tuo inventario", "Richiede un tagliapietre nella mano secondaria"]
 
 [adapt.axe.chop]
-usage = "Clic destro sul tronco alla base di un albero"
+usage = "Accovacciati e fai clic destro sul tronco alla base di un albero"
 name = "Taglio con l'Ascia"
 short_name = "Taglio"
 description = "Abbatti un intero albero dal tronco alla base."
@@ -3534,7 +3534,8 @@ name = "Guardia temperata"
 description = "I colpi parati possono temprare il tuo equipaggiamento, ripristinando un po' di durabilità di scudo e armatura."
 lore1 = "Probabilità di riparazione per colpo parato"
 lore2 = "Durabilità ripristinata per riparazione"
-lore = ["Probabilità di riparazione per colpo parato", "Durabilità ripristinata per riparazione"]
+lore3 = "Quota massima dell'usura del colpo ripristinata"
+lore = ["Probabilità di riparazione per colpo parato", "Durabilità ripristinata per riparazione", "Quota massima dell'usura del colpo ripristinata"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Risolutezza del portatore di scudo"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Tempo massimo immagazzinato"
 
 [adapt.chronos.aberrant_touch]
 name = "Tocco Aberrante"
-description = "I colpi in mischia accumulano lentezza al costo di fame, con limiti PvP severi. Cinque accumuli immobilizzano il bersaglio."
+description = "I colpi in mischia accumulano lentezza al costo di fame, con limiti PvP severi. Cinque accumuli immobilizzano una creatura e rallentano di più un giocatore."
 lore1 = "Gli attacchi in mischia applicano lentezza cumulativa"
 lore2 = "Limite di durata della Lentezza sui mob"
 lore3 = "Limite di livello della Lentezza sui giocatori"
-root_lore = "{stacks} cumuli immobilizzano il bersaglio per {seconds} s"
+root_lore = "{stacks} cumuli immobilizzano una creatura per {seconds} s"
+root_player_lore = "I giocatori ricevono invece Lentezza {level} per {seconds} s"
 lore = ["Gli attacchi in mischia applicano lentezza cumulativa", "Limite di durata della Lentezza sui mob", "Limite di livello della Lentezza sui giocatori"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Le creazioni in serie prendono anche gli ingredienti corrispondenti dal
 
 [adapt.crafting.thrifty_hands]
 name = "Mani parsimoniose"
-description = "Le creazioni con almeno tre materiali diversi hanno una probabilità di rimborsare un'unità di ingrediente."
+description = "Le creazioni con almeno tre materiali diversi hanno una probabilità di rimborsare un'unità di ingrediente. Gli ingredienti rari, come i modelli di forgiatura e le stelle del Nether, non tornano quasi mai."
 lore1 = "probabilità di restituire una unità di ingrediente (3+ materiali diversi)"
 lore = ["probabilità di restituire una unità di ingrediente (3+ materiali diversi)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Livelli di incantamento totali max.", "Non puoi incantare un oggetto co
 [adapt.enchanting.return]
 name = "Restituzione di XP"
 description = "Gli incantesimi confermati restituiscono periodicamente una sfera di XP normale limitata."
-lore1 = "Gli incantesimi completati restituiscono XP vanilla dopo un tempo di recupero"
-lore2 = "Punti esperienza per incantamento"
-lore = ["Gli incantesimi completati restituiscono XP vanilla dopo un tempo di recupero", "Punti esperienza per incantamento"]
+lore1 = "Gli incantesimi in sopravvivenza restituiscono XP vanilla dopo un tempo di recupero, mai più di quanto sono costati"
+lore2 = "Punti esperienza massimi per incantamento"
+lore = ["Gli incantesimi in sopravvivenza restituiscono XP vanilla dopo un tempo di recupero, mai più di quanto sono costati", "Punti esperienza massimi per incantamento"]
 
 [adapt.enchanting.anvil_savant]
 name = "Esperto dell'incudine"
@@ -5408,7 +5410,7 @@ lore = ["Secondi di durata della traccia", "Blocchi da cui vedi la traccia", "Da
 [adapt.hunter.snare_line]
 usage = "Fabbrica la trappola con spago e ferro, poi clic destro sul terreno"
 name = "Linea di trappole"
-description = "Le trappole del cacciatore immobilizzano per poco i mob ostili che le attraversano."
+description = "Le trappole del cacciatore immobilizzano per poco i mob ostili che le attraversano. Boss, warden e guardiani anziani sono immuni."
 item = "Trappola del cacciatore"
 lore1 = "Secondi di immobilizzazione dei mob"
 lore2 = "Attivazioni per trappola"
@@ -6012,8 +6014,8 @@ lore = ["Perle, occhi e movimenti del varco danno Resistenza", "Anche su Lampo, 
 [adapt.rift.visage]
 name = "Sembianza del Varco"
 description = "Gli enderman restano calmi mentre porti perle dell'Ender."
-lore1 = "Gli Enderman non diventeranno aggressivi se hai Perle dell'Ender nel tuo inventario."
-lore = ["Gli Enderman non diventeranno aggressivi se hai Perle dell'Ender nel tuo inventario."]
+lore1 = "Gli Enderman non diventeranno aggressivi se hai Perle dell'Ender nel tuo inventario, a meno che tu non li colpisca."
+lore = ["Gli Enderman non diventeranno aggressivi se hai Perle dell'Ender nel tuo inventario, a meno che tu non li colpisca."]
 
 [adapt.rift.void_magnet]
 usage = "Accovacciati per attirare gli oggetti."
@@ -6591,11 +6593,12 @@ lore = ["Gli Enderman ti ignorano mentre sei accovacciato", "Gli Enderman ti ign
 
 [adapt.stealth.silent_step]
 name = "Passo Silenzioso"
-description = "Occultamento di base per pugnalate alle spalle, Borseggiatore e Assassinio. Stare accovacciato, l'invisibilità o un'Esca d'ombra ti tengono nascosto."
+description = "Occultamento di base per pugnalate alle spalle, Borseggiatore e Assassinio. Stare accovacciato, l'invisibilità o un'Esca d'ombra ti tengono nascosto. I mob che ti scoprono o che colpisci reagiscono comunque, e boss, warden e phantom vedono attraverso."
 lore1 = "Raggio extra per seminare i mob"
 lore2 = "Bonus ai danni delle pugnalate alle spalle contro i mob"
 lore3 = "Bonus ai danni delle pugnalate alle spalle contro i giocatori"
-lore = ["Raggio extra per seminare i mob", "Bonus ai danni delle pugnalate alle spalle contro i mob", "Bonus ai danni delle pugnalate alle spalle contro i giocatori"]
+lore4 = "Blocchi extra di caduta mentre sei accovacciato"
+lore = ["Raggio extra per seminare i mob", "Bonus ai danni delle pugnalate alle spalle contro i mob", "Bonus ai danni delle pugnalate alle spalle contro i giocatori", "Blocchi extra di caduta mentre sei accovacciato"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Smetti di accovacciarti."
@@ -6743,9 +6746,9 @@ lore = ["Danno bonus", "Riduzione dei danni"]
 usage = "Accovacciati e clic destro su una mola con una spada"
 name = "Rituale della cote"
 description = "Affila la tua spada con un bonus di affilatezza temporaneo al costo di durabilità e livelli XP."
-lore1 = "Livello di Affilatezza"
+lore1 = "Danno bonus dei colpi di spada"
 lore2 = "Durata del potenziamento"
-lore = ["Livello di Affilatezza", "Durata del potenziamento"]
+lore = ["Danno bonus dei colpi di spada", "Durata del potenziamento"]
 
 [adapt.sword.crescent_guard]
 name = "Guardia Crescente"
@@ -6898,6 +6901,7 @@ lore1 = "I colpi mortali scagliano lance di cadavere a ricerca, comprese le ucci
 lore2 = "Il costo fisso in vita scende da 3 cuori a 1 cuore e usa la normale mitigazione dei danni"
 lore3 = "Lance max per catena: "
 max = "Lance max per catena: {level}"
+max_damage = "Danno max per lancia: {damage}"
 lore = ["I colpi mortali scagliano lance di cadavere a ricerca, comprese le uccisioni a catena delle lance", "Il costo fisso in vita scende da 3 cuori a 1 cuore e usa la normale mitigazione dei danni", "Lance max per catena: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Respira sott'acqua; protegge il golem di brina dai danni dell'acqua"
 swim = "Efficienza di movimento in acqua: +{value}"
 channels = "Seleziona fino a {value} canali"
 retry = "Attesa per riprovare i lavori falliti: ridotta del {value}%"
-yield = "Bottino di lavoro idoneo: {value}% di probabilità di raddoppiare"
+yield = "Bottino di lavoro idoneo: {value}% di probabilità di raddoppiare (oggetti incantati esclusi)"
 weakness = "Gli attacchi applicano Debolezza {level} per {value} secondi"
 armor = "Armatura: +{value}"
 toughness = "Resistenza dell'armatura: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Tempo di recupero tra le attivazioni dell'abilità Alchimia."]
 label = "Moltiplicatore pozioni da lancio"
 description = ["Scala applicata all'abilità Alchimia."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Limite di potenza degli effetti bevuti"
+description = ["Potenza massima degli effetti personalizzati, somma di (amplificatore + 1) per secondi, che conta per la XP da bevuta.", "Effetto: Valori più bassi evitano che le pozioni allungate rendano molto più di quelle normali."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Preferenze del giocatore"
 description = ["Controlla le preferenze del giocatore per l'abilità Chronos."]
@@ -9633,6 +9641,10 @@ description = ["Controlla il minimo decrescente della pozione di Velocità per l
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Finestra di azzeramento pozione di Velocità"
 description = ["Controlla la finestra di azzeramento della pozione di Velocità per l'abilità Chronos."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Limite XP dell'orologio per le pozioni di velocità"
+description = ["XP di Chronos massima a cui un orologio può portare una pozione di velocità.", "Effetto: L'orologio non riduce mai la XP di una pozione; valori più bassi rendono meno redditizio abusare delle pozioni con l'orologio."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "XP sopravvivenza al minuto"
@@ -14250,6 +14262,10 @@ description = ["Scala applicata all'adattamento «Guardia temperata»."]
 label = "XP per durabilità riparata"
 description = ["Regolazione del guadagno di XP per l'adattamento «Guardia temperata»."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Quota massima di usura riparata"
+description = ["Quota massima dell'usura dello scudo di un colpo parato che una tempra può ripristinare, divisa tra scudo e armatura.", "Effetto: Valori più alti riparano di più per colpo; da 1 in su una tempra fortunata annulla l'intero colpo."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Preferenze del giocatore"
 description = ["Valori predefiniti del server e scelte consentite per le preferenze del giocatore di questo adattamento.", "Effetto: ogni controllo registrato può essere bloccato o limitato senza modificare le scelte salvate di un altro giocatore."]
@@ -14893,6 +14909,14 @@ description = ["Durata o tempistica usata dall'adattamento «Tocco Aberrante»."
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Amplificatore immobilizzazione"
 description = ["Controlla l'amplificatore dell'immobilizzazione per l'adattamento «Tocco Aberrante»."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Durata dell'immobilizzazione dei giocatori (tick)"
+description = ["Tick del forte rallentamento che un giocatore riceve al posto dell'immobilizzazione.", "Effetto: valori più alti trattengono i giocatori più a lungo."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Amplificatore dell'immobilizzazione dei giocatori"
+description = ["Amplificatore di Lentezza che un giocatore riceve al posto dell'immobilizzazione; 3 è Lentezza IV.", "Effetto: valori più alti rallentano di più i giocatori; da 10 in su li immobilizza come le creature."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Azzeramento accumuli (ms)"
@@ -15878,6 +15902,10 @@ description = ["Controlla la carica al secondo per l'adattamento «Tempo in Bott
 label = "Carica al secondo per livello"
 description = ["Controlla la carica al secondo per livello per l'adattamento «Tempo in Bottiglia»."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Carica tutte le bottiglie portate"
+description = ["Fa caricare ogni secondo ogni bottiglia portata invece della sola prima non piena.", "Effetto: attivo moltiplica il tempo immagazzinato per il numero di bottiglie portate."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Giocatori massimi per passata"
 description = ["Numero massimo di giocatori con l'adattamento elaborati in una passata di carica della bottiglia.", "Effetto: valori più alti aggiornano subito più inventari; valori più bassi distribuiscono il lavoro sugli inventari nel thread proprietario tra più passate."]
@@ -16682,6 +16710,14 @@ description = ["Probabilità aggiuntiva di rimborso ottenuta attraverso i livell
 label = "Probabilità massima di rimborso"
 description = ["Probabilità massima di rimborso al livello pieno.", "Effetto: valori più alti alzano il limite della probabilità di rimborso."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Ingredienti rari"
+description = ["Ingredienti rimborsati solo di rado. Usa gli ID degli oggetti; un * iniziale corrisponde a qualsiasi ID che termina con il resto.", "Effetto: Aggiungi gli oggetti che non dovrebbero quasi mai tornare con un rimborso."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Probabilità di rimborso raro"
+description = ["Probabilità che un rimborso che cade su un ingrediente raro lo restituisca; altrimenti torna al suo posto un ingrediente comune.", "Effetto: Valori più alti restituiscono più spesso modelli di forgiatura, stelle del Nether e altre parti rare."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Preferenze del giocatore"
 description = ["Valori predefiniti del server e scelte consentite per le preferenze del giocatore di questo adattamento.", "Effetto: ogni controllo registrato può essere bloccato o limitato senza modificare le scelte salvate di un altro giocatore."]
@@ -17233,6 +17269,10 @@ description = ["Numero massimo di contenitori evidenziati per scansione, limitat
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Intervallo di scansione (ms)"
 description = ["Millisecondi tra le scansioni della linea di vista per un singolo giocatore.", "Effetto: valori più alti scansionano meno spesso e riducono il ray tracing."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Massimo di bagliori ricordati"
+description = ["Numero massimo di bauli e generatori ricordati per giocatore come già contati per i traguardi dei bagliori.", "Effetto: Valori più alti impediscono a più visite ripetute di contare di nuovo, al costo di un file giocatore più grande."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Preferenze del giocatore"
@@ -25474,6 +25514,10 @@ description = ["Regolazione del guadagno di XP per l'adattamento «Legame con lo
 label = "XP per salvataggio"
 description = ["Regolazione del guadagno di XP per l'adattamento «Legame con lo strider»."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Ricarica XP del salvataggio (ms)"
+description = ["Millisecondi dopo un salvataggio dalla lava che ha dato XP prima che un altro salvataggio dia di nuovo XP; il salvataggio avviene sempre.", "Effetto: Valori più alti impediscono di farmare XP di salvataggio salendo e scendendo in ciclo."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Preferenze del giocatore"
 description = ["Valori predefiniti del server e scelte consentite per le preferenze del giocatore di questo adattamento.", "Effetto: ogni controllo registrato può essere bloccato o limitato senza modificare le scelte salvate di un altro giocatore."]
@@ -29238,6 +29282,14 @@ description = ["Se true, tutti i mob vicini (inclusi quelli passivi) possono int
 label = "Tipi nella lista nera del bersaglio"
 description = ["Tipi di entità che NON vengono ignorati dalla soppressione del bersaglio della furtività.", "Effetto: i mob elencati qui possono ancora rilevare o prendere di mira i giocatori accovacciati che usano Furtività."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Blocchi di caduta sicura per livello"
+description = ["Blocchi extra che un giocatore accovacciato può cadere senza danni, per livello di Passo Silenzioso.", "Effetto: Valori più alti attutiscono cadute più lunghe da accovacciati."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Memoria di rappresaglia (ms)"
+description = ["Millisecondi per cui un mob ferito dal giocatore può continuare a prenderlo di mira mentre è accovacciato.", "Effetto: Valori più alti lasciano reagire più a lungo i mob colpiti."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Intervallo di scansione delle minacce (ms)"
 description = ["Millisecondi tra le scansioni di consapevolezza delle minacce vicine mentre sei accovacciato.", "Effetto: valori più bassi aggiornano più rapidamente i bagliori delle minacce ma aumentano la frequenza di scansione delle entità vicine."]
@@ -32618,6 +32670,10 @@ description = ["Danno fisso inflitto a chi lancia quando una lancia di livello m
 label = "Moltiplicatore di danno senza armatura"
 description = ["Moltiplicatore di danno applicato quando il proprietario non indossa armatura.", "Effetto: valori più alti premiano il combattimento senza alcuna armatura indossata."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Danno massimo della lancia"
+description = ["Danno massimo inflitto da una lancia, dopo tutti i moltiplicatori.", "Effetto: valori più alti fanno colpire più forte le lance nate da colpi mortali pesanti; anche le lance di coppia partono da questo limite."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Preferenze del giocatore"
 description = ["Valori predefiniti del server e scelte consentite per le preferenze del giocatore di questo adattamento.", "Effetto: ogni controllo registrato può essere bloccato o limitato senza modificare le scelte salvate di un altro giocatore."]
@@ -32932,7 +32988,7 @@ description = ["Raggio in cui il servo cerca mob ostili da attaccare, limitato a
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP per evocazione"
-description = ["XP concessa per ogni evocazione di un servo.", "Effetto: valori più alti accelerano la progressione dell'abilità da questo adattamento."]
+description = ["XP concessa per ogni evocazione di un servo in un posto libero del branco; un'evocazione che sostituisce il servo più vecchio non dà nulla.", "Effetto: valori più alti accelerano la progressione dell'abilità da questo adattamento."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Costo in salute attivo"
@@ -34715,7 +34771,7 @@ lore8 = "Le ancore funzionano tra le dimensioni"
 
 [adapt.upgrade.rift.voidborn]
 name = "Figlio del vuoto"
-description = "Il danno letale ti teletrasporta al sicuro, gli enderman ti ignorano e la levitazione ti obbedisce."
+description = "Il danno letale ti teletrasporta al sicuro, gli enderman ti ignorano a meno che tu non li colpisca, e la levitazione ti obbedisce."
 lore1 = "Tempo di recupero della fuga"
 lore2 = "Durata della Resistenza dopo una fuga"
 lore3 = "Tempo di recupero per uscire dalla levitazione"
@@ -34802,6 +34858,7 @@ spawner_mob = "Creatura: {mob}"
 spawner_worn = "Servono {durability} di durabilità del piccone"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Accovacciati e scava pietra, ardesia profonda o ossidiana"
 name = "Scuotiterra"
 description = "Scava una faccia 3 per 3 in pietra, ardesia profonda e ossidiana a velocità della pietra, e fai saltare i minerali con le Cariche del prospettore."
 lore1 = "Dimensione della perforazione"
@@ -35430,8 +35487,7 @@ name = "Lanciazolle"
 description = "Scaglia i blocchi morbidi scavati contro il mob ostile più vicino. Il bottino torna a te."
 lore1 = "Moltiplicatore di danno"
 lore2 = "Gittata del lancio"
-lore3 = "Ricarica del lancio"
-lore = ["Moltiplicatore di danno", "Gittata del lancio", "Ricarica del lancio"]
+lore = ["Moltiplicatore di danno", "Gittata del lancio"]
 
 [adapt.pack]
 prompt = "Menu a libro di Adapt"
@@ -35851,7 +35907,7 @@ lore2 = "Tempo dopo la creazione"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Schema Familiare"
-description = "Fabbricare di nuovo la stessa ricetta poco dopo restituisce alcuni ingredienti. Ogni ripetizione rinnova la finestra."
+description = "Fabbricare di nuovo la stessa ricetta poco dopo restituisce alcuni ingredienti. Ogni ripetizione rinnova la finestra. Le parti rare, come le stelle del Nether, non tornano quasi mai."
 lore1 = "Ingredienti restituiti per ripetizione"
 lore2 = "Tempo per ripetere la creazione"
 
@@ -37081,7 +37137,7 @@ lore3 = "Parte del danno guarita"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Muratura di midollo"
-description = "Quando Fondamenta Magiche si esauriscono e ti lasciano sul vuoto, continuano a spese della tua salute e stendono invece blocchi d'osso."
+description = "Quando Fondamenta Magiche si esauriscono e ti lasciano sul vuoto, continuano a spese della tua salute e stendono invece blocchi d'osso. Ne posa solo un numero limitato ogni pochi minuti."
 lore1 = "Blocchi di ossa per mezzo cuore"
 lore2 = "Cuori rimasti allo stop"
 
@@ -41577,7 +41633,7 @@ lore2 = "Portata di ricerca extra"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Dardo a Trappola"
-description = "La freccia porta la trappola. Un mob colpito viene intrappolato sul posto, e un tiro mancato piazza la trappola dove atterra la freccia."
+description = "La freccia porta la trappola. Un mob colpito viene intrappolato sul posto, e un tiro mancato piazza la trappola dove atterra la freccia. Boss, warden e guardiani anziani se ne liberano."
 lore1 = "Trattenuto per"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Limite di salute di Marchio di morte aumentato a"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Rampa del Predatore"
-description = "Un colpo non visto avvia a metà strada un aumento di Concentrazione del predatore sul bersaglio e apre su di lui una Scia di sangue, così l'inseguimento dopo un'imboscata colpisce forte dal primo colpo."
+description = "Un colpo non visto avvia a metà strada l'aumento di Superpredatore, che sostituisce Concentrazione del predatore, sul bersaglio e apre su di lui una Scia di sangue, così l'inseguimento dopo un'imboscata colpisce forte dal primo colpo."
 lore1 = "Inizio della rampa, quota della rampa completa"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Moltiplicatore della durata della pozione"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Incantesimo Sottratto"
-description = "Un colpo non visto su un mob che indossa o tiene equipaggiamento incantato sposta il suo incantesimo più alto su un libro nel tuo inventario, e l'oggetto del mob lo perde. Una volta per mob."
+description = "Un colpo non visto su un mob che indossa o tiene equipaggiamento incantato sposta il suo incantesimo più alto su un libro nel tuo inventario, e l'oggetto del mob lo perde. Una volta per mob. L'equipaggiamento raccolto dal mob resta intatto."
 lore1 = "Livelli di incantesimo persi sul libro"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "La mod Adapt ha smesso di rispondere: {reason}. Riconnettiti per continu
 
 [adapt.architect.gravity_shift]
 unlimited = "Nessun limite di tempo fuori dalla gravità del mondo"
-usage = "Maiusc più una freccia: una direzione ti porta su quel muro, Su ti capovolge sul soffitto, Giù ti riporta, Sinistra torna indietro"
+usage = "Maiusc più una freccia ti porta sul muro in quella direzione; la freccia verso il pavimento del mondo ti riporta alla gravità normale"
 name = "Spostamento di gravità"
-description = "Rivolgi la tua gravità verso un muro o il soffitto con le frecce. Shift e una freccia ti girano su quel muro, Su ti porta al soffitto, Giù ti riporta indietro, Sinistra torna di un passo."
+description = "Rivolgi la tua gravità verso un muro o il soffitto con le frecce. Shift e una freccia ti girano su quel muro; la freccia verso il pavimento del mondo ti riporta alla gravità normale."
 lore1 = "Secondi senza la gravità del mondo"
 lore2 = "Blocchi di caduta perdonati dopo uno spostamento"
 lore3 = "Gira su un muro entro 3 blocchi"
-lore4 = "Aggiunge il giro sul soffitto, facce entro 8 blocchi"
-lore5 = "Nessuna faccia richiesta; scelta faccia fino a 16 blocchi"
-lore = ["Secondi senza la gravità del mondo", "Blocchi di caduta perdonati dopo uno spostamento", "Gira su un muro entro 3 blocchi", "Aggiunge il giro sul soffitto, facce entro 8 blocchi", "Nessuna faccia richiesta; scelta faccia fino a 16 blocchi"]
+lore4 = "Ruota su facce entro 8 blocchi"
+lore5 = "Le rotazioni non richiedono facce vicine"
+lore = ["Secondi senza la gravità del mondo", "Blocchi di caduta perdonati dopo uno spostamento", "Gira su un muro entro 3 blocchi", "Ruota su facce entro 8 blocchi", "Le rotazioni non richiedono facce vicine"]
 
 [adapt.skill.architect.group]
 building = "Costruzione"

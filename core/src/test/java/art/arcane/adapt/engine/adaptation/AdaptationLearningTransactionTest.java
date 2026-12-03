@@ -290,6 +290,49 @@ class AdaptationLearningTransactionTest {
     verify(charge).commit();
   }
 
+  @Test
+  void forcedLevelsRefundNothingWhenUnlearned() {
+    RegionHarness region = RegionHarness.unlearned();
+
+    assertThat(AdaptationLearningTransaction.learn(region.adaptation, region.player, 2, true))
+        .isEqualTo(AdaptationLearningTransaction.Result.LEARNED);
+    AdaptationLearningTransaction.Result result =
+        AdaptationLearningTransaction.unlearn(region.adaptation, region.player, 0, false);
+
+    assertThat(result).isEqualTo(AdaptationLearningTransaction.Result.UNLEARNED);
+    assertThat(region.skillLine.getAdaptation("adapt:test-adaptation")).isNull();
+    assertThat(region.skillLine.getKnowledge()).isEqualTo(RegionHarness.KNOWLEDGE);
+  }
+
+  @Test
+  void paidLevelsAboveAForcedLevelStillRefund() {
+    RegionHarness region = RegionHarness.unlearned();
+    when(region.economy.withdraw(region.player.uuid(), 8D, "Adapt learning adapt:test-adaptation for " + PLAYER_ID))
+        .thenReturn(success(mock(LearningEconomyPort.Charge.class)));
+    AdaptationLearningTransaction.learn(region.adaptation, region.player, 1, true);
+    AdaptationLearningTransaction.learn(region.adaptation, region.player, 2, false);
+    assertThat(region.skillLine.getKnowledge()).isEqualTo(RegionHarness.KNOWLEDGE - 4);
+    assertThat(region.skillLine.getAdaptation("adapt:test-adaptation").getKnowledge()).isEqualTo(4L);
+
+    AdaptationLearningTransaction.unlearn(region.adaptation, region.player, 0, false);
+
+    assertThat(region.skillLine.getKnowledge()).isEqualTo(RegionHarness.KNOWLEDGE);
+  }
+
+  @Test
+  void forcedLevelsStayUnrefundableAfterAReload() {
+    RegionHarness region = RegionHarness.unlearned();
+    AdaptationLearningTransaction.learn(region.adaptation, region.player, 2, true);
+
+    PlayerData reloaded = PlayerData.fromJson(region.data.toJson(true));
+    PlayerAdaptation held = reloaded.getSkillLine("adapt:test-skill").getAdaptation("adapt:test-adaptation");
+
+    assertThat(held.getLevel()).isEqualTo(2);
+    assertThat(held.isGrantedLevel(1)).isTrue();
+    assertThat(held.isGrantedLevel(2)).isTrue();
+    assertThat(held.getKnowledge()).isZero();
+  }
+
   private static final UUID PLAYER_ID = UUID.fromString("00000000-0000-0000-0000-00000000c0de");
 
   private static PlayerRef player() {
@@ -401,6 +444,12 @@ class AdaptationLearningTransactionTest {
       data.setRegionPowerBonus(64);
       when(adaptPlayer.getSkillLine("adapt:test-skill")).thenReturn(skillLine);
       when(adaptPlayer.getData()).thenReturn(data);
+    }
+
+    private static RegionHarness unlearned() {
+      RegionHarness region = new RegionHarness();
+      region.skillLine.getAdaptations().remove("adapt:test-adaptation");
+      return region;
     }
   }
 }

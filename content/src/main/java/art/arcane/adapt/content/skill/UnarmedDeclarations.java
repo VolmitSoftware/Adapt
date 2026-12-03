@@ -73,7 +73,7 @@ public final class UnarmedDeclarations {
     for (Binding binding : List.of(BATTERING_ARM, CLAP, GRAPPLE, IRON_GUARD)) {
       declarations.binding(binding);
     }
-    declarations.motion(LUNGE, UnarmedKernels.lunge(BATTERING_ARM.id()));
+    declarations.motion(LUNGE, UnarmedKernels.lunge());
     declarations.motion(SLAM, UnarmedKernels.slam());
     declarations.motion(REBOUND, UnarmedKernels.armed(-1.0D, 0.55D));
     declarations.motion(VAULT, UnarmedKernels.armed(-1.0D, 0.5D));

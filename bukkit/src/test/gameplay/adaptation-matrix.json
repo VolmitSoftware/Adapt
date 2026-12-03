@@ -1055,6 +1055,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "PlayerQuitEvent",
         "PlayerToggleSprintEvent"
       ],
       "expectation": "Sprint, jump, and land a shielded crit to unleash a bash shockwave.",
@@ -7354,6 +7355,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "PlayerInteractEvent"
       ],
       "expectation": "Sneak-right-click a grindstone with a sword to grind a temporary sharpness buff for durability and XP.",

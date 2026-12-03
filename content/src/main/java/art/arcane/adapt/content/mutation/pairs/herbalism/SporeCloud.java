@@ -110,10 +110,10 @@ public final class SporeCloud extends PairAbility<SporeCloud.Config> {
     double radius = getConfig().radius;
     RegistryLookup registries = AdaptApi.platform().host().registries();
     for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, 1.5D, radius)) {
-      if (!(entity instanceof LivingRef living) || living.isDead()) {
+      if (!(entity instanceof LivingRef living) || living.isDead() || living.uuid().equals(player.uuid())) {
         continue;
       }
-      boolean mayHarm = living.uuid().equals(player.uuid()) || canDamageTarget(player, living);
+      boolean mayHarm = canDamageTarget(player, living);
       for (EffectInstance effect : effects) {
         if (!mayHarm && registries.effectCategory(effect.type()) == EffectCategory.HARMFUL) {
           continue;

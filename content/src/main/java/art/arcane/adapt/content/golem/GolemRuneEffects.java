@@ -57,11 +57,16 @@ public record GolemRuneEffects(double radiusBonus, int extraChannels, double rec
     List<ItemRef> yielded = new ArrayList<>(drops.size() * 2);
     for (ItemRef drop : drops) {
       yielded.add(drop);
-      if (random.getAsDouble() < chance) {
+      if (!enchanted(drop) && random.getAsDouble() < chance) {
         yielded.add(drop.copy());
       }
     }
     return yielded;
+  }
+
+  /** Enchanted gear and books are one-off treasure; a copy would duplicate their exact enchantments. */
+  private static boolean enchanted(ItemRef drop) {
+    return !drop.enchantments().isEmpty() || !drop.storedEnchantments().isEmpty();
   }
 
   public record Tier(int tier, double multiplier) {

@@ -3,8 +3,10 @@ package art.arcane.adapt.content.adaptation.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +25,21 @@ public final class TamePets {
   public static boolean isOwnedPet(EntityRef entity, UUID ownerId) {
     return entity instanceof LivingRef living && entity.has(EntityTrait.TAMEABLE) && living.isValid() && !living.isDead()
         && ownerId.equals(entity.tameOwner()) && AdaptApi.platform().host().animals().isTamed(entity);
+  }
+
+  /**
+   * Whether the death {@code e} credits to {@code killer} was dealt by one of their pets and not by them. The server
+   * names the owner as the killer of their pet's kill, so the owner's own kill rewards skip it; the Taming pair
+   * abilities pay their share of it instead.
+   */
+  public static boolean isPetKill(EntityDeathEvent e, PlayerRef killer) {
+    LastDamage last = e.entity().lastDamage();
+    for (EntityRef dealer : new EntityRef[] {e.directDamager(), e.causingEntity(), last == null ? null : last.damager()}) {
+      if (dealer != null) {
+        return !dealer.uuid().equals(killer.uuid()) && isOwnedPet(dealer, killer.uuid());
+      }
+    }
+    return false;
   }
 
   /** Every pet of {@code owner} within {@code radius}. */

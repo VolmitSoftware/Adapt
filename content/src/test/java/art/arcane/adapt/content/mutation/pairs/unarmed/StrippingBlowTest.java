@@ -52,6 +52,7 @@ class StrippingBlowTest {
     sword.setEnchantment(Id.minecraft("sharpness"), 3);
     sword.setEnchantment(Id.minecraft("unbreaking"), 1);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, sword);
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
   }
 
   @Test
@@ -81,6 +82,7 @@ class StrippingBlowTest {
   void aPlainItemGivesNoBook() {
     learn(3).getConfig().chanceByLevel[2] = 1D;
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 

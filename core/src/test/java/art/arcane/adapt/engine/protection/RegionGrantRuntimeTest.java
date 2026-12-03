@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
@@ -34,6 +35,7 @@ class RegionGrantRuntimeTest {
   private static final String SKILL = "axes";
   private static final String GRANTED = "adapt:axe/shield_splitter";
   private static final String OTHER = "adapt:axe/heavy_hands";
+  private static final int LEVEL_COST = 5;
 
   private FakeRegionPolicySource source;
   private AdaptPlayer adaptPlayer;
@@ -208,6 +210,25 @@ class RegionGrantRuntimeTest {
   }
 
   @Test
+  @DisplayName("an adaptation pruned for the power budget refunds the knowledge its levels cost")
+  void prunedAdaptationsRefundTheirKnowledge() {
+    source.setPolicy(new RegionPolicy(true, 1D, 5, Set.of()));
+    RegionGrantRuntime.refresh(adaptPlayer, location);
+    PlayerSkillLine line = data.getSkillLine(SKILL);
+    line.setKnowledge(100L);
+    PlayerAdaptation learned = new PlayerAdaptation();
+    learned.setId(OTHER);
+    learned.setLevel(2);
+    line.getAdaptations().put(OTHER, learned);
+
+    source.setPolicy(RegionPolicy.DEFAULT);
+    RegionGrantRuntime.refresh(adaptPlayer, location);
+
+    assertThat(adaptationOf(OTHER)).isNull();
+    assertThat(line.getKnowledge()).isEqualTo(100L + 2L * LEVEL_COST);
+  }
+
+  @Test
   @DisplayName("a session that starts outside the region still prunes what the last bonus paid for")
   void aNewSessionOutsideTheRegionPrunesOverBudgetAdaptations() {
     source.setPolicy(new RegionPolicy(true, 1D, 5, Set.of()));
@@ -251,6 +272,7 @@ class RegionGrantRuntimeTest {
     Adaptation<?> adaptation = mock(Adaptation.class);
     lenient().when(adaptation.getId()).thenReturn(Id.parseAdapt(name));
     lenient().when(adaptation.getMaxLevel()).thenReturn(3);
+    lenient().when(adaptation.getCostFor(anyInt())).thenReturn(LEVEL_COST);
     lenient().when(adaptation.isEnabled()).thenReturn(true);
     lenient().when(adaptation.getSkill()).thenAnswer(invocation -> skill);
     return adaptation;

@@ -66,6 +66,7 @@ class AxeRuntimeTest {
 
   @Test
   void switchingToAnAxeOfAnotherMaterialDoesNotSkipTheChopCooldown() {
+    player.setSneaking(true);
     BlockRef base = world.blockAt(3, 61, 3);
     player.holding(FakeItem.tool("iron_axe", 250));
     chop(base);
@@ -75,6 +76,27 @@ class AxeRuntimeTest {
     chop(base);
 
     assertThat(world.blockAt(3, 63, 3).type()).isEqualTo(OAK_LOG);
+  }
+
+  @Test
+  void aPlainClickOnALogLeavesItToStrippingByDefault() {
+    player.holding(FakeItem.tool("iron_axe", 250));
+
+    PlayerInteractEvent click = chop(world.blockAt(3, 61, 3));
+
+    assertThat(click.isCancelled()).isFalse();
+    assertThat(world.blockAt(3, 64, 3).type()).isEqualTo(OAK_LOG);
+  }
+
+  @Test
+  void aSneakingClickChopsByDefault() {
+    player.holding(FakeItem.tool("iron_axe", 250));
+    player.setSneaking(true);
+
+    PlayerInteractEvent click = chop(world.blockAt(3, 61, 3));
+
+    assertThat(click.isCancelled()).isTrue();
+    assertThat(world.blockAt(3, 64, 3).isAir()).isTrue();
   }
 
   @Test
@@ -94,8 +116,8 @@ class AxeRuntimeTest {
         Id.adapt("axe-swapbirchoak"), CraftItemEvent.RecipeKind.SHAPELESS, List.of()));
   }
 
-  private void chop(BlockRef block) {
-    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, player.inventory().mainHand(),
+  private PlayerInteractEvent chop(BlockRef block) {
+    return adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, player.inventory().mainHand(),
         block, BlockFace.NORTH, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 }

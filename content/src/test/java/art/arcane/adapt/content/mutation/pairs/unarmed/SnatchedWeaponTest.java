@@ -57,6 +57,7 @@ class SnatchedWeaponTest {
   void aDisarmedSwordFliesIntoYourInventory() {
     learn(1);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 
@@ -67,6 +68,7 @@ class SnatchedWeaponTest {
   void theDisarmedMobCanDropExtraLoot() {
     learn(3).getConfig().extraRollByLevel[2] = 1D;
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
     moves.finish(zombie, 1);
     zombie.setDead(true);
 
@@ -80,6 +82,7 @@ class SnatchedWeaponTest {
   void gearTheDisarmedMobPickedUpIsNeverCopied() {
     learn(3).getConfig().extraRollByLevel[2] = 1D;
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
     moves.finish(zombie, 1);
     FakeItem diamonds = new FakeItem(Id.minecraft("diamond"), 64);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, diamonds);

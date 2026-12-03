@@ -17,8 +17,9 @@ class GravityClientTest {
     }
 
     @Test
-    void takesOnlyTheEightGravityBindings() {
-        assertTrue(GravityClient.handles(Id.adapt("architect/gravity_flip")));
+    void takesOnlyTheFourGravityBindings() {
+        assertFalse(GravityClient.handles(Id.adapt("architect/gravity_flip")));
+        assertFalse(GravityClient.handles(Id.adapt("architect/gravity_home")));
         assertTrue(GravityClient.handles(Id.adapt("architect/gravity_right")));
         assertFalse(GravityClient.handles(Id.adapt("agility/wall_jump")));
     }
@@ -26,7 +27,7 @@ class GravityClientTest {
     @Test
     void sneakReleaseReportsAModifierHoldOnce() {
         GravityClient.init();
-        GravityClient.record(Id.adapt("architect/gravity_flip"), false);
+        GravityClient.record(Id.adapt("architect/gravity_ahead"), false);
         assertFalse(GravityClient.modifierHold());
         GravityClient.record(Id.adapt("architect/gravity_left"), true);
         assertTrue(GravityClient.sneakReleased());

@@ -3355,7 +3355,7 @@ lore3 = "보조 손에 석재 절단기 필요"
 lore = ["필요할 때 여는 휴대용 석재 절단기", "인벤토리에 석재 절단기 아이템 필요", "보조 손에 석재 절단기 필요"]
 
 [adapt.axe.chop]
-usage = "나무 밑동의 원목을 우클릭"
+usage = "웅크린 채 나무 밑동의 원목을 우클릭"
 name = "도끼 벌목"
 short_name = "벌목"
 description = "밑동 원목에서 나무 전체를 쓰러뜨립니다."
@@ -3534,7 +3534,8 @@ name = "단련된 방어"
 description = "막은 타격이 장비를 단련해 방패와 방어구 내구도를 조금 회복할 수 있습니다."
 lore1 = "막아 낸 공격당 수리 확률"
 lore2 = "수리 1회당 회복 내구도"
-lore = ["막아 낸 공격당 수리 확률", "수리 1회당 회복 내구도"]
+lore3 = "한 번의 공격 마모 중 최대 복구 비율"
+lore = ["막아 낸 공격당 수리 확률", "수리 1회당 회복 내구도", "한 번의 공격 마모 중 최대 복구 비율"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "방패병의 결의"
@@ -3643,11 +3644,12 @@ max_stored_lore = "저장 가능한 최대 시간"
 
 [adapt.chronos.aberrant_touch]
 name = "이질적 손길"
-description = "근접 타격이 허기를 소모해 구속을 쌓으며, PvP에서는 엄격한 상한이 있습니다. 5중첩이면 대상이 묶입니다."
+description = "근접 타격이 허기를 소모해 구속을 쌓으며, PvP에서는 엄격한 상한이 있습니다. 5중첩이면 몹이 묶이고 플레이어는 더 강하게 느려집니다."
 lore1 = "근접 공격이 중첩되는 구속을 적용"
 lore2 = "몹에 대한 구속 지속시간 한도"
 lore3 = "플레이어에 대한 구속 단계 한도"
-root_lore = "{stacks}중첩 시 대상을 {seconds}초 동안 속박"
+root_lore = "{stacks}중첩 시 몹을 {seconds}초 동안 속박"
+root_player_lore = "플레이어는 대신 구속 {level}을(를) {seconds}초 동안 받음"
 lore = ["근접 공격이 중첩되는 구속을 적용", "몹에 대한 구속 지속시간 한도", "플레이어에 대한 구속 단계 한도"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["일괄 제작 시 인벤토리에서 맞는 재료도 가져옴", "일�
 
 [adapt.crafting.thrifty_hands]
 name = "알뜰한 손"
-description = "서로 다른 재료를 세 가지 이상 쓰는 제작에서 일정 확률로 재료 하나를 돌려받습니다."
+description = "서로 다른 재료를 세 가지 이상 쓰는 제작에서 일정 확률로 재료 하나를 돌려받습니다. 대장장이 형판과 네더의 별 같은 희귀 재료는 거의 돌아오지 않습니다."
 lore1 = "재료 한 개를 돌려받을 확률 (서로 다른 재료 3종류 이상)"
 lore = ["재료 한 개를 돌려받을 확률 (서로 다른 재료 3종류 이상)"]
 
@@ -4122,9 +4124,9 @@ lore = ["마법 부여 레벨 총합 상한", "아이템에 다음을 초과하�
 [adapt.enchanting.return]
 name = "경험치 반환"
 description = "확정한 마법 부여가 주기적으로 제한된 양의 바닐라 경험치 구슬을 돌려줍니다."
-lore1 = "완료한 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려줍니다"
-lore2 = "마법 부여당 경험치 포인트"
-lore = ["완료한 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려줍니다", "마법 부여당 경험치 포인트"]
+lore1 = "서바이벌 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려주며, 소모한 것보다 많이 주지 않습니다"
+lore2 = "마법 부여당 최대 경험치 포인트"
+lore = ["서바이벌 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려주며, 소모한 것보다 많이 주지 않습니다", "마법 부여당 최대 경험치 포인트"]
 
 [adapt.enchanting.anvil_savant]
 name = "모루 달인"
@@ -5408,7 +5410,7 @@ lore = ["핏자국 지속 시간 (초)", "핏자국이 보이는 거리 (블록)
 [adapt.hunter.snare_line]
 usage = "실과 철로 덫을 제작한 뒤 땅을 우클릭"
 name = "올가미 줄"
-description = "사냥꾼의 덫이 그 위를 지나는 적대적 몹을 잠시 묶습니다."
+description = "사냥꾼의 덫이 그 위를 지나는 적대적 몹을 잠시 묶습니다. 보스, 워든, 엘더 가디언은 면역입니다."
 item = "사냥꾼의 올가미"
 lore1 = "몹이 묶이는 시간(초)"
 lore2 = "올가미당 발동 횟수"
@@ -6012,8 +6014,8 @@ lore = ["진주, 눈, 균열 동작으로 저항 획득", "점멸, 게이트, �
 [adapt.rift.visage]
 name = "균열 형상"
 description = "엔더 진주를 지닌 동안 엔더맨이 차분하게 있습니다."
-lore1 = "인벤토리에 엔더 진주가 있으면 엔더맨이 적대적으로 변하지 않습니다."
-lore = ["인벤토리에 엔더 진주가 있으면 엔더맨이 적대적으로 변하지 않습니다."]
+lore1 = "인벤토리에 엔더 진주가 있으면 엔더맨이 적대적으로 변하지 않습니다. 단, 때리면 반격합니다."
+lore = ["인벤토리에 엔더 진주가 있으면 엔더맨이 적대적으로 변하지 않습니다. 단, 때리면 반격합니다."]
 
 [adapt.rift.void_magnet]
 usage = "웅크려 아이템 끌어당기기."
@@ -6591,11 +6593,12 @@ lore = ["웅크리는 동안 엔더맨이 당신을 무시함", "엔더맨이 �
 
 [adapt.stealth.silent_step]
 name = "조용한 걸음"
-description = "기습, 소매치기, 암살의 핵심 은폐. 웅크리기, 투명화, 그림자 미끼가 들키지 않게 해 줍니다."
+description = "기습, 소매치기, 암살의 핵심 은폐. 웅크리기, 투명화, 그림자 미끼가 들키지 않게 해 줍니다. 나를 발견했거나 내가 때린 몹은 여전히 반격하며, 보스, 워든, 팬텀은 이를 꿰뚫어 봅니다."
 lore1 = "몹을 떨쳐내는 추가 반경"
 lore2 = "몹 대상 등 뒤 공격 피해 보너스"
 lore3 = "플레이어 대상 등 뒤 공격 피해 보너스"
-lore = ["몹을 떨쳐내는 추가 반경", "몹 대상 등 뒤 공격 피해 보너스", "플레이어 대상 등 뒤 공격 피해 보너스"]
+lore4 = "웅크린 동안 안전하게 떨어질 수 있는 추가 블록"
+lore = ["몹을 떨쳐내는 추가 반경", "몹 대상 등 뒤 공격 피해 보너스", "플레이어 대상 등 뒤 공격 피해 보너스", "웅크린 동안 안전하게 떨어질 수 있는 추가 블록"]
 
 [adapt.stealth.shadow_decoy]
 usage = "웅크리기 멈추기."
@@ -6743,9 +6746,9 @@ lore = ["추가 피해", "피해 감소"]
 usage = "검을 들고 숫돌을 웅크리기 + 우클릭"
 name = "숫돌 의식"
 description = "내구도와 경험치 레벨을 들여 검에 일시적인 날카로움 강화 효과를 벼려 넣습니다."
-lore1 = "날카로움 레벨"
+lore1 = "검 타격 추가 피해"
 lore2 = "강화 효과 지속시간"
-lore = ["날카로움 레벨", "강화 효과 지속시간"]
+lore = ["검 타격 추가 피해", "강화 효과 지속시간"]
 
 [adapt.sword.crescent_guard]
 name = "초승달 수호"
@@ -6898,6 +6901,7 @@ lore1 = "처치 시 추적하는 시체 창이 발사되며, 창으로 연쇄 �
 lore2 = "고정 생명력 비용은 하트 3개에서 1개로 줄어들며 일반 피해 감소가 적용됩니다"
 lore3 = "연쇄당 최대 창: "
 max = "연쇄당 최대 창: {level}"
+max_damage = "창당 최대 피해: {damage}"
 lore = ["처치 시 추적하는 시체 창이 발사되며, 창으로 연쇄 처치한 경우에도 발동합니다", "고정 생명력 비용은 하트 3개에서 1개로 줄어들며 일반 피해 감소가 적용됩니다", "연쇄당 최대 창: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "물속에서 호흡하며 서리 골렘을 물 피해로부터 보호"
 swim = "수중 이동 효율: +{value}"
 channels = "최대 {value}개 채널 선택"
 retry = "실패한 작업 재시도 대기 {value}% 단축"
-yield = "해당 작업 전리품이 {value}% 확률로 두 배"
+yield = "해당 작업 전리품이 {value}% 확률로 두 배 (마법이 부여된 아이템 제외)"
 weakness = "공격 시 나약함 {level}을 {value}초 동안 부여"
 armor = "방어력: +{value}"
 toughness = "방어 강도: +{value}"
@@ -9526,6 +9530,10 @@ description = ["“양조” 기술 발동 사이의 재사용 대기시간입�
 label = "투척 배율"
 description = ["“양조” 기술에 적용되는 배율입니다."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "마시기 효과 세기 상한"
+description = ["마시기 경험치에 반영되는 사용자 지정 효과 세기의 최대값으로, (증폭 + 1) × 초의 합입니다.", "효과: 값을 낮추면 연장된 물약이 일반 물약보다 훨씬 많은 경험치를 주지 못합니다."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "플레이어 선호 설정"
 description = ["“Chronos” 기술의 플레이어 선호 설정 설정을 제어합니다."]
@@ -9633,6 +9641,10 @@ description = ["“Chronos” 기술의 신속 물약 체감 하한 설정을 �
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "신속 물약 초기화 창"
 description = ["“Chronos” 기술의 신속 물약 초기화 창 설정을 제어합니다."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "신속 물약 시계 경험치 상한"
+description = ["시계가 신속 물약 하나의 Chronos 경험치를 올릴 수 있는 최대값입니다.", "효과: 시계는 물약 경험치를 낮추지 않습니다. 값을 낮추면 시계를 든 물약 반복 사용의 보상이 줄어듭니다."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "분당 생존 경험치"
@@ -14250,6 +14262,10 @@ description = ["“단련된 방어” 적응에 적용되는 배율입니다."]
 label = "수리한 내구도당 경험치"
 description = ["“단련된 방어” 적응의 경험치 획득 조정값입니다."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "최대 마모 수리 비율"
+description = ["막아낸 공격 한 번으로 생긴 방패 마모 중 한 번의 단련이 복구할 수 있는 최대 비율이며, 방패와 방어구가 나눠 가집니다.", "효과: 값이 높을수록 공격마다 더 많이 수리합니다. 1 이상이면 운 좋은 단련이 공격 전체를 되돌립니다."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "플레이어 선호 설정"
 description = ["이 적응의 플레이어 선호 설정에 대한 서버 기본값과 허용된 선택지입니다.", "효과: 등록된 각 컨트롤은 다른 플레이어의 저장된 선택을 바꾸지 않고 잠그거나 제한할 수 있습니다."]
@@ -14893,6 +14909,14 @@ description = ["“이질적 손길” 적응에서 사용하는 지속 시간 �
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "속박 증폭"
 description = ["“이질적 손길” 적응의 속박 증폭 설정을 제어합니다."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "플레이어 속박 지속 시간 (틱)"
+description = ["속박 대신 플레이어가 받는 강한 구속의 틱 수입니다.", "효과: 값이 클수록 플레이어를 더 오래 붙잡습니다."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "플레이어 속박 증폭"
+description = ["속박 대신 플레이어가 받는 구속 증폭입니다. 3은 구속 IV입니다.", "효과: 값이 클수록 플레이어가 더 느려지며, 10 이상이면 몹처럼 속박됩니다."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "중첩 초기화(밀리초)"
@@ -15878,6 +15902,10 @@ description = ["“시간을 담은 병” 적응의 초당 충전량 설정을 
 label = "레벨당 초당 충전량"
 description = ["“시간을 담은 병” 적응의 레벨당 초당 충전량 설정을 제어합니다."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "가진 모든 병 충전"
+description = ["가득 차지 않은 첫 병만이 아니라 가진 모든 병이 매초 충전됩니다.", "효과: 켜면 저장되는 시간이 가진 병 수만큼 늘어납니다."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "패스당 최대 플레이어 수"
 description = ["병 충전 패스 한 번에 처리되는 습득한 플레이어의 최대 수입니다.", "효과: 값을 높이면 더 많은 인벤토리가 즉시 갱신되고, 낮추면 소유 스레드 인벤토리 작업이 여러 패스에 분산됩니다."]
@@ -16682,6 +16710,14 @@ description = ["레벨에 걸쳐 추가되는 환급 확률입니다.", "효과:
 label = "환급 확률 최대값"
 description = ["최대 레벨에서의 최대 환급 확률입니다.", "효과: 값을 높이면 환급 확률 상한이 올라갑니다."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "희귀 재료"
+description = ["드물게만 환급되는 재료입니다. 아이템 ID를 사용하며, 앞에 붙은 *는 나머지 부분으로 끝나는 모든 ID와 일치합니다.", "효과: 환급으로 거의 돌아오지 않아야 할 아이템을 추가하세요."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "희귀 환급 확률"
+description = ["환급이 희귀 재료에 걸렸을 때 그 재료를 돌려줄 확률입니다. 실패하면 대신 일반 재료가 돌아옵니다.", "효과: 값을 높이면 대장장이 형판, 네더의 별 등 희귀 재료가 더 자주 돌아옵니다."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "플레이어 선호 설정"
 description = ["이 적응의 플레이어 선호 설정에 대한 서버 기본값과 허용된 선택지입니다.", "효과: 등록된 각 컨트롤은 다른 플레이어의 저장된 선택을 바꾸지 않고 잠그거나 제한할 수 있습니다."]
@@ -17233,6 +17269,10 @@ description = ["검사마다 강조되는 보관함의 최대 수로, 내부적�
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "검사 간격(밀리초)"
 description = ["플레이어 한 명의 시선 검사 사이의 시간(밀리초)입니다.", "효과: 값을 높이면 덜 자주 검사하고 광선 추적 작업이 줄어듭니다."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "기억하는 반짝임 최대 수"
+description = ["반짝임 업적에 이미 집계된 것으로 플레이어마다 기억하는 상자와 생성기의 최대 수입니다.", "효과: 값이 높을수록 재방문이 다시 집계되는 일이 줄지만 플레이어 데이터가 커집니다."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "플레이어 선호 설정"
@@ -25474,6 +25514,10 @@ description = ["“스트라이더 유대” 적응의 경험치 획득 조정�
 label = "구조당 경험치"
 description = ["“스트라이더 유대” 적응의 경험치 획득 조정값입니다."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "구조 경험치 재사용 대기시간(밀리초)"
+description = ["경험치를 준 용암 구조 후 다음 구조가 다시 경험치를 주기까지의 밀리초입니다. 구조 자체는 항상 일어납니다.", "효과: 값이 높을수록 타고 내리기를 반복해 구조 경험치를 얻는 것을 막습니다."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "플레이어 선호 설정"
 description = ["이 적응의 플레이어 선호 설정에 대한 서버 기본값과 허용된 선택지입니다.", "효과: 등록된 각 컨트롤은 다른 플레이어의 저장된 선택을 바꾸지 않고 잠그거나 제한할 수 있습니다."]
@@ -29238,6 +29282,14 @@ description = ["true이면 우호적 몹을 포함한 모든 주변 몹이 시�
 label = "대상 지정 제외 유형"
 description = ["은신 대상 지정 억제에서 무시되지 않는 개체 유형입니다.", "효과: 여기에 나열된 몹은 은신을 사용해 웅크린 플레이어를 계속 감지하거나 대상으로 삼을 수 있습니다."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "레벨당 안전 낙하 블록"
+description = ["조용한 걸음 레벨당 웅크린 플레이어가 피해 없이 떨어질 수 있는 추가 블록 수입니다.", "효과: 값이 높을수록 웅크린 상태에서 더 긴 낙하를 완화합니다."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "반격 기억 시간(ms)"
+description = ["플레이어에게 피해를 입은 몹이 웅크린 그 플레이어를 계속 대상으로 삼을 수 있는 밀리초입니다.", "효과: 값이 높을수록 맞은 몹이 더 오래 반격합니다."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "위협 검사 간격(밀리초)"
 description = ["웅크린 동안 주변 위협 인지 검사 사이의 시간(밀리초)입니다.", "효과: 값을 낮추면 위협 발광이 더 빨리 갱신되지만 주변 개체 검사 빈도가 늘어납니다."]
@@ -32618,6 +32670,10 @@ description = ["최대 레벨 창이 적중할 때 시전자에게 주어지는 
 label = "비무장 피해 배율"
 description = ["소유자가 방어구를 장착하지 않았을 때 적용되는 피해 배율입니다.", "효과: 값을 높이면 방어구 없이 싸우는 것에 더 큰 보상을 줍니다."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "창 최대 피해"
+description = ["모든 배율을 적용한 뒤 창 하나가 주는 최대 피해입니다.", "효과: 값을 높이면 강한 결정타에서 나온 창이 더 세게 맞습니다. 짝 능력의 창도 이 상한에서 시작합니다."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "플레이어 선호 설정"
 description = ["이 적응의 플레이어 선호 설정에 대한 서버 기본값과 허용된 선택지입니다.", "효과: 등록된 각 컨트롤은 다른 플레이어의 저장된 선택을 바꾸지 않고 잠그거나 제한할 수 있습니다."]
@@ -32932,7 +32988,7 @@ description = ["하수인이 공격할 적대적 몹을 찾는 반경으로, 최
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "소환당 경험치"
-description = ["하수인을 소환할 때마다 지급되는 경험치입니다.", "효과: 값을 높이면 이 적응으로 기술이 더 빨리 성장합니다."]
+description = ["빈 무리 자리에 하수인을 소환할 때마다 지급되는 경험치입니다. 가장 오래된 하수인을 대체하는 소환은 지급하지 않습니다.", "효과: 값을 높이면 이 적응으로 기술이 더 빨리 성장합니다."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "체력 비용 사용"
@@ -34715,7 +34771,7 @@ lore8 = "닻이 차원을 넘어 작동한다"
 
 [adapt.upgrade.rift.voidborn]
 name = "공허에서 태어난 자"
-description = "치명적인 피해를 받으면 안전한 곳으로 순간이동하고, 엔더맨이 나를 무시하며, 공중 부양이 내 뜻을 따릅니다."
+description = "치명적인 피해를 받으면 안전한 곳으로 순간이동하고, 때리지 않는 한 엔더맨이 나를 무시하며, 공중 부양이 내 뜻을 따릅니다."
 lore1 = "탈출 재사용 대기시간"
 lore2 = "탈출 후 저항 지속 시간"
 lore3 = "공중 부양 해제 재사용 대기시간"
@@ -34802,6 +34858,7 @@ spawner_mob = "몹: {mob}"
 spawner_worn = "곡괭이 내구도 {durability} 필요"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "웅크린 채 돌, 심층암 또는 흑요석 캐기"
 name = "대지 진동"
 description = "돌, 심층암, 흑요석을 돌 속도로 3×3 면씩 뚫고, 탐광꾼의 폭약으로 광석을 폭파합니다."
 lore1 = "굴착 크기"
@@ -35430,8 +35487,7 @@ name = "흙덩이 투척"
 description = "파낸 무른 블록을 가장 가까운 적대적 몹에게 던집니다. 드롭은 내게 날아옵니다."
 lore1 = "피해 배율"
 lore2 = "투척 사거리"
-lore3 = "투척 재사용 대기시간"
-lore = ["피해 배율", "투척 사거리", "투척 재사용 대기시간"]
+lore = ["피해 배율", "투척 사거리"]
 
 [adapt.pack]
 prompt = "Adapt 책 메뉴"
@@ -35851,7 +35907,7 @@ lore2 = "제작 후 유예 시간"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "익숙한 도안"
-description = "같은 제작법을 곧바로 다시 제작하면 재료 일부를 돌려받습니다. 반복할 때마다 시간이 갱신됩니다."
+description = "같은 제작법을 곧바로 다시 제작하면 재료 일부를 돌려받습니다. 반복할 때마다 시간이 갱신됩니다. 네더의 별 같은 희귀 재료는 거의 돌아오지 않습니다."
 lore1 = "반복당 돌려받는 재료"
 lore2 = "제작을 반복할 수 있는 시간"
 
@@ -37081,7 +37137,7 @@ lore3 = "회복하는 피해 비율"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "골수 석공술"
-description = "마법 발판이 바닥나 허공 위에 서게 되면, 체력을 대가로 계속 이어지며 대신 뼈 블록을 깝니다."
+description = "마법 발판이 바닥나 허공 위에 서게 되면, 체력을 대가로 계속 이어지며 대신 뼈 블록을 깝니다. 몇 분마다 깔 수 있는 수에는 한도가 있습니다."
 lore1 = "하트 반 개당 뼈 블록 수"
 lore2 = "멈출 때 남는 하트"
 
@@ -41577,7 +41633,7 @@ lore2 = "추가 추적 범위"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "올가미 볼트"
-description = "화살이 덫을 싣고 갑니다. 맞은 몹은 그 자리에 덫에 걸리고, 빗나가면 화살이 떨어진 곳에 덫이 설치됩니다."
+description = "화살이 덫을 싣고 갑니다. 맞은 몹은 그 자리에 덫에 걸리고, 빗나가면 화살이 떨어진 곳에 덫이 설치됩니다. 보스, 워든, 엘더 가디언은 이를 떨쳐 냅니다."
 lore1 = "붙잡는 시간"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "죽음의 표식 체력 한도가 올라가는 값"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "추적자의 도약"
-description = "보이지 않는 타격이 대상에게 포식자의 집중 중첩을 어느 정도 쌓은 채 시작하고 핏자국을 엽니다. 기습 후 추격이 첫 휘두르기부터 강하게 맞습니다."
+description = "보이지 않는 타격이 포식자의 집중을 대신하는 최상위 포식자의 중첩을 대상에게 어느 정도 쌓은 채 시작하고 핏자국을 엽니다. 기습 후 추격이 첫 휘두르기부터 강하게 맞습니다."
 lore1 = "증가 시작값(전체 증가 대비 비율)"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "포션 시간 배율"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "벗겨낸 마법부여"
-description = "마법 장비를 걸치거나 든 몹에게 보이지 않는 타격을 넣으면 가장 높은 마법 부여를 떼어 인벤토리의 책에 옮기고, 몹의 아이템은 그것을 잃습니다. 몹마다 한 번."
+description = "마법 장비를 걸치거나 든 몹에게 보이지 않는 타격을 넣으면 가장 높은 마법 부여를 떼어 인벤토리의 책에 옮기고, 몹의 아이템은 그것을 잃습니다. 몹마다 한 번. 몹이 주운 장비는 건드리지 않습니다."
 lore1 = "책에서 줄어드는 마법부여 레벨"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Adapt 모드가 응답하지 않습니다: {reason}. 계속 플레이하
 
 [adapt.architect.gravity_shift]
 unlimited = "월드 중력 밖에서 시간 제한 없음"
-usage = "시프트와 방향키: 방향키는 그쪽 벽으로 전환, 위는 천장으로 뒤집기, 아래는 복귀, 왼쪽은 한 단계 되돌리기"
+usage = "시프트와 방향키로 그쪽 벽으로 전환, 월드 바닥 쪽 방향키로 일반 중력으로 복귀"
 name = "중력 전환"
-description = "방향키로 자신의 중력을 벽이나 천장으로 돌립니다. Shift와 방향키로 그 벽으로, 위로 천장으로 뒤집고, 아래로 돌아오며, 왼쪽으로 한 단계 되돌립니다."
+description = "방향키로 자신의 중력을 벽이나 천장으로 돌립니다. Shift와 방향키로 그 벽으로 돌고, 월드 바닥 쪽 방향키로 일반 중력으로 돌아옵니다."
 lore1 = "세계 중력에서 벗어나는 초"
 lore2 = "전환 후 면제되는 낙하 블록"
 lore3 = "3블록 이내의 벽으로 전환"
-lore4 = "천장 뒤집기 추가, 8블록 이내의 면"
-lore5 = "면이 필요 없음, 면 선택은 16블록까지"
-lore = ["세계 중력에서 벗어나는 초", "전환 후 면제되는 낙하 블록", "3블록 이내의 벽으로 전환", "천장 뒤집기 추가, 8블록 이내의 면", "면이 필요 없음, 면 선택은 16블록까지"]
+lore4 = "8블록 이내의 면으로 전환"
+lore5 = "근처에 면이 없어도 전환 가능"
+lore = ["세계 중력에서 벗어나는 초", "전환 후 면제되는 낙하 블록", "3블록 이내의 벽으로 전환", "8블록 이내의 면으로 전환", "근처에 면이 없어도 전환 가능"]
 
 [adapt.skill.architect.group]
 building = "건설"

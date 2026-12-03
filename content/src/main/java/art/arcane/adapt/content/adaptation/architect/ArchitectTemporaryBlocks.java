@@ -4,9 +4,6 @@ import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.protection.ProtectionProbes;
-import art.arcane.adapt.platform.data.DataCodecs;
-import art.arcane.adapt.platform.data.DataHolder;
-import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -14,21 +11,15 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.BlockPos;
-import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
@@ -42,15 +33,10 @@ import java.util.function.Consumer;
 public final class ArchitectTemporaryBlocks {
   private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
   private static final Id AIR = Id.minecraft("air");
-  private static final int MAX_JOURNALED_BLOCKS_PER_CHUNK = 4096;
-  private static final int MAX_RECOVERY_CHUNKS_PER_TICK = 32;
   private final SimpleAdaptation<?> owner;
-  private final DataKey<int[]> journalKey;
+  private final TemporaryBlockJournal journal;
   private final Consumer<BlockRef> expired;
   private final ArchitectBlockMarks activeBlocks = new ArchitectBlockMarks();
-  private final Queue<ChunkRecovery> recoveryQueue = new ConcurrentLinkedQueue<>();
-  private final Set<ChunkRecovery> queuedRecoveries = ConcurrentHashMap.newKeySet();
-  private final AtomicBoolean recoveryScheduled = new AtomicBoolean();
   private final Map<Spot, Long> raisedGenerations = new ConcurrentHashMap<>();
   private final AtomicLong nextGeneration = new AtomicLong();
   private final int variant;
@@ -80,7 +66,7 @@ public final class ArchitectTemporaryBlocks {
       throw new IllegalArgumentException("Temporary blocks need at least one material");
     }
     this.owner = owner;
-    this.journalKey = DataKey.adapt(journal, DataCodecs.INT_ARRAY);
+    this.journal = new TemporaryBlockJournal(owner, journal, (BlockRef block, int tag) -> recover(block));
     this.expired = expired;
     this.variant = variant;
     this.foundation = foundation;
@@ -125,7 +111,7 @@ public final class ArchitectTemporaryBlocks {
     if (!AdaptApi.scheduler().owns(location)
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(player))
         || !block.type().isAir()
-        || !journal(block)) {
+        || !journal.journal(block)) {
       return false;
     }
     boolean cleanupScheduled = false;
@@ -144,7 +130,7 @@ public final class ArchitectTemporaryBlocks {
         if (material.equals(block.type())) {
           block.setType(AIR, false);
         }
-        unjournal(block);
+        journal.unjournal(block);
       }
     }
   }
@@ -220,7 +206,7 @@ public final class ArchitectTemporaryBlocks {
     if (removed) {
       block.setType(AIR, false);
     }
-    unjournal(block);
+    journal.unjournal(block);
     if (removed && renderEffects) {
       expired.accept(block);
     }
@@ -250,172 +236,30 @@ public final class ArchitectTemporaryBlocks {
   }
 
   public void on(ChunkEvent event) {
-    if (event.phase() == ChunkEvent.Phase.LOAD) {
-      queueChunkRecovery(event.world(), event.chunk().x(), event.chunk().z());
-    }
+    journal.on(event);
   }
 
   /** Clears journaled blocks left in every loaded chunk; call when the owner starts. */
   public void recoverLoadedChunks() {
-    for (WorldRef world : AdaptApi.platform().host().worlds()) {
-      for (ChunkPos chunk : world.loadedChunks()) {
-        queueChunkRecovery(world, chunk.x(), chunk.z());
-      }
-    }
+    journal.recoverLoadedChunks();
   }
 
   /** Takes every standing block down; call when the owner stops. */
   public void clear() {
-    recoveryQueue.clear();
-    queuedRecoveries.clear();
-    recoveryScheduled.set(false);
+    journal.stop();
     raisedGenerations.clear();
     for (BlockRef block : activeBlocks.clear()) {
       AdaptApi.scheduler().runAt(block.location(), () -> remove(block, false));
     }
   }
 
-  private boolean journal(BlockRef block) {
-    DataHolder data = block.world().chunkData(block.x() >> 4, block.z() >> 4);
-    int encoded = encodeBlock(block.x() & 15, block.y(), block.z() & 15, block.world().minHeight());
-    int[] journal = data.get(journalKey);
-    if (journal == null) {
-      data.set(journalKey, new int[]{encoded});
-      return true;
+  /** A block left from before a restart: taken down when it still holds one of this journal's materials. */
+  private void recover(BlockRef block) {
+    raisedGenerations.remove(Spot.of(block));
+    activeBlocks.remove(block);
+    if (materials.contains(block.type())) {
+      block.setType(AIR, false);
     }
-    for (int existing : journal) {
-      if (existing == encoded) {
-        return true;
-      }
-    }
-    if (journal.length >= MAX_JOURNALED_BLOCKS_PER_CHUNK) {
-      return false;
-    }
-    int[] expanded = Arrays.copyOf(journal, journal.length + 1);
-    expanded[journal.length] = encoded;
-    data.set(journalKey, expanded);
-    return true;
-  }
-
-  private void unjournal(BlockRef block) {
-    DataHolder data = block.world().chunkData(block.x() >> 4, block.z() >> 4);
-    int[] journal = data.get(journalKey);
-    if (journal == null || journal.length == 0) {
-      return;
-    }
-
-    int encoded = encodeBlock(block.x() & 15, block.y(), block.z() & 15, block.world().minHeight());
-    int found = -1;
-    for (int index = 0; index < journal.length; index++) {
-      if (journal[index] == encoded) {
-        found = index;
-        break;
-      }
-    }
-    if (found < 0) {
-      return;
-    }
-    if (journal.length == 1) {
-      data.remove(journalKey);
-      return;
-    }
-
-    int[] compacted = new int[journal.length - 1];
-    System.arraycopy(journal, 0, compacted, 0, found);
-    System.arraycopy(journal, found + 1, compacted, found, journal.length - found - 1);
-    data.set(journalKey, compacted);
-  }
-
-  private void queueChunkRecovery(WorldRef world, int chunkX, int chunkZ) {
-    if (!owner.isRuntimeRegistered()) {
-      return;
-    }
-    ChunkRecovery recovery = new ChunkRecovery(world, chunkX, chunkZ);
-    if (!queuedRecoveries.add(recovery)) {
-      return;
-    }
-    recoveryQueue.add(recovery);
-    if (recoveryScheduled.compareAndSet(false, true)) {
-      AdaptApi.scheduler().runGlobal(this::drainRecoveryQueue, 1);
-    }
-  }
-
-  private void drainRecoveryQueue() {
-    if (!owner.isRuntimeRegistered()) {
-      recoveryQueue.clear();
-      recoveryScheduled.set(false);
-      return;
-    }
-
-    int dispatched = 0;
-    ChunkRecovery recovery;
-    while (dispatched < MAX_RECOVERY_CHUNKS_PER_TICK && (recovery = recoveryQueue.poll()) != null) {
-      ChunkRecovery current = recovery;
-      queuedRecoveries.remove(current);
-      Loc anchor = new Loc(current.world(), (current.chunkX() << 4) + 8, current.world().minHeight(),
-          (current.chunkZ() << 4) + 8);
-      AdaptApi.scheduler().runAt(anchor, () -> recoverChunk(current));
-      dispatched++;
-    }
-
-    recoveryScheduled.set(false);
-    if (!recoveryQueue.isEmpty() && recoveryScheduled.compareAndSet(false, true)) {
-      AdaptApi.scheduler().runGlobal(this::drainRecoveryQueue, 1);
-    }
-  }
-
-  private void recoverChunk(ChunkRecovery recovery) {
-    WorldRef world = recovery.world();
-    if (!world.isChunkLoaded(recovery.chunkX(), recovery.chunkZ())) {
-      return;
-    }
-
-    DataHolder data = world.chunkData(recovery.chunkX(), recovery.chunkZ());
-    int[] journal = data.get(journalKey);
-    if (journal == null || journal.length == 0) {
-      return;
-    }
-
-    int limit = Math.min(journal.length, MAX_JOURNALED_BLOCKS_PER_CHUNK);
-    for (int index = 0; index < limit; index++) {
-      int encoded = journal[index];
-      int y = decodeY(encoded, world.minHeight());
-      if (y < world.minHeight() || y >= world.maxHeight()) {
-        continue;
-      }
-      BlockRef block = world.blockAt((recovery.chunkX() << 4) + decodeX(encoded), y,
-          (recovery.chunkZ() << 4) + decodeZ(encoded));
-      raisedGenerations.remove(Spot.of(block));
-      activeBlocks.remove(block);
-      if (materials.contains(block.type())) {
-        block.setType(AIR, false);
-      }
-    }
-    if (journal.length > limit) {
-      data.set(journalKey, Arrays.copyOfRange(journal, limit, journal.length));
-      queueChunkRecovery(world, recovery.chunkX(), recovery.chunkZ());
-    } else {
-      data.remove(journalKey);
-    }
-  }
-
-  static int encodeBlock(int localX, int y, int localZ, int minHeight) {
-    return ((y - minHeight) << 8) | ((localZ & 15) << 4) | (localX & 15);
-  }
-
-  static int decodeX(int encoded) {
-    return encoded & 15;
-  }
-
-  static int decodeZ(int encoded) {
-    return (encoded >>> 4) & 15;
-  }
-
-  static int decodeY(int encoded, int minHeight) {
-    return minHeight + (encoded >>> 8);
-  }
-
-  private record ChunkRecovery(WorldRef world, int chunkX, int chunkZ) {
   }
 
   private record Spot(UUID worldId, BlockPos pos) {

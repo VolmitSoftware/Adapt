@@ -156,7 +156,7 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
       return;
     }
 
-    if (knocked != null) {
+    if (knocked != null && dropsTaken(victim, heldSlot)) {
       ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), knocked);
       dropped.setPickupDelay(getConfig().pickupDelayTicks);
       if (!UnarmedFx.flyTo(knocked, victim.eyeLocation(), dropped.location())) {
@@ -193,6 +193,14 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     ItemRef off = victim.equipment(EquipmentSlot.OFF_HAND);
     return off != null && off.type().equals(SHIELD) && victim.equipmentDropChance(EquipmentSlot.OFF_HAND) > 0F
         ? EquipmentSlot.OFF_HAND : null;
+  }
+
+  /**
+   * Whether gear taken from a slot lands as an item: the entity's own death drop chance, so a disarm never yields
+   * more than killing the mob would. Players hold a chance of 1 and always drop.
+   */
+  public static boolean dropsTaken(LivingRef victim, EquipmentSlot slot) {
+    return ThreadLocalRandom.current().nextFloat() < victim.equipmentDropChance(slot);
   }
 
   private void spinTrail(ItemEntityRef item, PlayerRef cause) {

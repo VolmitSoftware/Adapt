@@ -18,8 +18,8 @@ class UnarmedKernelsTest {
   private static final MotionTuning LEVEL = MotionTuning.ofLevel(1);
 
   @Test
-  void theLungeNeedsPrimingThenFiresOnASprintingAttack() {
-    MotionAbility lunge = UnarmedKernels.lunge(PRIME);
+  void theLungeFiresOnlyOnAServerArmedChargeAndSpendsIt() {
+    MotionAbility lunge = UnarmedKernels.lunge();
     KernelFixture.Body body = new KernelFixture.Body();
     KernelFixture.Input input = new KernelFixture.Input();
     body.sprinting = true;
@@ -27,27 +27,31 @@ class UnarmedKernelsTest {
 
     assertThat(lunge.step(body, input, MotionState.IDLE, LEVEL).acted()).isFalse();
 
-    KernelFixture.Input prime = new KernelFixture.Input();
-    prime.bindingsPressed.add(PRIME);
-    prime.down.add(VanillaAction.SNEAK);
-    MotionState primed = lunge.step(body, prime, MotionState.IDLE, LEVEL).state();
-    assertThat(primed.phase()).isEqualTo(UnarmedKernels.PRIMED);
+    KernelFixture.Input arming = new KernelFixture.Input();
+    arming.bindingsPressed.add(PRIME);
+    arming.down.add(VanillaAction.SNEAK);
+    assertThat(lunge.step(body, arming, MotionState.IDLE, LEVEL).state().phase()).isEqualTo(UnarmedKernels.IDLE);
 
-    MotionResult result = lunge.step(body, input, primed, LEVEL);
+    MotionState armed = MotionState.IDLE.withCharges(1);
+    MotionResult result = lunge.step(body, input, armed, LEVEL);
     assertThat(result.acted()).isTrue();
     assertThat(result.velocity().x()).isCloseTo(0.9D, within(1.0E-9D));
-    assertThat(result.state().phase()).isEqualTo(UnarmedKernels.IDLE);
+    assertThat(result.state().charges()).isZero();
     assertThat(result.state().cooldownTicks()).isEqualTo(20);
+
+    MotionState spent = result.state().withCooldown(0);
+    assertThat(lunge.step(body, input, spent, LEVEL).acted()).isFalse();
   }
 
   @Test
-  void aPrimedLungeLapsesAfterItsWindow() {
-    MotionAbility lunge = UnarmedKernels.lunge(PRIME);
-    MotionState stale = new MotionState(0, 0, UnarmedKernels.PRIMED, 60, Vec3.ZERO);
+  void anArmedLungeLapsesAfterItsWindow() {
+    MotionAbility lunge = UnarmedKernels.lunge();
+    MotionState stale = new MotionState(1, 0, UnarmedKernels.PRIMED, 60, Vec3.ZERO);
 
     MotionResult result = lunge.step(new KernelFixture.Body(), new KernelFixture.Input(), stale, LEVEL);
 
     assertThat(result.state().phase()).isEqualTo(UnarmedKernels.IDLE);
+    assertThat(result.state().charges()).isZero();
   }
 
   @Test

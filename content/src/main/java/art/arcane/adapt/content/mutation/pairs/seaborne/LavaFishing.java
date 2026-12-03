@@ -113,5 +113,9 @@ public final class LavaFishing extends PairAbility<LavaFishing.Config> {
     int waitTicks = 100;
     @ConfigDoc(value = "Vanilla XP dropped with each lava catch.", impact = "Higher values give more XP.")
     int vanillaXp = 2;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{30_000L, 25_000L, 20_000L};
+    }
   }
 }

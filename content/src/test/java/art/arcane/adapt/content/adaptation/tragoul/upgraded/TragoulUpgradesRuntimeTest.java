@@ -4,6 +4,7 @@ import art.arcane.adapt.engine.platform.EngineLastDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.adaptation.tragoul.ServantTestRaise;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSpirit;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -140,6 +141,38 @@ class TragoulUpgradesRuntimeTest {
   }
 
   @Test
+  void crimsonTideLendsItsThornsToServants() {
+    mutate();
+    learn(CrimsonTide.class, 1);
+    profile.getData().getSkillLine("tragoul").setAdaptation(pack(), 1);
+    ServantTestRaise.ServantTestMob servant = ServantTestRaise.raise(pack(), player,
+        new Loc(platform.world(), 4.5D, 61D, 0.5D), 1200);
+    FakeLiving attacker = platform.world().add(zombie(6.5D));
+
+    hit(servant, attacker, 2D);
+    platform.scheduler().advance(4);
+
+    assertThat(attacker.damageTaken()).isPositive();
+  }
+
+  @Test
+  void plagueNovaBurstsAroundAServantsKill() {
+    mutate();
+    learn(PlagueNova.class, 1);
+    profile.getData().getSkillLine("tragoul").setAdaptation(pack(), 1);
+    ServantTestRaise.ServantTestMob servant = ServantTestRaise.raise(pack(), player,
+        new Loc(platform.world(), 1.5D, 61D, 0.5D), 1200);
+    FakeLiving victim = zombie(2.5D);
+    victim.setLastDamage(new EngineLastDamage(DamageCause.ENTITY_ATTACK, servant, 4D));
+    FakeLiving bystander = platform.world().add(zombie(4.5D));
+
+    adapt.post(new EntityDeathEvent(victim, null, servant, servant, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    platform.scheduler().advance(15);
+
+    assertThat(bystander.damageTaken()).isPositive();
+  }
+
+  @Test
   void crimsonTideDoesNothingWithoutAMutation() {
     profile.getData().getSkillLine("tragoul").setAdaptation(upgrade(CrimsonTide.class), 1);
     player.setHealth(10D);
@@ -180,6 +213,40 @@ class TragoulUpgradesRuntimeTest {
     platform.scheduler().advance(40);
 
     assertThat(bystander.damageTaken()).isCloseTo(4D * nova.getConfig().lanceUnarmoredDamageMultiplier, within(1.0E-9D));
+  }
+
+  @Test
+  void aLanceCopiesNoMoreOfTheKillingBlowThanTheVictimsHealth() {
+    mutate();
+    PlagueNova nova = learn(PlagueNova.class, 1);
+    nova.getConfig().novaRadiusBase = 1D;
+    nova.getConfig().novaRadiusPerLevel = 0D;
+    FakeLiving victim = killedBy(zombie(2.5D), player);
+    victim.setAttributeBase(Attributes.MAX_HEALTH, 4D);
+    victim.setLastDamage(new EngineLastDamage(DamageCause.ENTITY_ATTACK, player, 100D));
+    FakeLiving bystander = platform.world().add(zombie(8.5D));
+
+    adapt.post(new EntityDeathEvent(victim, player, player, player, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    platform.scheduler().advance(40);
+
+    assertThat(bystander.damageTaken()).isCloseTo(4D * nova.getConfig().lanceUnarmoredDamageMultiplier, within(1.0E-9D));
+  }
+
+  @Test
+  void aLanceNeverHitsHarderThanTheCap() {
+    mutate();
+    PlagueNova nova = learn(PlagueNova.class, 1);
+    nova.getConfig().novaRadiusBase = 1D;
+    nova.getConfig().novaRadiusPerLevel = 0D;
+    FakeLiving victim = killedBy(zombie(2.5D), player);
+    victim.setAttributeBase(Attributes.MAX_HEALTH, 100D);
+    victim.setLastDamage(new EngineLastDamage(DamageCause.ENTITY_ATTACK, player, 100D));
+    FakeLiving bystander = platform.world().add(zombie(8.5D));
+
+    adapt.post(new EntityDeathEvent(victim, player, player, player, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    platform.scheduler().advance(40);
+
+    assertThat(bystander.damageTaken()).isCloseTo(nova.getConfig().lanceMaxDamage, within(1.0E-9D));
   }
 
   @Test
@@ -552,6 +619,7 @@ class TragoulUpgradesRuntimeTest {
     };
     corpse.trait(EntityTrait.MONSTER);
     corpse.trait(EntityTrait.ENEMY);
+    corpse.setAttributeBase(Attributes.MAX_HEALTH, 20D);
     return corpse;
   }
 

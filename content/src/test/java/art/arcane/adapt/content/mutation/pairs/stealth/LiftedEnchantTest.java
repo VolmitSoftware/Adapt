@@ -69,6 +69,19 @@ class LiftedEnchantTest {
     assertThat(mob.equipment(EquipmentSlot.CHEST).enchantmentLevel(PROTECTION)).isEqualTo(3);
   }
 
+  @Test
+  void gearTheMobPickedUpIsLeftAlone() {
+    bench.ability("stealth", "enchanting", AbilitySlot.FIRST, 3);
+    PairTests.unseen(bench);
+    StealthPairMob mob = armored();
+    mob.setEquipmentDropChance(EquipmentSlot.CHEST, 2F);
+
+    bench.kit.hit(bench.player, mob, 1D, false);
+
+    assertThat(mob.equipment(EquipmentSlot.CHEST).enchantmentLevel(PROTECTION)).isEqualTo(3);
+    assertThat(bench.count(Id.minecraft("enchanted_book"))).isZero();
+  }
+
   private StealthPairMob armored() {
     StealthPairMob mob = PairTests.mob(bench);
     ItemRef chest = bench.platform.host().items().create(Id.minecraft("iron_chestplate"));

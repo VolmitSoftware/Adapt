@@ -83,11 +83,24 @@ class UnarmedDisarmTest {
   void ordinaryHeldGearIsKnockedLoose() {
     FakeLiving zombie = zombie();
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     adapt.post(punch(zombie));
 
     assertThat(platform.world().items()).hasSize(1);
     assertThat(zombie.equipment(EquipmentSlot.MAIN_HAND).type().isAir()).isTrue();
+  }
+
+  @Test
+  void aKnockedWeaponDropsOnlyAtTheMobsDropChance() {
+    FakeLiving drowned = zombie();
+    drowned.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("trident", 250));
+    drowned.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, Float.MIN_VALUE);
+
+    adapt.post(punch(drowned));
+
+    assertThat(platform.world().items()).isEmpty();
+    assertThat(drowned.equipment(EquipmentSlot.MAIN_HAND).type().isAir()).isTrue();
   }
 
   private FakeLiving zombie() {

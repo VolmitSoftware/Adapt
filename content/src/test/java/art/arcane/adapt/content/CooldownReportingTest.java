@@ -54,6 +54,7 @@ class CooldownReportingTest {
     exempt("adaptation/crafting/CraftingXP.java#cooldownMillis", "an xp award throttle");
     exempt("adaptation/discovery/DiscoveryInsight.java#xpCooldownMs", "an xp award throttle");
     exempt("adaptation/golemancy/FrostFrameRules.java#cooldownUntil", TARGET);
+    exempt("adaptation/nether/NetherStriderBond.java#rescueXpCooldownMillis", "an xp award throttle");
     exempt("adaptation/golemancy/GolemCopperFrame.java#overdriveCooldownSeconds", MINION);
     exempt("adaptation/golemancy/GolemFrostFrame.java#frostbitePerTargetCooldownMillis", TARGET);
     exempt("adaptation/golemancy/GolemRancherCore.java#husbandryCooldownMultiplier", MINION);

@@ -51,6 +51,7 @@ class PickpocketJabTest {
   void theTopLevelPocketsTheDisarmedSword() {
     learn(3);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 
@@ -62,6 +63,7 @@ class PickpocketJabTest {
   void anOffHandShieldIsPocketedToo() {
     learn(3);
     zombie.setEquipment(EquipmentSlot.OFF_HAND, FakeItem.of("shield"));
+    zombie.setEquipmentDropChance(EquipmentSlot.OFF_HAND, 1F);
 
     moves.finish(zombie, 1);
 
@@ -72,6 +74,7 @@ class PickpocketJabTest {
   void withoutTheAbilityTheSwordStaysOnTheGround() {
     bench.kit.mutate("unarmed", "stealth");
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 

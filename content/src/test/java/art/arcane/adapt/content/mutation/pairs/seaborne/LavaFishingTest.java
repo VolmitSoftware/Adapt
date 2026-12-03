@@ -47,6 +47,19 @@ class LavaFishingTest {
   }
 
   @Test
+  void aSecondCatchWaitsOutTheCooldown() {
+    LavaFishing ability = sea.ability(AbilitySlot.THIRD, 3, LavaFishing.class);
+    ability.getConfig().baseChance = 1D;
+    sea.bench.player.addEffect(EffectInstance.of(Id.minecraft("fire_resistance"), 600, 0));
+    int before = sea.bench.world.items().size();
+
+    reel();
+    reel();
+
+    assertThat(sea.bench.world.items()).hasSize(before + 1);
+  }
+
+  @Test
   void withoutFireResistanceNothingBites() {
     LavaFishing ability = sea.ability(AbilitySlot.THIRD, 3, LavaFishing.class);
     ability.getConfig().baseChance = 1D;

@@ -57,6 +57,31 @@ class PackCarrionTest {
   }
 
   @Test
+  void yourOwnKillSetsOffCorpseExplosion() {
+    pets.mutateOnly();
+    pets.upgrade("tragoul", PlagueNova.class, 1);
+    PetMob near = pets.enemy("zombie", 4.5D, 0.5D);
+
+    pets.ownKill(pets.enemy("zombie", 3.5D, 0.5D));
+    pets.bench.platform.scheduler().advance(5);
+
+    assertThat(near.health()).isLessThan(20D);
+  }
+
+  @Test
+  void aPetKillCreditedToYouDoesNotSetOffCorpseExplosionAgain() {
+    pets.mutateOnly();
+    pets.upgrade("tragoul", PlagueNova.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    PetMob near = pets.enemy("zombie", 4.5D, 0.5D);
+
+    pets.ownerCreditedKill(pets.enemy("zombie", 3.5D, 0.5D), wolf);
+    pets.bench.platform.scheduler().advance(5);
+
+    assertThat(near.health()).isEqualTo(20D);
+  }
+
+  @Test
   void withoutCorpseExplosionNothingBlasts() {
     pets.learn(3);
     PetMob wolf = pets.wolf(1.5D, 0.5D);

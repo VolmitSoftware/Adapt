@@ -4,10 +4,6 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptConfig.SqlSettings.Mode;
 import art.arcane.adapt.AdaptEnvironment;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -32,9 +28,8 @@ import java.util.UUID;
 /**
  * Moves every player profile into the store sql.mode selects before any player loads. The store last used is kept in
  * {@code <storage>/store}; a different selection is converted, read back and compared before it is committed, then the
- * old file store is moved to {@code archive/<store>-<time>/}. A MySQL source is never touched. A MySQL target keeps
- * every row whose profile was active at least as recently as the converted copy; a row it replaces is saved to
- * {@code archive/mysql-<time>-replaced/}. Any failure leaves the source and the marker as they were, and defaults loaded
+ * old file store is moved to {@code archive/<store>-<time>/}. A MySQL source is never touched. A MySQL target only
+ * gains the players it does not have yet; every existing network row is kept as it is. Any failure leaves the source and the marker as they were, and defaults loaded
  * in place of an unreadable adapt.toml never convert anything.
  */
 public final class StorageMigration {
@@ -97,7 +92,7 @@ public final class StorageMigration {
         target.archive(replaced);
       }
       created = target.archivable();
-      outcome = target.write(profiles, replaced);
+      outcome = target.write(profiles);
     } catch (IOException | SQLException | RuntimeException failure) {
       if (created) {
         try {
@@ -110,12 +105,8 @@ public final class StorageMigration {
     }
     int converted = profiles.size() - outcome.kept().size();
     if (!outcome.kept().isEmpty()) {
-      AdaptEnvironment.warn("Kept the " + target.name() + " profile of " + outcome.kept().size() + " players because it "
-          + "is not older than the " + source.name() + " copy: " + outcome.kept());
-    }
-    if (outcome.replaced() > 0) {
-      AdaptEnvironment.warn("Replaced " + outcome.replaced() + " older " + target.name() + " profiles; the replaced rows "
-          + "are in " + ARCHIVE + "/" + replaced.getFileName());
+      AdaptEnvironment.warn("Kept the existing " + target.name() + " profile of " + outcome.kept().size() + " players; "
+          + "their " + source.name() + " copy was not converted: " + outcome.kept());
     }
     if (source.archivable()) {
       source.archive(archive.resolve(source.name() + "-" + stamp));
@@ -240,9 +231,9 @@ public final class StorageMigration {
 
     /**
      * Writes {@code profiles} and reads every written one back before keeping it. A profile already present with a
-     * different value is replaced only when the new copy is more recent; the old one is saved in {@code replaced}.
+     * different value is never replaced; it is reported as kept.
      */
-    Outcome write(Map<UUID, String> profiles, Path replaced) throws IOException, SQLException;
+    Outcome write(Map<UUID, String> profiles) throws IOException, SQLException;
 
     void archive(Path into) throws IOException;
 
@@ -250,23 +241,7 @@ public final class StorageMigration {
     void discard() throws IOException;
   }
 
-  private record Outcome(List<UUID> kept, int replaced) {
-  }
-
-  /** When a profile was last in use: its newest login or logout time, or the minimum when unreadable. */
-  private static long lastActive(String profile) {
-    try {
-      JsonObject root = JsonParser.parseString(profile).getAsJsonObject();
-      return Math.max(time(root, "lastLogin"), time(root, "lastLogout"));
-    } catch (RuntimeException unreadable) {
-      return Long.MIN_VALUE;
-    }
-  }
-
-  private static long time(JsonObject root, String key) {
-    JsonElement value = root.get(key);
-    return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
-        ? value.getAsLong() : Long.MIN_VALUE;
+  private record Outcome(List<UUID> kept) {
   }
 
   private record JsonStore(Path folder) implements Store {
@@ -309,7 +284,7 @@ public final class StorageMigration {
     }
 
     @Override
-    public Outcome write(Map<UUID, String> profiles, Path replaced) throws IOException {
+    public Outcome write(Map<UUID, String> profiles) throws IOException {
       Files.createDirectories(folder);
       for (Map.Entry<UUID, String> profile : profiles.entrySet()) {
         Files.writeString(folder.resolve(profile.getKey() + JSON_SUFFIX), profile.getValue(), StandardCharsets.UTF_8);
@@ -320,7 +295,7 @@ public final class StorageMigration {
           throw new IOException("Profile " + profile.getKey() + " did not read back from " + name());
         }
       }
-      return new Outcome(List.of(), 0);
+      return new Outcome(List.of());
     }
 
     @Override
@@ -347,7 +322,6 @@ public final class StorageMigration {
     private static final String READ = "SELECT UUID, DATA FROM " + SqlDialect.TABLE_NAME;
     private static final String SELECT_ONE = "SELECT DATA FROM " + SqlDialect.TABLE_NAME + " WHERE UUID=?";
     private static final String INSERT = "INSERT INTO " + SqlDialect.TABLE_NAME + " (UUID, DATA) VALUES(?, ?)";
-    private static final String UPDATE = "UPDATE " + SqlDialect.TABLE_NAME + " SET DATA=? WHERE UUID=?";
 
     @Override
     public String name() {
@@ -377,16 +351,14 @@ public final class StorageMigration {
     }
 
     @Override
-    public Outcome write(Map<UUID, String> profiles, Path replaced) throws IOException, SQLException {
+    public Outcome write(Map<UUID, String> profiles) throws IOException, SQLException {
       try (Connection connection = open()) {
         connection.setAutoCommit(false);
         try (PreparedStatement select = connection.prepareStatement(SELECT_ONE + dialect.lockClause());
              PreparedStatement insert = connection.prepareStatement(INSERT);
-             PreparedStatement update = connection.prepareStatement(UPDATE);
              PreparedStatement fence = connection.prepareStatement(dialect.ensureFence())) {
           List<UUID> kept = new ArrayList<>();
           List<UUID> written = new ArrayList<>();
-          int replacedRows = 0;
           for (Map.Entry<UUID, String> profile : profiles.entrySet()) {
             String id = profile.getKey().toString();
             String existing = data(select, id);
@@ -396,23 +368,13 @@ public final class StorageMigration {
               insert.addBatch();
               written.add(profile.getKey());
             } else if (!existing.equals(profile.getValue())) {
-              if (lastActive(profile.getValue()) <= lastActive(existing)) {
-                kept.add(profile.getKey());
-                continue;
-              }
-              Files.createDirectories(replaced);
-              Files.writeString(replaced.resolve(id + JSON_SUFFIX), existing, StandardCharsets.UTF_8);
-              update.setString(1, profile.getValue());
-              update.setString(2, id);
-              update.addBatch();
-              written.add(profile.getKey());
-              replacedRows++;
+              kept.add(profile.getKey());
+              continue;
             }
             fence.setString(1, id);
             fence.addBatch();
           }
           insert.executeBatch();
-          update.executeBatch();
           fence.executeBatch();
           for (UUID id : written) {
             if (!profiles.get(id).equals(data(select, id.toString()))) {
@@ -420,7 +382,7 @@ public final class StorageMigration {
             }
           }
           connection.commit();
-          return new Outcome(List.copyOf(kept), replacedRows);
+          return new Outcome(List.copyOf(kept));
         } catch (IOException | SQLException | RuntimeException failure) {
           connection.rollback();
           throw failure;

@@ -13,6 +13,7 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulLances;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulNova;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulPlague;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulPreferences;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -125,6 +126,11 @@ public class PlagueNova extends SkillUpgrade<PlagueNova.Config> {
     }
 
     @Override
+    public double maxDamage() {
+      return getConfig().lanceMaxDamage;
+    }
+
+    @Override
     public double selfDamage(int level) {
       return Math.max(0D, getConfig().lanceSelfDamage);
     }
@@ -163,9 +169,14 @@ public class PlagueNova extends SkillUpgrade<PlagueNova.Config> {
   public void on(EntityDeathEvent e) {
     plague.spread(e);
     PlayerRef killer = e.entity().killer();
-    if (killer != null && !GolemKillCredit.isGolemKill(e.entity())) {
+    if (killer != null && !GolemKillCredit.isGolemKill(e.entity()) && !TamePets.isPetKill(e, killer)) {
       nova.request(killer, e.entity(), false);
     }
+  }
+
+  /** Bursts a nova from a corpse one of {@code owner}'s servants killed, tinted as a servant's. */
+  public void detonateServantKill(PlayerRef owner, LivingRef victim) {
+    nova.request(owner, victim, true);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -244,6 +255,8 @@ public class PlagueNova extends SkillUpgrade<PlagueNova.Config> {
     double lanceDamageMultiplier = 1.0;
     @ConfigDoc(value = "Lance damage multiplier while you wear no armor.", impact = "Higher values reward fighting unarmored; clamped to 10.")
     double lanceUnarmoredDamageMultiplier = 3.0;
+    @ConfigDoc(value = "Most damage one lance deals, after every multiplier.", impact = "Higher values let lances from heavy killing blows hit harder.")
+    double lanceMaxDamage = 24.0;
     @ConfigDoc(value = "Delay before a lance lands, in ticks.", impact = "Lower values make lances strike sooner; clamped to 1 to 40.")
     int lanceSeekerDelay = 10;
     @ConfigDoc(value = "Damage you take when a lance lands.", impact = "Higher values make lances cost more health.")

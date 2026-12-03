@@ -35,7 +35,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -49,6 +48,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -56,7 +56,9 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -66,7 +68,10 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   private static final int HARD_MAX_CANDIDATES_PER_ACTIVATION = 32;
   private static final int HARD_MAX_AFFECTED_PER_ACTIVATION = 16;
   private static final int HARD_MAX_TARGET_FX_PER_ACTIVATION = 12;
+  /** The dispatch id of each player's last hit that landed a bash. */
+  private static final Map<UUID, Long> LANDED = new ConcurrentHashMap<>();
   private final Cooldowns sprintTimestamps = cooldowns();
+  private final Cooldowns bashCooldowns = cooldowns();
 
   public BlockingBulwarkBash() {
     super(ID);
@@ -100,6 +105,17 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 
+  /** True when this hit by the striker landed a Bulwark Bash; valid from the MONITOR stage of the hit on. */
+  public static boolean landed(PlayerRef striker, EntityDamageByEntityEvent hit) {
+    Long dispatch = LANDED.get(striker.uuid());
+    return dispatch != null && dispatch == hit.dispatchId();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    LANDED.remove(e.player().uuid());
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSprintEvent e) {
     if (e.isSprinting()) {
@@ -128,6 +144,11 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     }
 
     int level = combat.level();
+    long cooldownMillis = getCooldownTicks(level) * 50L;
+    if (!bashCooldowns.isReady(p.uuid(), cooldownMillis)) {
+      return;
+    }
+
     double radius = getRange(level);
     Loc playerOrigin = p.location();
     Vec3 fallbackDirection = playerOrigin.direction().withY(0);
@@ -137,9 +158,8 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
         getStunTicks(level), getStunAmplifier(level), targetFxLimit > 0, p);
 
     e.setDamage(e.damage() + getBaseDamage(level));
-    int cooldownTicks = getCooldownTicks(level);
-    p.setCooldown(SHIELD, cooldownTicks);
-    HudStatus.cooldown(p, this, cooldownTicks * 50L);
+    bashCooldowns.mark(p.uuid(), cooldownMillis);
+    LANDED.put(p.uuid(), e.dispatchId());
     GuardFx.fire(p, BlockingDeclarations.KERNEL_BASH, level);
 
     List<LivingRef> candidates = collectCandidates(p, target, center, radius);

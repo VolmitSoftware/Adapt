@@ -127,13 +127,27 @@ class OrphansTest {
   void learningRecordsWhatTheLevelsCostAtTheAdaptationsOwnPrices() {
     Adaptation<?> builtIn = firstSwordsAdaptation();
     long cost = builtIn.getCostFor(2, 0);
+    profile.skill(SWORDS).setLevel(9);
+    profile.skill(SWORDS).addKnowledge(cost);
+    runtime.getData().setRegionPowerBonus(1);
 
-    assertThat(profile.learn(builtIn.getId(), 2, LearnOptions.forced().quietly()).status())
+    assertThat(profile.learn(builtIn.getId(), 2, LearnOptions.paying().quietly()).status())
         .isEqualTo(LearnResult.Status.LEARNED);
 
     assertThat(runtime.getData().getSkillLine("swords").getAdaptation(builtIn.getId().toString()).getKnowledge())
         .isEqualTo(cost)
         .isPositive();
+  }
+
+  @Test
+  void aForcedLearnRecordsNoRefundableKnowledge() {
+    Adaptation<?> builtIn = firstSwordsAdaptation();
+
+    assertThat(profile.learn(builtIn.getId(), 2, LearnOptions.forced().quietly()).status())
+        .isEqualTo(LearnResult.Status.LEARNED);
+
+    assertThat(runtime.getData().getSkillLine("swords").getAdaptation(builtIn.getId().toString()).getKnowledge())
+        .isZero();
   }
 
   @Test

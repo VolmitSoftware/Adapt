@@ -46,6 +46,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import art.arcane.adapt.platform.value.Loc;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -139,7 +140,7 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
       return;
     }
 
-    Id refund = pickRandom(materials);
+    Id refund = pickRefund(materials);
     if (refund == null) {
       return;
     }
@@ -177,26 +178,16 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
       if (materials.size() < 3 || ThreadLocalRandom.current().nextDouble() > getRefundChance(level)) {
         continue;
       }
-      Id refund = pickRandom(materials);
+      Id refund = pickRefund(materials);
       if (refund != null) {
         giveRefund(p, refund);
       }
     }
   }
 
-  private Id pickRandom(Set<Id> materials) {
-    if (materials.isEmpty()) {
-      return null;
-    }
-    int target = ThreadLocalRandom.current().nextInt(materials.size());
-    int index = 0;
-    for (Id material : materials) {
-      if (index == target) {
-        return material;
-      }
-      index++;
-    }
-    return null;
+  private Id pickRefund(Set<Id> materials) {
+    return RareIngredients.pick(new ArrayList<>(materials), getConfig().rareIngredients, getConfig().rareRefundChance,
+        ThreadLocalRandom.current());
   }
 
   private void giveRefund(PlayerRef p, Id refund) {
@@ -234,6 +225,10 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
     double refundChanceFactor = 0.5;
     @ConfigDoc(value = "Maximum refund chance at full level.", impact = "Higher values raise the ceiling on refund chance.")
     double refundChanceMax = 0.6;
+    @ConfigDoc(value = RareIngredients.DOC, impact = RareIngredients.IMPACT)
+    List<String> rareIngredients = new ArrayList<>(RareIngredients.DEFAULTS);
+    @ConfigDoc(value = "Chance a refund that lands on a rare ingredient hands it back; otherwise a common ingredient comes back instead.", impact = "Higher values return smithing templates, nether stars and other rare parts more often.")
+    double rareRefundChance = 0.02;
 
     public Config() {
       baseCost = 2;

@@ -9,6 +9,8 @@ import java.util.List;
 public final class AxePreferences {
   static final PlayerPreference<CommonPreferences.Toggle> LATCH = CommonPreferences.toggle("latched-run", key("latch"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("require-sneak", key("sneak"), CommonPreferences.Toggle.OFF);
+  /** Axe Chop's own sneak gate: on by default, so a plain click on a log strips it as vanilla does. */
+  static final PlayerPreference<CommonPreferences.Toggle> CHOP_SNEAK = CommonPreferences.toggle("require-sneak", key("sneak"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> IGNORE_PASSIVE = CommonPreferences.toggle("ignore-passive", key("ignore_passive"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> PLAYERS = CommonPreferences.toggle("player-targets", key("players"));
   public static final PlayerPreference<CommonPreferences.Scale> WORK = CommonPreferences.scale("work-limit", key("work"));

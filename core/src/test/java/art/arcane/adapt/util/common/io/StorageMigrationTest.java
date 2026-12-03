@@ -120,7 +120,7 @@ class StorageMigrationTest {
   }
 
   @Test
-  void mysqlTargetKeepsNewerRowsAndArchivesReplacedOnes() throws Exception {
+  void mysqlTargetOnlyInsertsMissingPlayers() throws Exception {
     String localFirst = profile(1_000L, "local");
     String localSecond = profile(5_000L, "local");
     String localThird = profile(2_000L, "local");
@@ -135,10 +135,13 @@ class StorageMigrationTest {
 
     StorageMigration.run(config(Mode.MYSQL), storage, network(network));
 
-    assertThat(rows(network)).isEqualTo(Map.of(FIRST, networkFirst, SECOND, localSecond, THIRD, localThird));
-    assertThat(only(storage.resolve("archive"), "mysql-").resolve(SECOND + ".json")).hasContent(networkSecond);
-    assertThat(only(storage.resolve("archive"), "json-").resolve("players").resolve(FIRST + ".json"))
-        .hasContent(localFirst);
+    assertThat(rows(network)).isEqualTo(Map.of(FIRST, networkFirst, SECOND, networkSecond, THIRD, localThird));
+    try (Stream<Path> archived = Files.list(storage.resolve("archive"))) {
+      assertThat(archived.map((Path entry) -> entry.getFileName().toString()))
+          .noneMatch((String name) -> name.startsWith("mysql-"));
+    }
+    assertThat(only(storage.resolve("archive"), "json-").resolve("players").resolve(SECOND + ".json"))
+        .hasContent(localSecond);
     assertThat(storage.resolve("store")).hasContent("MYSQL");
   }
 

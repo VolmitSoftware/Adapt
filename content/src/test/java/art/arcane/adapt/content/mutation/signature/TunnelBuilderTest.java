@@ -37,6 +37,7 @@ class TunnelBuilderTest {
   void start() {
     bench = new SignatureBench(data, List.of(SkillPickaxes.class, SkillArchitect.class));
     bench.player.holding(FakeItem.tool("diamond_pickaxe", 1561));
+    bench.player.setSneaking(true);
     bench.player.inventory().setOffHand(new FakeItem(BRICKS, 32));
     bench.player.inventory().setItem(20, new FakeItem(TORCH, 4));
     rock(2);

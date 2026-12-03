@@ -113,6 +113,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private final Cooldowns targetCheckThrottle = cooldowns();
   private final Map<UUID, TargetObservation> lastTargetObservations = playerState();
   private final Map<UUID, ItemScans> itemScans = playerState();
+  private final Map<UUID, OrbBurst> orbBursts = playerState();
   private int targetCursor;
 
 
@@ -319,7 +320,11 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   public void on(PlayerExpChangeEvent e) {
     shouldReturnForPlayer(e.player(), () -> {
       if (e.amount() > 0 && e.player().level() > 0) {
-        orbs.award(e.player(), e.amount());
+        int payable = orbBursts.computeIfAbsent(e.player().uuid(), (UUID id) -> new OrbBurst()).take(e.amount(),
+            System.currentTimeMillis(), getConfig().orbXpWindowSeconds * 1000L, getConfig().orbXpPerWindow);
+        if (payable > 0) {
+          orbs.award(e.player(), payable);
+        }
       }
     });
   }
@@ -716,6 +721,10 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     int containerRescanSeconds = 300;
     @ConfigDoc(value = "Milliseconds between checks of each player's own inventory for new item types, which catches items from commands, other plugins and any other route.", impact = "Lower values pay sooner but read player inventories more often.")
     long inventorySweepMillis = 1000;
+    @ConfigDoc(value = "Length of the rolling window, in seconds, over which vanilla experience pays Discovery XP up to orbXpPerWindow.", impact = "Longer windows clamp large experience dumps harder; shorter windows let them pay sooner again.")
+    int orbXpWindowSeconds = 60;
+    @ConfigDoc(value = "Most vanilla experience points that pay Discovery XP per player within one orbXpWindowSeconds window; points past it pay nothing. 0 removes the limit.", impact = "Higher values let larger bursts such as furnace and farm dumps pay; lower values clamp them sooner.")
+    int orbXpPerWindow = 250;
 
     public Config() {
     }

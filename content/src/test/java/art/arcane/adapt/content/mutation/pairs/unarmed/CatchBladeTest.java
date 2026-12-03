@@ -55,6 +55,7 @@ class CatchBladeTest {
   void theTopLevelCatchesTheSwordAndItsFirstHitExecutes() {
     learn(3);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 
@@ -69,6 +70,7 @@ class CatchBladeTest {
     learn(3);
     bench.adapt.post(new CreatureSpawnEvent(zombie, zombie.location(), CreatureSpawnEvent.Reason.SPAWNER));
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
     ItemEntityRef display = bench.world.dropItem(new Vec3(1.5D, SignatureBench.Y, 2.5D), FakeItem.of("iron_sword"));
     display.setPickupDelay(Short.MAX_VALUE);
 
@@ -82,6 +84,7 @@ class CatchBladeTest {
   void aShieldIsNotCaught() {
     learn(3);
     zombie.setEquipment(EquipmentSlot.OFF_HAND, FakeItem.of("shield"));
+    zombie.setEquipmentDropChance(EquipmentSlot.OFF_HAND, 1F);
 
     moves.finish(zombie, 1);
 

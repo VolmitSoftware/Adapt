@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.adaptation.crafting.RareIngredients;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -85,8 +86,17 @@ public final class FamiliarPattern extends PairAbility<FamiliarPattern.Config> {
       return Outcome.MISSED;
     }
     int refunds = byLevel(getConfig().refundByLevel, use.level());
+    boolean gave = false;
     for (int refund = 0; refund < refunds; refund++) {
-      Refunds.give(player, refundable.get(ThreadLocalRandom.current().nextInt(refundable.size())), 1);
+      Id material = RareIngredients.pick(refundable, getConfig().rareIngredients, getConfig().rareRefundChance,
+          ThreadLocalRandom.current());
+      if (material != null) {
+        Refunds.give(player, material, 1);
+        gave = true;
+      }
+    }
+    if (!gave) {
+      return Outcome.MISSED;
     }
     Loc chest = player.location().add(0, 1, 0);
     cue(chest, new FxCue(CraftingPairCues.FAMILIAR_REWIND, FxArgs.builder().vector("bench", Refunds.bench(player).position()
@@ -107,5 +117,9 @@ public final class FamiliarPattern extends PairAbility<FamiliarPattern.Config> {
     long[] windowMillisByLevel = {10_000L, 20_000L, 30_000L};
     @ConfigDoc(value = "Different materials a recipe needs before repeats refund, as Thrifty Hands asks.", impact = "Lower values let simple recipes refund too; below 3 can loop with storage blocks.")
     int minimumMaterials = 3;
+    @ConfigDoc(value = RareIngredients.DOC, impact = RareIngredients.IMPACT)
+    List<String> rareIngredients = new ArrayList<>(RareIngredients.DEFAULTS);
+    @ConfigDoc(value = "Chance a refund that lands on a rare ingredient hands it back; otherwise a common ingredient comes back instead.", impact = "Higher values return nether stars and other rare parts more often.")
+    double rareRefundChance = 0.02;
   }
 }

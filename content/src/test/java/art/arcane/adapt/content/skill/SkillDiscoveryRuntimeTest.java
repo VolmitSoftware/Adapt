@@ -2,12 +2,14 @@ package art.arcane.adapt.content.skill;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -102,6 +104,23 @@ class SkillDiscoveryRuntimeTest {
     assertThat(profile.getData().getStat("discovery.mobs")).isEqualTo(1D);
     assertThat(discovery.seeBiome(player, null)).isFalse();
     assertThat(profile.getData().getStat("discovery.biomes")).isZero();
+  }
+
+  @Test
+  void vanillaXpPastTheBurstCapPaysNoDiscoveryXp() {
+    player.setLevel(5);
+    PlayerSkillLine line = profile.getData().getSkillLine("discovery");
+    adapt.post(new PlayerExpChangeEvent(player, 250));
+    adapt.platform().scheduler().advance(2);
+    line.flushXpPool(null);
+    double capped = line.getXp();
+    assertThat(capped).isPositive();
+
+    adapt.post(new PlayerExpChangeEvent(player, 400));
+    adapt.platform().scheduler().advance(2);
+    line.flushXpPool(null);
+
+    assertThat(line.getXp()).isEqualTo(capped);
   }
 
   @Test

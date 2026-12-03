@@ -52,7 +52,7 @@ class HideWallTest {
     rig.bench.player.setSneaking(true);
     rig.bench.adapt.post(new PlayerToggleSneakEvent(rig.bench.player, true));
     EntityTargetEvent hunt = rig.bench.adapt.post(new EntityTargetEvent(hunter, rig.bench.player,
-        EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY));
+        EntityTargetEvent.Reason.CLOSEST_PLAYER));
     assertThat(hunt.isCancelled()).isTrue();
 
     rig.place(0, SignatureBench.Y + 1, 3, "stone");

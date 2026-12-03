@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModGravityPortTest {
@@ -32,14 +33,6 @@ class ModGravityPortTest {
         assertEquals(Face.N, worldDown(Turn.BEHIND, Face.S));
         assertEquals(Face.E, worldDown(Turn.LEFT, Face.S));
         assertEquals(Face.W, worldDown(Turn.RIGHT, Face.S));
-        assertEquals(Face.U, worldDown(Turn.FLIP, Face.S));
-    }
-
-    @Test
-    void flipKeepsTheFacingAxis() {
-        AxisPermutation flip = ModGravityPort.rotationTo(Face.U, Face.N);
-        assertEquals(Face.N, flip.face(Face.N));
-        assertEquals(Face.U, flip.face(Face.D));
     }
 
     @Test
@@ -58,6 +51,36 @@ class ModGravityPortTest {
     }
 
     @Test
+    void theTurnBackTowardTheWorldFloorIsHomeward() {
+        GravityFrame wall = GravityLedger.apply(GravityFrame.WORLD, GravityLedger.LOCAL, ModGravityPort.rotationTo(Face.S, Face.S));
+        assertTrue(ModGravityPort.homeward(wall, ModGravityPort.target(Turn.BEHIND, Face.S)));
+        assertFalse(ModGravityPort.homeward(wall, ModGravityPort.target(Turn.AHEAD, Face.S)));
+        assertFalse(ModGravityPort.homeward(wall, ModGravityPort.target(Turn.LEFT, Face.S)));
+        assertFalse(ModGravityPort.homeward(wall, ModGravityPort.target(Turn.RIGHT, Face.S)));
+    }
+
+    @Test
+    void everyShiftedFrameReachesWorldGravityWithArrowTurnsAlone() {
+        for (int index = 0; index < GravityRotations.COUNT; index++) {
+            GravityFrame frame = GravityRotations.frame(index);
+            if (frame.down() == Face.D) {
+                continue;
+            }
+            for (Face forward : new Face[]{Face.S, Face.W, Face.N, Face.E}) {
+                int homeward = homewardTurns(frame, forward);
+                if (frame.down() != Face.U) {
+                    assertEquals(1, homeward, "one arrow returns from " + frame.down() + " facing " + forward);
+                    continue;
+                }
+                assertEquals(0, homeward);
+                GravityFrame wall = GravityLedger.apply(frame, GravityLedger.LOCAL,
+                    ModGravityPort.rotationTo(ModGravityPort.target(Turn.AHEAD, forward), forward));
+                assertEquals(1, homewardTurns(wall, forward), "a wall turn then one arrow returns from the ceiling");
+            }
+        }
+    }
+
+    @Test
     void orientationRoundTripsEveryFrame() {
         for (int index = 0; index < GravityRotations.COUNT; index++) {
             GravityFrame frame = GravityRotations.frame(index);
@@ -72,9 +95,19 @@ class ModGravityPortTest {
 
     @Test
     void gravityActIsAPressThenARelease() {
-        Id flip = Id.adapt("architect/gravity_flip");
-        List<MotionFrame.KeyAct> keys = ModGravityPort.tap(new MotionFrame.GravityAct(flip, 0));
-        assertEquals(List.of(new MotionFrame.KeyAct(flip, true, false), new MotionFrame.KeyAct(flip, false, false)), keys);
+        Id ahead = Id.adapt("architect/gravity_ahead");
+        List<MotionFrame.KeyAct> keys = ModGravityPort.tap(new MotionFrame.GravityAct(ahead, 0));
+        assertEquals(List.of(new MotionFrame.KeyAct(ahead, true, false), new MotionFrame.KeyAct(ahead, false, false)), keys);
+    }
+
+    private static int homewardTurns(GravityFrame frame, Face forward) {
+        int count = 0;
+        for (Turn turn : Turn.values()) {
+            if (ModGravityPort.homeward(frame, ModGravityPort.target(turn, forward))) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static Face worldDown(Turn turn, Face forward) {

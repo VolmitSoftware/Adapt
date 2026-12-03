@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.adaptation;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationRequirement;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.value.Id;
 
@@ -69,7 +70,8 @@ public final class AdaptationRequirements {
     return brokenDependents(adaptation, data, learnedLevel(adaptation, data), targetLevel);
   }
 
-  public static void forfeitLevels(List<Lowering> lowered, PlayerData data, String playerName) {
+  /** Clears the receipts of lowered levels and removes the dependents they break, refunding those when asked. */
+  public static void forfeitLevels(List<Lowering> lowered, PlayerData data, String playerName, boolean refund) {
     for (Lowering lowering : lowered) {
       clearReceipts(lowering.adaptation(), data, learnedLevel(lowering.adaptation(), data), lowering.previousLevel());
     }
@@ -79,7 +81,7 @@ public final class AdaptationRequirements {
       Lowering current = pending.poll();
       int currentLevel = learnedLevel(current.adaptation(), data);
       for (Adaptation<?> dependent : brokenDependents(current.adaptation(), data, current.previousLevel(), currentLevel)) {
-        pending.add(remove(dependent, data, current, currentLevel, playerName));
+        pending.add(remove(dependent, data, current, currentLevel, playerName, refund));
       }
     }
   }
@@ -177,10 +179,16 @@ public final class AdaptationRequirements {
       PlayerData data,
       Lowering cause,
       int causeLevel,
-      String playerName
+      String playerName,
+      boolean refund
   ) {
     int previousLevel = learnedLevel(dependent, data);
-    data.getSkillLineNullable(SkillHost.lineKey(dependent.getSkill())).setAdaptation(dependent, 0);
+    PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(dependent.getSkill()));
+    if (refund) {
+      AdaptationLearningTransaction.refundRemoved(dependent, line, SkillUpgrades.keptFloor(dependent, data),
+          data.ownerPlayer());
+    }
+    line.setAdaptation(dependent, 0);
     clearReceipts(dependent, data, 0, previousLevel);
     AdaptLog.info("Removed " + dependent.getId().toString() + " level " + previousLevel + " from " + playerName
         + " because " + cause.adaptation().getId().toString() + " dropped from level " + cause.previousLevel()

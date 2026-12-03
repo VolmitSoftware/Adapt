@@ -21,7 +21,10 @@ public final class LearnOptions {
     return PAYING;
   }
 
-  /** What an admin command does: free, with no power limit and no permanence; requirements still apply. */
+  /**
+   * What an admin command does: free, with no power limit and no permanence; requirements still apply. The levels it
+   * grants refund nothing when they are unlearned later.
+   */
   public static LearnOptions forced() {
     return FORCED;
   }

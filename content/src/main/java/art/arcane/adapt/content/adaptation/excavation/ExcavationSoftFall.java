@@ -51,11 +51,12 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Set;
+import java.util.List;
 
 public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Config> {
   public static final Id ID = Id.adapt("excavation/soft_fall");
-  private static final Set<String> SOFT_GROUND = Set.of("dirt", "grass_block", "coarse_dirt", "rooted_dirt", "podzol",
+  /** Fixed order: Buried Alive's block journal saves indexes into it, so only append. */
+  private static final List<String> SOFT_GROUND = List.of("dirt", "grass_block", "coarse_dirt", "rooted_dirt", "podzol",
       "mycelium", "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud", "muddy_mangrove_roots",
       "soul_sand", "soul_soil", "snow", "snow_block");
 
@@ -158,6 +159,11 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
         .cullRadius(20)
         .frame((fx, tick, progress) -> fx.sound(Sounds.BLOCK_WOOL_FALL, 0.5f, 1.2f))
         .start();
+  }
+
+  /** Soft ground type paths, in their fixed order. */
+  public static List<String> softGround() {
+    return SOFT_GROUND;
   }
 
   /** Whether {@code type} is soft diggable ground that cushions a landing. */

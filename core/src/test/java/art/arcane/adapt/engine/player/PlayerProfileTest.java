@@ -274,7 +274,7 @@ class PlayerProfileTest {
 
     LearnResult result = profile.unlearn(adaptation.getId(), 0, LearnOptions.paying().quietly());
 
-    long refund = AdaptationHost.refundCostFor(adaptation, 0, 2);
+    long refund = AdaptationHost.refundCostFor(adaptation, null, 0, 2);
     assertThat(result).isEqualTo(new EngineLearnResult(LearnResult.Status.UNLEARNED, 2, 0, refund));
     AdaptationUnlearnEvent event = only(AdaptationUnlearnEvent.class);
     assertThat(event.fromLevel()).isEqualTo(2);

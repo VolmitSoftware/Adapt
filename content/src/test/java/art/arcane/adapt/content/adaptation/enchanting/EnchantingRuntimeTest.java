@@ -12,6 +12,7 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -85,6 +86,31 @@ class EnchantingRuntimeTest {
     assertEquals(5D, profile.getData().getStat("enchanted.power"));
     assertEquals(1D, profile.getData().getStat("enchanting.high.level"));
     assertEquals(30D, profile.getData().getStat("enchanting.total.levels"));
+  }
+
+  @Test
+  void xpReturnNeverRefundsMoreThanTheEnchantCost() {
+    learn(EnchantingXPReturn.class, 7);
+    platform.world().set(3, 61, 3, "enchanting_table");
+    player.setLevel(1);
+
+    adapt.post(new EnchantItemEvent(player, platform.world().blockAt(3, 61, 3), FakeItem.of("wooden_shovel"), 0,
+        Map.of(Id.minecraft("efficiency"), 1), 1));
+
+    assertEquals(List.of(7), platform.world().experience());
+  }
+
+  @Test
+  void xpReturnPaysNothingInCreative() {
+    learn(EnchantingXPReturn.class, 7);
+    platform.world().set(3, 61, 3, "enchanting_table");
+    player.setLevel(30);
+    player.setGameMode(GameMode.CREATIVE);
+
+    adapt.post(new EnchantItemEvent(player, platform.world().blockAt(3, 61, 3), FakeItem.of("diamond_sword"), 2,
+        Map.of(SHARPNESS, 3), 30));
+
+    assertTrue(platform.world().experience().isEmpty());
   }
 
   @Test

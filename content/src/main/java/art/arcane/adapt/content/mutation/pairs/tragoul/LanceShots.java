@@ -5,9 +5,9 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLance;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulLances;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -47,11 +47,17 @@ final class LanceShots {
     return Math.max(1D, Math.min(HARD_MAX_RANGE, 5D + (4D * lanceLevel)));
   }
 
-  /** The killing blow's damage, tripled while the player wears no armor, as Corpse Lances deals it; 0 without one. */
+  /**
+   * The killing blow's damage up to the victim's max health, tripled while the player wears no armor and capped as
+   * Corpse Lances caps its own lance; 0 without one.
+   */
   static double damage(PlayerRef player, EntityDeathEvent death) {
-    LastDamage last = death.entity().lastDamage();
-    double killing = last == null ? 0D : Math.max(0D, last.finalDamage());
-    return Armor.isArmored(player) ? killing : killing * UNARMORED_MULTIPLIER;
+    TragoulLance lance = PairAbility.owned(TragoulLance.ID, TragoulLance.class);
+    if (lance == null) {
+      return 0D;
+    }
+    double killing = TragoulLances.killingBlow(death.entity(), death.entity().lastDamage());
+    return Math.min(lance.getMaxLanceDamage(), Armor.isArmored(player) ? killing : killing * UNARMORED_MULTIPLIER);
   }
 
   /** The nearest mob around {@code from} the player may strike that passes {@code accept}, or null. */

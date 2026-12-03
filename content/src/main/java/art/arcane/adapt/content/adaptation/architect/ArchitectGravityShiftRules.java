@@ -10,34 +10,10 @@ import org.jetbrains.annotations.Nullable;
 final class ArchitectGravityShiftRules {
   static final int MAX_LEVEL = 3;
 
-  /** What one gravity key asks for. */
-  enum Action {
-    TURN, FLIP, FACE_PICK, HOME, STEP_BACK
-  }
-
   private ArchitectGravityShiftRules() {
   }
 
-  static @Nullable Action action(Binding binding) {
-    if (binding.equals(GravityDeclarations.FLIP)) {
-      return Action.FLIP;
-    }
-    if (binding.equals(GravityDeclarations.HOME)) {
-      return Action.HOME;
-    }
-    if (binding.equals(GravityDeclarations.STEP_BACK)) {
-      return Action.STEP_BACK;
-    }
-    if (binding.equals(GravityDeclarations.FACE_PICK)) {
-      return Action.FACE_PICK;
-    }
-    return turn(binding) == null ? null : Action.TURN;
-  }
-
   static @Nullable Turn turn(Binding binding) {
-    if (binding.equals(GravityDeclarations.FLIP)) {
-      return Turn.FLIP;
-    }
     if (binding.equals(GravityDeclarations.AHEAD)) {
       return Turn.AHEAD;
     }
@@ -51,15 +27,6 @@ final class ArchitectGravityShiftRules {
       return Turn.RIGHT;
     }
     return null;
-  }
-
-  /** Level 1 turns onto walls, level 2 adds the flip, level 3 adds Face Pick; the way back is always open. */
-  static boolean allowed(Action action, int level) {
-    return switch (action) {
-      case HOME, STEP_BACK, TURN -> level >= 1;
-      case FLIP -> level >= 2;
-      case FACE_PICK -> level >= 3;
-    };
   }
 
   /** How far a solid face in the new down direction may be; 0 needs none. */
@@ -77,7 +44,7 @@ final class ArchitectGravityShiftRules {
     return level >= 2 ? two : one;
   }
 
-  /** A negative budget setting means no limit: the player stays off world gravity until something sends them home. */
+  /** A negative budget setting means no limit: the player stays off world gravity until they turn back or something sends them home. */
   static boolean unlimited(double budgetSeconds) {
     return budgetSeconds < 0.0D;
   }

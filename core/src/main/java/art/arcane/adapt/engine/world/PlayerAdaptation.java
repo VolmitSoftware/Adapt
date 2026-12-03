@@ -22,6 +22,8 @@ import art.arcane.volmlib.util.collection.KMap;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.TreeSet;
+
 @Getter
 @Setter
 public class PlayerAdaptation {
@@ -35,6 +37,29 @@ public class PlayerAdaptation {
    * an orphan refund stays exact after the adaptation's provider is gone.
    */
   private long knowledge;
+  /** Levels given without paying (admin, API or debug-mode learns); unlearning them refunds nothing. Null when none. */
+  private TreeSet<Integer> grantedLevels;
+
+  public boolean isGrantedLevel(int level) {
+    return grantedLevels != null && grantedLevels.contains(level);
+  }
+
+  /** Marks levels {@code fromLevel + 1} to {@code toLevel} as granted or as paid. */
+  public void markGranted(int fromLevel, int toLevel, boolean granted) {
+    for (int level = fromLevel + 1; level <= toLevel; level++) {
+      if (granted) {
+        if (grantedLevels == null) {
+          grantedLevels = new TreeSet<>();
+        }
+        grantedLevels.add(level);
+      } else if (grantedLevels != null) {
+        grantedLevels.remove(level);
+      }
+    }
+    if (grantedLevels != null && grantedLevels.isEmpty()) {
+      grantedLevels = null;
+    }
+  }
 
   public boolean isRegionGranted() {
     Object marker = storage.get(REGION_GRANTED_KEY);

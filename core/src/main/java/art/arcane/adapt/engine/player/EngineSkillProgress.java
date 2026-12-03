@@ -203,7 +203,7 @@ public final class EngineSkillProgress implements SkillProgress {
       stored.setLevel(Math.max(stored.getLevel() - levels, 0));
     }
     PlayerData data = profile.data();
-    AdaptationRequirements.forfeitLevels(lowered, data, profile.player().name());
+    AdaptationRequirements.forfeitLevels(lowered, data, profile.player().name(), false);
     ComponentSupport.recalcTotalExp(profile.player());
     data.pruneAdaptationsForPowerBudget();
   }

@@ -16,19 +16,15 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 
-/** What Gravity Shift declares: its eight bindings, its cues and its kernel hooks. */
+/** What Gravity Shift declares: its four bindings, its cues and its kernel hooks. */
 public final class GravityDeclarations {
   public static final Id CATEGORY = Id.adapt("architect");
   public static final Id OWNER = Id.adapt("architect/gravity_shift");
-  public static final Binding FLIP = binding("gravity_flip", KeyDefault.of("key.keyboard.unknown"));
-  public static final Binding HOME = binding("gravity_home", KeyDefault.of("key.keyboard.unknown"));
-  public static final Binding STEP_BACK = binding("gravity_step_back", KeyDefault.of("key.keyboard.unknown"));
-  public static final Binding FACE_PICK = binding("gravity_face_pick", KeyDefault.of("key.keyboard.unknown"));
   public static final Binding AHEAD = binding("gravity_ahead", KeyDefault.shift("key.keyboard.up"));
   public static final Binding BEHIND = binding("gravity_behind", KeyDefault.shift("key.keyboard.down"));
   public static final Binding LEFT = binding("gravity_left", KeyDefault.shift("key.keyboard.left"));
   public static final Binding RIGHT = binding("gravity_right", KeyDefault.shift("key.keyboard.right"));
-  public static final List<Binding> BINDINGS = List.of(FLIP, HOME, STEP_BACK, FACE_PICK, AHEAD, BEHIND, LEFT, RIGHT);
+  public static final List<Binding> BINDINGS = List.of(AHEAD, BEHIND, LEFT, RIGHT);
 
   public static final Id CUE_TURN = Id.adapt("architect/gravity_turn");
   public static final Id CUE_REFUSE = Id.adapt("architect/gravity_refuse");

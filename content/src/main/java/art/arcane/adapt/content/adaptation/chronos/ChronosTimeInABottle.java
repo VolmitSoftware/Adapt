@@ -262,6 +262,8 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     double chargePerSecond = 0.1;
     @ConfigDoc(value = "Controls Charge Per Second Per Level for the Chronos Time In ABottle adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double chargePerSecondPerLevel = 0.02;
+    @ConfigDoc(value = "Lets every carried bottle charge each second instead of only the first one that is not full.", impact = "True multiplies stored time by the number of bottles carried.")
+    boolean chargeAllCarriedBottles = false;
     @ConfigDoc(value = "Maximum learned players processed in one bottle charge pass.", impact = "Higher values refresh more inventories immediately; lower values spread owner-thread inventory work across passes.")
     int maxPlayersPerPass = 32;
     @ConfigDoc(value = "Controls Base Cook Ticks Per Stored Second for the Chronos Time In ABottle adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

@@ -124,6 +124,19 @@ class SeepingSplashTest {
   }
 
   @Test
+  void theThrowerStandingAtTheWallIsLeftAlone() {
+    bench.ability("brewing", "architect", AbilitySlot.FIRST, 1);
+    for (int x = 2; x <= 9; x++) {
+      place(x, SignatureBench.Y, 3, "stone");
+    }
+    bench.player.moveTo(new Loc(bench.world, 9.5D, SignatureBench.Y, 4.5D));
+
+    hit(bench.world.blockAt(2, SignatureBench.Y, 3), BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"));
+
+    assertThat(bench.player.effect(BrewTestKit.POISON)).isNull();
+  }
+
+  @Test
   void harmingCarriedThroughTheWallIsDealtByTheThrower() {
     Id harming = Id.minecraft("instant_damage");
     bench.platform.host().effect(harming, EffectCategory.HARMFUL, true);

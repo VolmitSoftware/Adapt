@@ -9,7 +9,9 @@ import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.engine.world.PlayerAdaptation;
 import art.arcane.adapt.engine.world.PlayerData;
+import art.arcane.adapt.engine.world.PlayerSkillLine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +30,10 @@ public final class SpendViews {
     List<SpendView> spends = new ArrayList<>();
     for (PlayerData.HeldAdaptation held : data.heldAdaptations()) {
       int floor = SkillUpgrades.keptFloor(held.adaptation(), data);
+      PlayerSkillLine line = data.getSkillLineNullable(held.line());
+      PlayerAdaptation stored = line == null ? null : line.getAdaptation(held.adaptation().getId().toString());
       spends.add(new SpendView(held.line(), held.adaptation().getId().toString(), held.level(),
-          AdaptationHost.refundCostFor(held.adaptation(), floor, held.level()), 1, SpendView.Source.LEARNED));
+          AdaptationHost.refundCostFor(held.adaptation(), stored, floor, held.level()), 1, SpendView.Source.LEARNED));
     }
     for (SkillPair mutation : data.getMutations()) {
       MutatedSkill mutated = registry.getMutatedSkill(mutation);

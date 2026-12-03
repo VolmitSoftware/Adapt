@@ -21,10 +21,9 @@ package art.arcane.adapt.content.adaptation.sword;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -41,11 +40,11 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -65,11 +64,11 @@ import art.arcane.adapt.api.declare.Declarations;
 public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitual.Config> {
   public static final Id ID = Id.adapt("sword/whetstone_ritual");
   private static final Rgb SPARK = Rgb.of(0xFFE08A);
-  public static final String SHARP_SLOT = "sharp";
   private static final double STRENGTH_DAMAGE_PER_TIER = 3.0D;
   private static final Id GRINDSTONE = Id.minecraft("grindstone");
   public final Cooldowns ritualCooldown = cooldowns();
   public final Map<UUID, Long> sharpUntil = playerState();
+  private final Map<UUID, Sharpness> sharpness = playerState();
 
   public SwordsWhetstoneRitual() {
     super(ID);
@@ -94,7 +93,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     if (getActiveLevel(player.player()) <= 0) {
-      AdaptAttributeService.get().removeAll(player.player(), getId().toString());
+      sharpness.remove(player.player().uuid());
     }
   }
 
@@ -169,13 +168,30 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     ritualCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
 
     sharpUntil.put(p.uuid(), System.currentTimeMillis() + (duration * 50L));
-    AdaptAttributeService.get().applyTimed(p, getId().toString(), SHARP_SLOT, Attributes.ATTACK_DAMAGE, sharpnessDamage(getBuffStrength(level)), AttributeOperation.ADD_VALUE, duration);
+    sharpen(p, sharpnessDamage(getBuffStrength(level)), duration);
     HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), duration * 50L);
 
     ritualFx(p, level);
     glint(p, (int) duration, 0);
     xp(p, getConfig().skillXpOnRitual);
     addStat(p, "swords.whetstone-ritual.rituals", 1);
+  }
+
+  /** Gives the player's sword hits {@code damage} extra for {@code ticks}, replacing any sharpness running now. */
+  public void sharpen(PlayerRef p, double damage, int ticks) {
+    sharpness.put(p.uuid(), new Sharpness(damage, System.currentTimeMillis() + (Math.max(1, ticks) * 50L)));
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityDamageByEntityEvent e) {
+    Adaptation.AttackContext attack = resolveAttackContext(e, ItemKinds::isSword);
+    if (attack == null) {
+      return;
+    }
+    Sharpness sharp = sharpness.get(attack.attacker().uuid());
+    if (sharp != null && sharp.until() > System.currentTimeMillis()) {
+      e.setDamage(e.damage() + sharp.damage());
+    }
   }
 
   /** Whether the player's ritual sharpness is still running. */
@@ -281,5 +297,8 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
       maxLevel = 3;
       initialCost = 1;
     }
+  }
+
+  private record Sharpness(double damage, long until) {
   }
 }

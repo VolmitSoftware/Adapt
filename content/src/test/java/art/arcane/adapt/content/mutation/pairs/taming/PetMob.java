@@ -17,6 +17,7 @@ final class PetMob extends FakeLiving implements MobRef {
   private LivingRef target;
   private Loc pathedTo;
   private MobGoalsRef goals;
+  private PlayerRef killer;
 
   PetMob(Id type, Loc at) {
     super(type, at);
@@ -43,6 +44,16 @@ final class PetMob extends FakeLiving implements MobRef {
 
   Loc pathedTo() {
     return pathedTo;
+  }
+
+  /** Names {@code player} as this mob's killer, as the server does for its owner's pet kill or their own. */
+  void creditKillTo(PlayerRef player) {
+    killer = player;
+  }
+
+  @Override
+  public PlayerRef killer() {
+    return killer;
   }
 
   @Override

@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.text.MessageBundle;
 import art.arcane.adapt.content.declare.GravityDeclarations;
 import art.arcane.adapt.content.declare.SharedDeclarations;
+import art.arcane.adapt.content.adaptation.discovery.KeenEyeGlimmers;
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemancyLifecycle;
 import art.arcane.adapt.content.golem.command.GolemCommand;
@@ -166,6 +167,7 @@ public final class BuiltinAddon implements AdaptAddon {
     }
     BuiltinPairs.register(registrar);
     GolemRoster.declare(registrar);
+    KeenEyeGlimmers.declare(registrar);
     NodeCodec.declare(registrar);
     PlinthSlotCodec.declare(registrar);
     registrar.item(MergedItems.OMNI_TOOL);

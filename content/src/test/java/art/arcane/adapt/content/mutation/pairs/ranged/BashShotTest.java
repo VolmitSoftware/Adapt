@@ -86,6 +86,6 @@ class BashShotTest {
     bench.kit.hit(bench.player, zombie, 4D, true);
     bench.player.setOnGround(true);
     bench.player.setSprinting(false);
-    assertThat(bench.player.hasCooldown(ArrowShots.SHIELD)).isTrue();
+    assertThat(bench.player.hasCooldown(ArrowShots.SHIELD)).isFalse();
   }
 }

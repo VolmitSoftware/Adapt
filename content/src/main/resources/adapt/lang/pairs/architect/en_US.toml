@@ -146,7 +146,7 @@ lore3 = "Share of damage healed"
 
 [mutated.signature.architect.tragoul.second]
 name = "Marrow Masonry"
-description = "When Magic Foundation runs out and leaves you over the drop, it keeps going on your health and lays bone blocks instead."
+description = "When Magic Foundation runs out and leaves you over the drop, it keeps going on your health and lays bone blocks instead. It lays only a limited number every few minutes."
 lore1 = "Bone blocks per half heart"
 lore2 = "Hearts left when it stops"
 

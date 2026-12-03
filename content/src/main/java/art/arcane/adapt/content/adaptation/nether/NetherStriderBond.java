@@ -259,7 +259,11 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
 
       p.setFallDistance(0F);
       addStat(p, "nether.strider-bond.lava-rescues", 1);
-      xp(p, getConfig().xpPerRescue);
+      long now = System.currentTimeMillis();
+      if (getStorageLong(p, "striderBondRescueXpNext", 0L) <= now) {
+        setStorage(p, "striderBondRescueXpNext", now + getConfig().rescueXpCooldownMillis);
+        xp(p, getConfig().xpPerRescue);
+      }
       cue(p.location(), FxCue.of(NetherDeclarations.Cues.RESCUE), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
           (FxEmitter fx) -> {
             Looks.waveRig(this, p.location(), 0.4D, 1.6D, 12, new Rgb(230, 230, 234), FxKind.AESTHETIC, p);
@@ -435,6 +439,8 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
     long xpIntervalMillis = 1500;
     @ConfigDoc(value = "Controls Xp Per Rescue for the Nether Strider Bond adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerRescue = 30;
+    @ConfigDoc(value = "Milliseconds after a paid lava rescue before another rescue pays XP again; the rescue itself always happens.", impact = "Higher values stop mount-and-dismount loops from farming rescue XP.")
+    long rescueXpCooldownMillis = 60_000;
 
     public Config() {
       baseCost = 1;

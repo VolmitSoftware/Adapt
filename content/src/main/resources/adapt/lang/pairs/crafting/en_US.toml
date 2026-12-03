@@ -20,7 +20,7 @@ lore2 = "Time after the craft"
 
 [mutated.signature.crafting.chronos.third]
 name = "Familiar Pattern"
-description = "Crafting the same recipe again soon after hands some ingredients back. Each repeat refreshes the window."
+description = "Crafting the same recipe again soon after hands some ingredients back. Each repeat refreshes the window. Rare parts such as nether stars almost never come back."
 lore1 = "Ingredients back per repeat"
 lore2 = "Time to repeat the craft"
 

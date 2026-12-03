@@ -38,7 +38,9 @@ final class LevelLore {
     if (current >= level) {
       lines.add(C.GREEN + AdaptLanguage.text(GuiMessages.PACK_LEARNED));
       if (!adaptation.isPermanent() && !hardcore) {
-        int refund = AdaptationHost.refundCostFor(adaptation, level - 1, current);
+        PlayerSkillLine held = player.getSkillLine(SkillHost.lineKey(adaptation.getSkill()));
+        int refund = AdaptationHost.refundCostFor(adaptation,
+            held == null ? null : held.getAdaptation(adaptation.getId().toString()), level - 1, current);
         lines.add(C.GRAY + AdaptLanguage.text(GuiMessages.PACK_UNLEARN) + SEPARATOR
             + AdaptLanguage.text(GuiMessages.PACK_REFUND, trusted("refund", refund)));
         addLine(lines, AdaptationGuiSupport.powerLore(adaptation, player, current, level, powerCost, keptFloor));

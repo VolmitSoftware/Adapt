@@ -10,12 +10,11 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The eight gravity bindings with their Shift modifier. The key layer hands every gravity press here instead of
+ * The four gravity bindings with their Shift modifier. The key layer hands every gravity press here instead of
  * sending a {@code KeyAct}; the server decides and turns, and the frame arrives through the Optics sync.
  */
 public final class GravityClient {
-    private static final Set<String> PATHS = Set.of("architect/gravity_flip", "architect/gravity_home",
-        "architect/gravity_step_back", "architect/gravity_face_pick", "architect/gravity_ahead", "architect/gravity_behind",
+    private static final Set<String> PATHS = Set.of("architect/gravity_ahead", "architect/gravity_behind",
         "architect/gravity_left", "architect/gravity_right");
     private static volatile Consumer<MotionFrame.ToServer> sender = (MotionFrame.ToServer frame) -> {
     };
@@ -34,7 +33,7 @@ public final class GravityClient {
         sender = Objects.requireNonNull(frames, "frames");
     }
 
-    /** Whether {@code binding} is one of the eight gravity bindings this class takes. */
+    /** Whether {@code binding} is one of the four gravity bindings this class takes. */
     public static boolean handles(Id binding) {
         return Id.ADAPT.equals(binding.namespace()) && PATHS.contains(binding.path());
     }

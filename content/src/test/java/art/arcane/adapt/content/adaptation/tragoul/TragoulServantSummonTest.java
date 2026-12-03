@@ -82,6 +82,29 @@ class TragoulServantSummonTest {
   }
 
   @Test
+  void aSummonIntoAFreeSlotPaysXp() {
+    FakeWorld spawning = skeletonWorld();
+    player.moveTo(new Loc(spawning, 0.5D, 61D, 0.5D));
+
+    summonWithBones();
+
+    assertThat(pack.servants(player.uuid())).hasSize(1);
+    assertThat(xp()).isGreaterThan(0D);
+  }
+
+  @Test
+  void aSummonThatReplacesTheOldestServantPaysNoXp() {
+    FakeWorld spawning = skeletonWorld();
+    player.moveTo(new Loc(spawning, 0.5D, 61D, 0.5D));
+    ServantTestRaise.ServantTestMob oldest = ServantTestRaise.raise(pack, player, new Loc(spawning, 4.5D, 61D, 0.5D), 1200);
+
+    summonWithBones();
+
+    assertThat(pack.servants(player.uuid())).hasSize(1).doesNotContain(oldest);
+    assertThat(xp()).isZero();
+  }
+
+  @Test
   void aRaisedServantCannotPickUpItems() {
     FakeWorld spawning = spy(world);
     doAnswer(invocation -> {
@@ -100,6 +123,35 @@ class TragoulServantSummonTest {
 
     assertThat(servant).isNotNull();
     assertThat(servant.canPickupItems()).isFalse();
+  }
+
+  private void summonWithBones() {
+    ItemRef bone = platform.items().create(BONE, 16);
+    player.holding(bone);
+    player.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bone, null, null, null,
+        UseResult.DEFAULT, UseResult.DEFAULT));
+    platform.scheduler().advance(2);
+  }
+
+  private double xp() {
+    profile.getData().getSkillLine("tragoul").flushXpPool(null);
+    return profile.getData().getSkillLine("tragoul").getXp();
+  }
+
+  private FakeWorld skeletonWorld() {
+    FakeWorld spawning = spy(world);
+    doAnswer(invocation -> {
+      Loc at = invocation.getArgument(1);
+      ServantTestRaise.ServantTestMob mob = new ServantTestRaise.ServantTestMob(Id.minecraft("skeleton"),
+          new Loc(spawning, at.x(), at.y(), at.z()));
+      mob.trait(EntityTrait.MONSTER);
+      mob.trait(EntityTrait.UNDEAD);
+      Consumer<EntityRef> prepare = invocation.getArgument(2);
+      prepare.accept(mob);
+      return world.add(mob);
+    }).when(spawning).spawn(eq(Id.minecraft("skeleton")), any(Loc.class), any());
+    return spawning;
   }
 
   private int bones() {

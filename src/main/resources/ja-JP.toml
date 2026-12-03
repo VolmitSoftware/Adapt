@@ -3355,7 +3355,7 @@ lore3 = "オフハンドに石切台が必要"
 lore = ["必要時に携帯石切台を使用", "インベントリに石切台が必要", "オフハンドに石切台が必要"]
 
 [adapt.axe.chop]
-usage = "木の根元の原木を右クリック"
+usage = "スニークしながら木の根元の原木を右クリック"
 name = "斧で伐採"
 short_name = "伐採"
 description = "根元の原木から木全体を切り倒す。"
@@ -3534,7 +3534,8 @@ name = "鍛錬防御"
 description = "攻撃を防ぐと装備が鍛えられ、盾と防具の耐久値がわずかに回復することがある。"
 lore1 = "防御した攻撃ごとの修理確率"
 lore2 = "修復ごとの回復耐久値"
-lore = ["防御した攻撃ごとの修理確率", "修復ごとの回復耐久値"]
+lore3 = "攻撃1回の摩耗に対する最大回復割合"
+lore = ["防御した攻撃ごとの修理確率", "修復ごとの回復耐久値", "攻撃1回の摩耗に対する最大回復割合"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "盾持ちの決意"
@@ -3643,11 +3644,12 @@ max_stored_lore = "蓄積できる最大時間"
 
 [adapt.chronos.aberrant_touch]
 name = "異常な接触"
-description = "近接攻撃が満腹度と引き換えに鈍化を重ねる。PvPでは厳しい上限あり。5スタックで対象をその場に縛る。"
+description = "近接攻撃が満腹度と引き換えに鈍化を重ねる。PvPでは厳しい上限あり。5スタックでモブをその場に縛り、プレイヤーはより強く鈍化する。"
 lore1 = "近接攻撃で鈍足をスタック"
 lore2 = "モブへの鈍足の持続時間上限"
 lore3 = "プレイヤーへの鈍足の効果レベル上限"
-root_lore = "{stacks}スタックで対象を{seconds}秒間拘束"
+root_lore = "{stacks}スタックでモブを{seconds}秒間拘束"
+root_player_lore = "プレイヤーには代わりに鈍化{level}を{seconds}秒間与える"
 lore = ["近接攻撃で鈍足をスタック", "モブへの鈍足の持続時間上限", "プレイヤーへの鈍足の効果レベル上限"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["まとめてクラフトするとインベントリから同じ材料�
 
 [adapt.crafting.thrifty_hands]
 name = "倹約の手"
-description = "3種類以上の素材を使うクラフトで、材料が1単位戻ることがある。"
+description = "3種類以上の素材を使うクラフトで、材料が1単位戻ることがある。鍛冶型やネザースターなどの希少な材料はほとんど戻らない。"
 lore1 = "材料を1個返却する確率（異なる素材3種類以上）"
 lore = ["材料を1個返却する確率（異なる素材3種類以上）"]
 
@@ -4122,9 +4124,9 @@ lore = ["合計エンチャントレベルの上限", "エンチャントでき�
 [adapt.enchanting.return]
 name = "XP返還"
 description = "エンチャントを確定すると、一定間隔で上限付きのバニラの経験値オーブが戻る。"
-lore1 = "完了したエンチャントは待機時間後にXPを返還します"
-lore2 = "エンチャントごとの経験値ポイント"
-lore = ["完了したエンチャントは待機時間後にXPを返還します", "エンチャントごとの経験値ポイント"]
+lore1 = "サバイバルのエンチャントは待機時間後にバニラXPを返還します（消費した分を超えません）"
+lore2 = "エンチャントごとの最大経験値ポイント"
+lore = ["サバイバルのエンチャントは待機時間後にバニラXPを返還します（消費した分を超えません）", "エンチャントごとの最大経験値ポイント"]
 
 [adapt.enchanting.anvil_savant]
 name = "金床の達人"
@@ -5408,7 +5410,7 @@ lore = ["跡が残る秒数", "跡が見える距離(ブロック)", "跡を追�
 [adapt.hunter.snare_line]
 usage = "糸と鉄で罠をクラフトし、地面を右クリック"
 name = "拘束罠"
-description = "ハンターの罠を踏んだ敵対モブを短時間その場に縛りつける。"
+description = "ハンターの罠を踏んだ敵対モブを短時間その場に縛りつける。ボス、ウォーデン、エルダーガーディアンには効かない。"
 item = "狩人の罠"
 lore1 = "モブの拘束秒数"
 lore2 = "罠ごとの発動回数"
@@ -6012,8 +6014,8 @@ lore = ["パール、アイ、リフトの動作で耐性を得る", "ブリン�
 [adapt.rift.visage]
 name = "リフトヴィサージュ"
 description = "エンダーパールを持っている間、エンダーマンがおとなしくなる。"
-lore1 = "エンダーパールを所持しているとエンダーマンが敵対しなくなる。"
-lore = ["エンダーパールを所持しているとエンダーマンが敵対しなくなる。"]
+lore1 = "エンダーパールを所持しているとエンダーマンが敵対しなくなる。ただし攻撃すると反撃してくる。"
+lore = ["エンダーパールを所持しているとエンダーマンが敵対しなくなる。ただし攻撃すると反撃してくる。"]
 
 [adapt.rift.void_magnet]
 usage = "スニークしてアイテムを引き寄せる。"
@@ -6591,11 +6593,12 @@ lore = ["スニーク中はエンダーマンに無視される", "エンダー�
 
 [adapt.stealth.silent_step]
 name = "忍び足"
-description = "背後からの一撃、スリ、暗殺の土台となる隠密。スニーク、透明化、影の囮で見つからない状態を保つ。"
+description = "背後からの一撃、スリ、暗殺の土台となる隠密。スニーク、透明化、影の囮で見つからない状態を保つ。見つけたモブや攻撃したモブは反撃し、ボス、ウォーデン、ファントムには見破られる。"
 lore1 = "モブを振り切る範囲の追加"
 lore2 = "モブへの背後攻撃ボーナス"
 lore3 = "プレイヤーへの背後攻撃ボーナス"
-lore = ["モブを振り切る範囲の追加", "モブへの背後攻撃ボーナス", "プレイヤーへの背後攻撃ボーナス"]
+lore4 = "スニーク中に安全に落下できる追加ブロック数"
+lore = ["モブを振り切る範囲の追加", "モブへの背後攻撃ボーナス", "プレイヤーへの背後攻撃ボーナス", "スニーク中に安全に落下できる追加ブロック数"]
 
 [adapt.stealth.shadow_decoy]
 usage = "スニークをやめる。"
@@ -6743,9 +6746,9 @@ lore = ["追加ダメージ", "ダメージ軽減"]
 usage = "剣を持ってスニークしながら砥石を右クリック"
 name = "砥石の儀式"
 description = "耐久値と経験値レベルを使い、剣に一時的な鋭さの強化を研ぎ込む。"
-lore1 = "ダメージ増加レベル"
+lore1 = "剣での攻撃のボーナスダメージ"
 lore2 = "強化時間"
-lore = ["ダメージ増加レベル", "強化時間"]
+lore = ["剣での攻撃のボーナスダメージ", "強化時間"]
 
 [adapt.sword.crescent_guard]
 name = "三日月の守護"
@@ -6898,6 +6901,7 @@ lore1 = "とどめの一撃で追尾する屍槍を放ち、槍による連鎖�
 lore2 = "固定の体力コストはハート3個から1個まで下がり、通常のダメージ軽減が適用される"
 lore3 = "連鎖ごとの最大槍数: "
 max = "連鎖ごとの最大槍数: {level}"
+max_damage = "槍1本の最大ダメージ: {damage}"
 lore = ["とどめの一撃で追尾する屍槍を放ち、槍による連鎖討伐でも発動する", "固定の体力コストはハート3個から1個まで下がり、通常のダメージ軽減が適用される", "連鎖ごとの最大槍数: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "水中で呼吸し、霜のゴーレムを水ダメージから保護"
 swim = "水中移動効率：+{value}"
 channels = "チャンネルを最大{value}個選択"
 retry = "失敗した仕事の再試行間隔を{value}%短縮"
-yield = "対象となる作業のドロップが{value}%の確率で倍増"
+yield = "対象となる作業のドロップが{value}%の確率で倍増（エンチャント済みアイテムを除く）"
 weakness = "攻撃で弱体化{level}を{value}秒間付与"
 armor = "防御力：+{value}"
 toughness = "防具強度：+{value}"
@@ -9526,6 +9530,10 @@ description = ["醸造スキルの発動間のクールダウン。"]
 label = "スプラッシュ倍率"
 description = ["醸造スキルに適用する倍率。"]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "飲用時の効果量上限"
+description = ["飲用XPに数えるカスタム効果の量の上限。（増幅 + 1）× 秒数の合計。", "効果: 値を小さくすると、延長したポーションが通常のものより大幅に多く稼ぐのを防ぐ。"]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "プレイヤー設定"
 description = ["Chronosスキルの「プレイヤー設定」を制御する。"]
@@ -9633,6 +9641,10 @@ description = ["Chronosスキルの「移動速度上昇のポーションの逓
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "移動速度上昇のポーションのリセット期間"
 description = ["Chronosスキルの「移動速度上昇のポーションのリセット期間」を制御する。"]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "移動速度上昇ポーションの時計XP上限"
+description = ["時計が移動速度上昇ポーション1本のChronos XPを引き上げられる上限。", "効果: 時計がポーションのXPを下げることはない。値を小さくすると、時計を使ったポーション連打の稼ぎが減る。"]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "毎分の生存XP"
@@ -14250,6 +14262,10 @@ description = ["適応能力「鍛錬防御」に適用する倍率。"]
 label = "修理した耐久値ごとのXP"
 description = ["適応能力「鍛錬防御」のXP獲得量の調整。"]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "修復する摩耗の最大割合"
+description = ["防御した攻撃1回による盾の摩耗のうち、1回の鍛錬で回復できる最大割合。盾と防具で分け合う。", "効果: 値を上げると1回の攻撃ごとの修復量が増える。1以上では運の良い鍛錬が攻撃分をすべて打ち消す。"]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -14893,6 +14909,14 @@ description = ["適応能力「異常な接触」で使用する持続時間ま�
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "拘束の増幅"
 description = ["適応能力「異常な接触」の「拘束の増幅」を制御する。"]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "プレイヤーの拘束時間 (tick)"
+description = ["拘束の代わりにプレイヤーが受ける強い鈍化のtick数。", "効果: 値を大きくするとプレイヤーを長く足止めする。"]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "プレイヤーの拘束の増幅"
+description = ["拘束の代わりにプレイヤーが受ける鈍化の増幅。3で鈍化IV。", "効果: 値を大きくするとプレイヤーをより強く鈍化させる。10以上ではモブと同様に拘束する。"]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "スタックのリセット（ミリ秒）"
@@ -15878,6 +15902,10 @@ description = ["適応能力「時のボトル」の「毎秒のチャージ量�
 label = "レベルごとの毎秒チャージ量"
 description = ["適応能力「時のボトル」の「レベルごとの毎秒チャージ量」を制御する。"]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "所持しているすべてのボトルをチャージ"
+description = ["満タンでない最初の1本だけでなく、所持しているすべてのボトルを毎秒チャージする。", "効果: 有効にすると、蓄えられる時間が所持ボトル数の分だけ増える。"]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "1回あたりの最大プレイヤー数"
 description = ["1回のボトルのチャージ処理で処理する、習得済みのプレイヤーの最大数。", "効果: 値を大きくするとより多くのインベントリを即座に更新し、小さくすると所有スレッドのインベントリ処理を複数回に分散する。"]
@@ -16682,6 +16710,14 @@ description = ["レベル全体で追加される返還確率。", "効果: 値�
 label = "返還確率の最大値"
 description = ["最大レベルでの返還確率の上限。", "効果: 値を大きくすると、返還確率の上限が上がる。"]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "希少な材料"
+description = ["まれにしか返還されない材料。アイテムIDを使う。先頭の * は、残りの部分で終わる任意のIDに一致する。", "効果: 返還でほとんど戻ってほしくないアイテムを追加する。"]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "希少な材料の返還確率"
+description = ["返還が希少な材料に当たったとき、それが戻る確率。外れると代わりに一般的な材料が戻る。", "効果: 値を大きくすると、鍛冶型やネザースターなどの希少な材料がより頻繁に戻る。"]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -17233,6 +17269,10 @@ description = ["走査ごとに強調表示するコンテナの最大数。内�
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "走査間隔（ミリ秒）"
 description = ["1人のプレイヤーの視線走査の間隔（ミリ秒）。", "効果: 値を大きくすると走査の頻度が下がり、レイトレースの処理が減る。"]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "記憶するきらめきの上限"
+description = ["きらめきの節目に数えたチェストとスポナーを、プレイヤーごとに記憶する上限数。", "効果: 値を上げると再訪問が再び数えられにくくなるが、プレイヤーデータが大きくなる。"]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "プレイヤー設定"
@@ -25474,6 +25514,10 @@ description = ["適応能力「ストライダーの絆」のXP獲得量の調�
 label = "救助ごとのXP"
 description = ["適応能力「ストライダーの絆」のXP獲得量の調整。"]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "救助XPのクールダウン（ミリ秒）"
+description = ["XPを得た溶岩救助の後、次の救助で再びXPを得られるまでのミリ秒数。救助そのものは常に行われる。", "効果: 値を上げると、乗り降りの繰り返しで救助XPを稼ぐことを防ぐ。"]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -29238,6 +29282,14 @@ description = ["trueの場合、近くのすべてのモブ（友好的なもの
 label = "ターゲット除外の種類"
 description = ["隠密の標的化の抑制で無視されないエンティティの種類。", "効果: ここに一覧したモブは、隠密を使ってスニークしているプレイヤーを引き続き検知または標的にできる。"]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "レベルごとの安全落下ブロック数"
+description = ["忍び足のレベルごとに、スニーク中のプレイヤーがダメージなしで落下できる追加ブロック数。", "効果: 値を上げるとスニーク中の長い落下が和らぐ。"]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "反撃の記憶(ミリ秒)"
+description = ["プレイヤーに傷つけられたモブが、スニーク中のそのプレイヤーを標的にし続けられるミリ秒数。", "効果: 値を上げると攻撃されたモブが長く反撃する。"]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "脅威走査の間隔（ミリ秒）"
 description = ["スニーク中の、近くの脅威の把握のための走査の間隔（ミリ秒）。", "効果: 値を小さくすると脅威の発光が速く更新されるが、近くのエンティティの走査の頻度が増える。"]
@@ -32618,6 +32670,10 @@ description = ["最大レベルの屍槍が命中したときに術者が受け�
 label = "防具なしへのダメージ倍率"
 description = ["持ち主が防具を何も装備していないときに適用されるダメージの倍率。", "効果: 値を大きくすると、防具を装備せずに戦うことの報酬が増える。"]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "槍の最大ダメージ"
+description = ["すべての倍率を適用した後に槍1本が与える最大ダメージ。", "効果: 値を大きくすると、重いとどめの一撃から放たれる槍がより強く当たる。ペアの槍もこの上限から始まる。"]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "プレイヤー設定"
 description = ["この適応能力のプレイヤー設定に対するサーバーの既定値と許可する選択肢。", "効果: 登録された各項目は、他のプレイヤーの保存済みの選択を変えずにロックまたは制限できる。"]
@@ -32932,7 +32988,7 @@ description = ["従者が攻撃する敵対モブを走査する半径。上限�
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "召喚ごとのXP"
-description = ["従者を召喚するごとに付与されるXP。", "効果: 値を大きくすると、この適応能力によるスキルの成長が速くなる。"]
+description = ["空いている群れの枠に従者を召喚するごとに付与されるXP。最も古い従者を置き換える召喚では付与されない。", "効果: 値を大きくすると、この適応能力によるスキルの成長が速くなる。"]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "体力コストを有効化"
@@ -34715,7 +34771,7 @@ lore8 = "アンカーは次元を越えて使える"
 
 [adapt.upgrade.rift.voidborn]
 name = "虚空生まれ"
-description = "致死ダメージを受けると安全な場所へブリンクし、エンダーマンに無視され、浮遊を自在に操る。"
+description = "致死ダメージを受けると安全な場所へブリンクし、攻撃しない限りエンダーマンに無視され、浮遊を自在に操る。"
 lore1 = "脱出のクールダウン"
 lore2 = "脱出後の耐性の持続時間"
 lore3 = "浮遊解除のクールダウン"
@@ -34802,6 +34858,7 @@ spawner_mob = "モブ: {mob}"
 spawner_worn = "ツルハシの耐久値が{durability}必要"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "スニークしながら石、深層岩、黒曜石を採掘"
 name = "大地揺るがし"
 description = "石、深層岩、黒曜石を石の速さで3×3に掘り進み、探鉱者の爆薬で鉱石を爆破する。"
 lore1 = "掘削サイズ"
@@ -35430,8 +35487,7 @@ name = "土くれ投げ"
 description = "掘った柔らかいブロックを最も近い敵対モブへ投げつける。ドロップはあなたの元へ戻ってくる。"
 lore1 = "ダメージ倍率"
 lore2 = "投てき距離"
-lore3 = "投てきクールダウン"
-lore = ["ダメージ倍率", "投てき距離", "投てきクールダウン"]
+lore = ["ダメージ倍率", "投てき距離"]
 
 [adapt.pack]
 prompt = "Adapt ブックメニュー"
@@ -35851,7 +35907,7 @@ lore2 = "クラフトからの猶予時間"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "見慣れた型"
-description = "同じレシピを直後にもう一度クラフトすると、材料の一部が戻る。繰り返すたびに受付時間が更新される。"
+description = "同じレシピを直後にもう一度クラフトすると、材料の一部が戻る。繰り返すたびに受付時間が更新される。ネザースターなどの希少な材料はほとんど戻らない。"
 lore1 = "繰り返しごとに戻る材料"
 lore2 = "クラフトを繰り返せる時間"
 
@@ -37081,7 +37137,7 @@ lore3 = "回復するダメージの割合"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "骨髄の石工"
-description = "魔法の足場が尽きて落下しそうなとき、あなたの体力を使って続き、代わりに骨ブロックを敷く。"
+description = "魔法の足場が尽きて落下しそうなとき、あなたの体力を使って続き、代わりに骨ブロックを敷く。数分ごとに敷ける数には上限がある。"
 lore1 = "ハート半分あたりの骨ブロック数"
 lore2 = "止まるときの残りハート"
 
@@ -41577,7 +41633,7 @@ lore2 = "追加の追尾範囲"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "罠の矢"
-description = "矢が罠を運ぶ。当たったモブはその場で罠にかかり、外れると矢の着地点に罠が仕掛けられる。"
+description = "矢が罠を運ぶ。当たったモブはその場で罠にかかり、外れると矢の着地点に罠が仕掛けられる。ボス、ウォーデン、エルダーガーディアンには効かない。"
 lore1 = "捕まえておく時間"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "死の刻印の体力上限が引き上がる値"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "追跡者の助走"
-description = "見られずに当てた攻撃で、対象の捕食者の集中の上昇が途中から始まり血の跡も付くので、奇襲後の追撃は最初の一振りから強く当たる。"
+description = "見られずに当てた攻撃で、捕食者の集中の代わりとなる頂点捕食者の上昇が対象に途中から始まり血の跡も付くので、奇襲後の追撃は最初の一振りから強く当たる。"
 lore1 = "上昇の開始値(完全な上昇に対する割合)"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "ポーション時間の倍率"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "剥がしたエンチャント"
-description = "エンチャント装備を着ているか持っているモブに見られずに攻撃すると、最も高いエンチャントをインベントリの本に移し、モブのアイテムからは失われる。モブ1体につき1回。"
+description = "エンチャント装備を着ているか持っているモブに見られずに攻撃すると、最も高いエンチャントをインベントリの本に移し、モブのアイテムからは失われる。モブ1体につき1回。モブが拾った装備は対象外。"
 lore1 = "本で失われるエンチャントのレベル"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Adapt MOD が応答しなくなりました: {reason}。プレイを続�
 
 [adapt.architect.gravity_shift]
 unlimited = "ワールドの重力から外れても時間制限なし"
-usage = "シフトと矢印キー: 方向キーでその壁へ、上で天井へ反転、下で元に戻り、左で一つ前に戻る"
+usage = "シフトと矢印キーでその方向の壁へ。ワールドの床へ向く矢印で通常の重力に戻る"
 name = "重力シフト"
-description = "矢印キーで自分の重力を壁や天井へ向けます。Shift と矢印でその壁へ、上で天井へ反転、下で元に戻り、左で一つ前に戻ります。"
+description = "矢印キーで自分の重力を壁や天井へ向けます。Shift と矢印でその壁へ向き、ワールドの床へ向く矢印で通常の重力に戻ります。"
 lore1 = "世界の重力から外れる秒数"
 lore2 = "シフト後に許される落下ブロック数"
 lore3 = "3ブロック以内の壁へ向く"
-lore4 = "天井への反転を追加、8ブロック以内の面"
-lore5 = "面は不要、面の選択は16ブロックまで"
-lore = ["世界の重力から外れる秒数", "シフト後に許される落下ブロック数", "3ブロック以内の壁へ向く", "天井への反転を追加、8ブロック以内の面", "面は不要、面の選択は16ブロックまで"]
+lore4 = "8ブロック以内の面へ向ける"
+lore5 = "近くに面がなくても向きを変えられる"
+lore = ["世界の重力から外れる秒数", "シフト後に許される落下ブロック数", "3ブロック以内の壁へ向く", "8ブロック以内の面へ向ける", "近くに面がなくても向きを変えられる"]
 
 [adapt.skill.architect.group]
 building = "建築"

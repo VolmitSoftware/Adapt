@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The world pass on every loader: world layers add their gizmos and meshes before the level renderer finalizes the frame's gizmo set. */
+/** The world pass on every loader: world layers submit their meshes as the level renderer finishes collecting the frame. */
 @Mixin(LevelRenderer.class)
 public abstract class WorldLayerEvents {
     @Shadow
@@ -19,6 +19,6 @@ public abstract class WorldLayerEvents {
 
     @Inject(method = "finalizeGizmoCollection", at = @At("HEAD"))
     private void adapt$submitLayers(CallbackInfo callback) {
-        WorldSubmit.render((LevelRenderer) (Object) this, submitNodeStorage);
+        WorldSubmit.render(submitNodeStorage);
     }
 }

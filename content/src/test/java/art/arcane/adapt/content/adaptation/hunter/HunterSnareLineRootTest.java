@@ -1,11 +1,43 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HunterSnareLineRootTest {
+  @TempDir
+  Path data;
+
+  @Test
+  void snaresRootMonstersButNeverBosses() {
+    FakeWorld world = TestPlatform.builder(data).build().world();
+
+    assertTrue(HunterSnares.rootable(monster(world, "zombie")));
+    assertFalse(HunterSnares.rootable(monster(world, "warden")));
+    assertFalse(HunterSnares.rootable(monster(world, "elder_guardian")));
+    FakeLiving wither = monster(world, "wither");
+    wither.trait(EntityTrait.BOSS);
+    assertFalse(HunterSnares.rootable(wither));
+    assertFalse(HunterSnares.rootable(world.add(new FakeLiving(Id.minecraft("pig"), new Loc(world, 0D, 61D, 0D)))));
+  }
+
+  private static FakeLiving monster(FakeWorld world, String type) {
+    FakeLiving living = world.add(new FakeLiving(Id.minecraft(type), new Loc(world, 0D, 61D, 0D)));
+    living.trait(EntityTrait.MONSTER);
+    return living;
+  }
+
   @Test
   void rootScalarFullyStopsMovementAtDefaultAmplifier() {
     assertEquals(-1.0, HunterSnares.rootSpeedScalar(6));

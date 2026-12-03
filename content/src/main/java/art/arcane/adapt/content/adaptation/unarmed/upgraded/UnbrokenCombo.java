@@ -160,8 +160,8 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
   }
 
   /**
-   * Mobs drop what they hold, unless they were farmed, when it is only taken. Players never lose it: the item moves to
-   * a free slot of their own inventory, or swaps with the next hotbar slot.
+   * Mobs drop what they hold at their own death drop chance and never when farmed; otherwise it is only taken. Players
+   * never lose it: the item moves to a free slot of their own inventory, or swaps with the next hotbar slot.
    */
   private void disarm(PlayerRef p, LivingRef victim) {
     EquipmentSlot hand = UnarmedDisarm.heldSlot(victim);
@@ -176,7 +176,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
       return;
     }
     victim.setEquipment(hand, empty);
-    if (!Mutations.farmed(p, victim)) {
+    if (!Mutations.farmed(p, victim) && UnarmedDisarm.dropsTaken(victim, hand)) {
       ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0D, 0.4D, 0D).position(), held);
       dropped.setPickupDelay(getConfig().disarmPickupDelayTicks);
       UnarmedFx.flyTo(held, victim.eyeLocation(), dropped.location());

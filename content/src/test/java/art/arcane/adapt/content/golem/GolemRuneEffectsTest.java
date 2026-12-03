@@ -2,12 +2,14 @@ package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.DyeColor;
+import art.arcane.adapt.platform.value.Id;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -127,5 +129,23 @@ class GolemRuneEffectsTest {
     assertThat(huge.scale(Integer.MAX_VALUE)).isEqualTo(Integer.MAX_VALUE);
     assertThat(huge.scale(-5)).isEqualTo(Integer.MIN_VALUE);
     assertThat(huge.scale(3)).isEqualTo(Integer.MAX_VALUE);
+  }
+
+  @Test
+  void enchantedTreasureIsNeverCopied() {
+    ItemRef book = mock(ItemRef.class);
+    ItemRef bow = mock(ItemRef.class);
+    ItemRef cod = mock(ItemRef.class);
+    ItemRef extraCod = mock(ItemRef.class);
+    when(book.storedEnchantments()).thenReturn(Map.of(Id.minecraft("mending"), 1));
+    when(bow.enchantments()).thenReturn(Map.of(Id.minecraft("power"), 4));
+    when(cod.copy()).thenReturn(extraCod);
+    GolemRuneEffects entropy = new GolemRuneEffects(0D, 0, 1D, 1D);
+
+    List<ItemRef> drops = entropy.withBonusYield(GolemCoreType.ANGLER, List.of(book, bow, cod), () -> 0D);
+
+    assertThat(drops).containsExactly(book, bow, cod, extraCod);
+    verify(book, never()).copy();
+    verify(bow, never()).copy();
   }
 }

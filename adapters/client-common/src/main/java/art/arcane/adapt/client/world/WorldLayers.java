@@ -62,8 +62,14 @@ public final class WorldLayers {
             List<double[]> lines = new ArrayList<>(WorldLines.of(marks, WaveClient.rings()));
             EntityLines.add(lines, frame.partialTick());
             AimArc.add(lines, frame.partialTick());
-            WorldDraw.lines(frame, lines);
-            WorldDraw.meshes(frame, WorldMeshes.frame(frame.cameraX(), frame.cameraY(), frame.cameraZ(), frame.partialTick()));
+            List<WorldMeshes.Batch> batches = WorldMeshes.frame(frame.cameraX(), frame.cameraY(), frame.cameraZ(), frame.partialTick());
+            WorldMeshes.Batch ribbons = lines.isEmpty() ? null
+                    : LineRibbons.build(lines, frame.cameraX(), frame.cameraY(), frame.cameraZ(), WorldDraw.view());
+            if (ribbons != null) {
+                batches = new ArrayList<>(batches);
+                batches.add(ribbons);
+            }
+            WorldDraw.meshes(frame, batches);
         } catch (RuntimeException failure) {
             LOGGER.error("Adapt could not draw marks", failure);
         }

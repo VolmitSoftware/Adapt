@@ -3355,7 +3355,7 @@ lore3 = "Erfordert eine Steinsäge in deiner Zweithand"
 lore = ["Tragbare Steinsäge auf Abruf", "Erfordert eine Steinsäge in deinem Inventar", "Erfordert eine Steinsäge in deiner Zweithand"]
 
 [adapt.axe.chop]
-usage = "Rechtsklick auf den untersten Stamm eines Baums"
+usage = "Schleichen und auf den untersten Stamm eines Baums rechtsklicken"
 name = "Axtschlag"
 short_name = "Schlag"
 description = "Fälle einen ganzen Baum von seinem untersten Stamm aus."
@@ -3534,7 +3534,8 @@ name = "Gehärtete Deckung"
 description = "Geblockte Treffer können deine Ausrüstung härten und stellen ein wenig Schild- und Rüstungshaltbarkeit wieder her."
 lore1 = "Reparaturchance pro geblocktem Treffer"
 lore2 = "Wiederhergestellte Haltbarkeit pro Reparatur"
-lore = ["Reparaturchance pro geblocktem Treffer", "Wiederhergestellte Haltbarkeit pro Reparatur"]
+lore3 = "Höchstanteil des Trefferverschleißes, der wiederhergestellt wird"
+lore = ["Reparaturchance pro geblocktem Treffer", "Wiederhergestellte Haltbarkeit pro Reparatur", "Höchstanteil des Trefferverschleißes, der wiederhergestellt wird"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Entschlossenheit des Schildträgers"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Maximal gespeicherte Zeit"
 
 [adapt.chronos.aberrant_touch]
 name = "Abweichende Berührung"
-description = "Nahkampftreffer stapeln Langsamkeit auf Kosten von Hunger, mit strengen PvP-Grenzen. Fünf Stapel halten das Ziel fest."
+description = "Nahkampftreffer stapeln Langsamkeit auf Kosten von Hunger, mit strengen PvP-Grenzen. Fünf Stapel halten eine Kreatur fest und verlangsamen einen Spieler stärker."
 lore1 = "Nahkampfangriffe verursachen stapelbare Langsamkeit"
 lore2 = "Obergrenze der Langsamkeitsdauer bei Mobs"
 lore3 = "Obergrenze der Langsamkeitsstufe bei Spielern"
-root_lore = "{stacks} Stapel verwurzeln das Ziel für {seconds} s"
+root_lore = "{stacks} Stapel verwurzeln eine Kreatur für {seconds} s"
+root_player_lore = "Spieler erhalten stattdessen Langsamkeit {level} für {seconds} s"
 lore = ["Nahkampfangriffe verursachen stapelbare Langsamkeit", "Obergrenze der Langsamkeitsdauer bei Mobs", "Obergrenze der Langsamkeitsstufe bei Spielern"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Stapelherstellungen ziehen auch passende Zutaten aus deinem Inventar", 
 
 [adapt.crafting.thrifty_hands]
 name = "Sparsame Hände"
-description = "Herstellungen mit mindestens drei verschiedenen Materialien haben eine Chance, eine Zutateneinheit zu erstatten."
+description = "Herstellungen mit mindestens drei verschiedenen Materialien haben eine Chance, eine Zutateneinheit zu erstatten. Seltene Zutaten wie Schmiedevorlagen und Netherstern kommen fast nie zurück."
 lore1 = "Chance, eine Zutateneinheit zurückzuerhalten (3+ verschiedene Materialien)"
 lore = ["Chance, eine Zutateneinheit zurückzuerhalten (3+ verschiedene Materialien)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Max. Gesamtstufen der Verzauberungen", "Kann keinen Gegenstand verzaube
 [adapt.enchanting.return]
 name = "XP-Rückgabe"
 description = "Ausgeführte Verzauberungen geben regelmäßig eine begrenzte normale Erfahrungskugel zurück."
-lore1 = "Abgeschlossene Verzauberungen geben nach einer Abklingzeit Vanilla-XP zurück"
-lore2 = "Erfahrungspunkte pro Verzauberung"
-lore = ["Abgeschlossene Verzauberungen geben nach einer Abklingzeit Vanilla-XP zurück", "Erfahrungspunkte pro Verzauberung"]
+lore1 = "Verzauberungen im Überlebensmodus geben nach einer Abklingzeit Vanilla-XP zurück, nie mehr als sie gekostet haben"
+lore2 = "Max. Erfahrungspunkte pro Verzauberung"
+lore = ["Verzauberungen im Überlebensmodus geben nach einer Abklingzeit Vanilla-XP zurück, nie mehr als sie gekostet haben", "Max. Erfahrungspunkte pro Verzauberung"]
 
 [adapt.enchanting.anvil_savant]
 name = "Amboss-Meister"
@@ -5408,7 +5410,7 @@ lore = ["Sekunden, die die Spur hält", "Blöcke, aus denen du die Spur sehen ka
 [adapt.hunter.snare_line]
 usage = "Die Schlinge aus Faden und Eisen herstellen, dann auf den Boden rechtsklicken"
 name = "Schlingenfalle"
-description = "Schlingen des Jägers halten feindselige Mobs, die hineinlaufen, kurz fest."
+description = "Schlingen des Jägers halten feindselige Mobs, die hineinlaufen, kurz fest. Bosse, Wärter und Großwächter sind immun."
 item = "Schlinge des Jägers"
 lore1 = "Sekunden, die Kreaturen festgehalten werden"
 lore2 = "Auslösungen pro Schlinge"
@@ -6012,8 +6014,8 @@ lore = ["Perlen, Augen und Rissbewegungen geben Resistenz", "Auch bei Blinzeln, 
 [adapt.rift.visage]
 name = "Riss-Antlitz"
 description = "Endermen bleiben ruhig, solange du Enderperlen trägst."
-lore1 = "Endermen werden nicht aggressiv, wenn du Enderperlen in deinem Inventar hast."
-lore = ["Endermen werden nicht aggressiv, wenn du Enderperlen in deinem Inventar hast."]
+lore1 = "Endermen werden nicht aggressiv, wenn du Enderperlen in deinem Inventar hast, außer du schlägst sie."
+lore = ["Endermen werden nicht aggressiv, wenn du Enderperlen in deinem Inventar hast, außer du schlägst sie."]
 
 [adapt.rift.void_magnet]
 usage = "Schleichen, um Gegenstände anzuziehen."
@@ -6591,11 +6593,12 @@ lore = ["Endermen ignorieren dich beim Schleichen", "Endermen ignorieren dich im
 
 [adapt.stealth.silent_step]
 name = "Leiser Schritt"
-description = "Grundlegende Tarnung für Rückenstiche, Taschendieb und Meucheln. Schleichen, Unsichtbarkeit oder ein Schattenköder halten dich unentdeckt."
+description = "Grundlegende Tarnung für Rückenstiche, Taschendieb und Meucheln. Schleichen, Unsichtbarkeit oder ein Schattenköder halten dich unentdeckt. Mobs, die dich entdecken oder die du triffst, wehren sich weiterhin, und Bosse, Wärter und Phantome durchschauen sie."
 lore1 = "Zusätzlicher Radius zum Abschütteln von Mobs"
 lore2 = "Rückenstich-Schadensbonus gegen Kreaturen"
 lore3 = "Rückenstich-Schadensbonus gegen Spieler"
-lore = ["Zusätzlicher Radius zum Abschütteln von Mobs", "Rückenstich-Schadensbonus gegen Kreaturen", "Rückenstich-Schadensbonus gegen Spieler"]
+lore4 = "Zusätzliche Blöcke, die du beim Schleichen fallen kannst"
+lore = ["Zusätzlicher Radius zum Abschütteln von Mobs", "Rückenstich-Schadensbonus gegen Kreaturen", "Rückenstich-Schadensbonus gegen Spieler", "Zusätzliche Blöcke, die du beim Schleichen fallen kannst"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Aufhören zu schleichen."
@@ -6743,9 +6746,9 @@ lore = ["Bonusschaden", "Schadensverringerung"]
 usage = "Schleichen und mit einem Schwert auf einen Schleifstein rechtsklicken"
 name = "Schleifstein-Ritual"
 description = "Schleife für Haltbarkeit und Erfahrungsstufen einen vorübergehenden Schärfebonus auf dein Schwert."
-lore1 = "Schärfe-Stufe"
+lore1 = "Bonusschaden bei Schwerttreffern"
 lore2 = "Buff-Dauer"
-lore = ["Schärfe-Stufe", "Buff-Dauer"]
+lore = ["Bonusschaden bei Schwerttreffern", "Buff-Dauer"]
 
 [adapt.sword.crescent_guard]
 name = "Halbmondwache"
@@ -6898,6 +6901,7 @@ lore1 = "Tödliche Schläge schleudern suchende Leichenlanzen, auch bei Kettent�
 lore2 = "Die festen Lebenskosten sinken von 3 Herzen auf 1 Herz und unterliegen normaler Schadensminderung"
 lore3 = "Max. Lanzen pro Kette: "
 max = "Max. Lanzen pro Kette: {level}"
+max_damage = "Max. Lanzenschaden: {damage}"
 lore = ["Tödliche Schläge schleudern suchende Leichenlanzen, auch bei Kettentötungen durch Lanzen", "Die festen Lebenskosten sinken von 3 Herzen auf 1 Herz und unterliegen normaler Schadensminderung", "Max. Lanzen pro Kette: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Atmet unter Wasser; schützt Frost vor Wasserschaden"
 swim = "Bewegungseffizienz im Wasser: +{value}"
 channels = "Bis zu {value} Kanäle auswählen"
 retry = "Wartezeit nach fehlgeschlagenen Aufgaben: {value}% kürzer"
-yield = "Geeignete Arbeitsbeute: {value}% Verdopplungschance"
+yield = "Geeignete Arbeitsbeute: {value}% Verdopplungschance (verzauberte Gegenstände ausgenommen)"
 weakness = "Angriffe verursachen Schwäche {level} für {value} Sekunden"
 armor = "Rüstung: +{value}"
 toughness = "Rüstungshärte: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Abklingzeit zwischen Aktivierungen der Fähigkeit Brauen."]
 label = "Wurftrank-Multiplikator"
 description = ["Skalierung für die Fähigkeit Brauen."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Obergrenze der Effektstärke beim Trinken"
+description = ["Höchste Stärke eigener Effekte, die Summe aus (Verstärkung + 1) mal Sekunden, die zu Trink-XP zählt.", "Auswirkung: Niedrigere Werte verhindern, dass verlängerte Tränke viel mehr einbringen als normale."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Spielerpräferenzen"
 description = ["Steuert „Spielerpräferenzen“ für die Fähigkeit Chronos."]
@@ -9633,6 +9641,10 @@ description = ["Steuert „Abnehmender Ertrag: Untergrenze (Trank der Schnelligk
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Rücksetzfenster für Trank der Schnelligkeit"
 description = ["Steuert „Rücksetzfenster für Trank der Schnelligkeit“ für die Fähigkeit Chronos."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Uhr-XP-Obergrenze für Trank der Schnelligkeit"
+description = ["Höchste Chronos-XP, auf die eine Uhr einen Trank der Schnelligkeit anheben kann.", "Auswirkung: Die Uhr senkt die XP eines Tranks nie; niedrigere Werte machen Trank-Spam mit Uhr weniger lohnend."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "Überlebens-XP pro Minute"
@@ -14250,6 +14262,10 @@ description = ["Skalierung für die Anpassung „Gehärtete Deckung“."]
 label = "XP pro reparierter Haltbarkeit"
 description = ["XP-Gewinn-Einstellung für die Anpassung „Gehärtete Deckung“."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Max. reparierter Verschleißanteil"
+description = ["Größter Anteil des Schildverschleißes eines geblockten Treffers, den eine Härtung wiederherstellen kann, aufgeteilt auf Schild und Rüstung.", "Auswirkung: Höhere Werte reparieren mehr pro Treffer; ab 1 macht eine glückliche Härtung den ganzen Treffer ungeschehen."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Spielerpräferenzen"
 description = ["Server-Standardwerte und erlaubte Auswahlmöglichkeiten für die Spielerpräferenzen dieser Anpassung.", "Auswirkung: Jedes registrierte Steuerelement kann gesperrt oder eingeschränkt werden, ohne die gespeicherten Auswahlen anderer Spieler zu ändern."]
@@ -14893,6 +14909,14 @@ description = ["Dauer oder Zeitsteuerung für die Anpassung „Abweichende Berü
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Festwurzel-Verstärker"
 description = ["Steuert „Festwurzel-Verstärker“ für die Anpassung „Abweichende Berührung“."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Spieler-Wurzeldauer (Ticks)"
+description = ["Ticks der starken Verlangsamung, die ein Spieler statt der Verwurzelung erhält.", "Auswirkung: Höhere Werte halten Spieler länger fest."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Spieler-Wurzelverstärker"
+description = ["Langsamkeitsverstärker, den ein Spieler statt der Verwurzelung erhält; 3 ist Langsamkeit IV.", "Auswirkung: Höhere Werte verlangsamen Spieler stärker; ab 10 werden sie wie Kreaturen verwurzelt."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Stapel-Zurücksetzung (ms)"
@@ -15878,6 +15902,10 @@ description = ["Steuert „Ladung pro Sekunde“ für die Anpassung „Zeit in e
 label = "Ladung pro Sekunde pro Stufe"
 description = ["Steuert „Ladung pro Sekunde pro Stufe“ für die Anpassung „Zeit in einer Flasche“."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Alle getragenen Flaschen laden"
+description = ["Lässt jede getragene Flasche jede Sekunde laden statt nur der ersten, die nicht voll ist.", "Auswirkung: Wahr vervielfacht die gespeicherte Zeit mit der Anzahl getragener Flaschen."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Max. Spieler pro Durchlauf"
 description = ["Maximale Anzahl von Spielern mit dieser Anpassung, die in einem Flaschen-Ladedurchlauf verarbeitet werden.", "Auswirkung: Höhere Werte aktualisieren mehr Inventare sofort; niedrigere Werte verteilen die Inventararbeit auf dem Besitzer-Thread über mehrere Durchläufe."]
@@ -16682,6 +16710,14 @@ description = ["Zusätzliche Rückerstattungschance über die Stufen hinweg.", "
 label = "Rückerstattungschance (Max.)"
 description = ["Maximale Rückerstattungschance auf voller Stufe.", "Auswirkung: Höhere Werte heben die Obergrenze der Rückerstattungschance an."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Seltene Zutaten"
+description = ["Zutaten, die nur selten erstattet werden. Gegenstands-IDs verwenden; ein führendes * passt auf jede ID, die mit dem Rest endet.", "Auswirkung: Füge Gegenstände hinzu, die fast nie durch eine Erstattung zurückkommen sollen."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Chance auf seltene Erstattung"
+description = ["Chance, dass eine Erstattung, die auf eine seltene Zutat fällt, diese zurückgibt; sonst kommt stattdessen eine gewöhnliche Zutat zurück.", "Auswirkung: Höhere Werte geben Schmiedevorlagen, Netherstern und andere seltene Teile öfter zurück."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Spielerpräferenzen"
 description = ["Server-Standardwerte und erlaubte Auswahlmöglichkeiten für die Spielerpräferenzen dieser Anpassung.", "Auswirkung: Jedes registrierte Steuerelement kann gesperrt oder eingeschränkt werden, ohne die gespeicherten Auswahlen anderer Spieler zu ändern."]
@@ -17233,6 +17269,10 @@ description = ["Maximale Anzahl hervorgehobener Behälter pro Scan, intern auf 8
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Scanintervall (ms)"
 description = ["Millisekunden zwischen Sichtlinien-Scans für einen einzelnen Spieler.", "Auswirkung: Höhere Werte scannen seltener und verringern die Raytracing-Arbeit."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Höchstzahl gemerkter Schimmer"
+description = ["Höchstzahl an Truhen und Spawnern, die pro Spieler als bereits für die Schimmer-Meilensteine gezählt gemerkt werden.", "Auswirkung: Höhere Werte verhindern, dass mehr erneute Besuche wieder zählen, auf Kosten einer größeren Spielerdatei."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Spielerpräferenzen"
@@ -25474,6 +25514,10 @@ description = ["XP-Gewinn-Einstellung für die Anpassung „Schreiter-Bindung“
 label = "XP pro Rettung"
 description = ["XP-Gewinn-Einstellung für die Anpassung „Schreiter-Bindung“."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Rettungs-XP-Abklingzeit (ms)"
+description = ["Millisekunden nach einer bezahlten Lavarettung, bevor eine weitere Rettung wieder XP gibt; die Rettung selbst findet immer statt.", "Auswirkung: Höhere Werte verhindern, dass Auf- und Absteigeschleifen Rettungs-XP farmen."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Spielerpräferenzen"
 description = ["Server-Standardwerte und erlaubte Auswahlmöglichkeiten für die Spielerpräferenzen dieser Anpassung.", "Auswirkung: Jedes registrierte Steuerelement kann gesperrt oder eingeschränkt werden, ohne die gespeicherten Auswahlen anderer Spieler zu ändern."]
@@ -29238,6 +29282,14 @@ description = ["Bei true können alle nahen Kreaturen (auch friedliche) den verb
 label = "Sperrliste der Zieltypen"
 description = ["Entitätstypen, die von der Zielunterdrückung der Heimlichkeit NICHT ignoriert werden.", "Auswirkung: Hier gelistete Kreaturen können schleichende Spieler mit Heimlichkeit weiterhin entdecken oder anvisieren."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Sichere Fallblöcke pro Stufe"
+description = ["Zusätzliche Blöcke, die ein schleichender Spieler pro Stufe von Leiser Schritt ohne Schaden fallen kann.", "Auswirkung: Höhere Werte mildern längere Stürze beim Schleichen."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Gedächtnis für Vergeltung (ms)"
+description = ["Millisekunden, in denen ein vom Spieler verletzter Mob ihn beim Schleichen weiter anvisieren darf.", "Auswirkung: Höhere Werte lassen getroffene Mobs länger zurückschlagen."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Bedrohungsscan-Intervall (ms)"
 description = ["Millisekunden zwischen Scans der Bedrohungswahrnehmung in der Nähe beim Schleichen.", "Auswirkung: Niedrigere Werte aktualisieren das Bedrohungsleuchten schneller, erhöhen aber die Häufigkeit von Scans naher Entitäten."]
@@ -32618,6 +32670,10 @@ description = ["Fester Schaden am Wirker, wenn eine Lanze der maximalen Stufe tr
 label = "Schadensmultiplikator gegen Ungerüstete"
 description = ["Schadensmultiplikator, wenn der Besitzer keine Rüstung trägt.", "Auswirkung: Höhere Werte belohnen das Kämpfen ohne angelegte Rüstung."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Max. Lanzenschaden"
+description = ["Höchster Schaden einer Lanze nach allen Multiplikatoren.", "Auswirkung: Höhere Werte lassen Lanzen aus schweren tödlichen Schlägen härter treffen; Paarlanzen gehen ebenfalls von dieser Obergrenze aus."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Spielerpräferenzen"
 description = ["Server-Standardwerte und erlaubte Auswahlmöglichkeiten für die Spielerpräferenzen dieser Anpassung.", "Auswirkung: Jedes registrierte Steuerelement kann gesperrt oder eingeschränkt werden, ohne die gespeicherten Auswahlen anderer Spieler zu ändern."]
@@ -32932,7 +32988,7 @@ description = ["Radius, in dem der Diener nach feindlichen Kreaturen zum Angreif
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP pro Beschwörung"
-description = ["XP pro Diener-Beschwörung.", "Auswirkung: Höhere Werte beschleunigen den Fähigkeitsfortschritt durch diese Anpassung."]
+description = ["XP pro Diener-Beschwörung in einen freien Rudelplatz; eine Beschwörung, die den ältesten Diener ersetzt, bringt nichts.", "Auswirkung: Höhere Werte beschleunigen den Fähigkeitsfortschritt durch diese Anpassung."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Gesundheitskosten aktiviert"
@@ -34715,7 +34771,7 @@ lore8 = "Anker wirken über Dimensionen hinweg"
 
 [adapt.upgrade.rift.voidborn]
 name = "Leerengeboren"
-description = "Tödlicher Schaden blinzelt dich in Sicherheit, Endermen ignorieren dich, und Schwebekraft gehorcht dir."
+description = "Tödlicher Schaden blinzelt dich in Sicherheit, Endermen ignorieren dich, außer du schlägst sie, und Schwebekraft gehorcht dir."
 lore1 = "Abklingzeit der Flucht"
 lore2 = "Dauer der Resistenz nach einer Flucht"
 lore3 = "Abklingzeit zum Lösen der Schwebekraft"
@@ -34802,6 +34858,7 @@ spawner_mob = "Kreatur: {mob}"
 spawner_worn = "Braucht {durability} Spitzhackenhaltbarkeit"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Schleichen und Stein, Tiefenschiefer oder Obsidian abbauen"
 name = "Erderschütterer"
 description = "Bohre eine 3x3-Fläche mit Steintempo durch Stein, Tiefenschiefer und Obsidian und sprenge Erz mit Schürferladungen."
 lore1 = "Bohrgröße"
@@ -35430,8 +35487,7 @@ name = "Erdbrockenwerfer"
 description = "Schleudert abgebaute weiche Blöcke auf den nächsten feindseligen Mob. Der Drop fliegt zu dir zurück."
 lore1 = "Schadensmultiplikator"
 lore2 = "Wurfweite"
-lore3 = "Wurf-Abklingzeit"
-lore = ["Schadensmultiplikator", "Wurfweite", "Wurf-Abklingzeit"]
+lore = ["Schadensmultiplikator", "Wurfweite"]
 
 [adapt.pack]
 prompt = "Adapt-Buchmenüs"
@@ -35851,7 +35907,7 @@ lore2 = "Zeit nach der Herstellung"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Vertrautes Muster"
-description = "Dasselbe Rezept kurz darauf erneut herzustellen gibt einige Zutaten zurück. Jede Wiederholung erneuert das Zeitfenster."
+description = "Dasselbe Rezept kurz darauf erneut herzustellen gibt einige Zutaten zurück. Jede Wiederholung erneuert das Zeitfenster. Seltene Teile wie Netherstern kommen fast nie zurück."
 lore1 = "Zutaten zurück pro Wiederholung"
 lore2 = "Zeit bis zur Wiederholung der Herstellung"
 
@@ -37081,7 +37137,7 @@ lore3 = "Anteil des geheilten Schadens"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Knochenmarkmauerwerk"
-description = "Wenn Magisches Fundament ausläuft und dich über dem Abgrund lässt, läuft es auf Kosten deiner Gesundheit weiter und legt stattdessen Knochenblöcke."
+description = "Wenn Magisches Fundament ausläuft und dich über dem Abgrund lässt, läuft es auf Kosten deiner Gesundheit weiter und legt stattdessen Knochenblöcke. Es legt nur eine begrenzte Zahl alle paar Minuten."
 lore1 = "Knochenblöcke pro halbem Herz"
 lore2 = "Verbleibende Herzen beim Stoppen"
 
@@ -40128,7 +40184,7 @@ lore2 = "Zusätzliche Suchreichweite"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Fangbolzen"
-description = "Der Pfeil trägt die Schlinge. Ein getroffener Mob wird an Ort und Stelle gefangen, und ein Fehlschuss stellt die Schlinge am Landepunkt auf."
+description = "Der Pfeil trägt die Schlinge. Ein getroffener Mob wird an Ort und Stelle gefangen, und ein Fehlschuss stellt die Schlinge am Landepunkt auf. Bosse, Wärter und Großwächter schütteln sie ab."
 lore1 = "Festgehalten für"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Gesundheitsgrenze von Todesmal erhöht auf"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Pirschsteigerung"
-description = "Ein ungesehener Treffer beginnt eine Raubtierfokus-Steigerung auf dem Ziel schon teilweise aufgebaut und öffnet eine Blutspur, sodass die Jagd nach einem Hinterhalt ab dem ersten Hieb hart trifft."
+description = "Ein ungesehener Treffer beginnt die Steigerung von Spitzenräuber, das für Raubtierfokus steht, auf dem Ziel schon teilweise aufgebaut und öffnet eine Blutspur, sodass die Jagd nach einem Hinterhalt ab dem ersten Hieb hart trifft."
 lore1 = "Start der Steigerung, Anteil der vollen Steigerung"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Multiplikator der Trankdauer"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Gestohlene Verzauberung"
-description = "Ein ungesehener Treffer auf einen Mob, der verzauberte Ausrüstung trägt oder hält, hebt dessen höchste Verzauberung auf ein Buch in deinem Inventar, und der Gegenstand des Mobs verliert sie. Einmal pro Mob."
+description = "Ein ungesehener Treffer auf einen Mob, der verzauberte Ausrüstung trägt oder hält, hebt dessen höchste Verzauberung auf ein Buch in deinem Inventar, und der Gegenstand des Mobs verliert sie. Einmal pro Mob. Ausrüstung, die der Mob aufgehoben hat, bleibt unberührt."
 lore1 = "Auf dem Buch verlorene Verzauberungsstufen"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Die Adapt-Mod antwortet nicht mehr: {reason}. Verbinde dich neu, um weit
 
 [adapt.architect.gravity_shift]
 unlimited = "Kein Zeitlimit abseits der Weltschwerkraft"
-usage = "Shift plus Pfeiltaste: eine Richtung dreht auf diese Wand, Oben kippt an die Decke, Unten kehrt zurück, Links geht einen Schritt zurück"
+usage = "Shift plus Pfeiltaste dreht dich auf die Wand in dieser Richtung; der Pfeil zum Weltboden bringt dich zur normalen Schwerkraft zurück"
 name = "Schwerkraftwechsel"
-description = "Lenke deine eigene Schwerkraft mit den Pfeiltasten auf eine Wand oder die Decke. Shift und ein Pfeil dreht dich auf diese Wand, Hoch kippt dich an die Decke, Runter kehrt zurück, Links geht einen Schritt zurück."
+description = "Lenke deine eigene Schwerkraft mit den Pfeiltasten auf eine Wand oder die Decke. Shift und ein Pfeil dreht dich auf diese Wand, der Pfeil zum Weltboden bringt dich zur normalen Schwerkraft zurück."
 lore1 = "Sekunden ohne Weltschwerkraft"
 lore2 = "Vergebene Fallblöcke nach einem Wechsel"
 lore3 = "Dreht dich auf eine Wand in bis zu 3 Blöcken"
-lore4 = "Fügt den Deckenwechsel hinzu, Flächen in bis zu 8 Blöcken"
-lore5 = "Keine Fläche nötig; Flächenwahl bis 16 Blöcke"
-lore = ["Sekunden ohne Weltschwerkraft", "Vergebene Fallblöcke nach einem Wechsel", "Dreht dich auf eine Wand in bis zu 3 Blöcken", "Fügt den Deckenwechsel hinzu, Flächen in bis zu 8 Blöcken", "Keine Fläche nötig; Flächenwahl bis 16 Blöcke"]
+lore4 = "Dreht dich auf Flächen in bis zu 8 Blöcken"
+lore5 = "Drehungen brauchen keine Fläche in der Nähe"
+lore = ["Sekunden ohne Weltschwerkraft", "Vergebene Fallblöcke nach einem Wechsel", "Dreht dich auf eine Wand in bis zu 3 Blöcken", "Dreht dich auf Flächen in bis zu 8 Blöcken", "Drehungen brauchen keine Fläche in der Nähe"]
 
 [adapt.skill.architect.group]
 building = "Bauen"

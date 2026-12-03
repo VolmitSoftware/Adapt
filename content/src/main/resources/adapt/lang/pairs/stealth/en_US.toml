@@ -194,7 +194,7 @@ lore1 = "Death Mark health cap raised to"
 
 [mutated.signature.stealth.hunter.first]
 name = "Stalker's Ramp"
-description = "An unseen hit starts a Predator Focus ramp on the target part way up and opens a Blood Trail on it, so the chase after an ambush hits hard from the first swing."
+description = "An unseen hit starts the ramp of Apex Predator, which stands in for Predator Focus, part way up on the target and opens a Blood Trail on it, so the chase after an ambush hits hard from the first swing."
 lore1 = "Ramp start, share of the full ramp"
 
 [mutated.signature.stealth.hunter.third]
@@ -237,7 +237,7 @@ lore1 = "Potion duration multiplier"
 
 [mutated.signature.stealth.enchanting.first]
 name = "Lifted Enchant"
-description = "An unseen hit on a mob wearing or holding enchanted gear lifts its highest enchantment onto a book in your inventory, and the mob's item loses it. Once per mob."
+description = "An unseen hit on a mob wearing or holding enchanted gear lifts its highest enchantment onto a book in your inventory, and the mob's item loses it. Once per mob. Gear the mob picked up is left alone."
 lore1 = "Enchantment levels lost on the book"
 
 [mutated.signature.stealth.kinetics.second]

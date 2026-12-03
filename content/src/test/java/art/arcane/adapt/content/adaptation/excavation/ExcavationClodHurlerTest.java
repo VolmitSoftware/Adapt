@@ -130,14 +130,11 @@ class ExcavationClodHurlerTest {
   }
 
   @Test
-  void levelsWidenRangeAndShortenTheCooldown() {
+  void levelsWidenRangeAndRaiseDamage() {
     assertThat(hurler.range(hurler.getLevelPercent(1))).isLessThan(hurler.range(hurler.getLevelPercent(5)));
-    assertThat(hurler.cooldownMillis(1)).isEqualTo(2000L);
-    assertThat(hurler.cooldownMillis(3)).isEqualTo(1250L);
     assertThat(hurler.damageMultiplier(hurler.getLevelPercent(1))).isLessThan(hurler.damageMultiplier(hurler.getLevelPercent(5)));
     assertThat(hurler.range(hurler.getLevelPercent(1))).isEqualTo(12D);
     assertThat(hurler.range(hurler.getLevelPercent(5))).isEqualTo(32D);
-    assertThat(hurler.cooldownMillis(5)).isEqualTo(500L);
   }
 
   @Test
@@ -244,22 +241,19 @@ class ExcavationClodHurlerTest {
   }
 
   @Test
-  void theCooldownHoldsTheNextDig() {
+  void backToBackDigsEachThrow() {
     learn(5);
     zombie(0.5D, 61D, 6.5D);
 
     dig(0, 60, 1);
     dig(1, 60, 1);
 
-    assertThat(balls()).hasSize(1);
-    assertThat(world.items()).hasSize(1);
+    assertThat(balls()).hasSize(2);
   }
 
   @Test
   void theServerCapsBlocksInTheAir() {
     learn(5);
-    hurler.getConfig().cooldownMillisAtLevelOne = 0;
-    hurler.getConfig().cooldownMillisAtTopLevel = 0;
     hurler.getConfig().maxInFlight = 1;
     zombie(0.5D, 61D, 6.5D);
 
@@ -410,8 +404,6 @@ class ExcavationClodHurlerTest {
   @Test
   void exploitDiggingForDuplicatesNeverYieldsMoreThanOneDropPerBlock() {
     learn(5);
-    hurler.getConfig().cooldownMillisAtLevelOne = 0;
-    hurler.getConfig().cooldownMillisAtTopLevel = 0;
     FakeLiving zombie = zombie(0.5D, 61D, 6.5D);
     int dug = 0;
     for (int x = 0; x < 6; x++) {

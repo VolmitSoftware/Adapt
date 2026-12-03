@@ -69,6 +69,30 @@ class ScrapLanceTest {
   }
 
   @Test
+  void overkillOnASmallMobAddsNothingToTheLance() {
+    bench.ability("tragoul", "crafting", AbilitySlot.FIRST, 3);
+    FakeLiving armed = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D);
+    armed.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250));
+    FakeLiving target = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 0.5D);
+
+    LanceTestKit.kill(bench, armed, 100D, 4D);
+
+    assertThat(target.damageTaken()).isCloseTo(4D * 3D * 1.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aHeavyKillStartsFromTheCorpseLanceCap() {
+    bench.ability("tragoul", "crafting", AbilitySlot.FIRST, 3);
+    FakeLiving armed = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D);
+    armed.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250));
+    FakeLiving target = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 0.5D);
+
+    LanceTestKit.kill(bench, armed, 100D, 100D);
+
+    assertThat(target.damageTaken()).isCloseTo(24D * 1.5D, within(1.0E-9D));
+  }
+
+  @Test
   void anUnarmedMobFiresNoScrapLance() {
     bench.ability("tragoul", "crafting", AbilitySlot.FIRST, 3);
     FakeLiving bare = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D);

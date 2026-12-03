@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -96,6 +97,18 @@ class SoakedGroundTest {
 
     assertThat(bystander.effect(BrewTestKit.POISON)).isNull();
     assertThat(zombie.effect(BrewTestKit.POISON)).isNotNull();
+  }
+
+  @Test
+  void theThrowerStandingOnThePatchIsLeftAlone() {
+    bench.ability("brewing", "excavation", AbilitySlot.FIRST, 1);
+    BlockRef dirt = bench.world.set(4, SignatureBench.Y - 1, 4, "dirt").blockAt(4, SignatureBench.Y - 1, 4);
+
+    hit(dirt, BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"));
+    bench.player.moveTo(new Loc(bench.world, 4.5D, SignatureBench.Y, 4.5D));
+    bench.advance(21);
+
+    assertThat(bench.player.effect(BrewTestKit.POISON)).isNull();
   }
 
   private void hit(BlockRef block, ItemRef potion) {

@@ -76,7 +76,7 @@ public final class DisarmingShot extends PairAbility<DisarmingShot.Config> {
     }
     ItemRef knocked = target.equipment(slot).copy();
     target.setEquipment(slot, AdaptApi.platform().host().items().empty());
-    if (!throwWeapon(use.player(), target, knocked)) {
+    if (UnarmedDisarm.dropsTaken(target, slot) && !throwWeapon(use.player(), target, knocked)) {
       ItemEntityRef dropped = target.world().dropItemNaturally(target.location().add(0D, 0.4D, 0D).position(), knocked);
       dropped.setPickupDelay(getConfig().pickupDelayTicks);
     }

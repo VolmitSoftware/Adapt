@@ -103,7 +103,7 @@ class SkillMutationsTest {
     PlayerSkillLine stealth = level("stealth", 18, 4);
     Adaptation<?> held = registry.getSkill("swords").getAdaptations().getFirst();
     swords.setAdaptation(held, 2);
-    long refund = AdaptationHost.refundCostFor(held, 0, 2);
+    long refund = AdaptationHost.refundCostFor(held, null, 0, 2);
     assertThat(playerData.getUsedPower()).isEqualTo(1);
 
     assertThat(mutate("adapt:stealth", "adapt:swords")).isEqualTo(SkillMutations.Result.MUTATED);
@@ -282,7 +282,7 @@ class SkillMutationsTest {
     merged.setKnowledge(41L);
     Adaptation<?> upgrade = registry.getSkill("adapt:swords+adapt:stealth").getAdaptations().getFirst();
     merged.setAdaptation(upgrade, 2);
-    long refund = AdaptationHost.refundCostFor(upgrade, 0, 2);
+    long refund = AdaptationHost.refundCostFor(upgrade, null, 0, 2);
     assertThat(playerData.getUsedPower()).isEqualTo(1);
 
     assertThat(SkillMutations.unmutate(playerData, new SkillPair(Id.adapt("swords"), Id.adapt("stealth")), "Merger")).isEqualTo(SkillMutations.Unmutation.UNMUTATED);

@@ -34,6 +34,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
@@ -76,6 +77,11 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     @Override
     public double unarmoredDamageMultiplier() {
       return getConfig().unarmoredDamageMultiplier;
+    }
+
+    @Override
+    public double maxDamage() {
+      return getConfig().maxLanceDamage;
     }
 
     @Override
@@ -142,6 +148,8 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     v.addLore(TextFormat.GREEN + Text.key("adapt.tragoul.lance.lore1").resolve());
     v.addLore(TextFormat.YELLOW + Text.key("adapt.tragoul.lance.lore2").resolve());
     v.addLore(TextFormat.YELLOW + Text.key("adapt.tragoul.lance.max").withMarkup("level", String.valueOf(level)).resolve());
+    v.addLore(TextFormat.YELLOW + Text.key("adapt.tragoul.lance.max_damage")
+        .withMarkup("damage", Format.f(getMaxLanceDamage(), 1)).resolve());
   }
 
   static void launchFx(Adaptation<?> owner, Loc origin, PlayerRef cause) {
@@ -168,6 +176,11 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
         .start();
   }
 
+  /** Most damage one lance deals; the pair lances start from this cap too. */
+  public double getMaxLanceDamage() {
+    return Math.max(0D, getConfig().maxLanceDamage);
+  }
+
   static void hitFx(Adaptation<?> owner, LivingRef target, float pitch, PlayerRef cause) {
     TragoulCues.play(owner, target, TragOulDeclarations.CUE_LANCE_HIT, FxArgs.builder().number("pitch", pitch).build(),
         FxPriority.COMBAT, cause, (FxEmitter fx) -> fx
@@ -190,6 +203,8 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     double selfDamageAtMaxLevel = 2.0;
     @ConfigDoc(value = "Damage multiplier applied when the owner has no armor equipped.", impact = "Higher values reward fighting without any equipped armor.")
     double unarmoredDamageMultiplier = 3.0;
+    @ConfigDoc(value = "Most damage one lance deals, after every multiplier.", impact = "Higher values let lances from heavy killing blows hit harder; pair lances start from this cap too.")
+    double maxLanceDamage = 24.0;
 
     public Config() {
       baseCost = 3;

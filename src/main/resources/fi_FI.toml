@@ -3355,7 +3355,7 @@ lore3 = "Vaatii kivileikkurin toisessa kädessäsi"
 lore = ["Kannettava kivileikkuri tarvittaessa", "Vaatii kivileikkurin tavaraluettelossasi", "Vaatii kivileikkurin toisessa kädessäsi"]
 
 [adapt.axe.chop]
-usage = "Napsauta puun alinta tukkia oikealla"
+usage = "Hiivi ja napsauta puun alinta tukkia oikealla"
 name = "Kirveenhakkuu"
 short_name = "Hakkuu"
 description = "Kaada koko puu sen alimmasta tukista."
@@ -3534,7 +3534,8 @@ name = "Karaistu torjunta"
 description = "Torjutut osumat voivat karaista varusteitasi ja palauttaa hieman kilven ja panssarin kestävyyttä."
 lore1 = "Korjausmahdollisuus torjuttua osumaa kohden"
 lore2 = "Korjausta kohden palautuva kestävyys"
-lore = ["Korjausmahdollisuus torjuttua osumaa kohden", "Korjausta kohden palautuva kestävyys"]
+lore3 = "Iskun kulumasta palautettava enimmäisosuus"
+lore = ["Korjausmahdollisuus torjuttua osumaa kohden", "Korjausta kohden palautuva kestävyys", "Iskun kulumasta palautettava enimmäisosuus"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Kilvenkantajan päättäväisyys"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Suurin tallennettu aika"
 
 [adapt.chronos.aberrant_touch]
 name = "Poikkeava kosketus"
-description = "Lähitaisteluosumat kasauttavat hitautta nälän hinnalla, tiukoin PvP-rajoin. Viisi pinoa juurruttaa kohteen paikalleen."
+description = "Lähitaisteluosumat kasauttavat hitautta nälän hinnalla, tiukoin PvP-rajoin. Viisi pinoa juurruttaa olennon paikalleen ja hidastaa pelaajaa enemmän."
 lore1 = "Lähitaisteluiskut lisäävät pinoutuvaa hitautta"
 lore2 = "Hitauden keston raja olennoille"
 lore3 = "Hitauden tason raja pelaajille"
-root_lore = "{stacks} pinoa juurruttaa kohteen {seconds} s ajaksi"
+root_lore = "{stacks} pinoa juurruttaa olennon {seconds} s ajaksi"
+root_player_lore = "Pelaajat saavat sen sijaan Hitauden {level} {seconds} s ajaksi"
 lore = ["Lähitaisteluiskut lisäävät pinoutuvaa hitautta", "Hitauden keston raja olennoille", "Hitauden tason raja pelaajille"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Erävalmistukset vetävät myös vastaavat raaka-aineet tavaraluettelos
 
 [adapt.crafting.thrifty_hands]
 name = "Säästäväiset kädet"
-description = "Vähintään kolmesta eri materiaalista tehdyt valmistukset voivat palauttaa yhden raaka-aineen."
+description = "Vähintään kolmesta eri materiaalista tehdyt valmistukset voivat palauttaa yhden raaka-aineen. Harvinaiset raaka-aineet, kuten takomamallit ja Netherin tähdet, palaavat tuskin koskaan."
 lore1 = "mahdollisuus palauttaa yksi raaka-aineyksikkö (3+ eri materiaalia)"
 lore = ["mahdollisuus palauttaa yksi raaka-aineyksikkö (3+ eri materiaalia)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Lumoustasojen kokonaisenimmäismäärä", "Esinettä ei voi lumota yli 
 [adapt.enchanting.return]
 name = "Kokemuksen palautus"
 description = "Tehdyt lumoukset palauttavat ajoittain rajatun peruspelin kokemuspallon."
-lore1 = "Valmiit lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen"
-lore2 = "Kokemuspisteet lumousta kohden"
-lore = ["Valmiit lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen", "Kokemuspisteet lumousta kohden"]
+lore1 = "Selviytymistilan lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen, ei koskaan enempää kuin ne maksoivat"
+lore2 = "Enintään kokemuspisteitä lumousta kohden"
+lore = ["Selviytymistilan lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen, ei koskaan enempää kuin ne maksoivat", "Enintään kokemuspisteitä lumousta kohden"]
 
 [adapt.enchanting.anvil_savant]
 name = "Alasimen taituri"
@@ -5408,7 +5410,7 @@ lore = ["Sekuntia, jotka jälki kestää", "Lohkoja, joiden päästä näet jäl
 [adapt.hunter.snare_line]
 usage = "Valmista ansa langasta ja raudasta ja napsauta sitten maata oikealla"
 name = "Ansalinja"
-description = "Metsästäjän ansat juurruttavat ne ylittävät vihamieliset olennot hetkeksi paikalleen."
+description = "Metsästäjän ansat juurruttavat ne ylittävät vihamieliset olennot hetkeksi paikalleen. Pomot, vartijat ja vanhimmat vartijat ovat immuuneja."
 item = "Metsästäjän ansa"
 lore1 = "Sekuntia, jotka olennot ovat juurtuneina"
 lore2 = "Laukaisukertoja ansaa kohden"
@@ -6012,8 +6014,8 @@ lore = ["Helmet, silmät ja repeämäliikkeet antavat Vastustuksen", "Myös väl
 [adapt.rift.visage]
 name = "Repeämänaamio"
 description = "Endermiehet pysyvät rauhallisina, kun kannat äärihelmiä."
-lore1 = "Endermiehet eivät muutu aggressiivisiksi, jos sinulla on enderhelmiä tavaraluettelossasi."
-lore = ["Endermiehet eivät muutu aggressiivisiksi, jos sinulla on enderhelmiä tavaraluettelossasi."]
+lore1 = "Endermiehet eivät muutu aggressiivisiksi, jos sinulla on enderhelmiä tavaraluettelossasi, ellet lyö niitä."
+lore = ["Endermiehet eivät muutu aggressiivisiksi, jos sinulla on enderhelmiä tavaraluettelossasi, ellet lyö niitä."]
 
 [adapt.rift.void_magnet]
 usage = "Hiivi vetääksesi esineitä."
@@ -6591,11 +6593,12 @@ lore = ["Endermanit eivät huomioi sinua hiipiessäsi", "Endermanit eivät huomi
 
 [adapt.stealth.silent_step]
 name = "Hiljainen askel"
-description = "Selkäpuukotusten, Taskuvarkaan ja Salamurhan peruspiiloutuminen. Hiipiminen, näkymättömyys tai Varjohoukutin pitää sinut huomaamattomana."
+description = "Selkäpuukotusten, Taskuvarkaan ja Salamurhan peruspiiloutuminen. Hiipiminen, näkymättömyys tai Varjohoukutin pitää sinut huomaamattomana. Olennot, jotka huomaavat sinut tai joita lyöt, puolustautuvat silti, ja pomot, vartijat ja aaveet näkevät sen läpi."
 lore1 = "Lisäsäde olentojen karistamiseen"
 lore2 = "Olentoihin kohdistuvan selkäänpuukotuksen vahinkobonus"
 lore3 = "Pelaajiin kohdistuvan selkäänpuukotuksen vahinkobonus"
-lore = ["Lisäsäde olentojen karistamiseen", "Olentoihin kohdistuvan selkäänpuukotuksen vahinkobonus", "Pelaajiin kohdistuvan selkäänpuukotuksen vahinkobonus"]
+lore4 = "Lisäpalikat, jotka voit pudota hiipiessä"
+lore = ["Lisäsäde olentojen karistamiseen", "Olentoihin kohdistuvan selkäänpuukotuksen vahinkobonus", "Pelaajiin kohdistuvan selkäänpuukotuksen vahinkobonus", "Lisäpalikat, jotka voit pudota hiipiessä"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Lopeta hiipiminen."
@@ -6743,9 +6746,9 @@ lore = ["Lisävahinko", "Vahingon vähennys"]
 usage = "Hiivi ja napsauta tahkokiveä oikealla miekka kädessä"
 name = "Hiomakiven rituaali"
 description = "Hio miekkaasi tilapäinen terävyysvahvistus kestävyyden ja kokemustasojen hinnalla."
-lore1 = "Terävyystaso"
+lore1 = "Lisävahinko miekkaosumilla"
 lore2 = "Tehosteen kesto"
-lore = ["Terävyystaso", "Tehosteen kesto"]
+lore = ["Lisävahinko miekkaosumilla", "Tehosteen kesto"]
 
 [adapt.sword.crescent_guard]
 name = "Puolikuun suoja"
@@ -6898,6 +6901,7 @@ lore1 = "Tappoiskut laukaisevat kohteisiin hakeutuvia ruumiskeihäitä, myös ke
 lore2 = "Kiinteä elämäkustannus laskee 3 sydämestä 1 sydämeen, ja siihen sovelletaan tavallista vahingon lievennystä"
 lore3 = "Peitsiä enintään ketjussa: "
 max = "Peitsiä enintään ketjussa: {level}"
+max_damage = "Peitsen enimmäisvahinko: {damage}"
 lore = ["Tappoiskut laukaisevat kohteisiin hakeutuvia ruumiskeihäitä, myös keihäiden ketjutapoista", "Kiinteä elämäkustannus laskee 3 sydämestä 1 sydämeen, ja siihen sovelletaan tavallista vahingon lievennystä", "Peitsiä enintään ketjussa: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Hengittää veden alla ja suojaa huurretta vesivahingolta"
 swim = "Liikkumistehokkuus vedessä: +{value}"
 channels = "Valitse enintään {value} kanavaa"
 retry = "Epäonnistuneen työn uusintaviive: {value}% lyhyempi"
-yield = "Soveltuvilla työsaaliilla on {value}% mahdollisuus kaksinkertaistua"
+yield = "Soveltuvilla työsaaliilla on {value}% mahdollisuus kaksinkertaistua (lumotut esineet pois lukien)"
 weakness = "Hyökkäykset aiheuttavat heikkouden {level} {value} sekunniksi"
 armor = "Panssari: +{value}"
 toughness = "Panssarin lujuus: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Jäähyaika Haudutus-taidon aktivointien välillä."]
 label = "Roiskekerroin"
 description = ["Skaalaus, jota sovelletaan Haudutus-taitoon."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Juomisen tehovoiman katto"
+description = ["Suurin mukautettujen vaikutusten voima, (voimakkuus + 1) kertaa sekunnit yhteensä, joka lasketaan juomis-XP:hen.", "Vaikutus: Pienemmät arvot estävät pidennettyjä juomia tuottamasta paljon enemmän kuin tavallisia."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Säätää Chronos-taidon pelaaja-asetuksia."]
@@ -9633,6 +9641,10 @@ description = ["Säätää Chronos-taidon Nopeustaikajuoman vähenemisen alaraja
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Nopeustaikajuoman nollausikkuna"
 description = ["Säätää Chronos-taidon Nopeustaikajuoman nollausikkunaa."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Kellon XP-katto nopeusjuomille"
+description = ["Suurin Chronos-XP, johon kello voi nostaa yhden nopeusjuoman.", "Vaikutus: Kello ei koskaan laske juoman XP:tä; pienemmät arvot tekevät kellolla toistetuista juomista vähemmän tuottoisia."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "Selviytymis-XP minuutissa"
@@ -14250,6 +14262,10 @@ description = ["Skaalaus, jota sovelletaan mukautukseen ”Karaistu torjunta”.
 label = "XP korjattua kestävyyttä kohden"
 description = ["XP-kertymän säätö mukautukselle ”Karaistu torjunta”."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Korjatun kuluman enimmäisosuus"
+description = ["Suurin osa torjutun iskun aiheuttamasta kilven kulumasta, jonka yksi karkaisu voi palauttaa, jaettuna kilven ja haarniskan kesken.", "Vaikutus: Suuremmat arvot korjaavat enemmän iskua kohden; arvolla 1 tai enemmän onnekas karkaisu kumoaa koko iskun."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -14893,6 +14909,14 @@ description = ["Kesto tai ajoitus, jota mukautus ”Poikkeava kosketus” käytt
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Juurrutusvahvistin"
 description = ["Säätää mukautuksen ”Poikkeava kosketus” juurrutusvahvistinta."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Pelaajan juurrutuksen kesto (tickit)"
+description = ["Vahvan hidastuksen kesto tickeinä, jonka pelaaja saa juurrutuksen sijaan.", "Vaikutus: Suuremmat arvot pitävät pelaajia paikallaan pidempään."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Pelaajan juurrutuksen voimakkuus"
+description = ["Hitauden voimakkuus, jonka pelaaja saa juurrutuksen sijaan; 3 on Hitaus IV.", "Vaikutus: Suuremmat arvot hidastavat pelaajia enemmän; 10 tai enemmän juurruttaa heidät kuten olennot."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Pinojen nollaus (ms)"
@@ -15878,6 +15902,10 @@ description = ["Säätää mukautuksen ”Aikaa pullossa” latausta sekunnissa.
 label = "Lataus sekunnissa tasoa kohden"
 description = ["Säätää mukautuksen ”Aikaa pullossa” tasokohtaista latausta sekunnissa."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Lataa kaikki mukana olevat pullot"
+description = ["Antaa jokaisen mukana olevan pullon latautua joka sekunti eikä vain ensimmäisen, joka ei ole täynnä.", "Vaikutus: Päällä kertoo tallennetun ajan mukana olevien pullojen määrällä."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Pelaajien enimmäismäärä kierrosta kohden"
 description = ["Yhdellä pullon latauskierroksella käsiteltävien mukautuksen oppineiden pelaajien enimmäismäärä.", "Vaikutus: Suuremmat arvot päivittävät useampia tavaraluetteloita heti; pienemmät arvot jakavat omistajasäikeen tavaraluettelotyön useille kierroksille."]
@@ -16682,6 +16710,14 @@ description = ["Tasojen myötä saatava lisäpalautustodennäköisyys.", "Vaikut
 label = "Palautustodennäköisyyden enimmäisarvo"
 description = ["Palautuksen enimmäistodennäköisyys täydellä tasolla.", "Vaikutus: Suuremmat arvot nostavat palautustodennäköisyyden kattoa."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Harvinaiset raaka-aineet"
+description = ["Raaka-aineet, jotka palautetaan vain harvoin. Käytä esinetunnuksia; alussa oleva * vastaa mitä tahansa tunnusta, joka päättyy loppuosaan.", "Vaikutus: Lisää esineet, joiden ei pitäisi juuri koskaan palata palautuksena."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Harvinaisen palautuksen todennäköisyys"
+description = ["Todennäköisyys, että harvinaiseen raaka-aineeseen osuva palautus antaa sen takaisin; muuten tilalle palaa tavallinen raaka-aine.", "Vaikutus: Suuremmat arvot palauttavat takomamalleja, Netherin tähtiä ja muita harvinaisia osia useammin."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -17233,6 +17269,10 @@ description = ["Tarkistusta kohden korostettavien säiliöiden enimmäismäärä
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Tarkistusväli (ms)"
 description = ["Millisekunnit yksittäisen pelaajan näköyhteystarkistusten välillä.", "Vaikutus: Suuremmat arvot tarkistavat harvemmin ja vähentävät säteenseurantatyötä."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Muistettujen välähdysten enimmäismäärä"
+description = ["Arkkujen ja luomispaikkojen enimmäismäärä, jotka muistetaan pelaajakohtaisesti jo välähdysten virstanpylväisiin laskettuina.", "Vaikutus: Suuremmat arvot estävät useampia uusintakäyntejä laskemasta uudelleen, mutta pelaajatiedosto kasvaa."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -25474,6 +25514,10 @@ description = ["XP-kertymän säätö mukautukselle ”Strider-side”."]
 label = "XP pelastusta kohden"
 description = ["XP-kertymän säätö mukautukselle ”Strider-side”."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Pelastus-XP:n viive (ms)"
+description = ["Millisekunnit XP:tä antaneen laavapelastuksen jälkeen, ennen kuin seuraava pelastus antaa taas XP:tä; itse pelastus tapahtuu aina.", "Vaikutus: Suuremmat arvot estävät pelastus-XP:n keräämisen nousemalla ja laskeutumalla toistuvasti."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -29238,6 +29282,14 @@ description = ["Jos true, kaikki lähellä olevat olennot (myös passiiviset) vo
 label = "Kohdistuksen estolistan tyypit"
 description = ["Oliotyypit, joita hiipimisen kohdistuksen vaimennus EI ohita.", "Vaikutus: Tässä luetellut olennot voivat silti havaita tai kohdistaa Hiipimistaitoa käyttävät hiipivät pelaajat."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Turvalliset pudotuspalikat tasoa kohden"
+description = ["Lisäpalikat, jotka hiipivä pelaaja voi pudota ilman vahinkoa, Hiljaisen askeleen tasoa kohden.", "Vaikutus: Suuremmat arvot pehmentävät pidempiä pudotuksia hiipiessä."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Kostomuisti (ms)"
+description = ["Millisekunnit, joiden ajan pelaajan vahingoittama olento saa yhä kohdistaa häneen tämän hiipiessä.", "Vaikutus: Suuremmat arvot antavat lyötyjen olentojen puolustautua pidempään."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Uhkaskannauksen väli (ms)"
 description = ["Millisekunnit lähiuhkien havaintoskannausten välillä hiipiessä.", "Vaikutus: Pienemmät arvot päivittävät uhkien hehkua nopeammin, mutta lisäävät lähiolioiden skannaustiheyttä."]
@@ -32618,6 +32670,10 @@ description = ["Käyttäjälle aiheutuva kiinteä vahinko, kun enimmäistason ke
 label = "Panssarittoman vahinkokerroin"
 description = ["Vahinkokerroin, jota sovelletaan, kun omistajalla ei ole panssaria päällä.", "Vaikutus: Suuremmat arvot palkitsevat taistelemisen ilman panssaria."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Peitsen enimmäisvahinko"
+description = ["Suurin vahinko, jonka yksi peitsi tekee kaikkien kertoimien jälkeen.", "Vaikutus: Suuremmat arvot antavat raskaiden tappoiskujen peitsien osua kovempaa; parikykyjen peitset lähtevät myös tästä rajasta."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Pelaaja-asetukset"
 description = ["Palvelimen oletukset ja sallitut valinnat tämän mukautuksen pelaaja-asetuksille.", "Vaikutus: Jokainen rekisteröity säädin voidaan lukita tai rajoittaa muuttamatta toisen pelaajan tallennettuja valintoja."]
@@ -32932,7 +32988,7 @@ description = ["Säde, jolta palvelija etsii hyökättäviä vihamielisiä olent
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP kutsua kohden"
-description = ["XP, joka annetaan jokaisesta palvelijan kutsusta.", "Vaikutus: Suuremmat arvot nopeuttavat taidon edistymistä tästä mukautuksesta."]
+description = ["XP, joka annetaan palvelijan kutsusta vapaaseen laumapaikkaan; vanhimman palvelijan korvaava kutsu ei anna mitään.", "Vaikutus: Suuremmat arvot nopeuttavat taidon edistymistä tästä mukautuksesta."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Terveyskustannus käytössä"
@@ -34715,7 +34771,7 @@ lore8 = "Ankkurit toimivat ulottuvuuksien välillä"
 
 [adapt.upgrade.rift.voidborn]
 name = "Tyhjyydensyntyinen"
-description = "Tappava vahinko siirtää sinut turvaan, endermiehet eivät välitä sinusta ja leijunta tottelee sinua."
+description = "Tappava vahinko siirtää sinut turvaan, endermiehet eivät välitä sinusta ellet lyö niitä, ja leijunta tottelee sinua."
 lore1 = "Pakenemisen jäähyaika"
 lore2 = "Vastustuskyvyn kesto paon jälkeen"
 lore3 = "Leijumisen vapautuksen jäähyaika"
@@ -34802,6 +34858,7 @@ spawner_mob = "Olento: {mob}"
 spawner_worn = "Vaatii {durability} hakun kestävyyttä"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Hiivi ja louhi kiveä, syväliuskettä tai obsidiaania"
 name = "Maanjäristäjä"
 description = "Poraa 3 kertaa 3 sivu kiven, syväliuskeen ja obsidiaanin läpi kiven nopeudella ja räjäytä malmia Malminetsijän panoksilla."
 lore1 = "Poran koko"
@@ -35430,8 +35487,7 @@ name = "Paakkujen heittäjä"
 description = "Sinkoaa kaivetut pehmeät lohkot lähimpään vihamieliseen olentoon. Pudotus lentää takaisin sinulle."
 lore1 = "Vahinkokerroin"
 lore2 = "Heittoetäisyys"
-lore3 = "Heiton jäähyaika"
-lore = ["Vahinkokerroin", "Heittoetäisyys", "Heiton jäähyaika"]
+lore = ["Vahinkokerroin", "Heittoetäisyys"]
 
 [adapt.pack]
 prompt = "Adapt-kirjavalikot"
@@ -35851,7 +35907,7 @@ lore2 = "Aika valmistuksen jälkeen"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Tuttu kuvio"
-description = "Saman reseptin valmistaminen uudelleen pian sen jälkeen palauttaa osan raaka-aineista. Jokainen toisto uusii ikkunan."
+description = "Saman reseptin valmistaminen uudelleen pian sen jälkeen palauttaa osan raaka-aineista. Jokainen toisto uusii ikkunan. Harvinaiset osat, kuten Netherin tähdet, palaavat tuskin koskaan."
 lore1 = "Ainesosia takaisin toistoa kohti"
 lore2 = "Aika toistaa valmistus"
 
@@ -37081,7 +37137,7 @@ lore3 = "Parannettu osuus vahingosta"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Ydinmuuraus"
-description = "Kun Maaginen perusta loppuu ja jättää sinut pudotuksen ylle, se jatkaa terveytesi kustannuksella ja asettaa sen sijaan luulohkoja."
+description = "Kun Maaginen perusta loppuu ja jättää sinut pudotuksen ylle, se jatkaa terveytesi kustannuksella ja asettaa sen sijaan luulohkoja. Se asettaa vain rajallisen määrän muutaman minuutin välein."
 lore1 = "Luulohkoja puolta sydäntä kohti"
 lore2 = "Sydämiä jäljellä, kun se pysähtyy"
 
@@ -41577,7 +41633,7 @@ lore2 = "Lisäetsintäkantama"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Ansapultti"
-description = "Nuoli kantaa ansan. Olento, johon se osuu, jää ansaan paikalleen, ja ohilaukaus asettaa ansan nuolen laskeutumiskohtaan."
+description = "Nuoli kantaa ansan. Olento, johon se osuu, jää ansaan paikalleen, ja ohilaukaus asettaa ansan nuolen laskeutumiskohtaan. Pomot, vartijat ja vanhimmat vartijat ravistavat sen pois."
 lore1 = "Pidetty paikallaan"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Kuoleman merkin terveysraja korotettu arvoon"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Vaanijan nousu"
-description = "Huomaamaton osuma aloittaa kohteeseen Saalistajan keskittymän kasvun osittain ylhäältä ja avaa siihen Verijäljen, joten väijytyksen jälkeinen jahti osuu kovaa ensimmäisestä heilautuksesta."
+description = "Huomaamaton osuma aloittaa kohteeseen Huippupedon kasvun, joka korvaa Saalistajan keskittymän, osittain ylhäältä ja avaa siihen Verijäljen, joten väijytyksen jälkeinen jahti osuu kovaa ensimmäisestä heilautuksesta."
 lore1 = "Nousun alku, osuus täydestä noususta"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Juoman keston kerroin"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Nostettu lumous"
-description = "Huomaamaton osuma lumottuja varusteita käyttävään tai pitävään olentoon nostaa sen korkeimman lumouksen kirjaan tavaraluettelossasi, ja olennon esine menettää sen. Kerran olentoa kohden."
+description = "Huomaamaton osuma lumottuja varusteita käyttävään tai pitävään olentoon nostaa sen korkeimman lumouksen kirjaan tavaraluettelossasi, ja olennon esine menettää sen. Kerran olentoa kohden. Varusteisiin, jotka olento poimi, ei kosketa."
 lore1 = "Kirjalla menetetyt lumouksen tasot"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Adapt-modi lakkasi vastaamasta: {reason}. Yhdistä uudelleen jatkaaksesi
 
 [adapt.architect.gravity_shift]
 unlimited = "Ei aikarajaa maailman painovoiman ulkopuolella"
-usage = "Shift ja nuolinäppäin: suunta kääntää sinut sille seinälle, Ylös kääntää kattoon, Alas palauttaa, Vasen palaa askeleen"
+usage = "Shift ja nuolinäppäin kääntää sinut sen suunnan seinälle; nuoli kohti maailman lattiaa palauttaa normaalin painovoiman"
 name = "Painovoiman käännös"
-description = "Käännä oma painovoimasi seinään tai kattoon nuolinäppäimillä. Shift ja nuoli kääntää sinut sille seinälle, Ylös kääntää kattoon, Alas palauttaa, Vasen palaa askeleen."
+description = "Käännä oma painovoimasi seinään tai kattoon nuolinäppäimillä. Shift ja nuoli kääntää sinut sille seinälle; nuoli kohti maailman lattiaa palauttaa normaalin painovoiman."
 lore1 = "Sekunnit ilman maailman painovoimaa"
 lore2 = "Anteeksi annetut putoamiskuutiot käännöksen jälkeen"
 lore3 = "Kääntyy seinään enintään 3 kuution päästä"
-lore4 = "Lisää kattokäännöksen, pinnat enintään 8 kuution päästä"
-lore5 = "Pintaa ei tarvita; pinnan valinta enintään 16 kuutioon"
-lore = ["Sekunnit ilman maailman painovoimaa", "Anteeksi annetut putoamiskuutiot käännöksen jälkeen", "Kääntyy seinään enintään 3 kuution päästä", "Lisää kattokäännöksen, pinnat enintään 8 kuution päästä", "Pintaa ei tarvita; pinnan valinta enintään 16 kuutioon"]
+lore4 = "Kääntää pinnoille enintään 8 kuution päähän"
+lore5 = "Käännökset eivät tarvitse lähellä olevaa pintaa"
+lore = ["Sekunnit ilman maailman painovoimaa", "Anteeksi annetut putoamiskuutiot käännöksen jälkeen", "Kääntyy seinään enintään 3 kuution päästä", "Kääntää pinnoille enintään 8 kuution päähän", "Käännökset eivät tarvitse lähellä olevaa pintaa"]
 
 [adapt.skill.architect.group]
 building = "Rakentaminen"

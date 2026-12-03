@@ -59,11 +59,29 @@ class HaftShoveTest {
     AxesMob skeleton = AxesMob.animal(axes.bench.platform, Id.minecraft("skeleton"), 0.5D, 2.5D);
     skeleton.trait(EntityTrait.MONSTER);
     skeleton.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("bow"));
+    skeleton.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     axes.bench.kit.hit(axes.bench.player, skeleton, 2D, false);
 
     assertThat(skeleton.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
     assertThat(axes.bench.count(Id.minecraft("bow"))).isEqualTo(1);
+  }
+
+  @Test
+  void aShovedWeaponDropsOnlyAtTheMobsDropChance() {
+    axes.bench.ability("axes", "unarmed", AbilitySlot.FIRST, 3);
+    axes.bench.handler("axes", "unarmed", AbilitySlot.FIRST, HaftShove.class).getConfig().disarmChanceByLevel =
+        new double[]{1D, 1D, 1D};
+    AxesMob skeleton = AxesMob.animal(axes.bench.platform, Id.minecraft("skeleton"), 0.5D, 2.5D);
+    skeleton.trait(EntityTrait.MONSTER);
+    skeleton.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("bow"));
+    skeleton.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, Float.MIN_VALUE);
+
+    axes.bench.kit.hit(axes.bench.player, skeleton, 2D, false);
+    axes.bench.advance(45);
+
+    assertThat(skeleton.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
+    assertThat(axes.bench.count(Id.minecraft("bow"))).isZero();
   }
 
   @Test

@@ -3355,7 +3355,7 @@ lore3 = "Vereist een steenzaag in je andere hand"
 lore = ["Draagbare steenzaag op aanvraag", "Vereist een steenzaag in je inventaris", "Vereist een steenzaag in je andere hand"]
 
 [adapt.axe.chop]
-usage = "Rechtsklik op de onderste stam van een boom"
+usage = "Sluip en rechtsklik op de onderste stam van een boom"
 name = "Bijlhak"
 short_name = "Hak"
 description = "Vel een hele boom vanaf de onderste stam."
@@ -3534,7 +3534,8 @@ name = "Geharde Verdediging"
 description = "Geblokte treffers kunnen je uitrusting harden en een beetje schild- en harnasduurzaamheid herstellen."
 lore1 = "Kans op reparatie per geblokkeerde treffer"
 lore2 = "Herstelde duurzaamheid per reparatie"
-lore = ["Kans op reparatie per geblokkeerde treffer", "Herstelde duurzaamheid per reparatie"]
+lore3 = "Max. deel van de slijtage van de klap hersteld"
+lore = ["Kans op reparatie per geblokkeerde treffer", "Herstelde duurzaamheid per reparatie", "Max. deel van de slijtage van de klap hersteld"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Vastberadenheid van de Schilddrager"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Maximaal opgeslagen tijd"
 
 [adapt.chronos.aberrant_touch]
 name = "Afwijkende Aanraking"
-description = "Slagen van dichtbij stapelen traagheid ten koste van honger, met strikte PvP-limieten. Vijf stapels zetten het doelwit vast."
+description = "Slagen van dichtbij stapelen traagheid ten koste van honger, met strikte PvP-limieten. Vijf stapels zetten een wezen vast en vertragen een speler sterker."
 lore1 = "Melee-aanvallen geven stapelende traagheid"
 lore2 = "Maximum duur van Traagheid op mobs"
 lore3 = "Maximum niveau van Traagheid op spelers"
-root_lore = "{stacks} stapels zetten het doelwit {seconds}s vast"
+root_lore = "{stacks} stapels zetten een wezen {seconds}s vast"
+root_player_lore = "Spelers krijgen in plaats daarvan Traagheid {level} voor {seconds}s"
 lore = ["Melee-aanvallen geven stapelende traagheid", "Maximum duur van Traagheid op mobs", "Maximum niveau van Traagheid op spelers"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Bulkrecepten halen ook passende ingrediënten uit je inventaris", "extr
 
 [adapt.crafting.thrifty_hands]
 name = "Zuinige Handen"
-description = "Recepten met minstens drie verschillende materialen hebben een kans om één ingrediënt terug te geven."
+description = "Recepten met minstens drie verschillende materialen hebben een kans om één ingrediënt terug te geven. Zeldzame ingrediënten zoals smeedsjablonen en Nethersterren komen bijna nooit terug."
 lore1 = "kans om één ingrediënteenheid terug te krijgen (3+ verschillende materialen)"
 lore = ["kans om één ingrediënteenheid terug te krijgen (3+ verschillende materialen)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Max. totale betoveringsniveaus", "Je kunt geen voorwerp betoveren met m
 [adapt.enchanting.return]
 name = "XP-teruggave"
 description = "Uitgevoerde betoveringen geven af en toe een begrensde vanilla-XP-bol terug."
-lore1 = "Voltooide betoveringen geven na een afkoeltijd vanilla XP terug"
-lore2 = "Ervaringspunten per betovering"
-lore = ["Voltooide betoveringen geven na een afkoeltijd vanilla XP terug", "Ervaringspunten per betovering"]
+lore1 = "Betoveringen in survival geven na een afkoeltijd vanilla XP terug, nooit meer dan ze kostten"
+lore2 = "Max. ervaringspunten per betovering"
+lore = ["Betoveringen in survival geven na een afkoeltijd vanilla XP terug, nooit meer dan ze kostten", "Max. ervaringspunten per betovering"]
 
 [adapt.enchanting.anvil_savant]
 name = "Aambeeldvirtuoos"
@@ -5408,7 +5410,7 @@ lore = ["Seconden dat het spoor blijft", "Blokken waarvandaan je het spoor ziet"
 [adapt.hunter.snare_line]
 usage = "Maak de strik van draad en ijzer en rechtsklik dan op de grond"
 name = "Strikkenlijn"
-description = "Jagersstrikken zetten vijandige mobs die erover lopen kort vast."
+description = "Jagersstrikken zetten vijandige mobs die erover lopen kort vast. Bazen, wardens en oudere bewakers zijn immuun."
 item = "Jagersstrik"
 lore1 = "Seconden dat mobs vastzitten"
 lore2 = "Activeringen per strik"
@@ -6012,8 +6014,8 @@ lore = ["Parels, ogen en riftbewegingen geven Weerstand", "Ook bij Flits, Poort 
 [adapt.rift.visage]
 name = "Rift Gelaat"
 description = "Endermen blijven kalm terwijl je enderparels bij je hebt."
-lore1 = "Endermen worden niet agressief als je Enderparels in je inventaris hebt."
-lore = ["Endermen worden niet agressief als je Enderparels in je inventaris hebt."]
+lore1 = "Endermen worden niet agressief als je Enderparels in je inventaris hebt, tenzij je ze slaat."
+lore = ["Endermen worden niet agressief als je Enderparels in je inventaris hebt, tenzij je ze slaat."]
 
 [adapt.rift.void_magnet]
 usage = "Sluip om voorwerpen aan te trekken."
@@ -6591,11 +6593,12 @@ lore = ["Endermannen negeren je terwijl je sluipt", "Endermannen negeren je alti
 
 [adapt.stealth.silent_step]
 name = "Stille Stap"
-description = "Basisverhulling voor rugsteken, Zakkenroller en Sluipmoord. Sluipen, onzichtbaarheid of een Schaduwlokaas houdt je onopgemerkt."
+description = "Basisverhulling voor rugsteken, Zakkenroller en Sluipmoord. Sluipen, onzichtbaarheid of een Schaduwlokaas houdt je onopgemerkt. Mobs die je zien of die je raakt vechten toch terug, en bazen, wardens en phantoms kijken er dwars doorheen."
 lore1 = "Extra straal om mobs af te schudden"
 lore2 = "Extra rugsteekschade tegen mobs"
 lore3 = "Extra rugsteekschade tegen spelers"
-lore = ["Extra straal om mobs af te schudden", "Extra rugsteekschade tegen mobs", "Extra rugsteekschade tegen spelers"]
+lore4 = "Extra blokken die je sluipend kunt vallen"
+lore = ["Extra straal om mobs af te schudden", "Extra rugsteekschade tegen mobs", "Extra rugsteekschade tegen spelers", "Extra blokken die je sluipend kunt vallen"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Stop met sluipen."
@@ -6743,9 +6746,9 @@ lore = ["Bonusschade", "Schadevermindering"]
 usage = "Sluip en rechtsklik op een slijpsteen met een zwaard"
 name = "Wetsteenritueel"
 description = "Slijp een tijdelijke scherpte-buff op je zwaard voor duurzaamheid en XP-niveaus."
-lore1 = "Scherpteniveau"
+lore1 = "Bonusschade bij zwaardslagen"
 lore2 = "Duur buff"
-lore = ["Scherpteniveau", "Duur buff"]
+lore = ["Bonusschade bij zwaardslagen", "Duur buff"]
 
 [adapt.sword.crescent_guard]
 name = "Halvemaanwacht"
@@ -6898,6 +6901,7 @@ lore1 = "Fatale slagen lanceren zoekende lijklansen, ook bij kettingkills door l
 lore2 = "Vaste levenskosten dalen van 3 harten naar 1 hart en gebruiken normale schadebeperking"
 lore3 = "Max. lansen per keten: "
 max = "Max. lansen per keten: {level}"
+max_damage = "Max. lansschade: {damage}"
 lore = ["Fatale slagen lanceren zoekende lijklansen, ook bij kettingkills door lansen", "Vaste levenskosten dalen van 3 harten naar 1 hart en gebruiken normale schadebeperking", "Max. lansen per keten: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Ademt onder water; beschermt vorstgolems tegen waterschade"
 swim = "Bewegingsefficiëntie in water: +{value}"
 channels = "Selecteer maximaal {value} kanalen"
 retry = "Wachttijd na een mislukte taak: {value}% korter"
-yield = "Geschikte werkopbrengsten: {value}% kans op verdubbeling"
+yield = "Geschikte werkopbrengsten: {value}% kans op verdubbeling (betoverde voorwerpen uitgezonderd)"
 weakness = "Aanvallen geven Zwakte {level} gedurende {value} seconden"
 armor = "Pantser: +{value}"
 toughness = "Pantsersterkte: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Afkoeltijd tussen activeringen van de vaardigheid Brouwen."]
 label = "Vermenigvuldiger werpdrankjes"
 description = ["Schaling toegepast op de vaardigheid Brouwen."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Plafond effectkracht bij drinken"
+description = ["Hoogste kracht van eigen effecten, de som van (versterking + 1) maal seconden, die meetelt voor drink-XP.", "Effect: Lagere waarden voorkomen dat verlengde dranken veel meer opleveren dan gewone."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Regelt de spelervoorkeuren voor de vaardigheid Chronos."]
@@ -9633,6 +9641,10 @@ description = ["Regelt de afnemende ondergrens van drankjes van snelheid voor de
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Resetvenster drankje van snelheid"
 description = ["Regelt het resetvenster van drankjes van snelheid voor de vaardigheid Chronos."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Klok-XP-plafond voor snelheidsdranken"
+description = ["Hoogste Chronos-XP waartoe een klok één snelheidsdrank kan verhogen.", "Effect: De klok verlaagt de XP van een drank nooit; lagere waarden maken drankjes spammen met een klok minder lonend."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "Overlevings-XP per minuut"
@@ -14250,6 +14262,10 @@ description = ["Schaling toegepast op de aanpassing “Geharde Verdediging”."]
 label = "XP per gerepareerde duurzaamheid"
 description = ["Afstemming van XP-winst voor de aanpassing “Geharde Verdediging”."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Max. deel gerepareerde slijtage"
+description = ["Grootste deel van de schildslijtage van een geblokkeerde klap dat één tempering kan herstellen, verdeeld over schild en harnas.", "Effect: Hogere waarden repareren meer per klap; vanaf 1 maakt een gelukkige tempering de hele klap ongedaan."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -14893,6 +14909,14 @@ description = ["Duur of timing gebruikt door de aanpassing “Afwijkende Aanraki
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Versterker vastzetten"
 description = ["Regelt versterker vastzetten voor de aanpassing “Afwijkende Aanraking”."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Vastzetduur voor spelers (ticks)"
+description = ["Ticks van de sterke vertraging die een speler krijgt in plaats van vastzetten.", "Effect: Hogere waarden houden spelers langer vast."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Vastzetversterker voor spelers"
+description = ["Traagheidsversterker die een speler krijgt in plaats van vastzetten; 3 is Traagheid IV.", "Effect: Hogere waarden vertragen spelers sterker; vanaf 10 worden ze vastgezet zoals wezens."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Stapelreset in ms"
@@ -15878,6 +15902,10 @@ description = ["Regelt lading per seconde voor de aanpassing “Tijd in een Fles
 label = "Lading per seconde per niveau"
 description = ["Regelt lading per seconde per niveau voor de aanpassing “Tijd in een Fles”."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Alle gedragen flessen opladen"
+description = ["Laat elke gedragen fles elke seconde opladen in plaats van alleen de eerste die niet vol is.", "Effect: Aan vermenigvuldigt de opgeslagen tijd met het aantal gedragen flessen."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Max. spelers per ronde"
 description = ["Maximaal aantal spelers met deze aanpassing dat in één oplaadronde van flessen wordt verwerkt.", "Effect: Hogere waarden vernieuwen meer inventarissen direct; lagere waarden spreiden het inventariswerk op de eigenaarsthread over meerdere rondes."]
@@ -16682,6 +16710,14 @@ description = ["Extra kans op teruggave die over de niveaus heen wordt verkregen
 label = "Max. teruggavekans"
 description = ["Maximale kans op teruggave op het volle niveau.", "Effect: Hogere waarden verhogen het plafond van de teruggavekans."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Zeldzame ingrediënten"
+description = ["Ingrediënten die maar zelden worden teruggegeven. Gebruik voorwerp-ID's; een * vooraan past bij elke ID die eindigt op de rest.", "Effect: Voeg voorwerpen toe die bijna nooit via een teruggave terug mogen komen."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Kans op zeldzame teruggave"
+description = ["Kans dat een teruggave die op een zeldzaam ingrediënt valt het teruggeeft; anders komt er een gewoon ingrediënt voor in de plaats.", "Effect: Hogere waarden geven smeedsjablonen, Nethersterren en andere zeldzame onderdelen vaker terug."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -17233,6 +17269,10 @@ description = ["Maximaal aantal opslagblokken dat per scan wordt gemarkeerd, int
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Scaninterval in ms"
 description = ["Milliseconden tussen zichtlijnscans voor één speler.", "Effect: Hogere waarden scannen minder vaak en verminderen het raytracingwerk."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Maximum onthouden glinsteringen"
+description = ["Maximaal aantal kisten en spawners dat per speler wordt onthouden als al geteld voor de glinster-mijlpalen.", "Effect: Hogere waarden voorkomen dat meer herhaalde bezoeken opnieuw tellen, ten koste van een groter spelersbestand."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Spelervoorkeuren"
@@ -25474,6 +25514,10 @@ description = ["Afstemming van XP-winst voor de aanpassing “Striderband”."]
 label = "XP per redding"
 description = ["Afstemming van XP-winst voor de aanpassing “Striderband”."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Afkoeltijd reddings-XP in millis"
+description = ["Milliseconden na een lavaredding die XP gaf voordat een volgende redding weer XP geeft; de redding zelf gebeurt altijd.", "Effect: Hogere waarden voorkomen dat op- en afstappen in een lus reddings-XP oplevert."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -29238,6 +29282,14 @@ description = ["Als true, kunnen alle nabije mobs (ook passieve) de verborgen st
 label = "Uitgesloten typen voor doelwitkeuze"
 description = ["Entiteitstypen die NIET worden genegeerd door de onderdrukking van doelwitkeuze door Stealth.", "Effect: Mobs die hier staan kunnen sluipende spelers met Stealth nog steeds detecteren of aanvallen."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Veilige valblokken per niveau"
+description = ["Extra blokken die een sluipende speler zonder schade kan vallen, per niveau van Stille Stap.", "Effect: Hogere waarden verzachten langere vallen tijdens het sluipen."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Vergeldingsgeheugen (ms)"
+description = ["Milliseconden dat een mob die de speler heeft geraakt hem tijdens het sluipen mag blijven aanvallen.", "Effect: Hogere waarden laten geraakte mobs langer terugvechten."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Interval dreigingsscan in millis"
 description = ["Milliseconden tussen scans naar nabije dreigingen tijdens het sluipen.", "Effect: Lagere waarden werken de dreigingsgloed sneller bij, maar scannen nabije entiteiten vaker."]
@@ -32618,6 +32670,10 @@ description = ["Vaste schade aan de werper wanneer een lans van het maximale niv
 label = "Schadevermenigvuldiger zonder pantser"
 description = ["Schadevermenigvuldiger die wordt toegepast wanneer de eigenaar geen pantser draagt.", "Effect: Hogere waarden belonen vechten zonder gedragen pantser."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Max. lansschade"
+description = ["Meeste schade die één lans doet, na alle vermenigvuldigers.", "Effect: Hogere waarden laten lansen uit zware dodelijke slagen harder raken; paarlansen beginnen ook bij deze grens."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Spelervoorkeuren"
 description = ["Serverstandaarden en toegestane keuzes voor de spelervoorkeuren van deze aanpassing.", "Effect: Elke geregistreerde instelling kan worden vergrendeld of beperkt zonder de opgeslagen keuzes van andere spelers te wijzigen."]
@@ -32932,7 +32988,7 @@ description = ["Straal waarin de dienaar naar vijandige mobs zoekt om aan te val
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP per oproeping"
-description = ["XP die per oproeping van een dienaar wordt toegekend.", "Effect: Hogere waarden versnellen de voortgang van de vaardigheid door deze aanpassing."]
+description = ["XP die per oproeping van een dienaar in een vrije plek van de groep wordt toegekend; een oproeping die de oudste dienaar vervangt, levert niets op.", "Effect: Hogere waarden versnellen de voortgang van de vaardigheid door deze aanpassing."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Gezondheidskosten ingeschakeld"
@@ -34715,7 +34771,7 @@ lore8 = "Ankers werken over dimensies heen"
 
 [adapt.upgrade.rift.voidborn]
 name = "Leegtegeboren"
-description = "Dodelijke schade flitst je in veiligheid, endermen negeren je, en zweving gehoorzaamt je."
+description = "Dodelijke schade flitst je in veiligheid, endermen negeren je tenzij je ze slaat, en zweving gehoorzaamt je."
 lore1 = "Afkoeltijd ontsnapping"
 lore2 = "Duur van weerstand na een ontsnapping"
 lore3 = "Afkoeltijd levitatie loslaten"
@@ -34802,6 +34858,7 @@ spawner_mob = "Wezen: {mob}"
 spawner_worn = "Vereist {durability} houweelduurzaamheid"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Sluip en hak steen, diepsteen of obsidiaan"
 name = "Aardschokker"
 description = "Boor een vlak van 3 bij 3 door steen, wrevelsteen en obsidiaan op steensnelheid, en blaas erts op met Prospectorladingen."
 lore1 = "Boorgrootte"
@@ -35430,8 +35487,7 @@ name = "Kluitenwerper"
 description = "Slingert uitgegraven zachte blokken naar de dichtstbijzijnde vijandige mob. De drop vliegt terug naar jou."
 lore1 = "Schadevermenigvuldiger"
 lore2 = "Worpbereik"
-lore3 = "Afkoeltijd van de worp"
-lore = ["Schadevermenigvuldiger", "Worpbereik", "Afkoeltijd van de worp"]
+lore = ["Schadevermenigvuldiger", "Worpbereik"]
 
 [adapt.pack]
 prompt = "Adapt-boekmenu's"
@@ -35851,7 +35907,7 @@ lore2 = "Tijd na het maken"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Bekend Patroon"
-description = "Hetzelfde recept kort daarna opnieuw maken geeft een paar ingrediënten terug. Elke herhaling vernieuwt het venster."
+description = "Hetzelfde recept kort daarna opnieuw maken geeft een paar ingrediënten terug. Elke herhaling vernieuwt het venster. Zeldzame onderdelen zoals Nethersterren komen bijna nooit terug."
 lore1 = "Ingrediënten terug per herhaling"
 lore2 = "Tijd om het maken te herhalen"
 
@@ -37081,7 +37137,7 @@ lore3 = "Deel van de schade dat geneest"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Mergmetselwerk"
-description = "Als Magisch Fundament opraakt en je boven de diepte hangt, gaat het door op je gezondheid en legt het in plaats daarvan botblokken."
+description = "Als Magisch Fundament opraakt en je boven de diepte hangt, gaat het door op je gezondheid en legt het in plaats daarvan botblokken. Het legt maar een beperkt aantal per paar minuten."
 lore1 = "Botblokken per half hart"
 lore2 = "Harten over als het stopt"
 
@@ -40128,7 +40184,7 @@ lore2 = "Extra zoekbereik"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Strikbout"
-description = "De pijl draagt de strik. Een mob die hij raakt wordt ter plekke gestrikt, en bij een misser wordt de strik gezet waar de pijl landt."
+description = "De pijl draagt de strik. Een mob die hij raakt wordt ter plekke gestrikt, en bij een misser wordt de strik gezet waar de pijl landt. Bazen, wardens en oudere bewakers schudden hem van zich af."
 lore1 = "Vastgehouden voor"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Gezondheidslimiet van Doodsmerk verhoogd tot"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Sluiperopbouw"
-description = "Een ongeziene treffer start een Roofdierfocus-opbouw op het doelwit halverwege en opent er een Bloedspoor op, zodat de achtervolging na een hinderlaag vanaf de eerste zwaai hard raakt."
+description = "Een ongeziene treffer start de opbouw van Toproofdier, dat Roofdierfocus vervangt, op het doelwit halverwege en opent er een Bloedspoor op, zodat de achtervolging na een hinderlaag vanaf de eerste zwaai hard raakt."
 lore1 = "Start van de opbouw, deel van de volle opbouw"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Vermenigvuldiger drankjesduur"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Gestolen Betovering"
-description = "Een ongeziene treffer op een mob die betoverde uitrusting draagt of vasthoudt tilt zijn hoogste betovering op een boek in je inventaris, en het voorwerp van de mob verliest die. Eens per mob."
+description = "Een ongeziene treffer op een mob die betoverde uitrusting draagt of vasthoudt tilt zijn hoogste betovering op een boek in je inventaris, en het voorwerp van de mob verliest die. Eens per mob. Uitrusting die de mob heeft opgeraapt blijft onaangeroerd."
 lore1 = "Betoveringsniveaus verloren op het boek"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "De Adapt-mod reageert niet meer: {reason}. Maak opnieuw verbinding om ve
 
 [adapt.architect.gravity_shift]
 unlimited = "Geen tijdslimiet buiten de wereldzwaartekracht"
-usage = "Shift plus een pijltjestoets: een richting draait je op die muur, Omhoog draait naar het plafond, Omlaag keert terug, Links stapt terug"
+usage = "Shift plus een pijltjestoets draait je op de muur in die richting; de pijl naar de wereldvloer brengt je terug naar normale zwaartekracht"
 name = "Zwaartekrachtwissel"
-description = "Richt je eigen zwaartekracht met de pijltjestoetsen op een muur of het plafond. Shift en een pijl draaien je naar die muur, Omhoog kantelt naar het plafond, Omlaag keert terug, Links stapt terug."
+description = "Richt je eigen zwaartekracht met de pijltjestoetsen op een muur of het plafond. Shift en een pijl draaien je naar die muur; de pijl naar de wereldvloer brengt je terug naar normale zwaartekracht."
 lore1 = "Seconden zonder wereldzwaartekracht"
 lore2 = "Vergeven valblokken na een wissel"
 lore3 = "Draait naar een muur binnen 3 blokken"
-lore4 = "Voegt de plafondwissel toe, vlakken binnen 8 blokken"
-lore5 = "Geen vlak nodig; vlak kiezen tot 16 blokken"
-lore = ["Seconden zonder wereldzwaartekracht", "Vergeven valblokken na een wissel", "Draait naar een muur binnen 3 blokken", "Voegt de plafondwissel toe, vlakken binnen 8 blokken", "Geen vlak nodig; vlak kiezen tot 16 blokken"]
+lore4 = "Draait naar vlakken binnen 8 blokken"
+lore5 = "Draaien heeft geen vlak in de buurt nodig"
+lore = ["Seconden zonder wereldzwaartekracht", "Vergeven valblokken na een wissel", "Draait naar een muur binnen 3 blokken", "Draait naar vlakken binnen 8 blokken", "Draaien heeft geen vlak in de buurt nodig"]
 
 [adapt.skill.architect.group]
 building = "Bouwen"

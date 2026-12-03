@@ -272,11 +272,11 @@ class StealthRewardGuardsTest {
     }
   }
 
-  private static final class TestMob extends FakeLiving implements MobRef {
+  static final class TestMob extends FakeLiving implements MobRef {
     private LivingRef target;
     private boolean aware = true;
 
-    private TestMob(Id type, Loc location) {
+    TestMob(Id type, Loc location) {
       super(type, location);
     }
 

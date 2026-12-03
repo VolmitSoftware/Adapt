@@ -127,7 +127,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private static final long MAX_THREAT_SCAN_INTERVAL_MILLIS = 5_000L;
   private static final int HARD_MAX_SCAN_COMPLETION_DELAY_TICKS = 4;
   private static final String SLOT_FALL = "fall";
-  private static final double SILENT_FALL_SAFE_DISTANCE = 1_024D;
+  private static final int HARD_MAX_PROVOKED_MOBS = 4_096;
   private static final double LINE_OF_SIGHT_RANGE = 128D;
   private static final Id DARKNESS = Id.minecraft("darkness");
   private static final String THREAT_CHANNEL = "stealth/threat";
@@ -139,6 +139,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private static final double AWARE_CEILING = 0.9D;
   private final Map<UUID, DimState> dimmed = new ConcurrentHashMap<>();
   private final Map<UUID, List<Long>> recentBackstabs = new ConcurrentHashMap<>();
+  /** Mob uuid to the last player who hurt it, so the mob may keep fighting back. */
+  private final Map<UUID, Provocation> provoked = new ConcurrentHashMap<>();
   private final Map<UUID, Map<UUID, ThreatGlow>> threatGlows = new ConcurrentHashMap<>();
   private final StealthSessionCoordinator<SneakSession> coordinator =
       new StealthSessionCoordinator<>(HARD_MAX_ACTIVE_SESSIONS);
@@ -216,6 +218,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     statLore(v, Format.f(getStealthRadius(level) - getStealthRadius(1), 1), 1);
     statLore(v, Format.pc(getMobBackstabMultiplier(level) - 1D, 0), 2);
     statLore(v, Format.pc(getPlayerBackstabMultiplier(level) - 1D, 0), 3);
+    statLore(v, Format.f(getSafeFallBlocks(level), 0), 4);
   }
 
   /** A creature or player the skill pays kill rewards for: not an armor stand, a farmed mob, a minion or a grave mob. */
@@ -233,7 +236,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     if (player == null || observer == null || player.uuid().equals(observer.uuid())) {
       return false;
     }
-    if (isForcedConcealed(player)) {
+    if (isForcedConcealed(player) && !isTargetBlacklistType(observer.type())) {
       return true;
     }
     if (!player.isSneaking()) {
@@ -303,13 +306,17 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       return;
     }
 
-    boolean forcedConcealment = isForcedConcealed(p);
-    if (!coordinator.contains(p.uuid())
-        && (!forcedConcealment || getActiveLevel(p) <= 0)) {
+    if (isTargetBlacklistType(e.entity().type())) {
       return;
     }
 
-    if (!forcedConcealment && isTargetBlacklistType(e.entity().type())) {
+    boolean forcedConcealment = isForcedConcealed(p);
+    SneakSession session = coordinator.get(p.uuid());
+    if (session == null && (!forcedConcealment || getActiveLevel(p) <= 0)) {
+      return;
+    }
+
+    if (retaliates(e, p) || (session != null && !forcedConcealment && session.threatStateKnown && session.detected)) {
       return;
     }
 
@@ -317,6 +324,35 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     if (e.entity() instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())) {
       mob.setTarget(null);
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void provoke(EntityDamageByEntityEvent e) {
+    if (!(e.causingEntity() instanceof PlayerRef attacker) || !(e.entity() instanceof MobRef mob)
+        || getActiveLevel(attacker) <= 0) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    if (provoked.size() >= HARD_MAX_PROVOKED_MOBS) {
+      provoked.values().removeIf((Provocation provocation) -> provocation.until() <= now);
+    }
+    if (provoked.size() < HARD_MAX_PROVOKED_MOBS || provoked.containsKey(mob.uuid())) {
+      provoked.put(mob.uuid(), new Provocation(attacker.uuid(), now + getConfig().retaliationMemoryMillis));
+    }
+  }
+
+  /** A mob turning on the player because it, or one beside it, was hurt; Silent Step never calls that off. */
+  private boolean retaliates(EntityTargetEvent e, PlayerRef player) {
+    EntityTargetEvent.Reason reason = e.reason();
+    return reason == EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY
+        || reason == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY
+        || provokedBy(e.entity().uuid(), player.uuid());
+  }
+
+  private boolean provokedBy(UUID mob, UUID player) {
+    Provocation provocation = provoked.get(mob);
+    return provocation != null && provocation.player().equals(player)
+        && provocation.until() > System.currentTimeMillis();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -445,6 +481,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     dimmed.clear();
     threatGlows.clear();
     recentBackstabs.clear();
+    provoked.clear();
     glow().clearLayer(GlowLayers.STEALTH_THREAT);
     super.unregister();
   }
@@ -621,7 +658,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       boolean blacklisted = scan.targetingBlacklist.contains(mob.type());
       LivingRef current = mob.target();
       boolean hunting = current != null && current.uuid().equals(scan.session.playerId);
-      if (scan.targetDrop && !blacklisted && hunting) {
+      if (scan.targetDrop && !blacklisted && hunting && !provokedBy(mob.uuid(), scan.session.playerId)) {
         mob.setTarget(null);
         droppedTarget = true;
         hunting = false;
@@ -909,7 +946,12 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   }
 
   private void applySilentFall(PlayerRef player) {
-    AdaptAttributeService.get().apply(player, getId().toString(), SLOT_FALL, Attributes.SAFE_FALL_DISTANCE, SILENT_FALL_SAFE_DISTANCE, AttributeOperation.ADD_VALUE);
+    AdaptAttributeService.get().apply(player, getId().toString(), SLOT_FALL, Attributes.SAFE_FALL_DISTANCE,
+        getSafeFallBlocks(getActiveLevel(player)), AttributeOperation.ADD_VALUE);
+  }
+
+  private double getSafeFallBlocks(int level) {
+    return Math.max(0D, level * getConfig().safeFallBlocksPerLevel);
   }
 
   private void removeSilentFall(PlayerRef player) {
@@ -1408,6 +1450,10 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     boolean allMobsAffectStealthVisibility = true;
     @ConfigDoc(value = "Entity types that are NOT ignored by stealth targeting suppression.", impact = "Mobs listed here can still detect or target sneaking players using Stealth.")
     List<String> targetingBlacklistTypes = new ArrayList<>(List.of("WARDEN", "WITHER", "PHANTOM", "ENDER_DRAGON"));
+    @ConfigDoc(value = "Extra blocks a sneaking player may fall without damage, per level of Silent Step.", impact = "Higher values soften longer falls while sneaking.")
+    double safeFallBlocksPerLevel = 2;
+    @ConfigDoc(value = "Milliseconds a mob the player hurt may keep targeting them while they sneak.", impact = "Higher values let struck mobs fight back for longer.")
+    long retaliationMemoryMillis = 10_000;
     @ConfigDoc(value = "Milliseconds between nearby threat-awareness scans while sneaking.", impact = "Lower values update threat glows faster but increase nearby-entity scan frequency.")
     long threatScanIntervalMillis = 250;
     @ConfigDoc(value = "Maximum mobs inspected by each target-drop scan.", impact = "Caps per-player work in dense farms while keeping the closest scheduler-provided candidates responsive.")
@@ -1423,6 +1469,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       maxLevel = 3;
       initialCost = 1;
     }
+  }
+
+  private record Provocation(UUID player, long until) {
   }
 
   private static class DimState {

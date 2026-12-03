@@ -493,7 +493,8 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
         getConfig().speedPotionDiminishingFloor,
         amplifier,
         tracker.consecutiveUses,
-        getClockXpMultiplier(player));
+        getClockXpMultiplier(player),
+        getConfig().speedPotionClockXpCap);
     if (xpAmount <= 0D) {
       return false;
     }
@@ -525,7 +526,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   }
 
   static double speedPotionXp(double baseXp, double levelMultiplier, double decay, double floor,
-      int amplifier, int consecutiveUses, double clockMultiplier) {
+      int amplifier, int consecutiveUses, double clockMultiplier, double clockXpCap) {
     double safeBaseXp = finiteNonNegative(baseXp, 0D);
     double safeLevelMultiplier = finiteNonNegative(levelMultiplier, 1D);
     double safeDecay = Math.min(1D, finiteNonNegative(decay, 0D));
@@ -534,10 +535,11 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
         safeFloor,
         Math.pow(1D - safeDecay, Math.max(0, consecutiveUses)));
     double strengthMultiplier = amplifier >= 1 ? safeLevelMultiplier : 1D;
-    double result = safeBaseXp
-        * strengthMultiplier
-        * diminishingMultiplier
-        * finiteNonNegative(clockMultiplier, 1D);
+    double unclocked = safeBaseXp * strengthMultiplier * diminishingMultiplier;
+    double result = unclocked * finiteNonNegative(clockMultiplier, 1D);
+    if (result > unclocked) {
+      result = Math.max(unclocked, Math.min(result, finiteNonNegative(clockXpCap, 0D)));
+    }
     return Double.isFinite(result) ? result : 0D;
   }
 
@@ -696,6 +698,8 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     double speedPotionDiminishingFloor = 0.25;
     @ConfigDoc(value = "Controls Speed Potion Reset Window for the Chronos skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     long speedPotionResetWindow = 300000;
+    @ConfigDoc(value = "Most Chronos XP a clock can raise one Speed potion to.", impact = "The clock never lowers a potion's XP; lower values make clocked potion spam pay less.")
+    double speedPotionClockXpCap = 60D;
 
     // Survival streak
     @ConfigDoc(value = "Controls Survival XPPer Minute for the Chronos skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

@@ -77,6 +77,17 @@ class SporeCloudTest {
   }
 
   @Test
+  void theCasterStandingInTheCloudIsLeftAlone() {
+    bench.ability("herbalism", "brewing", AbilitySlot.THIRD, 1);
+    potionInOffHand();
+
+    bloom();
+    bench.advance(2);
+
+    assertThat(bench.player.hasEffect(POISON)).isFalse();
+  }
+
+  @Test
   void theCloudKeepsWorkingForItsLength() {
     bench.ability("herbalism", "brewing", AbilitySlot.THIRD, 3);
     potionInOffHand();

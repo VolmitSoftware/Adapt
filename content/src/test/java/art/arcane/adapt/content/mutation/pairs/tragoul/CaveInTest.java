@@ -12,7 +12,9 @@ import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
 import org.junit.jupiter.api.AfterEach;
@@ -60,6 +62,22 @@ class CaveInTest {
     bench.advance(41);
     assertThat(bench.world.blockAt(1, Y, 0).isAir()).isTrue();
     assertThat(bench.world.blockAt(0, Y + 2, 0).isAir()).isTrue();
+  }
+
+  @Test
+  void aShellLeftStandingByACrashIsClearedWhenItsChunkLoads() {
+    bench.ability("tragoul", "pickaxe", AbilitySlot.THIRD, 1);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    bench.world.set(new BlockPos(0, Y + 6, 0), FakeBlockState.of("stone"));
+    RitesTestKit.lethal(bench);
+    assertThat(bench.world.blockAt(1, Y, 0).type()).isEqualTo(STONE);
+
+    bench.adapt.post(new ChunkEvent(bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    bench.advance(2);
+
+    assertThat(bench.world.blockAt(1, Y, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(0, Y + 2, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(0, Y + 6, 0).type()).isEqualTo(STONE);
   }
 
   @Test

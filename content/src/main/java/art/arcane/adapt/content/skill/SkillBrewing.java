@@ -211,13 +211,10 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
         addStat(p, "brewing.strong", 1);
       }
 
-      double customEffectPower = sumPotionEffects(potion.customEffects());
-      double upgradeBonus = upgraded ? 50 : 25;
+      double xp = drinkXp(getConfig().splashXP, getConfig().splashMultiplier,
+          sumPotionEffects(potion.customEffects()), getConfig().drinkEffectPowerCap, upgraded);
       handleCooldown(p, () -> {
-        drink.award(p, p.location(),
-            getConfig().splashXP
-                + (getConfig().splashMultiplier * customEffectPower)
-                + (getConfig().splashMultiplier * upgradeBonus));
+        drink.award(p, p.location(), xp);
         Rgb tint = potion.color();
         fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .dustBurst(tint, 5, 0.3D, 1.0F)
@@ -273,6 +270,11 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
 
   private static boolean isUpgraded(Id baseType) {
     return baseType != null && baseType.path().startsWith("strong_");
+  }
+
+  static double drinkXp(double baseXp, double multiplier, double customEffectPower, double powerCap, boolean upgraded) {
+    double upgradeBonus = upgraded ? 50 : 25;
+    return baseXp + multiplier * (Math.min(customEffectPower, Math.max(0D, powerCap)) + upgradeBonus);
   }
 
   private double sumPotionEffects(Iterable<EffectInstance> effects) {
@@ -332,6 +334,8 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     long cooldownDelay = 2500;
     @ConfigDoc(value = "Controls Splash Multiplier for the Brewing skill.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double splashMultiplier = 0.4;
+    @ConfigDoc(value = "Most custom-effect power, the sum of (amplifier + 1) times seconds, that counts toward drink XP.", impact = "Lower values keep lengthened potions from paying much more than plain ones.")
+    double drinkEffectPowerCap = 100D;
 
     public Config() {
     }

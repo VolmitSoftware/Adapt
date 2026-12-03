@@ -96,7 +96,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, AxePreferences.SNEAK, AxePreferences.WORK);
+    return List.of(CommonPreferences.ENABLED, AxePreferences.CHOP_SNEAK, AxePreferences.WORK);
   }
 
   @Override
@@ -126,7 +126,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
       return;
     }
-    if (preference(p, AxePreferences.SNEAK) == CommonPreferences.Toggle.ON && !p.isSneaking()) {
+    if (preferenceEnabled(p, AxePreferences.CHOP_SNEAK) && !p.isSneaking()) {
       return;
     }
 

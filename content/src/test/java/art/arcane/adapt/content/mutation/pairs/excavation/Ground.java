@@ -88,8 +88,6 @@ final class Ground {
     } else {
       bench.kit.mutate("excavation", partner);
     }
-    configure(find(bench, ExcavationClodHurler.class), "cooldownMillisAtLevelOne", 0D);
-    configure(find(bench, ExcavationClodHurler.class), "cooldownMillisAtTopLevel", 0D);
   }
 
   /**

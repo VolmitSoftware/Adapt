@@ -1,10 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,33 +35,35 @@ class PocketWhetstoneTest {
   void aHeldGrindstoneSharpensTheSword() {
     craft.ability(AbilitySlot.SECOND, 1, PocketWhetstone.class);
     craft.learn("swords", "sword/whetstone_ritual", 1, SwordsWhetstoneRitual.class);
-    double before = craft.bench.player.attributeValue(Attributes.ATTACK_DAMAGE);
 
     sharpen(true);
 
-    assertThat(craft.bench.player.attributeValue(Attributes.ATTACK_DAMAGE)).isGreaterThan(before);
+    assertThat(swordHit()).isGreaterThan(2D);
   }
 
   @Test
   void standingUpDoesNothing() {
     craft.ability(AbilitySlot.SECOND, 3, PocketWhetstone.class);
     craft.learn("swords", "sword/whetstone_ritual", 1, SwordsWhetstoneRitual.class);
-    double before = craft.bench.player.attributeValue(Attributes.ATTACK_DAMAGE);
 
     sharpen(false);
 
-    assertThat(craft.bench.player.attributeValue(Attributes.ATTACK_DAMAGE)).isEqualTo(before);
+    assertThat(swordHit()).isEqualTo(2D);
   }
 
   @Test
   void withoutAGrindstoneInHandNothingSharpens() {
     craft.ability(AbilitySlot.SECOND, 3, PocketWhetstone.class);
     craft.learn("swords", "sword/whetstone_ritual", 1, SwordsWhetstoneRitual.class);
-    double before = craft.bench.player.attributeValue(Attributes.ATTACK_DAMAGE);
 
     craft.sneakUse(FakeItem.tool("iron_sword", 250));
 
-    assertThat(craft.bench.player.attributeValue(Attributes.ATTACK_DAMAGE)).isEqualTo(before);
+    assertThat(swordHit()).isEqualTo(2D);
+  }
+
+  private double swordHit() {
+    craft.bench.player.holding(FakeItem.tool("iron_sword", 250));
+    return craft.bench.kit.hit(craft.bench.player, MutationKit.zombie(craft.bench.world, 0.5D, 61D, 2.5D), 2D, false).damage();
   }
 
   private void sharpen(boolean sneaking) {

@@ -160,7 +160,7 @@ class KeptRaiseTest {
     assertThat(view.adaptationLevels()).containsEntry(kept.getId().toString(), floor + 2);
     List<SpendView> spends = SpendViews.build(registry, profile);
     assertThat(spends).contains(
-        new SpendView(MUTATION.key(), kept.getId().toString(), floor + 2, AdaptationHost.refundCostFor(kept, floor, floor + 2), 1, SpendView.Source.LEARNED),
+        new SpendView(MUTATION.key(), kept.getId().toString(), floor + 2, AdaptationHost.refundCostFor(kept, null, floor, floor + 2), 1, SpendView.Source.LEARNED),
         new SpendView(MUTATION.key(), kept.getId().toString(), floor, 0, 0, SpendView.Source.KEPT));
   }
 

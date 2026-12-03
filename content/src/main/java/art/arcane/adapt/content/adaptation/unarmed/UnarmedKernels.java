@@ -22,21 +22,20 @@ public final class UnarmedKernels {
   }
 
   /**
-   * Battering Charge's lunge. {@code prime} pressed while sneaking, or on a key of its own, arms it for {@code window} ticks; an attack while
-   * sprinting then commits the sprint as a flat lunge along the look.
+   * Battering Charge's lunge. Arming the charge on the server grants one use that lasts {@code window} ticks; an attack
+   * while sprinting spends it and commits the sprint as a flat lunge along the look.
    */
-  public static MotionAbility lunge(Id prime) {
+  public static MotionAbility lunge() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
-      int window = (int) tuning.scalar("window", 60.0D);
-      if (aged.phase() == IDLE) {
-        if (input.pressed(prime) && (input.down(VanillaAction.SNEAK) || !input.down(VanillaAction.USE))) {
-          return MotionResult.pass(aged.enter(PRIMED, Vec3.ZERO));
-        }
-        return MotionResult.pass(aged);
+      if (aged.charges() <= 0) {
+        return MotionResult.pass(aged.phase() == IDLE ? aged : aged.enter(IDLE, Vec3.ZERO));
       }
-      if (aged.phaseTicks() > window) {
-        return MotionResult.pass(aged.enter(IDLE, Vec3.ZERO));
+      if (aged.phase() == IDLE) {
+        aged = aged.enter(PRIMED, Vec3.ZERO);
+      }
+      if (aged.phaseTicks() > (int) tuning.scalar("window", 60.0D)) {
+        return MotionResult.pass(aged.withCharges(0).enter(IDLE, Vec3.ZERO));
       }
       if (!body.sprinting() || !input.pressed(VanillaAction.ATTACK) || aged.cooldownTicks() > 0) {
         return MotionResult.pass(aged);
@@ -44,8 +43,8 @@ public final class UnarmedKernels {
       Vec3 flat = flat(input.look());
       double speed = tuning.scalar("speed", 0.9D);
       Vec3 velocity = new Vec3(flat.x() * speed, Math.max(body.velocity().y(), 0.1D), flat.z() * speed);
-      return MotionResult.act(aged.enter(IDLE, Vec3.ZERO).withCooldown((int) tuning.scalar("cooldown", 20.0D)),
-          velocity).withCue(FxCue.of(Id.adapt("unarmed/battering")));
+      return MotionResult.act(aged.withCharges(0).enter(IDLE, Vec3.ZERO).withCooldown((int) tuning.scalar("cooldown", 20.0D)),
+          velocity).spending(aged.charges()).withCue(FxCue.of(Id.adapt("unarmed/battering")));
     };
   }
 

@@ -36,6 +36,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -124,7 +125,7 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     }
     LivingRef victim = e.entity();
     PlayerRef killer = e.killer();
-    if (killer == null || GolemKillCredit.isGolemKill(victim)) {
+    if (killer == null || GolemKillCredit.isGolemKill(victim) || TamePets.isPetKill(e, killer)) {
       return;
     }
     int level = getActiveDamageLevel(killer, victim);

@@ -3355,7 +3355,7 @@ lore3 = "Wymaga przecinarki w drugiej ręce"
 lore = ["Przenośna przecinarka na żądanie", "Wymaga przecinarki w ekwipunku", "Wymaga przecinarki w drugiej ręce"]
 
 [adapt.axe.chop]
-usage = "PPM na dolny pień drzewa"
+usage = "Skradaj się i kliknij PPM dolny pień drzewa"
 name = "Ścinanie Siekierą"
 short_name = "Ścinanie"
 description = "Zetnij całe drzewo od dolnego pnia."
@@ -3534,7 +3534,8 @@ name = "Hartowana Garda"
 description = "Zablokowane ciosy mogą hartować twój ekwipunek, przywracając odrobinę wytrzymałości tarczy i pancerza."
 lore1 = "Szansa na naprawę przy zablokowanym ciosie"
 lore2 = "Wytrzymałość przywracana na naprawę"
-lore = ["Szansa na naprawę przy zablokowanym ciosie", "Wytrzymałość przywracana na naprawę"]
+lore3 = "Maks. część zużycia z ciosu przywracana"
+lore = ["Szansa na naprawę przy zablokowanym ciosie", "Wytrzymałość przywracana na naprawę", "Maks. część zużycia z ciosu przywracana"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Determinacja Tarczownika"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Maksymalny zmagazynowany czas"
 
 [adapt.chronos.aberrant_touch]
 name = "Aberracyjny Dotyk"
-description = "Ciosy wręcz kumulują spowolnienie kosztem głodu, ze ścisłymi limitami w PvP. Pięć stosów unieruchamia cel."
+description = "Ciosy wręcz kumulują spowolnienie kosztem głodu, ze ścisłymi limitami w PvP. Pięć stosów unieruchamia stworzenie i mocniej spowalnia gracza."
 lore1 = "Ataki wręcz nakładają kumulujące się spowolnienie"
 lore2 = "Limit czasu spowolnienia na mobach"
 lore3 = "Limit poziomu spowolnienia na graczach"
-root_lore = "{stacks} ładunków unieruchamia cel na {seconds} s"
+root_lore = "{stacks} ładunków unieruchamia stworzenie na {seconds} s"
+root_player_lore = "Gracze otrzymują zamiast tego Spowolnienie {level} na {seconds} s"
 lore = ["Ataki wręcz nakładają kumulujące się spowolnienie", "Limit czasu spowolnienia na mobach", "Limit poziomu spowolnienia na graczach"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Wytwarzanie seryjne pobiera też pasujące składniki z ekwipunku", "do
 
 [adapt.crafting.thrifty_hands]
 name = "Oszczędne Ręce"
-description = "Wytwarzanie z co najmniej trzech różnych materiałów ma szansę zwrócić jedną jednostkę składnika."
+description = "Wytwarzanie z co najmniej trzech różnych materiałów ma szansę zwrócić jedną jednostkę składnika. Rzadkie składniki, takie jak szablony kowalskie i gwiazdy Netheru, prawie nigdy nie wracają."
 lore1 = "szansa na zwrot jednej sztuki składnika (3+ różne materiały)"
 lore = ["szansa na zwrot jednej sztuki składnika (3+ różne materiały)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Maks. łączne poziomy zaklęć", "Nie można zaczarować przedmiotu o 
 [adapt.enchanting.return]
 name = "Zwrot XP"
 description = "Nałożone zaklęcia co jakiś czas zwracają ograniczoną kulę zwykłego XP."
-lore1 = "Ukończone zaklinanie zwraca zwykłe XP po czasie odnowienia"
-lore2 = "Punkty doświadczenia na zaklęcie"
-lore = ["Ukończone zaklinanie zwraca zwykłe XP po czasie odnowienia", "Punkty doświadczenia na zaklęcie"]
+lore1 = "Zaklinanie w trybie przetrwania zwraca zwykłe XP po czasie odnowienia, nigdy więcej niż kosztowało"
+lore2 = "Maks. punkty doświadczenia na zaklęcie"
+lore = ["Zaklinanie w trybie przetrwania zwraca zwykłe XP po czasie odnowienia, nigdy więcej niż kosztowało", "Maks. punkty doświadczenia na zaklęcie"]
 
 [adapt.enchanting.anvil_savant]
 name = "Mistrz Kowadła"
@@ -5408,7 +5410,7 @@ lore = ["Sekundy trwania śladu", "Bloki, z których widać ślad", "Maksymalne 
 [adapt.hunter.snare_line]
 usage = "Wytwórz sidła z nici i żelaza, a potem PPM na ziemię"
 name = "Linia Sideł"
-description = "Sidła łowcy na chwilę unieruchamiają wrogie moby, które w nie wejdą."
+description = "Sidła łowcy na chwilę unieruchamiają wrogie moby, które w nie wejdą. Bossowie, strażnicy i starsi strażnicy są odporni."
 item = "Sidła Łowcy"
 lore1 = "Sekundy unieruchomienia mobów"
 lore2 = "Liczba aktywacji na sidła"
@@ -6012,8 +6014,8 @@ lore = ["Perły, oczy i ruchy szczeliny dają Odporność", "Także przy Mignię
 [adapt.rift.visage]
 name = "Oblicze Szczeliny"
 description = "Endermany pozostają spokojne, gdy nosisz perły Endu."
-lore1 = "Endermani nie staną się agresywni, jeśli masz Perły Endu w ekwipunku."
-lore = ["Endermani nie staną się agresywni, jeśli masz Perły Endu w ekwipunku."]
+lore1 = "Endermani nie staną się agresywni, jeśli masz Perły Endu w ekwipunku, chyba że ich uderzysz."
+lore = ["Endermani nie staną się agresywni, jeśli masz Perły Endu w ekwipunku, chyba że ich uderzysz."]
 
 [adapt.rift.void_magnet]
 usage = "Skradaj się, by przyciągać przedmioty."
@@ -6591,11 +6593,12 @@ lore = ["Endermeni ignorują cię, gdy się skradasz", "Endermeni zawsze cię ig
 
 [adapt.stealth.silent_step]
 name = "Cichy Krok"
-description = "Podstawa ukrycia dla ciosów w plecy, Kieszonkowca i Zabójstwa. Skradanie, niewidzialność lub Cienisty Wabik sprawiają, że pozostajesz niewykryty."
+description = "Podstawa ukrycia dla ciosów w plecy, Kieszonkowca i Zabójstwa. Skradanie, niewidzialność lub Cienisty Wabik sprawiają, że pozostajesz niewykryty. Moby, które cię zauważą lub które uderzysz, nadal się bronią, a bossowie, strażnicy i fantomy widzą przez nią."
 lore1 = "Dodatkowy promień gubienia mobów"
 lore2 = "Premia do obrażeń przy ciosie w plecy moba"
 lore3 = "Premia do obrażeń przy ciosie w plecy gracza"
-lore = ["Dodatkowy promień gubienia mobów", "Premia do obrażeń przy ciosie w plecy moba", "Premia do obrażeń przy ciosie w plecy gracza"]
+lore4 = "Dodatkowe bloki upadku podczas skradania"
+lore = ["Dodatkowy promień gubienia mobów", "Premia do obrażeń przy ciosie w plecy moba", "Premia do obrażeń przy ciosie w plecy gracza", "Dodatkowe bloki upadku podczas skradania"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Przestań się skradać."
@@ -6743,9 +6746,9 @@ lore = ["Dodatkowe obrażenia", "Redukcja obrażeń"]
 usage = "Skradanie + PPM mieczem na szlifierkę"
 name = "Rytuał Osełki"
 description = "Naostrz miecz tymczasowym wzmocnieniem ostrości kosztem wytrzymałości i poziomów XP."
-lore1 = "Poziom Ostrości"
+lore1 = "Dodatkowe obrażenia przy ciosach mieczem"
 lore2 = "Czas trwania premii"
-lore = ["Poziom Ostrości", "Czas trwania premii"]
+lore = ["Dodatkowe obrażenia przy ciosach mieczem", "Czas trwania premii"]
 
 [adapt.sword.crescent_guard]
 name = "Półksiężycowa Garda"
@@ -6898,6 +6901,7 @@ lore1 = "Zabójcze ciosy wystrzeliwują naprowadzane trupie lance, także przy z
 lore2 = "Stały koszt życia spada z 3 serc do 1 serca i podlega zwykłemu łagodzeniu obrażeń"
 lore3 = "Maks. lanc w łańcuchu: "
 max = "Maks. lanc w łańcuchu: {level}"
+max_damage = "Maks. obrażenia lancy: {damage}"
 lore = ["Zabójcze ciosy wystrzeliwują naprowadzane trupie lance, także przy zabójstwach łańcuchowych lanc", "Stały koszt życia spada z 3 serc do 1 serca i podlega zwykłemu łagodzeniu obrażeń", "Maks. lanc w łańcuchu: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Oddycha pod wodą; chroni szronowego golema przed obrażeniami od wody"
 swim = "Sprawność poruszania się w wodzie: +{value}"
 channels = "Wybierz maksymalnie {value} kanałów"
 retry = "Czas oczekiwania na ponowienie nieudanego zadania krótszy o {value}%"
-yield = "Kwalifikujące się łupy z pracy: {value}% szansy na podwojenie"
+yield = "Kwalifikujące się łupy z pracy: {value}% szansy na podwojenie (bez zaklętych przedmiotów)"
 weakness = "Ataki nakładają Osłabienie {level} na {value} sekund"
 armor = "Pancerz: +{value}"
 toughness = "Twardość pancerza: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Czas odnowienia między aktywacjami umiejętności Warzenie."]
 label = "Mnożnik mikstur miotanych"
 description = ["Skalowanie stosowane w umiejętności Warzenie."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Limit siły efektów przy piciu"
+description = ["Najwyższa siła własnych efektów, suma (wzmocnienie + 1) razy sekundy, liczona do XP za picie.", "Efekt: Niższe wartości nie pozwalają przedłużonym miksturom dawać dużo więcej niż zwykłe."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Preferencje gracza"
 description = ["Steruje ustawieniem „Preferencje gracza” umiejętności Chronos."]
@@ -9633,6 +9641,10 @@ description = ["Steruje ustawieniem „Minimum malejącej nagrody za miksturę s
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Okno resetu mikstury szybkości"
 description = ["Steruje ustawieniem „Okno resetu mikstury szybkości” umiejętności Chronos."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Limit XP zegara dla mikstur szybkości"
+description = ["Najwyższe XP Chronosa, do którego zegar może podnieść jedną miksturę szybkości.", "Efekt: Zegar nigdy nie obniża XP mikstury; niższe wartości zmniejszają zysk z masowego używania mikstur z zegarem."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "XP za przetrwanie na minutę"
@@ -14250,6 +14262,10 @@ description = ["Skalowanie stosowane w adaptacji „Hartowana Garda”."]
 label = "XP za naprawioną wytrzymałość"
 description = ["Dostrajanie zdobywania XP adaptacji „Hartowana Garda”."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Maks. część naprawianego zużycia"
+description = ["Największa część zużycia tarczy od zablokowanego ciosu, jaką jedno hartowanie może przywrócić, dzielona między tarczę i zbroję.", "Efekt: Wyższe wartości naprawiają więcej na cios; od 1 szczęśliwe hartowanie cofa cały cios."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Preferencje gracza"
 description = ["Domyślne ustawienia serwera i dozwolone wybory dla preferencji gracza tej adaptacji.", "Efekt: Każdy zarejestrowany element sterujący można zablokować lub ograniczyć bez zmiany zapisanych wyborów innych graczy."]
@@ -14893,6 +14909,14 @@ description = ["Czas trwania lub opóźnienie używane przez adaptację „Aberr
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Wzmocnienie unieruchomienia"
 description = ["Steruje ustawieniem „Wzmocnienie unieruchomienia” adaptacji „Aberracyjny Dotyk”."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Czas unieruchomienia graczy (ticki)"
+description = ["Ticki silnego spowolnienia, które gracz otrzymuje zamiast unieruchomienia.", "Efekt: Wyższe wartości dłużej zatrzymują graczy."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Wzmocnienie unieruchomienia graczy"
+description = ["Wzmocnienie Spowolnienia, które gracz otrzymuje zamiast unieruchomienia; 3 to Spowolnienie IV.", "Efekt: Wyższe wartości mocniej spowalniają graczy; od 10 są unieruchamiani jak stworzenia."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Reset ładunków (ms)"
@@ -15878,6 +15902,10 @@ description = ["Steruje ustawieniem „Ładowanie na sekundę” adaptacji „Cz
 label = "Ładowanie na sekundę na poziom"
 description = ["Steruje ustawieniem „Ładowanie na sekundę na poziom” adaptacji „Czas w Butelce”."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Ładuj wszystkie noszone butelki"
+description = ["Pozwala co sekundę ładować każdą noszoną butelkę zamiast tylko pierwszej niepełnej.", "Efekt: Włączone mnoży zgromadzony czas przez liczbę noszonych butelek."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Maks. graczy na przebieg"
 description = ["Maksymalna liczba graczy z wyuczoną adaptacją przetwarzanych w jednym przebiegu ładowania butelki.", "Efekt: Wyższe wartości od razu odświeżają więcej ekwipunków; niższe rozkładają pracę na ekwipunkach w wątkach właściciela na kolejne przebiegi."]
@@ -16682,6 +16710,14 @@ description = ["Dodatkowa szansa na zwrot zdobywana w kolejnych poziomach.", "Ef
 label = "Maks. szansa na zwrot"
 description = ["Maksymalna szansa na zwrot na pełnym poziomie.", "Efekt: Wyższe wartości podnoszą pułap szansy na zwrot."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Rzadkie składniki"
+description = ["Składniki zwracane tylko rzadko. Używaj identyfikatorów przedmiotów; * na początku pasuje do każdego identyfikatora kończącego się resztą.", "Efekt: Dodaj przedmioty, które prawie nigdy nie powinny wracać ze zwrotu."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Szansa na rzadki zwrot"
+description = ["Szansa, że zwrot trafiający na rzadki składnik go odda; w przeciwnym razie zamiast niego wraca zwykły składnik.", "Efekt: Wyższe wartości częściej zwracają szablony kowalskie, gwiazdy Netheru i inne rzadkie części."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Preferencje gracza"
 description = ["Domyślne ustawienia serwera i dozwolone wybory dla preferencji gracza tej adaptacji.", "Efekt: Każdy zarejestrowany element sterujący można zablokować lub ograniczyć bez zmiany zapisanych wyborów innych graczy."]
@@ -17233,6 +17269,10 @@ description = ["Maksymalna liczba pojemników podświetlanych na skan, wewnętrz
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Interwał skanowania (ms)"
 description = ["Liczba milisekund między skanami linii wzroku dla jednego gracza.", "Efekt: Wyższe wartości rzadziej skanują i zmniejszają śledzenie promieni."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Maksimum zapamiętanych błysków"
+description = ["Maksymalna liczba skrzyń i spawnerów zapamiętanych dla gracza jako już policzone do kamieni milowych błysków.", "Efekt: Wyższe wartości sprawiają, że mniej powrotów liczy się ponownie, kosztem większego pliku gracza."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Preferencje gracza"
@@ -25474,6 +25514,10 @@ description = ["Dostrajanie zdobywania XP adaptacji „Więź z Lawochodem”."]
 label = "XP za ratunek"
 description = ["Dostrajanie zdobywania XP adaptacji „Więź z Lawochodem”."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Czas odnowienia XP za ratunek (ms)"
+description = ["Milisekundy po ratunku z lawy, który dał XP, zanim kolejny ratunek znów da XP; sam ratunek zawsze następuje.", "Efekt: Wyższe wartości uniemożliwiają farmienie XP za ratunek przez wsiadanie i zsiadanie w pętli."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Preferencje gracza"
 description = ["Domyślne ustawienia serwera i dozwolone wybory dla preferencji gracza tej adaptacji.", "Efekt: Każdy zarejestrowany element sterujący można zablokować lub ograniczyć bez zmiany zapisanych wyborów innych graczy."]
@@ -29238,6 +29282,14 @@ description = ["Jeśli true, wszystkie pobliskie moby (także pasywne) mogą prz
 label = "Typy na czarnej liście namierzania"
 description = ["Typy bytów, które NIE są ignorowane przez tłumienie namierzania w skradaniu.", "Efekt: Wymienione tu moby nadal mogą wykrywać i namierzać skradających się graczy używających umiejętności Skradanie."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Bloki bezpiecznego upadku na poziom"
+description = ["Dodatkowe bloki, z których skradający się gracz może spaść bez obrażeń, na każdy poziom Cichego Kroku.", "Efekt: Wyższe wartości łagodzą dłuższe upadki podczas skradania."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Pamięć odwetu (ms)"
+description = ["Milisekundy, przez które mob zraniony przez gracza może nadal go namierzać, gdy ten się skrada.", "Efekt: Wyższe wartości pozwalają uderzonym mobom dłużej się bronić."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Interwał skanu zagrożeń (ms)"
 description = ["Liczba milisekund między skanami świadomości pobliskich zagrożeń podczas skradania.", "Efekt: Niższe wartości szybciej aktualizują świecenie zagrożeń, ale zwiększają częstotliwość skanowania pobliskich bytów."]
@@ -32618,6 +32670,10 @@ description = ["Stałe obrażenia zadawane rzucającemu, gdy trafi lanca na maks
 label = "Mnożnik obrażeń bez pancerza"
 description = ["Mnożnik obrażeń stosowany, gdy właściciel nie ma założonego pancerza.", "Efekt: Wyższe wartości nagradzają walkę bez żadnego założonego pancerza."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Maks. obrażenia lancy"
+description = ["Największe obrażenia jednej lancy po wszystkich mnożnikach.", "Efekt: Wyższe wartości pozwalają lancom z mocnych śmiertelnych ciosów trafiać mocniej; lance z par także zaczynają od tego limitu."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Preferencje gracza"
 description = ["Domyślne ustawienia serwera i dozwolone wybory dla preferencji gracza tej adaptacji.", "Efekt: Każdy zarejestrowany element sterujący można zablokować lub ograniczyć bez zmiany zapisanych wyborów innych graczy."]
@@ -32932,7 +32988,7 @@ description = ["Promień, w którym sługa szuka wrogich mobów do ataku, ograni
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP za przywołanie"
-description = ["XP przyznawane za każde przywołanie sługi.", "Efekt: Wyższe wartości przyspieszają rozwój umiejętności dzięki tej adaptacji."]
+description = ["XP przyznawane za każde przywołanie sługi na wolne miejsce w stadzie; przywołanie zastępujące najstarszego sługę nie daje nic.", "Efekt: Wyższe wartości przyspieszają rozwój umiejętności dzięki tej adaptacji."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Koszt zdrowia włączony"
@@ -34715,7 +34771,7 @@ lore8 = "Kotwice działają między wymiarami"
 
 [adapt.upgrade.rift.voidborn]
 name = "Zrodzony z Pustki"
-description = "Śmiertelne obrażenia przenoszą cię w bezpieczne miejsce, endermany cię ignorują, a lewitacja jest ci posłuszna."
+description = "Śmiertelne obrażenia przenoszą cię w bezpieczne miejsce, endermany cię ignorują, chyba że je uderzysz, a lewitacja jest ci posłuszna."
 lore1 = "Czas odnowienia ucieczki"
 lore2 = "Czas trwania Odporności po ucieczce"
 lore3 = "Czas odnowienia zwolnienia lewitacji"
@@ -34802,6 +34858,7 @@ spawner_mob = "Stworzenie: {mob}"
 spawner_worn = "Wymaga {durability} wytrzymałości kilofa"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Skradaj się i wydobywaj kamień, łupek głębinowy lub obsydian"
 name = "Wstrząsacz Ziemi"
 description = "Drąż ścianę 3 na 3 w kamieniu, łupku i obsydianie z prędkością kamienia, a rudy wysadzaj Ładunkami poszukiwacza."
 lore1 = "Rozmiar wiercenia"
@@ -35430,8 +35487,7 @@ name = "Ciskacz grud"
 description = "Ciska wykopanymi miękkimi blokami w najbliższego wrogiego moba. Łup wraca do ciebie."
 lore1 = "Mnożnik obrażeń"
 lore2 = "Zasięg rzutu"
-lore3 = "Odnowienie rzutu"
-lore = ["Mnożnik obrażeń", "Zasięg rzutu", "Odnowienie rzutu"]
+lore = ["Mnożnik obrażeń", "Zasięg rzutu"]
 
 [adapt.pack]
 prompt = "Menu księgi Adapt"
@@ -35851,7 +35907,7 @@ lore2 = "Czas po wytworzeniu"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Znajomy Wzór"
-description = "Ponowne wytworzenie tej samej receptury wkrótce potem zwraca część składników. Każde powtórzenie odnawia okno."
+description = "Ponowne wytworzenie tej samej receptury wkrótce potem zwraca część składników. Każde powtórzenie odnawia okno. Rzadkie części, takie jak gwiazdy Netheru, prawie nigdy nie wracają."
 lore1 = "Składniki zwrócone na powtórzenie"
 lore2 = "Czas na powtórzenie wytworzenia"
 
@@ -37081,7 +37137,7 @@ lore3 = "Część wyleczonych obrażeń"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Szpikowe murarstwo"
-description = "Gdy Magiczny Fundament się wyczerpie i zostawi cię nad przepaścią, działa dalej kosztem twojego zdrowia i układa bloki kości."
+description = "Gdy Magiczny Fundament się wyczerpie i zostawi cię nad przepaścią, działa dalej kosztem twojego zdrowia i układa bloki kości. Co kilka minut układa tylko ograniczoną liczbę."
 lore1 = "Bloki kości na pół serca"
 lore2 = "Serca pozostałe, gdy przestaje"
 
@@ -41577,7 +41633,7 @@ lore2 = "Dodatkowy zasięg namierzania"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Bełt z Sidłem"
-description = "Strzała niesie sidła. Trafiony mob zostaje złapany w miejscu, a chybienie zastawia sidła tam, gdzie strzała wyląduje."
+description = "Strzała niesie sidła. Trafiony mob zostaje złapany w miejscu, a chybienie zastawia sidła tam, gdzie strzała wyląduje. Bossowie, strażnicy i starsi strażnicy ją strząsają."
 lore1 = "Unieruchomiony na"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Limit zdrowia Znaku Śmierci podniesiony do"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Rampa tropiciela"
-description = "Niezauważony cios zaczyna wzrost Skupienia Drapieżnika na celu od połowy drogi i otwiera na nim Ślad Krwi, więc pościg po zasadzce bije mocno od pierwszego zamachu."
+description = "Niezauważony cios zaczyna od połowy drogi wzrost Szczytowego Drapieżnika, który zastępuje Skupienie Drapieżnika, na celu i otwiera na nim Ślad Krwi, więc pościg po zasadzce bije mocno od pierwszego zamachu."
 lore1 = "Start rampy, część pełnej rampy"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Mnożnik czasu trwania mikstury"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Zdjęte zaklęcie"
-description = "Niezauważony cios w moba noszącego lub trzymającego zaczarowany ekwipunek przenosi jego najwyższe zaklęcie na książkę w twoim ekwipunku, a przedmiot moba je traci. Raz na moba."
+description = "Niezauważony cios w moba noszącego lub trzymającego zaczarowany ekwipunek przenosi jego najwyższe zaklęcie na książkę w twoim ekwipunku, a przedmiot moba je traci. Raz na moba. Sprzęt podniesiony przez moba pozostaje nietknięty."
 lore1 = "Poziomy zaklęcia utracone na księdze"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Mod Adapt przestał odpowiadać: {reason}. Połącz się ponownie, aby g
 
 [adapt.architect.gravity_shift]
 unlimited = "Brak limitu czasu poza grawitacją świata"
-usage = "Shift i strzałka: kierunek przenosi na tę ścianę, Góra odwraca na sufit, Dół przywraca, Lewo cofa o krok"
+usage = "Shift i strzałka obracają na ścianę w tym kierunku; strzałka w stronę podłoża świata przywraca zwykłą grawitację"
 name = "Zmiana grawitacji"
-description = "Skieruj własną grawitację na ścianę lub sufit strzałkami. Shift i strzałka obracają cię na tę ścianę, Góra przenosi na sufit, Dół wraca, Lewo cofa o krok."
+description = "Skieruj własną grawitację na ścianę lub sufit strzałkami. Shift i strzałka obracają cię na tę ścianę; strzałka w stronę podłoża świata przywraca zwykłą grawitację."
 lore1 = "Sekundy bez grawitacji świata"
 lore2 = "Wybaczone bloki upadku po zmianie"
 lore3 = "Obraca na ścianę w zasięgu 3 bloków"
-lore4 = "Dodaje obrót na sufit, powierzchnie w zasięgu 8 bloków"
-lore5 = "Powierzchnia niepotrzebna; wybór powierzchni do 16 bloków"
-lore = ["Sekundy bez grawitacji świata", "Wybaczone bloki upadku po zmianie", "Obraca na ścianę w zasięgu 3 bloków", "Dodaje obrót na sufit, powierzchnie w zasięgu 8 bloków", "Powierzchnia niepotrzebna; wybór powierzchni do 16 bloków"]
+lore4 = "Obraca na powierzchnie w zasięgu 8 bloków"
+lore5 = "Obroty nie wymagają pobliskiej powierzchni"
+lore = ["Sekundy bez grawitacji świata", "Wybaczone bloki upadku po zmianie", "Obraca na ścianę w zasięgu 3 bloków", "Obraca na powierzchnie w zasięgu 8 bloków", "Obroty nie wymagają pobliskiej powierzchni"]
 
 [adapt.skill.architect.group]
 building = "Budowanie"

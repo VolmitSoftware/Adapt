@@ -115,7 +115,7 @@ public final class CatalogViews {
     List<List<String>> statLines = new ArrayList<>(maxLevel);
     for (int level = 1; level <= maxLevel; level++) {
       knowledgeCosts.add(adaptation.getCostFor(level));
-      refunds.add(AdaptationHost.refundCostFor(adaptation, level - 1, level));
+      refunds.add(AdaptationHost.refundCostFor(adaptation, null, level - 1, level));
       powerCosts.add(adaptation.getPowerCostFor(level, level - 1));
       StatLines stats = new StatLines();
       adaptation.addLevelStats(level, stats);

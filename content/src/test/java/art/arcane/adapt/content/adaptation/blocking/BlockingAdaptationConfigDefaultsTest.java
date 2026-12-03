@@ -50,6 +50,7 @@ class BlockingAdaptationConfigDefaultsTest {
     assertThat(c.repairAmountBase).isGreaterThanOrEqualTo(1);
     assertThat(c.repairAmountFactor).isGreaterThan(0);
     assertThat(c.xpPerDurabilityRepaired).isGreaterThan(0);
+    assertThat(c.maxWearShareRepaired).isGreaterThan(0).isLessThan(1.0);
   }
 
   @Test

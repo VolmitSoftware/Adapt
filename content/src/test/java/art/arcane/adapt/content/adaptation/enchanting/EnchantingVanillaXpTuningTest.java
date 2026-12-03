@@ -23,6 +23,18 @@ class EnchantingVanillaXpTuningTest {
   }
 
   @Test
+  void spentPointsFollowTheVanillaLevelCurve() {
+    assertThat(EnchantingXPReturn.spentPoints(1, 1)).isEqualTo(7);
+    assertThat(EnchantingXPReturn.spentPoints(30, 3)).isEqualTo(306);
+    assertThat(EnchantingXPReturn.spentPoints(40, 3)).isEqualTo(pointsAt40Minus37());
+    assertThat(EnchantingXPReturn.spentPoints(2, 3)).isEqualTo(16);
+  }
+
+  private static int pointsAt40Minus37() {
+    return (9 * 40 * 40 - 325 * 40 + 4440) / 2 - (9 * 37 * 37 - 325 * 37 + 4440) / 2;
+  }
+
+  @Test
   void xpReturnRunsOnlyAfterCommittedEnchant() throws Exception {
     Method handler = EnchantingXPReturn.class.getDeclaredMethod("on", EnchantItemEvent.class);
     Handle annotation = handler.getAnnotation(Handle.class);

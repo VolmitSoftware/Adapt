@@ -23,7 +23,6 @@ import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -86,7 +85,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
     CARRIED.remove(e.projectile());
     int ticks = byLevel(getConfig().holdTicksByLevel, level);
     if (e.hitEntity() instanceof LivingRef target) {
-      if (canDamageTarget(player, target)) {
+      if (canDamageTarget(player, target) && !HunterSnares.rootImmune(target)) {
         hold(target, ticks, player);
       }
       return;
@@ -136,7 +135,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
   private void spring(Armed snare) {
     double radius = getConfig().triggerRadius;
     for (EntityRef entity : snare.at().world().nearbyEntities(snare.at().position(), radius, radius, radius)) {
-      if (entity instanceof LivingRef mob && mob.has(EntityTrait.MONSTER) && !mob.isDead() && armed.remove(snare)) {
+      if (HunterSnares.rootable(entity) && entity instanceof LivingRef mob && !mob.isDead() && armed.remove(snare)) {
         BlockRef block = snare.at().world().blockAt(snare.at());
         if (HunterFidelity.SNARE.is(block)) {
           HunterFidelity.SNARE.setState(block, "sprung", 1);

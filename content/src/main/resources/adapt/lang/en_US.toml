@@ -3536,6 +3536,7 @@ lore3 = "Extra Durability per Bored Block"
 lore4 = "Charge Radius"
 name = "Earthshaker"
 description = "Bore a 3 by 3 face through stone, deepslate and obsidian at stone speed, and blast ore with Prospector's Charges."
+usage = "Sneak and mine stone, deepslate or obsidian"
 
 [upgrade.pickaxe.eternal_pick]
 lore1 = "Repair Chance per Block"
@@ -3598,7 +3599,7 @@ lore1 = "Escape Cooldown"
 lore2 = "Resistance Duration after an Escape"
 lore3 = "Levitation Release Cooldown"
 name = "Voidborn"
-description = "Lethal damage blinks you to safety, endermen ignore you, and levitation obeys you."
+description = "Lethal damage blinks you to safety, endermen ignore you unless you hit them, and levitation obeys you."
 
 [upgrade.seaborne.leviathan]
 lore1 = "Air Saved Underwater"
@@ -4244,7 +4245,7 @@ planks = "Planks"
 [axe.chop]
 name = "Axe Chop"
 description = "Chop logs off the top of a trunk, more per click as you level."
-usage = "Right click the base log of a tree"
+usage = "Sneak and right click the base log of a tree"
 lore1 = "Blocks Per Chop"
 lore2 = "Chop Cooldown"
 lore3 = "Axe Durability Per Log"
@@ -4445,7 +4446,8 @@ name = "Tempered Guard"
 description = "Blocked hits can temper your gear, restoring a sliver of shield and armor durability."
 lore1 = "Repair Chance Per Blocked Hit"
 lore2 = "Durability Restored Per Repair"
-lore = ["Repair Chance Per Blocked Hit", "Durability Restored Per Repair"]
+lore3 = "Max Share Of A Hit's Wear Restored"
+lore = ["Repair Chance Per Blocked Hit", "Durability Restored Per Repair", "Max Share Of A Hit's Wear Restored"]
 
 [blocking.shieldbearers_resolve]
 name = "Shieldbearer's Resolve"
@@ -4639,11 +4641,12 @@ max_stored_lore = "Maximum stored time"
 
 [chronos.aberrant_touch]
 name = "Aberrant Touch"
-description = "Melee hits stack slowness at the cost of hunger, with strict PvP caps. Five stacks root the target."
+description = "Melee hits stack slowness at the cost of hunger, with strict PvP caps. Five stacks root a mob and slow a player harder."
 lore1 = "Melee attacks apply stacking slowness"
 lore2 = "Slowness duration cap on mobs"
 lore3 = "Slowness amplifier cap on players"
-root_lore = "{stacks} stacks root the target for {seconds}s"
+root_lore = "{stacks} stacks root a mob for {seconds}s"
+root_player_lore = "Players get Slowness {level} for {seconds}s instead"
 lore = ["Melee attacks apply stacking slowness", "Slowness duration cap on mobs", "Slowness amplifier cap on players"]
 
 [chronos.instant_recall]
@@ -4866,7 +4869,7 @@ lore = ["Batch crafts also pull matching ingredients from your inventory", "bonu
 
 [crafting.thrifty_hands]
 name = "Thrifty Hands"
-description = "Crafts using at least three different materials have a chance to refund one ingredient unit."
+description = "Crafts using at least three different materials have a chance to refund one ingredient unit. Rare ingredients such as smithing templates and nether stars almost never come back."
 lore1 = "chance to refund one ingredient unit (3+ different materials)"
 lore = ["chance to refund one ingredient unit (3+ different materials)"]
 
@@ -5157,9 +5160,9 @@ lore = ["Max Total Enchantment Levels", "Cannot Enchant an item with more than "
 [enchanting.return]
 name = "XP Return"
 description = "Committed enchants periodically return a bounded vanilla XP orb."
-lore1 = "Committed enchants return vanilla XP after a cooldown"
-lore2 = "Experience Points per Enchant"
-lore = ["Committed enchants return vanilla XP after a cooldown", "Experience Points per Enchant"]
+lore1 = "Survival enchants return vanilla XP, never more than they cost, after a cooldown"
+lore2 = "Most Experience Points per Enchant"
+lore = ["Survival enchants return vanilla XP, never more than they cost, after a cooldown", "Most Experience Points per Enchant"]
 
 [enchanting.anvil_savant]
 name = "Anvil Savant"
@@ -5434,8 +5437,7 @@ description = "Flings dug soft blocks at the nearest hostile mob. The drop flies
 usage = "Dig soft ground with a shovel while a hostile mob is in sight."
 lore1 = "Damage Multiplier"
 lore2 = "Throw Range"
-lore3 = "Throw Cooldown"
-lore = ["Damage Multiplier", "Throw Range", "Throw Cooldown"]
+lore = ["Damage Multiplier", "Throw Range"]
 
 [golemancy.preferences]
 shown = "Shown"
@@ -5840,7 +5842,7 @@ lore = ["Seconds the trail lasts", "Blocks you can see the trail from", "Most da
 
 [hunter.snare_line]
 name = "Snare Line"
-description = "Hunter's snares root hostile mobs that cross them briefly."
+description = "Hunter's snares root hostile mobs that cross them briefly. Bosses, wardens and elder guardians are immune."
 usage = "Craft the snare from string and iron, then right-click the ground"
 item = "Hunter's Snare"
 lore1 = "Seconds mobs are rooted"
@@ -6583,8 +6585,8 @@ short_name = "Resistance"
 [rift.visage]
 name = "Rift Visage"
 description = "Endermen stay calm while you carry ender pearls."
-lore1 = "Endermen will not become aggressive if you have Ender Pearls in your inventory."
-lore = ["Endermen will not become aggressive if you have Ender Pearls in your inventory."]
+lore1 = "Endermen will not become aggressive if you have Ender Pearls in your inventory, unless you hit them."
+lore = ["Endermen will not become aggressive if you have Ender Pearls in your inventory, unless you hit them."]
 
 [rift.void_magnet]
 name = "Void Magnet"
@@ -7280,11 +7282,12 @@ lore = ["Endermen ignore you while you sneak", "Endermen always ignore you"]
 
 [stealth.silent_step]
 name = "Silent Step"
-description = "Core concealment for backstabs, Cutpurse, and Assassinate. Sneaking, invisibility, or a Shadow Decoy keeps you undetected."
+description = "Core concealment for backstabs, Cutpurse, and Assassinate. Sneaking, invisibility, or a Shadow Decoy keeps you undetected. Mobs that spot you or that you hit still fight back, and bosses, wardens and phantoms see through it."
 lore1 = "Extra Radius for Shaking Off Mobs"
 lore2 = "Mob Backstab Damage Bonus"
 lore3 = "Player Backstab Damage Bonus"
-lore = ["Extra Radius for Shaking Off Mobs", "Mob Backstab Damage Bonus", "Player Backstab Damage Bonus"]
+lore4 = "Extra Blocks You Can Fall While Sneaking"
+lore = ["Extra Radius for Shaking Off Mobs", "Mob Backstab Damage Bonus", "Player Backstab Damage Bonus", "Extra Blocks You Can Fall While Sneaking"]
 
 [stealth.shadow_decoy]
 name = "Shadow Decoy"
@@ -7462,9 +7465,9 @@ lore = ["Bonus Damage", "Damage Reduction"]
 name = "Whetstone Ritual"
 description = "Grind a temporary sharpness buff onto your sword for durability and XP levels."
 usage = "Sneak and right click a grindstone with a sword"
-lore1 = "Bonus Damage"
+lore1 = "Bonus Damage on Sword Hits"
 lore2 = "Buff Duration"
-lore = ["Bonus Damage", "Buff Duration"]
+lore = ["Bonus Damage on Sword Hits", "Buff Duration"]
 
 [sword.crescent_guard]
 name = "Crescent Guard"
@@ -7685,6 +7688,7 @@ lore1 = "Killing blows launch seeking corpse lances, including lance chain kills
 lore2 = "Flat life cost falls from 3 hearts to 1 heart and uses normal damage mitigation"
 lore3 = "Max lances per chain: "
 max = "Max lances per chain: {level}"
+max_damage = "Max lance damage: {damage}"
 lore = ["Killing blows launch seeking corpse lances, including lance chain kills", "Flat life cost falls from 3 hearts to 1 heart and uses normal damage mitigation", "Max lances per chain: "]
 
 [tragoul.blood_pact]
@@ -8465,7 +8469,7 @@ water = "Breathes underwater; protects frost from water damage"
 swim = "Water movement efficiency: +{value}"
 channels = "Select up to {value} channels"
 retry = "Failed-job retry delay: {value}% shorter"
-yield = "Eligible work drops: {value}% chance to double"
+yield = "Eligible work drops: {value}% chance to double (enchanted items excluded)"
 weakness = "Attacks apply Weakness {level} for {value} seconds"
 armor = "Armor: +{value}"
 toughness = "Armor toughness: +{value}"
@@ -9331,14 +9335,14 @@ failed = "The infusion failed and your levels were returned"
 [architect.gravity_shift]
 name = "Gravity Shift"
 description = "Turn your own gravity onto a wall or the ceiling."
-usage = "Shift plus an arrow key: a direction turns onto that wall, Up flips to the ceiling, Down returns, Left steps back"
+usage = "Shift plus an arrow key turns you onto the wall that way; the arrow toward the world floor returns you to normal gravity"
 lore1 = "Seconds off world gravity"
 lore2 = "Blocks of fall forgiven after a shift"
 lore3 = "Turns onto a wall within 3 blocks"
-lore4 = "Adds the ceiling flip, faces within 8 blocks"
-lore5 = "No face needed; Face Pick up to 16 blocks"
+lore4 = "Turns onto a face within 8 blocks"
+lore5 = "Turns need no face nearby"
 unlimited = "No time limit off world gravity"
-lore = ["Seconds off world gravity", "Blocks of fall forgiven after a shift", "Turns onto a wall within 3 blocks", "Adds the ceiling flip, faces within 8 blocks", "No face needed; Face Pick up to 16 blocks"]
+lore = ["Seconds off world gravity", "Blocks of fall forgiven after a shift", "Turns onto a wall within 3 blocks", "Turns onto a face within 8 blocks", "Turns need no face nearby"]
 
 [items.handmade]
 crafter = "Crafted by {crafter}"

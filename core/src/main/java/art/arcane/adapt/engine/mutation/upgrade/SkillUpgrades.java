@@ -71,7 +71,7 @@ public final class SkillUpgrades {
    * Levels above it are bought and refunded like any learned level.
    */
   public static int keptFloor(Adaptation<?> adaptation, PlayerData data) {
-    if (data == null || !kept(adaptation) || data.mutationOf(SkillHost.lineKey(adaptation.getSkill())) == null) {
+    if (data == null || data.mutationOf(SkillHost.lineKey(adaptation.getSkill())) == null || !kept(adaptation)) {
       return 0;
     }
     return keptLevel(adaptation);

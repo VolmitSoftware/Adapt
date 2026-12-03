@@ -47,12 +47,6 @@ public final class BindingKeys {
     private static boolean paused = true;
     private static InputConstants.Key pendingModifier;
 
-    /** Default keys a binding used to have, by binding id: players still on one are moved to the new default once. */
-    private static final Map<String, String> RETIRED_DEFAULTS = Map.of(
-            "adapt:architect/gravity_flip", "key.keyboard.up",
-            "adapt:architect/gravity_home", "key.keyboard.down",
-            "adapt:architect/gravity_step_back", "key.keyboard.left",
-            "adapt:architect/gravity_face_pick", "key.keyboard.right");
 
     private BindingKeys() {
     }
@@ -68,7 +62,6 @@ public final class BindingKeys {
         for (Slot slot : SLOTS) {
             load(slot);
         }
-        retire();
         client.onTickStart(BindingKeys::tick);
         ScreenRouter.keys(new BindingBook());
     }
@@ -449,37 +442,6 @@ public final class BindingKeys {
                     slot.twins.add(other);
                 }
             }
-        }
-    }
-
-    /**
-     * Moves each binding still on a default key it no longer has to its current default, once; a key the player chose
-     * themselves stays.
-     */
-    private static void retire() {
-        boolean moved = false;
-        boolean dirty = false;
-        for (Map.Entry<String, String> retired : RETIRED_DEFAULTS.entrySet()) {
-            Slot slot = BY_ID.get(Id.parse(retired.getKey()));
-            if (slot == null || !settings.retired.add(retired.getKey())) {
-                continue;
-            }
-            dirty = true;
-            if (slot.key.key().getName().equals(retired.getValue()) && slot.key.modifier() == KeyModifier.NONE) {
-                slot.key.bind(slot.defaultKey, slot.defaultModifier);
-                moved = true;
-            }
-        }
-        if (moved) {
-            KeyMapping.resetMapping();
-            Options options = Minecraft.getInstance().options;
-            if (options != null) {
-                options.save();
-            }
-            refresh();
-        }
-        if (dirty && config != null) {
-            config.save();
         }
     }
 

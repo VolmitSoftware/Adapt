@@ -11,7 +11,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-/** Rift Visage's calm: an enderman that turns on the player is called off, with a stare credited once per window. */
+/**
+ * Rift Visage's calm: an enderman that turns on the player is called off, unless the player hurt it, with a stare
+ * credited once per window.
+ */
 public final class RiftEndermanCalm {
   private static final long STARE_STAT_WINDOW_MILLIS = 10_000L;
 
@@ -27,8 +30,12 @@ public final class RiftEndermanCalm {
     this.onStare = onStare;
   }
 
-  /** The targeted player when an enderman is turning on one, else null. */
+  /** The targeted player when an enderman is turning on one, else null; an enderman fighting back is left to it. */
   public static PlayerRef endermanTarget(EntityTargetEvent event) {
+    if (event.reason() == EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY
+        || event.reason() == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY) {
+      return null;
+    }
     return event.entity().type().equals(RiftVisage.ENDERMAN) && event.target() instanceof PlayerRef player ? player : null;
   }
 

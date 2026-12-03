@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.architect;
 
 import art.arcane.adapt.api.input.Binding;
+import art.arcane.adapt.api.input.KeyDefault;
 import art.arcane.adapt.api.input.KeyModifier;
 import art.arcane.adapt.api.motion.MotionBody;
 import art.arcane.adapt.api.motion.MotionResult;
@@ -33,45 +34,31 @@ class ArchitectGravityShiftRulesTest {
   }
 
   @Test
-  void onlyShiftArrowsAreBoundByDefault() {
+  void theFourShiftArrowsAreTheOnlyBindings() {
     Set<String> keys = new HashSet<>();
-    int unbound = 0;
     for (Binding binding : GravityDeclarations.BINDINGS) {
       assertThat(binding.follows()).isNull();
       assertThat(binding.category()).isEqualTo(Id.adapt("architect"));
       assertThat(binding.id().path()).startsWith("architect/gravity_");
-      if (binding.key().key().equals("key.keyboard.unknown")) {
-        unbound++;
-      } else {
-        assertThat(binding.key().modifier()).isEqualTo(KeyModifier.SHIFT);
-        keys.add(binding.key().key());
-      }
+      assertThat(binding.key().modifier()).isEqualTo(KeyModifier.SHIFT);
+      keys.add(binding.key().key());
     }
     assertThat(keys).containsExactlyInAnyOrder("key.keyboard.up", "key.keyboard.down", "key.keyboard.left", "key.keyboard.right");
-    assertThat(unbound).isEqualTo(4);
+    assertThat(GravityDeclarations.BINDINGS).hasSize(4);
   }
 
   @Test
-  void eachBindingMapsToOneAction() {
-    assertThat(ArchitectGravityShiftRules.action(GravityDeclarations.FLIP)).isEqualTo(ArchitectGravityShiftRules.Action.FLIP);
-    assertThat(ArchitectGravityShiftRules.action(GravityDeclarations.HOME)).isEqualTo(ArchitectGravityShiftRules.Action.HOME);
-    assertThat(ArchitectGravityShiftRules.action(GravityDeclarations.STEP_BACK)).isEqualTo(ArchitectGravityShiftRules.Action.STEP_BACK);
-    assertThat(ArchitectGravityShiftRules.action(GravityDeclarations.FACE_PICK)).isEqualTo(ArchitectGravityShiftRules.Action.FACE_PICK);
+  void eachBindingIsOneTurn() {
     assertThat(ArchitectGravityShiftRules.turn(GravityDeclarations.AHEAD)).isEqualTo(Turn.AHEAD);
     assertThat(ArchitectGravityShiftRules.turn(GravityDeclarations.BEHIND)).isEqualTo(Turn.BEHIND);
     assertThat(ArchitectGravityShiftRules.turn(GravityDeclarations.LEFT)).isEqualTo(Turn.LEFT);
     assertThat(ArchitectGravityShiftRules.turn(GravityDeclarations.RIGHT)).isEqualTo(Turn.RIGHT);
-    assertThat(ArchitectGravityShiftRules.action(GravityDeclarations.LEFT)).isEqualTo(ArchitectGravityShiftRules.Action.TURN);
+    assertThat(ArchitectGravityShiftRules.turn(Binding.builder(Id.adapt("architect/gravity_home"), KeyDefault.of("key.keyboard.unknown"))
+        .build())).isNull();
   }
 
   @Test
-  void levelsUnlockWallsThenFlipThenFacePick() {
-    assertThat(ArchitectGravityShiftRules.allowed(ArchitectGravityShiftRules.Action.TURN, 1)).isTrue();
-    assertThat(ArchitectGravityShiftRules.allowed(ArchitectGravityShiftRules.Action.FLIP, 1)).isFalse();
-    assertThat(ArchitectGravityShiftRules.allowed(ArchitectGravityShiftRules.Action.FLIP, 2)).isTrue();
-    assertThat(ArchitectGravityShiftRules.allowed(ArchitectGravityShiftRules.Action.FACE_PICK, 2)).isFalse();
-    assertThat(ArchitectGravityShiftRules.allowed(ArchitectGravityShiftRules.Action.FACE_PICK, 3)).isTrue();
-    assertThat(ArchitectGravityShiftRules.allowed(ArchitectGravityShiftRules.Action.HOME, 1)).isTrue();
+  void reachGrowsWithLevelAndLevelThreeNeedsNoFace() {
     assertThat(ArchitectGravityShiftRules.faceReach(1, 3, 8)).isEqualTo(3.0D);
     assertThat(ArchitectGravityShiftRules.faceReach(2, 3, 8)).isEqualTo(8.0D);
     assertThat(ArchitectGravityShiftRules.faceReach(3, 3, 8)).isZero();

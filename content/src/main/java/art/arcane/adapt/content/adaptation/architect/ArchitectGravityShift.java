@@ -37,11 +37,9 @@ import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
-import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import org.jetbrains.annotations.Nullable;
@@ -53,7 +51,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Turns the player's own gravity onto a wall or the ceiling with the eight gravity keys. Modded servers only. */
+/** Turns the player's own gravity onto a wall or the ceiling with the four gravity keys; the turn toward the world floor
+ * returns to world gravity. Modded servers only. */
 public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShift.Config> {
   public static final Id ID = Id.adapt("architect/gravity_shift");
   private static final String BUDGET_KEY = "gravity-budget";
@@ -95,45 +94,30 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
 
   void press(PlayerRef player, Binding binding) {
     GravityPort port = GravityPort.current();
-    ArchitectGravityShiftRules.Action action = ArchitectGravityShiftRules.action(binding);
+    Turn turn = ArchitectGravityShiftRules.turn(binding);
     int level = getActiveLevel(player);
-    if (!port.available() || action == null || level <= 0 || !ArchitectGravityShiftRules.allowed(action, level)) {
+    if (!port.available() || turn == null || level <= 0) {
       return;
     }
     if (player.vehicle() != null || player.isSleeping() || player.isDead()) {
       return;
     }
     Shift shift = shift(player);
-    if (action == ArchitectGravityShiftRules.Action.HOME) {
-      if (port.depth(player) > 0) {
-        returnHome(player, RestoreReason.HOME, false);
-      }
-      return;
-    }
-    ShiftSpec spec = new ShiftSpec(getConfig().easeTicks, ArchitectGravityShiftRules.faceReach(level, getConfig().wallReach, getConfig().flipReach));
-    if (action == ArchitectGravityShiftRules.Action.STEP_BACK) {
-      if (port.stepBack(player, spec)) {
-        if (port.depth(player) == 0) {
-          returned(player, false);
-        } else {
-          landed(player, shift, FxPriority.GAMEPLAY);
-        }
-      }
-      return;
-    }
     long now = System.currentTimeMillis();
     boolean unlimited = ArchitectGravityShiftRules.unlimited(budgetSeconds(level));
+    boolean shifted = port.depth(player) > 0;
     if (now < shift.cooldownUntil || !unlimited && shift.budgetTicks < 1.0D || !permitted(player)) {
       refuse(player);
       return;
     }
-    boolean turned = switch (action) {
-      case FACE_PICK -> facePick(player, port, new ShiftSpec(getConfig().easeTicks, 0.0D));
-      case FLIP, TURN -> port.turn(player, ArchitectGravityShiftRules.turn(binding), spec);
-      default -> false;
-    };
-    if (!turned) {
+    ShiftSpec spec = new ShiftSpec(getConfig().easeTicks, ArchitectGravityShiftRules.faceReach(level, getConfig().wallReach,
+        getConfig().wallReachLevel2));
+    if (!port.turn(player, turn, spec)) {
       refuse(player);
+      return;
+    }
+    if (shifted && port.depth(player) == 0) {
+      returned(player, false);
       return;
     }
     player.setExhaustion(player.exhaustion() + (float) getConfig().exhaustionPerShift);
@@ -141,15 +125,6 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
     if (!unlimited) {
       HudStatus.duration(player.uuid(), this, now, (long) (shift.budgetTicks * 50.0D));
     }
-  }
-
-  private boolean facePick(PlayerRef player, GravityPort port, ShiftSpec spec) {
-    Loc eye = player.eyeLocation();
-    BlockHit hit = player.world().rayTraceBlockHit(eye.position(), eye.direction(), getConfig().facePickRange, false);
-    if (hit == null || hit.face() == null || axis(hit.face()) == null) {
-      return false;
-    }
-    return port.turnTo(player, hit.face().opposite(), spec);
   }
 
   @Override
@@ -379,10 +354,6 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
         getConfig().graceBlocksLevel3);
   }
 
-  static @Nullable BlockFace axis(BlockFace face) {
-    return Math.abs(face.dx()) + Math.abs(face.dy()) + Math.abs(face.dz()) == 1 ? face : null;
-  }
-
   @Override
   protected boolean usesLearnerBoundTicking() {
     return true;
@@ -405,7 +376,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
     double budgetSecondsLevel1 = 20;
     @ConfigDoc(value = "Seconds outside world gravity at level 2.", impact = "Higher values let a player stay on walls longer.")
     double budgetSecondsLevel2 = 45;
-    @ConfigDoc(value = "Seconds outside world gravity at level 3; -1 means no limit.", impact = "Higher values let a player stay on walls longer; -1 lets them stay until they return or something sends them home.")
+    @ConfigDoc(value = "Seconds outside world gravity at level 3; -1 means no limit.", impact = "Higher values let a player stay on walls longer; -1 lets them stay until they turn back toward the world floor or something sends them home.")
     double budgetSecondsLevel3 = -1;
     @ConfigDoc(value = "Budget refilled per tick spent in world gravity, as a fraction of a tick.", impact = "Higher values refill the budget faster.")
     double refillRate = 0.5;
@@ -417,10 +388,8 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
     long cooldownMillis = 3000;
     @ConfigDoc(value = "Blocks to the face a level 1 wall turn needs in the new down direction.", impact = "Higher values allow turns onto farther walls.")
     double wallReach = 3;
-    @ConfigDoc(value = "Blocks to the face a level 2 turn or flip needs in the new down direction.", impact = "Higher values allow turns onto farther faces.")
-    double flipReach = 8;
-    @ConfigDoc(value = "Blocks Face Pick reaches at level 3.", impact = "Higher values pick faces farther away.")
-    double facePickRange = 16;
+    @ConfigDoc(value = "Blocks to the face a level 2 turn needs in the new down direction.", impact = "Higher values allow turns onto farther faces.")
+    double wallReachLevel2 = 8;
     @ConfigDoc(value = "Fall distance in blocks ignored on the first landing after a shift at level 1.", impact = "Higher values forgive longer falls.")
     double graceBlocksLevel1 = 6;
     @ConfigDoc(value = "Fall distance in blocks ignored on the first landing after a shift at level 2.", impact = "Higher values forgive longer falls.")

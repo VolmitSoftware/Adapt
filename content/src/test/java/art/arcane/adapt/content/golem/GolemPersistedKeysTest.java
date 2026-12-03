@@ -30,7 +30,7 @@ class GolemPersistedKeysTest {
     AddonContent content = registrar.content();
 
     assertThat(content.sections()).extracting((EnginePlayerSection<?> section) -> section.name())
-        .containsExactly("adapt:golemancy");
+        .containsExactly("adapt:golemancy", "adapt:keen_eye");
     assertThat(content.slices()).extracting((BlockSlice<?> slice) -> slice.id().toString())
         .containsExactly("adapt:node", "adapt:plinth_slot");
     assertThat(GolemRoster.section()).isSameAs(content.sections().getFirst());

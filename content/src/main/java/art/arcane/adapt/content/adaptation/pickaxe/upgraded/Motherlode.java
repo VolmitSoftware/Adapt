@@ -88,7 +88,8 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
       guardSpawner(e, player);
       return;
     }
-    if (VEIN_MINED.get(origin) || !PickaxeVein.isVeinminable(ore) || BonusBreaks.isActive(player)) {
+    if (!player.isSneaking() || VEIN_MINED.get(origin) || !PickaxeVein.isVeinminable(ore) || BonusBreaks.isActive(player)
+        || Mutations.farmed(origin)) {
       return;
     }
 
@@ -102,7 +103,8 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
 
     Id family = PickaxeVein.veinFamily(ore);
     List<BlockRef> siblings = PickaxeVein.siblings(this, player, origin, getVeinRadius(level), getConfig().maxBlocks);
-    List<BlockRef> naturalSiblings = naturalSiblings(origin, siblings, player.inventory().mainHand());
+    siblings.removeIf(Mutations::farmed);
+    List<BlockRef> naturalSiblings = player.inventory().mainHand().enchantments().containsKey(SILK_TOUCH) ? null : siblings;
     AdaptApi.scheduler().runEntity(player, () -> mineVein(player, origin, ore, family, siblings, naturalSiblings), 1);
   }
 
@@ -253,20 +255,6 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
             .integer("count", points).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> TradeLooks.pingRig(this, origin.center().add(0D, -0.3D, 0D), 0.3D, radius, 14, LODE_GOLD,
             FxKind.AESTHETIC, player));
-  }
-
-  /** The siblings that may count toward the bonus, or null when the origin was placed or the tool has silk touch. */
-  private static List<BlockRef> naturalSiblings(BlockRef origin, List<BlockRef> siblings, ItemRef tool) {
-    if (Mutations.farmed(origin) || tool.enchantments().containsKey(SILK_TOUCH)) {
-      return null;
-    }
-    List<BlockRef> natural = new ArrayList<>();
-    for (BlockRef sibling : siblings) {
-      if (!Mutations.farmed(sibling)) {
-        natural.add(sibling);
-      }
-    }
-    return natural;
   }
 
   private static int naturalVeinBroken(Id family, List<BlockRef> natural) {

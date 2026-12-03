@@ -38,6 +38,7 @@ class DisarmingShotTest {
     archery = new Archery(bench);
     zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, new FakeItem(Id.minecraft("iron_sword"), 1));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
   }
 
   @AfterEach
@@ -56,6 +57,20 @@ class DisarmingShotTest {
 
     assertThat(zombie.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
     assertThat(bench.count(Id.minecraft("iron_sword"))).isEqualTo(1);
+  }
+
+  @Test
+  void aKnockedSwordDropsOnlyAtTheMobsDropChance() {
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, Float.MIN_VALUE);
+    bench.ability("ranged", "unarmed", AbilitySlot.SECOND, 1);
+    bench.handler("ranged", "unarmed", AbilitySlot.SECOND, DisarmingShot.class).getConfig().chanceByLevel[0] = 1D;
+    pin();
+
+    archery.hit(archery.loose(), zombie, 2D);
+    bench.advance(2);
+
+    assertThat(zombie.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
+    assertThat(bench.count(Id.minecraft("iron_sword"))).isZero();
   }
 
   @Test

@@ -85,43 +85,15 @@ public final class ModGravityPort implements GravityPort {
     public boolean turn(PlayerRef player, Turn turn, ShiftSpec spec) {
         ServerPlayer handle = ModRefs.player(player);
         Face forward = facing(handle.getYRot());
-        return apply(player, handle, rotationTo(target(turn, forward), forward), spec);
-    }
-
-    @Override
-    public boolean turnTo(PlayerRef player, BlockFace worldDown, ShiftSpec spec) {
-        ServerPlayer handle = ModRefs.player(player);
-        GravityFrame frame = GravityRuntime.frame(handle);
-        Face local = frame.orientation().inverse().face(face(worldDown));
-        if (local == Face.D) {
-            return false;
-        }
-        return apply(player, handle, rotationTo(local, facing(handle.getYRot())), spec);
-    }
-
-    @Override
-    public boolean stepBack(PlayerRef player, ShiftSpec spec) {
-        ServerPlayer handle = ModRefs.player(player);
-        Deque<Integer> stack = turns.get(player.uuid());
-        if (stack == null || stack.isEmpty()) {
-            if (!GravityRuntime.turnedBy(handle, SOURCE)) {
-                return false;
-            }
-            return GravityRuntime.clear(handle, SOURCE, ease(spec), GravityRuntime.DEFAULT);
-        }
-        if (stack.size() == 1) {
+        Face localDown = target(turn, forward);
+        if (homeward(GravityRuntime.frame(handle), localDown) && GravityRuntime.turnedBy(handle, SOURCE)) {
             if (!GravityRuntime.clear(handle, SOURCE, ease(spec), GravityRuntime.DEFAULT)) {
                 return false;
             }
             turns.remove(player.uuid());
             return true;
         }
-        AxisPermutation last = GravityRotations.rotation(stack.peekLast());
-        if (!GravityRuntime.turnLocal(handle, SOURCE, last.inverse(), ease(spec))) {
-            return false;
-        }
-        stack.pollLast();
-        return true;
+        return apply(player, handle, rotationTo(localDown, forward), spec);
     }
 
     @Override
@@ -195,10 +167,14 @@ public final class ModGravityPort implements GravityPort {
         return Math.max(0, Math.min(GravityEase.MAX_TICKS, spec.easeTicks()));
     }
 
+    /** Whether {@code localDown} in {@code frame} is the world floor. */
+    static boolean homeward(GravityFrame frame, Face localDown) {
+        return frame.orientation().face(localDown) == Face.D;
+    }
+
     /** The local down a turn asks for, relative to the snapped facing. */
     static Face target(Turn turn, Face forward) {
         return switch (turn) {
-            case FLIP -> Face.U;
             case AHEAD -> forward;
             case BEHIND -> forward.reverse();
             case LEFT -> left(forward);

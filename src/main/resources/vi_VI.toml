@@ -3355,7 +3355,7 @@ lore3 = "Yêu cầu máy cắt đá ở tay phụ"
 lore = ["Máy cắt đá di động khi cần", "Yêu cầu có máy cắt đá trong kho đồ", "Yêu cầu máy cắt đá ở tay phụ"]
 
 [adapt.axe.chop]
-usage = "Nhấp chuột phải vào khúc gỗ gốc của cây"
+usage = "Cúi người và nhấp chuột phải vào khúc gỗ gốc của cây"
 name = "Chặt Rìu"
 short_name = "Chặt"
 description = "Đốn cả cây từ khúc gỗ gốc."
@@ -3534,7 +3534,8 @@ name = "Hộ Vệ Tôi Luyện"
 description = "Đòn đỡ được có thể tôi luyện đồ của bạn, hồi một chút độ bền cho khiên và giáp."
 lore1 = "Cơ Hội Sửa Mỗi Đòn Đỡ"
 lore2 = "Độ bền khôi phục mỗi lần sửa"
-lore = ["Cơ Hội Sửa Mỗi Đòn Đỡ", "Độ bền khôi phục mỗi lần sửa"]
+lore3 = "Tỷ lệ tối đa độ mài mòn của đòn được hồi lại"
+lore = ["Cơ Hội Sửa Mỗi Đòn Đỡ", "Độ bền khôi phục mỗi lần sửa", "Tỷ lệ tối đa độ mài mòn của đòn được hồi lại"]
 
 [adapt.blocking.shieldbearers_resolve]
 name = "Ý Chí Người Mang Khiên"
@@ -3643,11 +3644,12 @@ max_stored_lore = "Thời gian lưu trữ tối đa"
 
 [adapt.chronos.aberrant_touch]
 name = "Chạm Dị Thường"
-description = "Đòn cận chiến cộng dồn Chậm Chạp với cái giá là thanh đói, có giới hạn PvP chặt chẽ. Năm tầng giữ chân mục tiêu."
+description = "Đòn cận chiến cộng dồn Chậm Chạp với cái giá là thanh đói, có giới hạn PvP chặt chẽ. Năm tầng giữ chân một sinh vật và làm người chơi chậm hơn nữa."
 lore1 = "Đòn cận chiến áp dụng chậm cộng dồn"
 lore2 = "Giới hạn thời lượng Chậm Chạp lên quái"
 lore3 = "Giới hạn cấp Chậm Chạp lên người chơi"
-root_lore = "{stacks} cộng dồn trói chân mục tiêu trong {seconds} giây"
+root_lore = "{stacks} cộng dồn trói chân một sinh vật trong {seconds} giây"
+root_player_lore = "Người chơi thay vào đó nhận Chậm Chạp {level} trong {seconds} giây"
 lore = ["Đòn cận chiến áp dụng chậm cộng dồn", "Giới hạn thời lượng Chậm Chạp lên quái", "Giới hạn cấp Chậm Chạp lên người chơi"]
 
 [adapt.chronos.instant_recall]
@@ -3939,7 +3941,7 @@ lore = ["Chế tạo hàng loạt cũng lấy nguyên liệu tương ứng từ 
 
 [adapt.crafting.thrifty_hands]
 name = "Đôi Tay Tiết Kiệm"
-description = "Chế tạo dùng ít nhất ba nguyên liệu khác nhau có tỉ lệ hoàn lại một đơn vị nguyên liệu."
+description = "Chế tạo dùng ít nhất ba nguyên liệu khác nhau có tỉ lệ hoàn lại một đơn vị nguyên liệu. Nguyên liệu hiếm như khuôn rèn và ngôi sao Nether gần như không bao giờ được trả lại."
 lore1 = "cơ hội hoàn lại một đơn vị nguyên liệu (3+ loại vật liệu khác nhau)"
 lore = ["cơ hội hoàn lại một đơn vị nguyên liệu (3+ loại vật liệu khác nhau)"]
 
@@ -4122,9 +4124,9 @@ lore = ["Tổng cấp phù phép tối đa", "Không thể phù phép vật ph�
 [adapt.enchanting.return]
 name = "Hoàn trả kinh nghiệm"
 description = "Các phù phép đã thực hiện định kỳ trả lại một quả cầu kinh nghiệm có giới hạn."
-lore1 = "Phù phép hoàn tất hoàn lại kinh nghiệm sau thời gian chờ"
-lore2 = "Điểm kinh nghiệm mỗi phù phép"
-lore = ["Phù phép hoàn tất hoàn lại kinh nghiệm sau thời gian chờ", "Điểm kinh nghiệm mỗi phù phép"]
+lore1 = "Phù phép ở chế độ sinh tồn hoàn lại kinh nghiệm sau thời gian chờ, không bao giờ nhiều hơn chi phí"
+lore2 = "Điểm kinh nghiệm tối đa mỗi phù phép"
+lore = ["Phù phép ở chế độ sinh tồn hoàn lại kinh nghiệm sau thời gian chờ, không bao giờ nhiều hơn chi phí", "Điểm kinh nghiệm tối đa mỗi phù phép"]
 
 [adapt.enchanting.anvil_savant]
 name = "Bậc Thầy Đe"
@@ -5408,7 +5410,7 @@ lore = ["Số giây vệt máu tồn tại", "Số khối bạn thấy được 
 [adapt.hunter.snare_line]
 usage = "Chế tạo bẫy từ dây và sắt, rồi nhấp chuột phải xuống đất"
 name = "Dây Bẫy"
-description = "Bẫy của thợ săn giữ chân trong chốc lát quái thù địch đi qua chúng."
+description = "Bẫy của thợ săn giữ chân trong chốc lát quái thù địch đi qua chúng. Trùm, warden và vệ binh già miễn nhiễm."
 item = "Cạm Bẫy Của Thợ Săn"
 lore1 = "Số giây sinh vật bị giữ chân"
 lore2 = "Lượt kích hoạt mỗi bẫy"
@@ -6012,8 +6014,8 @@ lore = ["Ngọc, Mắt Và Chiêu Khe Nứt Cho Kháng Cự", "Cũng Khi Chớp,
 [adapt.rift.visage]
 name = "Diện Mạo Khe Nứt"
 description = "Enderman giữ bình tĩnh khi bạn mang ngọc Ender."
-lore1 = "Endermen sẽ không trở nên hung hãn nếu bạn có Ngọc Ender trong túi đồ."
-lore = ["Endermen sẽ không trở nên hung hãn nếu bạn có Ngọc Ender trong túi đồ."]
+lore1 = "Endermen sẽ không trở nên hung hãn nếu bạn có Ngọc Ender trong túi đồ, trừ khi bạn đánh chúng."
+lore = ["Endermen sẽ không trở nên hung hãn nếu bạn có Ngọc Ender trong túi đồ, trừ khi bạn đánh chúng."]
 
 [adapt.rift.void_magnet]
 usage = "Cúi người để hút vật phẩm."
@@ -6591,11 +6593,12 @@ lore = ["Enderman bỏ qua bạn khi bạn cúi người", "Enderman luôn bỏ 
 
 [adapt.stealth.silent_step]
 name = "Ẩn Mình"
-description = "Nền tảng ẩn nấp cho đâm lén, Móc Túi và Ám Sát. Cúi người, tàng hình hoặc Mồi Nhử Bóng Tối giúp bạn không bị phát hiện."
+description = "Nền tảng ẩn nấp cho đâm lén, Móc Túi và Ám Sát. Cúi người, tàng hình hoặc Mồi Nhử Bóng Tối giúp bạn không bị phát hiện. Sinh vật đã thấy bạn hoặc bị bạn đánh vẫn đánh trả, và trùm, warden cùng phantom nhìn xuyên qua nó."
 lore1 = "Bán kính thêm để cắt đuôi quái"
 lore2 = "Thưởng Sát Thương Đâm Sau Sinh Vật"
 lore3 = "Thưởng Sát Thương Đâm Sau Người Chơi"
-lore = ["Bán kính thêm để cắt đuôi quái", "Thưởng Sát Thương Đâm Sau Sinh Vật", "Thưởng Sát Thương Đâm Sau Người Chơi"]
+lore4 = "Số khối rơi thêm khi đang cúi người"
+lore = ["Bán kính thêm để cắt đuôi quái", "Thưởng Sát Thương Đâm Sau Sinh Vật", "Thưởng Sát Thương Đâm Sau Người Chơi", "Số khối rơi thêm khi đang cúi người"]
 
 [adapt.stealth.shadow_decoy]
 usage = "Thôi cúi người."
@@ -6743,9 +6746,9 @@ lore = ["Sát Thương Thưởng", "Giảm Sát Thương"]
 usage = "Cúi người và nhấp chuột phải vào đá mài bằng kiếm"
 name = "Nghi Thức Đá Mài"
 description = "Mài kiếm để có hiệu ứng sắc bén tạm thời, đổi bằng độ bền và cấp kinh nghiệm."
-lore1 = "Cấp Sắc Bén"
+lore1 = "Sát thương cộng thêm khi đánh bằng kiếm"
 lore2 = "Thời Gian Tăng Cường"
-lore = ["Cấp Sắc Bén", "Thời Gian Tăng Cường"]
+lore = ["Sát thương cộng thêm khi đánh bằng kiếm", "Thời Gian Tăng Cường"]
 
 [adapt.sword.crescent_guard]
 name = "Hộ Vệ Trăng Lưỡi Liềm"
@@ -6898,6 +6901,7 @@ lore1 = "Đòn kết liễu phóng ra thương xác chết tự tìm mục tiêu
 lore2 = "Chi phí sinh lực cố định giảm từ 3 tim xuống 1 tim và được giảm sát thương như bình thường"
 lore3 = "Số giáo tối đa mỗi chuỗi: "
 max = "Số giáo tối đa mỗi chuỗi: {level}"
+max_damage = "Sát thương tối đa mỗi giáo: {damage}"
 lore = ["Đòn kết liễu phóng ra thương xác chết tự tìm mục tiêu, kể cả khi thương hạ gục liên hoàn", "Chi phí sinh lực cố định giảm từ 3 tim xuống 1 tim và được giảm sát thương như bình thường", "Số giáo tối đa mỗi chuỗi: "]
 
 [adapt.tragoul.blood_pact]
@@ -8622,7 +8626,7 @@ water = "Thở dưới nước; bảo vệ golem băng khỏi sát thương nư�
 swim = "Hiệu quả di chuyển dưới nước: +{value}"
 channels = "Chọn tối đa {value} kênh"
 retry = "Thời gian chờ thử lại công việc thất bại: giảm {value}%"
-yield = "Vật phẩm rơi từ công việc phù hợp: {value}% cơ hội nhân đôi"
+yield = "Vật phẩm rơi từ công việc phù hợp: {value}% cơ hội nhân đôi (trừ vật phẩm có phù phép)"
 weakness = "Đòn đánh gây Yếu đuối {level} trong {value} giây"
 armor = "Giáp: +{value}"
 toughness = "Độ cứng giáp: +{value}"
@@ -9526,6 +9530,10 @@ description = ["Thời gian hồi chiêu giữa các lần kích hoạt kỹ nă
 label = "Hệ số thuốc văng"
 description = ["Hệ số tỷ lệ áp dụng cho kỹ năng “Pha Chế”."]
 
+[adapt.config.fields.skills.brewing.drinkEffectPowerCap]
+label = "Trần sức mạnh hiệu ứng khi uống"
+description = ["Sức mạnh hiệu ứng tùy chỉnh tối đa, tổng của (cường độ + 1) nhân số giây, được tính vào XP khi uống.", "Tác dụng: Giá trị thấp hơn ngăn thuốc kéo dài cho nhiều XP hơn hẳn thuốc thường."]
+
 [adapt.config.fields.skills.chronos.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Điều khiển tùy chọn người chơi cho kỹ năng “Chronos”."]
@@ -9633,6 +9641,10 @@ description = ["Điều khiển sàn suy giảm dần thuốc Tốc Độ cho k�
 [adapt.config.fields.skills.chronos.speedPotionResetWindow]
 label = "Cửa sổ đặt lại thuốc Tốc Độ"
 description = ["Điều khiển cửa sổ đặt lại thuốc Tốc Độ cho kỹ năng “Chronos”."]
+
+[adapt.config.fields.skills.chronos.speedPotionClockXpCap]
+label = "Trần XP của đồng hồ cho thuốc tốc độ"
+description = ["XP Chronos tối đa mà đồng hồ có thể nâng một bình thuốc tốc độ lên.", "Tác dụng: Đồng hồ không bao giờ giảm XP của thuốc; giá trị thấp hơn khiến việc dùng thuốc liên tục với đồng hồ ít lợi hơn."]
 
 [adapt.config.fields.skills.chronos.survivalXPPerMinute]
 label = "XP sinh tồn mỗi phút"
@@ -14250,6 +14262,10 @@ description = ["Hệ số tỷ lệ áp dụng cho năng lực thích nghi “H�
 label = "XP mỗi điểm độ bền được sửa"
 description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích nghi “Hộ Vệ Tôi Luyện”."]
 
+[adapt.config.fields.adaptations.blocking.tempered_guard.maxWearShareRepaired]
+label = "Tỷ lệ mài mòn tối đa được sửa"
+description = ["Phần lớn nhất của độ mài mòn khiên từ một đòn bị chặn mà một lần tôi luyện có thể hồi lại, chia giữa khiên và giáp.", "Tác dụng: Giá trị cao hơn sửa nhiều hơn mỗi đòn; từ 1 trở lên, một lần tôi luyện may mắn xóa toàn bộ đòn."]
+
 [adapt.config.fields.adaptations.brewing.absorption.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -14893,6 +14909,14 @@ description = ["Thời lượng hoặc mốc thời gian dùng cho năng lực t
 [adapt.config.fields.adaptations.chronos.aberrant_touch.rootAmplifier]
 label = "Cấp độ trói chân"
 description = ["Điều khiển cấp độ trói chân cho năng lực thích nghi “Chạm Dị Thường”."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootDurationTicks]
+label = "Thời gian trói chân người chơi (tick)"
+description = ["Số tick Chậm Chạp mạnh mà người chơi nhận thay cho trói chân.", "Tác dụng: Giá trị cao giữ người chơi lâu hơn."]
+
+[adapt.config.fields.adaptations.chronos.aberrant_touch.playerRootAmplifier]
+label = "Cường độ trói chân người chơi"
+description = ["Cường độ Chậm Chạp mà người chơi nhận thay cho trói chân; 3 là Chậm Chạp IV.", "Tác dụng: Giá trị cao làm người chơi chậm hơn; từ 10 trở lên trói chân họ như sinh vật."]
 
 [adapt.config.fields.adaptations.chronos.aberrant_touch.stackResetMillis]
 label = "Thời gian đặt lại tầng (ms)"
@@ -15878,6 +15902,10 @@ description = ["Điều khiển nạp mỗi giây cho năng lực thích nghi �
 label = "Nạp mỗi giây mỗi cấp"
 description = ["Điều khiển nạp mỗi giây mỗi cấp cho năng lực thích nghi “Thời Gian Trong Chai”."]
 
+[adapt.config.fields.adaptations.chronos.time_bottle.chargeAllCarriedBottles]
+label = "Nạp mọi chai mang theo"
+description = ["Cho mọi chai mang theo được nạp mỗi giây thay vì chỉ chai đầu tiên chưa đầy.", "Tác dụng: Bật lên sẽ nhân thời gian lưu trữ theo số chai mang theo."]
+
 [adapt.config.fields.adaptations.chronos.time_bottle.maxPlayersPerPass]
 label = "Số người chơi tối đa mỗi lượt"
 description = ["Số người chơi đã học tối đa được xử lý trong một lượt nạp chai.", "Tác dụng: Giá trị cao hơn làm mới nhiều túi đồ ngay hơn; giá trị thấp hơn phân tán công việc túi đồ trên luồng sở hữu qua nhiều lượt."]
@@ -16682,6 +16710,14 @@ description = ["Xác suất hoàn lại cộng thêm qua các cấp.", "Tác d�
 label = "Xác suất hoàn lại tối đa"
 description = ["Xác suất hoàn lại tối đa ở cấp đầy đủ.", "Tác dụng: Giá trị cao hơn nâng trần xác suất hoàn lại."]
 
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareIngredients]
+label = "Nguyên liệu hiếm"
+description = ["Nguyên liệu chỉ thỉnh thoảng được hoàn lại. Dùng ID vật phẩm; dấu * ở đầu khớp với mọi ID kết thúc bằng phần còn lại.", "Tác dụng: Thêm các vật phẩm gần như không bao giờ nên được hoàn lại."]
+
+[adapt.config.fields.adaptations.crafting.thrifty_hands.rareRefundChance]
+label = "Xác suất hoàn lại đồ hiếm"
+description = ["Xác suất một lần hoàn lại rơi vào nguyên liệu hiếm sẽ trả nó lại; nếu không, một nguyên liệu thường được trả thay thế.", "Tác dụng: Giá trị cao hơn trả lại khuôn rèn, ngôi sao Nether và các bộ phận hiếm khác thường xuyên hơn."]
+
 [adapt.config.fields.adaptations.crafting.tinkerer.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -17233,6 +17269,10 @@ description = ["Số vật chứa được tô sáng tối đa mỗi lần quét
 [adapt.config.fields.adaptations.discovery.keen_eye.scanIntervalMillis]
 label = "Chu kỳ quét (ms)"
 description = ["Số mili giây giữa các lần quét tầm nhìn cho một người chơi.", "Tác dụng: Giá trị cao hơn quét ít hơn và giảm khối lượng dò tia."]
+
+[adapt.config.fields.adaptations.discovery.keen_eye.maxRememberedGlimmers]
+label = "Số lấp lánh ghi nhớ tối đa"
+description = ["Số rương và lồng sinh quái tối đa được ghi nhớ cho mỗi người chơi là đã tính vào các mốc lấp lánh.", "Tác dụng: Giá trị cao ngăn nhiều lần ghé lại được tính lại hơn, đổi lại tệp người chơi lớn hơn."]
 
 [adapt.config.fields.adaptations.discovery.polymath.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -25474,6 +25514,10 @@ description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích 
 label = "XP mỗi lần giải cứu"
 description = ["Tinh chỉnh lượng XP nhận được cho năng lực thích nghi “Gắn Kết Strider”."]
 
+[adapt.config.fields.adaptations.nether.strider_bond.rescueXpCooldownMillis]
+label = "Thời gian hồi XP giải cứu (ms)"
+description = ["Số mili giây sau một lần giải cứu khỏi dung nham có XP trước khi lần giải cứu khác lại cho XP; việc giải cứu luôn diễn ra.", "Tác dụng: Giá trị cao hơn ngăn việc cày XP giải cứu bằng cách lên xuống liên tục."]
+
 [adapt.config.fields.adaptations.nether.wither_harvest.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -29238,6 +29282,14 @@ description = ["Nếu true, mọi sinh vật gần đó (kể cả thụ động
 label = "Loại bị chặn nhắm mục tiêu"
 description = ["Loại thực thể KHÔNG bị bỏ qua bởi việc chặn nhắm mục tiêu khi tàng hình.", "Tác dụng: Sinh vật được liệt kê ở đây vẫn có thể phát hiện hoặc nhắm vào người chơi đang cúi người dùng Tàng Hình."]
 
+[adapt.config.fields.adaptations.stealth.silent_step.safeFallBlocksPerLevel]
+label = "Số khối rơi an toàn mỗi cấp"
+description = ["Số khối thêm mà người chơi đang cúi có thể rơi không mất máu, cho mỗi cấp Ẩn Mình.", "Tác dụng: Giá trị cao làm nhẹ những cú rơi dài hơn khi đang cúi."]
+
+[adapt.config.fields.adaptations.stealth.silent_step.retaliationMemoryMillis]
+label = "Thời gian nhớ trả đũa (ms)"
+description = ["Số mili giây mà sinh vật bị người chơi làm bị thương vẫn được nhắm vào họ khi họ cúi người.", "Tác dụng: Giá trị cao cho sinh vật bị đánh đánh trả lâu hơn."]
+
 [adapt.config.fields.adaptations.stealth.silent_step.threatScanIntervalMillis]
 label = "Chu kỳ quét mối đe dọa (ms)"
 description = ["Số mili giây giữa các lần quét nhận biết mối đe dọa gần đó khi cúi người.", "Tác dụng: Giá trị thấp hơn cập nhật phát sáng mối đe dọa nhanh hơn nhưng tăng tần suất quét thực thể gần đó."]
@@ -32618,6 +32670,10 @@ description = ["Sát thương cố định gây cho người thi triển khi th�
 label = "Hệ số sát thương khi không mặc giáp"
 description = ["Hệ số sát thương áp dụng khi chủ nhân không mặc giáp.", "Tác dụng: Giá trị cao hơn thưởng cho việc chiến đấu không mặc giáp."]
 
+[adapt.config.fields.adaptations.tragoul.lance.maxLanceDamage]
+label = "Sát thương giáo tối đa"
+description = ["Sát thương tối đa một ngọn giáo gây ra, sau mọi hệ số.", "Tác dụng: Giá trị cao hơn cho giáo từ đòn kết liễu mạnh đánh mạnh hơn; giáo của cặp kỹ năng cũng bắt đầu từ mức trần này."]
+
 [adapt.config.fields.adaptations.tragoul.last_rites.playerPreferences]
 label = "Tùy chọn người chơi"
 description = ["Mặc định của máy chủ và các lựa chọn được phép cho tùy chọn người chơi của năng lực thích nghi này.", "Tác dụng: Mỗi nút điều khiển đã đăng ký có thể bị khóa hoặc hạn chế mà không thay đổi lựa chọn đã lưu của người chơi khác."]
@@ -32932,7 +32988,7 @@ description = ["Bán kính tôi tớ quét sinh vật thù địch để tấn c
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.xpPerSummon]
 label = "XP mỗi lần triệu hồi"
-description = ["XP nhận được mỗi lần triệu hồi tôi tớ.", "Tác dụng: Giá trị cao hơn tăng tốc tiến trình kỹ năng từ năng lực thích nghi này."]
+description = ["XP nhận được mỗi lần triệu hồi tôi tớ vào một chỗ trống trong bầy; lần triệu hồi thay thế tôi tớ lâu nhất không cho gì.", "Tác dụng: Giá trị cao hơn tăng tốc tiến trình kỹ năng từ năng lực thích nghi này."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthCostEnabled]
 label = "Bật chi phí máu"
@@ -34715,7 +34771,7 @@ lore8 = "Neo hoạt động xuyên chiều không gian"
 
 [adapt.upgrade.rift.voidborn]
 name = "Con Của Hư Không"
-description = "Sát thương chí tử chớp bạn đến nơi an toàn, enderman phớt lờ bạn, và hiệu ứng Bay Lên nghe theo bạn."
+description = "Sát thương chí tử chớp bạn đến nơi an toàn, enderman phớt lờ bạn trừ khi bạn đánh chúng, và hiệu ứng Bay Lên nghe theo bạn."
 lore1 = "Thời Gian Hồi Thoát Hiểm"
 lore2 = "Thời lượng Kháng Cự sau khi thoát"
 lore3 = "Thời Gian Hồi Giải Lơ Lửng"
@@ -34802,6 +34858,7 @@ spawner_mob = "Sinh vật: {mob}"
 spawner_worn = "Cần {durability} độ bền cuốc"
 
 [adapt.upgrade.pickaxe.earthshaker]
+usage = "Cúi người và đào đá, đá phiến sâu hoặc hắc diện thạch"
 name = "Chấn Động Đất"
 description = "Khoan mặt 3 nhân 3 xuyên qua đá, đá phiến sâu và hắc diện thạch với tốc độ đào đá, và phá quặng bằng Khối Nổ Thăm Dò."
 lore1 = "Kích thước lỗ khoan"
@@ -35430,8 +35487,7 @@ name = "Ném Cục Đất"
 description = "Ném khối mềm vừa đào vào quái thù địch gần nhất. Vật phẩm rơi bay ngược về bạn."
 lore1 = "Hệ số sát thương"
 lore2 = "Tầm ném"
-lore3 = "Thời gian hồi ném"
-lore = ["Hệ số sát thương", "Tầm ném", "Thời gian hồi ném"]
+lore = ["Hệ số sát thương", "Tầm ném"]
 
 [adapt.pack]
 prompt = "Menu sách Adapt"
@@ -35851,7 +35907,7 @@ lore2 = "Thời gian sau khi chế tạo"
 
 [adapt.mutated.signature.crafting.chronos.third]
 name = "Mẫu Quen Thuộc"
-description = "Chế tạo lại cùng công thức ngay sau đó trả lại một số nguyên liệu. Mỗi lần lặp lại làm mới khoảng thời gian."
+description = "Chế tạo lại cùng công thức ngay sau đó trả lại một số nguyên liệu. Mỗi lần lặp lại làm mới khoảng thời gian. Bộ phận hiếm như ngôi sao Nether gần như không bao giờ được trả lại."
 lore1 = "Nguyên liệu nhận lại mỗi lần lặp"
 lore2 = "Thời gian để lặp lại món chế tạo"
 
@@ -37081,7 +37137,7 @@ lore3 = "Phần sát thương được hồi"
 
 [adapt.mutated.signature.architect.tragoul.second]
 name = "Xây Bằng Tủy Xương"
-description = "Khi Nền Tảng Ma Thuật cạn và để bạn lơ lửng trên khoảng không, nó tiếp tục bằng máu của bạn và đặt khối xương thay vào đó."
+description = "Khi Nền Tảng Ma Thuật cạn và để bạn lơ lửng trên khoảng không, nó tiếp tục bằng máu của bạn và đặt khối xương thay vào đó. Nó chỉ đặt một số lượng giới hạn sau mỗi vài phút."
 lore1 = "Số khối xương mỗi nửa tim"
 lore2 = "Số tim còn lại khi dừng"
 
@@ -41577,7 +41633,7 @@ lore2 = "Tầm Tìm Thêm"
 
 [adapt.mutated.signature.ranged.hunter.second]
 name = "Tên Bẫy"
-description = "Mũi tên mang theo bẫy. Con quái bị trúng mắc bẫy tại chỗ, và bắn trượt đặt bẫy nơi mũi tên rơi."
+description = "Mũi tên mang theo bẫy. Con quái bị trúng mắc bẫy tại chỗ, và bắn trượt đặt bẫy nơi mũi tên rơi. Trùm, warden và vệ binh già rũ bỏ nó."
 lore1 = "Bị Giữ Trong"
 
 [adapt.mutated.signature.ranged.hunter.third]
@@ -42619,7 +42675,7 @@ lore1 = "Giới hạn máu của Dấu Ấn Tử Thần nâng lên"
 
 [adapt.mutated.signature.stealth.hunter.first]
 name = "Đà Tăng Của Kẻ Rình Rập"
-description = "Đòn không bị thấy bắt đầu mức tăng Tập Trung Săn Mồi trên mục tiêu từ giữa chừng và mở Dấu Máu trên nó, nên cuộc truy đuổi sau phục kích đánh mạnh ngay từ nhát đầu."
+description = "Đòn không bị thấy bắt đầu mức tăng của Kẻ Săn Mồi Đỉnh Cao, thay cho Tập Trung Săn Mồi, trên mục tiêu từ giữa chừng và mở Dấu Máu trên nó, nên cuộc truy đuổi sau phục kích đánh mạnh ngay từ nhát đầu."
 lore1 = "Điểm bắt đầu của đà tăng, phần của đà tăng đầy đủ"
 
 [adapt.mutated.signature.stealth.hunter.third]
@@ -42662,7 +42718,7 @@ lore1 = "Hệ số thời lượng bình thuốc"
 
 [adapt.mutated.signature.stealth.enchanting.first]
 name = "Gỡ Phù Phép"
-description = "Đòn không bị thấy lên quái mặc hoặc cầm đồ phù phép nhấc phù phép cao nhất của nó vào một cuốn sách trong túi đồ, và vật phẩm của quái mất phù phép đó. Mỗi con quái một lần."
+description = "Đòn không bị thấy lên quái mặc hoặc cầm đồ phù phép nhấc phù phép cao nhất của nó vào một cuốn sách trong túi đồ, và vật phẩm của quái mất phù phép đó. Mỗi con quái một lần. Trang bị mà sinh vật nhặt được thì không bị đụng tới."
 lore1 = "Cấp phù phép bị mất trên sách"
 
 [adapt.mutated.signature.stealth.kinetics.second]
@@ -44236,15 +44292,15 @@ lost = "Mod Adapt đã ngừng phản hồi: {reason}. Hãy kết nối lại đ
 
 [adapt.architect.gravity_shift]
 unlimited = "Không giới hạn thời gian khi rời trọng lực thế giới"
-usage = "Shift cùng phím mũi tên: một hướng xoay bạn lên bức tường đó, Lên lật lên trần, Xuống trở về, Trái lùi lại"
+usage = "Shift cùng phím mũi tên xoay bạn lên bức tường theo hướng đó; mũi tên hướng về mặt đất thế giới đưa bạn về trọng lực bình thường"
 name = "Đổi trọng lực"
-description = "Dùng phím mũi tên để hướng trọng lực của bạn về một bức tường hoặc trần nhà. Shift và một mũi tên xoay bạn về bức tường đó, Lên lật lên trần, Xuống quay lại, Trái lùi một bước."
+description = "Dùng phím mũi tên để hướng trọng lực của bạn về một bức tường hoặc trần nhà. Shift và một mũi tên xoay bạn về bức tường đó; mũi tên hướng về mặt đất thế giới đưa bạn về trọng lực bình thường."
 lore1 = "Số giây thoát khỏi trọng lực thế giới"
 lore2 = "Số khối rơi được bỏ qua sau khi đổi"
 lore3 = "Xoay về bức tường trong phạm vi 3 khối"
-lore4 = "Thêm lật lên trần, bề mặt trong phạm vi 8 khối"
-lore5 = "Không cần bề mặt; chọn bề mặt tới 16 khối"
-lore = ["Số giây thoát khỏi trọng lực thế giới", "Số khối rơi được bỏ qua sau khi đổi", "Xoay về bức tường trong phạm vi 3 khối", "Thêm lật lên trần, bề mặt trong phạm vi 8 khối", "Không cần bề mặt; chọn bề mặt tới 16 khối"]
+lore4 = "Xoay lên bề mặt trong phạm vi 8 khối"
+lore5 = "Xoay không cần bề mặt gần đó"
+lore = ["Số giây thoát khỏi trọng lực thế giới", "Số khối rơi được bỏ qua sau khi đổi", "Xoay về bức tường trong phạm vi 3 khối", "Xoay lên bề mặt trong phạm vi 8 khối", "Xoay không cần bề mặt gần đó"]
 
 [adapt.skill.architect.group]
 building = "Xây dựng"

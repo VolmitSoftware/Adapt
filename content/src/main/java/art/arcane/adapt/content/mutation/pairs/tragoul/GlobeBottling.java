@@ -113,5 +113,9 @@ public final class GlobeBottling extends PairAbility<GlobeBottling.Config> {
     int[] healingTierByLevel = {1, 1, 2};
     @ConfigDoc(value = "Ticks of Resistance a bottled bone globe gives.", impact = "Higher values make the Resistance potion last longer.")
     int resistanceTicks = 1_200;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+    }
   }
 }

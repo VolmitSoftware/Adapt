@@ -208,7 +208,7 @@ class SeatsAndSpendingTest {
         Adaptation<?> adaptation = registry.getAdaptation(Id.parse(spend.adaptationId()));
         assertThat(adaptation).as(spend.adaptationId()).isNotNull();
         assertThat(spend.knowledge()).as(spend.adaptationId()).isEqualTo(adaptation.getCostFor(spend.level(), 0))
-            .isEqualTo(AdaptationHost.refundCostFor(adaptation, 0, spend.level()));
+            .isEqualTo(AdaptationHost.refundCostFor(adaptation, null, 0, spend.level()));
         power += spend.power();
         sawUpgrade |= adaptation instanceof SkillUpgrade<?>;
         sawMutated |= adaptation == mutatedAdaptation;

@@ -84,7 +84,11 @@ public final class HaftShove extends PairAbility<HaftShove.Config> {
       return false;
     }
     ItemRef weapon = target.equipment(EquipmentSlot.MAIN_HAND);
+    boolean drops = UnarmedDisarm.dropsTaken(target, EquipmentSlot.MAIN_HAND);
     target.setEquipment(EquipmentSlot.MAIN_HAND, AdaptApi.platform().host().items().empty());
+    if (!drops) {
+      return true;
+    }
     ThrownPort thrown = ThrownPort.current();
     if (thrown.available()) {
       ItemRef flung = weapon.copy();

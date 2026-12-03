@@ -93,7 +93,7 @@ public final class SkillMutations {
     PlayerSkillLine lower = leadLine.getXp() <= partnerLine.getXp() ? leadLine : partnerLine;
     data.installMutation(mutation, settledLine(mutation.key(), lower.getXp(), lower.getKnowledge()),
         new MutationOrigin(leadLine.getXp(), partnerLine.getXp()));
-    AdaptationRequirements.forfeitLevels(removed, data, playerName);
+    AdaptationRequirements.forfeitLevels(removed, data, playerName, false);
     return Result.MUTATED;
   }
 
@@ -122,7 +122,7 @@ public final class SkillMutations {
       xp = merged.getXp();
       knowledge = merged.getKnowledge();
     }
-    AdaptationRequirements.forfeitLevels(removed, data, playerName);
+    AdaptationRequirements.forfeitLevels(removed, data, playerName, false);
     MutationOrigin origin = data.mutationOrigin(mutation);
     long partnerShare = knowledge / 2L;
     data.removeMutation(mutation,
@@ -196,7 +196,7 @@ public final class SkillMutations {
       PlayerAdaptation stored = entry.getValue();
       if (adaptation != null && stored != null && stored.getLevel() > 0) {
         held.add(new HeldAdaptation(adaptation, stored.getLevel(),
-            stored.isRegionGranted() ? 0 : AdaptationHost.refundCostFor(adaptation, 0, stored.getLevel())));
+            stored.isRegionGranted() ? 0 : AdaptationHost.refundCostFor(adaptation, stored, 0, stored.getLevel())));
       }
     }
     return held;
@@ -224,7 +224,7 @@ public final class SkillMutations {
       }
       int floor = skill instanceof MutatedSkill && SkillUpgrades.kept(adaptation) ? SkillUpgrades.keptLevel(adaptation) : 0;
       if (stored != null && !stored.isRegionGranted() && stored.getLevel() > floor) {
-        line.giveKnowledge(AdaptationHost.refundCostFor(adaptation, floor, stored.getLevel()));
+        line.giveKnowledge(AdaptationHost.refundCostFor(adaptation, stored, floor, stored.getLevel()));
         removed.add(new AdaptationRequirements.Lowering(adaptation, stored.getLevel()));
       }
       line.setAdaptation(adaptation, 0);

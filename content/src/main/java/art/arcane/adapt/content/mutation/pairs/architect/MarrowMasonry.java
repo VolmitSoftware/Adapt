@@ -32,6 +32,7 @@ import java.util.UUID;
 public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private final Map<UUID, Integer> owed = playerState();
+  private final Map<UUID, Window> windows = playerState();
 
   public MarrowMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
@@ -57,9 +58,16 @@ public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
     PlayerRef player = use.player();
     BlockRef under = Footing.under(player);
     double floor = byLevel(getConfig().stopHeartsByLevel, use.level()) * 2D;
-    if (!under.isAir() || player.health() - 1D < floor || !Footing.lay(this, player, under, BONE_BLOCK)) {
+    long now = System.currentTimeMillis();
+    Window window = windows.get(player.uuid());
+    if (window == null || now - window.start() >= getConfig().windowMillis) {
+      window = new Window(now, 0);
+    }
+    if (window.laid() >= getConfig().blocksPerWindow || !under.isAir() || player.health() - 1D < floor
+        || !Footing.lay(this, player, under, BONE_BLOCK)) {
       return Outcome.MISSED;
     }
+    windows.put(player.uuid(), new Window(window.start(), window.laid() + 1));
     int laid = owed.getOrDefault(player.uuid(), 0) + 1;
     if (laid >= byLevel(getConfig().blocksPerHealthByLevel, use.level())) {
       player.setHealth(Math.max(floor, player.health() - 1D));
@@ -77,5 +85,12 @@ public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
     int[] blocksPerHealthByLevel = {4, 6, 8};
     @ConfigDoc(value = "Hearts left at which it stops at levels 1, 2 and 3.", impact = "Lower values let it build until you are nearly dead.")
     double[] stopHeartsByLevel = {3D, 2D, 1D};
+    @ConfigDoc(value = "Most bone blocks laid within one window.", impact = "Higher values let one player turn more health into bone blocks.")
+    int blocksPerWindow = 32;
+    @ConfigDoc(value = "Length of the bone block window, in milliseconds, counted from its first block.", impact = "Lower values refill the bone block allowance sooner.")
+    long windowMillis = 300_000L;
+  }
+
+  private record Window(long start, int laid) {
   }
 }

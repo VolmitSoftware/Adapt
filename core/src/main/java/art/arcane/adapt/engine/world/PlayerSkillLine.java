@@ -526,16 +526,42 @@ public class PlayerSkillLine {
       return;
     }
 
+    PlayerAdaptation replaced = adaptations.get(adaptationName);
     PlayerAdaptation v = new PlayerAdaptation();
     v.setId(adaptationName);
     v.setLevel(clamped);
-    v.setKnowledge(a.getCostFor(clamped, 0));
+    if (replaced != null) {
+      for (int kept = 1; kept <= Math.min(previous, clamped); kept++) {
+        v.markGranted(kept - 1, kept, replaced.isGrantedLevel(kept));
+      }
+    }
+    v.setKnowledge(paidKnowledge(a, v));
     adaptations.put(adaptationName, v);
     updateLearnedIndex(adaptationName, clamped);
     if (clamped < previous) {
       removeAdaptationModifiers(adaptationName);
     }
     notifyLevelChanged(a, previous, clamped);
+  }
+
+  /** Records levels {@code fromLevel + 1} to {@code toLevel} of a held adaptation as granted (free) or paid. */
+  public void markGrantedLevels(Adaptation<?> a, int fromLevel, int toLevel, boolean granted) {
+    PlayerAdaptation held = adaptations.get(a.getId().toString());
+    if (held == null) {
+      return;
+    }
+    held.markGranted(fromLevel, toLevel, granted);
+    held.setKnowledge(paidKnowledge(a, held));
+  }
+
+  private static long paidKnowledge(Adaptation<?> a, PlayerAdaptation held) {
+    long paid = a.getCostFor(held.getLevel(), 0);
+    for (int level = 1; level <= held.getLevel(); level++) {
+      if (held.isGrantedLevel(level)) {
+        paid -= a.getCostFor(level);
+      }
+    }
+    return Math.max(0L, paid);
   }
 
   void bindRuntimeOwner(AdaptPlayer owner) {

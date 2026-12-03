@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.sword.upgraded;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
+import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -321,7 +322,8 @@ class SwordDepthRuntimeTest {
     assertThat(player.level()).isLessThan(10);
 
     player.holding(ground);
-    assertThat(hit(zombie(), 5D, true).damage()).isCloseTo(plainCrit, within(1.0E-9D));
+    assertThat(hit(zombie(), 5D, true).damage())
+        .isCloseTo(plainCrit + SwordsWhetstoneRitual.sharpnessDamage(0), within(1.0E-9D));
 
     player.inventory().setOffHand(FakeItem.tool("iron_sword", 250));
     player.holding(stone.create(new Whetstone.Data(Whetstone.Grind.SERRATED)));

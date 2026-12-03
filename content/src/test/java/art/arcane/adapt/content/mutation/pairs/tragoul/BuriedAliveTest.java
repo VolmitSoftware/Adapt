@@ -12,7 +12,9 @@ import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
 import org.junit.jupiter.api.AfterEach;
@@ -61,6 +63,24 @@ class BuriedAliveTest {
     assertThat(bench.player.location().blockY()).isEqualTo(Y);
     assertThat(bench.world.blockAt(0, Y, 0).isAir()).isTrue();
     assertThat(bench.world.blockAt(0, Y - 1, 0).type()).isEqualTo(DIRT);
+  }
+
+  @Test
+  void groundLeftOpenByACrashIsPutBackWhenItsChunkLoads() {
+    bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 1);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    bench.world.set(new BlockPos(0, Y - 1, 0), FakeBlockState.of("dirt"));
+    bench.world.set(new BlockPos(0, Y - 2, 0), FakeBlockState.of("gravel"));
+    RitesTestKit.lethal(bench);
+    assertThat(bench.world.blockAt(0, Y, 0).type()).isEqualTo(DIRT);
+
+    bench.adapt.post(new ChunkEvent(bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
+    bench.advance(2);
+
+    assertThat(bench.world.blockAt(0, Y, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(1, Y - 1, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(0, Y - 1, 0).type()).isEqualTo(DIRT);
+    assertThat(bench.world.blockAt(0, Y - 2, 0).type()).isEqualTo(Id.minecraft("gravel"));
   }
 
   @Test

@@ -83,6 +83,7 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
   public void addStats(int level, StatLines v) {
     statLore(v, Format.pc(getRepairChance(level), 0), 1);
     statLore(v, Format.f(getRepairAmount(level), 0), 2);
+    statLore(v, Format.pc(getConfig().maxWearShareRepaired, 0), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -107,17 +108,19 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
     }
 
     int amount = getRepairAmount(level);
-    AdaptApi.scheduler().runEntity(p, () -> applyRepair(p, amount), 1);
+    int cap = getWearCap(e.damage());
+    AdaptApi.scheduler().runEntity(p, () -> applyRepair(p, amount, cap), 1);
   }
 
-  private void applyRepair(PlayerRef p, int amount) {
+  private void applyRepair(PlayerRef p, int amount, int cap) {
     if (!p.isOnline()) {
       return;
     }
 
     PlayerInventoryRef inventory = p.inventory();
-    int repaired = preferenceEnabled(p, BlockingPreferences.SHIELD) ? BlockingTemper.repairShield(this, inventory, amount) : 0;
-    repaired += preferenceEnabled(p, BlockingPreferences.ARMOR) ? BlockingTemper.repairArmor(this, inventory, amount) : 0;
+    int repaired = preferenceEnabled(p, BlockingPreferences.SHIELD) ? BlockingTemper.repairShield(this, inventory, Math.min(amount, cap)) : 0;
+    int left = Math.min(amount, cap - repaired);
+    repaired += left > 0 && preferenceEnabled(p, BlockingPreferences.ARMOR) ? BlockingTemper.repairArmor(this, inventory, left) : 0;
     if (repaired <= 0) {
       return;
     }
@@ -147,6 +150,11 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
     return Math.min(getConfig().maxRepairChance, getConfig().repairChanceBase + (getLevelPercent(level) * getConfig().repairChanceFactor));
   }
 
+  /** At least 1, so light hits can still temper; the repair chance keeps that below the wear on average. */
+  private int getWearCap(int wear) {
+    return Math.max(1, (int) Math.floor(wear * getConfig().maxWearShareRepaired));
+  }
+
   private int getRepairAmount(int level) {
     return Math.max(1, (int) Math.round(getConfig().repairAmountBase + (getLevelPercent(level) * getConfig().repairAmountFactor)));
   }
@@ -166,6 +174,8 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
     double repairAmountFactor = 6;
     @ConfigDoc(value = "Controls Xp Per Durability Repaired for the Blocking Tempered Guard adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double xpPerDurabilityRepaired = 2.0;
+    @ConfigDoc(value = "Most of a blocked hit's shield wear one temper can restore, shared between shield and armor.", impact = "Higher values repair more per hit; at 1 or more a lucky temper undoes the whole hit.")
+    double maxWearShareRepaired = 0.75;
 
     public Config() {
       baseCost = 2;

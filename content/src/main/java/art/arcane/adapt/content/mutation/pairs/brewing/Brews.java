@@ -290,11 +290,14 @@ public final class Brews {
   }
 
   /**
-   * {@link #apply} for a brew {@code thrower} spreads: harmful effects reach only the thrower and targets the
+   * {@link #apply} for a brew {@code thrower} spreads: the thrower is skipped, harmful effects reach only targets the
    * thrower may hurt under {@code gate}'s protection rules, and Harming is dealt as the thrower.
    */
   public static void dose(Adaptation<?> gate, PlayerRef thrower, LivingRef target, List<EffectInstance> effects) {
-    if (target.uuid().equals(thrower.uuid()) || gate.canDamageTarget(thrower, target)) {
+    if (target.uuid().equals(thrower.uuid())) {
+      return;
+    }
+    if (gate.canDamageTarget(thrower, target)) {
       apply(target, effects, thrower);
       return;
     }

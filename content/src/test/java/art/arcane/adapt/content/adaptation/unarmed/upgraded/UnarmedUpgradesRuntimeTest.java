@@ -281,6 +281,7 @@ class UnarmedUpgradesRuntimeTest {
       punch(target, 1D);
     }
     target.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250));
+    target.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
     player.setSneaking(true);
 
     double finisher = punch(target, 1D).damage();
@@ -357,6 +358,7 @@ class UnarmedUpgradesRuntimeTest {
       punch(target, 1D);
     }
     target.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250));
+    target.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
     player.setSneaking(true);
 
     punch(target, 1D);
@@ -389,6 +391,7 @@ class UnarmedUpgradesRuntimeTest {
       punch(target, 1D);
     }
     target.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_sword", 250));
+    target.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
     player.setSneaking(true);
 
     punch(target, 1D);

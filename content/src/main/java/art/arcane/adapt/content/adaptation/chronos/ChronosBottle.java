@@ -58,8 +58,9 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 /**
- * Time in a Bottle's bottle: carried chrono bottles fill with time on a pulse, and right-clicking a furnace, brewing
- * stand, campfire, growable or baby animal spends that time to hurry it along.
+ * Time in a Bottle's bottle: the first carried chrono bottle that is not full (every one, if the server allows) fills
+ * with time on a pulse, and right-clicking a furnace, brewing stand, campfire, growable or baby animal spends that time
+ * to hurry it along.
  */
 public final class ChronosBottle {
   static final long CHARGE_INTERVAL_MILLIS = 1000L;
@@ -971,6 +972,9 @@ public final class ChronosBottle {
       TimeBottleFill.mark(stack, capped / Math.max(1D, maximum));
       inventory.setItem(slot, stack);
       reachedFull = reachedFull || (stored < maximum && capped >= maximum);
+      if (!config.get().chargeAllCarriedBottles) {
+        break;
+      }
     }
 
     if (reachedFull) {

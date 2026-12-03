@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.content.adaptation.blocking.BlockingCounterGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
@@ -55,7 +56,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   private final Set<Hook> hooks;
   private final Map<UUID, Long> raised = playerState();
   private final Map<UUID, Before> defenders = playerState();
-  private final Map<UUID, Long> strikers = playerState();
   private final Map<UUID, Long> allies = playerState();
 
   protected ShieldAbility(MutationSlot slot, Class<C> config, Id icon, Hook hook, Hook... more) {
@@ -154,11 +154,6 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     if (e.entity() instanceof PlayerRef defender && getActiveLevel(defender) > 0) {
       defenders.put(defender.uuid(), new Before(e.dispatchId(), timed(defender, e)));
     }
-    if (hooks.contains(Hook.BASH) && e.damager() instanceof PlayerRef striker && e.entity() instanceof LivingRef
-        && getActiveLevel(striker) > 0 && BlockingShields.isShield(striker.inventory().offHand())
-        && !striker.hasCooldown(BlockingShields.SHIELD)) {
-      strikers.put(striker.uuid(), e.dispatchId());
-    }
   }
 
   @ReceiveCancelledEvents
@@ -171,11 +166,10 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
         settleDefence(defender, before.parry(), e);
       }
     }
-    if (e.damager() instanceof PlayerRef striker && strikers.remove(striker.uuid(), e.dispatchId())) {
-      if (!e.isCancelled() && striker.hasCooldown(BlockingShields.SHIELD) && e.entity() instanceof LivingRef target) {
-        bashed(striker, target);
-        onBash(striker, target, e);
-      }
+    if (hooks.contains(Hook.BASH) && !e.isCancelled() && e.damager() instanceof PlayerRef striker
+        && e.entity() instanceof LivingRef target && BlockingBulwarkBash.landed(striker, e) && getActiveLevel(striker) > 0) {
+      bashed(striker, target);
+      onBash(striker, target, e);
     }
   }
 

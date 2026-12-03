@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.pickaxe.upgraded;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
@@ -96,6 +97,7 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     Id originType = origin.type();
     ItemRef tool = player.inventory().mainHand();
     List<BlockRef> targets = PickaxeBore.plane(this, player, origin, FACE, FACE, (Id type) -> boreable(type, tool));
+    targets.removeIf(Mutations::farmed);
     if (!targets.isEmpty()) {
       AdaptApi.scheduler().runEntity(player, () -> bore(player, origin, originType, targets), 1);
     }
@@ -243,12 +245,13 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
   }
 
   /**
-   * Whether {@code player} breaking {@code origin} sets a bore off: the held pickaxe, the block and the break rules. The
-   * extra blocks of a bore or a vein never bore again, so one swing cannot chain.
+   * Whether {@code player} breaking {@code origin} sets a bore off: sneaking with the held pickaxe, a block nobody
+   * placed and the break rules. The extra blocks of a bore or a vein never bore again, so one swing cannot chain.
    */
   public boolean bores(PlayerRef player, BlockRef origin) {
     ItemRef tool = player.inventory().mainHand();
-    return !BonusBreaks.isActive(player) && !VEIN_MINED.get(origin) && ItemKinds.isPickaxe(tool) && boreable(origin.type(), tool)
+    return player.isSneaking() && !BonusBreaks.isActive(player) && !VEIN_MINED.get(origin) && ItemKinds.isPickaxe(tool)
+        && boreable(origin.type(), tool) && !Mutations.farmed(origin)
         && resolveBlockBreakContext(player, origin.location()) != null;
   }
 

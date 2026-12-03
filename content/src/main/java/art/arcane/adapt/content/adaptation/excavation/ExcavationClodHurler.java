@@ -188,7 +188,6 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     double f = getLevelPercent(level);
     statLore(v, TextFormat.RED, "x ", Format.f(damageMultiplier(f), 2), 1);
     statLore(v, TextFormat.GREEN, "+ ", Format.f(range(f), 1), 2);
-    statLore(v, TextFormat.YELLOW, "* ", Format.duration(cooldownMillis(level), 1), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -204,9 +203,6 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
       return;
     }
     double f = getLevelPercent(level);
-    if (!cooldowns.isReady(p.uuid(), cooldownMillis(level))) {
-      return;
-    }
     Vec3 from = block.center().position();
     LivingRef target = nearestQuarry(p, from, range(f));
     if (target == null) {
@@ -240,7 +236,6 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
     if (throwReal(p, aim, spawn, velocity, carried, ticks)) {
       e.items().remove(drop);
-      cooldowns.mark(p.uuid(), cooldownMillis(getActiveLevel(p)));
       addStat(p, "excavation.clod-hurler.thrown", 1);
       return;
     }
@@ -251,7 +246,6 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
       return;
     }
     e.items().remove(drop);
-    cooldowns.mark(p.uuid(), cooldownMillis(getActiveLevel(p)));
     addStat(p, "excavation.clod-hurler.thrown", 1);
   }
 
@@ -423,13 +417,6 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     return getConfig().rangeBase + (levelPercent * getConfig().rangeFactor);
   }
 
-  long cooldownMillis(int level) {
-    int top = Math.max(2, getConfig().maxLevel);
-    double progress = Math.max(0D, Math.min(1D, (level - 1D) / (top - 1D)));
-    double first = getConfig().cooldownMillisAtLevelOne;
-    return (long) Math.max(0D, first + ((getConfig().cooldownMillisAtTopLevel - first) * progress));
-  }
-
   @ConfigDescription("Digging soft ground with a shovel flings the dug block at the nearest hostile mob in sight; its drop flies back to you.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Throw range in blocks at level 1 before level scaling.", impact = "Higher values let digs reach farther mobs.")
@@ -446,10 +433,6 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     double sweetSpotBlocks = 8;
     @ConfigDoc(value = "Share of full damage a point-blank throw deals.", impact = "Higher values make close throws closer to full damage.")
     double closeFactor = 0.6;
-    @ConfigDoc(value = "Milliseconds between throws at level 1.", impact = "Higher values slow how often digs can throw.")
-    double cooldownMillisAtLevelOne = 2000;
-    @ConfigDoc(value = "Milliseconds between throws at the top level; levels between are linear.", impact = "Lower values let high levels throw more often.")
-    double cooldownMillisAtTopLevel = 500;
     @ConfigDoc(value = "Blocks per tick a flung block travels, before its arc.", impact = "Higher values give flatter, faster throws.")
     double throwSpeed = 1.1;
     @ConfigDoc(value = "Ticks a flung block may fly past its planned arc before it returns on its own.", impact = "Higher values let missed throws fall farther before they come back.")

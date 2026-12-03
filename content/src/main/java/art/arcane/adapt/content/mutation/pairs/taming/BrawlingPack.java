@@ -109,8 +109,9 @@ public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
       return false;
     }
     ItemRef held = victim.equipment(hand);
+    boolean drops = UnarmedDisarm.dropsTaken(victim, hand);
     victim.setEquipment(hand, AdaptApi.platform().host().items().empty());
-    if (PetFx.carry(pet, held)) {
+    if (drops && PetFx.carry(pet, held)) {
       AdaptApi.scheduler().runEntity(pet, () -> {
         PetFx.release(pet);
         ItemEntityRef spat = pet.world().dropItem(pet.location().add(0, 0.5D, 0).position(), held);
@@ -120,7 +121,7 @@ public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
       }, MOUTH_TICKS);
       return true;
     }
-    ItemEntityRef dropped = victim.world().dropItem(victim.location().add(0, 1, 0).position(), held);
+    ItemEntityRef dropped = drops ? victim.world().dropItem(victim.location().add(0, 1, 0).position(), held) : null;
     if (dropped != null) {
       dropped.setPickupDelay(getConfig().disarmPickupDelayTicks);
     }

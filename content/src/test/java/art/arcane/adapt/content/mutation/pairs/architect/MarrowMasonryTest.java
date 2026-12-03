@@ -62,4 +62,26 @@ class MarrowMasonryTest {
 
     assertThat(rig.bench.world.blockAt(0, SignatureBench.Y - 1, 0).isAir()).isTrue();
   }
+
+  @Test
+  void itLaysNoMoreThanItsBlocksPerWindow() {
+    rig.learn(AbilitySlot.SECOND, 1, MarrowMasonry.class);
+    rig.bench.upgrade("architect", Skyhook.class, 3);
+    rig.bench.player.setSneaking(true);
+    rig.bench.player.setOnGround(false);
+    rig.bench.player.setHealth(20D);
+
+    for (int step = 0; step < 40; step++) {
+      rig.bench.player.moveTo(new Loc(rig.bench.world, 0.5D + (step * 2), SignatureBench.Y, 0.5D));
+      rig.bench.adapt.post(new PlayerMoveEvent(rig.bench.player, rig.bench.player.location(), rig.bench.player.location()));
+    }
+
+    int laid = 0;
+    for (int step = 0; step < 40; step++) {
+      if (rig.bench.world.blockAt(step * 2, SignatureBench.Y - 1, 0).type().equals(Id.minecraft("bone_block"))) {
+        laid++;
+      }
+    }
+    assertThat(laid).isEqualTo(32);
+  }
 }

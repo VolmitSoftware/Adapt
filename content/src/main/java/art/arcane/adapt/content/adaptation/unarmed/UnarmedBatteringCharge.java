@@ -149,6 +149,8 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
       HudStatus.duration(player.uuid(), this, now, 5000L);
       if (MotionLedger.port().available()) {
         MotionLedger.port().grant(player, UnarmedDeclarations.LUNGE, MotionTuning.ofLevel(getActiveLevel(player)));
+        MotionLedger.port().charge(player, UnarmedDeclarations.LUNGE, 1,
+            MotionLedger.port().state(player, UnarmedDeclarations.LUNGE).cooldownTicks());
       }
     }
   }

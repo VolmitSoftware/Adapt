@@ -43,13 +43,23 @@ class PackHarvestTest {
   }
 
   @Test
-  void aPetKillCreditedToYouAddsThePackShareOnTopOfWitherHarvest() {
+  void aPetKillCreditedToYouPaysOnlyThePackShareNotWitherHarvestAgain() {
     pets.learn(3);
     WitherKing king = pets.upgrade("nether", WitherKing.class, 1);
 
     EntityDeathEvent death = pets.ownerCreditedKill(pets.enemy("wither_skeleton", 3.5D, 0.5D), pets.wolf(1.5D, 0.5D));
 
-    assertThat(bones(death)).isGreaterThan(king.getBonusBones(1));
+    assertThat(bones(death)).isEqualTo(king.getBonusBones(1));
+  }
+
+  @Test
+  void yourOwnKillStillPaysWitherHarvest() {
+    pets.learn(3);
+    WitherKing king = pets.upgrade("nether", WitherKing.class, 1);
+
+    EntityDeathEvent death = pets.ownKill(pets.enemy("wither_skeleton", 3.5D, 0.5D));
+
+    assertThat(bones(death)).isEqualTo(king.getBonusBones(1));
   }
 
   private static int bones(EntityDeathEvent death) {

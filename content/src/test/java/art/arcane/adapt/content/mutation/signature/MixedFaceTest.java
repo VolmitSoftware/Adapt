@@ -38,6 +38,7 @@ class MixedFaceTest {
     bench = new SignatureBench(data, List.of(SkillPickaxes.class, SkillExcavation.class));
     bench.player.inventory().setItem(0, FakeItem.tool("diamond_pickaxe", 1561));
     bench.player.inventory().setItem(1, FakeItem.tool("iron_shovel", 250));
+    bench.player.setSneaking(true);
     face(2);
     face(3);
   }

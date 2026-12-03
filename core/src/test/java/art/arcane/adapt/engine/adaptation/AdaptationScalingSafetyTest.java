@@ -64,7 +64,7 @@ class AdaptationScalingSafetyTest {
 
     assertThat(adaptation.getCostFor(1)).isEqualTo(Integer.MAX_VALUE);
     assertThat(adaptation.getCostFor(5, 0)).isEqualTo(Integer.MAX_VALUE);
-    assertThat(AdaptationHost.refundCostFor(adaptation, 0, 5)).isEqualTo(Integer.MAX_VALUE);
+    assertThat(AdaptationHost.refundCostFor(adaptation, null, 0, 5)).isEqualTo(Integer.MAX_VALUE);
   }
 
   private static final class TestAdaptation extends SimpleAdaptation<AdaptationConfig> {

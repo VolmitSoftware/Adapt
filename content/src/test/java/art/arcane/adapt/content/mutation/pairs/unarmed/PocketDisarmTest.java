@@ -49,6 +49,7 @@ class PocketDisarmTest {
     bench.ability("unarmed", "rift", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("unarmed", "rift", AbilitySlot.SECOND, PocketDisarm.class)).isNotNull();
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 
@@ -60,6 +61,7 @@ class PocketDisarmTest {
   void aShieldStaysOnTheGroundUntilTheSecondLevel() {
     bench.ability("unarmed", "rift", AbilitySlot.SECOND, 1);
     zombie.setEquipment(EquipmentSlot.OFF_HAND, FakeItem.of("shield"));
+    zombie.setEquipmentDropChance(EquipmentSlot.OFF_HAND, 1F);
 
     moves.finish(zombie, 1);
 
@@ -70,6 +72,7 @@ class PocketDisarmTest {
   void theTopLevelTakesAnyHeldItem() {
     bench.ability("unarmed", "rift", AbilitySlot.SECOND, 3);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("bread"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
 
     moves.finish(zombie, 1);
 

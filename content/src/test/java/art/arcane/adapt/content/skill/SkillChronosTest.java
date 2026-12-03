@@ -42,10 +42,18 @@ class SkillChronosTest {
 
   @Test
   void speedPotionXpCombinesStrengthDiminishingReturnsAndClockState() {
-    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 0, 3D)).isEqualTo(360D);
-    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 1, 0, 2D)).isEqualTo(360D);
-    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 1, 1D)).isEqualTo(102D);
-    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 100, 1D)).isEqualTo(30D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 0, 3D, 1000D)).isEqualTo(360D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 1, 0, 2D, 1000D)).isEqualTo(360D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 1, 1D, 1000D)).isEqualTo(102D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 100, 1D, 1000D)).isEqualTo(30D);
+  }
+
+  @Test
+  void aClockRaisesSpeedPotionXpOnlyUpToTheCap() {
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 100, 5D, 60D)).isEqualTo(60D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 1, 100, 5D, 60D)).isEqualTo(60D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 0, 5D, 60D)).isEqualTo(120D);
+    assertThat(SkillChronos.speedPotionXp(120D, 1.5D, 0.15D, 0.25D, 0, 100, 1D, 60D)).isEqualTo(30D);
   }
 
   @Test

@@ -102,6 +102,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     statLore(v, TextFormat.YELLOW, "+ ", getPvEDurationCapTicks(level) / 20D + "s", 2);
     statLore(v, TextFormat.RED, "* ", getConfig().playerAmplifierCap, 3);
     v.addLore(TextFormat.AQUA + "* " + Text.key("adapt.chronos.aberrant_touch.root_lore").withMarkup("stacks", String.valueOf(getConfig().rootAtStacks)).withMarkup("seconds", String.valueOf(getConfig().rootDurationTicks / 20D)).resolve());
+    v.addLore(TextFormat.AQUA + "* " + Text.key("adapt.chronos.aberrant_touch.root_player_lore").withMarkup("level", String.valueOf(getConfig().playerRootAmplifier + 1)).withMarkup("seconds", String.valueOf(getConfig().playerRootDurationTicks / 20D)).resolve());
   }
 
   private int getPvEAmplifierCap(int level) {
@@ -167,7 +168,11 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     boolean rooted = stacks >= getConfig().rootAtStacks;
     int chargeStacks = stacks;
     if (rooted) {
-      ChronosRoot.root(target, getConfig().rootDurationTicks, getConfig().rootAmplifier);
+      if (target instanceof PlayerRef) {
+        ChronosRoot.root(target, getConfig().playerRootDurationTicks, getConfig().playerRootAmplifier);
+      } else {
+        ChronosRoot.root(target, getConfig().rootDurationTicks, getConfig().rootAmplifier);
+      }
       stacks = 0;
       if (AdaptApi.settings().advancements() && !getPlayer(attacker).isGranted(getId(), "challenge_chronos_aberrant_frozen")) {
         getPlayer(attacker).grant(getId(), "challenge_chronos_aberrant_frozen");
@@ -248,6 +253,10 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     int rootDurationTicks = 20;
     @ConfigDoc(value = "Controls Root Amplifier for the Chronos Aberrant Touch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int rootAmplifier = 10;
+    @ConfigDoc(value = "Ticks of the heavy slow a player gets in place of the root.", impact = "Higher values hold players in place longer.")
+    int playerRootDurationTicks = 10;
+    @ConfigDoc(value = "Slowness amplifier a player gets in place of the root; 3 is Slowness IV.", impact = "Higher values slow players harder; 10 or more roots them like mobs.")
+    int playerRootAmplifier = 3;
     @ConfigDoc(value = "Controls Stack Reset Millis for the Chronos Aberrant Touch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     long stackResetMillis = 2500;
     @ConfigDoc(value = "Controls Cooldown Millis for the Chronos Aberrant Touch adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

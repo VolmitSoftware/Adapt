@@ -3,7 +3,6 @@ package art.arcane.adapt.api.motion;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.value.BlockFace;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -27,18 +26,11 @@ public interface GravityPort {
     return Orientation.WORLD;
   }
 
-  /** Applies one relative turn. False when the rules of {@code spec} or the fit test refuse it. */
+  /**
+   * Applies one relative turn. A turn whose new down is the world floor clears Adapt's turns instead, so the player is
+   * back in world gravity. False when the rules of {@code spec} or the fit test refuse it.
+   */
   default boolean turn(PlayerRef player, Turn turn, ShiftSpec spec) {
-    return false;
-  }
-
-  /** Turns so that {@code worldDown} is down, by the turn that keeps the look direction closest. */
-  default boolean turnTo(PlayerRef player, BlockFace worldDown, ShiftSpec spec) {
-    return false;
-  }
-
-  /** Undoes Adapt's last turn. False when Adapt has none left. */
-  default boolean stepBack(PlayerRef player, ShiftSpec spec) {
     return false;
   }
 

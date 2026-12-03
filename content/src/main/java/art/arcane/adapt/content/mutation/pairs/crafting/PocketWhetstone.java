@@ -4,8 +4,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -19,7 +17,6 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -74,8 +71,7 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
     int ticks = ritual.getBuffDurationTicks(level);
     double damage = SwordsWhetstoneRitual.sharpnessDamage(ritual.getBuffStrength(level))
         * byLevel(getConfig().shareByLevel, use.level());
-    AdaptAttributeService.get().applyTimed(player, ritual.getId().toString(), "sharp", Attributes.ATTACK_DAMAGE, damage,
-        AttributeOperation.ADD_VALUE, ticks);
+    ritual.sharpen(player, damage, ticks);
     FidelityKit.layer(player, SwordsDeclarations.LAYER_GRINDSTONE, null, 0, 20);
     SwordsWhetstoneRitual.glint(player, ticks, 0);
     cue(player.location().add(0, 1, 0), new FxCue(CraftingPairCues.POCKET_WHETSTONE, FxArgs.builder()

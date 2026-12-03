@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -36,8 +37,14 @@ final class LanceTestKit {
     return mutations;
   }
 
-  /** Kills {@code victim} with a blow of {@code damage} from the bench player and lets any lance land. */
+  /** Kills {@code victim}, a 20 HP mob, with a blow of {@code damage} from the bench player and lets any lance land. */
   static EntityDeathEvent kill(SignatureBench bench, FakeLiving victim, double damage) {
+    return kill(bench, victim, damage, 20D);
+  }
+
+  /** As {@link #kill(SignatureBench, FakeLiving, double)} for a victim of {@code maxHealth}. */
+  static EntityDeathEvent kill(SignatureBench bench, FakeLiving victim, double damage, double maxHealth) {
+    victim.setAttributeBase(Attributes.MAX_HEALTH, maxHealth);
     victim.setLastDamage(new LastDamage() {
       @Override
       public DamageCause cause() {
