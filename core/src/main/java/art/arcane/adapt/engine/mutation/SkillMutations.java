@@ -45,7 +45,10 @@ public final class SkillMutations {
   private SkillMutations() {
   }
 
-  /** Whether the player may merge the two skills; {@link Result#MUTATED} when every rule passes. */
+  /**
+   * Whether the player may merge the two skills; {@link Result#MUTATED} when every rule passes. Debug mode lifts the
+   * level rule.
+   */
   public static Result check(PlayerData data, Skill<?> lead, Skill<?> partner, AdaptConfig.Mutations config) {
     if (lead == null || partner == null) {
       return Result.UNKNOWN_SKILL;
@@ -59,7 +62,8 @@ public final class SkillMutations {
     if (data.mutationOf(SkillHost.lineKey(lead)) != null || data.mutationOf(SkillHost.lineKey(partner)) != null) {
       return Result.ALREADY_MUTATED;
     }
-    if (level(data, lead) < config.getRequiredSkillLevel() || level(data, partner) < config.getRequiredSkillLevel()) {
+    if (!data.inDebugMode()
+        && (level(data, lead) < config.getRequiredSkillLevel() || level(data, partner) < config.getRequiredSkillLevel())) {
       return Result.LEVEL_TOO_LOW;
     }
     if (!config.allowsAnother(data.getMutations().size())) {
@@ -82,8 +86,8 @@ public final class SkillMutations {
     if (!ProgressEvents.mutate(data.ownerPlayer(), mutation)) {
       return Result.CANCELLED;
     }
-    PlayerSkillLine leadLine = data.getSkillLineNullable(SkillHost.lineKey(lead));
-    PlayerSkillLine partnerLine = data.getSkillLineNullable(SkillHost.lineKey(partner));
+    PlayerSkillLine leadLine = data.getSkillLine(SkillHost.lineKey(lead));
+    PlayerSkillLine partnerLine = data.getSkillLine(SkillHost.lineKey(partner));
     leadLine.flushXpPool(null);
     partnerLine.flushXpPool(null);
     List<AdaptationRequirements.Lowering> removed = new ArrayList<>();

@@ -46,7 +46,8 @@ public final class MutationOffers {
     List<Skill<?>> qualified = new ArrayList<>();
     for (Skill<?> skill : skills) {
       PlayerSkillLine line = data.getSkillLineNullable(SkillHost.lineKey(skill));
-      if (line != null && line.getLevel() >= config.getRequiredSkillLevel() && data.mutationOf(SkillHost.lineKey(skill)) == null) {
+      boolean levelled = data.inDebugMode() || (line != null && line.getLevel() >= config.getRequiredSkillLevel());
+      if (levelled && data.mutationOf(SkillHost.lineKey(skill)) == null) {
         qualified.add(skill);
       }
     }

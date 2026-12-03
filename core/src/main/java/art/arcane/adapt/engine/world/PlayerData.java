@@ -559,14 +559,15 @@ public class PlayerData {
   }
 
   public boolean hasPowerAvailable(int amount) {
-    if (isDebugLearning()) {
+    if (inDebugMode()) {
       return true;
     }
 
     return getAvailablePower() >= amount;
   }
 
-  private boolean isDebugLearning() {
+  /** Whether the owning player is in Adapt's debug mode, which lifts level and cost gates. */
+  public boolean inDebugMode() {
     AdaptPlayer owner = runtimeOwner;
     return owner != null && owner.getPlayer() != null && AdaptDebugMode.isActive(owner.getPlayer().uuid());
   }
@@ -985,7 +986,7 @@ public class PlayerData {
   }
 
   public void pruneAdaptationsForPowerBudget() {
-    if (isDebugLearning()) {
+    if (inDebugMode()) {
       return;
     }
 
