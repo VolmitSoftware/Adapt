@@ -157,10 +157,10 @@
    "visual": "Craft a pair of boots, wear them, and the first sprint starts with a burst of speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} crafting agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/agility/first 3",
@@ -388,10 +388,10 @@
    "visual": "Craft a fence, set it down, then sprint and jump it with an extra push."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} crafting agility",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/agility/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/agility/second"
@@ -502,10 +502,10 @@
    "visual": "Portable Tables open and work while you sprint, with no stop. Each craft you take mid sprint holds your Armor Up from draining for a few seconds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} crafting agility",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
    "adaptqa demo learn {actor} adapt:agility/armor_up 3",
@@ -637,10 +637,10 @@
    "visual": "Craft a Mason's Template with paper to copy it, so a friend can build the same thing with their own blocks. The copy keeps the shape and rotation but not any blocks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} crafting architect",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/architect/second 3",
@@ -924,10 +924,10 @@
    "visual": "A Chalk Straightedge crafted from string and a stick comes out Masterwork, and holding it lengthens your reach for setting points."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} crafting architect",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
@@ -1020,10 +1020,10 @@
    "visual": "Crouch over a dropped boat and right click it with an axe: it falls apart into all five of its planks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} crafting axes",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/axes/first 3",
@@ -1305,10 +1305,10 @@
    "visual": "The actor chops three oak logs, turns them into planks and five wooden swords at the table, and the swords of home-cut wood roll Masterwork a second time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} crafting axes",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 1",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/axes/second 3",
@@ -1380,10 +1380,10 @@
    "visual": "A thrown axe lands beside a dropped boat and breaks it into planks on the spot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} crafting axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/axes/third 3",
@@ -1574,10 +1574,10 @@
    "visual": "The actor crafts a shield that comes out Masterwork, raises it a moment too late for Perfect Guard, and the zombie's hit is still parried with a flash."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} crafting blocking",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:blocking/upgrade/mirror_guard 3",
@@ -1716,10 +1716,10 @@
    "visual": "Patch a worn shield with planks at the crafting table and most of the wear is gone."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} crafting blocking",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/blocking/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/blocking/second"
@@ -1809,10 +1809,10 @@
    "visual": "The shield in the off hand soaks a hit that lands while a portable crafting table is open."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} crafting blocking",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/blocking/third 3",
@@ -1935,10 +1935,10 @@
    "visual": "Craft bread together with a potion and the bread carries the potion for whoever eats it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} crafting brewing",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/brewing/first 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/brewing/first"
@@ -2059,10 +2059,10 @@
    "visual": "Splice two potions of the same effect into one that lasts longer than either."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} crafting brewing",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/brewing/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/brewing/second"
@@ -2185,10 +2185,10 @@
    "visual": "Craft a chestplate together with a potion and the armor is steeped with it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} crafting brewing",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/brewing/third 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/brewing/third"
@@ -2389,10 +2389,10 @@
    "visual": "Break a pickaxe you just crafted straight back into all three of its ingots with shears."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} crafting chronos",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/chronos/first 3",
@@ -2577,10 +2577,10 @@
    "visual": "Wind a sword up with a clock at the bench and its hits slow the target a little more each time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} crafting chronos",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/chronos/second 3",
@@ -2865,10 +2865,10 @@
    "visual": "Craft the same recipe twice in a row and the second craft gives an ingredient back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} crafting chronos",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/chronos/third 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/chronos/third"
@@ -3050,10 +3050,10 @@
    "visual": "Crafting a compass at the bench points the actor's compass at the nearest structure Sixth Sense tracks, here a buried ancient city."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} crafting discovery",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/discovery/first 3",
@@ -3184,10 +3184,10 @@
    "visual": "Press a pottery sherd with clay at the bench and get two of the same sherd."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} crafting discovery",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/discovery/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/discovery/second"
@@ -3286,10 +3286,10 @@
    "visual": "Take apart a chestplate that a zombie dropped and the notes on that species grow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} crafting discovery",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/discovery/third 3",
@@ -3436,10 +3436,10 @@
    "visual": "At a smithing table, an enchanted book in the template slot with an iron sword and an iron ingot writes the book onto the sword."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} crafting enchanting",
    "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/enchanting/first 3",
@@ -3579,10 +3579,10 @@
    "visual": "Take apart enchanted pickaxes with shears and sometimes an enchanted book with one of their enchantments drops too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} crafting enchanting",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/enchanting/second 3",
@@ -3702,10 +3702,10 @@
    "visual": "Putting a Sharpness book on a Masterwork sword at the anvil costs only 1 level."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} crafting enchanting",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/enchanting/third 3"
   ],
@@ -3828,10 +3828,10 @@
    "visual": "Shift click a big batch of gravel and string into flint and treasure turns up in the sieve."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} crafting excavation",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/excavation/first 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/excavation/first"
@@ -4044,10 +4044,10 @@
    "visual": "Craft sandstone again and again and some of the soft material comes back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} crafting excavation",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/excavation/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/excavation/second"
@@ -4126,10 +4126,10 @@
    "visual": "Dig with a Masterwork spade at top Landshaper and a wide hole opens in the dirt wall: the dug block, the ring around it and a few blocks of the ring beyond."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} crafting excavation",
    "adaptqa demo learn {actor} adapt:excavation/upgrade/landshaper 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/excavation/third 3",
@@ -4292,10 +4292,10 @@
    "visual": "You lay a Blank Rune with sugar and feathers in a crafting table and take out a Swiftness rune for one level, no plinth ritual."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} crafting golemancy",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/golemancy/first 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/golemancy/first"
@@ -4391,10 +4391,10 @@
    "visual": "You link your golem to its chest, open a crafting table nearby, and the chest's planks and sticks show up in your inventory to craft with."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} crafting golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/golemancy/second 3",
@@ -4545,10 +4545,10 @@
    "visual": "You link a golem to its chest, sneak with an empty hand, click the golem, and a crafting table opens from the chest it keeps."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} crafting golemancy",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
@@ -4666,10 +4666,10 @@
    "visual": "One right click with a reach hoe harvests and replants the whole three by three of ripe wheat."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} crafting herbalism",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/herbalism/first 3",
@@ -4861,10 +4861,10 @@
    "visual": "The actor pulls a ripe carrot, crafts a golden carrot from it, and a second golden carrot lands in the inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} crafting herbalism",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/herbalism/second 3",
    "adaptqa demo luck {actor} adapt:mutated/crafting/adapt/herbalism/second",
@@ -5105,10 +5105,10 @@
    "visual": "You craft a backpack, pack sixteen seeds into it, sow your last seed in hand, and the hand refills with seeds from the pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} crafting herbalism",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
@@ -5331,10 +5331,10 @@
    "visual": "Spider string from a clean kill goes into a bow; the bow is marked for spiders, and an arrow shot from it hits a spider harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} crafting hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/hunter/first 3",
@@ -5501,10 +5501,10 @@
    "visual": "Craft hunter snares and a single craft turns out a whole handful."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} crafting hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/hunter/second 3",
@@ -5574,10 +5574,10 @@
    "visual": "Eating meat from your own kill gives a short burst of speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} crafting hunter",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/hunter/third 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/hunter/third"
@@ -5671,10 +5671,10 @@
    "visual": "Open a held crafting table at a full sprint and the run carries on when it closes."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} crafting kinetics",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/kinetics/first 3",
@@ -5812,10 +5812,10 @@
    "visual": "You craft a breeze rod into a bigger batch of wind charges and throw one at your feet; its burst reaches farther than a plain charge and lifts you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} crafting kinetics",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/kinetics/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/kinetics/second"
@@ -6094,10 +6094,10 @@
    "visual": "You craft a backpack, fill all nine slots, then sneak with a mace and the full pack adds to Heavy Frame's knockback resistance."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} crafting kinetics",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
    "adaptqa demo learn {actor} adapt:kinetics/heavy_frame 3",
@@ -6245,10 +6245,10 @@
    "visual": "Smith diamond armor into netherite and the new piece carries a Masterwork grade."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} crafting nether",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/nether/first 3",
@@ -6444,10 +6444,10 @@
    "visual": "Eight nether bricks around a bone block craft a wither skeleton skull; thrown with Wither Skull Throw it flies charged and tears a big chunk out of the zombie."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} crafting nether",
    "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/nether/second 3",
@@ -6518,10 +6518,10 @@
    "visual": "Hold a blast furnace over lava or magma and right click: raw ore in the pack smelts to ingots on the spot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} crafting nether",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/nether/third 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/nether/third"
@@ -6631,10 +6631,10 @@
    "visual": "Put raw iron in the crafting grid and smelt it to ingots, paying with coal."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} crafting pickaxe",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/pickaxe/first 3",
@@ -6712,10 +6712,10 @@
    "visual": "A Masterwork pickaxe digs deepslate with a burst of extra speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} crafting pickaxe",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/pickaxe/second 3",
@@ -6783,10 +6783,10 @@
    "visual": "Chip an ore block with a flint chisel and it gives up a bit of ore without breaking."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} crafting pickaxe",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/pickaxe/third 3",
@@ -6868,10 +6868,10 @@
    "visual": "An arrow fletched with a Masterwork grade leaves the bow faster and pierces one target."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} crafting ranged",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/ranged/first 3",
@@ -7043,10 +7043,10 @@
    "visual": "Craft tipped arrows around a lingering potion and the batch grows to a full stack from the arrows in the pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} crafting ranged",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/ranged/second 3",
@@ -7125,10 +7125,10 @@
    "visual": "A short draw on a Masterwork bow flies as fast as a longer one."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} crafting ranged",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/ranged/third 3",
@@ -7249,10 +7249,10 @@
    "visual": "Open a crafting table with logs only in the ender chest and craft planks from them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} crafting rift",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/rift/first 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/rift/first"
@@ -7506,10 +7506,10 @@
    "visual": "Craft eyes of ender one after another and some come out as a pair."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} crafting rift",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/rift/second 3",
    "adaptqa demo luck {actor} adapt:mutated/crafting/adapt/rift/second",
@@ -7584,10 +7584,10 @@
    "visual": "A lethal hit with no pearl in the pack still saves the player, and the Masterwork chestplate pays the price."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} crafting rift",
    "adaptqa demo learn {actor} adapt:rift/upgrade/voidborn 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/rift/third 3",
@@ -7752,10 +7752,10 @@
    "visual": "Craft a trident from prismarine and a nautilus shell and it comes out with a Masterwork grade."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} crafting seaborne",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/seaborne/first 3",
@@ -7827,10 +7827,10 @@
    "visual": "Eating a fish ration grants water breathing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} crafting seaborne",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/seaborne/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/seaborne/second"
@@ -8015,10 +8015,10 @@
    "visual": "A fishing rod crafted from sticks and string comes out Masterwork, and the first catch with it lands a Fisher's Fantasy bonus item and experience."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} crafting seaborne",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/deep_fortune 3",
@@ -8275,10 +8275,10 @@
    "visual": "The actor crafts a leather cap and boots, puts them on, and the shulker behind the actor never notices or fires at the actor."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} crafting stealth",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/stealth/first"
@@ -8545,10 +8545,10 @@
    "visual": "You craft a pair of boots, put them on, and walk past two sculk sensors without either of them hearing a step."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} crafting stealth",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/stealth/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/stealth/second"
@@ -8762,10 +8762,10 @@
    "visual": "You craft a zombie head, wear it, and a zombie eight blocks away looks right past you and never comes for you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} crafting stealth",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/stealth/third 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/stealth/third"
@@ -8892,10 +8892,10 @@
    "visual": "Forge an iron sword and a Masterwork one comes out with an extra tempered edge."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} crafting swords",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/swords/first 3",
@@ -8973,10 +8973,10 @@
    "visual": "Crouch with a grindstone in the off hand and right click: the sword gets a whetstone edge anywhere."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} crafting swords",
    "adaptqa demo learn {actor} adapt:sword/whetstone_ritual 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/swords/second 3",
@@ -9040,10 +9040,10 @@
    "visual": "Kill with a worn Masterwork sword and it mends a little."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} crafting swords",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/swords/third 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/swords/third"
@@ -9129,10 +9129,10 @@
    "visual": "A wolf in crafted armor shakes off a hit with a bit of extra healing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} crafting taming",
    "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/taming/first 3",
@@ -9196,10 +9196,10 @@
    "visual": "Feed a crafted treat to a tamed wolf: it heals and darts about with a burst of speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} crafting taming",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/taming/second 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/taming/second"
@@ -9410,10 +9410,10 @@
    "visual": "Collar a wolf, send it off, then crouch and right click the collar to call it back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} crafting taming",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/taming/third 3",
@@ -9609,10 +9609,10 @@
    "visual": "Sneak over a blood globe that Bone Harvest dropped and it goes into your off hand; craft an iron pickaxe and it comes out Masterwork, using up the globe."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} crafting tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 3",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 3",
@@ -9764,10 +9764,10 @@
    "visual": "Lay a damaged armor piece among bones at the crafting table and it comes out mended and marrow marked."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} crafting tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/tragoul/second 3",
@@ -9852,10 +9852,10 @@
    "visual": "Sneak and swap hands at the crafting table and loose bones and rotten flesh press into bone blocks and leather."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} crafting tragoul",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/tragoul/third 3",
@@ -9929,10 +9929,10 @@
    "visual": "A bare fist with Hand Wraps in the off hand hits much harder than a plain punch."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} crafting unarmed",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/unarmed/first 3",
    "adaptqa demo trace {actor} adapt:mutated/crafting/adapt/unarmed/first"
@@ -10017,10 +10017,10 @@
    "visual": "Three punches with wraps stitched to 78 Masterwork points, which carry three combo stacks, hit harder than plain wraps."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} crafting unarmed",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/unarmed/second 3",
@@ -10090,10 +10090,10 @@
    "visual": "Spent hand wraps are rewrapped from a bit of string in the middle of a punch."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} crafting unarmed",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3",
    "adaptqa demo learn {actor} adapt:mutated/crafting/adapt/unarmed/third 3",

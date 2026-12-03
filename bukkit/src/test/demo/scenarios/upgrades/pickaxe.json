@@ -37,9 +37,9 @@
   "maxTicks": 200,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe brewing",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5"
   ],
@@ -91,9 +91,9 @@
   "maxTicks": 200,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe brewing",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5"
   ],
@@ -272,9 +272,9 @@
   "maxTicks": 398,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe brewing",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5"
   ],

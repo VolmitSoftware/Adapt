@@ -81,11 +81,11 @@ export default {
     evidence.revision = revision.toString()
     context.expect(catalog.includes(Buffer.from(ADAPTATION)), `Catalog lists ${ADAPTATION}`)
 
-    evidence.status = await context.command(`/adapt client player=${actor.bot.username}`, /client UI/, 10000)
+    evidence.status = await context.command(`/adapt debug client player=${actor.bot.username}`, /client UI/, 10000)
     context.expect(/uses the Adapt client UI: protocol 1, capabilities .*screens/.test(evidence.status),
-      '/adapt client reports the negotiated protocol and capabilities', evidence.status)
-    evidence.plainStatus = await context.command(`/adapt client player=${plain.bot.username}`, /client/, 10000)
-    context.expect(evidence.plainStatus.includes('no Adapt client negotiated'), '/adapt client reports a plain client', evidence.plainStatus)
+      '/adapt debug client reports the negotiated protocol and capabilities', evidence.status)
+    evidence.plainStatus = await context.command(`/adapt debug client player=${plain.bot.username}`, /client/, 10000)
+    context.expect(evidence.plainStatus.includes('no Adapt client negotiated'), '/adapt debug client reports a plain client', evidence.plainStatus)
 
     const before = frames.length
     client.writeChannel(CHANNEL, learn(ADAPTATION, 1, revision))

@@ -27,7 +27,7 @@ import java.util.Set;
 public final class GiveCatalog {
   private static final String ALL = "all";
   private static final String ENGINE = "engine";
-  /** What an orb from the catalog holds, the default of {@code /adapt experience} and {@code /adapt knowledge}. */
+  /** What an orb from the catalog holds, the default of {@code /adapt orb xp} and {@code /adapt orb knowledge}. */
   private static final int ORB_AMOUNT = 10;
   /** The most stacks of one item a single give hands out: a full inventory. */
   public static final int MAX_STACKS = 36;

@@ -58,10 +58,10 @@
    "visual": "Food eaten with Herbalist's Hippo fills Wind Up toward its top speed at once, and your sprinting and sprint jumps cost no hunger for a while after."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism agility",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/agility/first 3",
@@ -135,10 +135,10 @@
    "visual": "When Hungry Shield moves a melee hit into your food, the blow also knocks you a step to the side as Cat Reflexes does, out of the attacker's reach."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism agility",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/agility/second 3",
@@ -212,10 +212,10 @@
    "visual": "While you hang on a Wall Jump latch, Growth Aura grows vines down the wall below you. Ladder Slide works on them, so you can slide back down the face you climbed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism agility",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
@@ -353,10 +353,10 @@
    "visual": "Spore Bloom also weathers blocks you placed nearby: cobblestone, stone bricks and the like turn mossy, and vines hang from their undersides. Only your own placements change, so the land around stays as it was."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism architect",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/architect/first 3",
    "adaptqa demo learn {actor} adapt:herbalism/spore_bloom 3",
@@ -516,10 +516,10 @@
    "visual": "Seed Sower plants along your last Chalk Line instead of around you, so a long straight row or a curved bed gets planted in one go."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism architect",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/architect/second 3",
@@ -629,10 +629,10 @@
    "visual": "Crops growing on dirt or farmland you placed yourself above the ground get an extra stage from Growth Aura's pulse. Raised beds and rooftop gardens grow faster than a field."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism architect",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/architect/third 3",
@@ -728,10 +728,10 @@
    "visual": "Harvest Moon's sweep also shakes the trees in its reach: their leaves drop apples, saplings and sticks into your inventory as Timberfall's leaf drops do, and the leaves stay up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism axes",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/axes/first 3",
@@ -799,10 +799,10 @@
    "visual": "Saplings around you grow one stage at a time as the growth pulse passes, and a second pulse bone-meals them on."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism axes",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/axes/second 3",
@@ -875,10 +875,10 @@
    "visual": "Breaking a melon or pumpkin with an axe harvests every ripe one connected to that patch into your inventory and leaves the stems."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism axes",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/axes/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/axes/third"
@@ -974,10 +974,10 @@
    "visual": "For a few seconds after you eat, blocked hits cost your shield no durability and return the food's saturation as absorption."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism blocking",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/first 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/first"
@@ -1056,10 +1056,10 @@
    "visual": "Sneak-placing a mushroom with Spore Bloom while your shield is raised grows a mushroom wall in front of you instead of a carpet underfoot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism blocking",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/second"
@@ -1130,10 +1130,10 @@
    "visual": "Standing on grass with the shield raised, a zombie that strikes from the side and behind you, outside the shield's normal arc, cannot hurt or push you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism blocking",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/third"
@@ -1197,10 +1197,10 @@
    "visual": "Food eaten with Herbalist's Hippo adds time to each beneficial potion you have for every food point it restores, never past the potion's starting length."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism brewing",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/brewing/first 3",
@@ -1383,10 +1383,10 @@
    "visual": "Sweeping a patch of short grass by hand turns up a spider eye among the drops."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism brewing",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/brewing/second 3",
@@ -1465,10 +1465,10 @@
    "visual": "Spore Bloom with a lingering potion in your off hand leaves that potion's cloud hanging over the bloomed ground. The bottle is used up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism brewing",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/brewing/third 3",
@@ -1537,10 +1537,10 @@
    "visual": "Crops you replant with Harvest & Replant come back a few stages grown. Compost Cascade replants the same way, so a field you work keeps cropping faster."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism chronos",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/chronos/first 3",
@@ -1607,10 +1607,10 @@
    "visual": "Harvest & Replant on a crop repeats a moment later on the next ripe crop down the row, as Temporal Echo replays a shot, and keeps going while it finds them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism chronos",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/chronos/second 3",
@@ -1702,10 +1702,10 @@
    "visual": "Sneak while falling with a flower in your hand and you drift down slowly, as Pocket Watch slows you, paid in food instead of a budget."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism chronos",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/chronos/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/chronos/third"
@@ -1776,10 +1776,10 @@
    "visual": "Harvest & Replant with a crafting table in your off hand crafts the drops on the spot into their best food, wheat into bread and so on, with Provisioner's extra portions from level 2."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism crafting",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/crafting/first 3",
@@ -1944,10 +1944,10 @@
    "visual": "Bread the player crafts at the table feeds more when eaten than bread from anywhere else."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism crafting",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/crafting/second 3",
@@ -2036,10 +2036,10 @@
    "visual": "Compost Cascade runs a Compactor pass on what it pulls in, so a field of wheat comes out as hay bales and melons as melon blocks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism crafting",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/crafting/third 3",
@@ -2120,10 +2120,10 @@
    "visual": "A Harvest Moon sweep over a big wheat field banks every crop; past the 64th wheat each bank adds yield, so the sweep drops extra wheat."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism discovery",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/discovery/first 3",
@@ -2181,10 +2181,10 @@
    "visual": "Ripe crops around you light up with a gold outline every few seconds, as Keen Eye outlines ore."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism discovery",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/discovery/second 3",
@@ -2300,10 +2300,10 @@
    "visual": "Tasting a food for the first time is noted, and the fifth new food adds a food point to every meal after it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism discovery",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/discovery/third 3",
@@ -2375,10 +2375,10 @@
    "visual": "Crops picked with Harvest & Replant drop a little experience. Picked up with an enchanted book in hand, it charges Echo of Knowledge faster."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism enchanting",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/enchanting/first 3",
@@ -2453,10 +2453,10 @@
    "visual": "Compost Cascade can take enchanted gear you no longer want. Each piece gives its enchantments back as experience, as Grindstone Recovery pays."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism enchanting",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/enchanting/second 3",
@@ -2581,10 +2581,10 @@
    "visual": "Herbalist's Luck on flowers can drop lapis lazuli. Cornflowers are twice as likely."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism enchanting",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/enchanting/third 3",
@@ -2654,10 +2654,10 @@
    "visual": "A Harvest Moon sweep over ripe potatoes turns up treasure from the soil under them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism excavation",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 3",
@@ -2734,10 +2734,10 @@
    "visual": "Seed Sower also plants on dirt and grass, tilling it first with the shovel on your hotbar, which pays the durability."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism excavation",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/excavation/second 3",
@@ -2816,10 +2816,10 @@
    "visual": "Rooted Footing covers sand, gravel, clay and mud as well, and fall damage it pays from food costs less."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism excavation",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/excavation/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/excavation/third"
@@ -2892,10 +2892,10 @@
    "visual": "The player sweeps a ripe wheat patch with Harvest Moon, the Harvester golem walks over to the field, and the harvest goes into the Deposit Node chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
@@ -3091,10 +3091,10 @@
    "visual": "A sneaking right click on the composter beside the Deposit Node composts the delivered seeds and puts bone meal back in the chest for the Harvester."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
@@ -3237,10 +3237,10 @@
    "visual": "Pumpkins you grew and harvested yourself make stronger snow golems: a frost golem built with one starts with more health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/golemancy/third 3",
@@ -3340,10 +3340,10 @@
    "visual": "Food you grew and harvested yourself also grants Hunter's Strength and Speed for a short time when you eat it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism hunter",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/hunter/first 3",
@@ -3421,10 +3421,10 @@
    "visual": "Sweet berry bushes you planted hurt and slow mobs twice as much, and a mob that pushes through one starts a Blood Trail."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism hunter",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/hunter/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/hunter/second"
@@ -3488,10 +3488,10 @@
    "visual": "A kill near your fields counts as a Growth Aura pulse on the crops around the body."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism hunter",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/hunter/third 3",
@@ -3576,10 +3576,10 @@
    "visual": "Landing on farmland from a height harvests and replants the mature crops around you. Rooted Footing still keeps the soil."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism kinetics",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/kinetics/first 3",
@@ -3683,10 +3683,10 @@
    "visual": "A meal through Herbalist's Hippo puts spring in your legs: Moon Jump goes higher for a while after you eat."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism kinetics",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/kinetics/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/kinetics/second"
@@ -3751,10 +3751,10 @@
    "visual": "Growth Aura pulses where you skate. Crops you glide past with Surface Skate gain a growth step."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism kinetics",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/kinetics/third 3",
@@ -3815,10 +3815,10 @@
    "visual": "Fungus planted on matching nylium grows into a huge fungus while the growth pulse passes."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism nether",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/nether/first 3",
@@ -3892,10 +3892,10 @@
    "visual": "Spore Bloom with a crimson or warped fungus placed on netherrack spreads nylium outward the way it spreads mycelium on dirt."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism nether",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/nether/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/nether/second"
@@ -3967,10 +3967,10 @@
    "visual": "Rooted Footing works on nylium, soul soil and soul sand, and falls there cost you less food to soften."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism nether",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/nether/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/nether/third"
@@ -4032,10 +4032,10 @@
    "visual": "Growth Aura also grows pointed dripstone, glow berries and moss around you, and from level 3 amethyst buds, so a cave you camp in fills with them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism pickaxe",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/pickaxe/first 3",
@@ -4114,10 +4114,10 @@
    "visual": "Sneak-place moss on stone or deepslate and it blooms out like Spore Bloom's mushrooms, turning the stone around it to moss and cobble to mossy cobble."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/pickaxe/second 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/pickaxe/second"
@@ -4187,10 +4187,10 @@
    "visual": "Glow berries eaten underground fill you like Herbalist's Hippo food and give you Haste for a while, so a cave crop keeps you mining."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism pickaxe",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/pickaxe/third 3",
@@ -4311,10 +4311,10 @@
    "visual": "While you hold a flower, the bees Bee Shepherd pulls in attack the last mob you shot, and come back to you after."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism ranged",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/first 3",
@@ -4396,10 +4396,10 @@
    "visual": "Arrows of yours stuck in farmland pulse Growth Aura around them for a while, paid from your food as the aura is."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism ranged",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/second 3",
@@ -4493,10 +4493,10 @@
    "visual": "A skeleton's arrow strikes the player, Hungry Shield takes the hit into food, and the arrow drops straight into the player's inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism ranged",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/third 3",
@@ -4574,10 +4574,10 @@
    "visual": "Compost Cascade also draws compostable items from your ender chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism rift",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/rift/second 3",
@@ -4660,10 +4660,10 @@
    "visual": "Herbalist's Luck works on chorus plants: breaking one can drop an ender pearl."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism rift",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/rift/third 3",
@@ -4742,10 +4742,10 @@
    "visual": "In the rain, wheat taken with Harvest and Replant comes back one stage up instead of from seed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism seaborne",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/seaborne/first 3",
@@ -4822,10 +4822,10 @@
    "visual": "Compost Cascade takes in raw fish, kelp and seagrass, and each fish counts as several layers of compost."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism seaborne",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/seaborne/second 3",
@@ -4898,10 +4898,10 @@
    "visual": "In rain or water, Hungry Shield draws from Rain-Fed's food allowance first, so a hit in the rain costs no food and soaks more."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism seaborne",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/seaborne/third 3",
@@ -5009,10 +5009,10 @@
    "visual": "Bees you have gathered with Bee Shepherd swarm a mob that targets you, blinding it so it loses you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism stealth",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/stealth/first"
@@ -5122,10 +5122,10 @@
    "visual": "Harvest & Replant while sneaking makes no sound and does not break Shadowmeld."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism stealth",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/second 3",
@@ -5219,10 +5219,10 @@
    "visual": "Eating a golden carrot or glow berries while sneaking turns you invisible as Shadowmeld does, without the wait."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism stealth",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/stealth/third"
@@ -5290,10 +5290,10 @@
    "visual": "With a flower in your off hand, the bees Bee Shepherd gathers follow your sword's target and sting it, and the stings carry your Poisoned Blade poison."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism swords",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/swords/first 3",
@@ -5413,10 +5413,10 @@
    "visual": "When Growth Aura pulses while you hold a sword, hostile mobs standing on grass or crops near you are caught by roots and slowed as Hamstring slows."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism swords",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/swords/second 3",
@@ -5479,10 +5479,10 @@
    "visual": "Rooted Footing steadies you on grass, moss and farmland: with a sword in hand you resist knockback there."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism swords",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/swords/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/swords/third"
@@ -5549,10 +5549,10 @@
    "visual": "When you eat, your pets nearby eat with you and heal for part of what the food gave you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism taming",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/taming/second 3",
@@ -5610,10 +5610,10 @@
    "visual": "Holding a flower, as for Bee Shepherd, wild animals nearby follow you and Wild Empathy's instant tame comes easier."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism taming",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/taming/third 3",
@@ -5686,10 +5686,10 @@
    "visual": "Compost Cascade takes rotten flesh, bones and Bone Harvest globes. Each globe it takes grows the crops in its reach."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism tragoul",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/tragoul/first 3",
@@ -5807,10 +5807,10 @@
    "visual": "The player cuts at a husk to fill the blood reservoir, goes hungry, and the wheat field still grows around them, paid for in blood."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism tragoul",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
@@ -5945,10 +5945,10 @@
    "visual": "Starved down to nothing, the player cuts at the zombie to bank blood, then takes its blow and the red ring shows blood soaking much of the damage the empty stomach no longer can."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism tragoul",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
@@ -6055,10 +6055,10 @@
    "visual": "Food you eat past full with Herbalist's Hippo turns into strength in your hands: each extra point adds bare hand damage for a short time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism unarmed",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/unarmed/first 3",
@@ -6129,10 +6129,10 @@
    "visual": "While you Meditate, Hungry Shield refills: the absorption pulses also put food back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism unarmed",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/unarmed/second 3",
@@ -6198,10 +6198,10 @@
    "visual": "Standing on farmland, grass or moss roots you: knockback barely moves you, and Disarm can not take your off hand."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} herbalism unarmed",
    "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/unarmed/third 3",
    "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/unarmed/third"

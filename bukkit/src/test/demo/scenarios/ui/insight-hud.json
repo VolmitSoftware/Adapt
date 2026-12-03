@@ -1,7 +1,7 @@
 {
   "set": "discovery-pasture",
   "level": 0,
-  "grants": ["adapt claim-skill discovery 30 player={actor}", "adaptqa demo learn {actor} adapt:discovery/insight 5"],
+  "grants": ["adapt set skill discovery 30 player={actor}", "adaptqa demo learn {actor} adapt:discovery/insight 5"],
   "pre": [
     "execute at {actor} run tp {actor} ~ ~ ~2.5 180 0",
     "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",

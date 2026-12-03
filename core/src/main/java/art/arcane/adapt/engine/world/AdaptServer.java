@@ -31,6 +31,7 @@ import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.client.view.ViewIcons;
 import art.arcane.adapt.engine.item.ExperienceOrb;
 import art.arcane.adapt.engine.item.KnowledgeOrb;
+import art.arcane.adapt.engine.item.OrbUse;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.engine.attribute.AdaptAttributeService;
@@ -52,6 +53,7 @@ import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.engine.xp.XPMultiplier;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.RuntimeMessages;
+import art.arcane.adapt.localization.catalog.SnippetsMessages;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -617,19 +619,30 @@ public class AdaptServer extends TickedObject {
     ItemRef remaining = item.copyWithAmount(item.amount() - 1);
     player.inventory().setHand(hand, remaining.amount() == 0 ? null : remaining);
     try {
-      boolean applied = knowledge != null ? knowledge.apply(player) : experience.apply(player);
-      if (!applied) {
+      OrbUse use = knowledge != null ? knowledge.apply(player) : experience.apply(player);
+      if (!use.consumed()) {
         player.inventory().setHand(hand, item);
+        if (use.ready()) {
+          AdaptHud.actionBar(player, C.RED + AdaptLanguage.text(SnippetsMessages.ORB_UNUSABLE));
+        }
         return;
       }
-      notifyOrbUse(player, knowledge == null ? null : knowledge.getKnowledgeMap());
+      notifyOrbUse(player, knowledge == null ? null : knowledge.getKnowledgeMap(), use.granted());
+      if (!use.skipped().isEmpty()) {
+        List<String> names = new ArrayList<>();
+        for (String key : use.skipped()) {
+          names.add(OrbUse.skillName(key));
+        }
+        AdaptHud.actionBar(player, AdaptLanguage.textStyled(C.GRAY.toString(), SnippetsMessages.ORB_SKIPPED,
+            trusted("skills", String.join(C.GRAY + ", ", names) + C.GRAY)));
+      }
     } catch (RuntimeException error) {
       AdaptLog.warn("Unable to finish orb reward for " + player.uuid());
       AdaptLog.error(error);
     }
   }
 
-  private void notifyOrbUse(PlayerRef player, Map<String, Integer> knowledge) {
+  private void notifyOrbUse(PlayerRef player, Map<String, Integer> knowledge, List<String> granted) {
     AdaptPlayer adaptPlayer = getOnlineAdaptPlayer(player.uuid());
     if (adaptPlayer == null) {
       return;
@@ -645,8 +658,8 @@ public class AdaptServer extends TickedObject {
     if (knowledge == null) {
       return;
     }
-    for (Map.Entry<String, Integer> entry : knowledge.entrySet()) {
-      Skill<?> skill = getSkillRegistry().getSkill(entry.getKey());
+    for (String key : granted) {
+      Skill<?> skill = getSkillRegistry().getSkill(key);
       if (skill == null) {
         continue;
       }
@@ -657,7 +670,7 @@ public class AdaptServer extends TickedObject {
           .model(CustomModel.get(Id.minecraft("book"), "snippets", "gui", "knowledge"))
           .clientIcon(ViewIcons.knowledge())
           .title(AdaptLanguage.textStyled(C.GRAY.toString(), RuntimeMessages.KNOWLEDGE_GAIN,
-              trusted("amount", C.WHITE + String.valueOf(entry.getValue())),
+              trusted("amount", C.WHITE + String.valueOf(knowledge.get(key))),
               trusted("skill", skill.getDisplayName())))
           .build());
     }

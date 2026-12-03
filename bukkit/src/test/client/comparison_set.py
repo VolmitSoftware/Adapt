@@ -95,18 +95,18 @@ class Shot:
 SHOTS: tuple[Shot, ...] = (
     Shot('skills', 'adapt gui target=main'),
     Shot('skills-page2', 'adapt gui target=main', (Step(layout=('skills', 'foot.next', 0)),), native=False),
-    Shot('herbalism', 'adapt gui target=skill:herbalism', hover='Bee Shepherd', frames=(10, 40)),
-    Shot('hunter', 'adapt gui target=skill:hunter', hover='Adrenaline'),
-    Shot('chronos', 'adapt gui target=skill:chronos', hover='Accelerat'),
-    Shot('adaptation-levels', 'adapt gui target=adaptation:hunter/adrenaline', hover='Level III'),
-    Shot('adaptation-recipes', 'adapt gui target=adaptation:herbalism/myconid', (Step(layout=('adaptation.levels', 'foot.tabs', 1)),)),
-    Shot('adaptation-settings', 'adapt gui target=adaptation:hunter/resistance', (Step(layout=('adaptation.levels', 'foot.tabs', 2)),)),
+    Shot('herbalism', 'adapt gui target=herbalism', hover='Bee Shepherd', frames=(10, 40)),
+    Shot('hunter', 'adapt gui target=hunter', hover='Adrenaline'),
+    Shot('chronos', 'adapt gui target=chronos', hover='Accelerat'),
+    Shot('adaptation-levels', 'adapt gui target=hunter/adrenaline', hover='Level III'),
+    Shot('adaptation-recipes', 'adapt gui target=herbalism/myconid', (Step(layout=('adaptation.levels', 'foot.tabs', 1)),)),
+    Shot('adaptation-settings', 'adapt gui target=hunter/resistance', (Step(layout=('adaptation.levels', 'foot.tabs', 2)),)),
     Shot('mutate-lead', 'adapt mutate'),
     Shot('mutate-partner', 'adapt mutate', (Step(card='Chronos'),), native=False),
     Shot('mutated', MUTATE_PAIR, once=True),
     Shot('mutated-leaf2', 'adapt gui target=main', (Step(card=MUTATED, pages='skills'), Step(layout=('skill', 'foot.next', 0))),
          native=False),
-    Shot('toast-hud', 'adapt claim-skill skillTarget=agility level={level} player=' + uiclient.PLAYER, notice=True),
+    Shot('toast-hud', 'adapt set skill skill=agility level={level} player=' + uiclient.PLAYER, notice=True),
 )
 NOTICE_LEVEL: int = 30
 NOTICE_SETTLE_SECONDS: float = 0.8
@@ -121,10 +121,10 @@ ADAPTATIONS: dict[str, int] = {'herbalism/bee_shepherd': 4, 'herbalism/luck': 2,
 def progress(session: uiclient.Session) -> list[dict[str, str]]:
     replies: list[dict[str, str]] = []
     for skill, level in SKILLS.items():
-        command: str = f'adapt claim-skill skillTarget={skill} level={level} player={uiclient.PLAYER}'
+        command: str = f'adapt set skill skill={skill} level={level} player={uiclient.PLAYER}'
         replies.append({'command': command, 'reply': session.rcon(command)})
     for adaptation, level in ADAPTATIONS.items():
-        command = f'adapt claim-adaptation adaptationTarget={adaptation} level={level} force=true player={uiclient.PLAYER}'
+        command = f'adapt set adaptation adaptation={adaptation} level={level} force=true player={uiclient.PLAYER}'
         replies.append({'command': command, 'reply': session.rcon(command)})
     time.sleep(2.0)
     return replies
@@ -170,8 +170,8 @@ def shoot(mode: str, target: uiclient.Target, jar: Path, client_adapt: Path, out
                 continue
             if shot.command.startswith('adapt mutate') and not mutating:
                 for skill, level in MUTATE_LEVELS.items():
-                    replies.append({'command': f'claim-skill {skill} {level}',
-                                    'reply': session.rcon(f'adapt claim-skill skillTarget={skill} level={level} player={uiclient.PLAYER}')})
+                    replies.append({'command': f'set skill {skill} {level}',
+                                    'reply': session.rcon(f'adapt set skill skill={skill} level={level} player={uiclient.PLAYER}')})
                 time.sleep(TOASTS_SETTLE_SECONDS)
                 mutating = True
             if shot.before_command:

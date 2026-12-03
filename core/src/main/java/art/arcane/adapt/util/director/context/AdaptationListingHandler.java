@@ -16,6 +16,8 @@ public class AdaptationListingHandler {
   private static KList<AdaptationSkillList> adaptationSkillLists;
   private static KList<AdaptationProvider> adaptationProviders;
   private static KList<SkillProvider> skillProviders;
+  private static KList<SkillOrAll> skillOrAll;
+  private static KList<ConfigTarget> configTargets;
   private static long builtRevision = Long.MIN_VALUE;
 
 
@@ -25,33 +27,36 @@ public class AdaptationListingHandler {
     adaptationSkillLists = new KList<>();
     adaptationProviders = new KList<>();
     skillProviders = new KList<>();
+    skillOrAll = new KList<>();
+    configTargets = new KList<>();
 
     getAdaptionListings();
     getAdaptionSkillListings();
     getAdaptationProviders();
     getSkillProvider();
+    getSkillOrAll();
+    getConfigTargets();
   }
 
+  /** What {@code /adapt gui} opens: main, each enabled skill, then each enabled adaptation of an enabled skill. */
   public static KList<AdaptationList> getAdaptionListings() {
     refreshIfCatalogChanged();
     if (adaptationLists.isNotEmpty()) return adaptationLists;
 
-    AdaptationList main = new AdaptationList("main");
-    adaptationLists.add(main);
-
+    adaptationLists.add(new AdaptationList("main"));
+    for (Skill<?> skill : registry().getSkills()) {
+      if (skill.isEnabled()) {
+        adaptationLists.add(new AdaptationList(SkillHost.lineKey(skill)));
+      }
+    }
     for (Skill<?> skill : registry().getSkills()) {
       if (!skill.isEnabled()) {
         continue;
       }
-      AdaptationList skillList = new AdaptationList("skill:" + SkillHost.lineKey(skill));
-      adaptationLists.add(skillList);
-
       for (Adaptation<?> adaptation : skill.getAdaptations()) {
-        if (!adaptation.isEnabled()) {
-          continue;
+        if (adaptation.isEnabled()) {
+          adaptationLists.add(new AdaptationList(adaptation.getId().toString()));
         }
-        AdaptationList adaptationList = new AdaptationList("adaptation:" + adaptation.getId().toString());
-        adaptationLists.add(adaptationList);
       }
     }
     return adaptationLists;
@@ -140,6 +145,35 @@ public class AdaptationListingHandler {
     return skillProviders;
   }
 
+  /** What a skill-or-all argument names: all, then each enabled skill. */
+  public static KList<SkillOrAll> getSkillOrAll() {
+    refreshIfCatalogChanged();
+    if (skillOrAll.isEmpty()) {
+      skillOrAll.add(new SkillOrAll("all"));
+      for (SkillProvider skill : getSkillProvider()) {
+        skillOrAll.add(new SkillOrAll(skill.name()));
+      }
+    }
+    return skillOrAll;
+  }
+
+  /** What {@code /adapt config reset} resets: all, each registered skill, then each adaptation it owns. */
+  public static KList<ConfigTarget> getConfigTargets() {
+    refreshIfCatalogChanged();
+    if (configTargets.isEmpty()) {
+      configTargets.add(new ConfigTarget("all"));
+      for (Skill<?> skill : allSkills()) {
+        configTargets.add(new ConfigTarget(SkillHost.lineKey(skill)));
+      }
+      for (Skill<?> skill : allSkills()) {
+        for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
+          configTargets.add(new ConfigTarget(adaptation.getId().toString()));
+        }
+      }
+    }
+    return configTargets;
+  }
+
   public record AdaptationList(String name) {
     public boolean startsWith(String prefix) {
       return name.regionMatches(true, 0, prefix, 0, prefix.length());
@@ -171,6 +205,26 @@ public class AdaptationListingHandler {
   }
 
   public record SkillProvider(String name) {
+    public boolean startsWith(String prefix) {
+      return name.regionMatches(true, 0, prefix, 0, prefix.length());
+    }
+
+    public boolean equals(String prefix) {
+      return name.equalsIgnoreCase(prefix);
+    }
+  }
+
+  public record SkillOrAll(String name) {
+    public boolean startsWith(String prefix) {
+      return name.regionMatches(true, 0, prefix, 0, prefix.length());
+    }
+
+    public boolean equals(String prefix) {
+      return name.equalsIgnoreCase(prefix);
+    }
+  }
+
+  public record ConfigTarget(String name) {
     public boolean startsWith(String prefix) {
       return name.regionMatches(true, 0, prefix, 0, prefix.length());
     }

@@ -1,8 +1,6 @@
 package art.arcane.adapt.command;
 
-import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.player.PlayerProfile;
-import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -11,8 +9,10 @@ import art.arcane.adapt.util.director.specialhandlers.NullablePlayerHandler;
 import art.arcane.volmlib.util.director.DirectorOrigin;
 import art.arcane.volmlib.util.director.annotations.Director;
 import art.arcane.volmlib.util.director.annotations.Param;
+import art.arcane.volmlib.util.localization.TextKey;
 
-import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
+import java.util.function.Consumer;
+
 import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 @CommandPermission("adapt.clear")
@@ -24,23 +24,7 @@ public class CommandClear {
       @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
       PlayerRef player
   ) {
-    CommandSource sender = CommandContext.source();
-    PlayerRef targetPlayer = resolveTarget(player, sender);
-    if (targetPlayer == null) {
-      return;
-    }
-
-    CommandTargetExecutor.run(targetPlayer, () -> {
-      PlayerProfile profile = resolveReadyProfile(targetPlayer, sender);
-      if (profile == null) {
-        return;
-      }
-      profile.reset();
-      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
-          CommandRuntimeMessages.CLEARED_ALL,
-          untrusted("player", targetPlayer.name())
-      )));
-    }, sender);
+    clear(player, PlayerProfile::reset, CommandRuntimeMessages.CLEARED_ALL);
   }
 
   @Director(description = "Clear XP across all skill lines", descriptionKey = "adapt.command.help.clear_xp_across_all_skill_lines")
@@ -48,23 +32,7 @@ public class CommandClear {
       @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
       PlayerRef player
   ) {
-    CommandSource sender = CommandContext.source();
-    PlayerRef targetPlayer = resolveTarget(player, sender);
-    if (targetPlayer == null) {
-      return;
-    }
-
-    CommandTargetExecutor.run(targetPlayer, () -> {
-      PlayerProfile profile = resolveReadyProfile(targetPlayer, sender);
-      if (profile == null) {
-        return;
-      }
-      profile.clearXp();
-      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
-          CommandRuntimeMessages.CLEARED_XP,
-          untrusted("player", targetPlayer.name())
-      )));
-    }, sender);
+    clear(player, PlayerProfile::clearXp, CommandRuntimeMessages.CLEARED_XP);
   }
 
   @Director(description = "Clear knowledge across all skill lines", descriptionKey = "adapt.command.help.clear_knowledge_across_all_skill_lines")
@@ -72,23 +40,7 @@ public class CommandClear {
       @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
       PlayerRef player
   ) {
-    CommandSource sender = CommandContext.source();
-    PlayerRef targetPlayer = resolveTarget(player, sender);
-    if (targetPlayer == null) {
-      return;
-    }
-
-    CommandTargetExecutor.run(targetPlayer, () -> {
-      PlayerProfile profile = resolveReadyProfile(targetPlayer, sender);
-      if (profile == null) {
-        return;
-      }
-      profile.clearKnowledge();
-      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
-          CommandRuntimeMessages.CLEARED_KNOWLEDGE,
-          untrusted("player", targetPlayer.name())
-      )));
-    }, sender);
+    clear(player, PlayerProfile::clearKnowledge, CommandRuntimeMessages.CLEARED_KNOWLEDGE);
   }
 
   @Director(description = "Unlearn all adaptations across all skill lines", descriptionKey = "adapt.command.help.unlearn_all_adaptations_across_all_skill_lines")
@@ -96,23 +48,7 @@ public class CommandClear {
       @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
       PlayerRef player
   ) {
-    CommandSource sender = CommandContext.source();
-    PlayerRef targetPlayer = resolveTarget(player, sender);
-    if (targetPlayer == null) {
-      return;
-    }
-
-    CommandTargetExecutor.run(targetPlayer, () -> {
-      PlayerProfile profile = resolveReadyProfile(targetPlayer, sender);
-      if (profile == null) {
-        return;
-      }
-      profile.clearAdaptations();
-      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
-          CommandRuntimeMessages.CLEARED_ADAPTATIONS,
-          untrusted("player", targetPlayer.name())
-      )));
-    }, sender);
+    clear(player, PlayerProfile::clearAdaptations, CommandRuntimeMessages.CLEARED_ADAPTATIONS);
   }
 
   @Director(description = "Clear the stats map", descriptionKey = "adapt.command.help.clear_the_stats_map")
@@ -120,23 +56,7 @@ public class CommandClear {
       @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
       PlayerRef player
   ) {
-    CommandSource sender = CommandContext.source();
-    PlayerRef targetPlayer = resolveTarget(player, sender);
-    if (targetPlayer == null) {
-      return;
-    }
-
-    CommandTargetExecutor.run(targetPlayer, () -> {
-      PlayerProfile profile = resolveReadyProfile(targetPlayer, sender);
-      if (profile == null) {
-        return;
-      }
-      profile.clearStats();
-      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
-          CommandRuntimeMessages.CLEARED_STATS,
-          untrusted("player", targetPlayer.name())
-      )));
-    }, sender);
+    clear(player, PlayerProfile::clearStats, CommandRuntimeMessages.CLEARED_STATS);
   }
 
   @Director(description = "Clear all discovery data (biomes, mobs, foods, items, recipes, etc.)", descriptionKey = "adapt.command.help.clear_all_discovery_data_biomes_mobs_foods_items_recipes_etc")
@@ -144,55 +64,21 @@ public class CommandClear {
       @Param(description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
       PlayerRef player
   ) {
+    clear(player, PlayerProfile::clearDiscoveries, CommandRuntimeMessages.CLEARED_DISCOVERIES);
+  }
+
+  private static void clear(PlayerRef player, Consumer<PlayerProfile> clearing, TextKey cleared) {
     CommandSource sender = CommandContext.source();
-    PlayerRef targetPlayer = resolveTarget(player, sender);
+    PlayerRef targetPlayer = CommandSupport.targetPlayer(player, sender);
     if (targetPlayer == null) {
       return;
     }
-
     CommandTargetExecutor.run(targetPlayer, () -> {
-      PlayerProfile profile = resolveReadyProfile(targetPlayer, sender);
-      if (profile == null) {
-        return;
+      PlayerProfile profile = CommandSupport.readyProfile(targetPlayer, sender);
+      if (profile != null) {
+        clearing.accept(profile);
+        CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(cleared, untrusted("player", targetPlayer.name()))));
       }
-      profile.clearDiscoveries();
-      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
-          CommandRuntimeMessages.CLEARED_DISCOVERIES,
-          untrusted("player", targetPlayer.name())
-      )));
     }, sender);
-  }
-
-  private PlayerRef resolveTarget(PlayerRef player, CommandSource sender) {
-    if (!sender.hasPermission("adapt.clear")) {
-      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION, trusted("permission", "adapt.clear")))
-          .send(sender);
-      return null;
-    }
-
-    if (player != null) {
-      return player;
-    }
-
-    PlayerRef senderPlayer = sender.player().orElse(null);
-    if (senderPlayer == null) {
-      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.PLAYER_REQUIRED_FROM_CONSOLE))
-          .send(sender);
-      return null;
-    }
-
-    return senderPlayer;
-  }
-
-  private PlayerProfile resolveReadyProfile(PlayerRef targetPlayer, CommandSource sender) {
-    PlayerProfile profile = AdaptCore.current() == null ? null : PlayerApi.directory().find(targetPlayer).orElse(null);
-    if (profile != null && profile.isReady()) {
-      return profile;
-    }
-    CommandTargetExecutor.send(
-        sender,
-        FConst.error(AdaptLanguage.text(CommandRuntimeMessages.ADAPT_SERVER_NOT_READY))
-    );
-    return null;
   }
 }

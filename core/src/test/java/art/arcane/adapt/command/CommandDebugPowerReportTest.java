@@ -22,7 +22,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
-class CommandAdaptPowerReportTest extends AdaptTestBase {
+class CommandDebugPowerReportTest extends AdaptTestBase {
   @Test
   void reportListsEveryStoredAdaptationAndWhetherItUsesPower() {
     SkillRegistry registry = mock(SkillRegistry.class);
@@ -49,7 +49,7 @@ class CommandAdaptPowerReportTest extends AdaptTestBase {
     store(line, "kinetics-dive", 1);
 
     List<String> report = new ArrayList<>();
-    for (String text : CommandAdapt.powerReport(data, "Steve")) {
+    for (String text : CommandDebug.powerReport(data, "Steve")) {
       report.add(C.stripColor(text));
     }
 

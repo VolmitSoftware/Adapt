@@ -40,7 +40,7 @@ body:
     id: plugin-version
     attributes:
       label: "Adapt version"
-      description: Run `/adapt debug version`.
+      description: Run `/adapt version`.
     validations:
       required: true
   - type: dropdown

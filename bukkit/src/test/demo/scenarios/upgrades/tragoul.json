@@ -3,9 +3,9 @@
     "set": "sparring",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill tragoul 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill tragoul 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} tragoul brewing",
       "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 5"
     ],
@@ -125,9 +125,9 @@
     "set": "tragoul-nova",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill tragoul 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill tragoul 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} tragoul brewing",
       "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 5"
     ],
@@ -193,9 +193,9 @@
     "set": "sparring",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill tragoul 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill tragoul 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} tragoul brewing",
       "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 5"
     ],

@@ -53,6 +53,8 @@ public final class SnippetsMessages {
   public static final TextKey EXPERIENCE_ORB_XPORB = AdaptKeys.text("snippets.experience_orb.xporb", "Experience Orb");
   public static final TextKey EXPERIENCE_ORB_CONTENTS = AdaptKeys.text("snippets.experience_orb.contents", "Contains {experience} {skill} Experience");
   public static final TextKey EXPERIENCE_ORB_USE = AdaptKeys.text("snippets.experience_orb.use", "Right-Click to gain this experience");
+  public static final TextKey ORB_SKIPPED = AdaptKeys.text("snippets.orb.skipped", "Skipped: {skills}.");
+  public static final TextKey ORB_UNUSABLE = AdaptKeys.text("snippets.orb.unusable", "Nothing in this orb can be used.");
   public static final TextKey EFFECTS_ENABLED = AdaptKeys.text("snippets.effects.enabled", "Aesthetic effects of your abilities are on.");
   public static final TextKey EFFECTS_DISABLED = AdaptKeys.text("snippets.effects.disabled", "Aesthetic effects of your abilities are off.");
   public static final TextKey EFFECTS_LOCKED = AdaptKeys.text("snippets.effects.locked", "The server sets aesthetic effects for everyone.");
@@ -114,6 +116,8 @@ public final class SnippetsMessages {
     builder.add(EXPERIENCE_ORB_XPORB);
     builder.add(EXPERIENCE_ORB_CONTENTS);
     builder.add(EXPERIENCE_ORB_USE);
+    builder.add(ORB_SKIPPED);
+    builder.add(ORB_UNUSABLE);
     builder.add(EFFECTS_ENABLED);
     builder.add(EFFECTS_DISABLED);
     builder.add(EFFECTS_LOCKED);

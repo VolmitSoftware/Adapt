@@ -8,7 +8,7 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "adapt claim-adaptation adapt:discovery/insight 5 force=true player={actor}"
+      "adapt set adaptation adapt:discovery/insight 5 force=true player={actor}"
     ],
     "prelude": [
       {
@@ -205,7 +205,7 @@
       },
       {
         "verb": "command",
-        "text": "adapt claim-adaptation adapt:kinetics/charge_lance 5 force=true player={actor}"
+        "text": "adapt set adaptation adapt:kinetics/charge_lance 5 force=true player={actor}"
       },
       {
         "verb": "lookAt",
@@ -574,7 +574,7 @@
       },
       {
         "verb": "command",
-        "text": "adapt claim-adaptation adapt:kinetics/phalanx_reach 5 force=true player={actor}"
+        "text": "adapt set adaptation adapt:kinetics/phalanx_reach 5 force=true player={actor}"
       },
       {
         "verb": "wait",
@@ -661,9 +661,9 @@
     ],
     "pre": [
       "adapt clear adaptations player={actor}",
-      "adapt claim-adaptation adapt:discovery/insight 5 force=true player={actor}",
+      "adapt set adaptation adapt:discovery/insight 5 force=true player={actor}",
       "adapt clear adaptations player={opponent}",
-      "adapt claim-adaptation adapt:kinetics/quake_guard 5 force=true player={opponent}",
+      "adapt set adaptation adapt:kinetics/quake_guard 5 force=true player={opponent}",
       "item replace entity {opponent} weapon.mainhand with minecraft:mace",
       "execute at {actor} run tag @e[type=minecraft:cow,distance=..24] add adapt-qa-kinetic-demo-target",
       "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:max_health base set 200",
@@ -972,7 +972,7 @@
       },
       {
         "verb": "command",
-        "text": "adapt claim-adaptation adapt:kinetics/surface_skate 5 force=true player={actor}"
+        "text": "adapt set adaptation adapt:kinetics/surface_skate 5 force=true player={actor}"
       },
       {
         "verb": "command",

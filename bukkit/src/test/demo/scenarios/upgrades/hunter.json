@@ -3,9 +3,9 @@
     "set": "hunter-duel",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill hunter 30 player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} hunter architect",
       "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 5"
     ],
@@ -62,9 +62,9 @@
     "set": "hunter-golem",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill hunter 30 player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} hunter architect",
       "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 5"
     ],
@@ -143,9 +143,9 @@
     "set": "hunter-wound",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill hunter 30 player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} hunter architect",
       "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 5"
     ],

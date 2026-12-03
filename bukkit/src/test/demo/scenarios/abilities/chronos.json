@@ -83,10 +83,10 @@
    "visual": "Falling slowly under Pocket Watch, the player dashes through the air with every charge, the slow fall rearms them, and a fourth dash goes out."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} chronos agility",
    "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
    "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
@@ -198,10 +198,10 @@
    "visual": "After a long run the player rewinds to the mark, sprints again at once, and the speed is already built up instead of starting from nothing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} chronos agility",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
@@ -286,10 +286,10 @@
    "visual": "A lethal blow is held off by the hourglass save, and the player comes out of it faster and wearing extra armor for a few seconds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} chronos agility",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/agility/third 3",
@@ -389,10 +389,10 @@
    "visual": "The player places a few blocks, a lethal blow is held off, and the blocks fly into a ring around the player for a few seconds before returning."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} chronos architect",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/architect/second 3",
@@ -457,10 +457,10 @@
    "visual": "The player uses a chrono bottle on a copper block and it ages one stage at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} chronos architect",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/architect/third 3",
@@ -557,10 +557,10 @@
    "visual": "The player throws an axe, sneak clicks a clock, and can throw again at once with no cooldown."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} chronos axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/axes/first 3",
@@ -644,10 +644,10 @@
    "visual": "A thrown axe hits a husk, comes home, and a second after the first hit an after image of the axe strikes the husk again."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} chronos axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:chronos/temporal_echo 5",
@@ -721,10 +721,10 @@
    "visual": "A lethal blow is held off by the hourglass save, and a shell of absorption hearts forms around the player as the nearby mobs are sundered."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} chronos axes",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/axes/third 3",
@@ -816,10 +816,10 @@
    "visual": "The player takes a hit that goes on the debt, raises a shield and blocks a mob, and the blocked hit wipes part of the debt."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} chronos blocking",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/first 3",
@@ -936,10 +936,10 @@
    "visual": "The player blocks two hits with a shield, then rewinds, and the wear the shield took is wound back off it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} chronos blocking",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/second 3",
@@ -1034,10 +1034,10 @@
    "visual": "The player throws a stasis shard far ahead with a shield in the off hand, and a small bubble on the shield slows the mob standing in front of it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} chronos blocking",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/third 3",
@@ -1134,10 +1134,10 @@
    "visual": "A thrown stasis shard opens a field around the mobs, and the potion from the off hand is steeped into it, weakening everything held inside."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} chronos brewing",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/brewing/second 3",
@@ -1222,10 +1222,10 @@
    "visual": "The player is slowed twice within a minute, and the second slowness runs far shorter than the minute it was given."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} chronos brewing",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/brewing/third 3",
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/brewing/third"
@@ -1297,10 +1297,10 @@
    "visual": "The player uses a chrono bottle while holding a worn pickaxe in the off hand, and the pickaxe is wound back to new."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} chronos crafting",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/crafting/first 3",
@@ -1397,10 +1397,10 @@
    "visual": "The player opens a furnace, starts it smelting, and walks far away, and it still finishes the iron far ahead of its time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} chronos crafting",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/crafting/second 3",
@@ -1506,10 +1506,10 @@
    "visual": "Two hits wear the armor down, then a lethal blow is held off and the armor is wound back to what it was before the fight."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} chronos crafting",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/crafting/third 3",
@@ -1579,11 +1579,11 @@
    "visual": "The first hit from a studied mob lands and is dulled as if the player had felt it before."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
    "adapt clear stats player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} chronos discovery",
    "adaptqa demo learn {actor} adapt:chronos/deja_vu 5",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
@@ -1656,10 +1656,10 @@
    "visual": "The player brushes a suspicious sand block clean inside the time aura and two gold nuggets pop out where one was buried."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} chronos discovery",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/discovery/second 3",
@@ -1748,10 +1748,10 @@
    "visual": "A lethal blow is held off by the hourglass save, and every mob around lights up with a glow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} chronos discovery",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
@@ -1899,10 +1899,10 @@
    "visual": "The player wears an enchanted sword down on a mob, rewinds, and the durability it lost comes back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} chronos enchanting",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/enchanting/first 3",
@@ -1974,10 +1974,10 @@
    "visual": "The player uses a chrono bottle on an anvil, and the anvil work there costs as if the item had never been worked."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} chronos enchanting",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/enchanting/second 3",
@@ -2123,10 +2123,10 @@
    "visual": "The player enchants a sword, rewinds soon after, and the sword comes back plain with its levels and lapis returned."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} chronos enchanting",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/enchanting/third 3",
@@ -2215,10 +2215,10 @@
    "visual": "A clod flung from a dug block hits a zombie, and a second later the same clod strikes it again."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} chronos excavation",
    "adaptqa demo learn {actor} adapt:excavation/clod_hurler 5",
    "adaptqa demo learn {actor} adapt:chronos/temporal_echo 5",
@@ -2334,10 +2334,10 @@
    "visual": "The player digs a block of dirt, rewinds, and the hole fills back in with the dirt leaving the inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} chronos excavation",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/excavation/second 3",
@@ -2412,10 +2412,10 @@
    "visual": "Digging grave soil raises a mob that stands frozen in place for a few seconds before it can move."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} chronos excavation",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/excavation/third 3",
    "adaptqa demo luck {actor} adapt:mutated/chronos/adapt/excavation/third",
@@ -2512,10 +2512,10 @@
    "visual": "The player walks off and the golem is moved away, then the rewind brings the player and the golem back to where they stood."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} chronos golemancy",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/golemancy/second 3",
@@ -2588,10 +2588,10 @@
    "visual": "A blow that would shatter the golem leaves it alive at a sliver of health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} chronos golemancy",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/golemancy/third 3",
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/golemancy/third"
@@ -2655,10 +2655,10 @@
    "visual": "The player uses a chrono bottle on an empty composter and it fills to the brim at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} chronos herbalism",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/herbalism/second 3",
@@ -2735,10 +2735,10 @@
    "visual": "The player takes a big hit that goes on the debt, and the payback pulses are paid from the food bar before the health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} chronos herbalism",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/herbalism/third 3",
@@ -2825,10 +2825,10 @@
    "visual": "The player wounds a cow, it runs off, and a clock click pulls it back to the spot of the first hit."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} chronos hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/first 3",
@@ -2924,10 +2924,10 @@
    "visual": "Three sword hits on a wounded zombie root it in place with fewer hits than Aberrant Touch needs."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} chronos hunter",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/second 3",
@@ -3005,10 +3005,10 @@
    "visual": "A hit gives the hunter its Strength, Speed and Regeneration, and each of them runs far longer than usual."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} chronos hunter",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
@@ -3226,10 +3226,10 @@
    "visual": "The player drifts down under Pocket Watch with a mace, and the height kept through the hover turns one hit into a killing smash."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} chronos kinetics",
    "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/kinetics/first 3",
@@ -3318,10 +3318,10 @@
    "visual": "Two jabs with a spear root a cow in place before it can reach the player."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} chronos kinetics",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/kinetics/second 3",
@@ -3475,10 +3475,10 @@
    "visual": "A mace smash inside the stasis field breaks it, and the cows it was holding all take a share of the blow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} chronos kinetics",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/kinetics/third 3",
@@ -3937,10 +3937,10 @@
    "visual": "A fireball is held in the stasis field for its whole length, and when the field ends it is thrown back at whoever fired it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} chronos nether",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/first 3",
@@ -4047,10 +4047,10 @@
    "visual": "Falling over a lava pool under Pocket Watch, the player stops and hangs in the air above the lava."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} chronos nether",
    "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/second 3",
@@ -4123,10 +4123,10 @@
    "visual": "A drink of Fire Resistance in the Nether runs more than twice as long as Time Lord alone would stretch it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} chronos nether",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/third 3",
@@ -4230,10 +4230,10 @@
    "visual": "Standing in their own stasis field, the player mines a stone block and Haste kicks in."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} chronos pickaxe",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/pickaxe/first 3",
@@ -4314,10 +4314,10 @@
    "visual": "A stasis field opens and a lava source dropped inside it sits still instead of spreading across the floor."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} chronos pickaxe",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/pickaxe/second 3"
@@ -4380,10 +4380,10 @@
    "visual": "Standing on a floor of furnaces smelting raw iron, the time aura makes some of them cook in bursts."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} chronos pickaxe",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/pickaxe/third 3",
@@ -4563,10 +4563,10 @@
    "visual": "The player sneak clicks a clock, an arrow coming in hangs in the air, and then it flies back at the shooter."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} chronos ranged",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/ranged/first 3",
    "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/ranged/first"
@@ -4657,10 +4657,10 @@
    "visual": "Drifting down under Pocket Watch, the player lets a short draw go and the arrow flies as if the bow had been drawn further."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} chronos ranged",
    "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/ranged/second 3",
@@ -5453,10 +5453,10 @@
    "visual": "A skeleton keeps shooting the actor; after two arrows land, its next shots crawl as they near the actor and drop short into the ground."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} chronos ranged",
    "adaptqa demo learn {actor} adapt:chronos/deja_vu 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/ranged/third 3",
@@ -5544,10 +5544,10 @@
    "visual": "A pearl thrown into the stasis field is caught the moment it enters and hangs there until the field ends."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} chronos rift",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/rift/second 3",
@@ -5650,10 +5650,10 @@
    "visual": "Dropped below the floor of the world while sneaking under Pocket Watch, the player blinks back to the last ground they stood on."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} chronos rift",
    "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/rift/third 3",
@@ -5739,10 +5739,10 @@
    "visual": "An amethyst shard thrown into the pool opens a stasis field, and a fresh water source inside it stays put instead of spreading."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} chronos seaborne",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/seaborne/first 3",
@@ -5810,10 +5810,10 @@
    "visual": "Standing in a shallow kelp bed, the time aura makes kelp shoot up around you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} chronos seaborne",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/seaborne/second 3",
@@ -5886,10 +5886,10 @@
    "visual": "A drowning blow is partly deferred and the deferred part is forgiven once the player is breathing, so far less health is lost."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} chronos seaborne",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/seaborne/third 3",
@@ -5982,10 +5982,10 @@
    "visual": "The player rewinds to an earlier spot while a shadow decoy stands where they were and they slip back unseen."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} chronos stealth",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/stealth/first 3",
@@ -6076,10 +6076,10 @@
    "visual": "Hidden in the shadows, the player takes a heavy hit and the payback stays frozen while the debt melts away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} chronos stealth",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 5",
@@ -6187,10 +6187,10 @@
    "visual": "The player pins a zombie in a stasis field and a single sword hit lands as if the mob had never seen it coming."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} chronos stealth",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 4",
@@ -6330,10 +6330,10 @@
    "visual": "The sword hit makes the pinned zombie bleed, but nothing lands while the field holds it, and then the whole bleed lands at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} chronos swords",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 7",
@@ -6449,10 +6449,10 @@
    "visual": "A lethal blow is held off by the hourglass save, and the player answers with a sword hit that lands far harder than usual."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} chronos swords",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/swords/third 3",
@@ -6556,10 +6556,10 @@
    "visual": "A stasis field pins a zombie and the wolf at the player side bites it much harder than it normally would."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} chronos taming",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/taming/second 3",
@@ -6635,10 +6635,10 @@
    "visual": "The player uses a chrono bottle on their wounded wolf and it heals to full health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} chronos taming",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/taming/third 3",
@@ -6754,10 +6754,10 @@
    "visual": "The player kills a mob, rewinds, and the corpse of the kill explodes a second time where it fell."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} chronos tragoul",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 5",
@@ -6858,10 +6858,10 @@
    "visual": "A zombie held in the stasis field is drained every second and the player heals from it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} chronos tragoul",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/tragoul/second 3",
@@ -6951,10 +6951,10 @@
    "visual": "A killing blow is survived, and the same kind of blow a moment later barely scratches the player."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} chronos tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/tragoul/third 3",
@@ -7076,10 +7076,10 @@
    "visual": "The player builds a combo, stops its clock with a sneak click on a clock, and the combo is still there for the next punch seconds later."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} chronos unarmed",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/unarmed/first 3",
@@ -7197,10 +7197,10 @@
    "visual": "The player walks up to a zombie, grabs it while sneaking, rewinds through Second Chance and arrives back at the start with the zombie in front of them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} chronos unarmed",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 3",
@@ -7325,10 +7325,10 @@
    "visual": "The player takes a hit that goes on the debt and punches a zombie, and every punch pays some of the debt off."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill chronos 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} chronos unarmed",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
    "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/unarmed/third 3",

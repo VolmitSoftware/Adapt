@@ -3,9 +3,9 @@
     "set": "excavation-bank",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill excavation 30 player={actor}",
-      "adapt claim-skill ranged 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
       "adaptqa demo mutate {actor} excavation ranged",
       "adaptqa demo learn {actor} adapt:excavation/upgrade/landshaper 3"
     ],
@@ -88,9 +88,9 @@
     "set": "excavation-mudflat",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill excavation 30 player={actor}",
-      "adapt claim-skill ranged 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
       "adaptqa demo mutate {actor} excavation ranged",
       "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 3"
     ],
@@ -271,9 +271,9 @@
     "set": "excavation-outcrop",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill excavation 30 player={actor}",
-      "adapt claim-skill ranged 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
       "adaptqa demo mutate {actor} excavation ranged",
       "adaptqa demo learn {actor} adapt:excavation/upgrade/deep_sight 3"
     ],

@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 30 player={actor}"],
+  "grants": ["adapt unmutate all player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 30 player={actor}"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "The native mutate screen merges Axes and Swords into Bladed Reaver."},
   "maxTicks": 600,

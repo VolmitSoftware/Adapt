@@ -38,7 +38,7 @@ Profiles (each is one server and one hidden client):
   pack       client without the Adapt mod, accepts the pack: join, what a pack viewer gets (full book, top rows only
              or chest), every screen, animation, HUD, Mutate, safety
   declined   client without the Adapt mod, declines the pack: chest menus and safety
-  The pack and declined profiles ask with /adapt pack offer when no pack came at join.
+  The pack and declined profiles ask with /adapt pack when no pack came at join.
   vanilla    client without the Adapt mod, no prompt answered: chest menus and safety (regression); on a mod server
              also no pack prompt, no server pack and no Adapt pack line in the server log
   modded     client with the Adapt mod: never offered the pack, native screens unchanged, an XP line and a level
@@ -103,7 +103,7 @@ def client_target(platform: str, client: str, server_mc: str, profile: str) -> u
 
 def watch_join(session: uiclient.Session, profile: str, output: Path, offered: bool) -> bool:
     """Joins and answers the server pack prompt the way the profile wants. Returns whether a pack is loaded. When the
-    server delivers packs but none came at join, the pack and declined profiles ask once with /adapt pack offer."""
+    server delivers packs but none came at join, the pack and declined profiles ask once with /adapt pack."""
     deadline: float = time.monotonic() + 240
     joined_at: float = 0.0
     loaded: bool = False
@@ -126,7 +126,7 @@ def watch_join(session: uiclient.Session, profile: str, output: Path, offered: b
         if connected and not joined_at:
             joined_at = time.monotonic()
         if joined_at and offered and not loaded and not asked and time.monotonic() - joined_at > JOIN_WATCH_SECONDS:
-            session.command('adapt pack offer')
+            session.command('adapt pack')
             asked = True
             joined_at = time.monotonic()
             continue

@@ -3,9 +3,9 @@
     "set": "arena",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill stealth 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} stealth pickaxe",
       "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 5"
     ],
@@ -63,9 +63,9 @@
     "set": "stealth-backstab",
     "level": 4,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill stealth 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} stealth pickaxe",
       "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 4"
     ],
@@ -171,9 +171,9 @@
     "set": "stealth-lure",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill stealth 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} stealth pickaxe",
       "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3"
     ],

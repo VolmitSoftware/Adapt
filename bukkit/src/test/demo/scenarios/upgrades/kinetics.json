@@ -3,9 +3,9 @@
     "set": "kinetics-smash",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill kinetics 30 player={actor}",
-      "adapt claim-skill crafting 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill kinetics 30 player={actor}",
+      "adapt set skill crafting 30 player={actor}",
       "adaptqa demo mutate {actor} kinetics crafting",
       "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 5"
     ],
@@ -103,9 +103,9 @@
     "set": "kinetics-charge-comparison",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill kinetics 30 player={actor}",
-      "adapt claim-skill crafting 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill kinetics 30 player={actor}",
+      "adapt set skill crafting 30 player={actor}",
       "adaptqa demo mutate {actor} kinetics crafting",
       "adaptqa demo learn {actor} adapt:kinetics/upgrade/lancer 5"
     ],
@@ -210,9 +210,9 @@
     "set": "kinetics-tower",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill kinetics 30 player={actor}",
-      "adapt claim-skill crafting 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill kinetics 30 player={actor}",
+      "adapt set skill crafting 30 player={actor}",
       "adaptqa demo mutate {actor} kinetics crafting",
       "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 5"
     ],

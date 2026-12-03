@@ -181,7 +181,7 @@ def await_cleared(rcon: beats.RconClient, actor: str, refunds: int) -> None:
 
 def claim(rcon: beats.RconClient, actor: str, skill: str, name: str, level: int) -> None:
     target: str = name if ':' in name else skill + ':' + name
-    reply: str = rcon.command('adapt claim-adaptation ' + target + ' ' + str(level) + ' force=true player=' + actor)
+    reply: str = rcon.command('adapt set adaptation ' + target + ' ' + str(level) + ' force=true player=' + actor)
     if CLAIM_ACCEPTED not in reply and CLAIM_SET.search(COLOR_CODES.sub('', reply)) is None:
         raise RuntimeError('The claim of ' + name + ' at level ' + str(level) + ' was refused: ' + COLOR_CODES.sub('', reply).strip())
 

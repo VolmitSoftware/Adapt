@@ -3,9 +3,9 @@
     "set": "architect-lawn",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} architect brewing",
       "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3"
     ],
@@ -116,9 +116,9 @@
     "set": "architect-yard",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} architect brewing",
       "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3"
     ],
@@ -238,9 +238,9 @@
       "pitch": 18.0
     },
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} architect brewing",
       "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3"
     ],

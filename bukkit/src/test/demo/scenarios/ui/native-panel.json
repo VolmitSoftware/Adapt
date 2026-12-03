@@ -2,13 +2,13 @@
  "set": "taming-field",
  "level": 0,
  "grants": [
-  "adapt mutation-reset player={actor}",
+  "adapt unmutate all player={actor}",
   "adapt clear knowledge player={actor}",
-  "adapt claim-skill golemancy 0 player={actor}",
-  "adapt claim-skill golemancy 30 player={actor}",
-  "adapt claim-adaptation adapt:golem/animus_binding 5 player={actor}",
-  "adapt claim-adaptation adapt:golem/node_weaving 5 player={actor}",
-  "adapt claim-adaptation adapt:golem/copper_frame 1 player={actor}"
+  "adapt set skill golemancy 0 player={actor}",
+  "adapt set skill golemancy 30 player={actor}",
+  "adapt set adaptation adapt:golem/animus_binding 5 player={actor}",
+  "adapt set adaptation adapt:golem/node_weaving 5 player={actor}",
+  "adapt set adaptation adapt:golem/copper_frame 1 player={actor}"
  ],
  "pre": [
   "execute at {actor} run summon minecraft:copper_golem ~1.5 ~0 ~-4.0 {Rotation:[0.0f,0.0f],Tags:[\"adapt-qa-golemancy-copper-golem\",\"ga\"],NoAI:1b}",

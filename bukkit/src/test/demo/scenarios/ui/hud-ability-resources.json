@@ -1,7 +1,7 @@
 {
   "set": "swords-grindstone",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo learn {actor} adapt:sword/whetstone_ritual 5"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adaptqa demo learn {actor} adapt:sword/whetstone_ritual 5"],
   "pre": ["item replace entity {actor} weapon.mainhand with minecraft:iron_sword", "xp add {actor} 5 levels", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
   "prelude": [{"verb": "lookAt", "offset": [0.5, 0.5, -0.5]}],
   "expect": {"visual": "The Resources widget is switched on in the HUD editor and shows power, master level and knowledge in the corner; the Whetstone Ritual then starts a cooldown glyph in the ability widget."},

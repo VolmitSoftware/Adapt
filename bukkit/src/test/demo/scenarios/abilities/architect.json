@@ -88,10 +88,10 @@
    "visual": "A jump beside a two-block stack you placed, then a sneak release in the air, launches you well past the top of a normal jump."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} architect agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/agility/first 3",
@@ -233,10 +233,10 @@
    "visual": "Running flat out, you throw a stone at a cow and the block lands harder than a standing throw."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} architect agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
@@ -341,10 +341,10 @@
    "visual": "You build a two-block wall, run at it and slide, and the wall comes apart as you pass through it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} architect agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/agility/third 3",
@@ -475,10 +475,10 @@
    "visual": "A wand fill that runs short of planks cuts logs from your pack on the spot and keeps going."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} architect axes",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/axes/first 3",
@@ -559,10 +559,10 @@
    "visual": "A log thrown at a cow lands like an axe blow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} architect axes",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/axes/second 3",
@@ -756,10 +756,10 @@
    "visual": "Crouched, you stack logs on the plank wall over open air and a cushion of absorption grows around you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} architect axes",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/axes/third 3",
@@ -879,10 +879,10 @@
    "visual": "A skeleton's arrow strikes a glass block you just placed and flies straight back into the skeleton."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} architect blocking",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/blocking/first 3",
    "adaptqa demo luck {actor} adapt:mutated/architect/adapt/blocking/first",
@@ -1023,10 +1023,10 @@
    "visual": "With a shield in hand and a bound Redstone Remote on you, crouching into your stance sets off the remote and the lamps on the wall light."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} architect blocking",
    "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/blocking/second 3",
@@ -1172,10 +1172,10 @@
    "visual": "The husk's blows land on your raised shield, then the block you throw right after slams into it for extra damage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} architect blocking",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/blocking/third 3",
@@ -1319,10 +1319,10 @@
    "visual": "You crouch-place a block with a splash potion in your off hand, step onto it and the brew soaks into you as Speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} architect brewing",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/brewing/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/brewing/first"
@@ -1398,10 +1398,10 @@
    "visual": "You drink your last potion and a fresh one of the same brew is already in your hand from the shulker box in your pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} architect brewing",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/brewing/second 3",
@@ -1651,10 +1651,10 @@
    "visual": "You wall a brewing stand in with blocks you place one by one, and the sealed stand brews a longer lasting Swiftness potion."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} architect brewing",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/brewing/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/brewing/third"
@@ -1741,10 +1741,10 @@
    "visual": "A TNT blast tears a dirt wall you placed apart, and fifteen seconds later the wall stands again as it was."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} architect chronos",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/chronos/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/chronos/first"
@@ -2123,10 +2123,10 @@
    "visual": "Using a bound Redstone Remote with a clock in your off hand does nothing at first, then the lamps light up a few seconds later."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} architect chronos",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/chronos/second 1",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/chronos/second"
@@ -2247,10 +2247,10 @@
    "visual": "A wand fill on the plank wall is repeated a couple of seconds later one layer further out."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} architect chronos",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/chronos/third 3",
@@ -2339,10 +2339,10 @@
    "visual": "Crouching and punching a slab with spare slabs in hand recuts it into another shape of the same stone."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} architect crafting",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/crafting/second 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/crafting/second"
@@ -2427,10 +2427,10 @@
    "visual": "You mine a stair block you placed a long while ago and it goes straight back to your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} architect crafting",
    "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/crafting/third 3",
@@ -2720,10 +2720,10 @@
    "visual": "World Armor counts blocks you placed nearby as harder than they are. At the top level, standing in a room you built, with a roof and four walls, gives World Armor's full maximum."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} architect discovery",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/discovery/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/discovery/first"
@@ -2854,10 +2854,10 @@
    "visual": "The actor climbs a tall scaffolding column and, standing on top, the husks in the field below light up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} architect discovery",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/discovery/second 3",
@@ -2929,11 +2929,11 @@
    "visual": "A Brickbat carries your Field Notes bonus against the species it hits. A Brickbat kill of a species new to your notes drops one extra roll of its loot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
    "adapt clear stats player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} architect discovery",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
@@ -3277,10 +3277,10 @@
    "visual": "You place bookshelves well away from an enchanting table, put in lapis and a sword, and every offer climbs past your 9 levels as if the shelves stood in the ring."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} architect enchanting",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/enchanting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/enchanting/first"
@@ -3401,10 +3401,10 @@
    "visual": "With Magic Foundation spent, you step off a ledge crouching and glass forms under your feet, paid for with a lapis lazuli."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} architect enchanting",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/enchanting/second 3",
@@ -3488,10 +3488,10 @@
    "visual": "With an Efficiency pickaxe, breaking one block of a row you placed takes the whole row back to your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} architect enchanting",
    "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/enchanting/third 3",
@@ -3641,10 +3641,10 @@
    "visual": "You place your last dirt block and a block of nearby ground is dug up to fill your hand again."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} architect excavation",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/excavation/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/excavation/first"
@@ -3732,10 +3732,10 @@
    "visual": "You punch one block of a three-block row you placed and the whole row comes back to your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} architect excavation",
    "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/excavation/second 3",
@@ -3906,10 +3906,10 @@
    "visual": "Finishing a chalk guide across the lawn makes the ore buried beside its path glow through the ground."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} architect excavation",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/excavation/third 3",
@@ -4043,10 +4043,10 @@
    "visual": "You set a carved pumpkin on two snow blocks and the snow golem wakes already bound to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} architect golemancy",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/golemancy/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/golemancy/first"
@@ -4130,10 +4130,10 @@
    "visual": "Your bound copper golem, carried down from its home on the wall top, steps onto an Elevator you placed and rides it back up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} architect golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/golemancy/second 3",
@@ -4359,10 +4359,10 @@
    "visual": "Your bound copper golem drops from high up and a scaffold block appears under it mid fall, holding it in the air."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} architect golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/golemancy/third 3",
@@ -4446,10 +4446,10 @@
    "visual": "Crouched over a patch of farmland with seeds in hand, one wand click plants the whole patch."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} architect herbalism",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/herbalism/first 3",
@@ -4564,10 +4564,10 @@
    "visual": "You throw sweet berries at a cow and a berry bush springs up at its feet, holding it in place."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} architect herbalism",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/herbalism/second 3",
@@ -4651,10 +4651,10 @@
    "visual": "Bare-handed, you break a pair of leaf blocks and they drop as whole leaves."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} architect herbalism",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/herbalism/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/herbalism/third"
@@ -4749,10 +4749,10 @@
    "visual": "A scaffold you crouch-place gives way under a zombie that steps onto it, and the zombie is held in the pit."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} architect hunter",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/hunter/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/hunter/first"
@@ -4840,10 +4840,10 @@
    "visual": "Setting a Hunter's Snare with the wand ready lays a whole line of snares ahead of you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} architect hunter",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
@@ -4949,10 +4949,10 @@
    "visual": "A block thrown at a cow leaves it glowing, and the next throw hits it harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} architect hunter",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 3",
@@ -5054,10 +5054,10 @@
    "visual": "Stepping off a four-block ledge onto tinted glass, you bounce back up without a scratch."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} architect kinetics",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/kinetics/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/kinetics/first"
@@ -5143,10 +5143,10 @@
    "visual": "Running at a cow and throwing a stone mid-stride hits harder than a standing throw."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} architect kinetics",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/kinetics/second 3",
@@ -5386,10 +5386,10 @@
    "visual": "You drop onto a zombie with a mace, then set two planks right after; the pistons behind them fire and the planks do not move."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} architect kinetics",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/kinetics/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/kinetics/third"
@@ -5509,10 +5509,10 @@
    "visual": "The player hops off the shore while sneaking and each landing over the lava turns into smooth basalt under their feet."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} architect nether",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/nether/first 3",
@@ -5605,10 +5605,10 @@
    "visual": "A magma block thrown at a cow sets it on fire."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} architect nether",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/nether/second 3",
@@ -5720,10 +5720,10 @@
    "visual": "A ghast fireball bursts against you, you set a plank in front of you and step back, and TNT going off right against it leaves the plank standing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} architect nether",
    "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/nether/third 3",
@@ -5819,10 +5819,10 @@
    "visual": "With a pickaxe in your off hand and planks in your main hand, one wand swing carves the whole aimed face of the plank wall into your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} architect pickaxe",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/pickaxe/first 3",
@@ -5935,10 +5935,10 @@
    "visual": "You hop off a ledge crouching and cobblestone from your pack forms under your feet instead of Magic Foundation glass."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} architect pickaxe",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/pickaxe/second 3",
@@ -6016,10 +6016,10 @@
    "visual": "You mine the cobblestone block you placed with a pickaxe and get smooth stone back instead of cobblestone."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} architect pickaxe",
    "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/pickaxe/third 3",
@@ -6137,10 +6137,10 @@
    "visual": "A drawn bow fires the stone bricks from your off hand, and they land and set where they hit the ground."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} architect ranged",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/ranged/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/ranged/first"
@@ -6224,10 +6224,10 @@
    "visual": "A shot fired through a one-block gap in a wall you built leaves a trail of sparks and hits the husk beyond."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} architect ranged",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/ranged/second 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/ranged/second"
@@ -6405,10 +6405,10 @@
    "visual": "An arrow into a target block you placed fires your Redstone Remote and the lamps on the far wall flash."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} architect ranged",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/ranged/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/ranged/third"
@@ -6564,10 +6564,10 @@
    "visual": "Standing on one of two elevators you placed apart, you crouch and blink across to the other with your facing kept."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} architect rift",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/rift/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/rift/first"
@@ -6765,10 +6765,10 @@
    "visual": "A wand fill with only two planks in hand tops up from your ender chest and covers the whole face."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} architect rift",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/rift/second 3",
@@ -6872,10 +6872,10 @@
    "visual": "With an ender pearl in your off hand you place blocks ten blocks away through a small rift."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} architect rift",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/rift/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/rift/third"
@@ -6973,10 +6973,10 @@
    "visual": "Standing in a flooded glass cell, you crouch and plug its last opening with a plank, and the water around you drains away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} architect seaborne",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/seaborne/first 3",
@@ -7097,10 +7097,10 @@
    "visual": "Underwater in a glass tank, you crouch and set scaffolding on the floor; bubbles rise from it and your air stays topped up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} architect seaborne",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/seaborne/second 3",
@@ -7202,10 +7202,10 @@
    "visual": "Holding your breath at the bottom of a flooded glass shaft, you ride an Elevator up and arrive with a full air bar."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} architect seaborne",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/seaborne/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/seaborne/third"
@@ -7376,10 +7376,10 @@
    "visual": "A zombie locks onto you; you crouch and set a block between you and it, it loses you, and your next hit lands harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} architect stealth",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/stealth/first"
@@ -7487,10 +7487,10 @@
    "visual": "You place a brick next to a zombie that is after you, erase it with your bare hand, and a puff of mortar dust makes the zombie lose track of you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} architect stealth",
    "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/stealth/second 3",
@@ -7570,10 +7570,10 @@
    "visual": "Your thrown stone sails past where the cow stood and thuds onto the grass, and a spider nearby scuttles over to the noise."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} architect stealth",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/stealth/third 3",
@@ -7650,10 +7650,10 @@
    "visual": "A glass block thrown at a cow shatters and leaves it bleeding."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} architect swords",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/swords/first 3",
@@ -7806,10 +7806,10 @@
    "visual": "You crouch-jump a two block pillar under yourself and swing down at the zombie below; the hit lands as a heavy cyclone swing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} architect swords",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/swords/second 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/swords/second"
@@ -7884,10 +7884,10 @@
    "visual": "A husk touching an iron bar you placed is cut and bleeds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} architect swords",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/swords/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/swords/third"
@@ -7996,10 +7996,10 @@
    "visual": "You place your last block with nothing left to refill it, and your own pack donkey trots over from across the yard to stand beside you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} architect taming",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/taming/first 3",
@@ -8072,10 +8072,10 @@
    "visual": "A tamed wolf sits by a bed you placed, and when it stands up it takes off with a burst of Speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} architect taming",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/taming/second 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/taming/second"
@@ -8181,10 +8181,10 @@
    "visual": "A hostile steps into the chalk circle you drew and your wolf charges it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} architect taming",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/taming/third 3",
@@ -8293,10 +8293,10 @@
    "visual": "A husk standing against a block you placed takes thorn damage every second."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} architect tragoul",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/tragoul/first 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/tragoul/first"
@@ -8436,10 +8436,10 @@
    "visual": "With Magic Foundation spent, you step off a ledge crouching and a bone block forms under your feet, paid for with your health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} architect tragoul",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/tragoul/second 3",
@@ -8517,10 +8517,10 @@
    "visual": "A block thrown at a cow splinters and the husk standing beside it takes a share of the damage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} architect tragoul",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/tragoul/third 3",
@@ -8643,10 +8643,10 @@
    "visual": "Crouched and bare-handed, two punches break the stone blocks you placed and both land back in your pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} architect unarmed",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/unarmed/first 3",
@@ -8790,10 +8790,10 @@
    "visual": "A cobblestone thrown at a cow counts as a punch: it slows the cow and builds your combo."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} architect unarmed",
    "adaptqa demo learn {actor} adapt:architect/brickbat 3",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
@@ -8883,10 +8883,10 @@
    "visual": "Punching a stone block you placed turns it to stone bricks, then to chiseled bricks, in place."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill architect 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} architect unarmed",
    "adaptqa demo learn {actor} adapt:mutated/architect/adapt/unarmed/third 3",
    "adaptqa demo trace {actor} adapt:mutated/architect/adapt/unarmed/third"

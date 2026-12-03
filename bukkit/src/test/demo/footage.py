@@ -247,7 +247,7 @@ class FocusViolation(RuntimeError):
 
 def needs_discovery(entry: choreography.Entry) -> bool:
     """Whether a scenario grants a Discovery skill or adaptation, which only a Discovery stage has switched on."""
-    return any(('claim-skill ' + DISCOVERY_SKILL + ' ') in grant or ('adapt:' + DISCOVERY_SKILL + '/') in grant for grant in entry.grants)
+    return any(('set skill ' + DISCOVERY_SKILL + ' ') in grant or ('adapt:' + DISCOVERY_SKILL + '/') in grant for grant in entry.grants)
 
 
 def stage_for(shots: list[Shot]) -> Stage:

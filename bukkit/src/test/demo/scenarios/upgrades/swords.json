@@ -3,9 +3,9 @@
     "set": "sparring",
     "level": 7,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill swords 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} swords pickaxe",
       "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 7"
     ],
@@ -65,9 +65,9 @@
     "set": "swords-cluster",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill swords 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} swords pickaxe",
       "adaptqa demo learn {actor} adapt:swords/upgrade/tempest_flow 3"
     ],
@@ -182,9 +182,9 @@
     "set": "sparring",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill swords 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} swords pickaxe",
       "adaptqa demo learn {actor} adapt:swords/upgrade/duelists_verdict 5"
     ],

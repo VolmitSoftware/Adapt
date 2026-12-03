@@ -3,9 +3,9 @@
     "set": "arena",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill chronos 30 player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill chronos 30 player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} chronos seaborne",
       "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3"
     ],
@@ -109,9 +109,9 @@
     "level": 3,
     "povCapture": true,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill chronos 30 player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill chronos 30 player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} chronos seaborne",
       "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3"
     ],
@@ -201,9 +201,9 @@
     "set": "sparring",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill chronos 30 player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill chronos 30 player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} chronos seaborne",
       "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3"
     ],

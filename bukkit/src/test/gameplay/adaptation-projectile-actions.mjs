@@ -228,7 +228,7 @@ async function hunterSpeed(input) {
             actor.bot.setControlState('forward', true)
             await actor.bot.waitForTicks(12)
             context.expect((await snapshot()).stats['hunter.speed.activations'] > result.after.stats['hunter.speed.activations'], 'A fresh real hit starts another burst before unlearning')
-            await context.command(`/adapt determine adaptationTarget=adapt:hunter/speed assign=false force=true level=1 player=${actor.bot.username}`, /Unlearned .*now at level 0/, 5000)
+            await context.command(`/adapt set adaptation adapt:hunter/speed 0 force=true player=${actor.bot.username}`, /Set .* to level 0/, 5000)
             await actor.bot.waitForTicks(4)
             const unlearnedPackets = velocities.length
             const unlearnedWalk = await walkForward(actor.bot)

@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear all player={actor}", "adapt claim-skill hunter 30 player={actor}"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear all player={actor}", "adapt set skill hunter 30 player={actor}"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 5}],
   "expect": {"visual": "Unlock toasts slide in at the top of the HUD: the Hunter skill toast, then Hunter's Regen, Vanishing Stalker, Jump Boost and Strength as each adaptation is learned."},
   "maxTicks": 500,

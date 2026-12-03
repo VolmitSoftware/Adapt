@@ -9,6 +9,7 @@ import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.permission.PermissionDefault;
 import art.arcane.adapt.platform.permission.PermissionHost;
+import art.arcane.adapt.util.command.Feedback;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.misc.SoundPlayer;
 import art.arcane.adapt.util.common.scheduling.Tasks;
@@ -166,8 +167,8 @@ public final class AdaptCommands implements DirectorInvocationHook {
       suggestions = language().complete(source, Arrays.copyOfRange(args, 1, args.length));
     } else if (args.length > 1 && addonRoute(source, alias, Arrays.copyOf(args, args.length - 1)).isPresent()) {
       suggestions = addonSuggestions(source, alias, args);
-    } else if (args.length == 3 && args[0].equalsIgnoreCase(UNMUTATE)) {
-      suggestions = CommandAdapt.mutationSuggestions(source, args[1], args[2]);
+    } else if (args.length > 1 && args[0].equalsIgnoreCase(UNMUTATE)) {
+      suggestions = unmutateSuggestions(source, alias, args);
     } else {
       suggestions = permittedSuggestions(source, alias, args, runDirectorTab(source, alias, args));
     }
@@ -206,6 +207,42 @@ public final class AdaptCommands implements DirectorInvocationHook {
     }
     DirectorRoute route = engine().route(new DirectorInvocation(new SourceSender(source), label, Arrays.asList(args)));
     return AddonCommandRunner.command(route).isPresent() ? Optional.of(route) : Optional.empty();
+  }
+
+  /**
+   * The skill argument of {@code /adapt unmutate} completes from the target's mutations, bare or as {@code skill=};
+   * a bare word in its place also gets Director's keyed arguments. Every other argument completes through Director.
+   */
+  private List<String> unmutateSuggestions(CommandSource source, String alias, String[] args) {
+    List<String> director = permittedSuggestions(source, alias, args, runDirectorTab(source, alias, args));
+    String typed = args[args.length - 1];
+    boolean keyed = startsWithKey(typed, CommandAdapt.SKILL_KEY);
+    if (!keyed && (typed.contains("=") || skillNamed(args))) {
+      return director;
+    }
+    List<String> suggestions = new ArrayList<>(CommandAdapt.mutationSuggestions(source, args));
+    if (!keyed) {
+      for (String option : director) {
+        if (option.contains("=") && !startsWithKey(option, CommandAdapt.SKILL_KEY)) {
+          suggestions.add(option);
+        }
+      }
+    }
+    return suggestions;
+  }
+
+  /** True when an argument before the last one already names the skill. */
+  private static boolean skillNamed(String[] args) {
+    for (int i = 1; i < args.length - 1; i++) {
+      if (!args[i].contains("=") || startsWithKey(args[i], CommandAdapt.SKILL_KEY)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean startsWithKey(String argument, String key) {
+    return argument.regionMatches(true, 0, key, 0, key.length());
   }
 
   /** Subcommand names of an addon group come from Director; argument values of a command that runs come from here. */
@@ -317,8 +354,10 @@ public final class AdaptCommands implements DirectorInvocationHook {
     try (LanguageAudience.Scope audience = LanguageAudience.open(audience(source))) {
       return engine().execute(new DirectorInvocation(new SourceSender(source), label, Arrays.asList(args)));
     } catch (Throwable e) {
-      AdaptLog.warn("Director command execution failed: " + e.getClass().getSimpleName() + " " + e.getMessage());
-      return DirectorExecutionResult.notHandled();
+      AdaptLog.error("/" + label + " " + String.join(" ", args) + " failed", e);
+      Feedback failed = CommandTargetExecutor.failed(e);
+      failed.send(source);
+      return DirectorExecutionResult.failure(String.join("\n", failed.messages()));
     }
   }
 

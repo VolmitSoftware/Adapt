@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "The Bladed Reaver page shows its Tools shelf with the Whetstone, which opens Tempest Flow; its Recipes section lists three Whetstone recipes and the shaped recipe changes as each one is picked."},
   "maxTicks": 800,

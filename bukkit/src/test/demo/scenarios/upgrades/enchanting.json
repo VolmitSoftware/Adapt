@@ -3,9 +3,9 @@
   "set": "enchanting-library",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting ranged",
    "adaptqa demo learn {actor} adapt:enchanting/upgrade/fate_weaver 5"
   ],
@@ -136,9 +136,9 @@
   "set": "swords-grindstone",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting ranged",
    "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 5"
   ],
@@ -252,9 +252,9 @@
   "set": "enchanting-anvil",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} enchanting ranged",
    "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 5"
   ],

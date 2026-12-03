@@ -6333,7 +6333,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/animus_binding player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/animus_binding player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6358,7 +6358,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/node_weaving player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/node_weaving player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6410,7 +6410,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/copper_frame player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/copper_frame player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6435,7 +6435,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/iron_frame player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/iron_frame player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6460,7 +6460,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/bone_frame player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/bone_frame player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6485,7 +6485,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/guardian_core player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/guardian_core player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6537,7 +6537,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/gatherer_core player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/gatherer_core player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6571,7 +6571,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/harvester_core player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/harvester_core player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6605,7 +6605,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/lumber_core player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/lumber_core player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6630,7 +6630,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/overseer player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/overseer player={actor} force=true"
         },
         {
           "verb": "wait",
@@ -6655,7 +6655,7 @@
         },
         {
           "verb": "command",
-          "text": "adapt gui target=adaptation:adapt:golem/masterwork player={actor} force=true"
+          "text": "adapt gui target=adapt:golem/masterwork player={actor} force=true"
         },
         {
           "verb": "wait",

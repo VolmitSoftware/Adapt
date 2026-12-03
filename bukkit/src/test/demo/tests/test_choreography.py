@@ -199,7 +199,7 @@ class ChoreographyTest(unittest.TestCase):
         entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['golemancy-preferences']
         commands: str = ' '.join(str(beat.get('text', '')) for beat in entry.beats)
         for adaptation in ('adapt:golem/gatherer_core', 'adapt:golem/guardian_core', 'adapt:golem/node_weaving'):
-            self.assertIn('adaptation:' + adaptation, commands)
+            self.assertIn('adapt gui target=' + adaptation + ' ', commands)
         self.assertTrue(entry.pov_capture)
 
     def test_nether_covers_every_matrix_id_exactly_once(self) -> None:
@@ -264,7 +264,7 @@ class ChoreographyTest(unittest.TestCase):
         entries = choreography.load_skill(ROOT, 'golemancy').entries
         for identifier in ('adapt:golem/frost_frame', 'adapt:golem/node_weaving'):
             self.assertEqual([prerequisite.name for prerequisite in entries[identifier].prerequisites], ['adapt:golem/animus_binding'])
-            self.assertFalse(any('claim-adaptation' in command for command in entries[identifier].pre))
+            self.assertFalse(any('set adaptation' in command for command in entries[identifier].pre))
 
     def test_golemancy_node_clips_capture_the_pov_live(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries

@@ -70,10 +70,10 @@
    "visual": "Mining the block overhead while floating up a shaft kicks the climber a block higher each time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/agility/first 3",
@@ -179,10 +179,10 @@
    "visual": "Breaking out a whole vein banks speed, and the first sprint after it launches the miner out of the cave at a rush."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe agility",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 5",
@@ -271,10 +271,10 @@
    "visual": "A right click on an ore well out of reach pulls the miner up to it through the air."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe agility",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 5",
@@ -400,10 +400,10 @@
    "visual": "Mark a straight chalk guide along the lawn, the guide fills with stone, and one sneaking pickaxe break at its end bores the whole line."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe architect",
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
@@ -497,10 +497,10 @@
    "visual": "After the vein comes out, the holes it left in the wall are plugged with cobblestone."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe architect",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/architect/third 3",
@@ -597,10 +597,10 @@
    "visual": "Right clicking a log with a pickaxe chips planks and sticks off it while the log stays in place."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe axes",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
@@ -683,10 +683,10 @@
    "visual": "Sneak-mining a timber wall clears the planks and cobwebs around the swung block and sends the wood to the miner."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe axes",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/axes/second 3",
@@ -763,10 +763,10 @@
    "visual": "One pickaxe hit on a cave spider also strikes the spiders beside it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe axes",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/axes/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/axes/third"
@@ -850,10 +850,10 @@
    "visual": "While the pickaxe bores a tunnel, the shield on the off hand takes most of a hit from behind."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe blocking",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/blocking/first 3",
@@ -1039,10 +1039,10 @@
    "visual": "Gravel and sand dropping on the miner land on the shield and fall away as plain items."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe blocking",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/blocking/second 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/blocking/second"
@@ -1123,10 +1123,10 @@
    "visual": "With the shield raised and Stone Skin stacks built, an axe blow lands on the shield and the shield recovers sooner."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe blocking",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/blocking/third 3",
@@ -1252,10 +1252,10 @@
    "visual": "Each ore the vein breaks tops the speed potion back up toward the length it started with."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe brewing",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/brewing/first 3",
@@ -1330,10 +1330,10 @@
    "visual": "Drinking a potion with a worn pickaxe in the other hand mends the pickaxe."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe brewing",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/brewing/second 3",
@@ -1408,10 +1408,10 @@
    "visual": "Smelting a whole iron vein with blaze powder in the pack burns the powder and can add an extra ingot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe brewing",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/brewing/third 3",
@@ -1546,10 +1546,10 @@
    "visual": "When the pickaxe reaches its last point of durability, time winds back the wear it just took."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe chronos",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/chronos/first 3",
@@ -1644,10 +1644,10 @@
    "visual": "With Stone Skin up, a hard hit is mostly pushed into a debt that drains back out a second at a time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe chronos",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 5",
@@ -1724,10 +1724,10 @@
    "visual": "A Quarry Sense scan outlines the ores and the outlines stay up several times longer than a normal scan."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe chronos",
    "adaptqa demo learn {actor} adapt:pickaxe/quarry_sense 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/chronos/third 3",
@@ -1804,10 +1804,10 @@
    "visual": "The diamonds a vein run brings in are compacted into a storage block."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe crafting",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/crafting/first 3",
@@ -1948,10 +1948,10 @@
    "visual": "Every repair the pickaxe gets also mends the worn axe held in the off hand."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe crafting",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/crafting/second 3",
@@ -2078,10 +2078,10 @@
    "visual": "When the pickaxe is held at its last point of durability, it patches itself with a diamond from the pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe crafting",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/crafting/third 3",
@@ -2157,10 +2157,10 @@
    "visual": "A Quarry Sense scan also outlines the amethyst geode and the dungeon spawner in the rock."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe discovery",
    "adaptqa demo learn {actor} adapt:pickaxe/quarry_sense 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/discovery/first 3",
@@ -2235,10 +2235,10 @@
    "visual": "Breaking a dragon head free with Trophy Polish pays out an appraisal in experience at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe discovery",
    "adaptqa demo learn {actor} adapt:pickaxe/gem_polish 5",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 5",
@@ -2305,10 +2305,10 @@
    "visual": "A chisel strike on an ore lights up the rest of its vein and counts its blocks on the action bar."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe discovery",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/discovery/third 3",
@@ -2405,10 +2405,10 @@
    "visual": "Sneak-mining a diamond ore with a Silk Touch book in the pack drops the ore block itself."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe enchanting",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/enchanting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/enchanting/first"
@@ -2544,10 +2544,10 @@
    "visual": "When the Mending pickaxe is held at its last point, distant experience orbs fly in and repair it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe enchanting",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/enchanting/second 3",
@@ -2624,10 +2624,10 @@
    "visual": "Every ore in a veinmined diamond vein drops extra experience that streams to the miner."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe enchanting",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/enchanting/third 3",
@@ -2731,10 +2731,10 @@
    "visual": "The pickaxe tears through a clay wall at shovel speed, and the digging turns up finds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe excavation",
    "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/excavation/first 3",
@@ -2822,10 +2822,10 @@
    "visual": "Sneak-mining one block of a clay bed pulls the whole connected patch into the inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe excavation",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/excavation/second 3",
@@ -2967,10 +2967,10 @@
    "visual": "As the pickaxe mends itself while mining, the shovel on the hotbar mends too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe excavation",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/excavation/third 3",
@@ -3040,10 +3040,10 @@
    "visual": "Iron ore mined next to your golem with an Ember rune comes out as an ingot in your pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/runeforged 3",
@@ -3188,10 +3188,10 @@
    "visual": "Chipping iron ore beside a hurt golem sends the chips into mending the golem."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
@@ -3285,10 +3285,10 @@
    "visual": "When your pickaxe reaches Unbreakable Pact's last point of durability, your nearest copper or Gatherer golem fetches a spare pickaxe from its home chest and brings it to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
@@ -3443,10 +3443,10 @@
    "visual": "Mining an amethyst cluster plants a small bud in its place so the geode keeps growing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe herbalism",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/herbalism/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/herbalism/first"
@@ -3520,10 +3520,10 @@
    "visual": "A Quarry Sense scan also outlines the rooted dirt and moss that mark a lush cave in the rock."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe herbalism",
    "adaptqa demo learn {actor} adapt:pickaxe/quarry_sense 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/herbalism/second 3",
@@ -3611,10 +3611,10 @@
    "visual": "Sneak-mining one block of a huge mushroom fells the whole growth together."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe herbalism",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/herbalism/third 3",
@@ -3678,10 +3678,10 @@
    "visual": "Boring into the rock outlines the hostile mob standing behind the miner."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe hunter",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/hunter/first 3",
@@ -3781,10 +3781,10 @@
    "visual": "Breaking a zombie spawner also drops the trophy materials of a zombie."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe hunter",
    "adaptqa demo learn {actor} adapt:pickaxe/silk_spawner 2",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
@@ -3872,10 +3872,10 @@
    "visual": "Breaking the block under a hostile mob drops it into the hole, slowed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/hunter/third 3",
@@ -3978,10 +3978,10 @@
    "visual": "Breaking the block underfoot keeps breaking the next one as the miner drops, and the landing is soft."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe kinetics",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/kinetics/first 3",
@@ -4088,10 +4088,10 @@
    "visual": "A mace smash from a height braces the miner with armor toughness for every Stone Skin stack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe kinetics",
    "adaptqa demo learn {actor} adapt:kinetics/quake_guard 5",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
@@ -4339,10 +4339,10 @@
    "visual": "The last ore of a vein bursts like a gust and throws the nearby zombie away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe kinetics",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/kinetics/third 3",
@@ -4562,10 +4562,10 @@
    "visual": "Sneak-mining netherrack bores a 3 by 3 face, and the lava it opens cools to obsidian before it can flow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe nether",
    "adaptqa demo learn {actor} adapt:nether/netherrack_mason 4",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
@@ -4707,10 +4707,10 @@
    "visual": "The player mines nether gold ore right beside three piglins, and the piglins stay calm."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe nether",
    "adaptqa demo learn {actor} adapt:nether/piglin_broker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/nether/second 3",
@@ -4801,10 +4801,10 @@
    "visual": "Mining into a lava pocket lets the lava out, and the miner walks through it unburned."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe nether",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/nether/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/nether/third"
@@ -4878,10 +4878,10 @@
    "visual": "Rock blown out by the bore flies off as stone shards at the nearest hostile mob."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe ranged",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/ranged/first 3",
@@ -4954,10 +4954,10 @@
    "visual": "A right click in the air chisels an ore twelve blocks away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe ranged",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/ranged/second 3",
@@ -5039,10 +5039,10 @@
    "visual": "An arrow shot while standing on stone with Stone Skin stacks hits harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe ranged",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/ranged/third 3",
@@ -5131,10 +5131,10 @@
    "visual": "With a full pack, the diamonds from a mined vein flow into the ender chest instead."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe rift",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/rift/first 3",
@@ -5267,10 +5267,10 @@
    "visual": "When the pickaxe is held at its last point, it swaps places with the best spare in the ender chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe rift",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/rift/second 3",
@@ -5353,10 +5353,10 @@
    "visual": "Digging into end stone surges the miner's break speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe rift",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/rift/third 3",
@@ -5930,10 +5930,10 @@
    "visual": "Tunnel boring under water pushes the sea out of each cut face and holds an air pocket open."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe seaborne",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/seaborne/first 3",
@@ -6015,10 +6015,10 @@
    "visual": "A Quarry Sense scan under water also outlines the sunken chest and barrel."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe seaborne",
    "adaptqa demo learn {actor} adapt:pickaxe/quarry_sense 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/seaborne/second 3",
@@ -6100,10 +6100,10 @@
    "visual": "Mining a block that touches lava while standing in water turns the lava to obsidian."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe seaborne",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/seaborne/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/seaborne/third"
@@ -6201,10 +6201,10 @@
    "visual": "Sneak-mining beside a sculk sensor makes no vibration it can hear."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe stealth",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/stealth/first"
@@ -6292,10 +6292,10 @@
    "visual": "A sneaking pickaxe hit on a mob that has not noticed the miner lands as a heavy ambush strike."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe stealth",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/stealth/second 3",
@@ -6387,10 +6387,10 @@
    "visual": "After a long dig, the rock the miner carries soaks up the next hit."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe stealth",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
@@ -6488,10 +6488,10 @@
    "visual": "Breaking out a big ore vein hones the sword on the hotbar for extra damage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe swords",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/swords/first 3",
@@ -6572,10 +6572,10 @@
    "visual": "A sword at its last point of durability survives the blow that would have broken it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe swords",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/swords/second 3",
@@ -6649,10 +6649,10 @@
    "visual": "Breaking a dragon head with the pickaxe notches a kill onto the heirloom sword on the hotbar."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe swords",
    "adaptqa demo learn {actor} adapt:pickaxe/gem_polish 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/swords/third 3",
@@ -6735,10 +6735,10 @@
    "visual": "Breaking an ore sends the tamed wolf running to the next ore of that kind, which glows."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe taming",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/taming/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/taming/first"
@@ -6820,10 +6820,10 @@
    "visual": "With a full pack, the mined coal is carried to the llama standing nearby."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe taming",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/taming/second 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/taming/second"
@@ -7001,10 +7001,10 @@
    "visual": "Each repair the pickaxe gets also heals the hurt wolf by its side."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe taming",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/taming/third 3",
@@ -7216,10 +7216,10 @@
    "visual": "Every few blocks the worn pickaxe drinks a point of health and its durability comes back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe tragoul",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/tragoul/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/tragoul/first"
@@ -7293,10 +7293,10 @@
    "visual": "Breaking a bone block with a pickaxe raises a Skeletal Servant from it at no bone cost."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/tragoul/second 3",
@@ -7384,10 +7384,10 @@
    "visual": "Breaking a dragon head with Trophy Polish also drops a bone globe, and walking over it gives the Bone Harvest buff."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe tragoul",
    "adaptqa demo learn {actor} adapt:pickaxe/gem_polish 5",
    "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 5",
@@ -7562,10 +7562,10 @@
    "visual": "Stone mined with the pickaxe charges the fists, and the next bare-handed punch spends it all."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe unarmed",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/unarmed/first 3",
@@ -7687,10 +7687,10 @@
    "visual": "When the pickaxe is held at its last point, the miner switches to bare hands that mine stone nearly as fast."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe unarmed",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 5",
@@ -7797,10 +7797,10 @@
    "visual": "A sprinting bare-handed hit spends the Stone Skin stacks and throws the target away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} pickaxe unarmed",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 5",

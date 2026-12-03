@@ -3,9 +3,9 @@
     "set": "sparring",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill blocking 30 player={actor}",
-      "adapt claim-skill herbalism 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
       "adaptqa demo mutate {actor} blocking herbalism",
       "adaptqa demo learn {actor} adapt:blocking/upgrade/mirror_guard 3"
     ],
@@ -86,9 +86,9 @@
     "set": "arena",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill blocking 30 player={actor}",
-      "adapt claim-skill herbalism 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
       "adaptqa demo mutate {actor} blocking herbalism",
       "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3"
     ],
@@ -169,9 +169,9 @@
     "set": "blocking-bash",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill blocking 30 player={actor}",
-      "adapt claim-skill herbalism 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
       "adaptqa demo mutate {actor} blocking herbalism",
       "adaptqa demo learn {actor} adapt:blocking/upgrade/tempered_aegis 3"
     ],

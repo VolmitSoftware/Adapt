@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "The knowledge popover opens on the skills page, then Bark Hide is learned at level I, levelled up to II, and taken straight to level IV with the pip offer and its confirm button."},
   "maxTicks": 900,

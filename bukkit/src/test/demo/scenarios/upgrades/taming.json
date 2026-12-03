@@ -3,9 +3,9 @@
     "set": "taming-yard",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill taming 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} taming brewing",
       "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 5"
     ],
@@ -73,9 +73,9 @@
     "set": "sparring",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill taming 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} taming brewing",
       "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 5"
     ],
@@ -161,9 +161,9 @@
     "set": "crafting-bench",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill taming 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} taming brewing",
       "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 5"
     ],

@@ -22,7 +22,7 @@ def wait_ticks(bridge, count: int):
 
 
 def learn(rcon, skill: str, name: str, level: int):
-    response = rcon.command(f'adapt claim-adaptation {skill}/{name} {level} force=true player={PLAYER}')
+    response = rcon.command(f'adapt set adaptation {skill}/{name} {level} force=true player={PLAYER}')
     print('[LEVEL] ' + name + ' ' + str(level) + ': ' + response, flush=True)
     return response
 

@@ -25,6 +25,7 @@ import art.arcane.adapt.util.director.handlers.AdaptationProviderHandler;
 import art.arcane.adapt.util.director.handlers.AdaptationSkillListHandler;
 import art.arcane.adapt.util.director.handlers.BooleanHandler;
 import art.arcane.adapt.util.director.handlers.ByteHandler;
+import art.arcane.adapt.util.director.handlers.ConfigTargetHandler;
 import art.arcane.adapt.util.director.handlers.DoubleHandler;
 import art.arcane.adapt.util.director.handlers.FloatHandler;
 import art.arcane.adapt.util.director.handlers.GiveItemHandler;
@@ -34,6 +35,7 @@ import art.arcane.adapt.util.director.handlers.PageToneHandler;
 import art.arcane.adapt.util.director.handlers.ParticleHandler;
 import art.arcane.adapt.util.director.handlers.PlayerHandler;
 import art.arcane.adapt.util.director.handlers.ShortHandler;
+import art.arcane.adapt.util.director.handlers.SkillOrAllHandler;
 import art.arcane.adapt.util.director.handlers.SkillProviderHandler;
 import art.arcane.adapt.util.director.handlers.SoundHandler;
 import art.arcane.adapt.util.director.handlers.StringHandler;
@@ -50,6 +52,7 @@ public final class DirectorSystem {
       new AdaptationSkillListHandler(),
       new BooleanHandler(),
       new ByteHandler(),
+      new ConfigTargetHandler(),
       new DoubleHandler(),
       new FloatHandler(),
       new GiveItemHandler(),
@@ -59,6 +62,7 @@ public final class DirectorSystem {
       new ParticleHandler(),
       new PlayerHandler(),
       new ShortHandler(),
+      new SkillOrAllHandler(),
       new SkillProviderHandler(),
       new SoundHandler(),
       new StringHandler()

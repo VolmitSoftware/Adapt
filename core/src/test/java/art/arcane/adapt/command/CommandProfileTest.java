@@ -3,9 +3,12 @@ package art.arcane.adapt.command;
 import art.arcane.adapt.api.player.OrphanedLine;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.event.AdaptationLearnEvent;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.player.LearnOptions;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.engine.item.ExperienceOrb;
+import art.arcane.adapt.engine.mutation.MutationOrigin;
 import art.arcane.adapt.engine.player.EnginePlayerProfile;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -14,6 +17,7 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -29,6 +33,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,8 +70,8 @@ class CommandProfileTest {
   }
 
   @Test
-  void claimSkillSetsTheLevel() {
-    new CommandAdapt().claimSkill(new AdaptationListingHandler.SkillProvider("swords"), 9, player);
+  void setSkillSetsTheLevel() {
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("swords"), 9, player);
 
     assertThat(profile.skill(SWORDS).level()).isEqualTo(9);
     assertThat(console.last()).contains("9");
@@ -74,16 +79,85 @@ class CommandProfileTest {
 
   @Test
   void skillArgumentsResolveAsIdsAndUnknownOnesStopTheCommand() {
-    new CommandAdapt().claimSkill(new AdaptationListingHandler.SkillProvider("swords:swords"), 5, player);
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("swords:swords"), 5, player);
     assertThat(console.last()).contains("Unknown skill: swords:swords.");
-    new CommandAdapt().claimSkill(new AdaptationListingHandler.SkillProvider("adapt:nothing"), 5, player);
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("adapt:nothing"), 5, player);
     assertThat(console.last()).contains("Unknown skill: adapt:nothing.");
     assertThat(profile.skill(SWORDS).level()).isZero();
 
-    new CommandAdapt().claimSkill(new AdaptationListingHandler.SkillProvider("swords"), 5, player);
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("swords"), 5, player);
     assertThat(profile.skill(SWORDS).level()).isEqualTo(5);
-    new CommandAdapt().claimSkill(new AdaptationListingHandler.SkillProvider("adapt:swords"), 6, player);
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("adapt:swords"), 6, player);
     assertThat(profile.skill(SWORDS).level()).isEqualTo(6);
+  }
+
+  @Test
+  void setSkillAllSetsEveryAvailableLineAndNamesTheOneItCouldNot() {
+    suspendSwords();
+
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("all"), 7, player);
+
+    assertThat(profile.skill(STEALTH).level()).isEqualTo(7);
+    assertThat(console.all()).anySatisfy(line -> assertThat(line).contains("Set 1 skill lines of Target to level 7."))
+        .anySatisfy(line -> assertThat(line).contains("Failed for adapt:swords+gone:shadow (unavailable)."));
+  }
+
+  @Test
+  void setSkillRefusesALevelOutOfRange() {
+    new CommandSet().skill(new AdaptationListingHandler.SkillOrAll("swords"), 101, player);
+
+    assertThat(console.last()).contains("between 0 and 100");
+    assertThat(profile.skill(SWORDS).level()).isZero();
+  }
+
+  @Test
+  void addXpAllAwardsEveryAvailableLineAndNamesTheOneItCouldNot() {
+    suspendSwords();
+
+    new CommandAdd().xp(new AdaptationListingHandler.SkillOrAll("all"), 500D, player);
+
+    assertThat(profile.skill(STEALTH).xp()).isGreaterThanOrEqualTo(500D);
+    assertThat(console.all()).anySatisfy(line -> assertThat(line).contains("to 1 skill lines of Target"))
+        .anySatisfy(line -> assertThat(line).contains("Failed for adapt:swords+gone:shadow (unavailable)."));
+  }
+
+  @Test
+  void addXpToANamedSkillAndRefuseANonPositiveAmount() {
+    new CommandAdd().xp(new AdaptationListingHandler.SkillOrAll("swords"), 0D, player);
+    assertThat(console.last()).contains("above 0");
+    assertThat(profile.skill(SWORDS).xp()).isZero();
+
+    new CommandAdd().xp(new AdaptationListingHandler.SkillOrAll("swords"), 250D, player);
+    assertThat(profile.skill(SWORDS).xp()).isGreaterThanOrEqualTo(250D);
+    assertThat(profile.skill(STEALTH).xp()).isZero();
+    assertThat(console.last()).contains("adapt:swords");
+  }
+
+  @Test
+  void addKnowledgeAddsAndANegativeAmountRemoves() {
+    new CommandAdd().knowledge(new AdaptationListingHandler.SkillOrAll("all"), 12L, player);
+    assertThat(profile.skill(SWORDS).knowledge()).isEqualTo(12L);
+    assertThat(profile.skill(STEALTH).knowledge()).isEqualTo(12L);
+
+    new CommandAdd().knowledge(new AdaptationListingHandler.SkillOrAll("stealth"), -5L, player);
+    assertThat(profile.skill(STEALTH).knowledge()).isEqualTo(7L);
+
+    new CommandAdd().knowledge(new AdaptationListingHandler.SkillOrAll("stealth"), 0L, player);
+    assertThat(console.last()).contains("must not be 0");
+  }
+
+  @Test
+  void anAllOrbLeavesOutADisabledSkillAndNamesIt() {
+    adapt.core().getAdaptServer().getSkillRegistry().veto(Set.of(STEALTH));
+
+    new CommandOrb().xp(new AdaptationListingHandler.AdaptationSkillList("all"), 10, player);
+
+    List<ItemRef> orbs = player.inventory().contents().stream()
+        .filter(item -> item != null && ExperienceOrb.get(item) != null).toList();
+    assertThat(orbs).singleElement().satisfies(orb -> assertThat(ExperienceOrb.get(orb).getExperienceMap())
+        .containsOnlyKeys("adapt:swords"));
+    assertThat(console.all()).anySatisfy(line -> assertThat(line).contains("Giving an orb for 1 skills."))
+        .anySatisfy(line -> assertThat(line).contains("Failed for adapt:stealth (disabled)."));
   }
 
   @Test
@@ -91,29 +165,27 @@ class CommandProfileTest {
     Adaptation<?> adaptation = first();
     String legacy = "swords:" + adaptation.getId().path().replace('/', '-');
 
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider(legacy), true, true, 1, player);
+    new CommandSet().adaptation(new AdaptationListingHandler.AdaptationProvider(legacy), 1, true, player);
     assertThat(console.last()).contains("Unknown adaptation: " + legacy + ".");
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider("adapt:sword/nothing"), true, true, 1,
-        player);
+    new CommandSet().adaptation(new AdaptationListingHandler.AdaptationProvider("adapt:sword/nothing"), 1, true, player);
     assertThat(console.last()).contains("Unknown adaptation: adapt:sword/nothing.");
     assertThat(profile.level(adaptation.getId())).isZero();
 
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().path()), true, true,
-        1, player);
+    new CommandSet().adaptation(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().path()), 1, true, player);
     assertThat(profile.level(adaptation.getId())).isEqualTo(1);
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString()), true,
-        true, 2, player);
+    new CommandSet().adaptation(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString()), 2, true, player);
     assertThat(profile.level(adaptation.getId())).isEqualTo(2);
   }
 
   @Test
-  void determineLearnsThroughTheProfileAndFiresTheLearnEvent() {
+  void setAdaptationLearnsThroughTheProfileFiresTheLearnEventAndLevelZeroUnlearns() {
     Adaptation<?> adaptation = first();
     List<AdaptationLearnEvent> learned = new ArrayList<>();
     adapt.bus().register(this, AdaptationLearnEvent.class, EventPriority.MONITOR, false, learned::add);
+    AdaptationListingHandler.AdaptationProvider target =
+        new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString());
 
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString()),
-        true, true, 2, player);
+    new CommandSet().adaptation(target, 2, true, player);
 
     assertThat(profile.level(adaptation.getId())).isEqualTo(2);
     assertThat(learned).singleElement().satisfies((AdaptationLearnEvent event) -> {
@@ -121,71 +193,93 @@ class CommandProfileTest {
       assertThat(event.cost()).isZero();
     });
 
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString()),
-        false, true, 2, player);
-    assertThat(profile.level(adaptation.getId())).isEqualTo(1);
+    new CommandSet().adaptation(target, 0, true, player);
+    assertThat(profile.level(adaptation.getId())).isZero();
   }
 
   @Test
-  void aCancelledLearnIsReportedAsNoChange() {
+  void aCancelledLearnIsReported() {
     Adaptation<?> adaptation = first();
     adapt.bus().register(this, AdaptationLearnEvent.class, EventPriority.NORMAL, false,
         (AdaptationLearnEvent event) -> event.setCancelled(true));
 
-    new CommandAdapt().determine(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString()),
-        true, true, 1, player);
+    new CommandSet().adaptation(new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString()), 1, true,
+        player);
 
     assertThat(profile.level(adaptation.getId())).isZero();
     assertThat(console.last()).contains(adaptation.getId().toString());
   }
 
   @Test
-  void claimAdaptationChargesUnlessForcedAndSaysWhyItRefuses() {
+  void setAdaptationChargesUnlessForcedAndSaysWhyItRefuses() {
     Adaptation<?> adaptation = first();
     AdaptationListingHandler.AdaptationProvider target =
         new AdaptationListingHandler.AdaptationProvider(adaptation.getId().toString());
 
-    new CommandAdapt().claimAdaptation(target, 1, false, player);
+    new CommandSet().adaptation(target, 1, false, player);
     assertThat(profile.level(adaptation.getId())).isZero();
     assertThat(console.last()).contains(String.valueOf(adaptation.getCostFor(1, 0)));
 
     profile.skill(SWORDS).addKnowledge(adaptation.getCostFor(1, 0));
-    new CommandAdapt().claimAdaptation(target, 1, false, player);
+    new CommandSet().adaptation(target, 1, false, player);
     assertThat(profile.level(adaptation.getId())).isEqualTo(1);
     assertThat(profile.skill(SWORDS).knowledge()).isZero();
 
-    new CommandAdapt().claimAdaptation(target, 3, true, player);
+    new CommandSet().adaptation(target, 3, true, player);
     assertThat(profile.level(adaptation.getId())).isEqualTo(3);
-    new CommandAdapt().claimAdaptation(target, 0, true, player);
+    new CommandSet().adaptation(target, 0, true, player);
     assertThat(profile.level(adaptation.getId())).isZero();
   }
 
   @Test
-  void mutationResetAndUnmutateSplitThroughTheProfile() {
+  void unmutateSplitsOneOrEveryMutationThroughTheProfile() {
     profile.skill(SWORDS).setLevel(20);
     profile.skill(STEALTH).setLevel(20);
     profile.mutate(SWORDS, STEALTH);
 
-    new CommandAdapt().unmutate(player, "nothing");
+    new CommandAdapt().unmutate("nothing", player);
     assertThat(profile.mutations()).hasSize(1);
-    new CommandAdapt().unmutate(player, "stealth");
+    new CommandAdapt().unmutate("stealth", player);
     assertThat(profile.mutations()).isEmpty();
 
     profile.mutate(SWORDS, STEALTH);
-    new CommandAdapt().mutationReset(player);
+    new CommandAdapt().unmutate("all", player);
     assertThat(profile.mutations()).isEmpty();
     assertThat(profile.skill(STEALTH).level()).isEqualTo(20);
+    assertThat(console.last()).contains("Removed 1 mutations from Target.");
   }
 
   @Test
-  void boostAddsAPlayerMultiplierAndGlobalBoostAServerOne() {
+  void boostAddsAPlayerMultiplierAndAGlobalBoostAServerOne() {
     int before = runtime.getData().getMultipliers().size();
-    new CommandAdapt().boost(30L, 2D, player);
+    new CommandAdapt().boost(30L, 2D, player, false);
     assertThat(runtime.getData().getMultipliers()).hasSize(before + 1);
 
     int global = adapt.core().getAdaptServer().getData().getMultipliers().size();
-    new CommandAdapt().globalBoost(30L, 2D);
+    new CommandAdapt().boost(30L, 2D, null, true);
     assertThat(adapt.core().getAdaptServer().getData().getMultipliers()).hasSize(global + 1);
+
+    new CommandAdapt().boost(30L, 2D, player, true);
+    assertThat(console.last()).contains("player=");
+    assertThat(adapt.core().getAdaptServer().getData().getMultipliers()).hasSize(global + 1);
+    assertThat(runtime.getData().getMultipliers()).hasSize(before + 1);
+  }
+
+  @Test
+  void boostTakesItsDurationAndMultiplierAsPositionalArguments() {
+    int before = runtime.getData().getMultipliers().size();
+
+    new AdaptCommands().execute(console, "adapt", new String[]{"boost", "30", "2", "player=Target"});
+
+    assertThat(runtime.getData().getMultipliers()).hasSize(before + 1);
+    assertThat(console.last()).contains("Boosted XP by").contains("30 seconds");
+  }
+
+  @Test
+  void anUnknownGuiTargetIsNamed() {
+    new CommandAdapt().gui(new AdaptationListingHandler.AdaptationList("nothing"), player, false);
+
+    assertThat(console.last()).contains("Unknown GUI target 'adapt:nothing'. Use main, a skill or an adaptation.");
   }
 
   @Test
@@ -261,10 +355,19 @@ class CommandProfileTest {
     console.denied = true;
     orphan("gone:shadow");
 
-    new CommandOrphans().purge("gone", player);
+    new AdaptCommands().execute(console, "adapt", new String[]{"orphans", "purge", "gone", "player=Target"});
 
     assertThat(profile.orphans()).hasSize(1);
     assertThat(console.last()).contains(CommandOrphans.PERMISSION);
+  }
+
+  /** Merges swords with a skill no addon provides, so its line stays stored but cannot take changes. */
+  private void suspendSwords() {
+    SkillPair pair = new SkillPair(SWORDS, Id.of("gone", "shadow"));
+    PlayerSkillLine merged = new PlayerSkillLine();
+    merged.setLine(pair.key());
+    runtime.getData().installMutation(pair, merged, new MutationOrigin(0D, 0D));
+    assertThat(profile.skill(SWORDS).isAvailable()).isFalse();
   }
 
   private void orphan(String key) {

@@ -3,9 +3,9 @@
     "set": "herbalism-wheat",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill herbalism 30 player={actor}",
-      "adapt claim-skill unarmed 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
       "adaptqa demo mutate {actor} herbalism unarmed",
       "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3"
     ],
@@ -67,9 +67,9 @@
     "set": "herbalism-farmland",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill herbalism 30 player={actor}",
-      "adapt claim-skill unarmed 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
       "adaptqa demo mutate {actor} herbalism unarmed",
       "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3"
     ],
@@ -128,9 +128,9 @@
     "set": "arena",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill herbalism 30 player={actor}",
-      "adapt claim-skill unarmed 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
       "adaptqa demo mutate {actor} herbalism unarmed",
       "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3"
     ],

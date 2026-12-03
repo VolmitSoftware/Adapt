@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "On the Bladed Reaver page the Timberfall upgrade is opened and learned at level I, and the knowledge chip drops by its cost."},
   "maxTicks": 700,

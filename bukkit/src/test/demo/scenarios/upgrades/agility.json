@@ -10,9 +10,9 @@
       "pitch": 6
     },
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill agility 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} agility brewing",
       "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3"
     ],
@@ -94,9 +94,9 @@
       "pitch": 6
     },
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill agility 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} agility brewing",
       "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3"
     ],
@@ -177,9 +177,9 @@
     "set": "ledge",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill agility 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} agility brewing",
       "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3"
     ],

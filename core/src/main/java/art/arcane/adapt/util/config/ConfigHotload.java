@@ -121,7 +121,7 @@ public final class ConfigHotload {
       startWatching();
     } else {
       rememberWithoutWatching();
-      AdaptLog.info("Config hotload is off; /adapt reload applies config edits.");
+      AdaptLog.info("Config hotload is off; /adapt config reload applies config edits.");
     }
   }
 
@@ -227,7 +227,7 @@ public final class ConfigHotload {
     } else {
       stopWatching();
       rememberWithoutWatching();
-      AdaptLog.info("Config hotload is off; /adapt reload applies config edits.");
+      AdaptLog.info("Config hotload is off; /adapt config reload applies config edits.");
     }
   }
 

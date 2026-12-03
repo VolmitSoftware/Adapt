@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adaptqa demo learn {actor} adapt:axe/bark_hide 3"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adaptqa demo learn {actor} adapt:axe/bark_hide 3"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "On the Bark Hide page the refund chip shows what an unlearn gives back, two unlearns take the adaptation from level III to I, and the knowledge chip rises with each refund."},
   "maxTicks": 700,

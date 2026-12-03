@@ -78,7 +78,7 @@ public final class DemoProbes {
         return "ADAPT_QA DEMO FIRED " + adaptation + " " + stamp;
     }
 
-    /** Clears every mutation cooldown of the player, which `adapt mutation-reset` keeps, so each take starts ready. */
+    /** Clears every mutation cooldown of the player, which `adapt unmutate all` keeps, so each take starts ready. */
     public String cooldownReset(Player player) {
         readyAt().remove(player.getUniqueId());
         return "ADAPT_QA DEMO COOLDOWN_RESET " + player.getName();

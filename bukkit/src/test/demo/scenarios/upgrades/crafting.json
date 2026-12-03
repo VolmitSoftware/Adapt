@@ -3,9 +3,9 @@
   "set": "crafting-bench",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} crafting ranged",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 5"
   ],
@@ -131,9 +131,9 @@
   "set": "crafting-open",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} crafting ranged",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 5"
   ],
@@ -210,9 +210,9 @@
   "set": "crafting-bench",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} crafting ranged",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 5"
   ],

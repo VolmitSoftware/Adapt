@@ -17,7 +17,7 @@ import java.util.UUID;
  * Each names the client mod as the other way when {@code pack.mentionMod} is on. Chat lines are Adapt markup.
  */
 public final class PackPitch {
-  static final String OFFER_COMMAND = "/adapt pack offer";
+  static final String OFFER_COMMAND = "/adapt pack";
 
   private PackPitch() {
   }

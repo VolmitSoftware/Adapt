@@ -3,6 +3,7 @@ package art.arcane.adapt.command;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.command.Feedback;
+import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -10,6 +11,8 @@ import org.mockito.MockedStatic;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -79,6 +82,47 @@ class CommandTargetExecutorTest {
   }
 
   @Test
+  void aTaskThatThrowsInlineTellsItsSenderOnce() {
+    PlayerRef target = mock(PlayerRef.class);
+    Recipient sender = new Recipient();
+
+    try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks()) {
+      scheduling.when(Tasks::isFoliaThreading).thenReturn(false);
+      scheduling.when(Tasks::isPrimaryThread).thenReturn(true);
+
+      assertThat(CommandTargetExecutor.run(target, () -> {
+        throw new IllegalStateException("boom");
+      }, sender)).isTrue();
+    }
+
+    assertThat(sender.lines).singleElement().satisfies(line -> assertThat(line).contains("The command failed: boom"));
+  }
+
+  @Test
+  void aTaskThatThrowsOnTheEntityThreadTellsItsSenderOnce() {
+    PlayerRef target = mock(PlayerRef.class);
+    Recipient sender = new Recipient();
+    AtomicReference<Runnable> ownerTask = new AtomicReference<>();
+
+    try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks()) {
+      scheduling.when(Tasks::isFoliaThreading).thenReturn(true);
+      scheduling.when(() -> Tasks.runEntity(same(target), any(Runnable.class))).thenAnswer(invocation -> {
+        ownerTask.set(invocation.getArgument(1));
+        return true;
+      });
+
+      assertThat(CommandTargetExecutor.run(target, () -> {
+        throw new IllegalStateException();
+      }, sender)).isTrue();
+      assertThat(sender.lines).isEmpty();
+      ownerTask.get().run();
+    }
+
+    assertThat(sender.lines).singleElement()
+        .satisfies(line -> assertThat(line).contains("The command failed: IllegalStateException"));
+  }
+
+  @Test
   void dispatchesFeedbackBackToAPlayerSenderOwner() {
     PlayerRef owner = mock(PlayerRef.class);
     CommandSource sender = mock(CommandSource.class);
@@ -112,6 +156,45 @@ class CommandTargetExecutorTest {
 
       verify(feedback).send(sender);
       scheduling.verifyNoInteractions();
+    }
+  }
+
+  private static final class Recipient implements CommandSource {
+    private final List<String> lines = new ArrayList<>();
+
+    @Override
+    public String name() {
+      return "Console";
+    }
+
+    @Override
+    public Optional<PlayerRef> player() {
+      return Optional.empty();
+    }
+
+    @Override
+    public boolean hasPermission(String node) {
+      return true;
+    }
+
+    @Override
+    public boolean isOp() {
+      return true;
+    }
+
+    @Override
+    public void sendSection(String sectionText) {
+      lines.add(C.stripColor(sectionText));
+    }
+
+    @Override
+    public void sendLiteral(String plainText) {
+      lines.add(plainText);
+    }
+
+    @Override
+    public void sendMarkup(String markup) {
+      lines.add(C.stripColor(markup));
     }
   }
 }

@@ -3,9 +3,9 @@
   "set": "discovery-cache",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill discovery 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} discovery blocking",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 5"
   ],
@@ -85,9 +85,9 @@
   "set": "arena",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill discovery 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} discovery blocking",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 5"
   ],
@@ -153,9 +153,9 @@
   "set": "arena",
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill discovery 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} discovery blocking",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 5"
   ],

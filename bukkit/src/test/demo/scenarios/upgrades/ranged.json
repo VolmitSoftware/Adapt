@@ -46,9 +46,9 @@
   "maxTicks": 160,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill ranged 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} ranged crafting",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/stormshot 5"
   ],
@@ -109,9 +109,9 @@
   "maxTicks": 200,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill ranged 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} ranged crafting",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/hunters_web 5"
   ],
@@ -191,9 +191,9 @@
   "maxTicks": 200,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill ranged 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} ranged crafting",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/trueflight 5"
   ],

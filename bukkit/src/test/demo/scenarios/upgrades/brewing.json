@@ -4,9 +4,9 @@
     "level": 3,
     "povCapture": true,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
-      "adapt claim-skill swords 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adapt set skill swords 30 player={actor}",
       "adaptqa demo mutate {actor} brewing swords",
       "adaptqa demo learn {actor} adapt:brewing/upgrade/master_distiller 3"
     ],
@@ -229,9 +229,9 @@
     "level": 3,
     "povCapture": true,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
-      "adapt claim-skill swords 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adapt set skill swords 30 player={actor}",
       "adaptqa demo mutate {actor} brewing swords",
       "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3"
     ],
@@ -445,9 +445,9 @@
     "set": "arena",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
-      "adapt claim-skill swords 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adapt set skill swords 30 player={actor}",
       "adaptqa demo mutate {actor} brewing swords",
       "adaptqa demo learn {actor} adapt:brewing/upgrade/witchs_shelf 3"
     ],

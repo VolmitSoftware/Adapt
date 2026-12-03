@@ -38,7 +38,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class CommandDefaultTest extends AdaptTestBase {
+class CommandConfigTest extends AdaptTestBase {
   private Field configField;
   private AdaptConfig previousConfig;
   private CommandSource sender;
@@ -73,7 +73,6 @@ class CommandDefaultTest extends AdaptTestBase {
     when(registry.hotReloadAdaptationConfig(any(Id.class))).thenAnswer(invocation -> hotReloadAdaptation(invocation.getArgument(0)));
 
     sender = mock(CommandSource.class);
-    when(sender.hasPermission("adapt.configurator")).thenReturn(true);
     CommandContext.touch(sender);
   }
 
@@ -88,7 +87,7 @@ class CommandDefaultTest extends AdaptTestBase {
   void allArchivesEveryConfigThenRecreatesItWithDefaults() throws IOException {
     customizeEverything();
 
-    new CommandDefault().all();
+    reset("all");
 
     assertThat(archived("adapt.toml")).contains("welcomeMessage = false");
     assertThat(archived("skills/adapt/mining.toml")).contains("reward = 77");
@@ -123,7 +122,7 @@ class CommandDefaultTest extends AdaptTestBase {
     Files.writeString(file("adaptations/adapt/mining-broken.toml"), "enabled = true\nretainedValue = 9\n");
     assertThat(ComponentHost.of(broken).reloadConfigFromDisk(false)).isTrue();
 
-    new CommandDefault().all();
+    reset("all");
 
     assertThat(archived("adaptations/adapt/mining-broken.toml")).contains("retainedValue = 9");
     assertThat(live("adaptations/adapt/mining-broken.toml")).contains("retainedValue = 9");
@@ -147,7 +146,7 @@ class CommandDefaultTest extends AdaptTestBase {
   void skillResetRecreatesOnlyThatSkillConfigWithDefaults() throws IOException {
     customizeEverything();
 
-    new CommandDefault().skill(new AdaptationListingHandler.SkillProvider("mining"));
+    reset("mining");
 
     assertThat(live("skills/adapt/mining.toml")).contains("reward = 10");
     assertThat(mining.getConfig().reward).isEqualTo(10D);
@@ -161,7 +160,7 @@ class CommandDefaultTest extends AdaptTestBase {
   void adaptationResetRecreatesOnlyThatAdaptationConfigWithDefaults() throws IOException {
     customizeEverything();
 
-    new CommandDefault().adaptation(new AdaptationListingHandler.AdaptationProvider("mining-vein-miner"));
+    reset("mining-vein-miner");
 
     assertThat(live("adaptations/adapt/mining-vein-miner.toml")).contains("retainedValue = 3");
     assertThat(veinMiner.getConfig().retainedValue).isEqualTo(3);
@@ -179,11 +178,37 @@ class CommandDefaultTest extends AdaptTestBase {
     Files.writeString(file("adaptations/adapt/mining-broken.toml"), "enabled = true\nretainedValue = 9\n");
     assertThat(ComponentHost.of(broken).reloadConfigFromDisk(false)).isTrue();
 
-    new CommandDefault().adaptation(new AdaptationListingHandler.AdaptationProvider("mining-broken"));
+    reset("mining-broken");
 
     assertThat(live("adaptations/adapt/mining-broken.toml")).contains("retainedValue = 9");
     assertThat(messages()).singleElement()
         .satisfies(message -> assertThat(message).contains("Failed").contains("mining-broken"));
+  }
+
+  @Test
+  void aSkillIdResetsThatSkill() throws IOException {
+    customizeEverything();
+
+    reset("adapt:fishing");
+
+    assertThat(live("skills/adapt/fishing.toml")).contains("reward = 10");
+    assertThat(live("skills/adapt/mining.toml")).contains("reward = 77");
+    assertThat(messages()).singleElement().satisfies(message -> assertThat(message).contains("Reset config for skill adapt:fishing"));
+  }
+
+  @Test
+  void anUnknownTargetIsNamedAndNothingIsReset() throws IOException {
+    customizeEverything();
+
+    reset("nothing");
+
+    assertThat(live("skills/adapt/mining.toml")).contains("reward = 77");
+    assertThat(live("adaptations/adapt/mining-vein-miner.toml")).contains("retainedValue = 9");
+    assertThat(messages()).singleElement().satisfies(message -> assertThat(message).contains("Unknown skill or adaptation: adapt:nothing."));
+  }
+
+  private static void reset(String target) {
+    new CommandConfig().reset(new AdaptationListingHandler.ConfigTarget(target));
   }
 
   private void customizeEverything() throws IOException {

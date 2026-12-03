@@ -432,7 +432,7 @@ def native_hud(context: Context) -> None:
     except (AssertionError, RuntimeError, TimeoutError):
         xp = native_hud_model(context.session.state()).get('xp', [])
     context.check('digging puts an xp line on the native HUD', bool(xp), xp)
-    admin(context, f'adapt claim-skill skillTarget=agility level=30 player={PLAYER}')
+    admin(context, f'adapt set skill skill=agility level=30 player={PLAYER}')
     try:
         toasts: list = native_hud_model(context.session.wait(lambda state: bool(native_hud_model(state).get('toasts')),
                                                              'native HUD toast', 10))['toasts']
@@ -456,7 +456,7 @@ def skills(context: Context) -> None:
 def skill_pages(context: Context) -> None:
     require_pages(context)
     for skill in SKILL_PAGES:
-        found: dict = open_menu(context, f'adapt gui target=skill:{skill}', skill)
+        found: dict = open_menu(context, f'adapt gui target={skill}', skill)
         check_look(context, skill, found)
         context.shot(skill)
 
@@ -464,8 +464,8 @@ def skill_pages(context: Context) -> None:
 def mutated_page(context: Context) -> None:
     require_pages(context)
     # A pair of its own: the mutate scenario may already have merged Chronos and Hunter.
-    admin(context, f'adapt claim-skill skillTarget=herbalism level=60 player={PLAYER}')
-    admin(context, f'adapt claim-skill skillTarget=agility level=60 player={PLAYER}')
+    admin(context, f'adapt set skill skill=herbalism level=60 player={PLAYER}')
+    admin(context, f'adapt set skill skill=agility level=60 player={PLAYER}')
     close(context)
     context.session.command('adapt mutate lead=herbalism partner=agility')
     time.sleep(2.0)
@@ -481,7 +481,7 @@ def mutated_page(context: Context) -> None:
 
 def adaptation_recipes(context: Context) -> None:
     require_pages(context)
-    found: dict = open_menu(context, f'adapt gui target=adaptation:{RECIPE_ADAPTATION}', 'recipes')
+    found: dict = open_menu(context, f'adapt gui target={RECIPE_ADAPTATION}', 'recipes')
     check_look(context, 'adaptation with recipes', found)
     if context.pack_loaded:
         tab: dict | None = layout_control(found, 'adaptation.levels', 'foot.tabs', 1)
@@ -494,7 +494,7 @@ def adaptation_recipes(context: Context) -> None:
 
 def adaptation_preferences(context: Context) -> None:
     require_pages(context)
-    found: dict = open_menu(context, f'adapt gui target=adaptation:{PREFERENCE_ADAPTATION}', 'preferences')
+    found: dict = open_menu(context, f'adapt gui target={PREFERENCE_ADAPTATION}', 'preferences')
     check_look(context, 'adaptation with preferences', found)
     context.shot('page')
 
@@ -502,8 +502,8 @@ def adaptation_preferences(context: Context) -> None:
 def mutate_arm_confirm(context: Context) -> None:
     require_pages(context)
     require(context.pack_loaded, 'seal arming is a pack page behaviour')
-    admin(context, f'adapt claim-skill skillTarget=chronos level=60 player={PLAYER}')
-    admin(context, f'adapt claim-skill skillTarget=hunter level=60 player={PLAYER}')
+    admin(context, f'adapt set skill skill=chronos level=60 player={PLAYER}')
+    admin(context, f'adapt set skill skill=hunter level=60 player={PLAYER}')
     found: dict = open_menu(context, 'adapt mutate', 'mutate')
     check_look(context, 'mutate', found, chest=True)
     context.shot('pick')
@@ -531,8 +531,8 @@ def mutate_chest(context: Context) -> None:
     mutated skill."""
     require(context.features.adapt, 'server has no Adapt jar')
     require(not context.pack_loaded, 'a pack viewer gets the book Mutate page')
-    admin(context, f'adapt claim-skill skillTarget=chronos level=60 player={PLAYER}')
-    admin(context, f'adapt claim-skill skillTarget=hunter level=60 player={PLAYER}')
+    admin(context, f'adapt set skill skill=chronos level=60 player={PLAYER}')
+    admin(context, f'adapt set skill skill=hunter level=60 player={PLAYER}')
     found: dict = open_menu(context, 'adapt mutate', 'mutate-leads')
     context.shot('leads')
     found = choose_pair(context, found, 'Chronos', 'Hunter')
@@ -580,7 +580,7 @@ def named_card(found: dict | None, name: str) -> dict | None:
 
 def ledger_config(context: Context) -> None:
     require_pages(context)
-    found: dict = open_menu(context, 'adapt configure', 'config')
+    found: dict = open_menu(context, 'adapt config edit', 'config')
     context.shot('page')
     if not context.pack_loaded:
         check_look(context, 'config ledger', found)
@@ -594,7 +594,7 @@ def ledger_config(context: Context) -> None:
 
 def page_turn(context: Context) -> None:
     require_pages(context)
-    found: dict = open_menu(context, 'adapt gui target=skill:herbalism', 'herbalism')
+    found: dict = open_menu(context, 'adapt gui target=herbalism', 'herbalism')
     turn: dict | None = layout_control(found, 'skill', 'foot.next') if context.pack_loaded else named(found, NEXT_PAGE)
     require(turn is not None, 'herbalism page has no next-page control')
     before: str = json.dumps(summary(found)['slots'])
@@ -648,10 +648,10 @@ def click_confirmed(context: Context, entry: dict, button: str = 'left', mods: l
 
 def learn_unlearn(context: Context) -> None:
     require_pages(context)
-    admin(context, f'adapt claim-skill skillTarget=herbalism level=40 player={PLAYER}')
+    admin(context, f'adapt set skill skill=herbalism level=40 player={PLAYER}')
     time.sleep(1.0)
     before: int = power_used(context)
-    found: dict = open_menu(context, f'adapt gui target=adaptation:{RECIPE_ADAPTATION}', 'adaptation')
+    found: dict = open_menu(context, f'adapt gui target={RECIPE_ADAPTATION}', 'adaptation')
     learn: dict | None = level_control(found, LEARN)
     require(learn is not None, 'adaptation page has no learn control')
     context.shot('before')
@@ -665,7 +665,7 @@ def learn_unlearn(context: Context) -> None:
     learned: int = power_used(context)
     context.check('learning by click raised the power in use', learned > before, {'before': before, 'after': learned})
     require(not permanent, 'learning is permanent in this server config, so there is nothing to unlearn')
-    found = open_menu(context, f'adapt gui target=adaptation:{RECIPE_ADAPTATION}', 'adaptation')
+    found = open_menu(context, f'adapt gui target={RECIPE_ADAPTATION}', 'adaptation')
     unlearn: dict | None = named(found, UNLEARN)
     if unlearn is not None:
         click_confirmed(context, unlearn)
@@ -683,7 +683,7 @@ def toast(context: Context) -> None:
     require_pages(context)
     close(context)
     context.session.clear_events()
-    admin(context, f'adapt claim-skill skillTarget=chronos level=70 player={PLAYER}')
+    admin(context, f'adapt set skill skill=chronos level=70 player={PLAYER}')
     wanted: Callable[[dict], bool] = ((lambda state: bool(state['events']['toasts'])) if context.pack_loaded
                                       else (lambda state: bool(state['events']['toasts'] or state['events']['actionbar'])))
     try:
@@ -705,7 +705,7 @@ def hud_strip(context: Context) -> None:
     require(context.features.hud, 'server Adapt jar has no pack HUD (art.arcane.adapt.pack.hud)')
     close(context)
     context.session.clear_events()
-    admin(context, f'adapt claim-skill skillTarget=herbalism level=75 player={PLAYER}')
+    admin(context, f'adapt set skill skill=herbalism level=75 player={PLAYER}')
     events: dict = context.session.wait(lambda state: bool(state['events']['actionbar']), 'action bar', 15)['events']
     context.shot('hud', settle=0.2)
     context.record('action bar', 'info', events['actionbar'][-3:])
@@ -823,7 +823,7 @@ def animation(context: Context) -> None:
     require(context.pack_loaded, 'page animation is a pack feature')
     close(context)
     context.session.rcon(f'tp {PLAYER} ~ ~ ~ 0 90')
-    found: dict = open_menu(context, 'adapt gui target=skill:herbalism', 'herbalism')
+    found: dict = open_menu(context, 'adapt gui target=herbalism', 'herbalism')
     check_look(context, 'herbalism', found)
     capture_motion(context, 'herbalism', found)
 

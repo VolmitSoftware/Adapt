@@ -40,9 +40,10 @@ class OrbRuntimeReadinessTest extends AdaptTestBase {
     when(server.getOnlineAdaptPlayer(playerId)).thenReturn(adaptPlayer);
     when(adaptPlayer.isRuntimeReady()).thenReturn(false);
 
-    boolean applied = new ExperienceOrb.Data("pickaxe", 25D).apply(player);
+    OrbUse use = new ExperienceOrb.Data("pickaxe", 25D).apply(player);
 
-    assertThat(applied).isFalse();
+    assertThat(use.ready()).isFalse();
+    assertThat(use.consumed()).isFalse();
     verify(adaptPlayer, never()).getSkillLine("pickaxe");
   }
 
@@ -58,9 +59,11 @@ class OrbRuntimeReadinessTest extends AdaptTestBase {
     PlayerData data = new PlayerData();
     when(adaptPlayer.getData()).thenReturn(data);
 
-    boolean applied = new ExperienceOrb.Data("pickaxe", 25D).apply(player);
+    OrbUse use = new ExperienceOrb.Data("pickaxe", 25D).apply(player);
 
-    assertThat(applied).isTrue();
+    assertThat(use.consumed()).isTrue();
+    assertThat(use.granted()).containsExactly("pickaxe");
+    assertThat(use.skipped()).isEmpty();
     verify(skillLine).award(notifier,
         XpAward.consumable(25D, "consumable:experience-orb"), 25D, data.getXpEarnings());
   }
@@ -72,9 +75,10 @@ class OrbRuntimeReadinessTest extends AdaptTestBase {
     when(adaptPlayer.isRuntimeReady()).thenReturn(true);
     when(adaptPlayer.getPlayer()).thenReturn(replacement);
 
-    boolean applied = new ExperienceOrb.Data("pickaxe", 25D).apply(player);
+    OrbUse use = new ExperienceOrb.Data("pickaxe", 25D).apply(player);
 
-    assertThat(applied).isFalse();
+    assertThat(use.ready()).isFalse();
+    assertThat(use.consumed()).isFalse();
     verify(adaptPlayer, never()).getSkillLine("pickaxe");
   }
 
@@ -83,9 +87,10 @@ class OrbRuntimeReadinessTest extends AdaptTestBase {
     when(server.getOnlineAdaptPlayer(playerId)).thenReturn(adaptPlayer);
     when(adaptPlayer.isRuntimeReady()).thenReturn(false);
 
-    boolean applied = new KnowledgeOrb.Data("pickaxe", 4).apply(player);
+    OrbUse use = new KnowledgeOrb.Data("pickaxe", 4).apply(player);
 
-    assertThat(applied).isFalse();
+    assertThat(use.ready()).isFalse();
+    assertThat(use.consumed()).isFalse();
     verify(adaptPlayer, never()).getSkillLine("pickaxe");
   }
 
@@ -97,9 +102,10 @@ class OrbRuntimeReadinessTest extends AdaptTestBase {
     when(adaptPlayer.getPlayer()).thenReturn(player);
     when(adaptPlayer.getSkillLine("adapt:pickaxe")).thenReturn(skillLine);
 
-    boolean applied = new KnowledgeOrb.Data("pickaxe", 4).apply(player);
+    OrbUse use = new KnowledgeOrb.Data("pickaxe", 4).apply(player);
 
-    assertThat(applied).isTrue();
+    assertThat(use.consumed()).isTrue();
+    assertThat(use.granted()).containsExactly("pickaxe");
     verify(skillLine).grantKnowledge(4);
   }
 }

@@ -36,15 +36,14 @@ import static org.mockito.Mockito.doAnswer;
 
 class AdaptCommandTreeTest extends AdaptTestBase {
   private static final List<String> COMMANDS = List.of(
-      "boost", "claim-adaptation", "claim-skill", "client", "determine", "effects", "experience", "give", "global-boost", "gui", "knowledge", "mutate", "mutation-reset", "theme", "unmutate",
-      "language", "version", "configure", "reload",
+      "boost", "effects", "give", "gui", "mutate", "theme", "unmutate", "language", "version", "pack", "reset",
+      "set skill", "set adaptation", "add xp", "add knowledge", "orb xp", "orb knowledge",
+      "config edit", "config reload", "config reset",
       "clear adaptations", "clear all", "clear discoveries", "clear knowledge", "clear stats", "clear xp",
-      "debug dump", "debug mode", "debug pap", "debug particle", "debug perf", "debug psp", "debug sound", "debug verbose", "debug version",
-      "default adaptation", "default all", "default skill",
+      "debug adaptation-permissions", "debug client", "debug dump", "debug mode", "debug particle", "debug perf",
+      "debug skill-permissions", "debug sound", "debug verbose",
       "golem list", "golem release", "golem returns", "golem roster", "golem wake",
-      "pack offer",
-      "orphans list", "orphans purge", "orphans refund",
-      "reset confirm");
+      "orphans list", "orphans purge", "orphans refund");
 
   @BeforeEach
   void installGolemCommands() {
@@ -76,7 +75,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
     List<String> found = new ArrayList<>();
     collect(engine.getRoot(), "", found);
 
-    assertThat(found).containsExactlyInAnyOrderElementsOf(COMMANDS.stream().filter((String command) -> !command.startsWith("pack ")).toList());
+    assertThat(found).containsExactlyInAnyOrderElementsOf(COMMANDS.stream().filter((String command) -> !command.equals("pack")).toList());
     assertThat(found).noneMatch((String command) -> command.startsWith("pack"));
   }
 
@@ -84,8 +83,6 @@ class AdaptCommandTreeTest extends AdaptTestBase {
   void aliasesRouteLikeOnBukkit() {
     DirectorRuntimeEngine engine = new AdaptCommands().engine();
 
-    assertThat(path(engine.route(DirectorInvocation.pretokenized(new Console(), "adapt", List.of("config"))).node())).isEqualTo("configure");
-    assertThat(path(engine.route(DirectorInvocation.pretokenized(new Console(), "adapt", List.of("cfg"))).node())).isEqualTo("configure");
     assertThat(path(engine.route(DirectorInvocation.pretokenized(new Console(), "adapt", List.of("dev", "verbose"))).node())).isEqualTo("debug verbose");
   }
 
@@ -109,7 +106,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
 
     new AdaptCommands().execute(source, "adapt", new String[]{"debug", "verbose"});
     new AdaptCommands().execute(source, "adapt", new String[]{"debug", "dump"});
-    new AdaptCommands().execute(source, "adapt", new String[]{"debug", "version"});
+    new AdaptCommands().execute(source, "adapt", new String[]{"version"});
 
     assertThat(source.sections).hasSize(3);
     assertThat(source.sections.get(0)).contains("adapt.idontknowwhatimdoingiswear");
@@ -135,7 +132,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
     }).when(scheduler).runGlobal(any(Runnable.class), anyLong());
 
     for (String[] command : List.of(new String[]{"mutate"}, new String[]{"mutate", "axes"}, new String[]{"effects", "enabled=false"},
-        new String[]{"pack", "offer"}, new String[]{"golem", "roster"})) {
+        new String[]{"pack"}, new String[]{"golem", "roster"})) {
       new AdaptCommands().execute(player, "adapt", command);
     }
 
@@ -146,25 +143,25 @@ class AdaptCommandTreeTest extends AdaptTestBase {
   @Test
   void operatorCommandsStayRefusedToAPlayer() {
     Map<String, String> refusals = Map.ofEntries(
-        Map.entry("boost", "adapt.boost"),
-        Map.entry("global-boost", "adapt.boost.global"),
-        Map.entry("client", "adapt.debug"),
+        Map.entry("boost 10 2", "adapt.boost"),
+        Map.entry("debug client", "adapt.debug"),
         Map.entry("gui", "adapt.gui"),
-        Map.entry("experience swords", "adapt.cheatitem"),
-        Map.entry("knowledge swords", "adapt.cheatitem"),
+        Map.entry("orb xp swords", "adapt.cheatitem"),
+        Map.entry("orb knowledge swords", "adapt.cheatitem"),
         Map.entry("give all", "adapt.give"),
-        Map.entry("claim-skill swords 5", "adapt.determine"),
-        Map.entry("claim-adaptation sword/poison_blade 1", "adapt.determine"),
-        Map.entry("unmutate Viewer swords", "adapt.mutate.reset"),
-        Map.entry("mutation-reset", "adapt.mutate.reset"),
-        Map.entry("configure", "adapt.configurator"),
-        Map.entry("reload", "adapt.configurator"),
-        Map.entry("default all", "adapt.configurator"),
+        Map.entry("set skill swords 5", "adapt.determine"),
+        Map.entry("set adaptation sword/poison_blade 1", "adapt.determine"),
+        Map.entry("add xp swords 5", "adapt.determine"),
+        Map.entry("add knowledge swords 5", "adapt.determine"),
+        Map.entry("unmutate all", "adapt.mutate.reset"),
+        Map.entry("config edit", "adapt.configurator"),
+        Map.entry("config reload", "adapt.configurator"),
+        Map.entry("config reset all", "adapt.configurator"),
         Map.entry("clear all", "adapt.clear"),
-        Map.entry("reset confirm", "adapt.clear"),
+        Map.entry("reset", "adapt.clear"),
         Map.entry("orphans list *", "adapt.orphans"),
         Map.entry("debug mode", "adapt.debug"),
-        Map.entry("debug version", AdaptCommands.ROOT_PERMISSION),
+        Map.entry("version", AdaptCommands.ROOT_PERMISSION),
         Map.entry("golem list", "adapt.golemancy.admin"));
 
     for (Map.Entry<String, String> refusal : refusals.entrySet()) {
@@ -229,10 +226,10 @@ class AdaptCommandTreeTest extends AdaptTestBase {
   }
 
   @Test
-  void aCommandChecksItsOwnPermissionNode() {
-    RecordingSource source = new RecordingSource(Set.of(AdaptCommands.ROOT_PERMISSION), Optional.empty());
+  void aGlobalBoostNeedsTheGlobalNode() {
+    RecordingSource source = new RecordingSource(Set.of(AdaptCommands.ROOT_PERMISSION, "adapt.boost"), Optional.empty());
 
-    new AdaptCommands().execute(source, "adapt", new String[]{"global-boost", "seconds=10", "multiplier=2"});
+    new AdaptCommands().execute(source, "adapt", new String[]{"boost", "10", "2", "global=true"});
 
     assertThat(source.sections).singleElement().satisfies(line -> assertThat(line).contains("adapt.boost.global"));
   }
@@ -254,8 +251,8 @@ class AdaptCommandTreeTest extends AdaptTestBase {
     List<String> root = new AdaptCommands().complete(source, "adapt", new String[]{""});
     List<String> debug = new AdaptCommands().complete(source, "adapt", new String[]{"debug", "ver"});
 
-    assertThat(root).contains("boost", "clear", "debug", "golem", "reset").doesNotContain("version");
-    assertThat(debug).contains("verbose", "version");
+    assertThat(root).contains("boost", "clear", "debug", "golem", "reset", "version");
+    assertThat(debug).contains("verbose").doesNotContain("version");
   }
 
   private static void collect(DirectorRuntimeNode node, String prefix, List<String> found) {

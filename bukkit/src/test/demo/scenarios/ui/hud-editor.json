@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}"],
+  "grants": ["adapt unmutate all player={actor}"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "The HUD editor opens over the world with sample widgets; the skill tracker is dragged across the screen, snaps to the centre guide, is scaled from its corner, and every edit is then undone."},
   "maxTicks": 800,

@@ -2,12 +2,12 @@
  "set": "arena",
  "level": 0,
  "grants": [
-  "adapt mutation-reset player={actor}",
+  "adapt unmutate all player={actor}",
   "adapt clear knowledge player={actor}",
-  "adapt claim-skill axes 0 player={actor}",
-  "adapt claim-skill axes 30 player={actor}",
-  "adapt claim-skill swords 0 player={actor}",
-  "adapt claim-skill swords 30 player={actor}",
+  "adapt set skill axes 0 player={actor}",
+  "adapt set skill axes 30 player={actor}",
+  "adapt set skill swords 0 player={actor}",
+  "adapt set skill swords 30 player={actor}",
   "adaptqa demo mutate {actor} axes swords"
  ],
  "prelude": [

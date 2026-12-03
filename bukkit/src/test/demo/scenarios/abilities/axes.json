@@ -53,10 +53,10 @@
    "visual": "A Ground Smash landed out of a long fall takes in the speed behind it. It deals more damage and throws the cows well forward instead of straight up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} axes agility",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/agility/first 3",
@@ -129,10 +129,10 @@
    "visual": "A thrown axe that sticks in a wall far ahead pulls you across the gap to it, and the axe comes back to your hand."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} axes agility",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/agility/second 3",
@@ -238,10 +238,10 @@
    "visual": "Three axe hits stack Sunder on the zombie. The fourth hit sets you running at top speed for a few seconds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} axes agility",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/agility/third 3",
@@ -392,10 +392,10 @@
    "visual": "You set three stone blocks on the floor, step back and throw the axe at one. The whole cluster breaks and the stone returns to your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} axes architect",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/architect/second 3",
@@ -466,10 +466,10 @@
    "visual": "Felling the tree with a sneaking axe swing lays a bridge of logs across the trench ahead of the stump."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} axes architect",
    "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/architect/third 3",
@@ -591,10 +591,10 @@
    "visual": "Three axe hits with a shield in the off hand build Guard stacks. The next Ground Smash spends them and lands noticeably harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} axes blocking",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/blocking/first 3",
@@ -763,10 +763,10 @@
    "visual": "With Bark Hide stacked, blocking hits on the shield spends a stack each and the shield loses no durability."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} axes blocking",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/blocking/second 3",
@@ -889,10 +889,10 @@
    "visual": "You throw an axe at a husk, raise the shield, the axe bounces back into your hand, and the catch cuts the cooldown so a second throw goes out right away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} axes blocking",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/blocking/third 3",
@@ -965,10 +965,10 @@
    "visual": "Throwing the axe with a splash potion in the off hand sends the flask along with it. The potion bursts where the axe lands."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} axes brewing",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/brewing/first 3",
@@ -1161,10 +1161,10 @@
    "visual": "Chopping logs with an empty bottle in your off hand fills it with sap. After eight logs it becomes a Bottled Absorption potion."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} axes brewing",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/brewing/second 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/brewing/second"
@@ -1273,10 +1273,10 @@
    "visual": "Axe hits on a zombie that carries Sunder stacks shorten the good potion effects it is running on."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} axes brewing",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/brewing/third 3",
@@ -1356,10 +1356,10 @@
    "visual": "A Ground Smash throws the cows up and each one hangs frozen in the air at the top of its arc before dropping."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} axes chronos",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/chronos/first 3",
@@ -1440,10 +1440,10 @@
    "visual": "One thrown axe lands several slowness stacks at once and roots the husk where it stands."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} axes chronos",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/chronos/second 3",
@@ -1533,10 +1533,10 @@
    "visual": "A hit that breaks your last Bark Hide stack is partly pushed off as Borrowed Time debt and paid back in small pulses."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} axes chronos",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 3",
@@ -1682,10 +1682,10 @@
    "visual": "After five Sunder stacks, further axe hits knock pieces of armor off the zombie. They break apart into materials on the ground."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} axes crafting",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/crafting/first 3",
@@ -1757,10 +1757,10 @@
    "visual": "A sneaking axe swing fells the tree and the logs land in your inventory as planks, with a few sticks among them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} axes crafting",
    "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/crafting/second 3",
@@ -1951,10 +1951,10 @@
    "visual": "Two axes combined at the crafting grid make a tinkered axe. Once Sunder is capped its hits strip even more armor off the zombie."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} axes crafting",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/crafting/third 3",
@@ -2027,10 +2027,10 @@
    "visual": "Felling a tree lights up the chests and spawners in range around the stump, so they show through the ground and trees."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} axes discovery",
    "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/discovery/first 3",
@@ -2109,10 +2109,10 @@
    "visual": "A thrown axe that strikes a creature puts a readout of it on your action bar for several seconds: its name, health, armor and which way it lies."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} axes discovery",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/discovery/second 3",
@@ -2213,10 +2213,10 @@
    "visual": "Walking under a tree builds up armor from the logs and leaves around you. You carry more armor the denser the wood is."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} axes discovery",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/discovery/third 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/discovery/third"
@@ -2308,10 +2308,10 @@
    "visual": "Throwing the axe with an enchanted book in your off hand lends it the book's weapon enchantments. The husk it hits catches fire and takes extra damage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} axes enchanting",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/enchanting/first 3",
@@ -2502,10 +2502,10 @@
    "visual": "Axe hits on a target with Protection armor shave off part of the enchantment for every Sunder stack on it, so the armored zombie takes visibly more than Protection alone allows."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} axes enchanting",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/enchanting/second 3",
@@ -2635,10 +2635,10 @@
    "visual": "A soul-linked axe with two durability left would break on the throw; it leaves the hand, lands in the stone, and flies back two seconds later with one durability."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} axes enchanting",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 3",
@@ -2715,10 +2715,10 @@
    "visual": "Felling a tree also pulls up the soil beneath the stump and puts it in your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} axes excavation",
    "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/excavation/first 3",
@@ -2809,10 +2809,10 @@
    "visual": "A Ground Smash that lands on soft ground sinks everything it hits into the earth, leaving it stuck for a moment."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} axes excavation",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/excavation/second 3",
@@ -2884,10 +2884,10 @@
    "visual": "Digging dirt with an axe speeds you up like a shovel would: the dirt comes apart almost as soon as you start."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} axes excavation",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/excavation/third 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/excavation/third"
@@ -2974,10 +2974,10 @@
    "visual": "Your Ground Smash is echoed by your iron golem, which slams the ground at its own feet and hits what stands near it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} axes golemancy",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
@@ -3049,10 +3049,10 @@
    "visual": "With your inventory full, the log you chop is carried over to your gatherer golem instead of dropping at the stump."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} axes golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/golemancy/second 3",
@@ -3183,10 +3183,10 @@
    "visual": "Every log you chop wraps your iron golem in a little more bark: it carries its own absorption hearts after the work."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} axes golemancy",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/golemancy/third 3",
@@ -3379,10 +3379,10 @@
    "visual": "Cutting leaves with the axe composts them. Every eighth leaf turns into a bone meal that lands in your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} axes herbalism",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/herbalism/second 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/herbalism/second"
@@ -3447,10 +3447,10 @@
    "visual": "A single axe swing sweeps the berry bushes in front of you. They are picked in one pass and grow back from the first stage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} axes herbalism",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/herbalism/third 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/herbalism/third"
@@ -3607,10 +3607,10 @@
    "visual": "A thrown axe marks the creature it strikes. Your next axe hit on that creature is stronger than the same hit on one you did not mark."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} axes hunter",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/hunter/first 3",
@@ -3709,10 +3709,10 @@
    "visual": "A hit on the player puts Hunter's Heights on them; the Ground Smash landed from the leap that follows is wider and harder and reaches a cow well outside the normal smash."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} axes hunter",
    "adaptqa demo learn {actor} adapt:hunter/jumpboost 3",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
@@ -3827,10 +3827,10 @@
    "visual": "The first axe hit marks the badly hurt zombie in the sweep. Your second hit wounds the marked one further than the healthy zombie beside it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} axes hunter",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
@@ -3910,10 +3910,10 @@
    "visual": "A thrown axe that sticks in the wall rebounds into the nearest creature around it and knocks it back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} axes kinetics",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/kinetics/first 3",
@@ -3994,10 +3994,10 @@
    "visual": "Crouching on the way down speeds the fall up. The longer the dive, the wider and harder the smash that lands."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} axes kinetics",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/kinetics/second 3",
@@ -4125,10 +4125,10 @@
    "visual": "Each log you chop builds bark. While the bark lasts you are harder to shove: knockback resistance rises with the stacks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} axes kinetics",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/kinetics/third 3",
@@ -4196,10 +4196,10 @@
    "visual": "A sneaking axe swing fells a whole crimson fungus, stems and cap. Each stem you take leaves you with a little Fire Resistance."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} axes nether",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
@@ -4301,10 +4301,10 @@
    "visual": "A Ground Smash landed on nether ground sets everything it hits on fire. On soul sand it slows them too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} axes nether",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/nether/second 3",
@@ -4395,10 +4395,10 @@
    "visual": "With bark stacked, blasts and fireballs hit you much softer. The bark takes the force and you walk away with most of your health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} axes nether",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/nether/third 3",
@@ -4480,10 +4480,10 @@
    "visual": "A Ground Smash landed on stone cracks the floor around you and quarries it away. The harder the floor breaks, the harder the smash hits."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} axes pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/pickaxe/first 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/pickaxe/first"
@@ -4550,10 +4550,10 @@
    "visual": "A thrown axe that lands in ore splits the vein and brings the smelted metal back to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} axes pickaxe",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/pickaxe/second 3",
@@ -4638,10 +4638,10 @@
    "visual": "A swing that cuts through a group hardens you like stone. Resistance builds as the axe bites into several creatures at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} axes pickaxe",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/pickaxe/third 3",
@@ -4720,10 +4720,10 @@
    "visual": "The thrown axe flies faster. When it hits, it carries on through the creature and strikes the next one behind it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} axes ranged",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/ranged/first 3",
@@ -4801,10 +4801,10 @@
    "visual": "Throwing the axe while you are in the air kicks you backward, the way a lunging shot does."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} axes ranged",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/ranged/second 3",
@@ -4889,10 +4889,10 @@
    "visual": "Hitting a floating creature with the axe slams it into the ground: the levitation ends at once and the fall damages it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} axes ranged",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/ranged/third 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/ranged/third"
@@ -4959,10 +4959,10 @@
    "visual": "A thrown axe that strikes a creature comes straight back to your hand and drags the creature in after it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} axes rift",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/rift/first 3",
@@ -5037,10 +5037,10 @@
    "visual": "A right click in the air at a distant tree takes its top log from where you stand, and the log lands in your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} axes rift",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/rift/second 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/rift/second"
@@ -5131,10 +5131,10 @@
    "visual": "Hitting a creature that holds its shield up splits the guard and blinks it a few blocks away from you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} axes rift",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/rift/third 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/rift/third"
@@ -5278,10 +5278,10 @@
    "visual": "In a thunderstorm the actor throws an axe at a husk and lightning strikes where it hits."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} axes seaborne",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
@@ -5433,10 +5433,10 @@
    "visual": "The actor swims down a flooded trench, Hydro Jets into a zombie with an axe, and the swing cleaves all the way around, cutting the zombie beside the lane too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} axes seaborne",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/seaborne/second 3",
@@ -5574,10 +5574,10 @@
    "visual": "Standing in water, the actor takes a hit that pauses Tidal Ward, chops logs anyway, and each log adds a heart of ward."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} axes seaborne",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/seaborne/third 3",
@@ -5686,10 +5686,10 @@
    "visual": "A thrown axe at a creature that has its back to you hits for more than twice the usual damage, comes straight back when it kills, and can be thrown again at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} axes stealth",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/stealth/first 3",
@@ -5766,10 +5766,10 @@
    "visual": "Cutting a leaf while sneaking drops a curtain of leaves around you. You turn invisible and nearby creatures lose track of you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} axes stealth",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/stealth/second 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/stealth/second"
@@ -5872,10 +5872,10 @@
    "visual": "A creature that has just spotted you takes a thrown axe, goes blind and you fade out of its sight for a few seconds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} axes stealth",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/stealth/third 3",
@@ -5960,10 +5960,10 @@
    "visual": "One axe swing leaves the creatures beside the target bleeding. They keep losing health for a few seconds after the blade has passed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} axes swords",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/first 3",
@@ -6074,10 +6074,10 @@
    "visual": "Block a hit, then strike back at once: the counter lands harder and shreds the zombie's armor in a single blow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} axes swords",
    "adaptqa demo learn {actor} adapt:sword/riposte_window 5",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
@@ -6176,10 +6176,10 @@
    "visual": "Each axe hit in a chain makes the next swing come faster. The attack speed climbs with every hit that lands."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} axes swords",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/third 3",
    "adaptqa demo trace {actor} adapt:mutated/axes/adapt/swords/third"
@@ -6273,10 +6273,10 @@
    "visual": "A thrown axe that lands far off is fetched by your wolf. It races out to the axe and carries it back to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} axes taming",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/taming/first 3",
@@ -6359,10 +6359,10 @@
    "visual": "Your Ground Smash sends your wolf lunging at what it threw up. The wolf bites the creature as it lands."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} axes taming",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/taming/second 3",
@@ -6490,10 +6490,10 @@
    "visual": "Chopping wood puts bark on your wolf. After a few logs the pet carries its own absorption hearts."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} axes taming",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/taming/third 3",
@@ -6579,10 +6579,10 @@
    "visual": "A swing that cuts down a creature beside the target feeds on it: blood lances out to the nearest hostile and the cut heals you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} axes tragoul",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/tragoul/first 3",
@@ -6661,10 +6661,10 @@
    "visual": "A thrown axe that kills its target bounces on to the nearest hostile creature and cuts it too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} axes tragoul",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/tragoul/second 3",
@@ -6756,10 +6756,10 @@
    "visual": "A heavy hit cracks one bark stack and passes on only half of its force. You take far less than the blow would normally cost."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} axes tragoul",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/tragoul/third 3",
@@ -6828,10 +6828,10 @@
    "visual": "The axe hit shoves the creatures beside the target out of the way, so the whole sweep scatters."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} axes unarmed",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/unarmed/first 3",
@@ -6933,10 +6933,10 @@
    "visual": "Throw the axe, then punch with your empty hand: the fist carries the axe's Sunder and strips armor, while the returning axe goes into another slot and the hand stays bare."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} axes unarmed",
    "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
@@ -7096,10 +7096,10 @@
    "visual": "With bark stacked and nothing in your hand, each punch carries extra weight for every stack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill axes 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} axes unarmed",
    "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
    "adaptqa demo learn {actor} adapt:mutated/axes/adapt/unarmed/third 3",

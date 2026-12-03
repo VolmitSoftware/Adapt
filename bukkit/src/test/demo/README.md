@@ -183,7 +183,7 @@ A failed check fails the row with the reasons; a failed angle removes the finals
 
    ```
    python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 rcon 'adaptqa demo set sparring'
-   python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 rcon 'adapt claim-skill axes 30 player={actor}'
+   python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 rcon 'adapt set skill axes 30 player={actor}'
    python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 op keybind '{"name": "key.adapt.open_skills"}'
    python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 ui
    python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 state
@@ -204,7 +204,7 @@ A scenario entry is the same object as an entry of a sheet (see Sheets), with th
 | Field | Meaning |
 |---|---|
 | `assert` | List of assertions (see Assertions). Required by `footage.py`: a take without one cannot pass. |
-| `grants` | RCON commands run after the adaptations are cleared and before the prerequisite claims, for state the claim command cannot set, such as `adapt mutation-reset player={actor}`, `adapt claim-skill axes 30 player={actor}`, `adaptqa demo mutate {actor} axes swords` and `adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/first 3`. `{actor}` is replaced. |
+| `grants` | RCON commands run after the adaptations are cleared and before the prerequisite claims, for state the claim command cannot set, such as `adapt unmutate all player={actor}`, `adapt set skill axes 30 player={actor}`, `adaptqa demo mutate {actor} axes swords` and `adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/first 3`. `{actor}` is replaced. |
 | `claim` | `false` skips the claim of the entry's own adaptation at `level`. Upgrade, ability and UI takes force it. Default `true`. |
 
 The `demo` console commands used by scenarios, besides the ones under Sets: `adaptqa demo mutate <player> <lead> <partner>` mutates two skills through the same rules as the mutate screen. `adaptqa demo learn <player> <adaptation> <level>` learns a pair ability or upgrade at a level without costs, which console claims cannot do, and fails with the refusal when it is not learned. `adaptqa demo trace <player> <ability>` gives a pair ability without a cooldown a 1 ms one so `fired` sees every run. `adaptqa demo luck <player> <adaptation>` makes its chance rolls succeed, `config <player> <adaptation> <field> <values>` sets one numeric config field for the stage, and `tick <player> <ability> <times>` runs an interval ability's tick that many times. `target <player> <tag>` names the attack target of the nearest tagged mob, `flags <player> <tag> [objective]` its invisible and glowing flags, and `offers <player>` the last enchanting table offers. `barter <item> [amount]` fixes piglin barter outcomes and `bite <ticks>` makes a cast hook bite quickly, both for two minutes. `brew-stamp <player>` marks the potion in the player's hand as brewed by that player. `adaptqa demo snapshot <player> <label>` writes the actor's gameplay snapshot to `demo-probes/<label>.json` in the fixture's data folder and replies with the path. `adaptqa demo fired <player> <adaptation>` replies with the time the mutated adaptation is next ready, in epoch milliseconds, or 0 when it never fired. `adaptqa demo studio-actor` replies with the studio actor's name.
@@ -350,7 +350,7 @@ The position offset does not turn with the actor, while the view does. A followi
 | `world` | Top level of the sheet, beside the entries, not inside one: `iris:adapt_demo` (the default) or `minecraft:the_nether`. Every entry of the sheet plays on that world. Any other value fails validation. See World and plate. |
 | `set` | Set name. Required. |
 | `level` | Adaptation level to claim. |
-| `prerequisites` | Adaptations the claim requires, each `{"name": "<adaptation id>", "level": <level>}`, claimed in order before the entry's own claim. `claim-adaptation` refuses an adaptation until its required adaptations are learned. The skill comes from `adaptation-matrix.json`, so a prerequisite may belong to another skill. Validation reports a name outside the matrix, the entry's own id, and a level below 1. |
+| `prerequisites` | Adaptations the claim requires, each `{"name": "<adaptation id>", "level": <level>}`, claimed in order before the entry's own claim. `set adaptation` refuses an adaptation until its required adaptations are learned. The skill comes from `adaptation-matrix.json`, so a prerequisite may belong to another skill. Validation reports a name outside the matrix, the entry's own id, and a level below 1. |
 | `grants` | RCON commands run after the adaptations are cleared and before the claims. See Scenario files. |
 | `claim` | `false` skips the claim of the entry's own adaptation. See Scenario files. |
 | `assert` | Effect assertions read before and after the take. See Assertions. |

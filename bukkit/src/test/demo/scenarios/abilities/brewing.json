@@ -77,10 +77,10 @@
    "visual": "A Swiftness potion finishes in the stand and the bottle that comes out carries the footwork mark."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} brewing agility",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/agility/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/agility/first"
@@ -278,10 +278,10 @@
    "visual": "A Leaping cloud settles at the actor's feet and a jump inside it launches the actor far higher than normal."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} brewing agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/agility/second 3",
@@ -461,10 +461,10 @@
    "visual": "A Slowness splash lands on a husk and a hidden jump lock goes on it for a few seconds."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} brewing agility",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/agility/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/agility/third"
@@ -811,10 +811,10 @@
    "visual": "A Swiftness splash breaks on a line of placed stone and seeps along the blocks to a husk beyond its splash."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} brewing architect",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/architect/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/architect/first"
@@ -1011,10 +1011,10 @@
    "visual": "The actor places a block, drinks a Swiftness brew and takes on full knockback resistance."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} brewing architect",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/architect/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/architect/second"
@@ -1208,10 +1208,10 @@
    "visual": "Under a Haste brew the actor sneak-places one plank on a wall and a ring of extra planks fills in around it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} brewing architect",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/architect/third 3",
@@ -1420,10 +1420,10 @@
    "visual": "The actor drinks Strength with an axe in hand, then axe blows strip armor stacks off a husk."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} brewing axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/axes/first 3",
@@ -1658,10 +1658,10 @@
    "visual": "The actor right-clicks a running brewing stand with logs and the stand burns them to brew faster."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} brewing axes",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/master_distiller 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/axes/second 3",
@@ -1817,10 +1817,10 @@
    "visual": "A Swiftness cloud settles on a husk and the husk's armor wears away stack by stack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} brewing axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/axes/third 3",
@@ -2021,10 +2021,10 @@
    "visual": "The actor drinks a Weakness brew with a shield out, raises it, and the next blocked hit weakens the attacker."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} brewing blocking",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/blocking/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/blocking/first"
@@ -2224,10 +2224,10 @@
    "visual": "The actor throws a Swiftness cloud at their feet and holds Bastion Stance in it while the cloud keeps pulsing."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} brewing blocking",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/blocking/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/blocking/second"
@@ -2413,10 +2413,10 @@
    "visual": "A blow breaks the actor's worn shield and a Swiftness brew from the hotbar is drunk at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} brewing blocking",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/blocking/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/blocking/third"
@@ -2649,10 +2649,10 @@
    "visual": "A Swiftness potion left in the stand for five minutes ages with an enchant shimmer, and the actor takes it out and drinks a longer brew."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} brewing chronos",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/chronos/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/chronos/first"
@@ -2812,10 +2812,10 @@
    "visual": "A Swiftness splash lands, its effect is wiped, and two seconds later the splash echoes onto the husk again."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} brewing chronos",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/chronos/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/chronos/second"
@@ -2976,10 +2976,10 @@
    "visual": "A killing blow is stopped by the hourglass and a Healing brew from the hotbar is drunk at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} brewing chronos",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/chronos/third 3",
@@ -3158,10 +3158,10 @@
    "visual": "A stand finishes its brew, hands the bottle to the inventory and loads the next bottle and ingredient on its own."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} brewing crafting",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/crafting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/crafting/first"
@@ -3307,10 +3307,10 @@
    "visual": "A brew finishes and the ingredient it just used reappears in the stand's ingredient slot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} brewing crafting",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/crafting/second 3",
    "adaptqa demo luck {actor} adapt:mutated/brewing/adapt/crafting/second",
@@ -3457,10 +3457,10 @@
    "visual": "The actor holds a brewing stand item, right-clicks the air and the stand they last used opens in their hands."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} brewing crafting",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/crafting/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/crafting/third"
@@ -3629,10 +3629,10 @@
    "visual": "The actor drinks a Night Vision brew and the ore and chest nearby light up as glowing outlines."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} brewing discovery",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/discovery/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/discovery/first"
@@ -3809,10 +3809,10 @@
    "visual": "A Swiftness splash lands on a husk and the husk starts to glow with its health shown on the action bar."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} brewing discovery",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/discovery/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/discovery/second"
@@ -4008,10 +4008,10 @@
    "visual": "A stand set in desert sand brews faster and its Swiftness potion finishes sooner than usual."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} brewing discovery",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/discovery/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/discovery/third"
@@ -4182,10 +4182,10 @@
    "visual": "An enchanted Sharpness book goes into the stand as the last ingredient and the Swiftness potion comes out with Strength added."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} brewing enchanting",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/enchanting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/enchanting/first"
@@ -4362,10 +4362,10 @@
    "visual": "Glass bottles and lapis brew into bottles o' enchanting, paid for out of the actor's own experience."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} brewing enchanting",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/enchanting/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/enchanting/second"
@@ -4513,10 +4513,10 @@
    "visual": "A Healing splash breaks beside a cursed sword lying on the ground and washes the Curse of Vanishing off it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} brewing enchanting",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/enchanting/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/enchanting/third"
@@ -4699,10 +4699,10 @@
    "visual": "A Slowness splash soaks into a patch of dirt and keeps slowing the husk standing on it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} brewing excavation",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/excavation/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/excavation/first"
@@ -4899,10 +4899,10 @@
    "visual": "A brewing stand on mud brews faster and the Swiftness potion it makes lasts longer."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} brewing excavation",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/excavation/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/excavation/second"
@@ -5063,10 +5063,10 @@
    "visual": "The actor drinks Haste with a shovel in hand and digging one block of a dirt wall carves several out at once."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} brewing excavation",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3",
    "adaptqa demo learn {actor} adapt:excavation/upgrade/landshaper 3",
@@ -5246,10 +5246,10 @@
    "visual": "A Swiftness splash brewed in the actor's stand breaks on the actor's golem, which keeps the effect far longer and shares it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} brewing golemancy",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/golemancy/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/golemancy/first"
@@ -5419,10 +5419,10 @@
    "visual": "A Regeneration splash brewed in the actor's stand breaks on the actor's golem, which keeps the healing far longer."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} brewing golemancy",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/golemancy/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/golemancy/second"
@@ -5592,10 +5592,10 @@
    "visual": "A Bottled Haste splash thrown at a weathered copper golem scrapes it back one patina stage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} brewing golemancy",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
@@ -5805,10 +5805,10 @@
    "visual": "A poppy goes into the stand on an awkward potion and a Night Vision potion comes out."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} brewing herbalism",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/master_distiller 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/herbalism/first 3",
@@ -5954,10 +5954,10 @@
    "visual": "A Healing splash breaks over a wheat patch and the young crops jump several growth stages."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} brewing herbalism",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/herbalism/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/herbalism/second"
@@ -6136,10 +6136,10 @@
    "visual": "The actor right-clicks their brewing stand with bone meal and the stand fills with fuel."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} brewing herbalism",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/herbalism/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/herbalism/third"
@@ -6247,10 +6247,10 @@
    "visual": "A Swiftness splash reaches a husk and a scent trail marks it for the hunter."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} brewing hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/hunter/first 3",
@@ -6454,10 +6454,10 @@
    "visual": "The actor sets a snare, soaks it with a Swiftness cloud, and the husk that steps on it is dosed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} brewing hunter",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/hunter/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/hunter/second"
@@ -6618,10 +6618,10 @@
    "visual": "The zombie strikes the actor, Blood Frenzy flares, and its Regeneration runs longer than usual."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} brewing hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/hunter/third 3",
@@ -6699,10 +6699,10 @@
    "visual": "A splash breaks beside a cow and the burst of wind throws it clear."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} brewing kinetics",
    "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/kinetics/first 3",
@@ -6788,10 +6788,10 @@
    "visual": "The actor throws a cloud at their feet, drops ten blocks into it and lands on a bounce without damage."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} brewing kinetics",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/kinetics/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/kinetics/second"
@@ -6957,10 +6957,10 @@
    "visual": "The actor drinks a brew with a mace in hand and braces against knockback for a while."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} brewing kinetics",
    "adaptqa demo learn {actor} adapt:kinetics/heavy_frame 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/kinetics/third 3",
@@ -7165,10 +7165,10 @@
    "visual": "A water bottle and crimson fungus brew into an awkward base that already carries Fire Resistance."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} brewing nether",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/nether/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/nether/second"
@@ -7320,10 +7320,10 @@
    "visual": "The actor stands in flames, drinks a brew, and the fire goes out as Regeneration takes over."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} brewing nether",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/nether/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/nether/third"
@@ -7484,10 +7484,10 @@
    "visual": "The actor drinks a brew and nearby ore blocks light up as glowing outlines."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} brewing pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/pickaxe/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/pickaxe/first"
@@ -7656,10 +7656,10 @@
    "visual": "A Slowness splash breaks on a stone wall and the rock it touches dissolves into drops."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} brewing pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/pickaxe/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/pickaxe/second"
@@ -7853,10 +7853,10 @@
    "visual": "The actor mines redstone, brews it into a Swiftness potion, and the potion comes out lasting longer than a plain one."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} brewing pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/pickaxe/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/pickaxe/third"
@@ -8052,10 +8052,10 @@
    "visual": "The actor sneak-clicks a stand holding a finished potion with arrows in hand and gets tipped arrows back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} brewing ranged",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/master_distiller 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/ranged/first 3",
@@ -8257,10 +8257,10 @@
    "visual": "The actor drinks an Eagle Draught, draws a bow, and a husk far down the lane starts to glow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} brewing ranged",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/trueflight 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/ranged/second 3",
@@ -8484,10 +8484,10 @@
    "visual": "The actor splashes a husk with a Slowness brew from their stand, shoots it, and a recovered arrow comes back as a tipped Slowness arrow."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} brewing ranged",
    "adaptqa demo learn {actor} adapt:ranged/recovery 8",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/ranged/third 3",
@@ -8661,10 +8661,10 @@
    "visual": "An ender pearl brews an awkward potion into a Rift Potion, and drinking it blinks the actor forward."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} brewing rift",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/rift/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/rift/first"
@@ -8859,10 +8859,10 @@
    "visual": "A brew finishes and the bottles are delivered straight into the actor's ender chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} brewing rift",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/rift/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/rift/second"
@@ -9042,10 +9042,10 @@
    "visual": "The actor double jumps and blinks ahead, and the Rift Resistance they land with lasts several times longer than usual."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} brewing rift",
    "adaptqa demo learn {actor} adapt:rift/upgrade/phase_step 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/rift/third 3",
@@ -9147,10 +9147,10 @@
    "visual": "A brewing stand with water beside it finishes a Swiftness brew in half the time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} brewing seaborne",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/seaborne/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/seaborne/first"
@@ -9299,10 +9299,10 @@
    "visual": "A kelp brew is drunk in the water and Regeneration pulses on while the actor stays wet."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} brewing seaborne",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/seaborne/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/seaborne/second"
@@ -9476,10 +9476,10 @@
    "visual": "A Blindness splash breaks in a pool and a cloud of ink blinds the husk standing beside it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} brewing seaborne",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/witchs_shelf 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/seaborne/third 3",
@@ -9676,10 +9676,10 @@
    "visual": "The actor throws a cloud at their feet and fades from sight while they stand in it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} brewing stealth",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/stealth/first"
@@ -9870,10 +9870,10 @@
    "visual": "The actor sneaks, drinks an Invisibility brew, and a shadow decoy stays behind where they stood."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} brewing stealth",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/stealth/second 3",
@@ -10066,10 +10066,10 @@
    "visual": "A stand in a pitch dark room finishes a brew and the potion lasts longer than one brewed in the light."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} brewing stealth",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/master_distiller 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/stealth/third 3",
@@ -10216,10 +10216,10 @@
    "visual": "A Slowness splash lands on a husk and the husk bleeds from fresh cuts."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} brewing swords",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/swords/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/swords/first"
@@ -10388,10 +10388,10 @@
    "visual": "Flint on a Strength base brews whetstone oil, and drinking it with a sword in hand sharpens the blade."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} brewing swords",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/swords/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/swords/second"
@@ -10598,10 +10598,10 @@
    "visual": "The actor drinks a brew, then a sword kill adds time back onto the potion that is running."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} brewing swords",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/swords/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/swords/third"
@@ -10785,10 +10785,10 @@
    "visual": "A Slowness splash lands on the actor's wolf and does nothing to it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} brewing taming",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/taming/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/taming/first"
@@ -10961,10 +10961,10 @@
    "visual": "The actor drinks a Swiftness brew and the wolf beside them picks up a share of it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} brewing taming",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/taming/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/taming/second"
@@ -11128,10 +11128,10 @@
    "visual": "A killing blow on the wolf is turned aside by Last Breath and a Healing brew from the pack pulls it back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} brewing taming",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/taming/third 3",
@@ -11340,10 +11340,10 @@
    "visual": "The actor picks up a blood globe, the Swiftness brewing in their stand finishes raised a level with a burst of red, and they drink Speed II."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} brewing tragoul",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/tragoul/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/tragoul/first"
@@ -11508,10 +11508,10 @@
    "visual": "After a killing blow is stopped, the actor drinks a Health Boost brew and the death save recovers sooner."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} brewing tragoul",
    "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
@@ -11997,10 +11997,10 @@
    "visual": "The zombie's blows set off Blood Pact, and the buffs it grants run longer than Blood Pact alone gives."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} brewing tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/blood_pact 5",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/tragoul/third 3",
@@ -12126,10 +12126,10 @@
    "visual": "The actor drinks a brew and their bare fists carry its effect onto the husk they punch."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} brewing unarmed",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/unarmed/first 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/unarmed/first"
@@ -12332,10 +12332,10 @@
    "visual": "Iron on a Strength base brews a Brawler's Draught and two bare punches hit like a heavy weapon."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} brewing unarmed",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/unarmed/second 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/unarmed/second"
@@ -12504,10 +12504,10 @@
    "visual": "The actor drinks a brew with no armor on and the Swiftness lasts much longer than a plain one."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill brewing 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} brewing unarmed",
    "adaptqa demo learn {actor} adapt:mutated/brewing/adapt/unarmed/third 3",
    "adaptqa demo trace {actor} adapt:mutated/brewing/adapt/unarmed/third"

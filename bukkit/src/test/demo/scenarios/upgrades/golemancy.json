@@ -3,9 +3,9 @@
     "set": "taming-field",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill golemancy 30 player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill golemancy 30 player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} golemancy seaborne",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3"
     ],
@@ -115,9 +115,9 @@
     "set": "taming-field",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill golemancy 30 player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill golemancy 30 player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} golemancy seaborne",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/runeforged 3"
     ],
@@ -242,9 +242,9 @@
     "set": "taming-field",
     "level": 3,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill golemancy 30 player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill golemancy 30 player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} golemancy seaborne",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3"
     ],

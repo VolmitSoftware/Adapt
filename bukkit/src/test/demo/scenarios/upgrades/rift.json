@@ -77,9 +77,9 @@
   "maxTicks": 300,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} rift blocking",
    "adaptqa demo learn {actor} adapt:rift/upgrade/phase_step 5"
   ],
@@ -175,9 +175,9 @@
   "maxTicks": 250,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} rift blocking",
    "adaptqa demo learn {actor} adapt:rift/upgrade/pocket_realm 5"
   ],
@@ -263,9 +263,9 @@
   "maxTicks": 200,
   "level": 5,
   "grants": [
-   "adapt mutation-reset player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt unmutate all player={actor}",
+   "adapt set skill rift 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} rift blocking",
    "adaptqa demo learn {actor} adapt:rift/upgrade/voidborn 5"
   ],

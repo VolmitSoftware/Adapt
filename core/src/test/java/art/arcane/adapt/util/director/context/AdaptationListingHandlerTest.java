@@ -36,7 +36,7 @@ class AdaptationListingHandlerTest {
       assertThat(AdaptationListingHandler.getSkillProvider()).extracting(AdaptationListingHandler.SkillProvider::name)
           .contains("adapt:swords", "adapt:agility");
       assertThat(AdaptationListingHandler.getAdaptionListings()).extracting(AdaptationListingHandler.AdaptationList::name)
-          .contains("skill:adapt:agility");
+          .contains("adapt:agility");
     }
   }
 }

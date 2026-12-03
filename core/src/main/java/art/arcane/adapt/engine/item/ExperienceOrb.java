@@ -18,14 +18,11 @@
 
 package art.arcane.adapt.engine.item;
 
-import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.xp.XpAward;
 import art.arcane.adapt.engine.world.AdaptPlayer;
-import art.arcane.adapt.engine.world.AdaptServer;
-import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
@@ -41,7 +38,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -114,7 +110,7 @@ public class ExperienceOrb implements DataBoundItem<ExperienceOrb.Data> {
       lore.add(AdaptLanguage.textStyled(TextFormat.WHITE.toString(),
           SnippetsMessages.EXPERIENCE_ORB_CONTENTS,
           trusted("experience", TextFormat.UNDERLINE + "" + TextFormat.WHITE + Format.f(experience, 0)),
-          trusted("skill", AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill(skill).getDisplayName() + TextFormat.GRAY)
+          trusted("skill", OrbUse.skillName(skill) + TextFormat.GRAY)
       ));
     }
     lore.add(AdaptLanguage.textStyled(TextFormat.LIGHT_PURPLE.toString(), SnippetsMessages.EXPERIENCE_ORB_USE));
@@ -146,33 +142,11 @@ public class ExperienceOrb implements DataBoundItem<ExperienceOrb.Data> {
       return experienceMap.values().iterator().next();
     }
 
-    public boolean apply(PlayerRef p) {
-      AdaptCore core = AdaptCore.current();
-      if (p == null || experienceMap == null || experienceMap.isEmpty() || core == null) {
-        return false;
-      }
-      AdaptServer adaptServer = core.getAdaptServer();
-      AdaptPlayer adaptPlayer = adaptServer == null
-          ? null
-          : adaptServer.getOnlineAdaptPlayer(p.uuid());
-      if (adaptPlayer == null || !adaptPlayer.isRuntimeReady() || adaptPlayer.getPlayer() != p) {
-        return false;
-      }
-
-      Map<PlayerSkillLine, Double> awards = new LinkedHashMap<>();
-      for (Map.Entry<String, Double> entry : experienceMap.entrySet()) {
-        Double experience = entry.getValue();
-        PlayerSkillLine skillLine = adaptPlayer.getSkillLine(PlayerData.lineKey(entry.getKey()));
-        if (experience == null || !Double.isFinite(experience) || experience <= 0D || skillLine == null) {
-          return false;
-        }
-        awards.merge(skillLine, experience, Double::sum);
-      }
-      for (Map.Entry<PlayerSkillLine, Double> award : awards.entrySet()) {
-        XpAward redemption = XpAward.consumable(award.getValue(), "consumable:experience-orb");
-        award.getKey().award(adaptPlayer.getNot(), redemption, award.getValue(), adaptPlayer.getData().getXpEarnings());
-      }
-      return true;
+    public OrbUse apply(PlayerRef p) {
+      return OrbUse.grant(p, experienceMap, (Double experience) -> Double.isFinite(experience) && experience > 0D,
+          (AdaptPlayer adaptPlayer, PlayerSkillLine line, Double experience) -> line.award(adaptPlayer.getNot(),
+              XpAward.consumable(experience, "consumable:experience-orb"), experience,
+              adaptPlayer.getData().getXpEarnings()));
     }
   }
 }

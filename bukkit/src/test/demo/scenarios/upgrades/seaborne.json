@@ -3,9 +3,9 @@
     "set": "seaborne-swim",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} seaborne pickaxe",
       "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 5"
     ],
@@ -78,9 +78,9 @@
     "set": "seaborne-swim",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} seaborne pickaxe",
       "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 5"
     ],
@@ -184,9 +184,9 @@
     "set": "seaborne-pool",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill seaborne 30 player={actor}",
-      "adapt claim-skill pickaxe 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} seaborne pickaxe",
       "adaptqa demo learn {actor} adapt:seaborne/upgrade/deep_fortune 5"
     ],

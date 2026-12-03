@@ -3,9 +3,9 @@
     "set": "nether-lava",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill nether 30 player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} nether architect",
       "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 5"
     ],
@@ -73,9 +73,9 @@
     "set": "nether-harvest",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill nether 30 player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} nether architect",
       "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5"
     ],
@@ -145,9 +145,9 @@
     "set": "nether-barter",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill nether 30 player={actor}",
-      "adapt claim-skill architect 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} nether architect",
       "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 5"
     ],

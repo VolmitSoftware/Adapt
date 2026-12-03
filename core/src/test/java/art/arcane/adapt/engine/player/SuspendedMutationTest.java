@@ -141,7 +141,7 @@ class SuspendedMutationTest {
     forge.uninstall();
     CommandContext.touch(new Console());
 
-    new CommandAdapt().unmutate(player, "swords");
+    new CommandAdapt().unmutate("swords", player);
 
     assertThat(profile.mutations()).isEmpty();
     assertThat(profile.skill(SWORDS).isAvailable()).isTrue();

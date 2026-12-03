@@ -74,7 +74,7 @@ public class AdaptConfig {
   private String language = "en_US";
   @ConfigDoc(value = "Enables anonymous bStats usage reporting for Adapt.", impact = "Set to false to disable Adapt's bStats submissions entirely. Requires a restart to take effect.")
   private boolean metrics = true;
-  @ConfigDoc(value = "Reloads adapt.toml, models.toml, skill and adaptation configs and language files when they change on disk.", impact = "False starts no file watcher; edits then apply on /adapt reload or a restart. A change to this key applies like any other edit.")
+  @ConfigDoc(value = "Reloads adapt.toml, models.toml, skill and adaptation configs and language files when they change on disk.", impact = "False starts no file watcher; edits then apply on /adapt config reload or a restart. A change to this key applies like any other edit.")
   private boolean hotload = true;
   @ConfigDoc(value = "Maximum distinct metrics retained for integration snapshot demand.", impact = "Clamped to 1 through 65536. Changes clear cached publications on the next one-second collection cycle.")
   private int integrationSnapshotMaxMetrics = 65_536;
@@ -521,9 +521,9 @@ public class AdaptConfig {
   public static class Pack {
     @ConfigDoc(value = "Offers players without the Adapt client mod a resource pack that turns Adapt menus into book pages.", impact = "Unless required is on, players who decline or cannot load it keep the chest menus. Fabric, Forge and NeoForge servers for Minecraft 1.20.1 and 1.21.1 never offer it, since those clients cannot load it. Applies on restart.")
     private boolean enabled = true;
-    @ConfigDoc(value = "When the pack is offered: join, first-open or off.", impact = "join offers it on every join once the client mod handshake window has passed, first-open when the player first opens an Adapt menu on each join, off only through /adapt pack offer. A player the pack is required for is offered it at join under every value. Applies on restart.")
+    @ConfigDoc(value = "When the pack is offered: join, first-open or off.", impact = "join offers it on every join once the client mod handshake window has passed, first-open when the player first opens an Adapt menu on each join, off only through /adapt pack. A player the pack is required for is offered it at join under every value. Applies on restart.")
     private String offer = "join";
-    @ConfigDoc(value = "Offers the pack again on later joins to a player who declined it before.", impact = "Off remembers the declined pack and offers it unasked only once its hash changes or the player runs /adapt pack offer. Applies on config reload.")
+    @ConfigDoc(value = "Offers the pack again on later joins to a player who declined it before.", impact = "Off remembers the declined pack and offers it unasked only once its hash changes or the player runs /adapt pack. Applies on config reload.")
     private boolean reofferAfterDecline = true;
     @ConfigDoc(value = "Tells a player without the pack about it in chat once after joining: how to load it, or how to let their client accept server packs after a decline.", impact = "Players with the Adapt client mod, Bedrock players and players who loaded the pack hear nothing. Applies on config reload.")
     private boolean joinNudge = true;

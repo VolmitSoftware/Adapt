@@ -1,7 +1,7 @@
 {
   "set": "arena",
   "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adaptqa demo learn {actor} adapt:axe/chop 2"],
+  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adaptqa demo learn {actor} adapt:axe/chop 2"],
   "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
   "expect": {"visual": "The Chop page's Settings block: Require sneaking switches on, the work limit moves from Full to Half and Quarter, and Reset puts the settings back."},
   "maxTicks": 800,

@@ -18,13 +18,10 @@
 
 package art.arcane.adapt.engine.item;
 
-import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.engine.world.AdaptPlayer;
-import art.arcane.adapt.engine.world.AdaptServer;
-import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
@@ -39,7 +36,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -122,7 +118,7 @@ public class KnowledgeOrb implements DataBoundItem<KnowledgeOrb.Data> {
       lore.add(AdaptLanguage.textStyled(TextFormat.WHITE.toString(),
           SnippetsMessages.KNOWLEDGE_ORB_CONTENTS,
           trusted("knowledge", TextFormat.UNDERLINE + "" + TextFormat.WHITE + knowledge),
-          trusted("skill", AdaptCore.get().getAdaptServer().getSkillRegistry().getSkill(skill).getDisplayName())
+          trusted("skill", OrbUse.skillName(skill))
       ));
     }
     lore.add(AdaptLanguage.textStyled(TextFormat.LIGHT_PURPLE.toString(), SnippetsMessages.KNOWLEDGE_ORB_USE));
@@ -154,32 +150,9 @@ public class KnowledgeOrb implements DataBoundItem<KnowledgeOrb.Data> {
       return knowledgeMap.values().iterator().next();
     }
 
-    public boolean apply(PlayerRef p) {
-      AdaptCore core = AdaptCore.current();
-      if (p == null || knowledgeMap == null || knowledgeMap.isEmpty() || core == null) {
-        return false;
-      }
-      AdaptServer adaptServer = core.getAdaptServer();
-      AdaptPlayer adaptPlayer = adaptServer == null
-          ? null
-          : adaptServer.getOnlineAdaptPlayer(p.uuid());
-      if (adaptPlayer == null || !adaptPlayer.isRuntimeReady() || adaptPlayer.getPlayer() != p) {
-        return false;
-      }
-
-      Map<PlayerSkillLine, Integer> awards = new LinkedHashMap<>();
-      for (Map.Entry<String, Integer> entry : knowledgeMap.entrySet()) {
-        Integer knowledge = entry.getValue();
-        PlayerSkillLine skillLine = adaptPlayer.getSkillLine(PlayerData.lineKey(entry.getKey()));
-        if (knowledge == null || skillLine == null) {
-          return false;
-        }
-        awards.merge(skillLine, knowledge, Integer::sum);
-      }
-      for (Map.Entry<PlayerSkillLine, Integer> award : awards.entrySet()) {
-        award.getKey().grantKnowledge(award.getValue());
-      }
-      return true;
+    public OrbUse apply(PlayerRef p) {
+      return OrbUse.grant(p, knowledgeMap, (Integer knowledge) -> true,
+          (AdaptPlayer adaptPlayer, PlayerSkillLine line, Integer knowledge) -> line.grantKnowledge(knowledge));
     }
   }
 }

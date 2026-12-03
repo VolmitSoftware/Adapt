@@ -52,10 +52,10 @@
    "visual": "You sprint down the runway and your Follow-mode frost golem keeps pace behind you at a raised speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy agility",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/agility/first 3",
@@ -111,10 +111,10 @@
    "visual": "Two skeletons shoot at your guard golem while it sidesteps some of the arrows."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy agility",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/agility/second 3",
@@ -305,10 +305,10 @@
    "visual": "Your iron golem marches at a zombie through a patch of twisting vines and climbs up through them instead of pushing along the ground."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy agility",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/agility/third 3",
@@ -419,10 +419,10 @@
    "visual": "You place two cobblestone blocks beside your Breaker golem, then sneak and click it with an empty hand, and the golem tears them down."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy architect",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/architect/second 3",
@@ -492,10 +492,10 @@
    "visual": "You link a Gatherer golem to a chest, place one cobblestone, and the golem sends the chest stack to your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy architect",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/architect/third 3",
@@ -656,10 +656,10 @@
    "visual": "A Lumber golem with an axe at home chops the oak and every log touching it comes down too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy axes",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/axes/first 3",
@@ -826,10 +826,10 @@
    "visual": "Your iron golem punches a husk and the blow sweeps the husk standing behind it as well."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy axes",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
@@ -899,10 +899,10 @@
    "visual": "You chop an oak log with an iron axe and the wounded iron golem nearby regains health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy axes",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/axes/third 3",
@@ -996,10 +996,10 @@
    "visual": "A skeleton shoots at you and your Guardian golem, with a shield in its home chest, turns the arrows back; the shield takes the wear."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy blocking",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/blocking/first 3",
@@ -1145,10 +1145,10 @@
    "visual": "An arrow flies at you past your golem and does a third less damage because the golem stands in its path."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy blocking",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/blocking/second 3",
@@ -1217,10 +1217,10 @@
    "visual": "You crouch behind a raised shield and your wounded golem nearby steadily heals."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy blocking",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3",
@@ -1287,10 +1287,10 @@
    "visual": "A Sorter golem tends the brewing stand beside it, loading fuel, water bottles and nether wart from its chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy brewing",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/brewing/first 3",
@@ -1419,10 +1419,10 @@
    "visual": "You take a heavy hit and your Guardian golem throws a Healing splash from its home chest at you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy brewing",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/brewing/second 3",
@@ -1562,10 +1562,10 @@
    "visual": "You sneak and use a swiftness potion on your golem, which takes on its speed effect."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy brewing",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/brewing/third 3",
@@ -1706,10 +1706,10 @@
    "visual": "A furnace stands beside your Snow Golem harvester, ten blocks from you, and its smelting jumps ahead each time the golem's aura pulses."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy chronos",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
@@ -1719,9 +1719,9 @@
   "level": 3,
   "maxTicks": 200,
   "pre": [
-   "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
-   "adapt claim-adaptation adapt:golem/node_weaving 5 force=true player={actor}",
-   "adapt claim-adaptation adapt:golem/harvester_core 5 force=true player={actor}",
+   "adapt set adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+   "adapt set adaptation adapt:golem/node_weaving 5 force=true player={actor}",
+   "adapt set adaptation adapt:golem/harvester_core 5 force=true player={actor}",
    "execute at {actor} run gamerule show_advancement_messages false",
    "adaptqa demo give {actor} 6 node/deposit 2",
    "adaptqa demo give {actor} 7 node/harvest 3",
@@ -1899,10 +1899,10 @@
    "visual": "You pack your golem into a Dormant Golem with the crook, and the time it sleeps starts filling your Time in a Bottle."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy chronos",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3",
@@ -1976,10 +1976,10 @@
    "visual": "A hit lands on you while Borrowed Time is running and your nearby golem takes a share of it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy chronos",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:chronos/borrowed_time 3",
@@ -2104,10 +2104,10 @@
    "visual": "A Sorter golem works beside a crafting table and the iron ingots in its home chest come out pressed into iron blocks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy crafting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/crafting/first 3",
@@ -2365,10 +2365,10 @@
    "visual": "A Gatherer golem with shears at home picks up a worn iron pickaxe and brings it back as iron ingots."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy crafting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/crafting/second 3",
@@ -2599,10 +2599,10 @@
    "visual": "You craft iron ingots from a block at the bench, then mend your hurt iron golem with one and it heals twice as much."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy crafting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/crafting/third 3",
@@ -2682,10 +2682,10 @@
    "visual": "Your Follow-mode golem scouts around you and the chests and spawners it sees light up in your view."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy discovery",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/discovery/first 3",
@@ -2793,10 +2793,10 @@
    "visual": "A Breaker golem with a brush at home mines the cobblestone beside a patch of suspicious sand and brings an Archaeologist find back to its chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy discovery",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:discovery/archaeologist 6",
@@ -2997,10 +2997,10 @@
    "visual": "Your golem stands inside a stone chamber and gains armor from the rock around it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy discovery",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:discovery/world_armor 3",
@@ -3103,10 +3103,10 @@
    "visual": "A Gatherer golem soaks up experience orbs beside your table, and the enchanting offers you see are raised by its stored essence."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy enchanting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/enchanting/first 3",
@@ -3192,10 +3192,10 @@
    "visual": "You sneak with a swiftness rune in one hand and an enchanted book in the other, and the rune comes out a tier higher."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy enchanting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/enchanting/second 3",
@@ -3277,10 +3277,10 @@
    "visual": "Orbs drop beside your Gatherer golem, which gathers them and hands the experience to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy enchanting",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/enchanting/third 3",
@@ -3381,10 +3381,10 @@
    "visual": "A Breaker golem with a shovel at home mines its cobblestone and digs out the sand around each break."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy excavation",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/excavation/first 3",
@@ -3570,10 +3570,10 @@
    "visual": "Your iron golem walks up to a husk and its blow stomps the husk into the ground, slowing it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy excavation",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/excavation/second 3",
@@ -3642,10 +3642,10 @@
    "visual": "A badly hurt iron golem standing on sand sinks into the ground out of reach and heals."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy excavation",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/excavation/third 3",
@@ -3707,10 +3707,10 @@
    "visual": "A Harvester golem at home turns the spare seeds in its chest into bone meal."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy herbalism",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
@@ -3836,10 +3836,10 @@
    "visual": "A Harvester golem reaps its wheat and sows the bare farmland row beside the field with seeds from its chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy herbalism",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/herbalism/second 3",
@@ -4071,10 +4071,10 @@
    "visual": "A wounded golem standing on moss slowly knits back together."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy herbalism",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/herbalism/third 3",
@@ -4149,10 +4149,10 @@
    "visual": "You wound a husk and your Guardian golem is sent in to finish the hunt."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy hunter",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
@@ -4332,10 +4332,10 @@
    "visual": "A Rancher golem culls the spare pigs in its pasture and the culled pigs drop Trophy Skinner leather and, from the head roll, bones."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy hunter",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
@@ -4568,10 +4568,10 @@
    "visual": "Your iron golem takes on a ravager and hits it harder because it is big game."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy hunter",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 3",
@@ -5003,10 +5003,10 @@
    "visual": "Your own golem counts as a slime block for you: land on it to bounce back up with no fall damage. A mace smash from that bounce counts the arc as fall."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy kinetics",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/kinetics/first 3",
    "adaptqa demo trace {actor} adapt:mutated/golemancy/adapt/kinetics/first"
@@ -5075,10 +5075,10 @@
    "visual": "Your iron golem punches into a pair of husks and sends the pack flying back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy kinetics",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/kinetics/second 3",
@@ -5167,10 +5167,10 @@
    "visual": "You shrink to pocket size and climb onto your copper golem for a ride."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy kinetics",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/kinetics/third 3",
@@ -5240,10 +5240,10 @@
    "visual": "Gold lands in the copper golem's home chest and the golem tosses ingots to the piglins nearby, who admire them and barter."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy nether",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/nether/first 3",
@@ -5406,10 +5406,10 @@
    "visual": "A Breaker golem in the Nether works through a 5 by 5 block of netherrack two layers deep, and every few blocks it breaks another one beside it that it did not walk to."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy nether",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/nether/second 3",
@@ -5594,10 +5594,10 @@
    "visual": "A ghast's fireball streaks at you and your Guardian golem knocks it straight back into the ghast."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy nether",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/nether/third 3",
@@ -5703,10 +5703,10 @@
    "visual": "A Breaker golem mines its cobblestone and the iron vein underneath is mined with the pickaxe from its chest and smelted into ingots."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy pickaxe",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/pickaxe/first 3",
@@ -6040,10 +6040,10 @@
    "visual": "A Breaker golem finishes a block and the ore hidden in the ground around it lights up for you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy pickaxe",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/pickaxe/second 3",
@@ -6264,10 +6264,10 @@
    "visual": "A Breaker golem works through its cobblestone and toughens with every block it breaks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy pickaxe",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/pickaxe/third 3",
@@ -6448,10 +6448,10 @@
    "visual": "Your iron golem shoots arrows from your quiver at a husk across the field."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy ranged",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/stormshot 3",
@@ -6518,10 +6518,10 @@
    "visual": "Your frost golem pelts a husk with snowballs and each hit slows it down."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy ranged",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/hunters_web 3",
@@ -6583,10 +6583,10 @@
    "visual": "A skeleton shoots your frozen guard golem and takes a share of every arrow back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy ranged",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/ranged/third 3",
@@ -6710,10 +6710,10 @@
    "visual": "A Breaker golem homed on an ender chest mines its cobblestone and the stone shows up in your own ender chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy rift",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/rift/first 3",
@@ -6932,10 +6932,10 @@
    "visual": "You pack your golem with the crook and it is put away in your ender chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy rift",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3",
@@ -6998,10 +6998,10 @@
    "visual": "Dropped items slide across the ground to your Gatherer golem."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy rift",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/rift/third 3",
@@ -7083,10 +7083,10 @@
    "visual": "Your Angler golem fishes from its node and carries two items home from its first catch, the extra with the Fisher's Fantasy sparkle."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy seaborne",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/deep_fortune 3",
@@ -7098,10 +7098,10 @@
   "level": 3,
   "maxTicks": 1400,
   "pre": [
-   "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
-   "adapt claim-adaptation adapt:golem/node_weaving 5 force=true player={actor}",
-   "adapt claim-adaptation adapt:golem/copper_frame 1 force=true player={actor}",
-   "adapt claim-adaptation adapt:golem/angler_core 4 force=true player={actor}",
+   "adapt set adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+   "adapt set adaptation adapt:golem/node_weaving 5 force=true player={actor}",
+   "adapt set adaptation adapt:golem/copper_frame 1 force=true player={actor}",
+   "adapt set adaptation adapt:golem/angler_core 4 force=true player={actor}",
    "execute at {actor} run gamerule show_advancement_messages false",
    "scoreboard objectives add fa dummy",
    "scoreboard players set tot fa 0",
@@ -7319,10 +7319,10 @@
    "visual": "A Gatherer golem wades in a pool and gets Dolphin's Grace while it pulls floating items to itself."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy seaborne",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/seaborne/second 3",
@@ -7384,10 +7384,10 @@
    "visual": "A wounded iron golem stands in water and starts to regenerate."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy seaborne",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/seaborne/third 3",
@@ -7457,10 +7457,10 @@
    "visual": "Your Guardian golem turns invisible beside you, then ambushes the husk that comes for you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy stealth",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 3",
@@ -7533,10 +7533,10 @@
    "visual": "A husk lands a heavy hit on your golem and the golem bursts into a blinding smoke cloud."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy stealth",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/stealth/second 3",
@@ -7616,10 +7616,10 @@
    "visual": "You melt into the shadows crouched and invisible, and your golem fades out with you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy stealth",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/stealth/third 3",
@@ -7761,11 +7761,11 @@
    "visual": "Your sword-wielding skeleton golem strikes a husk and its hits carry your sword effects, slowing it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy swords",
    "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 1",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
@@ -7843,10 +7843,10 @@
    "visual": "The husk strikes your guard golem and your next sword blow on it lands harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy swords",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:sword/riposte_window 3",
@@ -7912,10 +7912,10 @@
    "visual": "A copper golem beside a grindstone sharpens a sword in its home chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy swords",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/swords/third 3",
@@ -8048,10 +8048,10 @@
    "visual": "A husk bites your tamed wolf and your Guardian golem runs it down."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy taming",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/taming/second 3",
@@ -8131,10 +8131,10 @@
    "visual": "You click your own wolf with the Artificer's Crook and it freezes in place inside a ring of enchant sparks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill taming 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy taming",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/taming/third 3",
@@ -8206,10 +8206,10 @@
    "visual": "Your golem falls, and a skeletal servant climbs out of the wreck and takes over its shift."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy tragoul",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
@@ -8278,10 +8278,10 @@
    "visual": "A husk hits your Guardian golem and loses the health it was dealing to it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy tragoul",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/tragoul/third 3",
@@ -8346,10 +8346,10 @@
    "visual": "Your iron golem lands punch after punch on a husk until the combo hurls it back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy unarmed",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/unarmed/first 3",
@@ -8403,10 +8403,10 @@
    "visual": "Three husks crowd around you and your Guardian golem claps them away."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy unarmed",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/unarmed/second 3",
@@ -8481,10 +8481,10 @@
    "visual": "A husk strikes your golem beside you and your next bare-handed punch hits harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} golemancy unarmed",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:mutated/golemancy/adapt/unarmed/third 3",

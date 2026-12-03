@@ -10,9 +10,9 @@
       "pitch": 3
     },
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill axes 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill axes 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} axes brewing",
       "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3"
     ],
@@ -89,9 +89,9 @@
       "pitch": 22
     },
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill axes 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill axes 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} axes brewing",
       "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3"
     ],
@@ -161,9 +161,9 @@
       "pitch": 7
     },
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill axes 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill axes 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} axes brewing",
       "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3"
     ],

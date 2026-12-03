@@ -78,10 +78,10 @@
    "visual": "Arrows fired at your running wolf slide off as it dodges aside, and your wolf stays at full health."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} taming agility",
    "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
@@ -145,10 +145,10 @@
    "visual": "Riding your own horse straight at a row of three fences, it hops each one without slowing down."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} taming agility",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/agility/second 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/agility/second"
@@ -229,10 +229,10 @@
    "visual": "Your wolf kills the zombie and you burst forward with Speed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill agility 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill agility 30 player={actor}",
    "adaptqa demo mutate {actor} taming agility",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/agility/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/agility/third"
@@ -309,10 +309,10 @@
    "visual": "Your wolf drops from a high ledge and a tinted glass block forms under it, so it lands unhurt."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} taming architect",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/architect/first 3",
@@ -461,10 +461,10 @@
    "visual": "You fence a pen, two cows breed inside it, and the calf is born with boosted traits."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} taming architect",
    "adaptqa demo learn {actor} adapt:tame/stable_hand 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/architect/second 3",
@@ -538,10 +538,10 @@
    "visual": "A block drop lands out of reach while you build and an idle wolf runs it back to your inventory."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill architect 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill architect 30 player={actor}",
    "adaptqa demo mutate {actor} taming architect",
    "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
@@ -612,10 +612,10 @@
    "visual": "Your wolf bites an armored zombie and the bite strips away part of its armor."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} taming axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/axes/first 3",
@@ -721,10 +721,10 @@
    "visual": "After your wolf kills a zombie, your next axe swing also cleaves the zombie standing beside the target."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} taming axes",
    "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/axes/second 3",
@@ -799,10 +799,10 @@
    "visual": "A heavy hit lands on you, your wolf shares it, and the bark plating heals the wolf back to full."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill axes 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill axes 30 player={actor}",
    "adaptqa demo mutate {actor} taming axes",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/axes/third 3",
@@ -877,10 +877,10 @@
    "visual": "Your wolf takes an arrow aimed at you, the arrow flies back at the skeleton, and your shield mends."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} taming blocking",
    "adaptqa demo learn {actor} adapt:blocking/upgrade/mirror_guard 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
@@ -953,10 +953,10 @@
    "visual": "Your armored wolf takes a zombie hit from the front and shrugs off most of it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} taming blocking",
    "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/blocking/second 3",
@@ -1036,10 +1036,10 @@
    "visual": "Your wolf is saved at one health, then reappears behind you while you hold the shield up."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill blocking 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill blocking 30 player={actor}",
    "adaptqa demo mutate {actor} taming blocking",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/blocking/third 3",
@@ -1142,10 +1142,10 @@
    "visual": "You give your wolf a Weakness potion and its next bite Weaknesss the zombie."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} taming brewing",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/brewing/first 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/brewing/first"
@@ -1222,10 +1222,10 @@
    "visual": "A hit on you splits onto your wolf, and the wolf, buzzing with a potion effect, heals part of it right back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} taming brewing",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/brewing/second 3",
@@ -1300,10 +1300,10 @@
    "visual": "A poison splash comes down on you and your wolf leaps in front of it, so the poison never reaches you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill brewing 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
    "adaptqa demo mutate {actor} taming brewing",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/brewing/third 3",
@@ -1374,10 +1374,10 @@
    "visual": "A hit on you lands on your wolf, which is healed straight back to full and repays the debt one point at a time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} taming chronos",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/chronos/first 3",
@@ -1634,10 +1634,10 @@
    "visual": "You craft a whistle, point it at the zombie, and the wolf's first bite roots the zombie in place."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} taming chronos",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
@@ -1731,10 +1731,10 @@
    "visual": "Your wolf runs off out of your pack aura and keeps the Speed and Regeneration for a while after."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill chronos 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
    "adaptqa demo mutate {actor} taming chronos",
    "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/chronos/third 3",
@@ -1900,10 +1900,10 @@
    "visual": "The player straps an empty backpack onto the pet wolf, sneak-clicks it to open the bag as a 27-slot window and shifts a diamond in, then cobblestone drops around them and the wolf runs out and stows some of it in its bag."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} taming crafting",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 3",
@@ -1987,10 +1987,10 @@
    "visual": "Your wolf kills two cows and part of what they drop comes out already cooked."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} taming crafting",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/crafting/second 3",
    "adaptqa demo luck {actor} adapt:mutated/taming/adapt/crafting/second",
@@ -2285,10 +2285,10 @@
    "visual": "The player crafts wolf armor at a crafting table, it rolls Masterwork, the wolf wears it, and then a skeleton's arrow is taken by the wolf and wears the armor instead of the wolf."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill crafting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
    "adaptqa demo mutate {actor} taming crafting",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/crafting/third 3",
@@ -2391,10 +2391,10 @@
    "visual": "Two horses breed in front of you and the foal is born as fast as its faster parent."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} taming discovery",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/discovery/first 3",
@@ -2489,10 +2489,10 @@
    "visual": "Your wolf trots to the suspicious sand, digs it up, and brings you what was buried."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} taming discovery",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/discovery/second 3",
@@ -2564,10 +2564,10 @@
    "visual": "Riding your horse with Speed from exploring, the horse picks the same Speed up too."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill discovery 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill discovery 30 player={actor}",
    "adaptqa demo mutate {actor} taming discovery",
    "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/discovery/third 3",
@@ -2631,10 +2631,10 @@
    "visual": "Your wolf kills a zombie in enchanted armor and experience orbs spill out of it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} taming enchanting",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/enchanting/first 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/enchanting/first"
@@ -2701,10 +2701,10 @@
    "visual": "A stray experience orb sits far off and your wolf runs it back to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} taming enchanting",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/enchanting/second 3",
@@ -2780,10 +2780,10 @@
    "visual": "Your wolf takes an arrow for you and your protection enchantments heal most of that hit back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill enchanting 30 player={actor}",
    "adaptqa demo mutate {actor} taming enchanting",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/enchanting/third 3",
@@ -2995,10 +2995,10 @@
    "visual": "Your wolf sniffs out a patch of soft dirt, digs, and comes back with a find."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} taming excavation",
    "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
@@ -3087,10 +3087,10 @@
    "visual": "With your pockets full, the dirt you dig is swallowed by the donkey beside you instead of dropping."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} taming excavation",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/excavation/second 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/excavation/second"
@@ -3208,10 +3208,10 @@
    "visual": "Your wolf takes an arrow aimed at you and hurls a clod back at the skeleton that shot it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill excavation 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill excavation 30 player={actor}",
    "adaptqa demo mutate {actor} taming excavation",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/excavation/third 3",
@@ -3303,10 +3303,10 @@
    "visual": "You saddle your iron golem, climb on, and it walks where you look."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} taming golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:tame/mounted_tactics 3",
@@ -3476,10 +3476,10 @@
    "visual": "Your burning wolf is saved at one health and sent to your golem's home, where it mends."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill golemancy 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill golemancy 30 player={actor}",
    "adaptqa demo mutate {actor} taming golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
@@ -3553,10 +3553,10 @@
    "visual": "Your wolf sits by the wheat field and the seedlings around it grow a stage at a time."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} taming herbalism",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/herbalism/first 3",
@@ -3629,10 +3629,10 @@
    "visual": "Riding your horse through ripe wheat, it reaps and replants a three block lane as it goes, and the wheat lands in your pack."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} taming herbalism",
    "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/herbalism/second 3",
@@ -3699,10 +3699,10 @@
    "visual": "Your wolf takes a hit and you feed it a wheat from your pack, which heals it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill herbalism 30 player={actor}",
    "adaptqa demo mutate {actor} taming herbalism",
    "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/herbalism/third 3",
@@ -3761,10 +3761,10 @@
    "visual": "Your wolf bites a zombie to under half health and the trail of the wound is drawn behind it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} taming hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/hunter/first 3",
@@ -3994,10 +3994,10 @@
    "visual": "You drop a zombie far downrange and your wolf runs out to bring its drop back."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} taming hunter",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/hunter/second 3",
@@ -4083,10 +4083,10 @@
    "visual": "Your wolf is saved at one health and the pack's fury makes your next blows land harder."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill hunter 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill hunter 30 player={actor}",
    "adaptqa demo mutate {actor} taming hunter",
    "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
@@ -4164,10 +4164,10 @@
    "visual": "Your wolf drops from a high ledge and bounces off the ground without a scratch."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} taming kinetics",
    "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/kinetics/first 3",
@@ -4382,10 +4382,10 @@
    "visual": "You craft a whistle and sneak-use it, and your wolf is called in from far off with a burst of wind."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} taming kinetics",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3",
@@ -4500,10 +4500,10 @@
    "visual": "A skeleton's arrow flies at the player and the pet wolf sitting 14 blocks to the side lunges across the field to take the shot."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill kinetics 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill kinetics 30 player={actor}",
    "adaptqa demo mutate {actor} taming kinetics",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:kinetics/lunge_conductor 3",
@@ -4590,10 +4590,10 @@
    "visual": "You feed a hoglin crimson fungus and it bonds to you as a pet."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} taming nether",
    "adaptqa demo learn {actor} adapt:tame/wild_empathy 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/nether/first 3",
@@ -4659,10 +4659,10 @@
    "visual": "A diamond sits in a lava pool and starts to burn; your wolf, fireproofed for the trip, wades in and brings it back before it is lost."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} taming nether",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 3",
@@ -4727,10 +4727,10 @@
    "visual": "Your wolf kills a wither skeleton and the extra bones and coal drop with it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill nether 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
    "adaptqa demo mutate {actor} taming nether",
    "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/nether/third 3",
@@ -4795,10 +4795,10 @@
    "visual": "Your wolf takes a hit while standing on stone and mends faster than it would on grass."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} taming pickaxe",
    "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/pickaxe/first 3",
@@ -4874,10 +4874,10 @@
    "visual": "You mine stone with a wolf at your side and a creeper out of sight lights up red for you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} taming pickaxe",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/pickaxe/second 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/pickaxe/second"
@@ -5074,10 +5074,10 @@
    "visual": "In a cave below Y 50 you tag two zombies, your wolf finishes them, and you harden with Stone Skin stacks."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill pickaxe 30 player={actor}",
    "adaptqa demo mutate {actor} taming pickaxe",
    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/pickaxe/third 3",
@@ -5247,10 +5247,10 @@
    "visual": "A zombie hits you and your llama spits at it, pinning it in place."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} taming ranged",
    "adaptqa demo learn {actor} adapt:ranged/upgrade/hunters_web 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/ranged/first 3",
@@ -5318,10 +5318,10 @@
    "visual": "An arrow of the player's lands in the grass a few blocks ahead, and the pet wolf trots over, picks it up and brings it back into the player's quiver."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} taming ranged",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/ranged/second 3",
@@ -5435,10 +5435,10 @@
    "visual": "The wolf kills a zombie, and the next arrow you loose passes through one zombie into the one behind it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill ranged 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill ranged 30 player={actor}",
    "adaptqa demo mutate {actor} taming ranged",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/ranged/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/ranged/third"
@@ -5605,10 +5605,10 @@
    "visual": "A zombie strikes you from far off and your wolf blinks most of the way to it in a puff of portal particles."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} taming rift",
    "adaptqa demo learn {actor} adapt:rift/upgrade/phase_step 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/rift/first 3",
@@ -5674,10 +5674,10 @@
    "visual": "A drop lands a few blocks off and your wolf runs it straight into your ender chest."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} taming rift",
    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3",
    "adaptqa demo learn {actor} adapt:rift/upgrade/pocket_realm 3",
@@ -5859,10 +5859,10 @@
    "visual": "You bind a gate eye, walk off, and your wolf, saved from a fatal burn, is sent back to the gate."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill rift 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill rift 30 player={actor}",
    "adaptqa demo mutate {actor} taming rift",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/rift/third 3",
@@ -6015,10 +6015,10 @@
    "visual": "You ride your horse into a pool and it swims on while your wolf keeps its breath underwater."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} taming seaborne",
    "adaptqa demo learn {actor} adapt:tame/mounted_tactics 3",
    "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
@@ -6107,10 +6107,10 @@
    "visual": "You offer a tropical fish bucket to an axolotl and it bonds to you."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} taming seaborne",
    "adaptqa demo learn {actor} adapt:tame/wild_empathy 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/seaborne/second 3",
@@ -6196,10 +6196,10 @@
    "visual": "Your wolf kills a zombie in the water and you gain Dolphin's Grace and Conduit Power."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
    "adaptqa demo mutate {actor} taming seaborne",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/seaborne/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/seaborne/third"
@@ -6263,10 +6263,10 @@
    "visual": "Your wolf bites a zombie and the bite leaves it open for the Death Mark strike."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} taming stealth",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/stealth/first 3",
@@ -6331,10 +6331,10 @@
    "visual": "Your wolf bites an evoker and runs back with something lifted from its pockets."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} taming stealth",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/stealth/second 3",
@@ -6415,10 +6415,10 @@
    "visual": "An arrow flies at you, your wolf takes it, and a puff of smoke hides you and drops the skeleton's aim."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill stealth 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill stealth 30 player={actor}",
    "adaptqa demo mutate {actor} taming stealth",
    "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
@@ -6483,10 +6483,10 @@
    "visual": "Your wolf bites a nearly beaten zombie and finishes it with the Executioner's Edge bonus."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} taming swords",
    "adaptqa demo learn {actor} adapt:swords/upgrade/duelists_verdict 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/swords/first 3",
@@ -6580,10 +6580,10 @@
    "visual": "You build up Blade Flow on a zombie and your wolf's bites beside you hit harder for it."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} taming swords",
    "adaptqa demo learn {actor} adapt:swords/upgrade/tempest_flow 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/swords/second 3",
@@ -6668,10 +6668,10 @@
    "visual": "You grind a bone on a grindstone while sneaking and every wolf near you comes away with sharper fangs."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill swords 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
    "adaptqa demo mutate {actor} taming swords",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/swords/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/swords/third"
@@ -6758,10 +6758,10 @@
    "visual": "Your wolf kills a zombie, the corpse bursts into the zombie beside it, and the wolf heals from the blast."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} taming tragoul",
    "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/tragoul/first 3",
@@ -6837,10 +6837,10 @@
    "visual": "Your wolf dies for real after its one Last Breath is spent, and a skeleton servant climbs out of the ground in its place."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} taming tragoul",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/tragoul/second 3",
@@ -7002,10 +7002,10 @@
    "visual": "Your wolf bites a zombie and the bite leaves it weakened and slowed."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill tragoul 30 player={actor}",
    "adaptqa demo mutate {actor} taming tragoul",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/tragoul/third 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/tragoul/third"
@@ -7077,10 +7077,10 @@
    "visual": "Your wolf bites a sword-wielding zombie and the zombie drops its blade."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} taming unarmed",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/unarmed/first 3",
@@ -7222,10 +7222,10 @@
    "visual": "You crouch in stillness with absorption hearts and your wolf takes on a share of them."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} taming unarmed",
    "adaptqa demo learn {actor} adapt:mutated/taming/adapt/unarmed/second 3",
    "adaptqa demo trace {actor} adapt:mutated/taming/adapt/unarmed/second"
@@ -7316,10 +7316,10 @@
    "visual": "Your wolf is saved at one health and your next bare-handed punch hits twice as hard."
   },
   "grants": [
-   "adapt mutation-reset player={actor}",
+   "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
-   "adapt claim-skill taming 30 player={actor}",
-   "adapt claim-skill unarmed 30 player={actor}",
+   "adapt set skill taming 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
    "adaptqa demo mutate {actor} taming unarmed",
    "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3",
    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",

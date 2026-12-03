@@ -3,9 +3,9 @@
     "set": "unarmed-lane",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill unarmed 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} unarmed brewing",
       "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 5"
     ],
@@ -79,9 +79,9 @@
     "set": "unarmed-dummy",
     "level": 1,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill unarmed 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} unarmed brewing",
       "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 1"
     ],
@@ -203,9 +203,9 @@
     "set": "unarmed-throw",
     "level": 5,
     "grants": [
-      "adapt mutation-reset player={actor}",
-      "adapt claim-skill unarmed 30 player={actor}",
-      "adapt claim-skill brewing 30 player={actor}",
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} unarmed brewing",
       "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 5"
     ],

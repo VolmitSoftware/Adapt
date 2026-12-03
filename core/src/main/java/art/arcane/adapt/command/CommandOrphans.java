@@ -152,13 +152,8 @@ public class CommandOrphans {
     return namespaces;
   }
 
-  /** The namespace typed, lower-cased; null after telling the sender why when it is not allowed. */
+  /** The namespace typed, lower-cased; null after telling the sender why when it names none. */
   private static String namespace(String typed, CommandSource sender) {
-    if (!sender.hasPermission(PERMISSION)) {
-      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION, trusted("permission", PERMISSION)))
-          .send(sender);
-      return null;
-    }
     String namespace = typed == null ? "" : typed.trim().toLowerCase(Locale.ROOT);
     if (namespace.isEmpty() || (!EVERY_NAMESPACE.equals(namespace) && !NAMESPACE.matcher(namespace).matches())) {
       FConst.error(AdaptLanguage.text(CommandRuntimeMessages.ORPHAN_NAMESPACE_REQUIRED)).send(sender);
