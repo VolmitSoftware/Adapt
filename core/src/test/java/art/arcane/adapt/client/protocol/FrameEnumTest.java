@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.protocol;
 
 import art.arcane.adapt.client.view.IconRef;
+import art.arcane.adapt.client.view.MutationCandidate;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -56,6 +57,19 @@ class FrameEnumTest {
     ServerFrame decoded = FrameCodec.decodeServer(rename(frame, "UNLOCK", "FUTURE"));
 
     assertThat(decoded).isEqualTo(new ServerFrame.Toast(ToastKind.GENERIC, ICON, "Title", "Body", "rift"));
+  }
+
+  @Test
+  void aCandidateStateFromANewerServerReadsAsIneligibleWithItsReasonIntact() throws Exception {
+    byte[] frame = FrameCodec.encodeServer(new ServerFrame.MutationSpread(FrameSamples.spread()));
+
+    ServerFrame.MutationSpread decoded = (ServerFrame.MutationSpread) FrameCodec.decodeServer(
+        rename(frame, "LEVEL_TOO_LOW", "FROM_A_FUTURE"));
+
+    MutationCandidate axes = decoded.spread().candidate("axes");
+    assertThat(axes.state()).isEqualTo(MutationCandidate.State.INCOMPATIBLE);
+    assertThat(axes.eligible()).isFalse();
+    assertThat(axes.reason()).isEqualTo("Needs level 15");
   }
 
   @Test

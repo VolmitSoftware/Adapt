@@ -676,7 +676,8 @@ public final class FrameCodec {
   }
 
   private static MutationCandidate readCandidate(FrameReader in) {
-    return new MutationCandidate(in.string(ID), in.varInt(), in.enumValue(MutationCandidate.State.class), in.string(TEXT));
+    return new MutationCandidate(in.string(ID), in.varInt(), in.enumValue(MutationCandidate.State.class, MutationCandidate.State.INCOMPATIBLE),
+        in.string(TEXT));
   }
 
   private static void writeKept(FrameWriter out, KeptView kept) {

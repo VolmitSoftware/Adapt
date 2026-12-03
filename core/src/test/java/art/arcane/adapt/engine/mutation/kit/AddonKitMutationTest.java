@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
@@ -131,7 +132,8 @@ class AddonKitMutationTest {
           .fuel(ForgeFuel::new)
           .upgrade(Anvil.ID, Anvil::new, List.of(Hammer.ID), Set.of(Hammer.ID))
           .upgrade(Tongs.ID, Tongs::new, List.of(Hammer.ID), Set.of())
-          .sounds(DefaultKit.SOUNDS)
+          .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.nodamage"), Id.minecraft("block.tuff.hit"),
+              Id.minecraft("entity.chicken.egg"), Id.minecraft("block.wooden_button.click_on")))
           .tint(Rgb.of(0x884422))
           .build());
     }

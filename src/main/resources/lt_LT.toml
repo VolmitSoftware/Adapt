@@ -7178,6 +7178,8 @@ mutation_created = "{lead} ir {partner} dabar yra {mutation}."
 mutation_unknown_skill = "Nežinomas įgūdis. Nurodyk du įgūdžių pavadinimus, pvz., swords stealth."
 mutation_unavailable_skill = "Šiame serveryje šio įgūdžio mutuoti negalima."
 mutation_same_skill = "Pasirink du skirtingus įgūdžius."
+mutation_incompatible = "Šių dviejų įgūdžių negalima mutuoti kartu."
+mutation_denied = "Šis serveris neleidžia šios mutacijos."
 mutation_already_mutated = "Įgūdis gali priklausyti tik vienai mutacijai."
 mutation_level_too_low = "Abiem įgūdžiams reikia {level} lygio."
 mutation_limit_reached = "Šis serveris leidžia daugiausia {limit} mutacijas."
@@ -34028,6 +34030,8 @@ levels = "{count} lygiai"
 tool = "Įrankis"
 needs_level = "Reikia {level} lygio"
 in_mutation = "Jau mutavęs"
+incompatible = "Nesuderinamas"
+denied = "Šiame serveryje išjungta"
 available = "Mutacija prieinama"
 available_quip = "Du tavo įgūdžiai turi idėjų"
 upgrade_quip_1 = "Tas pats triukas, didesni dantys"
@@ -34056,8 +34060,6 @@ fuel = "{skill}: Kuras"
 [adapt.mutated.template]
 skill = "{lead} ir {partner} viename įgūdyje: {lead} vadovauja, {partner} su juo susietas, o abu atneša savo patobulinimus."
 
-[adapt.mutated.default]
-fuel = "šiek tiek alkio"
 
 [adapt.mutated.noun]
 swords = "Dvikovininkas"

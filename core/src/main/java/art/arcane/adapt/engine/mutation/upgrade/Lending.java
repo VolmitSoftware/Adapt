@@ -46,7 +46,7 @@ public final class Lending {
 
   private static Optional<UpgradeDeclaration> declaration(SkillUpgrade<?> upgrade) {
     Skill<?> skill = upgrade.getSkill();
-    if (skill == null) {
+    if (skill == null || skill.getMutationKit().isEmpty()) {
       return Optional.empty();
     }
     for (UpgradeDeclaration declaration : Kits.of(skill).upgrades()) {

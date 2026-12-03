@@ -31,7 +31,7 @@ public interface MutationResult {
     UNMUTATED,
     /** A skill id names no registered skill. */
     UNKNOWN_SKILL,
-    /** A skill is disabled, vetoed, or has no mutation kit. */
+    /** A skill is disabled or vetoed. */
     UNAVAILABLE_SKILL,
     /** The lead and the partner are the same skill. */
     SAME_SKILL,
@@ -43,6 +43,10 @@ public interface MutationResult {
     LEVEL_TOO_LOW,
     /** The player already holds as many mutations as the server allows. */
     LIMIT_REACHED,
+    /** A skill registered no mutation kit, or its kit does not accept the other skill. */
+    INCOMPATIBLE,
+    /** The server's config denies this mutation. */
+    DENIED,
     /** A listener cancelled the event. */
     CANCELLED
   }

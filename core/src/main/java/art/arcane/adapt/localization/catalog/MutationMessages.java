@@ -31,6 +31,8 @@ public final class MutationMessages {
   public static final TextKey TOOL = AdaptKeys.text("gui.mutation.tool", "Tool");
   public static final TextKey NEEDS_LEVEL = AdaptKeys.text("gui.mutation.needs_level", "Needs level {level}");
   public static final TextKey IN_MUTATION = AdaptKeys.text("gui.mutation.in_mutation", "Already mutated");
+  public static final TextKey INCOMPATIBLE = AdaptKeys.text("gui.mutation.incompatible", "Incompatible");
+  public static final TextKey DENIED = AdaptKeys.text("gui.mutation.denied", "Disabled on this server");
   public static final TextKey AVAILABLE = AdaptKeys.text("gui.mutation.available", "Mutation available");
   public static final TextKey AVAILABLE_QUIP = AdaptKeys.text("gui.mutation.available_quip", "Two of your skills are getting ideas");
   public static final TextKey UPGRADE_QUIP_1 = AdaptKeys.text("gui.mutation.upgrade_quip_1", "Same trick, bigger teeth");
@@ -68,6 +70,8 @@ public final class MutationMessages {
     builder.add(TOOL);
     builder.add(NEEDS_LEVEL);
     builder.add(IN_MUTATION);
+    builder.add(INCOMPATIBLE);
+    builder.add(DENIED);
     builder.add(AVAILABLE);
     builder.add(AVAILABLE_QUIP);
     builder.add(UPGRADE_QUIP_1);

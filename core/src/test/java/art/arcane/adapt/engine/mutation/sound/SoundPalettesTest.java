@@ -3,7 +3,6 @@ package art.arcane.adapt.engine.mutation.sound;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.content.BuiltinAddon;
-import art.arcane.adapt.engine.mutation.kit.DefaultKit;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.value.Id;
@@ -37,7 +36,6 @@ class SoundPalettesTest {
   private static final Path SKILL_SOURCES = Path.of("../content/src/main/java/art/arcane/adapt/content/skill");
   private static final Pattern SKILL_ID = Pattern.compile("\\bId\\s+ID\\s*=\\s*Id\\.adapt\\(\"([a-z_]+)\"");
   private static final int MAX_CUE_MILLIS = 700;
-  private static final String GENERATED = "generated kit";
 
   @TempDir
   static Path data;
@@ -57,13 +55,6 @@ class SoundPalettesTest {
   @AfterAll
   static void stop() {
     adapt.close();
-  }
-
-  /** Every registered kit's palette by skill, and the generated kits' palette. */
-  private static Map<String, SoundPalette> palettes() {
-    Map<String, SoundPalette> palettes = new LinkedHashMap<>(kits);
-    palettes.put(GENERATED, DefaultKit.SOUNDS);
-    return palettes;
   }
 
   @Test
@@ -86,7 +77,7 @@ class SoundPalettesTest {
         "26.2", FakeGameContent.v26_2(),
         "26.3", FakeGameContent.v26_3());
     Set<Id> sounds = new TreeSet<>();
-    for (SoundPalette palette : palettes().values()) {
+    for (SoundPalette palette : kits.values()) {
       sounds.addAll(palette.sounds());
     }
 
@@ -107,7 +98,7 @@ class SoundPalettesTest {
   void noSoundIsUsedTwice() {
     Map<Id, String> owners = new HashMap<>();
     List<String> repeats = new ArrayList<>();
-    for (Map.Entry<String, SoundPalette> palette : palettes().entrySet()) {
+    for (Map.Entry<String, SoundPalette> palette : kits.entrySet()) {
       for (Id sound : palette.getValue().sounds()) {
         String earlier = owners.putIfAbsent(sound, palette.getKey());
         if (earlier != null) {
@@ -123,7 +114,7 @@ class SoundPalettesTest {
   void everySoundIsShort() throws IOException {
     Map<Id, Integer> lengths = lengths();
     List<String> tooLong = new ArrayList<>();
-    for (Map.Entry<String, SoundPalette> palette : palettes().entrySet()) {
+    for (Map.Entry<String, SoundPalette> palette : kits.entrySet()) {
       for (Id sound : palette.getValue().sounds()) {
         Integer millis = lengths.get(sound);
         if (millis == null || millis > MAX_CUE_MILLIS) {

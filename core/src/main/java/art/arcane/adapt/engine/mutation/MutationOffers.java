@@ -18,19 +18,10 @@ public final class MutationOffers {
   private MutationOffers() {
   }
 
-  /** Skills from {@code skills} the player could merge into {@code lead} now, in the given order. */
-  public static List<Skill<?>> partners(PlayerData data, Skill<?> lead, Collection<? extends Skill<?>> skills,
-                                        AdaptConfig.Mutations config) {
-    List<Skill<?>> partners = new ArrayList<>();
-    for (Skill<?> candidate : skills) {
-      if (candidate != lead && SkillMutations.check(data, lead, candidate, config) == SkillMutations.Result.MUTATED) {
-        partners.add(candidate);
-      }
-    }
-    return partners;
-  }
-
-  /** Whether the skill's page offers Mutate: it and at least one other free skill qualify and a slot is left. */
+  /**
+   * Whether the skill's page offers Mutate: it and at least one other free skill qualify, their kits accept each other,
+   * the config does not deny the pair and a slot is left.
+   */
   public static boolean offered(PlayerData data, Skill<?> skill, Collection<? extends Skill<?>> skills,
                                 AdaptConfig.Mutations config) {
     for (Skill<?> candidate : skills) {

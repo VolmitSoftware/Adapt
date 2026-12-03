@@ -72,14 +72,14 @@ public final class ComponentBuilder {
       }
       place(host, adaptation);
     }
-    if (!(built instanceof MutatedSkill)) {
+    if (!(built instanceof MutatedSkill) && built.getMutationKit().isPresent()) {
       buildKit(host, built);
     }
     UpgradeCaches.forget();
     return built;
   }
 
-  /** Builds the upgrades and the six blocks of the skill's kit, registered or generated, with the skill as context. */
+  /** Builds the upgrades and the six blocks of the skill's registered kit, with the skill as context. */
   private static void buildKit(SkillHost host, SimpleSkill<?> built) {
     MutationKit kit = Kits.of(built);
     Set<Id> declared = new HashSet<>();

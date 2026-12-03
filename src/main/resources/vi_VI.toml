@@ -7178,6 +7178,8 @@ mutation_created = "{lead} và {partner} giờ là {mutation}."
 mutation_unknown_skill = "Kỹ năng không xác định. Hãy nhập hai tên kỹ năng, ví dụ swords stealth."
 mutation_unavailable_skill = "Không thể đột biến kỹ năng đó trên máy chủ này."
 mutation_same_skill = "Hãy chọn hai kỹ năng khác nhau."
+mutation_incompatible = "Hai kỹ năng này không thể đột biến cùng nhau."
+mutation_denied = "Máy chủ này không cho phép đột biến đó."
 mutation_already_mutated = "Một kỹ năng chỉ có thể thuộc một đột biến."
 mutation_level_too_low = "Cả hai kỹ năng cần cấp {level}."
 mutation_limit_reached = "Máy chủ này cho phép tối đa {limit} đột biến."
@@ -34028,6 +34030,8 @@ levels = "{count} cấp"
 tool = "Công cụ"
 needs_level = "Cần cấp {level}"
 in_mutation = "Đã đột biến"
+incompatible = "Không tương thích"
+denied = "Đã tắt trên máy chủ này"
 available = "Có thể đột biến"
 available_quip = "Hai kỹ năng của bạn đang có ý tưởng"
 upgrade_quip_1 = "Cùng mẹo cũ, nanh to hơn"
@@ -34056,8 +34060,6 @@ fuel = "Cái Giá {skill}"
 [adapt.mutated.template]
 skill = "{lead} và {partner} trong một kỹ năng: {lead} dẫn dắt, {partner} gắn với nó, và cả hai đều mang theo các nâng cấp của mình."
 
-[adapt.mutated.default]
-fuel = "một chút đói"
 
 [adapt.mutated.noun]
 swords = "Đấu Sĩ"

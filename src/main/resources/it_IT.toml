@@ -7178,6 +7178,8 @@ mutation_created = "{lead} e {partner} ora sono {mutation}."
 mutation_unknown_skill = "Abilità sconosciuta. Usa due nomi di abilità, ad esempio swords stealth."
 mutation_unavailable_skill = "Questa abilità non può mutare su questo server."
 mutation_same_skill = "Scegli due abilità diverse."
+mutation_incompatible = "Queste due abilità non possono mutare insieme."
+mutation_denied = "Questo server non consente questa mutazione."
 mutation_already_mutated = "Un'abilità può far parte di una sola mutazione."
 mutation_level_too_low = "Entrambe le abilità devono essere al livello {level}."
 mutation_limit_reached = "Questo server consente al massimo {limit} mutazioni."
@@ -34028,6 +34030,8 @@ levels = "{count} livelli"
 tool = "Strumento"
 needs_level = "Serve livello {level}"
 in_mutation = "Già mutata"
+incompatible = "Incompatibile"
+denied = "Disattivata su questo server"
 available = "Mutazione disponibile"
 available_quip = "Due delle tue abilità hanno idee"
 upgrade_quip_1 = "Stesso trucco, denti più grandi"
@@ -34056,8 +34060,6 @@ fuel = "{skill}: Costo"
 [adapt.mutated.template]
 skill = "{lead} e {partner} in un'unica abilità: {lead} guida, {partner} vi è legata, ed entrambe portano i propri potenziamenti."
 
-[adapt.mutated.default]
-fuel = "un po' di fame"
 
 [adapt.mutated.noun]
 swords = "Duellante"

@@ -7178,6 +7178,8 @@ mutation_created = "{lead} ja {partner} ovat nyt {mutation}."
 mutation_unknown_skill = "Tuntematon taito. Anna kaksi taidon nimeä, esimerkiksi swords stealth."
 mutation_unavailable_skill = "Tätä taitoa ei voi mutatoida tällä palvelimella."
 mutation_same_skill = "Valitse kaksi eri taitoa."
+mutation_incompatible = "Näitä kahta taitoa ei voi mutatoida yhteen."
+mutation_denied = "Tämä palvelin ei salli tätä mutaatiota."
 mutation_already_mutated = "Taito voi kuulua vain yhteen mutaatioon."
 mutation_level_too_low = "Molemmat taidot tarvitsevat tason {level}."
 mutation_limit_reached = "Tällä palvelimella voi olla enintään {limit} mutaatiota."
@@ -34028,6 +34030,8 @@ levels = "{count} tasoa"
 tool = "Työkalu"
 needs_level = "Vaatii tason {level}"
 in_mutation = "Jo mutatoitu"
+incompatible = "Ei yhteensopiva"
+denied = "Poistettu käytöstä tällä palvelimella"
 available = "Mutaatio saatavilla"
 available_quip = "Kahdella taidollasi on ideoita"
 upgrade_quip_1 = "Sama temppu, isommat hampaat"
@@ -34056,8 +34060,6 @@ fuel = "{skill}: Hinta"
 [adapt.mutated.template]
 skill = "{lead} ja {partner} yhdessä taidossa: {lead} johtaa, {partner} on sidottu siihen, ja molemmat tuovat parannuksensa."
 
-[adapt.mutated.default]
-fuel = "hieman nälkää"
 
 [adapt.mutated.noun]
 swords = "Kaksintaistelija"

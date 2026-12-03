@@ -468,6 +468,33 @@ public class AdaptConfig {
     private double overchargeStrength = 1.5D;
     @ConfigDoc(value = "Most blocks all build batches together place, break or undo in one server tick.", impact = "Lower values spread large fills over more ticks and keep the server smoother.")
     private int buildBlocksPerTick = 64;
+    @ConfigDoc(value = "Mutations this server refuses: a skill id such as \"swords\" refuses every mutation with that skill, two ids joined by + such as \"swords+stealth\" refuse that pair in either order.", impact = "Refused partners show greyed out in the partner picker. Mutations players already hold are kept. Applies on config reload.")
+    private List<String> deniedMutations = List.of();
+
+    /** Whether {@link #deniedMutations} refuses merging the two skills, in either order. */
+    public boolean denies(Id lead, Id partner) {
+      for (String entry : deniedMutations) {
+        String[] sides = entry.split("\\+", -1);
+        if (sides.length == 1 && denied(sides[0], lead, partner)) {
+          return true;
+        }
+        if (sides.length == 2 && ((denied(sides[0], lead) && denied(sides[1], partner))
+            || (denied(sides[0], partner) && denied(sides[1], lead)))) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    private static boolean denied(String side, Id... skills) {
+      String key = contentKey(side);
+      for (Id skill : skills) {
+        if (key.equals(skill.toString())) {
+          return true;
+        }
+      }
+      return false;
+    }
 
     /** Whether a player holding {@code held} mutations may make another. */
     public boolean allowsAnother(int held) {
@@ -484,6 +511,37 @@ public class AdaptConfig {
       upgradeXpPerMinute = Double.isFinite(upgradeXpPerMinute) ? Math.max(0D, upgradeXpPerMinute) : 600D;
       overchargeStrength = Double.isFinite(overchargeStrength) ? Math.max(1D, Math.min(4D, overchargeStrength)) : 1.5D;
       buildBlocksPerTick = Math.max(1, Math.min(4096, buildBlocksPerTick));
+      deniedMutations = deniedMutations(deniedMutations);
+    }
+
+    /** The entries that name one skill or two different skills, as {@link #contentKey}s; warns about the rest. */
+    private static List<String> deniedMutations(List<String> entries) {
+      if (entries == null) {
+        return List.of();
+      }
+      List<String> kept = new ArrayList<>();
+      List<String> invalid = new ArrayList<>();
+      for (String entry : entries) {
+        String[] sides = entry == null ? new String[0] : entry.split("\\+", -1);
+        List<String> keys = new ArrayList<>();
+        for (String side : sides) {
+          String key = contentKey(side);
+          if (Id.tryParse(key) != null) {
+            keys.add(key);
+          }
+        }
+        if (keys.size() != sides.length || keys.isEmpty() || keys.size() > 2
+            || (keys.size() == 2 && keys.get(0).equals(keys.get(1)))) {
+          invalid.add(String.valueOf(entry));
+          continue;
+        }
+        kept.add(String.join("+", keys));
+      }
+      if (!invalid.isEmpty()) {
+        AdaptEnvironment.warn("Ignoring mutations.deniedMutations entries in adapt.toml that are not a skill id or two"
+            + " joined by +: " + String.join(", ", invalid));
+      }
+      return List.copyOf(kept);
     }
   }
 

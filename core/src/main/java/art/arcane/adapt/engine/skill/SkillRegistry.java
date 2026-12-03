@@ -333,7 +333,10 @@ public class SkillRegistry extends TickedObject {
     return mutation != null ? getMutatedSkill(mutation) : getSkill(Id.tryParseAdapt(key.trim()));
   }
 
-  /** The generated skill for a mutation, built on first use; null when its lead is not a known skill. */
+  /**
+   * The generated skill for a mutation, built on first use; null unless both parents are known skills that registered
+   * a mutation kit.
+   */
   public MutatedSkill getMutatedSkill(SkillPair mutation) {
     if (mutation == null) {
       return null;
@@ -351,7 +354,9 @@ public class SkillRegistry extends TickedObject {
   }
 
   private MutatedSkill createMutatedSkill(SkillPair mutation) {
-    return getAnySkill(mutation.lead()) instanceof SimpleSkill<?> lead && getAnySkill(mutation.partner()) != null
+    Skill<?> partner = getAnySkill(mutation.partner());
+    return getAnySkill(mutation.lead()) instanceof SimpleSkill<?> lead && lead.getMutationKit().isPresent()
+        && partner != null && partner.getMutationKit().isPresent()
         ? (MutatedSkill) BuildScope.run(lead.getOwner(),
             () -> ComponentBuilder.buildSkill(() -> new MutatedSkill(mutation, lead, this::getAnySkill, pairs,
                 this::signaturesChanged))) : null;

@@ -52,7 +52,7 @@ public final class AssetSkills {
     }
     for (Skill<?> skill : registry.getSkills()) {
       if (id(skill).equals(id)) {
-        return Optional.of(new SkillLook(id, Kits.of(skill).tint().orElse(skill.getColor()).packed() & 0xFFFFFF,
+        return Optional.of(new SkillLook(id, Kits.tint(skill).packed() & 0xFFFFFF,
             skill.getIcon().item()));
       }
     }

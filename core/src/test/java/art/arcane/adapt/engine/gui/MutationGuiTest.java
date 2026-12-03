@@ -105,8 +105,6 @@ class MutationGuiTest {
     level("stealth", 15, 0);
     assertThat(MutationOffers.offered(playerData, skill("swords"), registry.getSkills(), config)).isTrue();
     assertThat(MutationOffers.offered(playerData, skill("axes"), registry.getSkills(), config)).isFalse();
-    assertThat(MutationOffers.partners(playerData, skill("swords"), registry.getSkills(), config))
-        .containsExactly(skill("stealth"));
 
     level("axes", 20, 0);
     SkillMutations.mutate(playerData, skill("swords"), skill("stealth"), "Mutant");
@@ -172,6 +170,10 @@ class MutationGuiTest {
     assertThat(C.stripColor(menus.menu.title())).isEqualTo("Mutate");
     assertThat(menus.menu.rows()).isEqualTo(3);
     assertThat(C.stripColor(menus.menu.button(4).icon().name())).isEqualTo("Lead: Swords");
+    MenuButton axes = menus.menu.button(ChestMenu.slot(1, 3));
+    assertThat(axes.icon().name()).isEqualTo(C.DARK_GRAY + "Axes");
+    assertThat(axes.icon().lore()).extracting(C::stripColor).endsWith("Needs level 15");
+    assertThat(axes.clickable()).isFalse();
 
     click(ChestMenu.slot(1, 4));
     assertThat(C.stripColor(menus.menu.title())).isEqualTo("Silent Duelist");

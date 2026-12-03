@@ -7178,6 +7178,8 @@ mutation_created = "{lead}와 {partner}이(가) 이제 {mutation}입니다."
 mutation_unknown_skill = "알 수 없는 스킬입니다. swords stealth처럼 스킬 이름 두 개를 입력하세요."
 mutation_unavailable_skill = "이 서버에서는 해당 스킬을 변이시킬 수 없습니다."
 mutation_same_skill = "서로 다른 스킬 두 개를 고르세요."
+mutation_incompatible = "이 두 스킬은 함께 변이시킬 수 없습니다."
+mutation_denied = "이 서버는 해당 변이를 허용하지 않습니다."
 mutation_already_mutated = "스킬은 하나의 변이에만 속할 수 있습니다."
 mutation_level_too_low = "두 스킬 모두 레벨 {level}이 필요합니다."
 mutation_limit_reached = "이 서버에서는 변이를 최대 {limit}개까지 가질 수 있습니다."
@@ -34028,6 +34030,8 @@ levels = "{count}레벨"
 tool = "도구"
 needs_level = "레벨 {level} 필요"
 in_mutation = "이미 변이됨"
+incompatible = "호환되지 않음"
+denied = "이 서버에서 비활성화됨"
 available = "변이 가능"
 available_quip = "네 스킬 두 개가 꿍꿍이가 있다"
 upgrade_quip_1 = "같은 기술, 더 큰 이빨"
@@ -34056,8 +34060,6 @@ fuel = "{skill} 대가"
 [adapt.mutated.template]
 skill = "{lead}와(과) {partner}이(가) 하나의 기술로: {lead}이(가) 이끌고 {partner}이(가) 결합되며, 둘 다 각자의 강화를 가져옵니다."
 
-[adapt.mutated.default]
-fuel = "약간의 허기"
 
 [adapt.mutated.noun]
 swords = "결투자"

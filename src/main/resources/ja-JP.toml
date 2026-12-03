@@ -7178,6 +7178,8 @@ mutation_created = "{lead}と{partner}は{mutation}になりました。"
 mutation_unknown_skill = "不明なスキルです。swords stealth のように2つのスキル名を指定してください。"
 mutation_unavailable_skill = "このサーバーではそのスキルを変異させられません。"
 mutation_same_skill = "異なる2つのスキルを選んでください。"
+mutation_incompatible = "この2つのスキルは一緒に変異させられません。"
+mutation_denied = "このサーバーではその変異は許可されていません。"
 mutation_already_mutated = "スキルは1つの変異にしか加われません。"
 mutation_level_too_low = "両方のスキルがレベル{level}に達している必要があります。"
 mutation_limit_reached = "このサーバーで持てる変異は最大{limit}個です。"
@@ -34028,6 +34030,8 @@ levels = "{count}レベル"
 tool = "道具"
 needs_level = "レベル{level}が必要"
 in_mutation = "変異済み"
+incompatible = "相性なし"
+denied = "このサーバーでは無効"
 available = "変異が可能です"
 available_quip = "君のスキル二つが何か企んでいる"
 upgrade_quip_1 = "同じ技、より鋭い牙"
@@ -34056,8 +34060,6 @@ fuel = "{skill}の代償"
 [adapt.mutated.template]
 skill = "{lead}と{partner}をひとつのスキルに：{lead}が主導し、{partner}がそれに結びつき、両方がそれぞれの強化を持ち込みます。"
 
-[adapt.mutated.default]
-fuel = "少しの空腹"
 
 [adapt.mutated.noun]
 swords = "決闘者"

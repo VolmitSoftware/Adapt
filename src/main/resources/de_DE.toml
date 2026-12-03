@@ -7178,6 +7178,8 @@ mutation_created = "{lead} und {partner} sind jetzt {mutation}."
 mutation_unknown_skill = "Unbekannte Fertigkeit. Gib zwei Fertigkeitsnamen an, etwa swords stealth."
 mutation_unavailable_skill = "Diese Fertigkeit kann auf diesem Server nicht mutiert werden."
 mutation_same_skill = "Wähle zwei verschiedene Fertigkeiten."
+mutation_incompatible = "Diese beiden Fertigkeiten lassen sich nicht zusammen mutieren."
+mutation_denied = "Dieser Server erlaubt diese Mutation nicht."
 mutation_already_mutated = "Eine Fertigkeit kann nur Teil einer Mutation sein."
 mutation_level_too_low = "Beide Fertigkeiten brauchen Stufe {level}."
 mutation_limit_reached = "Auf diesem Server sind höchstens {limit} Mutationen erlaubt."
@@ -34028,6 +34030,8 @@ levels = "{count} Stufen"
 tool = "Werkzeug"
 needs_level = "Braucht Stufe {level}"
 in_mutation = "Bereits mutiert"
+incompatible = "Nicht kompatibel"
+denied = "Auf diesem Server deaktiviert"
 available = "Mutation verfügbar"
 available_quip = "Zwei deiner Fertigkeiten haben Ideen"
 upgrade_quip_1 = "Gleicher Trick, schärfere Zähne"
@@ -34056,8 +34060,6 @@ fuel = "{skill}: Einsatz"
 [adapt.mutated.template]
 skill = "{lead} und {partner} in einer Fertigkeit: {lead} führt, {partner} ist daran gebunden, und beide bringen ihre Verbesserungen mit."
 
-[adapt.mutated.default]
-fuel = "etwas Hunger"
 
 [adapt.mutated.noun]
 swords = "Duellant"

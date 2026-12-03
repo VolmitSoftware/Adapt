@@ -60,7 +60,7 @@ public interface MutationRuntime {
 
   double strength(Adaptation<?> original, PlayerRef player);
 
-  /** The skill's registered kit, or the kit Adapt generates for a skill that registered none. */
+  /** The skill's registered kit; throws for a skill that registered none. */
   MutationKit kit(Skill<?> skill);
 
   /** {@link #kit(Skill)} of a registered skill by id; throws for an id no registered skill has. */

@@ -15,6 +15,8 @@ public final class CommandRuntimeMessages {
   public static final TextKey MUTATION_UNKNOWN_SKILL = AdaptKeys.text("command.runtime.mutation_unknown_skill", "Unknown skill. Use two skill names, such as swords stealth.");
   public static final TextKey MUTATION_UNAVAILABLE_SKILL = AdaptKeys.text("command.runtime.mutation_unavailable_skill", "That skill cannot be mutated on this server.");
   public static final TextKey MUTATION_SAME_SKILL = AdaptKeys.text("command.runtime.mutation_same_skill", "Pick two different skills.");
+  public static final TextKey MUTATION_INCOMPATIBLE = AdaptKeys.text("command.runtime.mutation_incompatible", "These two skills cannot be mutated together.");
+  public static final TextKey MUTATION_DENIED = AdaptKeys.text("command.runtime.mutation_denied", "This server does not allow that mutation.");
   public static final TextKey MUTATION_ALREADY_MUTATED = AdaptKeys.text("command.runtime.mutation_already_mutated", "A skill can be part of only one mutation.");
   public static final TextKey MUTATION_LEVEL_TOO_LOW = AdaptKeys.text("command.runtime.mutation_level_too_low", "Both skills need level {level}.");
   public static final TextKey MUTATION_LIMIT_REACHED = AdaptKeys.text("command.runtime.mutation_limit_reached", "This server allows at most {limit} mutations.");
@@ -138,6 +140,8 @@ public final class CommandRuntimeMessages {
     builder.add(MUTATION_UNKNOWN_SKILL);
     builder.add(MUTATION_UNAVAILABLE_SKILL);
     builder.add(MUTATION_SAME_SKILL);
+    builder.add(MUTATION_INCOMPATIBLE);
+    builder.add(MUTATION_DENIED);
     builder.add(MUTATION_ALREADY_MUTATED);
     builder.add(MUTATION_LEVEL_TOO_LOW);
     builder.add(MUTATION_LIMIT_REACHED);

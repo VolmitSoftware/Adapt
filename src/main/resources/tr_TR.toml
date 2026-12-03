@@ -7178,6 +7178,8 @@ mutation_created = "{lead} ve {partner} artık {mutation}."
 mutation_unknown_skill = "Bilinmeyen beceri. swords stealth gibi iki beceri adı yaz."
 mutation_unavailable_skill = "Bu beceri bu sunucuda mutasyona uğratılamaz."
 mutation_same_skill = "İki farklı beceri seç."
+mutation_incompatible = "Bu iki beceri birlikte mutasyona uğratılamaz."
+mutation_denied = "Bu sunucu bu mutasyona izin vermiyor."
 mutation_already_mutated = "Bir beceri yalnızca bir mutasyonda yer alabilir."
 mutation_level_too_low = "İki becerinin de {level}. seviyede olması gerekir."
 mutation_limit_reached = "Bu sunucu en fazla {limit} mutasyona izin verir."
@@ -34028,6 +34030,8 @@ levels = "{count} seviye"
 tool = "Alet"
 needs_level = "{level}. seviye gerekli"
 in_mutation = "Zaten mutasyona uğradı"
+incompatible = "Uyumsuz"
+denied = "Bu sunucuda kapalı"
 available = "Mutasyon mümkün"
 available_quip = "İki becerinin aklına bir şeyler geldi"
 upgrade_quip_1 = "Aynı numara, daha büyük dişler"
@@ -34056,8 +34060,6 @@ fuel = "{skill}: Yakıt"
 [adapt.mutated.template]
 skill = "{lead} ve {partner} tek bir yetenekte: {lead} öncülük eder, {partner} ona bağlıdır ve ikisi de kendi geliştirmelerini getirir."
 
-[adapt.mutated.default]
-fuel = "biraz açlık"
 
 [adapt.mutated.noun]
 swords = "Düellocu"

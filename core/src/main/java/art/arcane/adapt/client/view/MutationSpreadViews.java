@@ -67,7 +67,7 @@ public final class MutationSpreadViews {
   }
 
   /** Every skill that could ever join {@code lead}, in registry order, with the rule that stops it now. */
-  static List<MutationCandidate> candidates(SkillRegistry registry, PlayerData data, Skill<?> lead,
+  public static List<MutationCandidate> candidates(SkillRegistry registry, PlayerData data, Skill<?> lead,
                                             AdaptConfig.Mutations config) {
     List<MutationCandidate> candidates = new ArrayList<>();
     for (Skill<?> skill : registry.getSkills()) {
@@ -80,6 +80,8 @@ public final class MutationSpreadViews {
         case LEVEL_TOO_LOW -> MutationCandidate.State.LEVEL_TOO_LOW;
         case ALREADY_MUTATED -> MutationCandidate.State.ALREADY_MUTATED;
         case LIMIT_REACHED -> MutationCandidate.State.LIMIT_REACHED;
+        case INCOMPATIBLE -> MutationCandidate.State.INCOMPATIBLE;
+        case DENIED -> MutationCandidate.State.DENIED;
         case UNKNOWN_SKILL, UNAVAILABLE_SKILL, SAME_SKILL, CANCELLED -> null;
       };
       if (state != null) {
@@ -96,6 +98,8 @@ public final class MutationSpreadViews {
       case ALREADY_MUTATED -> AdaptLanguage.text(MutationMessages.IN_MUTATION);
       case LIMIT_REACHED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_LIMIT_REACHED,
           trusted("limit", config.getMaxMutations()));
+      case INCOMPATIBLE -> AdaptLanguage.text(MutationMessages.INCOMPATIBLE);
+      case DENIED -> AdaptLanguage.text(MutationMessages.DENIED);
     };
   }
 

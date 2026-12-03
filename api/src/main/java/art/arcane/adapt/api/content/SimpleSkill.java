@@ -255,8 +255,8 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   }
 
   /**
-   * Gives the skill its own Fuel, words, upgrades and sounds for mutations. Without it the skill still mutates,
-   * with the plain kit Adapt generates and no upgrades. Call once from the constructor.
+   * Gives the skill its own Fuel, words, upgrades and sounds for mutations, and the partners it accepts. Without a kit
+   * the skill is never mutated. Call once from the constructor.
    *
    * @throws IllegalStateException when a kit was already registered
    */

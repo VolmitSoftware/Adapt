@@ -74,10 +74,7 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
    */
   List<Text> getXpGuide();
 
-  /**
-   * The kit the skill registered for mutations; empty when it registered none. A skill without one can still be
-   * mutated: Adapt generates a plain kit for it.
-   */
+  /** The kit the skill registered for mutations; empty when it registered none, and then it is never mutated. */
   @ApiStatus.Experimental
   Optional<MutationKit> getMutationKit();
 

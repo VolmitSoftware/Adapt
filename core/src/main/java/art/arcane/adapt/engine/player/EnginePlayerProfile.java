@@ -190,6 +190,8 @@ public final class EnginePlayerProfile implements PlayerProfile {
       case UNKNOWN_SKILL -> MutationResult.Status.UNKNOWN_SKILL;
       case UNAVAILABLE_SKILL -> MutationResult.Status.UNAVAILABLE_SKILL;
       case SAME_SKILL -> MutationResult.Status.SAME_SKILL;
+      case INCOMPATIBLE -> MutationResult.Status.INCOMPATIBLE;
+      case DENIED -> MutationResult.Status.DENIED;
       case ALREADY_MUTATED -> MutationResult.Status.ALREADY_MUTATED;
       case LEVEL_TOO_LOW -> MutationResult.Status.LEVEL_TOO_LOW;
       case LIMIT_REACHED -> MutationResult.Status.LIMIT_REACHED;

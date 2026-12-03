@@ -63,7 +63,7 @@ public final class MutationIcons {
    * than {@link #MIN_TINT_LUMINANCE}, the colour brought to full value and mixed toward white until it is not.
    */
   public static int tint(Skill<?> skill) {
-    return lift(Kits.of(skill).tint().orElse(skill.getColor()).packed() & IconSprites.NO_TINT);
+    return lift(Kits.tint(skill).packed() & IconSprites.NO_TINT);
   }
 
   /** Every colour {@link #tint} returns for a skill registered with {@code catalog}, and white. */

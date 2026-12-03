@@ -7178,6 +7178,8 @@ mutation_created = "{lead} и {partner} теперь {mutation}."
 mutation_unknown_skill = "Неизвестный навык. Укажите два названия навыков, например swords stealth."
 mutation_unavailable_skill = "Этот навык нельзя мутировать на этом сервере."
 mutation_same_skill = "Выберите два разных навыка."
+mutation_incompatible = "Эти два навыка нельзя мутировать вместе."
+mutation_denied = "Этот сервер не разрешает такую мутацию."
 mutation_already_mutated = "Навык может входить только в одну мутацию."
 mutation_level_too_low = "Обоим навыкам нужен уровень {level}."
 mutation_limit_reached = "На этом сервере можно иметь не более {limit} мутаций."
@@ -34028,6 +34030,8 @@ levels = "{count} ур."
 tool = "Инструмент"
 needs_level = "Нужен уровень {level}"
 in_mutation = "Уже мутирован"
+incompatible = "Несовместим"
+denied = "Отключено на этом сервере"
 available = "Мутация доступна"
 available_quip = "Два твоих навыка что-то задумали"
 upgrade_quip_1 = "Тот же трюк, зубы побольше"
@@ -34056,8 +34060,6 @@ fuel = "{skill}: Топливо"
 [adapt.mutated.template]
 skill = "{lead} и {partner} в одном навыке: {lead} ведёт, {partner} привязан к нему, и оба приносят свои улучшения."
 
-[adapt.mutated.default]
-fuel = "немного голода"
 
 [adapt.mutated.noun]
 swords = "Дуэлянт"

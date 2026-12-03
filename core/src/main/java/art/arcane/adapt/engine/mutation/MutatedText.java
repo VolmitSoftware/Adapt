@@ -101,12 +101,9 @@ public final class MutatedText {
 
   /**
    * What the skill's Fuel costs: its message by convention ({@code adapt.mutated.fuel.<path>.description} for Adapt's
-   * skills, {@link TextKeys#fuel} for an addon's), or the generic phrase of a skill with no kit.
+   * skills, {@link TextKeys#fuel} for an addon's).
    */
   public static String fuelPhrase(Words words, Skill<?> skill) {
-    if (skill.getMutationKit().isEmpty()) {
-      return words.text(MutatedMessages.DEFAULT_FUEL);
-    }
     Id id = skill.getId();
     return message(words, builtIn(id) ? AdaptKeys.id("mutated.fuel." + id.path() + ".description") : TextKeys.fuel(id));
   }

@@ -23,12 +23,11 @@ public final class MutatedMessages {
   public static final TextKey LENT_STATE = AdaptKeys.text("mutated.lent_state", "Lent level {level} by {upgrade}");
   public static final TextKey MUTATION_NAME = AdaptKeys.text("mutated.name.mutation", "{adjective} {noun}");
   public static final TextKey FUEL_NAME = AdaptKeys.text("mutated.name.fuel", "{skill} Fuel");
-  public static final TextKey DEFAULT_FUEL = AdaptKeys.text("mutated.default.fuel", "a little hunger");
   public static final TextKey SKILL = AdaptKeys.text("mutated.template.skill",
       "{lead} and {partner} in one skill: {lead} leads, {partner} is bound to it, and both bring their upgrades.");
 
   private static final List<TextKey> ALL = List.of(STAT_STRENGTH, STAT_COOLDOWN, KEPT, KEPT_ADAPTATION, KEPT_LIST,
-      KEPT_STATE, RAISED_STATE, LENT_STATE, MUTATION_NAME, FUEL_NAME, DEFAULT_FUEL, SKILL);
+      KEPT_STATE, RAISED_STATE, LENT_STATE, MUTATION_NAME, FUEL_NAME, SKILL);
 
   private MutatedMessages() {
   }

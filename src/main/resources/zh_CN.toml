@@ -7178,6 +7178,8 @@ mutation_created = "{lead}和{partner}现在是{mutation}。"
 mutation_unknown_skill = "未知技能。请输入两个技能名称，例如 swords stealth。"
 mutation_unavailable_skill = "此服务器上该技能无法变异。"
 mutation_same_skill = "请选择两项不同的技能。"
+mutation_incompatible = "这两项技能无法一起变异。"
+mutation_denied = "此服务器不允许该变异。"
 mutation_already_mutated = "一项技能只能属于一个变异。"
 mutation_level_too_low = "两项技能都需要达到 {level} 级。"
 mutation_limit_reached = "本服务器最多允许 {limit} 个变异。"
@@ -34028,6 +34030,8 @@ levels = "{count} 级"
 tool = "工具"
 needs_level = "需要等级 {level}"
 in_mutation = "已变异"
+incompatible = "不兼容"
+denied = "此服务器已禁用"
 available = "可以变异"
 available_quip = "你的两个技能有了想法"
 upgrade_quip_1 = "同样的招，更利的牙"
@@ -34056,8 +34060,6 @@ fuel = "{skill}·代价"
 [adapt.mutated.template]
 skill = "{lead}与{partner}合为一项技能：由{lead}主导，{partner}与之结合，两者都带来各自的升级。"
 
-[adapt.mutated.default]
-fuel = "少量饥饿"
 
 [adapt.mutated.noun]
 swords = "决斗者"

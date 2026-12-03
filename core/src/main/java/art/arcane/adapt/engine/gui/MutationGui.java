@@ -42,6 +42,7 @@ import art.arcane.adapt.util.common.inventorygui.GuiWindow;
 import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.adapt.api.AdaptApi;
 
+import art.arcane.adapt.client.view.MutationCandidate;
 import art.arcane.adapt.client.view.MutationEntry;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.MutationSpreadViews;
@@ -49,7 +50,7 @@ import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 import art.arcane.adapt.util.common.misc.MenuSounds;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
@@ -119,12 +120,16 @@ public final class MutationGui {
     GuiElement heading = GuiTheme.element("mutation-heading", MUTATE, "gui", "mutation", "heading")
         .setName(TextFormat.LIGHT_PURPLE + AdaptLanguage.text(MutationMessages.PICK_LEAD))
         .setRole(MenuRole.HEADER);
-    skillMenu(player, "mutation/pick", heading, adaptPlayer.getData(), leads, page,
-        (Skill<?> lead) -> AdaptScreens.openMutation(player, lead), () -> AdaptScreens.openSkills(player),
-        (int target) -> openLeads(player, target));
+    PlayerData data = adaptPlayer.getData();
+    skillMenu(player, "mutation/pick", heading, leads, page,
+        (Skill<?> lead) -> pickTile(lead, data, () -> AdaptScreens.openMutation(player, lead)),
+        () -> AdaptScreens.openSkills(player), (int target) -> openLeads(player, target));
   }
 
-  /** The partners that can join {@code lead}; picking one opens the confirm step. */
+  /**
+   * Every skill that could join {@code lead}, those the rules refuse now greyed with the reason; picking an eligible
+   * one opens the confirm step.
+   */
   public static void openPartners(PlayerRef player, Skill<?> lead) {
     openPartners(player, lead, 0);
   }
@@ -140,13 +145,14 @@ public final class MutationGui {
       return;
     }
     PlayerData data = adaptPlayer.getData();
-    List<Skill<?>> partners = MutationOffers.partners(data, lead, registry.getSkills(), config());
+    List<MutationCandidate> candidates = MutationSpreadViews.candidates(registry, data, lead, config());
     GuiElement heading = skillTile("mutation-lead", lead, data)
         .setName(TextFormat.WHITE + AdaptLanguage.text(MutationMessages.LEAD, trusted("skill", lead.getLocalizedName())))
         .setRole(MenuRole.HEADER);
-    skillMenu(player, "mutation/partners", heading, data, partners, page,
-        (Skill<?> partner) -> open(player, lead, partner, false), () -> ComponentHost.of(lead).openGui(player),
-        (int target) -> openPartners(player, lead, target));
+    skillMenu(player, "mutation/partners", heading, candidates, page,
+        (MutationCandidate candidate) -> candidateTile(candidate, registry.getSkill(candidate.skillId()), data,
+            () -> open(player, lead, registry.getSkill(candidate.skillId()), false)),
+        () -> ComponentHost.of(lead).openGui(player), (int target) -> openPartners(player, lead, target));
   }
 
   /**
@@ -461,6 +467,8 @@ public final class MutationGui {
       case UNKNOWN_SKILL -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_UNKNOWN_SKILL);
       case UNAVAILABLE_SKILL -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_UNAVAILABLE_SKILL);
       case SAME_SKILL -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_SAME_SKILL);
+      case INCOMPATIBLE -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_INCOMPATIBLE);
+      case DENIED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_DENIED);
       case ALREADY_MUTATED -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_ALREADY_MUTATED);
       case LEVEL_TOO_LOW -> AdaptLanguage.text(CommandRuntimeMessages.MUTATION_LEVEL_TOO_LOW,
           trusted("level", config.getRequiredSkillLevel()));
@@ -471,22 +479,36 @@ public final class MutationGui {
     };
   }
 
-  /** A picking menu of skills: the heading, the skills seven a row, Back and the pager. */
-  private static void skillMenu(PlayerRef player, String tag, GuiElement heading, PlayerData data, List<Skill<?>> skills,
-                                int page, Consumer<Skill<?>> pick, Runnable back, IntConsumer turn) {
-    GuiFrame.Layout<Skill<?>> layout = GuiFrame.grid(skills, COLUMNS);
+  private static GuiElement pickTile(Skill<?> skill, PlayerData data, Runnable pick) {
+    return skillTile("mutation-skill-" + SkillHost.lineKey(skill), skill, data)
+        .setRole(MenuRole.NAVIGATION)
+        .onLeftClick((MenuClick e) -> pick.run());
+  }
+
+  /** An eligible partner as a pick; one the rules refuse greyed, with the reason and no action. */
+  private static GuiElement candidateTile(MutationCandidate candidate, Skill<?> skill, PlayerData data, Runnable pick) {
+    if (candidate.eligible()) {
+      return pickTile(skill, data, pick);
+    }
+    return skillTile("mutation-skill-" + candidate.skillId(), skill, data)
+        .setName(TextFormat.DARK_GRAY + skill.getLocalizedName())
+        .addLore(TextFormat.RED + candidate.reason())
+        .setRole(MenuRole.INFO);
+  }
+
+  /** A picking menu of skills: the heading, one tile per item seven a row, Back and the pager. */
+  private static <T> void skillMenu(PlayerRef player, String tag, GuiElement heading, List<T> items, int page,
+                                    Function<T, GuiElement> tile, Runnable back, IntConsumer turn) {
+    GuiFrame.Layout<T> layout = GuiFrame.grid(items, COLUMNS);
     int currentPage = layout.clampedPage(page);
     MenuSounds.play(player, MenuSounds.Action.OPEN);
     GuiWindow window = new GuiWindow(player);
     GuiFrame.apply(window, tag, layout.bodyRows());
     window.setLayout(MenuLayout.GRID);
     GuiFrame.subject(window, heading);
-    GuiFrame.body(window, layout.page(currentPage), (GuiFrame.Cell<Skill<?>> cell) ->
-        skillTile("mutation-skill-" + SkillHost.lineKey(cell.item()), cell.item(), data)
-            .setRole(MenuRole.NAVIGATION)
-            .onLeftClick((MenuClick e) -> pick.accept(cell.item())));
+    GuiFrame.body(window, layout.page(currentPage), (GuiFrame.Cell<T> cell) -> tile.apply(cell.item()));
     GuiFrame.back(window, back);
-    GuiFrame.pager(window, currentPage, layout.pageCount(), skills.size(), turn);
+    GuiFrame.pager(window, currentPage, layout.pageCount(), items.size(), turn);
     window.setTitle(AdaptLanguage.text(MutationMessages.MUTATE));
     window.open();
   }

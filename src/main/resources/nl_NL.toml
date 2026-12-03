@@ -7178,6 +7178,8 @@ mutation_created = "{lead} en {partner} zijn nu {mutation}."
 mutation_unknown_skill = "Onbekende vaardigheid. Geef twee vaardigheidsnamen, zoals swords stealth."
 mutation_unavailable_skill = "Die vaardigheid kan op deze server niet muteren."
 mutation_same_skill = "Kies twee verschillende vaardigheden."
+mutation_incompatible = "Deze twee vaardigheden kunnen niet samen muteren."
+mutation_denied = "Deze server staat die mutatie niet toe."
 mutation_already_mutated = "Een vaardigheid kan maar in één mutatie zitten."
 mutation_level_too_low = "Beide vaardigheden moeten niveau {level} hebben."
 mutation_limit_reached = "Deze server staat maximaal {limit} mutaties toe."
@@ -34028,6 +34030,8 @@ levels = "{count} niveaus"
 tool = "Gereedschap"
 needs_level = "Vereist niveau {level}"
 in_mutation = "Al gemuteerd"
+incompatible = "Niet compatibel"
+denied = "Uitgeschakeld op deze server"
 available = "Mutatie beschikbaar"
 available_quip = "Twee van je vaardigheden krijgen ideeën"
 upgrade_quip_1 = "Zelfde truc, grotere tanden"
@@ -34056,8 +34060,6 @@ fuel = "Brandstof van {skill}"
 [adapt.mutated.template]
 skill = "{lead} en {partner} in één vaardigheid: {lead} leidt, {partner} is eraan gebonden, en beide brengen hun upgrades mee."
 
-[adapt.mutated.default]
-fuel = "een beetje honger"
 
 [adapt.mutated.noun]
 swords = "Duellist"

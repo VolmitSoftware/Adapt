@@ -7178,6 +7178,8 @@ mutation_created = "{lead} ו-{partner} הן עכשיו {mutation}."
 mutation_unknown_skill = "מיומנות לא מוכרת. יש לציין שני שמות מיומנויות, למשל swords stealth."
 mutation_unavailable_skill = "לא ניתן לבצע מוטציה למיומנות הזו בשרת הזה."
 mutation_same_skill = "יש לבחור שתי מיומנויות שונות."
+mutation_incompatible = "לא ניתן לבצע מוטציה לשתי המיומנויות האלה יחד."
+mutation_denied = "השרת הזה לא מאפשר את המוטציה הזו."
 mutation_already_mutated = "מיומנות יכולה להיות חלק ממוטציה אחת בלבד."
 mutation_level_too_low = "שתי המיומנויות צריכות רמה {level}."
 mutation_limit_reached = "שרת זה מתיר עד {limit} מוטציות."
@@ -34028,6 +34030,8 @@ levels = "{count} רמות"
 tool = "כלי"
 needs_level = "נדרשת רמה {level}"
 in_mutation = "כבר עברה מוטציה"
+incompatible = "לא תואמת"
+denied = "מושבתת בשרת הזה"
 available = "מוטציה זמינה"
 available_quip = "לשתיים מהמיומנויות שלך יש רעיונות"
 upgrade_quip_1 = "אותו טריק, שיניים גדולות יותר"
@@ -34056,8 +34060,6 @@ fuel = "דלק של {skill}"
 [adapt.mutated.template]
 skill = "{lead} ו־{partner} במיומנות אחת: {lead} מובילה, {partner} קשורה אליה, ושתיהן מביאות את השדרוגים שלהן."
 
-[adapt.mutated.default]
-fuel = "מעט רעב"
 
 [adapt.mutated.noun]
 swords = "סייף"

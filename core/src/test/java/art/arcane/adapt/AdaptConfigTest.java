@@ -59,6 +59,17 @@ class AdaptConfigTest {
     }
 
     @Test
+    void deniedMutationsKeepOnlySkillIdsAndPairsInCanonicalForm() throws Exception {
+        AdaptConfig config = TomlCodec.fromToml("""
+            [mutations]
+            deniedMutations = ["Swords", " stealth + kitopt:tanning ", "swords+swords", "a+b+c", "+axes", ""]
+            """, AdaptConfig.class);
+        config.normalize();
+
+        assertThat(config.getMutations().getDeniedMutations()).containsExactly("adapt:swords", "adapt:stealth+kitopt:tanning");
+    }
+
+    @Test
     void progressionNormalizationProducesFiniteSafeDefaults() throws Exception {
         AdaptConfig config = new AdaptConfig();
         config.experienceMaxLevel = -20;
