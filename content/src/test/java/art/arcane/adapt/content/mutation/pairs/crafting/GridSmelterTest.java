@@ -57,6 +57,7 @@ class GridSmelterTest {
     craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
 
     assertThat(smelt().isCancelled()).isTrue();
+    assertThat(craft.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs coal or charcoal"));
   }
 
   @Test

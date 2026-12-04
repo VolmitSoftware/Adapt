@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInput;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -89,7 +90,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
 
   public StealthSpeed() {
     super(ID);
-    needs(PlatformNeed.attribute(Attributes.SNEAKING_SPEED), PlatformNeed.partialAttribute(Attributes.STEP_HEIGHT, "no step assist"));
+    needs(PlatformNeed.partialAttribute(Attributes.STEP_HEIGHT, "no step assist"));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("mushroom_stew"));
     setInterval(getConfig().setInterval);
@@ -134,6 +135,11 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     if (e.platformCancelled()) {
       return;
     }
+    clearAndRemoveState(e.player());
+  }
+
+  @Handle
+  public void on(PlayerChangedWorldEvent e) {
     clearAndRemoveState(e.player());
   }
 
@@ -252,7 +258,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     }
 
     if (starting || Math.abs(sneakScalar - state.appliedSneakScalar) > 0.0001D) {
-      attributes.apply(p, getId().toString(), SLOT_SNEAK, Attributes.SNEAKING_SPEED, sneakScalar, AttributeOperation.ADD_MULTIPLIED_TOTAL);
+      SneakSpeed.apply(p, getId().toString(), SLOT_SNEAK, sneakScalar);
       state.appliedSneakScalar = sneakScalar;
     }
 

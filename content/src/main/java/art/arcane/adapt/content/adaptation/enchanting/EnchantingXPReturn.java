@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.Looks;
@@ -75,6 +76,7 @@ public class EnchantingXPReturn extends SimpleAdaptation<EnchantingXPReturn.Conf
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GRAY + Text.key("adapt.enchanting.return.lore1").resolve());
     statLore(v, TextFormat.GREEN, "", rewardXp(level, getConfig().vanillaXpAtLevelOne, getConfig().vanillaXpPerAdditionalLevel, getConfig().maximumXpPerEnchant), 2);
+    statLore(v, TextFormat.YELLOW, "* ", Format.duration(getConfig().cooldownMillis, 1), 3);
   }
 
   @Override

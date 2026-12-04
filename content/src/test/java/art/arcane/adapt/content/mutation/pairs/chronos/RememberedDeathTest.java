@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -59,6 +60,14 @@ class RememberedDeathTest {
     double deferred = GuardKit.borrowedTime().deferShare(bench.player);
 
     assertThat(hit(zombie, 10D).damage()).isCloseTo(10D * (1D - deferred), within(1.0E-6D));
+  }
+
+  @Test
+  void itNamesLastRitesAsWhatItNeeds() {
+    bench.ability("chronos", "tragoul", AbilitySlot.THIRD, 1);
+
+    assertThat(bench.handler("chronos", "tragoul", AbilitySlot.THIRD, RememberedDeath.class).getRequired())
+        .contains(TragoulLastRites.ID);
   }
 
   private EntityDamageByEntityEvent hit(FakeLiving attacker, double damage) {

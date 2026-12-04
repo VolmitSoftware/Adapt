@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
 import art.arcane.adapt.api.addon.ContentRegistrar;
+import art.arcane.adapt.api.item.BrewMarks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairStateCleanup;
@@ -12,6 +13,8 @@ public final class BrewingPairs {
   }
 
   public static void register(ContentRegistrar registrar) {
+    BrewMarks.register(Brews.BREWER);
+    BrewMarks.register(FleetfootDraught.FOOTWORK);
     registrar.listener(new BrewStamp());
     registrar.listener(new PairStateCleanup(Brews::forget, Brews::clear));
     PairAbility.register(registrar, "brewing", "architect", AbilitySlot.FIRST, SeepingSplash::new);

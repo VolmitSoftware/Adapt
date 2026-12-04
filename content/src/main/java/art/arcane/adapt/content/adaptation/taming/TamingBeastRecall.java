@@ -44,6 +44,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -103,14 +104,20 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
 
     PlayerRef p = e.player();
     int level = getActiveLevel(p, PlayerRef::isSneaking);
-    if (level > 0 && LEAD.equals(p.inventory().mainHand().type()) && recall(p, level)) {
+    if (level <= 0 || !LEAD.equals(p.inventory().mainHand().type())) {
+      return;
+    }
+    TameRecall.Result result = recall(p, level);
+    if (result == TameRecall.Result.RECALLED) {
       e.setCancelled(true);
+    } else if (e.action() == InteractAction.RIGHT_CLICK_AIR) {
+      result.explain(p);
     }
   }
 
-  private boolean recall(PlayerRef p, int level) {
-    if (level <= 0 || p.hasCooldown(LEAD)) {
-      return false;
+  private TameRecall.Result recall(PlayerRef p, int level) {
+    if (p.hasCooldown(LEAD)) {
+      return TameRecall.Result.BUSY;
     }
 
     boolean masterwork = masterworked(p);

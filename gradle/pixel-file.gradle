@@ -1,7 +1,11 @@
-// Writes images as one file of raw pixels, which a jar's payload compresses far smaller than the PNGs:
-// a count, then per image its key, width, height and ARGB pixels row by row. AssetPixels reads it.
+// Writes images as one file of pixels, which a jar's payload compresses far smaller than the PNGs: a count, then per
+// image its key, width, height and palette (a colour count, 0 for none, then those ARGB colours in order of first use),
+// then every image's pixels row by row in the same order: one palette index byte each, or the ARGB colour when the
+// image has more than 256 colours. AssetPixels reads it.
 ext.writePixelFile = { File target, Map<String, File> images ->
     target.parentFile.mkdirs()
+    List<int[]> bodies = []
+    List<int[]> palettes = []
     target.withDataOutputStream { DataOutputStream data ->
         data.writeInt(images.size())
         new TreeMap<String, File>(images).each { String key, File file ->
@@ -9,13 +13,43 @@ ext.writePixelFile = { File target, Map<String, File> images ->
             if (image == null) {
                 throw new GradleException("Not an image: " + file)
             }
+            int[] pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+            LinkedHashSet<Integer> colours = new LinkedHashSet<>()
+            for (int pixel : pixels) {
+                colours.add(pixel)
+                if (colours.size() > 256) {
+                    break
+                }
+            }
+            int[] palette = colours.size() > 256 ? new int[0] : colours.toArray(new Integer[0]) as int[]
             data.writeUTF(key)
             data.writeShort(image.width)
             data.writeShort(image.height)
-            int[] pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
-            java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(pixels.length * 4)
-            bytes.asIntBuffer().put(pixels)
-            data.write(bytes.array())
+            data.writeShort(palette.length)
+            for (int colour : palette) {
+                data.writeInt(colour)
+            }
+            bodies.add(pixels)
+            palettes.add(palette)
+        }
+        for (int image = 0; image < bodies.size(); image++) {
+            int[] pixels = bodies[image]
+            int[] palette = palettes[image]
+            if (palette.length == 0) {
+                for (int pixel : pixels) {
+                    data.writeInt(pixel)
+                }
+                continue
+            }
+            Map<Integer, Integer> indices = new HashMap<>()
+            for (int index = 0; index < palette.length; index++) {
+                indices.put(palette[index], index)
+            }
+            byte[] packed = new byte[pixels.length]
+            for (int pixel = 0; pixel < pixels.length; pixel++) {
+                packed[pixel] = (byte) indices.get(pixels[pixel]).intValue()
+            }
+            data.write(packed)
         }
     }
 }

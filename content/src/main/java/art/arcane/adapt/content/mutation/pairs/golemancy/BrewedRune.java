@@ -10,16 +10,19 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRuneGlyphs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -112,12 +115,17 @@ public final class BrewedRune extends PairAbility<BrewedRune.Config> {
 
   private boolean brew(PlayerRef player, MobRef body) {
     ItemRef held = player.inventory().mainHand();
-    if (held == null || !POTION.equals(held.type()) || getActiveLevel(player) <= 0 || effect(held) == null) {
+    if (held == null || !POTION.equals(held.type()) || getActiveLevel(player) <= 0) {
       return false;
     }
     GolemHandle golem = Golems.of(body).orElse(null);
     if (golem == null || !player.uuid().equals(golem.owner())) {
       return false;
+    }
+    if (effect(held) == null) {
+      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".unbrewable").resolve(player));
+      fx(body.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.5F, 1.2F);
+      return true;
     }
     fire(player, body, body.location(), false);
     return true;

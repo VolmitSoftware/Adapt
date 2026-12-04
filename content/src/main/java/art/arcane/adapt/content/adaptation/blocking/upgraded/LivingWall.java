@@ -18,6 +18,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -26,6 +27,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBrace;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPreferences;
@@ -381,7 +383,11 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     UUID id = p.uuid();
     int level = getActiveLevel(p);
     if (level <= 0 || planted.containsKey(id) || p.gameMode() == GameMode.CREATIVE || p.gameMode() == GameMode.SPECTATOR
-        || !plantCooldowns.isReady(id, getCooldownMillis(level)) || p.data().get(PLANTED_SHIELD) != null) {
+        || p.data().get(PLANTED_SHIELD) != null) {
+      return;
+    }
+    if (!plantCooldowns.isReady(id, getCooldownMillis(level))) {
+      refuse(p, "not_ready");
       return;
     }
 
@@ -391,8 +397,15 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     boolean offHand = BlockingShields.isShield(inventory.offHand());
     ItemRef shield = offHand ? inventory.offHand() : inventory.mainHand();
     int cost = getConfig().plantDurability;
-    if (!BlockingShields.isShield(shield) || !affords(shield, cost)
-        || !preference(p, BlockingPreferences.RESERVE).permits(shield, cost)) {
+    if (!BlockingShields.isShield(shield)) {
+      return;
+    }
+    if (!affords(shield, cost)) {
+      refuse(p, "worn");
+      return;
+    }
+    if (!preference(p, BlockingPreferences.RESERVE).permits(shield, cost)) {
+      refuse(p, "reserve");
       return;
     }
 
@@ -412,6 +425,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       }
     }
     if (raised.isEmpty()) {
+      refuse(p, "no_room");
       return;
     }
 
@@ -450,6 +464,10 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
             .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.4F));
     shelter(p, wall, timerTicks);
     AdaptApi.scheduler().runEntity(p, () -> tick(p, wall), TICK_INTERVAL);
+  }
+
+  private void refuse(PlayerRef p, String reason) {
+    HudStatus.show(p, this, Text.key("adapt.upgrade.blocking.living_wall." + reason));
   }
 
   /**

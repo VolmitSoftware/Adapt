@@ -82,6 +82,7 @@ lore2 = "Speed on standing"
 name = "Chalk Leash"
 description = "Your standing pets inside a Chalk Line circle you drew stay inside it and go after hostiles that cross the line."
 lore1 = "Widest circle, blocks across"
+usage = "Keep the Chalk Wand with your circle in your hotbar or off hand"
 
 [mutated.signature.architect.brewing.first]
 name = "Tinctured Mortar"

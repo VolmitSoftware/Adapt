@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.PlayerPlacements;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -31,7 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Herbalism leading Architect, first ability: a Spore Bloom also weathers the blocks you placed nearby, turning stone
- * and cobble mossy and hanging vines under them. Only your own recent placements change.
+ * and cobble mossy and hanging vines under them. Only your own placements change.
  */
 public final class OvergrowthPass extends PairAbility<OvergrowthPass.Config> {
   private static final Id VINE = Id.minecraft("vine");
@@ -41,7 +42,7 @@ public final class OvergrowthPass extends PairAbility<OvergrowthPass.Config> {
       Id.minecraft("cobblestone_wall"), Id.minecraft("mossy_cobblestone_wall"),
       Id.minecraft("stone_brick_wall"), Id.minecraft("mossy_stone_brick_wall"));
   private static final int TRACKED_PLACEMENTS = 512;
-  private final HerbalismPlacements placements = new HerbalismPlacements(TRACKED_PLACEMENTS);
+  private final PlayerPlacements placements = new PlayerPlacements("overgrowth-placements", TRACKED_PLACEMENTS);
 
   public OvergrowthPass(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("mossy_cobblestone"));

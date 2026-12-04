@@ -384,7 +384,7 @@ lore1 = "Extra Slowness and Weakness time"
 
 [mutated.signature.discovery.unarmed.third]
 name = "Bare Brushing"
-description = "You can brush suspicious sand and gravel with an empty hand, faster than a brush, and Archaeologist's rare find chance rises."
+description = "You can brush suspicious sand and gravel with an empty hand, faster than a brush, and Archaeologist's rare find chance rises. The block's own find is replaced by an Archaeologist reward."
 usage = "Right-click suspicious sand or gravel with an empty hand"
 lore1 = "Brushing speed"
 lore2 = "Rare find chance"

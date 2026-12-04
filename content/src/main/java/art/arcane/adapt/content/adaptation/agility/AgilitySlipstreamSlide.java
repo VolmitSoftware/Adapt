@@ -69,6 +69,7 @@ import java.util.UUID;
 
 public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSlide.Config> {
   public static final Id ID = Id.adapt("agility/slipstream_slide");
+  private static final String HUNGRY = "adapt.agility.slipstream_slide.hungry";
   public static final PlayerPreference<Control> CONTROL = PlayerPreference.of("control", Control.class, Control.TAP, List.of(
           new PlayerPreference.Choice<>(Control.TAP, Text.key("adapt.agilityslipstreamslide.preferences.preference_control_tap"), Id.minecraft("feather"), 1),
           new PlayerPreference.Choice<>(Control.HOLD, Text.key("adapt.agilityslipstreamslide.preferences.preference_control_hold"), Id.minecraft("leather_boots"), 1))).labelled(Text.key("adapt.agilityslipstreamslide.preferences.preference_control"));
@@ -228,6 +229,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
 
     boolean masterworked = masterworked(p);
     if (p.foodLevel() <= 0 && !masterworked) {
+      HudStatus.show(p, this, Text.key(HUNGRY));
       return;
     }
 

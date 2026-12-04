@@ -49,6 +49,15 @@ class DiscoveryArmorTest {
   }
 
   @Test
+  void theShownArmorIsTheMostTheHardestRockGivesAtThatLevel() {
+    double hardest = WorldArmor.computeArmorPoints(2000D, -1D);
+
+    assertThat(WorldArmor.maximumArmor(1)).isEqualTo(WorldArmor.scaleArmor(hardest, 1, 1));
+    assertThat(WorldArmor.maximumArmor(1)).isGreaterThan(WorldArmor.scaleArmor(WorldArmor.computeArmorPoints(6D, 1.5D), 1, 1));
+    assertThat(WorldArmor.maximumArmor(10)).isEqualTo(10D);
+  }
+
+  @Test
   void scaledArmorRetainsTheTenPointCap() {
     assertThat(WorldArmor.scaleArmor(1000D, 1, 3)).isEqualTo(10D);
   }

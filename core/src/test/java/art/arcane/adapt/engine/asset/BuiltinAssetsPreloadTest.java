@@ -78,6 +78,7 @@ class BuiltinAssetsPreloadTest {
 
   @Test
   void aFailedWorkerFailsTheStartWithItsOwnError() throws Exception {
+    Files.createDirectories(root.resolve(BuiltinAssets.INDEX).getParent());
     Files.writeString(root.resolve(BuiltinAssets.INDEX), "textures/gui/skill/agility.png\n");
     try (FailingLoader loader = new FailingLoader(root)) {
       BuiltinAssets.preload(loader);

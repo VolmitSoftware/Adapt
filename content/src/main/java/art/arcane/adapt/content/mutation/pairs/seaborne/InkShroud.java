@@ -57,10 +57,10 @@ public final class InkShroud extends PairAbility<InkShroud.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int ticks = byLevel(getConfig().ticksByLevel, use.level());
+    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
     if (FieldPort.current().available() && shroud(player, ticks)) {
       return Outcome.INSTANT;
     }
-    player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false));
     for (LivingRef nearby : SeaborneKit.around(player, player.location(), getConfig().radius)) {
       if (nearby instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())) {
         AdaptApi.scheduler().runEntity(mob, () -> mob.setTarget(null));

@@ -62,6 +62,21 @@ class KennelYardTest {
     assertThat(wolf.hasEffect(Id.minecraft("speed"))).isTrue();
   }
 
+  @Test
+  void aBedPlacedBeforeARestartStillHealsPetsAfterIt() {
+    rig.learn(AbilitySlot.SECOND, 1, KennelYard.class);
+    rig.place(40, SignatureBench.Y, 40, "red_bed");
+
+    rig.bench.restart();
+    KennelYard yard = rig.bench.handler("architect", "taming", AbilitySlot.SECOND, KennelYard.class);
+    FakeLiving wolf = pet(40.5D, 42.5D);
+    wolf.setHealth(5D);
+    yard.onTick();
+    rig.bench.advance(2);
+
+    assertThat(wolf.health()).isGreaterThan(5D);
+  }
+
   private FakeLiving pet(double x, double z) {
     FakeLiving wolf = new FakeLiving(Id.minecraft("wolf"), new Loc(rig.bench.world, x, SignatureBench.Y, z));
     wolf.trait(EntityTrait.TAMEABLE);

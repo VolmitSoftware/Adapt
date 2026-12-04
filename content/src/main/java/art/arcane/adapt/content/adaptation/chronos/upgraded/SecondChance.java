@@ -138,8 +138,9 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    if (!jump.pending(p.uuid()) && getActiveLevel(p) > 0) {
-      history.capture(p, getConfig().snapshotIntervalMillis, getRewindMillis(getMaxLevel()) + 2000L);
+    int level = jump.pending(p.uuid()) ? 0 : getActiveLevel(p);
+    if (level > 0) {
+      history.capture(p, getConfig().snapshotIntervalMillis, getRewindMillis(level) + 2000L);
     }
   }
 

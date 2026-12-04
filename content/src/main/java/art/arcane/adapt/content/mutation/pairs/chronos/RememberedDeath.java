@@ -36,6 +36,7 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
 
   public RememberedDeath(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
+    requires(TragoulLastRites.ID);
   }
 
   @Override

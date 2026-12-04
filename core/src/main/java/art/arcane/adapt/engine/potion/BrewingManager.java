@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -91,17 +92,14 @@ public class BrewingManager {
       return;
     }
 
-    ItemRef cursor = null;
-    if (isCustomIngredientClick(e, pending.standBlock())) {
-      cursor = e.cursor().copy();
+    IngredientPlacement placement = ingredientPlacement(e, pending.standBlock());
+    if (placement != null) {
       e.setCancelled(true);
     }
-
-    ItemRef expectedCursor = cursor;
-    Tasks.runEntity(pending.player(), () -> processClick(pending, expectedCursor), 1);
+    Tasks.runEntity(pending.player(), () -> processClick(pending, placement), 1);
   }
 
-  private void processClick(PendingBrewingClick pending, ItemRef expectedCursor) {
+  private void processClick(PendingBrewingClick pending, IngredientPlacement placement) {
     PlayerRef clicker = pending.player();
     AdaptPlayer adaptPlayer = resolveReadyPlayer(clicker);
     if (adaptPlayer == null) {
@@ -120,17 +118,8 @@ public class BrewingManager {
     }
     BrewingStandRef stand = found.get();
 
-    if (expectedCursor != null) {
-      PlayerInventoryRef inventory = clicker.inventory();
-      ItemRef currentCursor = inventory.cursor();
-      if (!stand.ingredient().isEmpty()
-          || currentCursor.isEmpty()
-          || !currentCursor.isSimilar(expectedCursor)
-          || currentCursor.amount() != expectedCursor.amount()) {
-        return;
-      }
-      stand.setIngredient(expectedCursor);
-      inventory.setCursor(AdaptCore.platform().host().items().empty());
+    if (placement != null && (!stand.ingredient().isEmpty() || !placement.place(clicker.inventory(), stand))) {
+      return;
     }
 
     BrewingRecipe recipe = findMatchingRecipe(standBlock);
@@ -197,14 +186,41 @@ public class BrewingManager {
     task.start();
   }
 
-  private boolean isCustomIngredientClick(InventoryClickEvent event, BlockRef standBlock) {
+  /**
+   * The ingredient a click puts into an empty stand by hand, which the game would refuse for an Adapt ingredient: the
+   * cursor clicked onto the ingredient slot, all of it on a left click and one on a right click, or a stack of an Adapt
+   * recipe's ingredient shift-clicked over from the player's inventory. Null when the click places none.
+   */
+  private static IngredientPlacement ingredientPlacement(InventoryClickEvent event, BlockRef standBlock) {
     Optional<BrewingStandRef> stand = standBlock.brewingStand();
-    return stand.isPresent()
-        && stand.get().ingredient().isEmpty()
-        && BrewingTask.acceptsIngredient(event.cursor())
-        && event.rawSlot() == 3
-        && event.clickedKind() == InventoryKind.BREWING
-        && event.click() == ClickKind.LEFT;
+    if (stand.isEmpty() || !stand.get().ingredient().isEmpty()) {
+      return null;
+    }
+    ItemRef cursor = event.cursor();
+    if (event.clickedKind() == InventoryKind.BREWING && event.rawSlot() == 3 && BrewingTask.acceptsIngredient(cursor)) {
+      if (event.click() == ClickKind.LEFT) {
+        return new IngredientPlacement(cursor.copy(), IngredientPlacement.CURSOR, cursor.amount());
+      }
+      if (event.click() == ClickKind.RIGHT) {
+        return new IngredientPlacement(cursor.copy(), IngredientPlacement.CURSOR, 1);
+      }
+      return null;
+    }
+    ItemRef moved = event.currentItem();
+    if (event.clickedKind() == InventoryKind.PLAYER && event.action() == InventoryAction.MOVE_TO_OTHER_INVENTORY
+        && BrewingTask.acceptsIngredient(moved) && isRecipeIngredient(moved.type())) {
+      return new IngredientPlacement(moved.copy(), event.slot(), moved.amount());
+    }
+    return null;
+  }
+
+  private static boolean isRecipeIngredient(Id type) {
+    for (BrewingRecipe recipe : recipes.keySet()) {
+      if (recipe.ingredient().equals(type)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static boolean isSameOpenStand(PlayerRef player, BlockRef expectedBlock) {
@@ -287,5 +303,27 @@ public class BrewingManager {
   }
 
   private record PendingBrewingClick(BlockRef standBlock, PlayerRef player) {
+  }
+
+  /** {@code amount} of {@code taken} moving into the ingredient slot from the cursor or a player inventory slot. */
+  private record IngredientPlacement(ItemRef taken, int from, int amount) {
+    static final int CURSOR = -1;
+
+    /** Moves the items when the source still holds exactly what was clicked; false when it changed meanwhile. */
+    boolean place(PlayerInventoryRef inventory, BrewingStandRef stand) {
+      ItemRef now = from == CURSOR ? inventory.cursor() : inventory.item(from);
+      if (now == null || now.isEmpty() || !now.isSimilar(taken) || now.amount() != taken.amount()) {
+        return false;
+      }
+      ItemRef left = taken.amount() > amount ? taken.copyWithAmount(taken.amount() - amount)
+          : AdaptCore.platform().host().items().empty();
+      if (from == CURSOR) {
+        inventory.setCursor(left);
+      } else {
+        inventory.setItem(from, left);
+      }
+      stand.setIngredient(taken.copyWithAmount(amount));
+      return true;
+    }
   }
 }

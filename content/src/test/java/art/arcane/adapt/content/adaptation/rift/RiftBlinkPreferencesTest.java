@@ -369,6 +369,21 @@ class RiftBlinkPreferencesTest {
   }
 
   @Test
+  void adventurePlayersBlinkButSpectatorsDoNot() {
+    try (Fixture fixture = new Fixture()) {
+      when(fixture.player.gameMode()).thenReturn(GameMode.ADVENTURE);
+      assertThat(fixture.reactiveDestination()).isNotNull();
+    }
+    try (Fixture fixture = new Fixture()) {
+      when(fixture.player.gameMode()).thenReturn(GameMode.SPECTATOR);
+      EntityDamageByEntityEvent attack = fixture.attack();
+      fixture.blink.on(attack);
+      verify(attack, never()).setCancelled(true);
+      verify(fixture.player, never()).teleport(any(Loc.class), any(TeleportCause.class));
+    }
+  }
+
+  @Test
   void disabledAndUnlearnedReactiveModesLeaveDamageUntouched() {
     try (Fixture fixture = new Fixture()) {
       fixture.preferences.set("adapt:rift/blink", "enabled", "OFF");

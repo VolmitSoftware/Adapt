@@ -44,6 +44,26 @@ class ScoutGolemTest extends GolemAbilityTest {
   }
 
   @Test
+  void aGolemPastAWallFindsAChestYouCannotSee() {
+    learn(1);
+    ScoutGolem scout = handler(ScoutGolem.class);
+    rig.golem(GolemBody.IRON, GolemCoreType.BLANK, 6.5D, 0.5D).mode(GolemMode.FOLLOW);
+    for (int y = SignatureBench.Y; y <= SignatureBench.Y + 3; y++) {
+      for (int z = -3; z <= 3; z++) {
+        bench.world.set(4, y, z, "stone");
+      }
+    }
+    BlockPos chest = new BlockPos(12, SignatureBench.Y, 0);
+    bench.world.set(chest.x(), chest.y(), chest.z(), "chest");
+    bench.world.blockEntity(chest);
+
+    scout.pulse(bench.player);
+    bench.advance(2);
+
+    assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
   void withNothingAroundItFindsNothing() {
     learn(1);
     ScoutGolem scout = handler(ScoutGolem.class);

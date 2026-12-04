@@ -6,6 +6,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillSeaborne;
+import art.arcane.adapt.platform.event.player.PlayerInput;
+import art.arcane.adapt.platform.event.player.PlayerInputEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,6 +57,35 @@ class InkKickTest {
     AgilityParents.jump(bench);
 
     assertThat(drowned.hasEffect(Id.minecraft("blindness"))).isFalse();
+  }
+
+  @Test
+  void aJumpStrokeInWaterTooDeepToJumpFromInksTheChaser() {
+    learn(1);
+    bench.player.setInWater(true);
+    bench.player.setOnGround(false);
+    AgilityMob drowned = AgilityMob.at(bench, "drowned", 0.5D, 2.5D);
+    AgilityParents.struck(bench, drowned);
+
+    stroke();
+
+    assertThat(drowned.hasEffect(Id.minecraft("blindness"))).isTrue();
+  }
+
+  @Test
+  void aJumpStrokeInWaterWithNoHitBeforeItInksNothing() {
+    learn(1);
+    bench.player.setInWater(true);
+    bench.player.setOnGround(false);
+    AgilityMob drowned = AgilityMob.at(bench, "drowned", 0.5D, 2.5D);
+
+    stroke();
+
+    assertThat(drowned.hasEffect(Id.minecraft("blindness"))).isFalse();
+  }
+
+  private void stroke() {
+    bench.adapt.post(new PlayerInputEvent(bench.player, new PlayerInput(true, false, false, false, true, false, false)));
   }
 
   private void learn(int level) {

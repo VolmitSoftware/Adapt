@@ -52,6 +52,7 @@ class SherdMoldTest {
     press();
 
     assertThat(press().isCancelled()).isTrue();
+    assertThat(craft.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No copies left today"));
   }
 
   @Test
@@ -70,6 +71,7 @@ class SherdMoldTest {
     craft.bench.player.inventory().setItem(10, CraftingBench.item("clay_ball", 2));
 
     assertThat(press().isCancelled()).isTrue();
+    assertThat(craft.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs 3 clay"));
   }
 
   private CraftItemEvent press() {

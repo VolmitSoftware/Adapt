@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,6 +22,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.nio.file.Path;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -64,10 +66,38 @@ class ArchitectStonecutterInteractionTest {
         when(inventory.offHand()).thenReturn(carried);
         when(inventory.contains(Id.minecraft("stonecutter"), 1)).thenReturn(storage);
         doReturn(null).when(adaptation).resolveInteractContext(eq(player), any(Loc.class), any());
+        doReturn(0).when(adaptation).getActiveLevel(player);
         PlayerInteractEvent event = new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, null,
             null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT);
         adaptation.on(event);
         if (permitted) verify(adaptation).resolveInteractContext(eq(player), any(Loc.class), any());
         else verify(adaptation, never()).resolveInteractContext(eq(player), any(Loc.class), any());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,Carry a stonecutter", "true,Hold a stonecutter in your off hand"})
+    void aSneakPunchWithNoStonecutterSaysWhatIsMissing(boolean required, String reason) {
+        bench = new SignatureBench(data, List.of(SkillArchitect.class));
+        ArchitectStonecutterSavant adaptation = (ArchitectStonecutterSavant) bench.registry.getSkill("architect")
+            .getAdaptations().stream().filter(ArchitectStonecutterSavant.class::isInstance).findFirst().orElseThrow();
+        adaptation.getConfig().requireOffhand = required;
+        bench.profile.getData().getSkillLine("architect").setAdaptation(adaptation, 1);
+        bench.player.setSneaking(true);
+
+        bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
+            bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+        assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains(reason));
+    }
+
+    @Test
+    void aSneakPunchWithoutTheAdaptationSaysNothing() {
+        bench = new SignatureBench(data, List.of(SkillArchitect.class));
+        bench.player.setSneaking(true);
+
+        bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
+            bench.player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+        assertThat(bench.player.actionBars()).isEmpty();
     }
 }

@@ -64,6 +64,6 @@ final class BukkitViewerGlowPort implements ViewerGlowPort {
 
   private static ViewerGlowCoordinator coordinator() {
     Adapt plugin = Adapt.instance;
-    return plugin == null ? null : plugin.getViewerGlowCoordinator();
+    return plugin == null ? null : plugin.lifecycle().viewerGlowCoordinator();
   }
 }

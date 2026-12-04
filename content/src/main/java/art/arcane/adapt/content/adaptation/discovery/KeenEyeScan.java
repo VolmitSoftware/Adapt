@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.discovery;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -86,7 +87,7 @@ public final class KeenEyeScan {
    * Chests and spawners accepted by {@code accepts} within {@code range} of {@code center} that the viewer's eye can see,
    * nearest to {@code center} first, at most {@code limit}. A container behind a wall never shows.
    */
-  public static List<BlockRef> within(PlayerRef viewer, Loc center, double range, int limit, Predicate<Id> accepts) {
+  public static List<BlockRef> within(LivingRef viewer, Loc center, double range, int limit, Predicate<Id> accepts) {
     WorldRef world = center.world();
     Loc eye = viewer.eyeLocation();
     double rangeSq = range * range;

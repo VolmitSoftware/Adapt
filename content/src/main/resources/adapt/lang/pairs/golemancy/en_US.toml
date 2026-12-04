@@ -111,7 +111,7 @@ lore2 = "Guardians sent"
 
 [mutated.signature.golemancy.brewing.second]
 name = "Medic Golem"
-description = "A Guardian golem with splash potions in its home chest throws healing at you when you drop low and harmful brews at what it is fighting."
+description = "A Guardian golem with splash potions in its home chest throws healing at you when you drop low and harmful brews at what it is fighting. It throws Healing or Regeneration at you, and Harming, Poison, Slowness or Weakness at foes."
 lore1 = "Throw range in blocks"
 
 [mutated.signature.golemancy.chronos.third]
@@ -133,7 +133,7 @@ lore1 = "Pets held at once"
 
 [mutated.signature.golemancy.stealth.first]
 name = "Silent Sentry"
-description = "Guardian golems stay invisible and silent until a mob targets you. Then one appears behind it, and its first hit lands with part of your Assassinate."
+description = "Guardian golems stay invisible and silent until a mob targets you. Then one appears behind it, and its first hit lands with part of your Assassinate. The bonus needs Assassinate learned."
 lore1 = "Share of the ambush damage bonus"
 lore2 = "Wait before hiding again"
 
@@ -206,7 +206,7 @@ lore2 = "Share of your aura's rate"
 
 [mutated.signature.golemancy.herbalism.first]
 name = "Green Hands"
-description = "Your Harvester golems carry your Growth Aura while they work. From level 2, seeds above 64 of a kind in their home chest are composted into bone meal."
+description = "Your Harvester golems carry your Growth Aura while they work. From level 2, seeds above 64 of a kind in their home chest are composted into bone meal. The aura needs Growth Aura learned."
 lore1 = "Share of your Growth Aura"
 
 [mutated.signature.golemancy.rift.third]
@@ -216,7 +216,7 @@ lore1 = "Pull radius in blocks"
 
 [mutated.signature.golemancy.discovery.first]
 name = "Scout Golem"
-description = "A golem following you outlines chests and spawners all around itself, as Keen Eye does. At level 3 it waits at the first chest it finds until you catch up."
+description = "A golem following you outlines chests and spawners all around itself, as Keen Eye does. At level 3 it waits at the first chest it finds until you catch up. It outlines only what it can see from where it stands."
 lore1 = "Search radius in blocks"
 
 [mutated.signature.golemancy.kinetics.third]
@@ -227,7 +227,7 @@ lore1 = "Extra golem speed"
 
 [mutated.signature.golemancy.excavation.first]
 name = "Digger Golem"
-description = "A Breaker golem with a shovel in its home chest digs the soft ground around each block it breaks, as Tunneler spreads, and rolls Treasure Hunter finds on sand and gravel."
+description = "A Breaker golem with a shovel in its home chest digs the soft ground around each block it breaks, as Tunneler spreads, and rolls Treasure Hunter finds on sand and gravel. The finds need Treasure Hunter learned."
 lore1 = "Soft blocks dug per break"
 lore2 = "Share of your treasure chance"
 
@@ -281,7 +281,7 @@ lore1 = "Share of your trophy chance"
 
 [mutated.signature.golemancy.crafting.second]
 name = "Scrapper Golem"
-description = "A Gatherer golem with shears in its home chest takes apart damaged tools and armor it picks up, as Deconstruction does, and delivers the materials home."
+description = "A Gatherer golem with shears in its home chest takes apart damaged tools and armor it picks up, as Deconstruction does, and delivers the materials home. Iron, gold, copper, chainmail, diamond and netherite gear only."
 lore1 = "Items taken apart per minute"
 lore2 = "Share of materials returned"
 
@@ -300,7 +300,7 @@ lore2 = "Blocks removed per second"
 
 [mutated.signature.golemancy.crafting.first]
 name = "Bench Golem"
-description = "A Sorter golem working beside a crafting table runs Compactor on its home chest: full stacks of a supported item become blocks."
+description = "A Sorter golem working beside a crafting table runs Compactor on its home chest: full stacks of a supported item become blocks. Works on ingots, nuggets, raw ore, diamonds, emeralds, lapis, redstone, coal, wheat, slime balls, bone meal and dried kelp while the chest has room for the blocks."
 lore1 = "Stacks compacted per job"
 
 [mutated.signature.golemancy.crafting.third]
@@ -315,14 +315,15 @@ lore1 = "Stands per golem"
 
 [mutated.signature.golemancy.brewing.third]
 name = "Brewed Rune"
-description = "Brew a potion into one of your golems. The golem keeps that effect while it is near you."
+description = "Brew a potion into one of your golems. The golem keeps that effect while it is near you. Works with Swiftness, Strength, Regeneration, Fire Resistance, Water Breathing, Invisibility, Night Vision, Leaping, Slow Falling and Turtle Master."
 usage = "Sneak + give the golem a potion"
 lore1 = "Brews per golem"
 lore2 = "Effect level"
+unbrewable = "Golems can't keep that potion"
 
 [mutated.signature.golemancy.enchanting.first]
 name = "Essence Shelves"
-description = "A Gatherer golem holding essence near your enchanting table counts as bookshelves. Gatherers hold essence from Gatherer Core level 2."
+description = "A Gatherer golem holding essence near your enchanting table counts as bookshelves. Gatherers hold essence from Gatherer Core level 2. Orbs taken by Orb Collector give no essence."
 lore1 = "Essence points per bookshelf"
 lore2 = "Most bookshelves added"
 
@@ -331,11 +332,14 @@ name = "Bookbound Runes"
 description = "Raise a golem rune a tier with an enchanted book. The book is used up."
 usage = "Sneak + use a golem rune with an enchanted book in your off hand"
 lore1 = "Tiers gained"
-lore2 = "Lowest enchantment level on the book"
+lore2 = "Book enchantment level needed"
+one_rune = "One rune at a time"
+max_tier = "Rune is at its highest tier"
+weak_book = "Book enchantment too weak"
 
 [mutated.signature.golemancy.enchanting.third]
 name = "Orb Collector"
-description = "Gatherer golems pick up experience orbs too and hand the experience to you when you come near."
+description = "Gatherer golems pick up experience orbs too and hand the experience to you when you come near. Orbs taken this way give no essence."
 lore1 = "Orb reach in blocks"
 lore2 = "Most experience points held"
 
@@ -347,7 +351,7 @@ lore2 = "Most time banked"
 
 [mutated.signature.golemancy.rift.first]
 name = "Void Deposit"
-description = "A golem whose home chest is an ender chest delivers what it carries into your own ender chest."
+description = "A golem whose home chest is an ender chest delivers what it carries into your own ender chest. Only as many golems as shown deliver, always the same ones; the rest keep their cargo."
 lore1 = "Golems that deliver"
 
 [mutated.signature.golemancy.rift.second]
@@ -360,6 +364,7 @@ name = "Golem Whetstone"
 description = "Copper golems at home with a grindstone in reach sharpen swords in their home chest, as Whetstone Ritual does, so your spare blades are ready when you pick them up."
 lore1 = "Stays sharp for"
 lore2 = "Time per sword"
+lore3 = "Extra damage per hit"
 
 [mutated.signature.golemancy.architect.third]
 name = "Runner Golem"

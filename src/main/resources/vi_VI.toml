@@ -3175,6 +3175,7 @@ lore2 = "Thời gian hồi chiêu trượt"
 lore3 = "Cấp tối đa: làm chậm những sinh vật bạn trượt xuyên qua"
 lore = ["Tốc độ trượt (khối/giây)", "Thời gian hồi chiêu trượt", "Cấp tối đa: làm chậm những sinh vật bạn trượt xuyên qua"]
 masterwork = "Trượt không tốn thanh đói, và Cuộn Người Tiếp Đất thành công đặt lại thời gian hồi trượt."
+hungry = "Quá đói"
 
 [adapt.agility.air_dash]
 usage = "Nhấp chuột trái vào không khí sau khi nhảy lúc chạy nhanh"
@@ -3184,6 +3185,7 @@ lore1 = "Tốc Độ Lướt (khối/giây)"
 lore2 = "Số Lần Lướt Giữa Không Trung"
 lore = ["Tốc Độ Lướt (khối/giây)", "Số Lần Lướt Giữa Không Trung"]
 masterwork = "Lướt không tốn thanh đói và sẵn sàng sau bất kỳ cú nhảy nào, không chỉ khi nhảy lúc chạy nhanh."
+hungry = "Quá đói"
 
 [adapt.agility.cat_reflexes]
 name = "Phản Xạ Mèo"
@@ -3371,6 +3373,8 @@ masterwork = "Xóa một khối vừa đặt cũng xóa các khối vừa đặt
 usage = "Phá một khối bạn đặt trong vài giây vừa qua"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "Cầm máy cắt đá ở tay phụ"
+needs = "Mang theo máy cắt đá"
 usage = "Cúi người và đấm vào không khí bằng tay trống"
 name = "Bậc Thầy Máy Cắt Đá"
 description = "Mở máy cắt đá ở bất cứ đâu khi bạn mang theo một cái."
@@ -3596,6 +3600,7 @@ item_name = "Khiên gia cố bằng Netherite"
 description = "Mở khóa hai công thức khiên; cấp 2 gia cố khiên lên 1.200 độ bền."
 lore1 = "Cấp 2 cho 1.200 độ bền."
 lore = ["Cấp 2 cho 1.200 độ bền."]
+needs_level = "Cần Thợ Rèn Phalanx cấp {level}"
 
 [adapt.blocking.interpose]
 usage = "Cúi người và đỡ gần một đồng minh bị thương"
@@ -3633,6 +3638,9 @@ masterwork = "Thuốc ném Bóng Tối do bạn pha không còn làm tối mắt
 [adapt.brewing.doses]
 left = "Đã mở: còn {left}/{total} liều"
 opened = "Đã mở: chỉ dùng theo liều"
+
+[adapt.brewing.stand]
+owner = "Chủ: {owner}"
 
 [adapt.brewing.haste]
 name = "Đào Nhanh Đóng Chai"
@@ -3968,6 +3976,8 @@ description = "Cắt một vật phẩm đã thả về lại một nửa nguyê
 lore1 = "Giáp phải được sửa chữa hoàn toàn"
 lore = ["Giáp phải được sửa chữa hoàn toàn"]
 masterwork = "Một lần cắt còn tháo dỡ mọi vật phẩm rơi có thể tháo trong 2 khối, cùng sản lượng và độ hao kéo mỗi món."
+filtered = "Loại không được phép"
+nothing = "Không có gì để tháo"
 
 [adapt.crafting.xp]
 name = "Kinh nghiệm chế tạo"
@@ -3985,7 +3995,7 @@ name = "Da Chế Tạo Được"
 description = "Chế tạo Da từ Thịt Thối"
 
 [adapt.crafting.backpacks]
-usage = "Nhấp chuột phải vào Ba Lô"
+usage = "Nhấp chuột phải vào Ba Lô. Chế tạo riêng khi trống để đổi chế độ chứa"
 name = "Ba Lô Của Boutilier"
 description = "Chế tạo Ba Lô chứa được cả chồng đồ và mở như một kho chứa riêng."
 lore1 = "Mở như một kho chứa riêng"
@@ -4065,8 +4075,8 @@ masterwork = "Ghép hai công cụ Tuyệt Tác giữ lại phần thưởng t�
 name = "Người Tiếp Tế"
 description = "Chế tạo hoặc nấu thức ăn có tỉ lệ cho thêm khẩu phần. Ở gần lò nung để nhận thức ăn nấu chín."
 lore1 = "cơ hội nhận thêm khẩu phần thức ăn"
-lore2 = "khẩu phần thưởng mỗi lần kích hoạt"
-lore = ["cơ hội nhận thêm khẩu phần thức ăn", "khẩu phần thưởng mỗi lần kích hoạt"]
+lore2 = "khẩu phần thưởng mỗi lần"
+lore = ["cơ hội nhận thêm khẩu phần thức ăn", "khẩu phần thưởng mỗi lần"]
 
 [adapt.discovery.armor]
 name = "Giáp Thế Giới"
@@ -4075,7 +4085,7 @@ lore1 = "Giáp Thụ Động"
 lore2 = "Dựa trên độ cứng khối gần đó"
 lore3 = "Sức Mạnh Giáp:"
 passive = "Giáp thụ động, dựa trên độ cứng của các khối ở gần"
-strength = "Sức Mạnh Giáp: +{strength}"
+strength = "Sức Mạnh Giáp: tối đa +{strength}"
 lore = ["Giáp Thụ Động", "Dựa trên độ cứng khối gần đó", "Sức Mạnh Giáp:"]
 masterwork = "Trúng đòn tăng Giáp Thế Giới trong vài giây."
 
@@ -4096,6 +4106,7 @@ lore1 = "Giảm sát thương"
 lore2 = "Cấp kinh nghiệm bị tiêu"
 lore = ["Giảm sát thương", "Cấp kinh nghiệm bị tiêu", "Chỉ khi ít máu, mỗi 15 giây một lần"]
 masterwork = "Khi nó cứu bạn, sinh vật gần đó đang nhắm vào bạn mất dấu bạn."
+needs = "Cần {levels} cấp"
 
 [adapt.discovery.villager]
 name = "Thu Hút Dân Làng"
@@ -4105,6 +4116,7 @@ lore2 = "Tỉ lệ có giá tốt hơn"
 lore3 = "Cấp kinh nghiệm bị tiêu"
 lore = ["Giá tốt hơn tốn cấp kinh nghiệm", "Tỉ lệ có giá tốt hơn", "Cấp kinh nghiệm bị tiêu"]
 masterwork = "Giá tốt hơn không còn tốn cấp kinh nghiệm."
+needs = "Cần {levels} cấp"
 
 [adapt.discovery.better_mending]
 usage = "Cúi người + nhấp chuột trái khi cầm vật phẩm có Sửa Chữa"
@@ -4206,7 +4218,8 @@ masterwork = "Rương và lồng sinh quái hiện khắp xung quanh và xuyên 
 name = "Hoàn Lapis"
 description = "Phù phép tại bàn có tỉ lệ hoàn lại lưu ly đã dùng, nhiều hơn ở cấp cao."
 lore1 = "Có cơ hội hoàn lại lapis đã dùng, tối đa bằng cấp thích nghi và không vượt quá lượng phù phép tiêu thụ"
-lore = ["Có cơ hội hoàn lại lapis đã dùng, tối đa bằng cấp thích nghi và không vượt quá lượng phù phép tiêu thụ"]
+lore = ["Có cơ hội hoàn lại lapis đã dùng, tối đa bằng cấp thích nghi và không vượt quá lượng phù phép tiêu thụ", "Hồi chiêu hoàn trả"]
+lore2 = "Hồi chiêu hoàn trả"
 
 [adapt.enchanting.quick_enchant]
 usage = "Nhấp sách phù phép lên vật phẩm"
@@ -4225,7 +4238,8 @@ name = "Hoàn trả kinh nghiệm"
 description = "Các phù phép đã thực hiện định kỳ trả lại một quả cầu kinh nghiệm có giới hạn."
 lore1 = "Phù phép ở chế độ sinh tồn hoàn lại kinh nghiệm sau thời gian chờ, không bao giờ nhiều hơn chi phí"
 lore2 = "Điểm kinh nghiệm tối đa mỗi phù phép"
-lore = ["Phù phép ở chế độ sinh tồn hoàn lại kinh nghiệm sau thời gian chờ, không bao giờ nhiều hơn chi phí", "Điểm kinh nghiệm tối đa mỗi phù phép"]
+lore = ["Phù phép ở chế độ sinh tồn hoàn lại kinh nghiệm sau thời gian chờ, không bao giờ nhiều hơn chi phí", "Điểm kinh nghiệm tối đa mỗi phù phép", "Hồi chiêu hoàn trả"]
+lore3 = "Hồi chiêu hoàn trả"
 
 [adapt.enchanting.anvil_savant]
 name = "Bậc Thầy Đe"
@@ -4320,6 +4334,8 @@ moved = "Đã Chuyển Phù Phép"
 message = "+ {enchantment} {level} Đã Chuyển Phù Phép"
 lore = ["Tỉ lệ vật phẩm phải sống sót", "Chi phí cấp kinh nghiệm"]
 masterwork = "Một lần nhấp chuột phải chuyển mọi phù phép tương thích, trả XP cho từng cái."
+nothing_fits = "Không có gì trên vật hiến tế phù hợp"
+needs = "Cần {levels} cấp"
 
 [adapt.enchanting.echo_of_knowledge]
 usage = "Cầm cuốn sách khi thu kinh nghiệm"
@@ -4403,6 +4419,7 @@ lore = ["Giảm Sát Thương Rơi", "Áp dụng khi tiếp đất trên đất,
 masterwork = "Cú tiếp đất được đỡ êm từ đủ cao đẩy lùi sinh vật thù địch gần đó và làm chúng chậm lại."
 
 [adapt.excavation.earth_mover]
+hungry = "Quá đói"
 usage = "Cúi người và nhấp chuột phải vào không khí bằng xẻng."
 name = "Kẻ Chuyển Đất"
 description = "Tung ra một đợt sóng đất gây sát thương, đẩy lùi và làm chậm quái thù địch. Sát thương tăng theo xẻng của bạn và mỗi đợt tốn thanh đói."
@@ -4416,6 +4433,7 @@ lore = ["Bán Kính Sóng", "Hệ Số Sát Thương Xẻng", "Lực Hất Lùi"
 masterwork = "Sóng không tốn thanh đói, và mỗi cục đất của Ném Cục Đất trúng sinh vật giảm 2 giây thời gian hồi."
 
 [adapt.excavation.burrow]
+hungry = "Quá đói"
 usage = "Cúi người và nhấp chuột phải vào đất mềm bằng xẻng."
 name = "Đào Hang"
 description = "Đào nhanh thẳng xuống qua đất mềm, dừng lại trước nguy hiểm. Tốn thanh đói và độ bền công cụ."
@@ -5586,7 +5604,7 @@ item = "Cạm Bẫy Của Thợ Săn"
 lore1 = "Số giây sinh vật bị giữ chân"
 lore2 = "Lượt kích hoạt mỗi bẫy"
 lore = ["Số giây sinh vật bị giữ chân", "Lượt kích hoạt mỗi bẫy"]
-masterwork = "Sinh vật dính bẫy cũng để lại Dấu Máu."
+masterwork = "Sinh vật dính bẫy cũng để lại Dấu Máu. Cần Dấu Máu."
 needs = "Cần Dây Bẫy hoặc Dấu Vết Kẻ Rình Rập"
 
 [adapt.gui.common]
@@ -5887,7 +5905,7 @@ hungry = "Quá đói để đi trên dung nham"
 
 [adapt.nether.ghast_ward]
 name = "Hộ Vệ Khỏi Ghast"
-description = "Chống chịu tốt hơn trước quả cầu lửa của ghast và áp lực tầm xa của bộ xương wither."
+description = "Nhận ít sát thương hơn từ quả cầu lửa của ghast và các vụ nổ, cùng mũi tên của bộ xương wither hiếm hoi cầm cung."
 lore1 = "Giảm Sát Thương Đạn Ghast"
 lore2 = "Giảm Sát Thương Nổ"
 lore3 = "Giảm sát thương mũi tên Bộ Xương Wither"
@@ -6022,6 +6040,7 @@ lore2 = "Của Độ Bền Tối Đa Mỗi Lần Quét"
 lore3 = "Thời Gian Hồi Quét"
 lore = ["Bán Kính Quét Quặng", "Của Độ Bền Tối Đa Mỗi Lần Quét", "Thời Gian Hồi Quét"]
 masterwork = "Quét còn tìm thấy mảnh vỡ cổ đại và quặng từ mod, không chỉ danh sách vanilla."
+weak_pickaxe = "Cần cuốc chim sắt trở lên"
 
 [adapt.pickaxe.tunnel_bore]
 usage = "Cúi người và đào đá"
@@ -6067,10 +6086,10 @@ lore = ["Mỗi khối phá vỡ có thể hồi 1–2 độ bền", "Cơ Hội S
 [adapt.pickaxe.gem_polish]
 name = "Đánh Bóng Chiến Lợi Phẩm"
 description = "Đào đầu quái và đầu lâu tự nhiên, như đầu rồng trên tàu End, cho kinh nghiệm."
-lore1 = "Khai thác đầu, sọ hoặc trứng rồng tự nhiên"
+lore1 = "Khai thác đầu và sọ tự nhiên"
 lore2 = "Chiến lợi phẩm do người chơi đặt không trao kinh nghiệm"
 lore3 = "Kinh Nghiệm Mỗi Chiến Lợi Phẩm"
-lore = ["Khai thác đầu, sọ hoặc trứng rồng tự nhiên", "Chiến lợi phẩm do người chơi đặt không trao kinh nghiệm", "Kinh Nghiệm Mỗi Chiến Lợi Phẩm"]
+lore = ["Khai thác đầu và sọ tự nhiên", "Chiến lợi phẩm do người chơi đặt không trao kinh nghiệm", "Kinh Nghiệm Mỗi Chiến Lợi Phẩm"]
 
 [adapt.pickaxe.stone_skin]
 name = "Da Đá"
@@ -6188,8 +6207,8 @@ name = "Tên Tầm Tâm"
 description = "Mũi tên của bạn bẻ cong trên không tới sinh vật đã khóa, luồn qua chướng ngại vật."
 lore1 = "Tầm khóa theo khối"
 lore2 = "Hồi chiêu cung sau phát bắn tìm mục tiêu"
-lore3 = "Xuyên Và Nảy Chuyền Sang Thêm Mục Tiêu"
-lore = ["Tầm khóa theo khối", "Hồi chiêu cung sau phát bắn tìm mục tiêu", "Xuyên thấu và nảy bật lan sang nhiều mục tiêu hơn"]
+lore3 = "Mục Tiêu Thêm Tối Đa Từ Mũi Tên Xuyên Thấu Và Tên Nảy"
+lore = ["Tầm khóa theo khối", "Hồi chiêu cung sau phát bắn tìm mục tiêu", "Mục Tiêu Thêm Tối Đa Từ Mũi Tên Xuyên Thấu Và Tên Nảy"]
 masterwork = "Mũi tên tầm tâm hạ được mục tiêu sẽ bay tiếp đến kẻ thù gần nhất khác."
 
 [adapt.rift.remote_access]
@@ -6275,6 +6294,7 @@ lore2 = "Tự bổ sung vật liệu xây từ rương Ender"
 lore3 = "Cất vật phẩm vào rương Ender"
 lore = ["Kéo một chồng tương ứng từ rương Ender", "Tự bổ sung vật liệu xây từ rương Ender", "Cất vật phẩm vào rương Ender"]
 masterwork = "Cúi người thả một vật phẩm sẽ cất mọi chồng của nó trong túi đồ."
+ender_chest_full = "Rương Ender đã đầy"
 
 [adapt.rift.ender_taglock]
 usage = "Cúi người + nhấp chuột trái vào mục tiêu bằng ngọc Ender để đánh dấu, rồi ném."
@@ -6624,7 +6644,7 @@ description = "Người lùn mới là thợ mỏ, nhưng tôi cũng học đư�
 quip = "Người lùn sẽ tự hào. Phần lớn."
 unlock_quip_1 = "Đá và đá, tận xương tủy"
 unlock_quip_2 = "May mà bạn cứ đào tiếp"
-masterwork_perk = "Cầm bất kỳ cuốc chim nào giúp bạn với tới và đào khối xa hơn {reach} khối."
+masterwork_perk = "Cầm bất kỳ cuốc chim nào giúp bạn đào khối xa hơn {reach} khối."
 
 [adapt.skill.pickaxe.group]
 mining = "Khai thác"
@@ -7075,6 +7095,9 @@ masterwork = "Nghi thức không còn tốn cấp kinh nghiệm hay độ bền 
 lore4 = "Cấp Kinh Nghiệm Tiêu Hao"
 lore5 = "Hồi Chiêu Nghi Thức"
 lore3 = "Độ Bền Kiếm Tiêu Hao"
+needs_levels = "Cần {levels} cấp"
+needs_durability = "Cần {durability} độ bền kiếm"
+ready_in = "Sẵn sàng sau {time}"
 
 [adapt.sword.crescent_guard]
 name = "Hộ Vệ Trăng Lưỡi Liềm"
@@ -7140,6 +7163,9 @@ lore2 = "Hồi Chiêu Triệu Hồi"
 lore = ["Bán Kính Triệu Hồi", "Hồi Chiêu Triệu Hồi"]
 lore_cost_hunger = "Chi phí thanh đói mỗi lần gọi"
 masterwork = "Triệu hồi không tốn thanh đói và thời gian hồi giảm một nửa."
+hungry = "Quá đói"
+no_pet = "Không có thú cưng để gọi về"
+no_spot = "Không có chỗ an toàn"
 
 [adapt.taming.shared_pain]
 name = "Chia Sẻ Đau Đớn"
@@ -7174,6 +7200,8 @@ lore1 = "Phạm Vi Ra Lệnh"
 lore2 = "Thời Gian Tập Trung"
 lore = ["Phạm Vi Ra Lệnh", "Thời Gian Tập Trung"]
 masterwork = "Ra lệnh không còn tốn xương, và hiệu ứng tập trung mạnh hơn một bậc."
+bones = "Không đủ xương"
+no_pet = "Không có thú cưng trong tầm"
 
 [adapt.taming.guardian_instinct]
 name = "Bản Năng Hộ Vệ"
@@ -34730,7 +34758,7 @@ usage = "Nhấp chuột trái khi có Cọc San Nền, Gậy Phấn đã phác t
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "Cánh đồng của người chăn cừu"
-description = "Thu hoạch một cây trồng tự lớn sẽ cho thú cưng và những con vật bạn đã cho ăn trong tầm Sinh Trưởng Hoang Dã ăn, mỗi con một phần thức ăn của nó từ túi đồ của bạn: chúng hồi máu và gặm cỏ tại chỗ mà không giẫm nát, và không bao giờ sinh sản từ đó."
+description = "Thu hoạch một cây trồng đã chín sẽ cho thú cưng và những con vật bạn đã cho ăn trong tầm Sinh Trưởng Hoang Dã ăn, mỗi con một phần thức ăn của nó từ túi đồ của bạn: chúng hồi máu và gặm cỏ tại chỗ mà không giẫm nát, và không bao giờ sinh sản từ đó."
 lore1 = "Số con được cho ăn mỗi lần thu hoạch"
 lore2 = "Hồi máu mỗi lần cho ăn"
 lore3 = "Thời gian gặm cỏ"
@@ -34861,6 +34889,8 @@ serrated = "Răng cưa"
 weighted = "Đè nặng"
 keen = "Sắc bén"
 usage = "Nhấp chuột phải khi cầm kiếm ở tay phụ"
+no_sword = "Cần kiếm ở tay phụ"
+ritual_running = "Nghi Thức Đá Mài đang chạy"
 
 [adapt.upgrade.axes.timberfall]
 usage = "Cúi người và phá một khúc gỗ bằng rìu"
@@ -34973,6 +35003,10 @@ lore2 = "Độ Rộng Tường"
 lore3 = "Thời Gian Tường"
 lore4 = "Hồi Chiêu Tường"
 usage = "Cúi người sau tấm khiên đang giơ, đứng yên đến khi có tín hiệu sẵn sàng, rồi thả cúi người. Nhấp chuột phải vào bức tường để lấy lại khiên"
+not_ready = "Tường chưa sẵn sàng"
+worn = "Khiên quá mòn"
+reserve = "Đã chạm mức giữ khiên"
+no_room = "Không đủ chỗ cho tường"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "Giơ khiên khi đang chạy nhảy"
@@ -35113,6 +35147,10 @@ lore5 = "Độ cao rơi lớn nhất được lăn đỡ"
 name = "Dây Móc"
 usage = "Nhấp chuột phải vào khối để kéo tới, nhấp phải lần nữa để thả"
 usage_held = "Giữ nút sử dụng trên một khối để đu, thả ra để buông"
+out_of_reach = "Ngoài tầm với"
+blocked = "Dây bị chặn"
+protected = "Được bảo vệ"
+no_charges = "Hết lượt"
 
 [adapt.upgrade.kinetics.comet]
 name = "Sao Chổi"
@@ -35126,6 +35164,7 @@ lore6 = "Bán kính sóng xung kích Titan thêm"
 lore7 = "Giảm sát thương rơi dạng Tí hon"
 lore8 = "Độ cao rơi cần (khối)"
 usage = "Trên mặt đất, cúi người + đổi tay: nhìn lên cho Titan, nhìn xuống cho Bỏ Túi, nhìn ngang cho bình thường"
+ready_in = "Sẵn sàng sau {time}"
 
 [adapt.upgrade.kinetics.lancer]
 name = "Kỵ Sĩ Giáo"
@@ -35282,6 +35321,7 @@ worn = "Cuốc đã mòn"
 protected = "Dừng ở đất được bảo vệ"
 usage = "Nhấp chuột phải vào đá để đặt, rồi cầm cúp; cúi người + nhấp chuột phải để bật/tắt rơi đá"
 hold_pickaxe = "Cầm cúp khi nó phát nổ"
+put_away = "Đã cất cuốc chim"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "Mỗi nhát xẻng trên đất mềm khoét một mặt phẳng; cúi người khi đào để đào giếng thay vào đó; cúi người + nhấp chuột phải vào mặt đất bằng xẻng để nện"
@@ -35474,7 +35514,7 @@ other = "Đã ghi {pages} trang"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Bàn Tay Huyền Bí"
-description = "Chuyển, tách và áp dụng phù phép bằng tay không cần đe, và rút một phù phép sang sách tại đá mài thay cho Thu Hồi Từ Đá Mài."
+description = "Di chuyển, tách và áp dụng phù phép bằng tay không cần đe, và rút một phù phép vào sách ở đá mài. Tắt Thu Hồi Từ Đá Mài."
 lore1 = "Tổng cấp phù phép tối đa"
 lore2 = "Cấp kinh nghiệm mỗi lần chuyển"
 lore3 = "Cấp kinh nghiệm mỗi lần tách"
@@ -35494,7 +35534,7 @@ lore3 = "Thời Gian Hồi Đổi Lại"
 [adapt.upgrade.enchanting.soulforged]
 usage = "Cúi người + nhấp chuột phải vào đe khi cầm vật phẩm để liên kết; cúi người + nhấp chuột trái vào bàn phù phép để thăng cấp"
 name = "Rèn Bằng Linh Hồn"
-description = "Đồ được liên kết sống sót sau khi chết, mạnh lên khi bạn nhận kinh nghiệm, rũ bỏ lời nguyền và vượt qua cấp tối đa."
+description = "Một vật được liên kết sống sót sau khi chết, mạnh lên khi bạn nhận kinh nghiệm, rũ bỏ lời nguyền của nó và có thể nâng vượt cấp tối đa một phù phép mà nó đã nuôi tới tối đa. Sách phù phép không còn tích kinh nghiệm, và đá mài không còn gỡ lời nguyền."
 lore1 = "Cấp kinh nghiệm để giữ khi chết"
 lore2 = "Lượt nạp mỗi điểm kinh nghiệm"
 lore3 = "Thời Gian Hồi Liên Kết Lại"
@@ -36385,12 +36425,14 @@ lore1 = "Xác suất hoàn lại"
 name = "Lò Nung Lưới"
 description = "Sắt, vàng và đồng thô được nung thành thỏi ngay trong ô chế tạo, đốt một ít than từ túi đồ. Ở cấp 3, Tự Động Nung có thể cho thêm một thỏi."
 lore1 = "Quặng thô mỗi miếng than"
+no_fuel = "Cần than hoặc than củi"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "Bản Sao Khuôn"
 description = "Chế tạo Khuôn thợ nề (từ Móc Trời của Kiến Trúc) với giấy để sao chép hình dạng và hướng xoay của nó, để bạn bè xây bằng khối của chính họ."
 lore1 = "Số bản sao mỗi lần chế tạo"
 lore2 = "Tờ giấy mỗi bản sao"
+paper = "Cần {count} giấy"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "Lông Vũ Tuyệt Tác"
@@ -36586,7 +36628,7 @@ condition = "Tốn cấp kinh nghiệm; mỗi lần một món"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Xưởng Biết Đi"
-description = "Mở một trạm chế tác cất trong rương nhà của một golem khi golem ở trong vòng 96 khối quanh rương, không tốn độ no của Bàn Di Động. Ban đầu là bàn chế tạo, từ cấp 2 có máy cắt đá, khung cửi và bàn vẽ bản đồ, ở cấp 3 có đe và đá mài."
+description = "Mở một trạm chế tác cất trong rương nhà của một golem khi golem ở trong vòng 96 khối quanh rương, không tốn độ no của Bàn Di Động. Ban đầu là bàn chế tạo, từ cấp 2 có máy cắt đá, khung cửi và bàn vẽ bản đồ, ở cấp 3 có đe và đá mài. Nó mở trạm bậc cao nhất trong rương."
 lore1 = "Loại trạm mở được"
 usage = "Cúi người + nhấp chuột phải vào golem bằng tay không"
 
@@ -36697,6 +36739,8 @@ description = "Ấn một mảnh gốm vào đất sét tại bàn chế tạo t
 lore1 = "Đất sét mỗi bản sao"
 lore2 = "Số bản sao mỗi ngày"
 condition = "Đất sét thêm từ túi đồ của bạn; giới hạn mỗi ngày; mỗi lần một món"
+none_left = "Hôm nay hết lượt sao chép"
+clay = "Cần {count} đất sét"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "Nện Từ Tường"
@@ -37087,12 +37131,12 @@ lore1 = "Khoảng cách chớp dịch"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "Cầu Chạy"
-description = "Ở tốc độ tối đa của Luồng Gió Cuốn, chạy khỏi mép sẽ trải lối kính màu dưới mỗi bước. Mỗi tấm nứt vỡ vài giây sau khi bạn đi qua."
+description = "Ở tốc độ tối đa của Luồng Gió Cuốn, chạy khỏi mép mà không nhảy sẽ trải lối kính màu dưới mỗi bước (khối Nền móng trên máy chủ có mod). Mỗi mảnh nứt vỡ vài giây sau khi bạn đi qua."
 lore1 = "Số tấm mỗi cầu"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "Điểm Bám Bỏ Túi"
-description = "Một khối từ thanh công cụ được đặt cạnh bạn giữa không trung để Kẻ Chạy Trên Trời bám vào, rồi quay về túi đồ khi hết hạn."
+description = "Một khối đặc trọn vẹn từ thanh công cụ được đặt cạnh bạn giữa không trung để Kẻ Chạy Trên Trời bám vào, rồi quay về túi đồ khi hết hạn. Trên máy chủ có mod, một khối Nền móng xuất hiện thay thế và khối của bạn vẫn giữ nguyên."
 lore1 = "Số điểm bám mỗi lần bay"
 lore2 = "Thời gian chờ sau khi tiếp đất"
 usage = "Cúi người trên không khi không có tường trong tầm"
@@ -37244,7 +37288,7 @@ lore1 = "Số khối đào mỗi lần trượt"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "Người Chạy Trên Cồn Cát"
-description = "Đà chạy Luồng Gió Cuốn tích nhanh hơn trên cát, sỏi, lối đất và bùn, và tiếp đất ở đó được đệm êm khi bạn chạy nhanh. Bãi biển và sa mạc trở thành nền nhanh nhất của bạn."
+description = "Đà chạy Luồng Gió Cuốn tích nhanh hơn trên nền mềm (cát, sỏi, đất, cỏ, đất sét, bùn, tuyết và cát linh hồn), và tiếp đất ở đó được đệm êm khi bạn chạy nhanh."
 lore1 = "Tăng tốc chạy trên nền mềm"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "Thời gian Mù Lòa"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "Cú Lướt Phá Tường"
-description = "Cú lướt trên không với cuốc chim ở tay chính đập vỡ đá trên đường đi và tiếp tục lao tới. Mỗi khối vỡ như khi cuốc chim của bạn phá nó và làm mòn cuốc chim."
+description = "Cú lướt trên không với cuốc chim ở tay chính phá 1, 2 hoặc 3 khối trên đường đi ở cấp 1, 2 và 3 rồi tiếp tục lao tới. Mỗi khối vỡ như khi cuốc chim của bạn phá nó và làm mòn cuốc chim."
 lore1 = "Số khối vỡ mỗi cú lướt"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "Thời gian lưu mỗi món"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "Khẩu Phần Người Chạy"
-description = "Bánh mì, bánh quy, bánh nướng, món hầm, súp và thức ăn vàng ăn khi đang chạy hết tốc độ giữ bạn tiếp tục chạy và trả lại nhịp chạy với một đợt Tốc Độ ngắn."
+description = "Bánh mì, bánh quy, bánh bí ngô, món hầm, súp, cà rốt vàng và táo vàng ăn khi đang chạy hết tốc độ giữ bạn tiếp tục chạy và trả lại nhịp chạy với một đợt Tốc Độ ngắn."
 lore1 = "Thời gian đợt Tốc độ"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "Cúi người trên không cạnh nước"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "Cú Đá Mực"
-description = "Cú nhảy hồi phục sau khi trúng đòn trong nước bật mạnh hơn và để lại đám mực phía sau, làm mù kẻ đang đuổi theo bạn."
+description = "Nhảy trong nước ngay sau khi trúng đòn, từ đáy hay khi đang bơi, sẽ bật mạnh hơn và để lại đám mực phía sau, làm mù kẻ đang đuổi theo bạn."
 lore1 = "Lực phóng thêm"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "Tốc độ khi đứng dậy"
 name = "Dây Xích Phấn"
 description = "Thú cưng đang đứng trong vòng tròn Đường Phấn bạn vẽ ở yên bên trong và tấn công quái thù địch vượt qua đường."
 lore1 = "Vòng tròn rộng nhất, rộng bao nhiêu khối"
+usage = "Giữ Đũa Phấn có vòng tròn của bạn trên thanh nóng hoặc tay phụ"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "Vữa Ngâm Thuốc"
@@ -38097,6 +38142,7 @@ lore2 = "Thời gian hồi ném thêm"
 name = "Đóng Chai Nhựa Cây"
 description = "Chặt gỗ khi cầm chai rỗng ở tay phụ từ từ đổ đầy nhựa cây vào chai. Khi đầy, nó trở thành thuốc Hấp Thụ Đóng Chai."
 lore1 = "Số khúc gỗ mỗi chai"
+progress = "Nhựa cây {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "Hỗn Hợp Bị Xé"
@@ -38110,6 +38156,7 @@ description = "Rìu Đập Đất khiến golem gần đó cùng nện xuống �
 lore1 = "Số golem nhiều nhất"
 lore2 = "Tầm golem, theo khối"
 lore3 = "Phần cú đập của bạn"
+usage = "Nhảy, rồi giữ cúi người đến khi tiếp đất, tay cầm rìu"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "Xe Chứa Đồ Tràn"
@@ -38330,7 +38377,7 @@ lore2 = "Số Hộ Vệ được cử đi"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "Golem Y Sĩ"
-description = "Golem Hộ Vệ có thuốc văng trong rương nhà ném thuốc hồi máu cho bạn khi bạn yếu máu và thuốc có hại vào thứ nó đang đánh."
+description = "Golem Hộ Vệ có thuốc văng trong rương nhà ném thuốc hồi máu cho bạn khi bạn yếu máu và thuốc có hại vào thứ nó đang đánh. Nó ném Hồi máu hoặc Hồi phục cho bạn, và Sát thương, Độc, Chậm chạp hoặc Suy yếu vào kẻ địch."
 lore1 = "Tầm ném, theo khối"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "Nhấp chuột phải vào thú cưng bằng Gậy Móc của Thợ Ch�
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "Lính Gác Lặng Lẽ"
-description = "Golem Hộ Vệ ẩn hình và im lặng cho tới khi một con quái nhắm vào bạn. Khi đó một con xuất hiện sau lưng nó, và đòn đầu tiên trúng với một phần Ám Sát của bạn."
+description = "Golem Hộ Vệ ẩn hình và im lặng cho tới khi một con quái nhắm vào bạn. Khi đó một con xuất hiện sau lưng nó, và đòn đầu tiên trúng với một phần Ám Sát của bạn. Phần thưởng cần đã học Ám Sát."
 lore1 = "Phần thưởng sát thương phục kích"
 lore2 = "Thời gian chờ trước khi ẩn lại"
 
@@ -38425,7 +38472,7 @@ lore2 = "Phần tốc độ hào quang"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "Đôi Tay Xanh"
-description = "Golem Người Thu Hoạch mang Hào Quang Tăng Trưởng của bạn khi làm việc. Từ cấp 2, hạt giống vượt quá 64 mỗi loại trong rương nhà được ủ thành bột xương."
+description = "Golem Người Thu Hoạch mang Hào Quang Tăng Trưởng của bạn khi làm việc. Từ cấp 2, hạt giống vượt quá 64 mỗi loại trong rương nhà được ủ thành bột xương. Hào quang cần đã học Hào Quang Tăng Trưởng."
 lore1 = "Phần Hào Quang Tăng Trưởng của bạn"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "Bán kính kéo, theo khối"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "Golem Trinh Sát"
-description = "Golem đi theo bạn viền rương và lồng sinh quái quanh nó, như Mắt Tinh. Ở cấp 3 nó chờ ở rương đầu tiên tìm thấy cho tới khi bạn đuổi kịp."
+description = "Golem đi theo bạn viền rương và lồng sinh quái quanh nó, như Mắt Tinh. Ở cấp 3 nó chờ ở rương đầu tiên tìm thấy cho tới khi bạn đuổi kịp. Nó chỉ đánh dấu những gì nó thấy từ chỗ đứng."
 lore1 = "Bán kính tìm kiếm, theo khối"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "Nhấp chuột phải vào golem đồng của bạn ở dạng Bỏ T�
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "Golem Đào Đất"
-description = "Golem Kẻ Phá Vỡ có xẻng trong rương nhà đào nền mềm quanh mỗi khối nó phá, như Thợ Đào Hầm lan rộng, và tung món Thợ Săn Kho Báu trên cát và sỏi."
+description = "Golem Kẻ Phá Vỡ có xẻng trong rương nhà đào nền mềm quanh mỗi khối nó phá, như Thợ Đào Hầm lan rộng, và tung món Thợ Săn Kho Báu trên cát và sỏi. Đồ tìm được cần đã học Thợ Săn Kho Báu."
 lore1 = "Số khối mềm đào mỗi lần phá"
 lore2 = "Phần cơ hội báu vật của bạn"
 
@@ -38500,7 +38547,7 @@ lore1 = "Phần cơ hội chiến lợi phẩm của bạn"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "Golem Tháo Dỡ"
-description = "Golem Người Thu Gom có kéo trong rương nhà tháo công cụ và giáp hư hỏng nó nhặt, như Tháo Dỡ, và giao nguyên liệu về nhà."
+description = "Golem Người Thu Gom có kéo trong rương nhà tháo công cụ và giáp hư hỏng nó nhặt, như Tháo Dỡ, và giao nguyên liệu về nhà. Chỉ trang bị sắt, vàng, đồng, xích, kim cương và netherite."
 lore1 = "Số vật phẩm tháo mỗi phút"
 lore2 = "Phần nguyên liệu trả lại"
 
@@ -38519,7 +38566,7 @@ usage = "Cúi người + nhấp chuột phải vào golem Kẻ Phá Vỡ bằng 
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "Golem Bàn Chế Tạo"
-description = "Golem Người Phân Loại làm việc cạnh bàn chế tạo chạy Máy Nén trên rương nhà: chồng đầy của vật phẩm được hỗ trợ trở thành khối."
+description = "Golem Người Phân Loại làm việc cạnh bàn chế tạo chạy Máy Nén trên rương nhà: chồng đầy của vật phẩm được hỗ trợ trở thành khối. Áp dụng cho thỏi, hạt, quặng thô, kim cương, ngọc lục bảo, lưu ly, đá đỏ, than, lúa mì, bóng nhớt, bột xương và tảo bẹ khô khi rương còn chỗ cho khối."
 lore1 = "Số chồng nén mỗi việc"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "Số giá mỗi golem"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "Chữ Rune Pha Chế"
-description = "Pha một bình thuốc vào một golem của bạn. Golem giữ hiệu ứng đó khi ở gần bạn."
+description = "Pha một bình thuốc vào một golem của bạn. Golem giữ hiệu ứng đó khi ở gần bạn. Dùng được với Tốc độ, Sức mạnh, Hồi phục, Kháng lửa, Thở dưới nước, Tàng hình, Nhìn đêm, Nhảy cao, Rơi chậm và Bậc thầy rùa."
 lore1 = "Số hỗn hợp mỗi golem"
 lore2 = "Cấp hiệu ứng"
 usage = "Cúi người + đưa thuốc cho golem"
+unbrewable = "Golem không giữ được thuốc đó"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "Kệ Tinh Chất"
-description = "Golem Người Thu Gom giữ tinh chất gần bàn phù phép của bạn được tính là kệ sách. Người Thu Gom giữ tinh chất từ Lõi Người Thu Gom cấp 2."
+description = "Golem Người Thu Gom giữ tinh chất gần bàn phù phép của bạn được tính là kệ sách. Người Thu Gom giữ tinh chất từ Lõi Người Thu Gom cấp 2. Cầu mà Người Gom Cầu lấy không cho tinh chất."
 lore1 = "Điểm tinh chất mỗi kệ sách"
 lore2 = "Số kệ sách thêm nhiều nhất"
 
@@ -38549,12 +38597,15 @@ lore2 = "Số kệ sách thêm nhiều nhất"
 name = "Chữ Rune Gắn Sách"
 description = "Nâng một rune golem lên một bậc bằng sách phù phép. Sách bị tiêu hao."
 lore1 = "Số bậc nhận được"
-lore2 = "Cấp phù phép thấp nhất trên sách"
+lore2 = "Cấp phù phép cần có của sách"
 usage = "Cúi người + dùng rune golem khi cầm sách phù phép ở tay phụ"
+one_rune = "Mỗi lần một ngọc rune"
+max_tier = "Ngọc rune đã ở bậc cao nhất"
+weak_book = "Phù phép của sách quá yếu"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "Người Gom Cầu"
-description = "Golem Người Thu Gom cũng nhặt cầu kinh nghiệm và trao kinh nghiệm cho bạn khi bạn tới gần."
+description = "Golem Người Thu Gom cũng nhặt cầu kinh nghiệm và trao kinh nghiệm cho bạn khi bạn tới gần. Cầu lấy theo cách này không cho tinh chất."
 lore1 = "Tầm hút cầu, theo khối"
 lore2 = "Điểm kinh nghiệm giữ nhiều nhất"
 
@@ -38566,7 +38617,7 @@ lore2 = "Thời gian tích trữ nhiều nhất"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "Gửi Vào Hư Không"
-description = "Golem có rương nhà là rương Ender giao thứ nó mang vào rương Ender của chính bạn."
+description = "Golem có rương nhà là rương Ender giao thứ nó mang vào rương Ender của chính bạn. Chỉ số golem được hiển thị giao hàng, luôn là những con đó; số còn lại giữ hàng."
 lore1 = "Số golem giao hàng"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "Đá Mài Của Golem"
 description = "Golem đồng ở nhà có đá mài trong tầm mài kiếm trong rương nhà, như Nghi Thức Đá Mài, nên kiếm dự phòng của bạn sẵn sàng khi bạn lấy."
 lore1 = "Giữ sắc trong"
 lore2 = "Thời gian mỗi thanh kiếm"
+lore3 = "Sát thương thêm mỗi đòn"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "Golem Chạy Việc"
@@ -38710,7 +38762,7 @@ lore1 = "Tỉ lệ xương chịu mòn thay"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "Khiên Tán Đinh"
-description = "Khi một đòn đỡ được sắp tốn độ bền khiên, một tấm ván, mẩu sắt hoặc thỏi trong túi đồ có thể được dùng thay, như sửa bằng chế tạo. Trên khiên Tuyệt Tác, mỗi vật phẩm dùng còn hồi thêm ít độ bền."
+description = "Khi một đòn đỡ được sắp tốn độ bền khiên, một tấm ván, mẩu sắt hoặc thỏi trong túi đồ có thể được dùng thay, như sửa bằng chế tạo. Trên khiên Tuyệt Tác, mỗi vật phẩm dùng còn hồi thêm ít độ bền. Với Đại Nghệ Nhân, khiên bạn chế tạo có thể thành Tuyệt Tác."
 lore1 = "Tỉ lệ vật liệu chịu mòn thay"
 lore2 = "Độ bền sửa trên khiên Tuyệt Tác"
 
@@ -39743,7 +39795,7 @@ lore1 = "Thời gian Chậm và Yếu thêm"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "Quét Bằng Tay Không"
-description = "Bạn có thể quét cát và sỏi đáng ngờ bằng tay trống, nhanh hơn chổi, và tỉ lệ tìm món hiếm của Nhà Khảo Cổ tăng lên."
+description = "Bạn có thể quét cát và sỏi đáng ngờ bằng tay trống, nhanh hơn chổi, và tỉ lệ tìm món hiếm của Nhà Khảo Cổ tăng lên. Món đồ vốn có trong khối được thay bằng phần thưởng của Nhà Khảo Cổ."
 lore1 = "Tốc độ quét"
 lore2 = "Tỉ lệ tìm thấy đồ hiếm"
 usage = "Nhấp chuột phải bằng tay không vào cát hoặc sỏi đáng ngờ"
@@ -39903,6 +39955,8 @@ name = "Cuốn Sách Tìm Kiếm"
 description = "Sách kho báu như Sửa Chữa, Bước Đi Băng Giá hay Tốc Độ Linh Hồn biến la bàn thành kim chỉ tới công trình gần nhất chứa phù phép đó."
 lore1 = "Lần dùng la bàn mỗi sách"
 usage = "Nhấp sách lên la bàn, rồi dùng la bàn"
+one_compass = "Mỗi lần một la bàn"
+not_found = "Không có {structure} gần đây"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Bàn Xanh Tươi"
@@ -40559,7 +40613,7 @@ lore2 = "Tốc độ nạp sách"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Lối Phủ Rêu"
-description = "Bào Tử Nở Rộ cũng làm phong hóa các khối bạn đặt gần đó: đá cuội và gạch đá phủ rêu, và dây leo rủ xuống từ mặt dưới. Chỉ khối bạn đặt kể từ khi đăng nhập bị thay đổi."
+description = "Bào Tử Nở Rộ cũng làm phong hóa các khối bạn đặt gần đó: đá cuội và gạch đá phủ rêu, và dây leo rủ xuống từ mặt dưới. Chỉ khối do bạn đặt bị thay đổi."
 lore1 = "Tầm phong hóa"
 lore2 = "Cơ hội dây leo"
 
@@ -40571,7 +40625,7 @@ usage = "Vẽ đường dẫn bằng Gậy Phấn (Đường Phấn của Kiến
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "Hộp Trồng Cây"
-description = "Cây trồng mọc trên đất hoặc đất cày bạn đặt kể từ khi đăng nhập nhận thêm một giai đoạn từ mỗi nhịp sinh trưởng, nên luống đất nâng và vườn trên mái lớn nhanh hơn cánh đồng."
+description = "Cây trồng mọc trên đất hoặc đất cày do chính bạn đặt nhận thêm một giai đoạn từ mỗi nhịp sinh trưởng, nên luống đất nâng và vườn trên mái lớn nhanh hơn cánh đồng."
 lore1 = "Cơ hội thêm giai đoạn mỗi nhịp"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -40870,7 +40924,7 @@ lore1 = "Golem đáp lại từ xa"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "Phân Ủ Chung"
-description = "Ủ Phân Dây Chuyền trên thùng ủ phân cạnh Nút Gửi Đồ ủ hạt giống và nông sản golem đã giao và đặt bột xương vào nút cho mỗi golem Người Thu Hoạch gần đó."
+description = "Ủ Phân Dây Chuyền trên thùng ủ phân cạnh Nút Gửi Đồ ủ hạt giống và nông sản golem đã giao và đặt bột xương vào nút cho mỗi golem Người Thu Hoạch gần đó. Nó lấy mọi thứ ủ phân được trong nút, tối đa 64 mỗi lần, kể cả nông sản bạn cất ở đó."
 lore1 = "Bột xương mỗi Golem Thu Hoạch"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -41036,7 +41090,7 @@ lore2 = "Thời gian may mắn sau đòn đánh"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "Tập Trung Được Mài Giũa"
-description = "Mức tăng của Kẻ Săn Mồi Đỉnh Cao vượt giới hạn khi bạn cầm vũ khí Tuyệt Tác, một bậc cho mỗi phần độ bền Tuyệt Tác nó mang."
+description = "Mức tăng của Kẻ Săn Mồi Đỉnh Cao vượt giới hạn khi bạn cầm vũ khí Tuyệt Tác, một bậc cho mỗi phần độ bền Tuyệt Tác nó mang. Vũ khí kim cương và netherite cho bậc; sắt chỉ ở cấp cao nhất; gỗ, đá và vàng thì không bao giờ."
 lore1 = "Độ bền kiệt tác mỗi bậc"
 lore2 = "Số tầng thêm tối đa"
 
@@ -42617,7 +42671,7 @@ usage = "Cúi người + nhấp chuột trái vào nước bằng Chìa Khóa, n
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Hàng Hóa Từ Xa"
-description = "Liên kết một golem của bạn bằng Chìa Khóa Thánh Tích, rồi mở hàng hóa của nó từ bất cứ đâu trong thế giới của nó khi nó được tải. Liên kết sẽ thay thế liên kết cũ của Chìa Khóa."
+description = "Liên kết một golem của bạn bằng Chìa Khóa Thánh Tích, rồi mở hàng hóa của nó từ bất cứ đâu trong thế giới của nó khi nó được tải. Liên kết sẽ thay thế liên kết cũ của Chìa Khóa. Chìa Khóa Cổng đến từ Truy Cập Từ Xa."
 lore1 = "Golem Liên Kết Cùng Lúc"
 title = "Hàng Của Golem"
 usage = "Cúi người + nhấp chuột phải vào golem bằng Chìa Khóa."
@@ -42924,6 +42978,9 @@ lore1 = "Máu Tối Đa Lớn Nhất Được Dịch Chuyển"
 name = "Giỏ Cá Ender"
 description = "Khi túi đồ đầy, mẻ câu đi vào rương ender thay vì xuống nước: cá ở cấp 1, thêm kho báu ở cấp 2, mọi mẻ câu ở cấp 3."
 lore1 = "Mẻ Cá Gửi Vào Rương Ender"
+tier_fish = "Cá"
+tier_treasure = "Cá, kho báu"
+tier_all = "Mọi mẻ câu"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "Nước Đục"
@@ -43359,8 +43416,9 @@ lore2 = "Số vật phẩm tối đa mỗi lần kéo"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Cướp Khi Tràn Đồ"
-description = "Khi túi đồ đầy, Cướp Vật Phẩm gửi thứ nó lấy được tới golem Người Thu Gom gần nhất, nó mang về nhà."
+description = "Khi túi đồ đầy, Cướp Vật Phẩm gửi thứ nó lấy được tới golem Người Thu Gom gần nhất, nó mang về nhà. Chỉ khi bạn cúi người: vật phẩm rơi dưới chân golem, và Người Thu Gom đang làm việc mang chúng về nhà."
 lore1 = "Tầm với golem Thu Gom (khối)"
+usage = "Cúi người khi túi đồ đầy"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Cướp Trên Dung Nham"
@@ -43919,6 +43977,8 @@ description = "Mài sắc thú cưng trong mười phút, như Nghi Thức Đá 
 lore1 = "Sát thương cú cắn"
 lore2 = "Chi phí cấp kinh nghiệm"
 usage = "Cúi người + nhấp chuột phải vào đá mài bằng xương."
+no_pet = "Không có thú cưng gần đây"
+levels = "Cần {levels} cấp"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "Khẩu Phần Thú Cưng"
@@ -44742,7 +44802,7 @@ lore1 = "Sát thương vọng âm"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "Giờ Yên Tĩnh"
-description = "Khi bạn Thiền Định, thời gian hồi chiêu chung của Tua Ngược, Quay Về Tức Thì và Hộ Vệ Đồng Hồ Cát trôi nhanh hơn. Nghỉ giữa các trận lên dây cót lại đồng hồ."
+description = "Khi bạn Thiền Định, thời gian hồi cứu mạng của Hộ Vệ Đồng Hồ Cát hoặc Cơ Hội Thứ Hai trôi nhanh hơn. Nghỉ giữa các trận lên dây cót lại đồng hồ."
 lore1 = "Nhanh gấp mấy lần"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "Kiệt tác {level}/{required}"
 ready = "Kiệt tác sẵn sàng"
 mutated = "Đã đột biến"
 announce = "{player} đã hoàn thành kiệt tác {skill}"
+
+[adapt.crafting.refusal]
+one_at_a_time = "Từng cái một"
+nothing_to_compact = "Không có gì để nén"
+not_ready = "Chưa sẵn sàng"
+levels = "Cần {levels} cấp"
+too_hungry = "Quá đói"

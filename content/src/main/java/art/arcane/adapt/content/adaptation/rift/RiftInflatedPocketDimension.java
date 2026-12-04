@@ -37,6 +37,7 @@ import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.ItemTransferXp;
@@ -261,6 +262,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
     cue(p, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter cueFx) -> cueFx
         .burst(Particles.SMOKE, 3, 0.2)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f));
+    HudStatus.show(p, this, Text.key("adapt.rift.inflated_pocket_dimension.ender_chest_full"));
     return false;
   }
 

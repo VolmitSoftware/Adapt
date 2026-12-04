@@ -98,6 +98,10 @@ public final class PodLeader extends PairAbility<PodLeader.Config> {
     if (!FISH.contains(fish.type())) {
       return Outcome.MISSED;
     }
+    PlayerInteractEntityEvent feed = context(PlayerInteractEntityEvent.class);
+    if (feed != null) {
+      feed.setCancelled(true);
+    }
     fish.setAmount(fish.amount() - 1);
     player.inventory().setMainHand(fish.amount() <= 0 ? AdaptApi.platform().host().items().empty() : fish);
     MobRef previous = pods.put(player.uuid(), dolphin);

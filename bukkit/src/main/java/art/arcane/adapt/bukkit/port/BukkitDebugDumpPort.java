@@ -9,6 +9,6 @@ import art.arcane.adapt.command.DebugDumpPort;
 public final class BukkitDebugDumpPort implements DebugDumpPort {
   @Override
   public void request(CommandSource source, boolean upload) {
-    Adapt.instance.debugDump().request(BukkitCommandSource.sender(source), upload);
+    Adapt.instance.lifecycle().debugDump().request(BukkitCommandSource.sender(source), upload);
   }
 }

@@ -60,6 +60,13 @@ class PainDraughtTest {
     assertThat(wolf.health()).isCloseTo(16.5D, within(1.0E-6D));
   }
 
+  @Test
+  void itNamesBloodBondAsWhatItNeeds() {
+    pets.learn(1);
+
+    assertThat(pets.handler(PainDraught.class).getRequired()).contains(BloodBond.ID);
+  }
+
   private void hit(double damage) {
     pets.bench.adapt.post(new EntityDamageByEntityEvent(pets.player, pets.enemy("zombie", 3.5D, 2.5D), null,
         DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"), damage, false, FinalDamage.IDENTITY));

@@ -39,7 +39,7 @@ public final class BittenLuck extends PairAbility<BittenLuck.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && e.damage() > 0D && getActiveLevel(player) > 0
-        && player.hasAttribute(Attributes.LUCK)) {
+        && player.attributeValue(Attributes.LUCK) > 0D) {
       fire(player, null, player.location(), false);
     }
   }

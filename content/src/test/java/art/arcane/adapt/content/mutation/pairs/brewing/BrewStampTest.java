@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.item.BrewMarks;
+import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillNether;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
@@ -29,7 +32,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Brews remember who brewed them, the cloud of a lingering brew does too, and a stand takes potions unstamped. */
+/** Brews remember who brewed them, the cloud of a lingering brew does too, and a stamp never stops a potion counting as a recipe's base. */
 class BrewStampTest {
   @TempDir
   Path data;
@@ -84,14 +87,30 @@ class BrewStampTest {
   }
 
   @Test
-  void aStampedPotionPlacedInABottleSlotGoesInUnstamped() {
+  void aStampedPotionPlacedInABottleSlotKeepsItsStamp() {
     ItemRef potion = BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "swiftness");
 
     InventoryClickEvent click = bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.BREWING,
         InventoryKind.BREWING, 0, 0, SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PLACE_ALL, -1,
         FakeItem.empty(), potion));
 
-    assertThat(Brews.brewer(click.cursor())).isNull();
-    assertThat(Brews.brewer(potion)).isEqualTo(bench.player.uuid());
+    assertThat(Brews.brewer(click.cursor())).isEqualTo(bench.player.uuid());
+  }
+
+  @Test
+  void aStampedCustomPotionStillCountsAsTheBaseOfARecipeBrewedFromIt() {
+    ItemRef base = Potions.of(Potions.Type.REGULAR).addEffect(EffectInstance.of(Id.minecraft("haste"), 1_200, 0)).build();
+    ItemRef other = Potions.of(Potions.Type.REGULAR).addEffect(EffectInstance.of(Id.minecraft("speed"), 1_200, 0)).build();
+    BrewingRecipe recipe = new BrewingRecipe(Id.adapt("brewing-stamped-base"), Id.minecraft("amethyst_block"), base,
+        other, 400, 20);
+    ItemRef stamped = base.copy();
+    Brews.stamp(stamped, bench.player.uuid());
+    ItemRef stampedOther = other.copy();
+    Brews.stamp(stampedOther, bench.player.uuid());
+
+    assertThat(recipe.takes(stamped)).isTrue();
+    assertThat(Brews.brewer(BrewMarks.unmarked(stamped))).isNull();
+    assertThat(Brews.brewer(stamped)).isEqualTo(bench.player.uuid());
+    assertThat(recipe.takes(stampedOther)).isFalse();
   }
 }

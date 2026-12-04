@@ -1,6 +1,7 @@
 package art.arcane.adapt.service;
 
 import art.arcane.adapt.Adapt;
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.util.common.scheduling.J;
 import art.arcane.adapt.engine.fx.FxBudget;
@@ -352,7 +353,8 @@ public class AdaptIntegrationService implements AdaptService, IntegrationSnapsho
 
   private IntegrationMetricSample sampleFxTimelinesActive(long now) {
     IntegrationMetricDescriptor descriptor = IntegrationMetricSchema.descriptor(IntegrationMetricSchema.ADAPT_FX_TIMELINES_ACTIVE);
-    FxDirector director = Adapt.instance == null ? null : Adapt.instance.getFxDirector();
+    AdaptCore core = runningCore();
+    FxDirector director = core == null ? null : core.getFxDirector();
     if (director == null) {
       return IntegrationMetricSample.unavailable(descriptor, "fx-director-not-ready", now);
     }
@@ -380,7 +382,8 @@ public class AdaptIntegrationService implements AdaptService, IntegrationSnapsho
 
   private IntegrationMetricSample samplePersistenceQueueDepth(long now) {
     IntegrationMetricDescriptor descriptor = IntegrationMetricSchema.descriptor(IntegrationMetricSchema.ADAPT_PERSISTENCE_QUEUE_DEPTH);
-    PlayerDataPersistenceQueue queue = Adapt.instance == null ? null : Adapt.instance.getPlayerDataPersistenceQueue();
+    AdaptCore core = runningCore();
+    PlayerDataPersistenceQueue queue = core == null ? null : core.getPlayerDataPersistenceQueue();
     if (queue == null) {
       return IntegrationMetricSample.unavailable(descriptor, "persistence-queue-not-ready", now);
     }
@@ -409,6 +412,10 @@ public class AdaptIntegrationService implements AdaptService, IntegrationSnapsho
 
   private AdaptServer adaptServer() {
     return Adapt.instance == null ? null : Adapt.instance.getAdaptServer();
+  }
+
+  private AdaptCore runningCore() {
+    return Adapt.instance == null ? null : Adapt.instance.lifecycle().core();
   }
 
   private IntegrationMetricSample sampleAbilityDetail(

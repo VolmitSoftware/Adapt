@@ -21,12 +21,8 @@ package art.arcane.adapt.util.common.plugin;
 import art.arcane.adapt.Adapt;
 import art.arcane.adapt.util.common.parallel.MultiBurst;
 import art.arcane.adapt.util.common.scheduling.J;
-import art.arcane.adapt.util.project.command.Control;
-import art.arcane.adapt.util.project.command.IController;
 import art.arcane.adapt.util.reflect.events.ReflectiveEvents;
-import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.io.IO;
-import art.arcane.volmlib.util.math.M;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -36,18 +32,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Modifier;
-import java.util.List;
 
 public abstract class VolmitPlugin extends JavaPlugin implements Listener {
-  public static boolean bad = false;
-  private int controllerTickerTaskId = -1;
-  private KMap<String, IController> controllers;
-  private List<IController> cachedControllers;
-  private KMap<Class<? extends IController>, IController> cachedClassControllers;
-
   public void l(Object l) {
     Adapt.info(String.valueOf(l));
   }
@@ -66,22 +52,9 @@ public abstract class VolmitPlugin extends JavaPlugin implements Listener {
 
   public void onEnable() {
     MultiBurst.burst.reopen();
-    registerInstance();
-    registerControllers();
-    controllerTickerTaskId = J.sr(this::tickControllers, 1);
     J.a(this::outputInfo);
     registerListener(this);
     start();
-  }
-
-  public void unregisterAll() {
-    try {
-      stopControllers();
-      unregisterListeners();
-      unregisterInstance();
-    } catch (Exception e) {
-      Adapt.error("Failed to unregister all plugin state during shutdown; another plugin may be removing Adapt command nodes concurrently.");
-    }
   }
 
   private void outputInfo() {
@@ -113,15 +86,9 @@ public abstract class VolmitPlugin extends JavaPlugin implements Listener {
       Adapt.error(error);
     } finally {
       runDisablePhase("async workgroup", MultiBurst.burst::close);
-      runDisablePhase("controller ticker", () -> {
-        if (controllerTickerTaskId != -1) {
-          J.csr(controllerTickerTaskId);
-          controllerTickerTaskId = -1;
-        }
-      });
       runDisablePhase("plugin tasks", J::cancelPluginTasks);
       runDisablePhase("root listener", () -> unregisterListener(this));
-      runDisablePhase("plugin registrations", this::unregisterAll);
+      runDisablePhase("plugin listeners", this::unregisterListeners);
     }
   }
 
@@ -134,168 +101,21 @@ public abstract class VolmitPlugin extends JavaPlugin implements Listener {
     }
   }
 
-  private void tickControllers() {
-    if (bad) {
-      return;
-    }
-
-    for (IController i : getControllers()) {
-      tickController(i);
-    }
-  }
-
-  private void tickController(IController i) {
-    if (bad) {
-      return;
-    }
-
-    if (i.getTickInterval() < 0) {
-      return;
-    }
-
-    M.tick++;
-    if (M.interval(i.getTickInterval())) {
-      try {
-        i.tick();
-      } catch (Throwable e) {
-        w("Failed to tick controller " + i.getName());
-        Adapt.error(e);
-      }
-    }
-  }
-
-  public List<IController> getControllers() {
-    return cachedControllers;
-  }
-
-  private void registerControllers() {
-    if (bad) {
-      return;
-    }
-    controllers = new KMap<>();
-    cachedClassControllers = new KMap<>();
-
-    for (Field i : getClass().getDeclaredFields()) {
-      if (i.isAnnotationPresent(Control.class)) {
-        try {
-          i.setAccessible(true);
-          IController pc = (IController) i.getType().getConstructor().newInstance();
-          registerController(pc);
-          i.set(this, pc);
-          v("Registered " + pc.getName() + " (" + i.getName() + ")");
-        } catch (IllegalArgumentException | IllegalAccessException |
-                 InstantiationException |
-                 InvocationTargetException | NoSuchMethodException |
-                 SecurityException e) {
-          w("Failed to register controller (field " + i.getName() + ")");
-          Adapt.error(e);
-        }
-      }
-    }
-
-    cachedControllers = controllers.v();
-  }
-
-  private void registerController(IController pc) {
-    if (bad) {
-      return;
-    }
-    controllers.put(pc.getName(), pc);
-    cachedClassControllers.put(pc.getClass(), pc);
-    registerListener(pc);
-
-    try {
-      pc.start();
-      v("Started " + pc.getName());
-    } catch (Throwable e) {
-      w("Failed to start controller " + pc.getName());
-      Adapt.error(e);
-    }
-  }
-
-  private void registerInstance() {
-    if (bad) {
-      return;
-    }
-    for (Field i : getClass().getDeclaredFields()) {
-      if (i.isAnnotationPresent(Instance.class)) {
-        try {
-          i.setAccessible(true);
-          i.set(Modifier.isStatic(i.getModifiers()) ? null : this, this);
-          v("Registered Instance " + i.getName());
-        } catch (IllegalArgumentException | IllegalAccessException |
-                 SecurityException e) {
-          w("Failed to register instance (field " + i.getName() + ")");
-          Adapt.error(e);
-        }
-      }
-    }
-  }
-
-  private void unregisterInstance() {
-    if (bad) {
-      return;
-    }
-    for (Field i : getClass().getDeclaredFields()) {
-      if (i.isAnnotationPresent(Instance.class)) {
-        try {
-          i.setAccessible(true);
-          i.set(Modifier.isStatic(i.getModifiers()) ? null : this, null);
-          v("Unregistered Instance " + i.getName());
-        } catch (IllegalArgumentException | IllegalAccessException |
-                 SecurityException e) {
-          w("Failed to unregister instance (field " + i.getName() + ")");
-          Adapt.error(e);
-        }
-      }
-    }
-  }
-
-
   public String getTag() {
-    if (bad) {
-      return "";
-    }
     return getTag("");
   }
 
   public void registerListener(Listener l) {
-    if (bad) {
-      return;
-    }
     Bukkit.getPluginManager().registerEvents(l, this);
     ReflectiveEvents.register(l);
   }
 
   public void unregisterListener(Listener l) {
-    if (bad) {
-      return;
-    }
     HandlerList.unregisterAll(l);
   }
 
   public void unregisterListeners() {
-    if (bad) {
-      return;
-    }
     HandlerList.unregisterAll((Listener) this);
-  }
-
-
-  private void stopControllers() {
-    if (bad) {
-      return;
-    }
-    for (IController i : controllers.v()) {
-      try {
-        unregisterListener(i);
-        i.stop();
-        v("Stopped " + i.getName());
-      } catch (Throwable e) {
-        w("Failed to stop controller " + i.getName());
-        Adapt.error(e);
-      }
-    }
   }
 
   public File getDataFile(String... strings) {

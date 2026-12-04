@@ -8,6 +8,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -67,10 +69,18 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
       return;
     }
     PlayerRef player = e.player();
-    if (only(e.matrix()) == null) {
+    int level = getActiveLevel(player);
+    if (only(e.matrix()) == null || level <= 0) {
       return;
     }
-    if (!Refunds.takes(e) || Refunds.batch(e) || !fire(player, null, player.location(), false, e)) {
+    if (!Refunds.takes(e) || Refunds.batch(e)) {
+      e.setCancelled(true);
+      CraftingRefusals.refuse(this, player, CraftingRefusals.ONE_AT_A_TIME);
+    } else if (copies(player, level) <= 0) {
+      e.setCancelled(true);
+      CraftingRefusals.refuse(this, player, Text.key("adapt.mutated.signature.crafting.architect.second.paper")
+          .withMarkup("count", String.valueOf(perCopy(level) - 1)));
+    } else if (!fire(player, null, player.location(), false, e)) {
       e.setCancelled(true);
     }
   }
@@ -84,14 +94,8 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    int perCopy = Math.max(1, byLevel(getConfig().paperPerCopyByLevel, use.level()));
-    int carried = 0;
-    for (ItemRef item : player.inventory().contents()) {
-      if (item != null && !item.isEmpty() && PAPER.equals(item.type()) && shape(item) == null) {
-        carried += item.amount();
-      }
-    }
-    int copies = Math.min(byLevel(getConfig().copiesByLevel, use.level()), (carried + 1) / perCopy);
+    int perCopy = perCopy(use.level());
+    int copies = copies(player, use.level());
     if (copies <= 0) {
       return Outcome.MISSED;
     }
@@ -134,6 +138,21 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
     copy.turns = source.turns;
     copy.mirror = source.mirror;
     return copy;
+  }
+
+  private int perCopy(int level) {
+    return Math.max(1, byLevel(getConfig().paperPerCopyByLevel, level));
+  }
+
+  /** Copies one craft makes at {@code level} from the paper in the grid and the plain paper carried. */
+  private int copies(PlayerRef player, int level) {
+    int carried = 0;
+    for (ItemRef item : player.inventory().contents()) {
+      if (item != null && !item.isEmpty() && PAPER.equals(item.type()) && shape(item) == null) {
+        carried += item.amount();
+      }
+    }
+    return Math.min(byLevel(getConfig().copiesByLevel, level), (carried + 1) / perCopy(level));
   }
 
   @ConfigDescription("A Mason's Template crafted with paper makes copies of its shape, without any blocks.")

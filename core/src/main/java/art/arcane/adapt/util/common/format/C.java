@@ -220,7 +220,7 @@ public enum C {
     return b.toString();
   }
 
-  /** MiniMessage gradient tag whose phase follows the wall clock, as {@code VolmitSender.pulse} renders it. */
+  /** MiniMessage gradient tag whose phase follows the wall clock. */
   public static String pulse(String colorA, String colorB, double speed) {
     return "<gradient:" + colorA + ":" + colorB + ":" + pulse(speed) + ">";
   }

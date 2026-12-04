@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -16,8 +17,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,7 +82,10 @@ public final class SapBottling extends PairAbility<SapBottling.Config> {
       return fill(player, use.level());
     }
     int filled = sap.merge(player.uuid(), 1, Integer::sum);
-    if (filled < byLevel(getConfig().logsPerBottleByLevel, use.level())) {
+    int needed = byLevel(getConfig().logsPerBottleByLevel, use.level());
+    if (filled < needed) {
+      HudStatus.show(player, TextFormat.GRAY + Text.key(PairMessages.signatureKey(getSlot()) + ".progress")
+          .with("logs", filled).with("needed", needed).resolve());
       return Outcome.MISSED;
     }
     ItemRef off = player.inventory().offHand();

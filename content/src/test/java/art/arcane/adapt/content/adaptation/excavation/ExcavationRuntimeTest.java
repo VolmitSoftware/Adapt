@@ -387,6 +387,36 @@ class ExcavationRuntimeTest {
   }
 
   @Test
+  void anEarthMoverWaveRefusedForHungerSaysSo() {
+    learn(ExcavationEarthMover.class, 1);
+    player.setSneaking(true);
+    player.setFoodLevel(0);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(stat("excavation.earth-mover.waves-unleashed")).isZero();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Too hungry"));
+  }
+
+  @Test
+  void aBurrowRefusedForHungerSaysSo() {
+    learn(ExcavationBurrow.class, 1);
+    world.set(0, 59, 0, "dirt");
+    world.set(0, 58, 0, "dirt");
+    world.set(0, 57, 0, "stone");
+    BlockRef ground = world.set(0, 60, 0, "dirt").blockAt(0, 60, 0);
+    player.setSneaking(true);
+    player.setFoodLevel(0);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        player.inventory().mainHand(), ground, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(stat("excavation.burrow.burrows-dug")).isZero();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Too hungry"));
+  }
+
+  @Test
   void sneakRightClickInTheAirWavesWithoutBurrowing() {
     learn(ExcavationEarthMover.class, 1);
     learn(ExcavationBurrow.class, 1);

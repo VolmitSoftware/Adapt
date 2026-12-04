@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -82,6 +83,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.enchanting.lapis_return.lore1").resolve());
+    statLore(v, TextFormat.YELLOW, "* ", Format.duration(getConfig().cooldownMillis, 1), 2);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -101,7 +103,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
     if (cost <= 0 || lapisBefore < cost || e.expLevelCost() > p.level() || e.enchantsToAdd().isEmpty()) {
       return;
     }
-    if (!cooldown.isReady(p.uuid(), 20000L) || ThreadLocalRandom.current().nextDouble() >= getRefundChance(level)) {
+    if (!cooldown.isReady(p.uuid(), getConfig().cooldownMillis) || ThreadLocalRandom.current().nextDouble() >= getRefundChance(level)) {
       return;
     }
 
@@ -128,7 +130,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
   private void completeRefund(Refund refund) {
     PlayerRef player = refund.event().player();
     UUID playerId = player.uuid();
-    if (!cooldown.isReady(playerId, 20000L)) {
+    if (!cooldown.isReady(playerId, getConfig().cooldownMillis)) {
       return;
     }
     int amount = refundAmount(refund);
@@ -136,7 +138,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
       return;
     }
 
-    cooldown.mark(playerId, 20000L);
+    cooldown.mark(playerId, getConfig().cooldownMillis);
     Loc drop = player.location();
     List<ItemRef> overflow = player.inventory().addItem(AdaptApi.platform().host().items().create(LAPIS_LAZULI, amount));
     for (ItemRef leftover : overflow) {
@@ -194,6 +196,8 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
     double refundChanceFactor = 0.2;
     @ConfigDoc(value = "Upper bound on the lapis refund chance.", impact = "Higher values allow the scaled chance to climb further.")
     double maxRefundChance = 0.4;
+    @ConfigDoc(value = "Milliseconds after a refund before the next one can happen.", impact = "Higher values refund lapis less often.")
+    long cooldownMillis = 20000L;
 
     public Config() {
       initialCost = 1;

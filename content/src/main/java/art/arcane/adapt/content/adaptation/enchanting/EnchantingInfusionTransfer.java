@@ -132,7 +132,8 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
     }
     ItemRef base = top.item(0);
     ItemRef source = top.item(1);
-    if (!EnchantingBooks.isTransferBase(base) || !ItemKinds.isItem(source)) {
+    if (!EnchantingBooks.isTransferBase(base) || !ItemKinds.isItem(source)
+        || EnchantingBooks.readEnchants(source).isEmpty()) {
       return;
     }
 
@@ -146,13 +147,16 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
       return;
     }
     Id transfer = EnchantingBooks.pickTransferEnchant(base, source);
+    e.setCancelled(true);
     if (transfer == null) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.infusion_transfer.nothing_fits").resolve());
+      FxPresets.failFizzle(this, p);
       return;
     }
 
-    e.setCancelled(true);
     int cost = getXpCost(level);
     if (p.level() < cost) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.infusion_transfer.needs").withMarkup("levels", String.valueOf(cost)).resolve());
       FxPresets.failFizzle(this, p);
       return;
     }
@@ -179,7 +183,7 @@ public class EnchantingInfusionTransfer extends SimpleAdaptation<EnchantingInfus
 
     addStat(p, "enchanting.infusion-transfer.transfers", moved);
     xp(p, getConfig().skillXpOnTransfer * moved);
-    HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.infusion_transfer.message").withMarkup("enchantment", transfer.path().replace('_', ' ')).withMarkup("level", String.valueOf(enchantLevel)).resolve());
+    HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.enchanting.infusion_transfer.message").withMarkup("enchantment", EnchantingBooks.name(transfer)).withMarkup("level", String.valueOf(enchantLevel)).resolve());
     EnchantingCues.play(this, EnchantingCues.menuTop(p), EnchantingDeclarations.CUE_INFUSION,
         FxArgs.builder().id("p", AdaptParticles.GLYPH.type()).integer("kept", survives ? 4 : 0).build(), FxPriority.TRANSITION, p,
         (FxEmitter ignored) -> {

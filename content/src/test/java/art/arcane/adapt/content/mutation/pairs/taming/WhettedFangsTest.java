@@ -65,6 +65,19 @@ class WhettedFangsTest {
 
     assertThat(wolf.attributeValue(Attributes.ATTACK_DAMAGE)).isEqualTo(4D);
     assertThat(pets.player.level()).isEqualTo(4);
+    assertThat(pets.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("5 levels"));
+  }
+
+  @Test
+  void withNoPetNearbyItSaysSo() {
+    pets.learn(1);
+    pets.original("swords", SwordsWhetstoneRitual.class, 1);
+    pets.player.setLevel(10);
+
+    whet();
+
+    assertThat(pets.player.level()).isEqualTo(10);
+    assertThat(pets.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No pet nearby"));
   }
 
   private void whet() {

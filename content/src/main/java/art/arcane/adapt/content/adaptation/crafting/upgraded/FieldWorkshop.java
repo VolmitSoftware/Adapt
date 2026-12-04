@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.adaptation.crafting.PortableStations;
 import art.arcane.adapt.platform.entity.CraftingStation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,9 +21,10 @@ import art.arcane.adapt.platform.value.Loc;
 public class FieldWorkshop extends SkillUpgrade<FieldWorkshop.Config> {
   public static final Id ID = Id.adapt("crafting/upgrade/field_workshop");
 
-  private static final PortableStations.Feedback QUIET = new PortableStations.Feedback() {
+  private final PortableStations.Feedback feedback = new PortableStations.Feedback() {
     @Override
     public void hungry(PlayerRef p, Loc handTip) {
+      CraftingRefusals.refuse(FieldWorkshop.this, p, CraftingRefusals.TOO_HUNGRY);
     }
 
     @Override
@@ -56,7 +58,11 @@ public class FieldWorkshop extends SkillUpgrade<FieldWorkshop.Config> {
   }
 
   boolean openStation(PlayerRef p, Id item, CraftingStation station) {
-    if (p.hasCooldown(item) || !stations.open(p, item, station, getConfig().cooldownTicks, getConfig().hungerCost, QUIET)) {
+    if (p.hasCooldown(item)) {
+      CraftingRefusals.refuse(this, p, CraftingRefusals.NOT_READY);
+      return false;
+    }
+    if (!stations.open(p, item, station, getConfig().cooldownTicks, getConfig().hungerCost, feedback)) {
       return false;
     }
     addStat(p, "crafting.field-workshop.ledger-stations", 1);

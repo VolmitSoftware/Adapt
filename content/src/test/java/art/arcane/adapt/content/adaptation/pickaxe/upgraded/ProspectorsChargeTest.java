@@ -213,6 +213,7 @@ class ProspectorsChargeTest {
 
     assertThat(pickaxe.damage()).isEqualTo(damage);
     assertThat(block(0, 4, 0).type()).isEqualTo(STONE);
+    assertThat(player.actionBars()).last().asString().contains("Pickaxe put away");
   }
 
   @Test

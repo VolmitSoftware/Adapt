@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -70,6 +71,14 @@ class MarrowFlowTest {
     bench.advance(2);
 
     assertThat(SwordsKit.flowStacks(bench.player)).isZero();
+  }
+
+  @Test
+  void itNamesMarrowArmorAsWhatItNeeds() {
+    bench.ability("swords", "tragoul", AbilitySlot.THIRD, 1);
+
+    assertThat(bench.handler("swords", "tragoul", AbilitySlot.THIRD, MarrowFlow.class).getRequired())
+        .contains(TragoulMarrowArmor.ID);
   }
 
   private void flowWithBones(boolean bones) {

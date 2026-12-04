@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.ToolUse;
@@ -45,6 +46,10 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
       ToolItems.plain(Id.adapt("agility/tool/grappling_line"), Id.minecraft("fishing_rod")).build();
   private static final double ARRIVAL_DISTANCE = 1.5D;
   private static final double PLAYER_RAY_SIZE = 0.3D;
+  static final String OUT_OF_REACH = "adapt.tool.agility.grappling_line.out_of_reach";
+  static final String BLOCKED = "adapt.tool.agility.grappling_line.blocked";
+  static final String PROTECTED = "adapt.tool.agility.grappling_line.protected";
+  static final String NO_CHARGES = "adapt.tool.agility.grappling_line.no_charges";
 
   private final Skyrunner owner;
   private final Map<UUID, Reel> reels;
@@ -79,33 +84,47 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
     if (!eligible(p)) {
       return;
     }
-    Vec3 hook = hookPoint(p, owner.getGrappleRange(use.level()));
-    if (hook == null || !owner.spendGrappleCharge(p)) {
+    Aim aim = aim(p, owner.getGrappleRange(use.level()));
+    if (aim.point() == null) {
+      refuse(p, aim.refusal());
+      return;
+    }
+    if (!owner.spendGrappleCharge(p)) {
+      refuse(p, NO_CHARGES);
       return;
     }
     owner.damageHand(p, owner.getConfig().grappleDurabilityCost);
-    start(p, hook, use.level());
+    start(p, aim.point(), use.level());
   }
 
   /** The point on the first block in sight within {@code range}, or null when nothing is hooked or it may not be. */
   Vec3 hookPoint(PlayerRef p, double range) {
+    return aim(p, range).point();
+  }
+
+  private Aim aim(PlayerRef p, double range) {
     Loc eye = p.eyeLocation();
     Vec3 direction = eye.direction();
     if (direction.lengthSquared() <= 1.0E-6D) {
-      return null;
+      return new Aim(null, OUT_OF_REACH);
     }
     direction = direction.normalize();
     BlockHit hit = eye.world().rayTraceBlockHit(eye.position(), direction, range, false);
     if (hit == null) {
-      return null;
+      return new Aim(null, OUT_OF_REACH);
     }
     double distance = hit.position().subtract(eye.position()).length();
     RayHit blocker = eye.world().rayTraceEntityHit(eye.position(), direction, distance, PLAYER_RAY_SIZE,
         (EntityRef entity) -> entity instanceof PlayerRef other && !other.uuid().equals(p.uuid()));
     if (blocker != null) {
-      return null;
+      return new Aim(null, BLOCKED);
     }
-    return mayHook(p, hit.position(), hit.block()) ? hit.position() : null;
+    return mayHook(p, hit.position(), hit.block()) ? new Aim(hit.position(), null) : new Aim(null, PROTECTED);
+  }
+
+  /** Tells the player why the line did not hook, in a few words. */
+  void refuse(PlayerRef p, String reason) {
+    HudStatus.show(p, owner, Text.key(reason));
   }
 
   /** Whether {@code p} may hook {@code block} at {@code point}: build rights, region and a protected block use. */
@@ -181,6 +200,9 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
     GameMode mode = p.gameMode();
     return (mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE) && !p.isDead() && !p.isFlying()
         && !p.isGliding() && p.vehicle() == null;
+  }
+
+  private record Aim(Vec3 point, String refusal) {
   }
 
   /** A running reel toward {@code hook}; {@code ticks} counts the pulls so far. */

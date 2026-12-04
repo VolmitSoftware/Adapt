@@ -43,7 +43,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 
-/** Herbalism and Taming in either order: a natural harvest feeds your animals from your produce; they heal and graze. */
+/** Herbalism and Taming in either order: a ripe harvest feeds your animals from your produce; they heal and graze. */
 class ShepherdsFieldTest {
   private static final Id WHEAT = Id.minecraft("wheat");
   private static final Id COW = Id.minecraft("cow");
@@ -75,7 +75,7 @@ class ShepherdsFieldTest {
   }
 
   @Test
-  void aNaturalHarvestFeedsAPetAndAFedCowFromYourProduceAndHealsThem() {
+  void aRipeHarvestFeedsAPetAndAFedCowFromYourProduceAndHealsThem() {
     kit.mutate("herbalism", "taming");
     kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
@@ -157,7 +157,7 @@ class ShepherdsFieldTest {
   }
 
   @Test
-  void aBoneMealedHarvestFeedsNothingAndAnUnripeCropDoesNotCount() {
+  void aCropWildgrowthGrewInItsOwnFieldFeedsTheFlockButAnUnripeCropDoesNot() {
     kit.mutate("herbalism", "taming");
     kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
@@ -166,14 +166,18 @@ class ShepherdsFieldTest {
     wolf.setHealth(10D);
 
     harvest(2, 3);
+    platform.scheduler().advance(2);
+    assertThat(wolf.health()).isEqualTo(10D);
+
     try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
       provenance.when(() -> XpProvenance.isBonemealed(any(BlockRef.class))).thenReturn(true);
       harvest(2, 7);
     }
     platform.scheduler().advance(2);
 
-    assertThat(wolf.health()).isEqualTo(10D);
-    assertThat(player.inventory().contains(BEEF, 5)).isTrue();
+    assertThat(wolf.health()).isEqualTo(14D);
+    assertThat(player.inventory().contains(BEEF, 4)).isTrue();
+    assertThat(player.inventory().contains(BEEF, 5)).isFalse();
   }
 
   @Test
@@ -221,7 +225,7 @@ class ShepherdsFieldTest {
   }
 
   @Test
-  void withBoneMealTrackingOffNoHarvestFeeds() {
+  void withBoneMealTrackingOffAHarvestStillFeeds() {
     kit.mutate("herbalism", "taming");
     kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
@@ -239,8 +243,8 @@ class ShepherdsFieldTest {
     }
     platform.scheduler().advance(2);
 
-    assertThat(wolf.health()).isEqualTo(10D);
-    assertThat(player.inventory().contains(BEEF, 5)).isTrue();
+    assertThat(wolf.health()).isEqualTo(14D);
+    assertThat(player.inventory().contains(BEEF, 4)).isTrue();
   }
 
   @Test

@@ -51,7 +51,6 @@ import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -414,7 +413,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   }
 
   private boolean isBlinkEligible(PlayerRef player) {
-    if (player.gameMode() != GameMode.SURVIVAL) {
+    if (!player.gameMode().isSurvivalLike()) {
       return false;
     }
     PlayerProfile owner = getPlayer(player);

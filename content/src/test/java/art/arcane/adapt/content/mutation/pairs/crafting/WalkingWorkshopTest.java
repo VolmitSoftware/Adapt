@@ -103,6 +103,19 @@ class WalkingWorkshopTest {
   }
 
   @Test
+  void theHighestTierStationInTheChestOpens() {
+    craft.ability(AbilitySlot.THIRD, 3, WalkingWorkshop.class);
+    craft.bench.upgrade("crafting", FieldWorkshop.class, 1);
+    chest.setItem(0, FakeItem.of("crafting_table"));
+    chest.setItem(1, FakeItem.of("loom"));
+    chest.setItem(2, FakeItem.of("anvil"));
+
+    click();
+
+    assertThat(craft.bench.player.openStation()).isEqualTo(CraftingStation.ANVIL);
+  }
+
+  @Test
   void standingUpOpensNothing() {
     craft.ability(AbilitySlot.THIRD, 3, WalkingWorkshop.class);
     craft.bench.upgrade("crafting", FieldWorkshop.class, 1);

@@ -77,7 +77,10 @@ final class PackAdaptationScreen {
     }
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
-    List<List<RecipeView>> recipes = groups(screens.views().recipes(viewer, adaptation.id()));
+    List<List<RecipeView>> recipes = new ArrayList<>();
+    for (String page : catalog.recipePages(adaptation)) {
+      recipes.addAll(groups(screens.views().recipes(viewer, page)));
+    }
     List<AdaptationView> members = catalog.configurableMembers(adaptation);
     AdaptationView member = members.stream().filter((AdaptationView each) -> each.id().equals(state.member)).findFirst().orElse(null);
     List<String> tabs = new ArrayList<>(List.of(LEVELS));

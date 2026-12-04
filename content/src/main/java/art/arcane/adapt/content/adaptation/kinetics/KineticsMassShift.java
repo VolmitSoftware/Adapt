@@ -172,8 +172,8 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
     }
 
     FormState current = forms.get(p.uuid());
-    int next = current == null ? FORM_TITAN : current.form() == FORM_TITAN ? FORM_POCKET : FORM_NORMAL;
-    applyForm(p, preference(p, SELECTION) == Selection.CYCLE ? next : formForPitch(p.location().pitch(), LOOK_PITCH_THRESHOLD), level);
+    applyForm(p, nextForm(preference(p, SELECTION), current == null ? FORM_NORMAL : current.form(),
+        p.location().pitch()), level);
     return true;
   }
 
@@ -213,6 +213,14 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
   @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerDeathEvent e) {
     resetForm(e.player());
+  }
+
+  /** The form a sneak-swap moves to from {@code current}: the next in turn under Cycle, else the one the look picks. */
+  public static int nextForm(Selection selection, int current, float pitch) {
+    if (selection != Selection.CYCLE) {
+      return formForPitch(pitch, LOOK_PITCH_THRESHOLD);
+    }
+    return current == FORM_NORMAL ? FORM_TITAN : current == FORM_TITAN ? FORM_POCKET : FORM_NORMAL;
   }
 
   /** The form a sneak-swap asks for: Titan looking up, Pocket looking down, normal looking level. */

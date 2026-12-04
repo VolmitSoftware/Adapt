@@ -125,7 +125,7 @@ lore1 = "Chance a bone takes the wear"
 
 [mutated.signature.blocking.crafting.first]
 name = "Riveted Guard"
-description = "When a blocked hit would cost your shield durability, a plank, iron nugget or ingot from your inventory can be spent instead, like a crafting repair. On a Masterwork shield each spent item also restores some durability."
+description = "When a blocked hit would cost your shield durability, a plank, iron nugget or ingot from your inventory can be spent instead, like a crafting repair. On a Masterwork shield each spent item also restores some durability. With Grand Artisan, shields you craft can roll Masterwork."
 lore1 = "Chance a material takes the wear"
 lore2 = "Durability mended on a Masterwork shield"
 

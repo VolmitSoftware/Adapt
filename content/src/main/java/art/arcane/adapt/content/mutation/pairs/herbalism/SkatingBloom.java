@@ -47,7 +47,7 @@ public final class SkatingBloom extends PairAbility<SkatingBloom.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
-    if (!e.changedBlock() || !player.isSprinting() || !player.isOnGround()) {
+    if (!e.changedBlock() || !player.isOnGround() || !skating(player)) {
       return;
     }
     int level = getActiveLevel(player);
@@ -65,6 +65,15 @@ public final class SkatingBloom extends PairAbility<SkatingBloom.Config> {
     if (profile != null) {
       bloom(player, profile, e.to().world().blockAt(e.to()), level);
     }
+  }
+
+  /** Whether Surface Skate glides the player now: sprinting, or always while its control is set to armed. */
+  private static boolean skating(PlayerRef player) {
+    if (player.isSprinting()) {
+      return true;
+    }
+    KineticsSurfaceSkate skate = PairAbility.owned(KineticsSurfaceSkate.ID, KineticsSurfaceSkate.class);
+    return skate != null && skate.preference(player, KineticsSurfaceSkate.CONTROL) == KineticsSurfaceSkate.Control.ARMED;
   }
 
   @Handle(priority = EventPriority.MONITOR)

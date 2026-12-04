@@ -139,15 +139,6 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
     }
 
     @Override
-    public void struck(PlayerRef owner, LivingRef target, ItemRef thrown) {
-      hitFx(owner, target);
-      if (target.isDead() && masterworked(owner)) {
-        Id axe = thrown.type();
-        AdaptApi.scheduler().runEntity(owner, () -> AxeThrow.scaleCooldown(owner, axe, 0D));
-      }
-    }
-
-    @Override
     public @Nullable AxeThrow.ReturnSweep returnSweep(PlayerRef owner) {
       return masterworked(owner) ? new AxeThrow.ReturnSweep(getConfig().masterworkReturnTargets,
           getConfig().masterworkReturnDamageRatio, getConfig().masterworkReturnPathWidth,
@@ -256,14 +247,15 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDeathEvent e) {
+    AxeThrow.ThrowKill thrownKill = throwing.throwKill(e);
     throwing.entityDied(e);
-    PlayerRef killer = e.killer();
+    PlayerRef killer = thrownKill != null ? thrownKill.thrower() : e.killer();
     if (killer == null || e.platformCancelled() || !masterworked(killer) || getActiveLevel(killer) <= 0) {
       return;
     }
     ItemRef held = killer.inventory().mainHand();
-    if (ItemKinds.isAxe(held)) {
-      Id axe = held.type();
+    Id axe = thrownKill != null ? thrownKill.axe() : ItemKinds.isAxe(held) ? held.type() : null;
+    if (axe != null) {
       AdaptApi.scheduler().runEntity(killer, () -> AxeThrow.scaleCooldown(killer, axe, 0D));
     }
   }

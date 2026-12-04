@@ -251,6 +251,7 @@ lore2 = "Extra throw cooldown"
 name = "Sap Bottling"
 description = "Chopping logs with an empty bottle in your off hand slowly fills it with sap. When it is full it becomes a Bottled Absorption potion."
 lore1 = "Logs per bottle"
+progress = "Sap {logs}/{needed}"
 
 [mutated.signature.axes.brewing.third]
 name = "Sundered Brew"
@@ -261,6 +262,7 @@ lore2 = "Clear at full stacks"
 [mutated.signature.axes.golemancy.first]
 name = "Iron Echo Slam"
 description = "An Axe Ground Smash makes your golems nearby slam the ground with you, damaging and launching the mobs around each of them for part of your smash's damage."
+usage = "Jump, then hold sneak until you land, holding an axe"
 lore1 = "Most golems"
 lore2 = "Golem range in blocks"
 lore3 = "Share of your smash"

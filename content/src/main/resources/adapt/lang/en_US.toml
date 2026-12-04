@@ -3077,6 +3077,7 @@ lore1 = "Slide speed (blocks/sec)"
 lore2 = "Slide cooldown"
 lore3 = "Max level: mobs you slide through are slowed"
 lore = ["Slide speed (blocks/sec)", "Slide cooldown", "Max level: mobs you slide through are slowed"]
+hungry = "Too hungry"
 
 [agility.air_dash]
 name = "Air Dash"
@@ -3085,6 +3086,7 @@ usage = "Left-click air after a sprint-jump"
 lore1 = "Dash speed (blocks/sec)"
 lore2 = "Mid-air dash charges"
 lore = ["Dash speed (blocks/sec)", "Mid-air dash charges"]
+hungry = "Too hungry"
 
 [agility.cat_reflexes]
 name = "Cat Reflexes"
@@ -3238,6 +3240,10 @@ lore4 = "Wall Cooldown"
 name = "Living Wall"
 description = "Plant your shield as a timed wall that shelters everyone behind it and slows hostile mobs. The shield stays in the wall until you take it back."
 usage = "Sneak behind a raised shield, hold still until the ready cue, then let go of sneak. Right-click the wall to take your shield back"
+not_ready = "Wall not ready"
+worn = "Shield too worn"
+reserve = "Shield reserve reached"
+no_room = "No room for the wall"
 
 [upgrade.blocking.tempered_aegis]
 lore1 = "Shield Repair per Blocked Hit"
@@ -3379,7 +3385,7 @@ lore4 = "Grindstone Book Chance"
 lore5 = "Experience Levels per Grindstone Book"
 library_needs = "Needs a book and {levels} levels"
 name = "Arcane Hand"
-description = "Move, split and apply enchantments by hand with no anvil, and pull one onto a book at a grindstone in place of Grindstone Recovery."
+description = "Move, split and apply enchantments by hand with no anvil, and pull one onto a book at a grindstone. Turns off Grindstone Recovery."
 usage = "Click a book onto an item to apply; right-click enchanted gear onto an item to move one; sneak + drop a book to split; carry a book to the grindstone"
 
 [upgrade.enchanting.fate_weaver]
@@ -3401,7 +3407,7 @@ ascend_levels = "Needs {levels} levels"
 nothing_ascends = "Nothing on this item can ascend"
 lore6 = "Charge per Enchantment Level"
 name = "Soulforged"
-description = "Linked gear survives death, grows as you gain XP, sheds curses, and ascends past its maximum."
+description = "One linked item survives death, grows as you gain XP, sheds its curses, and can ascend an enchantment it grew to its maximum. Enchanted books no longer charge from XP, and the grindstone no longer strips curses."
 usage = "Sneak + right-click an anvil holding the item to link it; sneak + left-click an enchanting table to ascend it"
 
 [upgrade.excavation.landshaper]
@@ -3490,6 +3496,7 @@ lore8 = "Fall Needed (blocks)"
 name = "Comet"
 description = "Dive smashes hit a wide radius and shred armor, and you can grow to Titan or shrink to Pocket form."
 usage = "On the ground, sneak + swap hands: look up for Titan, down for Pocket, level for normal"
+ready_in = "Ready in {time}"
 
 [upgrade.kinetics.lancer]
 lore1 = "Extra Reach"
@@ -3805,6 +3812,10 @@ heart_needed = "This twin core needs a Masterwork Heart in your inventory"
 name = "Grappling Line"
 usage = "Right-click a block to reel in, right-click again to let go"
 usage_held = "Hold use on a block to swing, let go to release"
+out_of_reach = "Out of reach"
+blocked = "Line blocked"
+protected = "Protected"
+no_charges = "No charges"
 
 [tool.architect.masons_template]
 name = "Mason's Template"
@@ -3944,6 +3955,7 @@ stone_only = "Stone only"
 opened = "{blocks} blocks opened"
 worn = "Pickaxe worn out"
 protected = "Stopped at protected ground"
+put_away = "Pickaxe put away"
 
 [tool.ranged.quiver]
 name = "Quiver"
@@ -4010,6 +4022,8 @@ serrated = "Serrated"
 weighted = "Weighted"
 keen = "Keen"
 usage = "Right-click with a sword in your off hand"
+no_sword = "Needs a sword in your off hand"
+ritual_running = "Whetstone Ritual is running"
 
 [tool.taming.whistle]
 name = "Beastmaster's Whistle"
@@ -4258,6 +4272,8 @@ lore3 = "Stone Throw Cooldown"
 lore = ["Damage per Block Weight", "Throw Range", "Stone Throw Cooldown"]
 
 [architect.stonecutter_savant]
+needs_offhand = "Hold a stonecutter in your off hand"
+needs = "Carry a stonecutter"
 name = "Stonecutter Savant"
 description = "Open a stonecutter anywhere while you carry one."
 usage = "Sneak-punch the air with an empty hand"
@@ -4511,6 +4527,7 @@ item_name = "Netherite-Reinforced Shield"
 description = "Unlock two shield recipes; level 2 reinforces a shield to 1,200 durability."
 lore1 = "Level 2 gives 1,200 durability."
 lore = ["Level 2 gives 1,200 durability."]
+needs_level = "Needs Phalanx Crafter level {level}"
 
 [blocking.interpose]
 name = "Interpose"
@@ -4597,6 +4614,9 @@ description = "Unlocks brewing Potions of Saturation, which restore hunger."
 [brewing.doses]
 left = "Opened: {left}/{total} doses left"
 opened = "Opened: doses only"
+
+[brewing.stand]
+owner = "Owner: {owner}"
 
 [chronos.preferences]
 preference_chronosrewind_clock = "Clock"
@@ -4871,6 +4891,8 @@ description = "Snip a dropped item back into half of its main material."
 usage = "Drop the item, then sneak + right-click it with shears"
 lore1 = "Armor must be fully repaired"
 lore = ["Armor must be fully repaired"]
+filtered = "Category not allowed"
+nothing = "Nothing to salvage"
 
 [crafting.xp]
 name = "Crafting XP"
@@ -4890,7 +4912,7 @@ usage = "Right-click a campfire with rotten flesh"
 [crafting.backpacks]
 name = "A Boutilier's Backpacks"
 description = "Craft a Backpack that stores whole stacks and opens as its own container."
-usage = "Right-click the Backpack"
+usage = "Right-click the Backpack. Craft it alone, empty, to switch storage mode"
 lore1 = "Opens as its own container"
 lore = ["Opens as its own container"]
 deny_nested = "A Backpack cannot hold another Backpack."
@@ -4962,8 +4984,8 @@ lore = ["Grid-repair two matching tools to keep the better enchantments", "chanc
 name = "Provisioner"
 description = "Crafting or cooking food has a chance to yield bonus portions. Stay near the furnace for cooked food."
 lore1 = "chance for bonus food portions"
-lore2 = "bonus portions per proc"
-lore = ["chance for bonus food portions", "bonus portions per proc"]
+lore2 = "bonus portions each time"
+lore = ["chance for bonus food portions", "bonus portions each time"]
 
 [discovery.preferences]
 structure_end_city = "End cities"
@@ -5034,7 +5056,7 @@ lore1 = "Passive Armor"
 lore2 = "Based on nearby block hardness"
 lore3 = "Armor Strength:"
 passive = "Passive Armor, based on nearby block hardness"
-strength = "Armor Strength: +{strength}"
+strength = "Armor Strength: up to +{strength}"
 lore = ["Passive Armor", "Based on nearby block hardness", "Armor Strength:"]
 
 [discovery.unity]
@@ -5052,6 +5074,7 @@ lore0 = "Low health only, once per 15 seconds"
 lore1 = "Damage Reduction"
 lore2 = "Experience Levels Spent"
 lore = ["Damage Reduction", "Experience Levels Spent", "Low health only, once per 15 seconds"]
+needs = "Needs {levels} levels"
 
 [discovery.villager]
 name = "Villager Attraction"
@@ -5060,6 +5083,7 @@ lore1 = "Better prices cost experience levels"
 lore2 = "Chance of Better Prices"
 lore3 = "Experience Levels Spent"
 lore = ["Better prices cost experience levels", "Chance of Better Prices", "Experience Levels Spent"]
+needs = "Needs {levels} levels"
 
 [discovery.better_mending]
 name = "Better Mending"
@@ -5200,7 +5224,8 @@ books = "Siphoned books"
 name = "Lapis Return"
 description = "Enchanting at a table has a chance to refund spent lapis, more at higher levels."
 lore1 = "Chance to refund spent lapis, up to your level and never more than the enchant costs"
-lore = ["Chance to refund spent lapis, up to your level and never more than the enchant costs"]
+lore2 = "Refund Cooldown"
+lore = ["Chance to refund spent lapis, up to your level and never more than the enchant costs", "Refund Cooldown"]
 
 [enchanting.quick_enchant]
 name = "Quick-Click Enchant"
@@ -5218,7 +5243,8 @@ name = "XP Return"
 description = "Committed enchants periodically return a bounded vanilla XP orb."
 lore1 = "Survival enchants return vanilla XP, never more than they cost, after a cooldown"
 lore2 = "Most Experience Points per Enchant"
-lore = ["Survival enchants return vanilla XP, never more than they cost, after a cooldown", "Most Experience Points per Enchant"]
+lore3 = "Return Cooldown"
+lore = ["Survival enchants return vanilla XP, never more than they cost, after a cooldown", "Most Experience Points per Enchant", "Return Cooldown"]
 
 [enchanting.anvil_savant]
 name = "Anvil Savant"
@@ -5306,6 +5332,8 @@ lore1 = "Right Item Survival Chance"
 lore2 = "Experience Level Cost"
 moved = "Enchant Moved"
 message = "+ {enchantment} {level} Enchant Moved"
+nothing_fits = "Nothing on the sacrifice fits"
+needs = "Needs {levels} levels"
 lore = ["Right Item Survival Chance", "Experience Level Cost"]
 
 [enchanting.echo_of_knowledge]
@@ -5459,6 +5487,7 @@ lore2 = "Applies when landing on dirt, sand, gravel, clay, mud, or soul sand"
 lore = ["Fall Damage Reduction", "Applies when landing on dirt, sand, gravel, clay, mud, or soul sand"]
 
 [excavation.earth_mover]
+hungry = "Too hungry"
 name = "Earth Mover"
 description = "Sends a wave of earth that damages, knocks back, and slows hostile mobs. Damage scales with your shovel and each wave costs hunger."
 usage = "Sneak and right-click the air with a shovel."
@@ -5471,6 +5500,7 @@ lore6 = "Hunger Cost"
 lore = ["Wave Radius", "Shovel Damage Multiplier", "Knockback Force", "Slow Duration", "Wave Cooldown", "Hunger Cost"]
 
 [excavation.burrow]
+hungry = "Too hungry"
 name = "Burrow"
 description = "Digs rapidly straight down through soft ground, stopping before hazards. Costs hunger and tool durability."
 usage = "Sneak and right-click soft ground with a shovel."
@@ -6236,7 +6266,7 @@ lore = ["Lava Stride Speed", "Hunger Cost per Push"]
 
 [nether.ghast_ward]
 name = "Ghast Ward"
-description = "Harden against ghast blasts and wither-skeleton ranged pressure."
+description = "Take less damage from ghast fireballs and explosions, and from arrows of the rare wither skeleton that carries a bow."
 lore1 = "Ghast Projectile Reduction"
 lore2 = "Explosion Reduction"
 lore3 = "Wither Skeleton Arrow Reduction"
@@ -6388,6 +6418,7 @@ lore1 = "Ore Scan Radius"
 lore2 = "Of Max Durability per Scan"
 lore3 = "Scan Cooldown"
 lore = ["Ore Scan Radius", "Of Max Durability per Scan", "Scan Cooldown"]
+weak_pickaxe = "Needs an iron pickaxe or better"
 
 [pickaxe.tunnel_bore]
 name = "Tunnel Bore"
@@ -6429,10 +6460,10 @@ lore = ["Each broken block can restore 1-2 durability", "Chance to repair per br
 [pickaxe.gem_polish]
 name = "Trophy Polish"
 description = "Mining natural heads and skulls, such as the dragon head on an End ship, grants experience."
-lore1 = "Mine natural heads, skulls, or dragon eggs"
+lore1 = "Mine natural heads and skulls"
 lore2 = "Player-placed trophies grant no XP"
 lore3 = "Experience per trophy"
-lore = ["Mine natural heads, skulls, or dragon eggs", "Player-placed trophies grant no XP", "Experience per trophy"]
+lore = ["Mine natural heads and skulls", "Player-placed trophies grant no XP", "Experience per trophy"]
 
 [pickaxe.stone_skin]
 name = "Stone Skin"
@@ -6564,8 +6595,8 @@ description = "Your arrow curves through the air to a locked creature, weaving a
 usage = "Draw a bow while looking at a creature"
 lore1 = "Lock range in blocks"
 lore2 = "Bow cooldown after a seeking shot"
-lore3 = "Piercing and ricochets chain to more targets"
-lore = ["Lock range in blocks", "Bow cooldown after a seeking shot", "Piercing and ricochets chain to more targets"]
+lore3 = "Most extra targets from Arrow Piercing and Ricochet Bolt"
+lore = ["Lock range in blocks", "Bow cooldown after a seeking shot", "Most extra targets from Arrow Piercing and Ricochet Bolt"]
 
 [riftblink.preferences]
 preference_auto = "Automatic: upward mantle, level/downward phase"
@@ -6677,6 +6708,7 @@ lore2 = "Building auto-refill from ender chest"
 lore3 = "Stores items into your ender chest"
 lore = ["Pulls a matching stack from your ender chest", "Building auto-refill from ender chest", "Stores items into your ender chest"]
 short_name = "Pocket Dimension"
+ender_chest_full = "Ender chest full"
 
 [rift.ender_taglock]
 name = "Ender Taglock"
@@ -7545,6 +7577,9 @@ lore3 = "Sword Durability Cost"
 lore4 = "XP Level Cost"
 lore5 = "Ritual Cooldown"
 lore = ["Bonus Damage on Sword Hits", "Buff Duration", "Sword Durability Cost", "XP Level Cost", "Ritual Cooldown"]
+needs_levels = "Needs {levels} levels"
+needs_durability = "Needs {durability} sword durability"
+ready_in = "Ready in {time}"
 
 [sword.crescent_guard]
 name = "Crescent Guard"
@@ -7640,6 +7675,9 @@ lore1 = "Recall Radius"
 lore2 = "Recall Cooldown"
 lore = ["Recall Radius", "Recall Cooldown"]
 lore_cost_hunger = "Hunger cost per recall"
+hungry = "Too hungry"
+no_pet = "No pet to recall"
+no_spot = "No safe spot"
 
 [taming.shared_pain]
 name = "Shared Pain"
@@ -7670,6 +7708,8 @@ usage = "Sneak + left-click while holding a bone."
 lore1 = "Command Range"
 lore2 = "Focus Duration"
 lore = ["Command Range", "Focus Duration"]
+bones = "Not enough bones"
+no_pet = "No pet in range"
 
 [taming.guardian_instinct]
 name = "Guardian Instinct"
@@ -8293,7 +8333,7 @@ lore2 = "Blocks per pour"
 
 [mutated.signature.herbalism.taming.first]
 name = "Shepherd's Field"
-description = "Harvesting a crop that grew on its own feeds your pets and the animals you fed inside Wildgrowth's reach, one item of their food from your inventory each: they heal and graze in place without trampling, and never breed from it."
+description = "Harvesting a ripe crop feeds your pets and the animals you fed inside Wildgrowth's reach, one item of their food from your inventory each: they heal and graze in place without trampling, and never breed from it."
 lore1 = "Animals fed per harvest"
 lore2 = "Healing per feed"
 lore3 = "Grazing time"
@@ -9447,3 +9487,10 @@ moving = "Moving"
 [herbalism.tasting_notes]
 title = "New Taste"
 tasted = "{count} foods tasted"
+
+[crafting.refusal]
+one_at_a_time = "One at a time"
+nothing_to_compact = "Nothing to compact"
+not_ready = "Not ready"
+levels = "Needs {levels} levels"
+too_hungry = "Too hungry"

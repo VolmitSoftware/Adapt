@@ -11,6 +11,7 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -26,6 +27,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
@@ -34,6 +38,8 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -259,6 +265,17 @@ class ChronosUpgradesRuntimeTest {
   }
 
   @Test
+  void timeLordLetsAMutatedChronomancerCraftTimeInABottle() {
+    platform.scheduler().advance(50);
+    mutate();
+    assertThat(adapt.post(craftBottle()).isCancelled()).isTrue();
+
+    learn(TimeLord.class, 1);
+
+    assertThat(adapt.post(craftBottle()).isCancelled()).isFalse();
+  }
+
+  @Test
   void frozenMomentThrowsAFieldThatRootsWhatYouHitInside() {
     mutate();
     learn(FrozenMoment.class, 1);
@@ -321,6 +338,32 @@ class ChronosUpgradesRuntimeTest {
     assertThat(player.launched()).hasSize(thrown + 1);
   }
 
+  @Test
+  void secondChanceKeepsItsTrailAsFarBackAsALevelAboveItsMaxRewinds() throws InterruptedException {
+    mutate();
+    SecondChance chance = learn(SecondChance.class, upgrade(SecondChance.class).getMaxLevel());
+    profile.getData().addMasterwork(chance.getSkillId());
+    int level = chance.getActiveLevel(player);
+    assertThat(level).isGreaterThan(chance.getMaxLevel());
+
+    Loc far = new Loc(platform.world(), 30.5D, 61D, 0.5D);
+    player.teleport(far, TeleportCause.PLUGIN);
+    long age = chance.getRewindMillis(level) + 1000L;
+    ChronosRecallHistory.Snapshot then = ChronosRecallHistory.snapshotFromPlayer(player, System.currentTimeMillis() - age);
+    Loc mark = new Loc(platform.world(), 0.5D, 61D, 0.5D);
+    player.teleport(mark, TeleportCause.PLUGIN);
+    adapt.post(new PlayerMoveEvent(player, mark, mark));
+    chance.history.trail(player.uuid()).addFirst(then);
+    Thread.sleep(150L);
+    adapt.post(new PlayerMoveEvent(player, mark, mark));
+    player.setSneaking(true);
+
+    adapt.post(swap());
+    platform.scheduler().advance(1);
+
+    assertThat(player.location().distance(far)).isLessThan(0.01D);
+  }
+
   /** Fields of 50 ms with no throw cooldown, so only the break between fields decides the next throw. */
   private static void shortFields(FrozenMoment moment, long breakMillis) {
     moment.getConfig().throwCooldownMillis = 0L;
@@ -342,6 +385,14 @@ class ChronosUpgradesRuntimeTest {
     shard.teleport(new Loc(platform.world(), x, 61D, 0.5D), TeleportCause.PLUGIN);
     platform.world().set((int) Math.floor(x), 60, 0, "stone");
     adapt.post(new ProjectileHitEvent(shard, null, platform.world().blockAt((int) Math.floor(x), 60, 0), BlockFace.UP));
+  }
+
+  private CraftItemEvent craftBottle() {
+    ItemRef swiftness = FakeItem.of("potion");
+    swiftness.setPotionContents(PotionContents.of(Id.minecraft("swiftness")));
+    return new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1,
+        FakeItem.of("stone"), FakeItem.empty(), Id.adapt("chronos-time-in-a-bottle"), CraftItemEvent.RecipeKind.SHAPELESS,
+        List.of(FakeItem.of("clock"), swiftness, FakeItem.of("glass_bottle")));
   }
 
   private PlayerSwapHandItemsEvent swap() {

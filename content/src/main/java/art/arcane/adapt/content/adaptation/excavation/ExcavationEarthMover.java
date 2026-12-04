@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -146,14 +147,15 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
   private void wave(PlayerRef p) {
 
-    boolean hungerFree = masterworked(p);
-    int hungerCost = getConfig().hungerCost;
-    if (!hungerFree && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+    BlockActionContext context = resolveInteractContext(p, p.location());
+    if (context == null) {
       return;
     }
 
-    BlockActionContext context = resolveInteractContext(p, p.location());
-    if (context == null) {
+    boolean hungerFree = masterworked(p);
+    int hungerCost = getConfig().hungerCost;
+    if (!hungerFree && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+      HudStatus.show(p, this, Text.key("adapt.excavation.earth_mover.hungry"));
       return;
     }
 

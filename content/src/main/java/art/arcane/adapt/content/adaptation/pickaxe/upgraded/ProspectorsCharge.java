@@ -183,6 +183,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     }
 
     TaskHandle[] watch = new TaskHandle[1];
+    boolean[] putAway = new boolean[1];
     BuildBatch.Builder batch = BuildBatch.of(earthshaker, player)
         .pace(Math.max(1, earthshaker.getConfig().chargeBlocksPerTick))
         .onDone((BuildResult result) -> {
@@ -193,7 +194,8 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
           if (result.broken() == 0) {
             BuildPayment.give(player, List.of(blast.spent()));
           }
-          earthshaker.chargeDone(player, opened(targets), result);
+          earthshaker.chargeDone(player, opened(targets), result,
+              putAway[0] || !ItemKinds.isPickaxe(player.inventory().mainHand()));
         });
     int durability = Math.max(0, earthshaker.getConfig().durabilityPerBonusBlock);
     for (BlockRef target : targets) {
@@ -205,6 +207,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     }
     watch[0] = AdaptApi.scheduler().repeatEntity(player, () -> {
       if (!ItemKinds.isPickaxe(player.inventory().mainHand())) {
+        putAway[0] = true;
         BuildBatches.cancel(player);
       }
     }, 1, 1, () -> {

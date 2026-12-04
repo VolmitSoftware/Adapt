@@ -3175,6 +3175,7 @@ lore2 = "Kayma bekleme süresi"
 lore3 = "En yüksek seviye: içinden kaydığın yaratıklar yavaşlar"
 lore = ["Kayma hızı (blok/sn)", "Kayma bekleme süresi", "En yüksek seviye: içinden kaydığın yaratıklar yavaşlar"]
 masterwork = "Kaymalar açlık harcamaz ve başarılı bir Yuvarlanarak İniş kayma bekleme süresini sıfırlar."
+hungry = "Çok aç"
 
 [adapt.agility.air_dash]
 usage = "Koşu zıplamasından sonra havaya sol tıkla"
@@ -3184,6 +3185,7 @@ lore1 = "Atılış hızı (blok/sn)"
 lore2 = "Havada atılış hakkı"
 lore = ["Atılış hızı (blok/sn)", "Havada atılış hakkı"]
 masterwork = "Atılış açlık harcamaz ve yalnızca koşu zıplamasından değil, her zıplamadan sonra hazır olur."
+hungry = "Çok aç"
 
 [adapt.agility.cat_reflexes]
 name = "Kedi Refleksleri"
@@ -3371,6 +3373,8 @@ masterwork = "Yeni konmuş bir bloğu silmek, ona değen aynı türden yeni konm
 usage = "Son birkaç saniyede koyduğun bir bloğu kır"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "İkinci elinde bir Taş Kesici tut"
+needs = "Yanında bir Taş Kesici taşı"
 usage = "Boş elle havaya eğilerek vur"
 name = "Taş Kesici Ustası"
 description = "Yanında taş kesici taşırken onu her yerde aç."
@@ -3596,6 +3600,7 @@ item_name = "Netheritle Güçlendirilmiş Kalkan"
 description = "İki kalkan tarifi aç; 2. seviye bir kalkanı 1.200 dayanıklılığa güçlendirir."
 lore1 = "Seviye 2, 1.200 dayanıklılık verir."
 lore = ["Seviye 2, 1.200 dayanıklılık verir."]
+needs_level = "Falanks Zanaatkarı seviye {level} gerekli"
 
 [adapt.blocking.interpose]
 usage = "Yaralı bir müttefikin yanında eğil ve engelle"
@@ -3633,6 +3638,9 @@ masterwork = "Demlediğin Karanlık atılabilir iksiri artık seni karartmaz."
 [adapt.brewing.doses]
 left = "Açıldı: {left}/{total} doz kaldı"
 opened = "Açıldı: yalnızca dozlar"
+
+[adapt.brewing.stand]
+owner = "Sahibi: {owner}"
 
 [adapt.brewing.haste]
 name = "Şişelenmiş Acele"
@@ -3968,6 +3976,8 @@ description = "Yere düşmüş bir eşyayı ana malzemesinin yarısına geri kı
 lore1 = "Zırh tamamen onarılmış olmalı"
 lore = ["Zırh tamamen onarılmış olmalı"]
 masterwork = "Bir kesme, 2 blok içindeki kurtarılabilir tüm düşen eşyaları da aynı verim ve eşya başına aynı makas aşınmasıyla söker."
+filtered = "Kategoriye izin yok"
+nothing = "Sökülecek bir şey yok"
 
 [adapt.crafting.xp]
 name = "Üretim XP'si"
@@ -3985,7 +3995,7 @@ name = "Üretilebilir Deri"
 description = "Çürük Etten Deri üret"
 
 [adapt.crafting.backpacks]
-usage = "Sırt Çantasına sağ tıkla"
+usage = "Sırt Çantasına sağ tıkla. Depolama modunu değiştirmek için boşken tek başına üret"
 name = "Bir Boutilier'in Sırt Çantaları"
 description = "Bütün yığınları saklayan ve kendi deposu olarak açılan bir Sırt Çantası üret."
 lore1 = "Kendi deposu olarak açılır"
@@ -4065,8 +4075,8 @@ masterwork = "İki Başyapıt aleti birleştirmek iki bonustan daha iyisini koru
 name = "Erzakçı"
 description = "Yiyecek üretmek ya da pişirmek fazladan porsiyon verebilir. Pişmiş yiyecek için ocağın yakınında kal."
 lore1 = "bonus yiyecek porsiyonu şansı"
-lore2 = "tetiklenme başına bonus porsiyon"
-lore = ["bonus yiyecek porsiyonu şansı", "tetiklenme başına bonus porsiyon"]
+lore2 = "her seferinde bonus porsiyon"
+lore = ["bonus yiyecek porsiyonu şansı", "her seferinde bonus porsiyon"]
 
 [adapt.discovery.armor]
 name = "Dünya Zırhı"
@@ -4075,7 +4085,7 @@ lore1 = "Pasif Zırh"
 lore2 = "Yakındaki blokların sertliğine göre"
 lore3 = "Zırh Gücü:"
 passive = "Yakındaki blokların sertliğine dayalı pasif zırh"
-strength = "Zırh gücü: +{strength}"
+strength = "Zırh gücü: en fazla +{strength}"
 lore = ["Pasif Zırh", "Yakındaki blokların sertliğine göre", "Zırh Gücü:"]
 masterwork = "Darbe almak Dünya Zırhı'nı birkaç saniyeliğine artırır."
 
@@ -4096,6 +4106,7 @@ lore1 = "Hasar azaltma"
 lore2 = "Harcanan deneyim seviyesi"
 lore = ["Hasar azaltma", "Harcanan deneyim seviyesi", "Yalnızca düşük canda, 15 saniyede bir"]
 masterwork = "Seni kurtardığında, seni hedef alan yakındaki yaratıklar izini kaybeder."
+needs = "{levels} seviye gerekli"
 
 [adapt.discovery.villager]
 name = "Köylü Cazibesi"
@@ -4105,6 +4116,7 @@ lore2 = "Daha iyi fiyat şansı"
 lore3 = "Harcanan deneyim seviyesi"
 lore = ["Daha iyi fiyatlar deneyim seviyesine mal olur", "Daha iyi fiyat şansı", "Harcanan deneyim seviyesi"]
 masterwork = "Daha iyi fiyatlar artık deneyim seviyesine mal olmaz."
+needs = "{levels} seviye gerekli"
 
 [adapt.discovery.better_mending]
 usage = "Onarım eşyası tutarken eğil + sol tıkla"
@@ -4206,7 +4218,8 @@ masterwork = "Sandıklar ve canavar yaratıcılar yalnızca görüş hattında d
 name = "Lapis İadesi"
 description = "Büyü masasında büyü yapmak harcanan lapisi iade edebilir, yüksek seviyelerde daha çok."
 lore1 = "Harcanan lapisi seviyen kadar iade etme şansı; efsunun bedelini asla aşmaz"
-lore = ["Harcanan lapisi seviyen kadar iade etme şansı; efsunun bedelini asla aşmaz"]
+lore = ["Harcanan lapisi seviyen kadar iade etme şansı; efsunun bedelini asla aşmaz", "İade Bekleme Süresi"]
+lore2 = "İade Bekleme Süresi"
 
 [adapt.enchanting.quick_enchant]
 usage = "Büyülü bir kitabı bir eşyanın üstüne tıkla"
@@ -4225,7 +4238,8 @@ name = "XP İadesi"
 description = "Yapılan büyüler belirli aralıklarla sınırlı bir vanilla XP küresi geri verir."
 lore1 = "Hayatta kalma modundaki efsunlamalar bekleme süresinden sonra vanilya XP iade eder, asla maliyetinden fazla değil"
 lore2 = "Büyü başına en fazla deneyim puanı"
-lore = ["Hayatta kalma modundaki efsunlamalar bekleme süresinden sonra vanilya XP iade eder, asla maliyetinden fazla değil", "Büyü başına en fazla deneyim puanı"]
+lore = ["Hayatta kalma modundaki efsunlamalar bekleme süresinden sonra vanilya XP iade eder, asla maliyetinden fazla değil", "Büyü başına en fazla deneyim puanı", "İade Bekleme Süresi"]
+lore3 = "İade Bekleme Süresi"
 
 [adapt.enchanting.anvil_savant]
 name = "Örs Ustası"
@@ -4320,6 +4334,8 @@ moved = "Efsun Taşındı"
 message = "+ {enchantment} {level} Efsun Taşındı"
 lore = ["Sağ eşyanın hayatta kalma şansı", "Deneyim seviyesi maliyeti"]
 masterwork = "Tek sağ tık uyumlu tüm efsunları taşır, her biri için XP bedelini öder."
+nothing_fits = "Kurbandaki hiçbir büyü uymuyor"
+needs = "{levels} seviye gerekli"
 
 [adapt.enchanting.echo_of_knowledge]
 usage = "XP toplarken kitabı tut"
@@ -4403,6 +4419,7 @@ lore = ["Düşme Hasarı Azaltma", "Toprak, kum, çakıl, kil, çamur veya ruh k
 masterwork = "Yeterince yüksekten yumuşattığı bir iniş yakındaki düşman yaratıkları geri iter ve yavaşlatır."
 
 [adapt.excavation.earth_mover]
+hungry = "Çok aç"
 usage = "Kürekle havaya eğil ve sağ tıkla."
 name = "Toprak Taşıyıcı"
 description = "Düşman yaratıklara hasar veren, onları geri savuran ve yavaşlatan bir toprak dalgası gönderir. Hasar küreğinle ölçeklenir ve her dalga açlığa mal olur."
@@ -4416,6 +4433,7 @@ lore = ["Dalga Yarıçapı", "Kürek Hasarı Çarpanı", "Geri Savurma Kuvveti",
 masterwork = "Dalgalar açlık harcamaz ve bir yaratığa çarpan her Kesek Fırlatıcı keseği bekleme süresinden 2 saniye düşer."
 
 [adapt.excavation.burrow]
+hungry = "Çok aç"
 usage = "Kürekle yumuşak zemine eğil ve sağ tıkla."
 name = "Oyuk Kazma"
 description = "Yumuşak zeminde hızla dümdüz aşağı kazar, tehlikelerden önce durur. Açlığa ve alet dayanıklılığına mal olur."
@@ -5586,7 +5604,7 @@ item = "Avcının Tuzağı"
 lore1 = "Yaratıkların yerinde kaldığı saniye"
 lore2 = "Tuzak başına tetiklenme hakkı"
 lore = ["Yaratıkların yerinde kaldığı saniye", "Tuzak başına tetiklenme hakkı"]
-masterwork = "Tuzağa düşen yaratık da bir Kan İzi bırakır."
+masterwork = "Tuzağa düşen yaratık da bir Kan İzi bırakır. Kan İzi gerekir."
 needs = "Tuzak Hattı ya da İz Sürücünün İzi gerekli"
 
 [adapt.gui.common]
@@ -5887,7 +5905,7 @@ hungry = "Lav için fazla açsın"
 
 [adapt.nether.ghast_ward]
 name = "Ghast Kalkanı"
-description = "Ghast patlamalarına ve Wither iskeletlerinin menzilli baskısına karşı sertleş."
+description = "Ghast ateş toplarından ve patlamalardan, ayrıca nadiren yay taşıyan Wither iskeletlerinin oklarından daha az hasar al."
 lore1 = "Ghast Mermisi Hasar Azaltma"
 lore2 = "Patlama Hasarı Azaltma"
 lore3 = "Wither iskeleti oku azaltması"
@@ -6022,6 +6040,7 @@ lore2 = "Tarama başına maks. dayanıklılığın"
 lore3 = "Tarama bekleme süresi"
 lore = ["Maden Tarama Yarıçapı", "Tarama başına maks. dayanıklılığın", "Tarama bekleme süresi"]
 masterwork = "Taramalar yalnızca vanilla listesini değil, antik kalıntı ve mod cevherlerini de bulur."
+weak_pickaxe = "Demir ya da daha iyi bir kazma gerekir"
 
 [adapt.pickaxe.tunnel_bore]
 usage = "Eğil ve taş kaz"
@@ -6067,10 +6086,10 @@ lore = ["Kırılan her blok 1-2 dayanıklılık geri kazandırabilir", "Kırıla
 [adapt.pickaxe.gem_polish]
 name = "Kupa Parlatma"
 description = "Bir End gemisindeki ejderha kafası gibi doğal kafaları ve kafataslarını kazmak deneyim verir."
-lore1 = "Doğal kafaları, kafatasları veya ejderha yumurtalarını kaz"
+lore1 = "Doğal kafaları ve kafatasları kaz"
 lore2 = "Oyuncuların yerleştirdiği kupalar XP vermez"
 lore3 = "Kupa başına deneyim"
-lore = ["Doğal kafaları, kafatasları veya ejderha yumurtalarını kaz", "Oyuncuların yerleştirdiği kupalar XP vermez", "Kupa başına deneyim"]
+lore = ["Doğal kafaları ve kafatasları kaz", "Oyuncuların yerleştirdiği kupalar XP vermez", "Kupa başına deneyim"]
 
 [adapt.pickaxe.stone_skin]
 name = "Taş Deri"
@@ -6188,8 +6207,8 @@ name = "Kalp Avcısı"
 description = "Okun havada kıvrılarak kilitli bir yaratığa gider, engellerin etrafından dolaşır."
 lore1 = "Blok cinsinden kilit menzili"
 lore2 = "Arayan atıştan sonra yay bekleme süresi"
-lore3 = "Delme ve sekmeler daha fazla hedefe zincirlenir"
-lore = ["Blok cinsinden kilit menzili", "Arayan atıştan sonra yay bekleme süresi", "Delme ve sekmeler daha çok hedefe zincirlenir"]
+lore3 = "Ok Delicisi ve Seken Ok ile en fazla ek hedef"
+lore = ["Blok cinsinden kilit menzili", "Arayan atıştan sonra yay bekleme süresi", "Ok Delicisi ve Seken Ok ile en fazla ek hedef"]
 masterwork = "Hedefini öldüren güdümlü ok en yakın diğer düşmana devam eder."
 
 [adapt.rift.remote_access]
@@ -6275,6 +6294,7 @@ lore2 = "İnşaat sırasında Ender Sandığından otomatik doldurma"
 lore3 = "Eşyaları ender sandığında saklar"
 lore = ["Ender sandığından eşleşen bir yığın çeker", "İnşa ederken ender sandığından otomatik doldurma", "Eşyaları ender sandığında saklar"]
 masterwork = "Bir eşyayı eğilerek atmak envanterindeki tüm yığınlarını depolar."
+ender_chest_full = "Ender sandığı dolu"
 
 [adapt.rift.ender_taglock]
 usage = "İşaretlemek için ender incisiyle bir hedefe eğil + sol tıkla, sonra fırlat."
@@ -6624,7 +6644,7 @@ description = "Madenciler cücelerdir ama ben de zamanında bir iki şey öğren
 quip = "Cüceler gurur duyardı. Çoğunlukla."
 unlock_quip_1 = "Kaya ve taş, iliklerine kadar"
 unlock_quip_2 = "İyi ki kazmaya devam ettin"
-masterwork_perk = "Herhangi bir kazma tutmak blokları {reach} blok daha uzaktan erişip kazmanı sağlar."
+masterwork_perk = "Herhangi bir kazma tutmak blokları {reach} blok daha uzaktan kazmanı sağlar."
 
 [adapt.skill.pickaxe.group]
 mining = "Kazı"
@@ -7075,6 +7095,9 @@ masterwork = "Ritüel artık deneyim seviyesi ya da kılıç dayanıklılığı 
 lore4 = "XP Seviye Bedeli"
 lore5 = "Ritüel Bekleme Süresi"
 lore3 = "Kılıç Dayanıklılık Bedeli"
+needs_levels = "{levels} seviye gerekli"
+needs_durability = "{durability} kılıç dayanıklılığı gerekir"
+ready_in = "{time} sonra hazır"
 
 [adapt.sword.crescent_guard]
 name = "Hilal Muhafızı"
@@ -7140,6 +7163,9 @@ lore2 = "Çağırma Bekleme Süresi"
 lore = ["Çağırma Yarıçapı", "Çağırma Bekleme Süresi"]
 lore_cost_hunger = "Çağırma başına açlık bedeli"
 masterwork = "Çağırmalar açlık harcamaz ve bekleme süresi yarıya iner."
+hungry = "Çok aç"
+no_pet = "Çağrılacak evcil hayvan yok"
+no_spot = "Güvenli yer yok"
 
 [adapt.taming.shared_pain]
 name = "Paylaşılan Acı"
@@ -7174,6 +7200,8 @@ lore1 = "Komut Menzili"
 lore2 = "Odaklanma Süresi"
 lore = ["Komut Menzili", "Odaklanma Süresi"]
 masterwork = "Komutlar artık kemik harcamaz ve odak güçlendirmesi bir kademe daha güçlüdür."
+bones = "Yeterli kemik yok"
+no_pet = "Menzilde evcil hayvan yok"
 
 [adapt.taming.guardian_instinct]
 name = "Koruyucu İçgüdü"
@@ -34730,7 +34758,7 @@ usage = "Hızlı eşya çubuğunda Tesviye Kazıkları, çizim yapılmış bir T
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "Çobanın tarlası"
-description = "Kendi kendine büyümüş bir ekini hasat etmek, Yabani Büyüme menzilindeki evcil hayvanlarını ve beslediğin hayvanları envanterinden kendi yemlerinden birer tane ile besler: yerinde iyileşip otlarlar, ekinleri çiğnemezler ve bundan asla çiftleşmezler."
+description = "Olgun bir ekini hasat etmek, Yabani Büyüme menzilindeki evcil hayvanlarını ve beslediğin hayvanları envanterinden kendi yemlerinden birer tane ile besler: yerinde iyileşip otlarlar, ekinleri çiğnemezler ve bundan asla çiftleşmezler."
 lore1 = "Hasat başına beslenen hayvan"
 lore2 = "Besleme başına iyileşme"
 lore3 = "Otlama süresi"
@@ -34861,6 +34889,8 @@ serrated = "Tırtıklı"
 weighted = "Ağırlıklı"
 keen = "Keskin"
 usage = "Yedek elinde kılıçla sağ tıkla"
+no_sword = "İkincil elde kılıç gerekir"
+ritual_running = "Bileği Taşı Ritüeli sürüyor"
 
 [adapt.upgrade.axes.timberfall]
 usage = "Eğil ve baltayla bir kütük kır"
@@ -34973,6 +35003,10 @@ lore2 = "Duvar Genişliği"
 lore3 = "Duvar Süresi"
 lore4 = "Duvar Bekleme Süresi"
 usage = "Kaldırılmış bir kalkanın arkasında eğil, hazır işaretine kadar kıpırdama, sonra eğilmeyi bırak. Kalkanını geri almak için duvara sağ tıkla"
+not_ready = "Duvar hazır değil"
+worn = "Kalkan fazla yıpranmış"
+reserve = "Kalkan rezervine ulaşıldı"
+no_room = "Duvar için yer yok"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "Koşarak zıplarken kalkanını kaldır"
@@ -35113,6 +35147,10 @@ lore5 = "Yuvarlanarak Atlatılan En Yüksek Düşüş"
 name = "Kanca Halatı"
 usage = "Çekilmek için bir bloğa sağ tıkla, bırakmak için tekrar sağ tıkla"
 usage_held = "Sallanmak için bir blokta kullanmayı basılı tut, bırakmak için tuşu bırak"
+out_of_reach = "Menzil dışında"
+blocked = "Halat engellendi"
+protected = "Korumalı"
+no_charges = "Şarj yok"
 
 [adapt.upgrade.kinetics.comet]
 name = "Kuyruklu Yıldız"
@@ -35126,6 +35164,7 @@ lore6 = "Ek Titan Şok Dalgası Yarıçapı"
 lore7 = "Cep Formunda Düşme Hasarı Azaltma"
 lore8 = "Gereken Düşüş (blok)"
 usage = "Yerdeyken eğil + elleri değiştir: Titan için yukarı, Cep için aşağı, normal için düz bak"
+ready_in = "{time} sonra hazır"
 
 [adapt.upgrade.kinetics.lancer]
 name = "Mızrakçı"
@@ -35282,6 +35321,7 @@ worn = "Kazma aşındı"
 protected = "Korunan zeminde durdu"
 usage = "Kurmak için taşa sağ tıkla, sonra kazmanı tut; eğil + sağ tıkla taş düşürmeyi açıp kapatır"
 hold_pickaxe = "Patladığında kazmanı tut"
+put_away = "Kazma bırakıldı"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "Yumuşak zemindeki her kürek kazısı bir düzlem oyar; bunun yerine kuyu açmak için kazarken eğil; vurmak için kürekle zemine eğil + sağ tıkla"
@@ -35474,7 +35514,7 @@ other = "{pages} sayfa dolu"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Gizemli El"
-description = "Büyüleri örs olmadan elle taşı, böl ve uygula, Bileği Taşı Kurtarması yerine bileği taşında birini kitaba çek."
+description = "Örs olmadan büyüleri elle taşı, böl ve uygula; bileği taşında birini bir kitaba çek. Bileği Taşı Kurtarması'nı kapatır."
 lore1 = "En Yüksek Toplam Efsun Seviyesi"
 lore2 = "Taşıma Başına Deneyim Seviyesi"
 lore3 = "Bölme Başına Deneyim Seviyesi"
@@ -35494,7 +35534,7 @@ lore3 = "Yeniden Zar Bekleme Süresi"
 [adapt.upgrade.enchanting.soulforged]
 usage = "Bağlamak için eşyayı tutarken bir örse eğil + sağ tıkla; yükseltmek için bir büyü masasına eğil + sol tıkla"
 name = "Ruhta Dövülmüş"
-description = "Bağlı teçhizat ölümden sağ çıkar, XP kazandıkça gelişir, lanetlerden arınır ve azami sınırını aşar."
+description = "Bağlı tek bir eşya ölümden sağ çıkar, XP kazandıkça gelişir, lanetlerinden arınır ve azami seviyeye kadar büyüttüğü bir büyüyü sınırın ötesine taşıyabilir. Büyülü kitaplar artık XP ile dolmaz ve bileği taşı artık lanetleri silmez."
 lore1 = "Ölümde Korumak İçin Deneyim Seviyesi"
 lore2 = "Deneyim Puanı Başına Yük"
 lore3 = "Yeniden Bağlama Bekleme Süresi"
@@ -36385,12 +36425,14 @@ lore1 = "İade şansı"
 name = "Izgara Eritici"
 description = "Ham demir, altın ve bakır üretim ızgarasında envanterinden biraz kömür yakarak külçeye erir. 3. seviyede Otomatik Eritme bir külçe ekleyebilir."
 lore1 = "Kömür başına ham cevher"
+no_fuel = "Kömür ya da odun kömürü gerekli"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "Şablon Kopyası"
 description = "Şeklini ve dönüşünü kopyalamak için bir Duvarcı Şablonunu (Mimar'ın Gök Kancası'ndan) kâğıtla üret, böylece bir arkadaşın onu kendi bloklarıyla inşa edebilir."
 lore1 = "Üretim başına kopya"
 lore2 = "Kopya başına kâğıt yaprağı"
+paper = "{count} kâğıt gerekli"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "Başyapıt Tüy Takma"
@@ -36586,7 +36628,7 @@ condition = "XP seviyesi harcar; aynı anda tek üretim"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Yürüyen Atölye"
-description = "Golemlerinden birinin ev sandığında tutulan bir istasyonu, golem sandığa 96 blok yakınken, Taşınabilir Masalar açlığı olmadan aç. Önce üretim masası, 2. seviyeden itibaren taş kesiciler, dokuma tezgâhları ve haritacılık masaları, 3. seviyede örsler ve bileği taşları."
+description = "Golemlerinden birinin ev sandığında tutulan bir istasyonu, golem sandığa 96 blok yakınken, Taşınabilir Masalar açlığı olmadan aç. Önce üretim masası, 2. seviyeden itibaren taş kesiciler, dokuma tezgâhları ve haritacılık masaları, 3. seviyede örsler ve bileği taşları. Sandıktaki en yüksek kademeli istasyonu açar."
 lore1 = "Açılan istasyon türleri"
 usage = "Boş elle golemine eğil + sağ tıkla"
 
@@ -36697,6 +36739,8 @@ description = "Masada kile bastırılan bir çanak çömlek parçası onun bir k
 lore1 = "Kopya başına kil"
 lore2 = "Günlük kopya"
 condition = "Envanterinden ek kil; günlük sınır; aynı anda tek üretim"
+none_left = "Bugün kopya hakkı kalmadı"
+clay = "{count} kil gerekli"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "Duvar Ezmesi"
@@ -37087,12 +37131,12 @@ lore1 = "Işınlanma mesafesi"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "Koşan Köprü"
-description = "Hava Akımı'nın en yüksek hızında bir kenardan koşarak çıkmak her adımının altına tonlu camdan bir yol döşer. Her panel sen geçtikten birkaç saniye sonra çatlayıp kaybolur."
+description = "Hava Akımı'nın en yüksek hızında zıplamadan bir kenardan koşarak çıkmak her adımının altına tonlu camdan bir yol döşer (modlu sunucularda temel blokları). Her parça sen geçtikten birkaç saniye sonra çatlayıp kaybolur."
 lore1 = "Köprü başına cam"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "Cep Tutamağı"
-description = "Hızlı erişim çubuğundan bir blok Gök Koşucusu'nun tutunması için yanına havada konur, süresi dolunca envanterine döner."
+description = "Hızlı erişim çubuğundan tam ve katı bir blok Gök Koşucusu'nun tutunması için yanına havada konur, süresi dolunca envanterine döner. Modlu sunucularda onun yerine bir temel bloğu belirir ve kendi bloğun yerinde kalır."
 lore1 = "Havada kalış başına tutamak"
 lore2 = "İnişten sonra bekleme"
 usage = "Erişebileceğin bir duvar yokken havada eğil"
@@ -37244,7 +37288,7 @@ lore1 = "Kayma başına kazılan blok"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "Kum Tepesi Koşucusu"
-description = "Hava Akımı koşusu kumda, çakılda, toprak yolda ve çamurda daha hızlı birikir, koşarken oradaki inişler yumuşar. Sahiller ve çöller en hızlı zeminin olur."
+description = "Hava Akımı koşusu yumuşak zeminde (kum, çakıl, toprak, çimen, kil, çamur, kar ve ruh kumu) daha hızlı birikir, koşarken oradaki inişler yumuşar."
 lore1 = "Yumuşak zeminde koşu ivmesi"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "Körlük süresi"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "Gedik Atılışı"
-description = "Ana elinde kazmayla yapılan hava atılışı yolundaki taşı parçalar ve devam eder. Her blok kazmanın kıracağı gibi kırılır ve kazmayı aşındırır."
+description = "Ana elinde kazmayla yapılan hava atılışı 1, 2 ve 3. seviyelerde yolundaki 1, 2 veya 3 bloğu kırar ve devam eder. Her blok kazmanın kıracağı gibi kırılır ve kazmayı aşındırır."
 lore1 = "Atılış başına kırılan blok"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "Parça başına kalma süresi"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "Koşucunun Azığı"
-description = "Tam koşudayken yenen ekmek, kurabiye, turta, yahni, çorba ve altın yiyecekler koşunu bozmaz ve kısa bir Hız patlamasıyla adımını geri verir."
+description = "Tam koşudayken yenen ekmek, kurabiye, balkabağı turtası, yahni, çorba, altın havuç ve altın elmalar koşunu bozmaz ve kısa bir Hız patlamasıyla adımını geri verir."
 lore1 = "Hız artışı süresi"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "Suyun yanında havada eğil"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "Mürekkep Tekmesi"
-description = "Suda vurulduktan sonra toparlanma zıplaması daha sert sıçrar ve arkanda seni kovalayanı kör eden bir mürekkep bulutu bırakır."
+description = "Vurulduktan hemen sonra suda zıplamak, dipten ya da yüzerken, daha sert sıçratır ve arkanda seni kovalayanı kör eden bir mürekkep bulutu bırakır."
 lore1 = "Ek fırlatma gücü"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "Ayağa kalkınca Hız"
 name = "Tebeşir Tasma"
 description = "Çizdiğin bir Tebeşir Çizgisi dairesinin içinde ayakta duran evcil hayvanların içinde kalır ve çizgiyi geçen düşmanların peşine düşer."
 lore1 = "En geniş daire, blok çapında"
+usage = "Daireni çizen Tebeşir Asası hızlı çubukta ya da ikincil elinde kalsın"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "Tentürlü Harç"
@@ -38097,6 +38142,7 @@ lore2 = "Ek atış bekleme süresi"
 name = "Özsu Şişeleme"
 description = "Yan elinde boş bir şişeyle kütük kesmek onu yavaşça özsuyla doldurur. Dolunca bir Şişelenmiş Emilim iksirine dönüşür."
 lore1 = "Şişe başına kütük"
+progress = "Özsu {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "Parçalanmış Karışım"
@@ -38110,6 +38156,7 @@ description = "Balta Yer Ezmesi yakınındaki golemlerinin de seninle birlikte y
 lore1 = "En çok golem"
 lore2 = "Golem menzili, blok"
 lore3 = "Ezmenin payı"
+usage = "Zıpla, sonra elinde baltayla yere inene kadar eğilmeyi basılı tut"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "Taşma Arabası"
@@ -38330,7 +38377,7 @@ lore2 = "Gönderilen Muhafız"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "Hekim Golem"
-description = "Ev sandığında sıçrama iksirleri olan Muhafız golem canın düşünce sana iyileşme, savaştığı şeye zararlı demler atar."
+description = "Ev sandığında sıçrama iksirleri olan Muhafız golem canın düşünce sana iyileşme, savaştığı şeye zararlı demler atar. Sana Şifa veya Yenilenme, düşmanlara Hasar, Zehir, Yavaşlık veya Zayıflık atar."
 lore1 = "Atış menzili, blok"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "Zanaatkârın Asası ile bir evcil hayvana sağ tıkla"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "Sessiz Nöbetçi"
-description = "Muhafız golemler bir yaratık seni hedef alana kadar görünmez ve sessiz kalır. Sonra biri onun arkasında belirir ve ilk vuruşu Suikast'ının bir kısmıyla iner."
+description = "Muhafız golemler bir yaratık seni hedef alana kadar görünmez ve sessiz kalır. Sonra biri onun arkasında belirir ve ilk vuruşu Suikast'ının bir kısmıyla iner. Bonus için Suikast öğrenilmiş olmalı."
 lore1 = "Pusu hasar bonusunun payı"
 lore2 = "Yeniden saklanmadan önce bekleme"
 
@@ -38425,7 +38472,7 @@ lore2 = "Aura hızı payı"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "Yeşil Eller"
-description = "Hasatçı golemlerin çalışırken Büyüme Aurası'nı taşır. 2. seviyeden itibaren ev sandıklarında bir türden 64'ü aşan tohumlar kemik tozuna kompost edilir."
+description = "Hasatçı golemlerin çalışırken Büyüme Aurası'nı taşır. 2. seviyeden itibaren ev sandıklarında bir türden 64'ü aşan tohumlar kemik tozuna kompost edilir. Aura için Büyüme Aurası öğrenilmiş olmalı."
 lore1 = "Büyüme Aurası'ndan pay"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "Çekme yarıçapı, blok"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "Keşif Golemi"
-description = "Seni takip eden bir golem Keskin Göz gibi çevresindeki sandıkların ve canavar yaratıcıların dış çizgisini çizer. 3. seviyede bulduğu ilk sandıkta sen yetişene kadar bekler."
+description = "Seni takip eden bir golem Keskin Göz gibi çevresindeki sandıkların ve canavar yaratıcıların dış çizgisini çizer. 3. seviyede bulduğu ilk sandıkta sen yetişene kadar bekler. Yalnızca durduğu yerden görebildiklerini işaretler."
 lore1 = "Arama yarıçapı, blok"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "Cep biçimindeki bakır golemine sağ tıkla"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "Kazıcı Golem"
-description = "Ev sandığında kürek olan Yıkıcı golem kırdığı her bloğun çevresindeki yumuşak zemini Tünelci'nin yayılması gibi kazar ve kum ile çakılda Hazine Avcısı buluntuları dener."
+description = "Ev sandığında kürek olan Yıkıcı golem kırdığı her bloğun çevresindeki yumuşak zemini Tünelci'nin yayılması gibi kazar ve kum ile çakılda Hazine Avcısı buluntuları dener. Buluntular için Hazine Avcısı öğrenilmiş olmalı."
 lore1 = "Kırış başına kazılan yumuşak blok"
 lore2 = "Hazine şansının payı"
 
@@ -38500,7 +38547,7 @@ lore1 = "Ganimet şansının payı"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "Hurdacı Golem"
-description = "Ev sandığında makas olan Toplayıcı golem topladığı hasarlı aletleri ve zırhları Söküm gibi parçalar ve malzemeleri eve teslim eder."
+description = "Ev sandığında makas olan Toplayıcı golem topladığı hasarlı aletleri ve zırhları Söküm gibi parçalar ve malzemeleri eve teslim eder. Yalnızca demir, altın, bakır, zincir, elmas ve netherit teçhizat."
 lore1 = "Dakikada sökülen eşya"
 lore2 = "İade edilen malzemenin payı"
 
@@ -38519,7 +38566,7 @@ usage = "Yıkıcı golemine boş elle eğil + sağ tıkla"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "Tezgâh Golemi"
-description = "Bir üretim masasının yanında çalışan Ayıklayıcı golem ev sandığında Sıkıştırıcı çalıştırır: desteklenen bir eşyanın tam yığınları bloğa dönüşür."
+description = "Bir üretim masasının yanında çalışan Ayıklayıcı golem ev sandığında Sıkıştırıcı çalıştırır: desteklenen bir eşyanın tam yığınları bloğa dönüşür. Sandıkta bloklar için yer olduğu sürece külçeler, parçacıklar, ham cevher, elmas, zümrüt, lapis, kızıltaş, kömür, buğday, balçık topu, kemik tozu ve kurutulmuş yosun için çalışır."
 lore1 = "İş başına sıkıştırılan yığın"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "Golem başına stand"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "Demlenmiş Rün"
-description = "Bir iksiri golemlerinden birine demle. Golem yanındayken o etkiyi korur."
+description = "Bir iksiri golemlerinden birine demle. Golem yanındayken o etkiyi korur. Hız, Güç, Yenilenme, Ateş Direnci, Su Altında Nefes, Görünmezlik, Gece Görüşü, Zıplama, Yavaş Düşüş ve Kaplumbağa Ustası ile çalışır."
 lore1 = "Golem başına karışım"
 lore2 = "Etki seviyesi"
 usage = "Eğil + golemine bir iksir ver"
+unbrewable = "Golemler bu iksiri tutamaz"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "Öz Rafları"
-description = "Büyü masanın yakınında öz tutan bir Toplayıcı golem kitaplık sayılır. Toplayıcılar Toplayıcı Çekirdeği 2. seviyeden itibaren öz tutar."
+description = "Büyü masanın yakınında öz tutan bir Toplayıcı golem kitaplık sayılır. Toplayıcılar Toplayıcı Çekirdeği 2. seviyeden itibaren öz tutar. Küre Toplayıcı'nın aldığı küreler öz vermez."
 lore1 = "Kitaplık başına öz puanı"
 lore2 = "Eklenen en çok kitaplık"
 
@@ -38549,12 +38597,15 @@ lore2 = "Eklenen en çok kitaplık"
 name = "Kitaba Bağlı Rünler"
 description = "Bir golem rününü büyülü bir kitapla bir kademe yükselt. Kitap tükenir."
 lore1 = "Kazanılan kademe"
-lore2 = "Kitaptaki en düşük büyü seviyesi"
+lore2 = "Gereken kitap büyü seviyesi"
 usage = "Yedek elinde büyülü kitapla eğil + bir golem rünü kullan"
+one_rune = "Bir seferde bir rün"
+max_tier = "Rün en yüksek kademesinde"
+weak_book = "Kitabın büyüsü çok zayıf"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "Küre Toplayıcı"
-description = "Toplayıcı golemler deneyim kürelerini de toplar ve yaklaştığında deneyimi sana verir."
+description = "Toplayıcı golemler deneyim kürelerini de toplar ve yaklaştığında deneyimi sana verir. Bu şekilde alınan küreler öz vermez."
 lore1 = "Küre erişimi, blok"
 lore2 = "Tutulan en çok deneyim puanı"
 
@@ -38566,7 +38617,7 @@ lore2 = "En çok biriken zaman"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "Boşluk Deposu"
-description = "Ev sandığı bir ender sandığı olan golem taşıdığını senin kendi ender sandığına teslim eder."
+description = "Ev sandığı bir ender sandığı olan golem taşıdığını senin kendi ender sandığına teslim eder. Yalnızca gösterilen sayıda golem teslim eder, hep aynıları; diğerleri yükünü tutar."
 lore1 = "Teslim eden golem"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "Golem Bileği Taşı"
 description = "Erişiminde bileği taşı olan evdeki bakır golemler ev sandıklarındaki kılıçları Bileği Taşı Ritüeli gibi biler, böylece yedek kılıçların aldığında hazırdır."
 lore1 = "Keskin kalma süresi"
 lore2 = "Kılıç başına süre"
+lore3 = "Vuruş başına ek hasar"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "Koşucu Golem"
@@ -38710,7 +38762,7 @@ lore1 = "Yıpranmayı kemiğin üstlenme şansı"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "Perçinli Savunma"
-description = "Engellenen bir vuruş kalkanına dayanıklılık kaybettirecekken, üretim onarımı gibi envanterinden bir kalas, demir parçası ya da külçe harcanabilir. Başyapıt kalkanda harcanan her eşya biraz dayanıklılık da kazandırır."
+description = "Engellenen bir vuruş kalkanına dayanıklılık kaybettirecekken, üretim onarımı gibi envanterinden bir kalas, demir parçası ya da külçe harcanabilir. Başyapıt kalkanda harcanan her eşya biraz dayanıklılık da kazandırır. Büyük Zanaatkâr ile ürettiğin kalkanlar Başyapıt olabilir."
 lore1 = "Yıpranmayı malzemenin üstlenme şansı"
 lore2 = "Başyapıt kalkanda onarılan dayanıklılık"
 
@@ -39743,7 +39795,7 @@ lore1 = "Ek Yavaşlık ve Zayıflık süresi"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "Çıplak Fırçalama"
-description = "Şüpheli kum ve çakılı boş elle fırçadan daha hızlı fırçalayabilirsin ve Arkeolog'un nadir buluntu şansı artar."
+description = "Şüpheli kum ve çakılı boş elle fırçadan daha hızlı fırçalayabilirsin ve Arkeolog'un nadir buluntu şansı artar. Bloğun kendi buluntusunun yerine Arkeolog ödülü gelir."
 lore1 = "Fırçalama hızı"
 lore2 = "Nadir bulgu şansı"
 usage = "Şüpheli kuma ya da çakıla boş elle sağ tıkla"
@@ -39903,6 +39955,8 @@ name = "Arayan Cilt"
 description = "Onarım, Buzda Yürüme ya da Ruh Hızı gibi bir hazine kitabı bir pusulayı o büyüyü barındıran en yakın yapıyı gösteren bir göstergeye çevirir."
 lore1 = "Kitap başına pusula kullanımı"
 usage = "Kitaba tıklayıp pusulanın üstüne bırak, sonra pusulayı kullan"
+one_compass = "Bir seferde tek pusula"
+not_found = "Yakında {structure} yok"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Yemyeşil Masa"
@@ -40559,7 +40613,7 @@ lore2 = "Kitap dolum hızı"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Yosunlanma Geçişi"
-description = "Spor Çiçeği yakına koyduğun blokları da eskitir: kırık taş ve taş tuğlalar yosunlanır, altlarından sarmaşıklar sarkar. Yalnızca oturum açtığından beri koyduğun bloklar değişir."
+description = "Spor Çiçeği yakına koyduğun blokları da eskitir: kırık taş ve taş tuğlalar yosunlanır, altlarından sarmaşıklar sarkar. Yalnızca senin koyduğun bloklar değişir."
 lore1 = "Yıpranma menzili"
 lore2 = "Sarmaşık şansı"
 
@@ -40571,7 +40625,7 @@ usage = "Tebeşir Asası (Mimar'ın Tebeşir Çizgisi) ile bir kılavuz çiz, on
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "Ekim Sandıkları"
-description = "Oturum açtığından beri koyduğun toprak ya da tarla üzerinde büyüyen ekinler her büyüme dalgasından ek bir aşama alır, böylece yükseltilmiş tarhlar ve çatı bahçeleri bir tarladan daha hızlı büyür."
+description = "Kendi koyduğun toprak ya da tarla üzerinde büyüyen ekinler her büyüme dalgasından ek bir aşama alır, böylece yükseltilmiş tarhlar ve çatı bahçeleri bir tarladan daha hızlı büyür."
 lore1 = "Nabız başına ekstra aşama şansı"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -40870,7 +40924,7 @@ lore1 = "Golemlerin yanıt verdiği mesafe"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "Ortak Kompost"
-description = "Teslim Düğümünün yanındaki bir kompost yapıcıda Kompost Çağlayanı, golemlerinin teslim ettiği tohumları ve ürünleri kompost eder ve yakındaki her Hasatçı için düğüme kemik tozu koyar."
+description = "Teslim Düğümünün yanındaki bir kompost yapıcıda Kompost Çağlayanı, golemlerinin teslim ettiği tohumları ve ürünleri kompost eder ve yakındaki her Hasatçı için düğüme kemik tozu koyar. Düğümdeki kompostlanabilir her şeyi, bir seferde en fazla 64 tane, oraya koyduğun ürünler dahil alır."
 lore1 = "Hasatçı başına kemik tozu"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -41036,7 +41090,7 @@ lore2 = "Vuruştan sonra şans süresi"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "Bilenmiş Odak"
-description = "Zirve Avcı artışı elinde Başyapıt bir silahla sınırının ötesine tırmanır, taşıdığı Başyapıt dayanıklılığının her payı için bir adım."
+description = "Zirve Avcı artışı elinde Başyapıt bir silahla sınırının ötesine tırmanır, taşıdığı Başyapıt dayanıklılığının her payı için bir adım. Elmas ve netherit silahlar adım verir; demir yalnızca en yüksek seviyede; tahta, taş ve altın asla."
 lore1 = "Basamak başına başyapıt dayanıklılığı"
 lore2 = "En çok ekstra yığın"
 
@@ -42617,7 +42671,7 @@ usage = "Sandığa bakarken bir Anahtar ile suya eğil + sol tıkla."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Uzak Kargo"
-description = "Golemlerinden birini bir Emanet Anahtarıyla bağla, sonra golem yüklüyken yükünü dünyasının her yerinden aç. Bağlamak Anahtarın bağlantısının yerine geçer."
+description = "Golemlerinden birini bir Emanet Anahtarıyla bağla, sonra golem yüklüyken yükünü dünyasının her yerinden aç. Bağlamak Anahtarın bağlantısının yerine geçer. Portal Anahtarı Uzaktan Erişim'den gelir."
 lore1 = "Aynı anda bağlı golem"
 title = "Golem Kargosu"
 usage = "Bir Anahtar ile bir goleme eğil + sağ tıkla."
@@ -42924,6 +42978,9 @@ lore1 = "Işınlanan en yüksek azami can"
 name = "Ender Sepeti"
 description = "Envanterin doluyken avların suya değil ender sandığına gider: 1. seviyede balık, 2. seviyede hazine de, 3. seviyede her av."
 lore1 = "Ender sandığına giden avlar"
+tier_fish = "Balık"
+tier_treasure = "Balık, hazine"
+tier_all = "Her av"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "Bulanık Sular"
@@ -43359,8 +43416,9 @@ lore2 = "Çekiş başına azami düşürme"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Taşma Kapması"
-description = "Envanterin doluyken Eşya Kapma yakaladığını en yakın Toplayıcı golemine gönderir, golem onu eve götürür."
+description = "Envanterin doluyken Eşya Kapma yakaladığını en yakın Toplayıcı golemine gönderir, golem onu eve götürür. Yalnızca eğilirken: eşyalar golemin ayaklarına düşer ve çalışan bir Toplayıcı onları eve götürür."
 lore1 = "Toplayıcı golem menzili (blok)"
+usage = "Envanterin doluyken eğil"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lav Kapması"
@@ -43919,6 +43977,8 @@ description = "Evcil hayvanlarını Bileği Taşı Ritüeli'nin bir kılıcı bi
 lore1 = "Isırık hasarı"
 lore2 = "Deneyim seviyesi bedeli"
 usage = "Kemikle bir bileği taşına eğil + sağ tıkla."
+no_pet = "Yakında evcil hayvan yok"
+levels = "{levels} seviye gerekli"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "Evcil Hayvan Erzağı"
@@ -44742,7 +44802,7 @@ lore1 = "Yankı hasarı"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "Sessiz Saatler"
-description = "Meditasyon yaparken Geri Sarma, Anında Geri Çağırma ve Kum Saati Muhafızı'nın paylaştığı bekleme süresi daha hızlı işler. Dövüşler arasında dinlenmek saati yeniden kurar."
+description = "Meditasyon yaparken Kum Saati Muhafızı ya da İkinci Şans'ın ölümden kurtarma bekleme süresi daha hızlı işler. Dövüşler arasında dinlenmek saati yeniden kurar."
 lore1 = "Kaç kat hızlı"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "Başyapıt {level}/{required}"
 ready = "Başyapıt hazır"
 mutated = "Mutasyona uğradı"
 announce = "{player}, {skill} başyapıtını tamamladı"
+
+[adapt.crafting.refusal]
+one_at_a_time = "Tek tek"
+nothing_to_compact = "Sıkıştırılacak bir şey yok"
+not_ready = "Hazır değil"
+levels = "{levels} seviye gerekli"
+too_hungry = "Çok aç"

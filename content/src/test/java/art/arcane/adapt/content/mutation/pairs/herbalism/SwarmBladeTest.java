@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -84,7 +83,6 @@ class SwarmBladeTest {
 
   private void learn(int level) {
     bench.ability("herbalism", "swords", AbilitySlot.FIRST, level);
-    assertThat(bench.handler("herbalism", "swords", AbilitySlot.FIRST, SwarmBlade.class)).isNotNull();
-    bench.upgrade("herbalism", Wildgrowth.class, 1);
+    assertThat(bench.handler("herbalism", "swords", AbilitySlot.FIRST, SwarmBlade.class).getRequired()).isEmpty();
   }
 }

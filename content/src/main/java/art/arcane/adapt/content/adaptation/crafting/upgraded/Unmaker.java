@@ -19,9 +19,11 @@ import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.crafting.Compaction;
 import art.arcane.adapt.content.adaptation.crafting.CraftingCompactor;
+import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -92,12 +94,12 @@ public class Unmaker extends SkillUpgrade<Unmaker.Config> {
       return false;
     }
     if (!cooldowns.isReady(p.uuid(), getCooldownMillis(level))) {
-      return refused(p, gesture);
+      return refused(p, gesture, CraftingRefusals.NOT_READY);
     }
 
     int blocks = compaction.compact(p);
     if (blocks <= 0) {
-      return refused(p, gesture);
+      return refused(p, gesture, CraftingRefusals.NOTHING_TO_COMPACT);
     }
     long cooldown = getCooldownMillis(level);
     cooldowns.mark(p.uuid(), cooldown);
@@ -112,11 +114,12 @@ public class Unmaker extends SkillUpgrade<Unmaker.Config> {
     return true;
   }
 
-  /** A refused press of the Compact key fizzles; the shared sneak + swap gesture stays silent and passes through. */
-  private boolean refused(PlayerRef p, boolean gesture) {
+  /** A refused press of the Compact key fizzles and says why; the shared sneak + swap gesture stays silent and passes through. */
+  private boolean refused(PlayerRef p, boolean gesture, String reasonKey) {
     if (gesture) {
       return false;
     }
+    HudStatus.show(p, this, Text.key(reasonKey));
     FxPresets.failFizzle(this, p);
     return true;
   }

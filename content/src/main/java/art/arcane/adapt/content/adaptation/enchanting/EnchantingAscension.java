@@ -228,7 +228,7 @@ public final class EnchantingAscension {
       }
     }
     for (Id enchant : ascended) {
-      lore.add(prefix + enchant.path().replace('_', ' '));
+      lore.add(prefix + EnchantingBooks.name(enchant));
     }
     item.setLore(lore);
   }

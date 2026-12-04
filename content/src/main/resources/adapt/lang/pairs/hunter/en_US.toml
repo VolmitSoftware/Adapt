@@ -158,7 +158,7 @@ lore2 = "Lucky time after a hit"
 
 [mutated.signature.hunter.crafting.third]
 name = "Honed Focus"
-description = "Apex Predator's ramp climbs past its cap with a Masterwork weapon in your hand, one step for each share of Masterwork durability it carries."
+description = "Apex Predator's ramp climbs past its cap with a Masterwork weapon in your hand, one step for each share of Masterwork durability it carries. Diamond and netherite weapons give steps; iron only at the top level; wood, stone and gold never."
 lore1 = "Masterwork durability per step"
 lore2 = "Most extra stacks"
 

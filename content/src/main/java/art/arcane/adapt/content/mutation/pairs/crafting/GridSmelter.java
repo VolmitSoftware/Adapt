@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
+import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -79,8 +80,13 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
       return;
     }
     int amount = Refunds.batch(e) ? smeltable(e) : 1;
-    if (!Refunds.takes(e) || !pay(player, amount, Math.max(1, byLevel(getConfig().orePerCoalByLevel, level)))) {
+    if (!Refunds.takes(e)) {
       e.setCancelled(true);
+      return;
+    }
+    if (!pay(player, amount, Math.max(1, byLevel(getConfig().orePerCoalByLevel, level)))) {
+      e.setCancelled(true);
+      CraftingRefusals.refuse(this, player, "adapt.mutated.signature.crafting.pickaxe.first.no_fuel");
       return;
     }
     fire(player, null, player.location(), false, e);

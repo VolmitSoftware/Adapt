@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
@@ -17,6 +18,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -49,35 +51,54 @@ public final class TameRecall {
                        int candidateLimit, int affectedLimit) {
   }
 
-  /**
-   * Starts a recall for a player at {@code level}; returns false when none of the player's pets can be recalled and the
-   * click should pass.
-   */
-  public boolean recall(PlayerRef p, int level, Tuning tuning) {
+  /** How a recall attempt ended; anything but {@link #RECALLED} lets the click pass. */
+  public enum Result {
+    RECALLED(null),
+    HUNGRY("adapt.taming.beast_recall.hungry"),
+    NO_PET("adapt.taming.beast_recall.no_pet"),
+    NO_SPOT("adapt.taming.beast_recall.no_spot"),
+    BUSY(null);
+
+    private final @Nullable String reason;
+
+    Result(@Nullable String reason) {
+      this.reason = reason;
+    }
+
+    /** Tells the player on the action bar what stopped the recall, when it is something they can change. */
+    public void explain(PlayerRef p) {
+      if (reason != null) {
+        p.sendActionBar(Text.key(reason).resolve(p));
+      }
+    }
+  }
+
+  /** Starts a recall for a player at {@code level}. */
+  public Result recall(PlayerRef p, int level, Tuning tuning) {
     int hungerCost = Math.max(0, tuning.hungerCost());
     if (!affords(owner, p, hungerCost)) {
-      return false;
+      return Result.HUNGRY;
     }
 
     if (tuning.affectedLimit() <= 0) {
-      return false;
+      return Result.BUSY;
     }
 
     double radius = tuning.radius();
     Loc origin = p.location();
-    Loc safe = findSafeRecallLocation(p);
-    if (safe == null || !owner.canPVE(p, safe)) {
-      return false;
-    }
     List<LivingRef> candidates = collectCandidates(p, origin, radius, tuning);
     if (candidates.isEmpty()) {
-      return false;
+      return Result.NO_PET;
+    }
+    Loc safe = findSafeRecallLocation(p);
+    if (safe == null || !owner.canPVE(p, safe)) {
+      return Result.NO_SPOT;
     }
 
     UUID playerId = p.uuid();
     long token = System.nanoTime();
     if (pendingRecalls.putIfAbsent(playerId, token) != null) {
-      return false;
+      return Result.BUSY;
     }
 
     RecallScan scan = new RecallScan(p, origin, radius * radius, tuning, hungerCost, token, candidates.size());
@@ -87,7 +108,7 @@ public final class TameRecall {
       }
     }
     AdaptApi.scheduler().runEntity(p, () -> clearPending(scan), 20);
-    return true;
+    return Result.RECALLED;
   }
 
   /** Whether paying {@code hungerCost} leaves the player the hunger reserve they chose for {@code adaptation}. */

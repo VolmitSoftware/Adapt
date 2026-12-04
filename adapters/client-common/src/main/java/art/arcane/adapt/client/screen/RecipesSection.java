@@ -53,9 +53,9 @@ final class RecipesSection {
     private final Shelf shelf = new Shelf("recipes", "recipe");
     private List<RecipeView> shown = List.of();
 
-    /** Shows {@code recipes} against the shown {@code level}, rebuilding only when the list itself changes. */
+    /** Shows {@code recipes} against the shown {@code level}, rebuilding only when the recipes change. */
     void update(List<RecipeView> recipes, int shownLevel) {
-        if (recipes != shown) {
+        if (!recipes.equals(shown)) {
             shown = recipes;
             shelf.fill(recipes);
         }

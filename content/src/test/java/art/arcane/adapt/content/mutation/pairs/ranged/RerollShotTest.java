@@ -63,6 +63,17 @@ class RerollShotTest {
   }
 
   @Test
+  void aShotWithoutTheLevelsSaysWhatItNeeds() {
+    bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 1);
+    bench.player.setLevel(0);
+
+    archery.hitBlock(archery.loose(), TABLE, BlockFace.NORTH);
+
+    assertThat(bench.count(Id.minecraft("lapis_lazuli"))).isEqualTo(4);
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs 1 lapis and 1 levels"));
+  }
+
+  @Test
   void aTableBeyondReachIsNotRerolled() {
     bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 1);
     BlockPos far = new BlockPos(0, SignatureBench.Y + 1, 12);

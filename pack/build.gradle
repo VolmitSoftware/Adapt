@@ -73,7 +73,8 @@ dependencies {
 }
 
 File builtinAssets = rootProject.file('adapters/client-common/src/main/resources')
-apply from: rootProject.file('gradle/pixel-file.gradle')
+File pixelFileScript = rootProject.file('gradle/pixel-file.gradle')
+apply from: pixelFileScript
 
 // The pack project's images and the client's effect textures (which FxModels draws the effect models from) as one file
 // of raw pixels in place of the PNGs: the plugin jar's payload compresses those far smaller. PackPixels reads it.
@@ -93,6 +94,7 @@ TaskProvider<Task> packPixels = tasks.register('packPixels') {
     Provider<Directory> out = layout.buildDirectory.dir('generated/pack-pixels')
     pixelFolders.values().each { File folder -> inputs.files(fileTree(folder) { include('**/*.png') }).withPathSensitivity(PathSensitivity.RELATIVE) }
     inputs.property('fxTextures', fxTextures)
+    inputs.file(pixelFileScript).withPathSensitivity(PathSensitivity.NONE)
     outputs.dir(out)
     doLast {
         Map<String, File> images = new TreeMap<>()

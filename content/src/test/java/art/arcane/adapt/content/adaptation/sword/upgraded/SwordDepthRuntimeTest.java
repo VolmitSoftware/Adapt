@@ -301,6 +301,19 @@ class SwordDepthRuntimeTest {
 
     assertThat(player.inventory().offHand().damage()).isEqualTo(241);
     assertThat(stone.is(player.inventory().mainHand())).isTrue();
+    assertThat(player.actionBars()).anyMatch((String bar) -> bar.contains("Needs 11 sword durability"));
+  }
+
+  @Test
+  void aWhetstoneWithNoOffHandSwordSaysSo() {
+    mutate();
+    learn(TempestFlow.class, 2);
+    Whetstone stone = whetstone();
+    player.holding(stone.create(new Whetstone.Data(Whetstone.Grind.KEEN)));
+    use();
+
+    assertThat(stone.is(player.inventory().mainHand())).isTrue();
+    assertThat(player.actionBars()).anyMatch((String bar) -> bar.contains("Needs a sword in your off hand"));
   }
 
   @Test
@@ -353,6 +366,7 @@ class SwordDepthRuntimeTest {
     player.holding(stone.create(new Whetstone.Data(Whetstone.Grind.SERRATED)));
     use();
     assertThat(player.inventory().offHand().damage()).isZero();
+    assertThat(player.actionBars()).anyMatch((String bar) -> bar.contains("Whetstone Ritual is running"));
     assertThat(flow.getActiveLevel(player)).isEqualTo(2);
   }
 

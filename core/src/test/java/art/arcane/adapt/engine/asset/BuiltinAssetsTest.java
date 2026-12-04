@@ -16,7 +16,11 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
@@ -94,7 +98,7 @@ class BuiltinAssetsTest {
     Path sprite = art.resolve("assets/adapt/textures/gui/skill/rift.png");
     Files.createDirectories(sprite.getParent());
     Files.write(sprite, icon);
-    Files.createDirectories(index);
+    Files.createDirectories(index.resolve(BuiltinAssets.INDEX).getParent());
     Files.writeString(index.resolve(BuiltinAssets.INDEX), "textures/gui/skill/rift.png\n");
 
     try (URLClassLoader loader = new URLClassLoader(new URL[]{index.toUri().toURL(), art.toUri().toURL()}, null)) {
@@ -157,12 +161,23 @@ class BuiltinAssetsTest {
         zip.putNextEntry(new ZipEntry(AssetPixels.BUILTIN));
         DataOutputStream data = new DataOutputStream(zip);
         data.writeInt(packed.size());
+        List<List<Integer>> palettes = new ArrayList<>();
         for (Map.Entry<String, AssetPixels.Image> image : packed.entrySet()) {
+          List<Integer> palette = new ArrayList<>(new LinkedHashSet<>(Arrays.stream(image.getValue().pixels()).boxed().toList()));
+          palettes.add(palette);
           data.writeUTF(image.getKey());
           data.writeShort(image.getValue().width());
           data.writeShort(image.getValue().height());
-          for (int pixel : image.getValue().pixels()) {
-            data.writeInt(pixel);
+          data.writeShort(palette.size());
+          for (int colour : palette) {
+            data.writeInt(colour);
+          }
+        }
+        int image = 0;
+        for (AssetPixels.Image packedImage : packed.values()) {
+          List<Integer> palette = palettes.get(image++);
+          for (int pixel : packedImage.pixels()) {
+            data.writeByte(palette.indexOf(pixel));
           }
         }
         data.flush();

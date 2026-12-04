@@ -67,6 +67,7 @@ import java.util.function.ToDoubleFunction;
 
 public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
   public static final Id ID = Id.adapt("agility/air_dash");
+  public static final String HUNGRY = "adapt.agility.air_dash.hungry";
   public static final PlayerPreference<Trigger> TRIGGER = PlayerPreference.of("trigger", Trigger.class, Trigger.ANY, List.of(
           new PlayerPreference.Choice<>(Trigger.ANY, Text.key("adapt.agilityairdash.preferences.preference_trigger_any"), Id.minecraft("feather"), 1),
           new PlayerPreference.Choice<>(Trigger.SNEAK, Text.key("adapt.agilityairdash.preferences.preference_trigger_sneak"), Id.minecraft("leather_boots"), 1),
@@ -244,11 +245,15 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.LEFT_CLICK_AIR || MotionGrant.live()) {
+    if (e.action() != InteractAction.LEFT_CLICK_AIR) {
       return;
     }
 
     PlayerRef p = e.player();
+    if (MotionGrant.live()) {
+      withAdaptedPlayer(p, () -> refuseKernelDash(p));
+      return;
+    }
     withAdaptedPlayer(p, () -> attemptDash(p));
   }
 
@@ -260,9 +265,25 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     chargesUsed.remove(id);
   }
 
+  private boolean triggered(PlayerRef p) {
+    return AgilityDash.eligible(p) && (preference(p, TRIGGER) != Trigger.SNEAK || p.isSneaking())
+        && (preference(p, TRIGGER) != Trigger.EMPTY_HAND || p.inventory().mainHand().isEmpty());
+  }
+
+  private void refuseKernelDash(PlayerRef p) {
+    if (kernel.granted(p.uuid()) && !p.isOnGround() && p.isSprinting() && p.foodLevel() <= 0 && !masterworked(p)
+        && getActiveLevel(p) > 0 && triggered(p)) {
+      refuseHungry(this, p);
+    }
+  }
+
+  /** Tells the player a dash was refused for lack of food. */
+  public static void refuseHungry(Adaptation<?> source, PlayerRef p) {
+    HudStatus.show(p, source, Text.key(HUNGRY));
+  }
+
   private void attemptDash(PlayerRef p) {
-    if (!AgilityDash.eligible(p) || (preference(p, TRIGGER) == Trigger.SNEAK && !p.isSneaking())
-        || (preference(p, TRIGGER) == Trigger.EMPTY_HAND && !p.inventory().mainHand().isEmpty())) {
+    if (!triggered(p)) {
       return;
     }
 
@@ -287,6 +308,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
 
     boolean masterworked = masterworked(p);
     if (p.foodLevel() <= 0 && !masterworked) {
+      refuseHungry(this, p);
       return;
     }
 

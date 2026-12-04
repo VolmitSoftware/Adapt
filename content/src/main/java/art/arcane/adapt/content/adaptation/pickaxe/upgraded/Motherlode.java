@@ -16,13 +16,17 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeSilkSpawner;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxePreferences;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVeinminer;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
@@ -70,6 +74,11 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
   }
 
   @Override
+  protected List<PlayerPreference<?>> upgradePreferences() {
+    return List.of(CommonPreferences.ENABLED, PickaxePreferences.TRIGGER);
+  }
+
+  @Override
   public void addStats(int level, StatLines v) {
     statLore(v, getVeinRadius(level), 1);
     statLore(v, getConfig().maxBlocks, 2);
@@ -88,7 +97,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
       guardSpawner(e, player);
       return;
     }
-    if (!player.isSneaking() || VEIN_MINED.get(origin) || !PickaxeVein.isVeinminable(ore) || BonusBreaks.isActive(player)
+    if (!PickaxePreferences.triggered(this, PickaxeVeinminer.ID, player) || VEIN_MINED.get(origin) || !PickaxeVein.isVeinminable(ore) || BonusBreaks.isActive(player)
         || Mutations.farmed(origin)) {
       return;
     }

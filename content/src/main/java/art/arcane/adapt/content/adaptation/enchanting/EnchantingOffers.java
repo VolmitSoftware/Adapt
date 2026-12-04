@@ -47,7 +47,7 @@ public final class EnchantingOffers {
         message.append(TextFormat.GRAY).append("  |  ");
       }
       message.append(TextFormat.LIGHT_PURPLE)
-          .append(offer.enchantment().path().replace('_', ' '))
+          .append(EnchantingBooks.name(offer.enchantment()))
           .append(' ')
           .append(offer.level())
           .append(TextFormat.DARK_GRAY)

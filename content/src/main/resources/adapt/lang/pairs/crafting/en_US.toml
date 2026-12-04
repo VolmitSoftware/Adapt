@@ -55,12 +55,14 @@ lore1 = "Refund chance"
 name = "Grid Smelter"
 description = "Raw iron, gold and copper smelt into ingots in your crafting grid, burning a little coal from your inventory. At level 3 Autosmelt can add an ingot."
 lore1 = "Raw ore per coal"
+no_fuel = "Needs coal or charcoal"
 
 [mutated.signature.crafting.architect.second]
 name = "Template Copy"
 description = "Craft a Mason's Template (from Architect's Skyhook) with paper to copy its shape and rotation, so a friend can build it with their own blocks."
 lore1 = "Copies per craft"
 lore2 = "Sheets of paper per copy"
+paper = "Needs {count} paper"
 
 [mutated.signature.crafting.ranged.first]
 name = "Masterwork Fletching"
@@ -256,7 +258,7 @@ condition = "Costs XP levels; one craft at a time"
 
 [mutated.signature.crafting.golemancy.third]
 name = "Walking Workshop"
-description = "Open a station kept in one of your golems' home chest while the golem is within 96 blocks of it, with no Portable Tables hunger. A crafting table at first, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3."
+description = "Open a station kept in one of your golems' home chest while the golem is within 96 blocks of it, with no Portable Tables hunger. A crafting table at first, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3. It opens the highest-tier station in the chest."
 usage = "Sneak + right-click your golem with an empty hand"
 lore1 = "Workstation kinds it opens"
 
@@ -367,3 +369,5 @@ description = "A pottery sherd pressed into clay at the table makes a copy of it
 lore1 = "Clay per copy"
 lore2 = "Copies a day"
 condition = "Extra clay from your inventory; daily limit; one craft at a time"
+none_left = "No copies left today"
+clay = "Needs {count} clay"

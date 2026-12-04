@@ -2,6 +2,7 @@ package art.arcane.adapt.client.marks;
 
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.wave.WaveClient;
+import net.minecraft.locale.Language;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public final class MarkClient {
         }
         WaveClient.syncLevel();
         if (frame instanceof FxFrame.Mark mark) {
-            STORE.apply(mark, System.currentTimeMillis());
+            STORE.apply(localized(mark), System.currentTimeMillis());
             return true;
         }
         if (frame instanceof FxFrame.MarkClear clear) {
@@ -39,6 +40,17 @@ public final class MarkClient {
             return true;
         }
         return false;
+    }
+
+    /** A text mark with its markup resolved in the client's language once, as it arrives. */
+    private static FxFrame.Mark localized(FxFrame.Mark mark) {
+        if (mark.kind() != FxFrame.Mark.Kind.TEXT || mark.text() == null || mark.text().isEmpty()) {
+            return mark;
+        }
+        Language language = Language.getInstance();
+        return new FxFrame.Mark(mark.channel(), mark.key(), mark.kind(), mark.a(), mark.b(), mark.entityId(),
+                mark.blockState(), mark.color(), mark.alpha(), mark.width(), mark.filled(), mark.throughWalls(),
+                mark.durationTicks(), MarkText.local(mark.text(), language::getOrDefault), mark.value());
     }
 
     public static List<ClientMark> visible() {

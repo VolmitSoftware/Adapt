@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.testkit.FakeFields;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -50,6 +51,25 @@ class InkShroudTest {
 
     assertThat(sea.bench.player.hasEffect(Id.minecraft("invisibility"))).isTrue();
     assertThat(hunter.target()).isNull();
+  }
+
+  @Test
+  void theDrawnCloudStillTurnsYouInvisible() {
+    try (FakeFields fields = FakeFields.install()) {
+      sea.ability(AbilitySlot.FIRST, 1, InkShroud.class);
+      SeaMob monster = sea.monster(2D);
+
+      sea.inWater(true);
+      sea.bench.adapt.post(new EntityDamageEvent(sea.bench.player, DamageCause.DROWNING, Id.minecraft("drown"), 1D,
+          FinalDamage.IDENTITY));
+      for (FakeFields.Opened field : fields.active()) {
+        field.spec().onEnter().accept(field, monster);
+      }
+      sea.bench.advance(3);
+
+      assertThat(fields.active()).isNotEmpty();
+      assertThat(sea.bench.player.hasEffect(Id.minecraft("invisibility"))).isTrue();
+    }
   }
 
   @Test

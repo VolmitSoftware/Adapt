@@ -91,7 +91,7 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
   private static final int MAX_MARKS = 6;
   private static final int PLATE_TICKS = 40;
   private static final double MAX_MARK_RANGE = 16D;
-  private static final Rgb STUDIED = new Rgb(190, 30, 30);
+  private static final Rgb STUDIED = new Rgb(235, 180, 40);
   private static final GlowLayer STUDIED_LAYER = new GlowLayer(Id.adapt("glow/insight_study"), 400);
 
   private final Map<UUID, InsightHud> huds = new ConcurrentHashMap<>();
@@ -408,7 +408,7 @@ public class DiscoveryInsight extends SimpleAdaptation<DiscoveryInsight.Config> 
     int ticks = (int) (millis / 50L);
     studied.put(playerId, new Study(target.uuid(), now + millis));
     if (!MarkViews.entity(getId().toString(), "studied", player, target, STUDIED, ticks)
-        && ViewerGlowPort.current().set(STUDIED_LAYER, target, player, GlowColor.RED)) {
+        && ViewerGlowPort.current().set(STUDIED_LAYER, target, player, GlowColor.GOLD)) {
       UUID targetId = target.uuid();
       int entityId = target.entityId();
       AdaptApi.scheduler().runEntity(player, () -> ViewerGlowPort.current().unset(STUDIED_LAYER, targetId, entityId, player), ticks);

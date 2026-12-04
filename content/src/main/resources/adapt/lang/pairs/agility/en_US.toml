@@ -13,12 +13,12 @@ lore1 = "Blink distance"
 
 [mutated.signature.agility.architect.first]
 name = "Running Bridge"
-description = "At Slipstream's top speed, running off an edge lays a tinted glass path under each step. Each pane cracks away a few seconds after you pass."
+description = "At Slipstream's top speed, running off an edge without jumping lays a tinted glass path under each step (Foundation blocks on modded servers). Each piece cracks away a few seconds after you pass."
 lore1 = "Panes per bridge"
 
 [mutated.signature.agility.architect.second]
 name = "Pocket Handhold"
-description = "A block from your hotbar sets beside you in the air for Skyrunner to latch onto, then returns to your inventory when it expires."
+description = "A full solid block from your hotbar sets beside you in the air for Skyrunner to latch onto, then returns to your inventory when it expires. On modded servers a Foundation block appears instead and your block stays where it is."
 usage = "Sneak in the air with no wall in reach"
 lore1 = "Handholds per airtime"
 lore2 = "Wait after landing"
@@ -170,7 +170,7 @@ lore1 = "Blocks dug per slide"
 
 [mutated.signature.agility.excavation.second]
 name = "Dune Runner"
-description = "Slipstream's run builds faster on sand, gravel, dirt paths and mud, and landings there are cushioned while you sprint. Beaches and deserts become the fastest ground you have."
+description = "Slipstream's run builds faster on soft ground (sand, gravel, dirt, grass, clay, mud, snow and soul sand), and landings there are cushioned while you sprint."
 lore1 = "Run boost on soft ground"
 
 [mutated.signature.agility.excavation.third]
@@ -180,7 +180,7 @@ lore1 = "Blindness duration"
 
 [mutated.signature.agility.pickaxe.first]
 name = "Breaching Dash"
-description = "An air dash with a pickaxe in your main hand smashes the stone in its path and keeps going. Each block breaks as your pickaxe would break it and wears the pickaxe."
+description = "An air dash with a pickaxe in your main hand breaks 1, 2 or 3 blocks in its path at levels 1, 2 and 3 and keeps going. Each block breaks as your pickaxe would break it and wears the pickaxe."
 lore1 = "Blocks broken per dash"
 
 [mutated.signature.agility.pickaxe.second]
@@ -345,7 +345,7 @@ lore2 = "Linger time per piece"
 
 [mutated.signature.agility.crafting.second]
 name = "Runner's Ration"
-description = "Bread, cookies, pie, stews, soups and golden food eaten at a full sprint keep you sprinting and gives your stride back with a short burst of Speed."
+description = "Bread, cookies, pumpkin pie, stews, soups, golden carrots and golden apples eaten at a full sprint keep you sprinting and give your stride back with a short burst of Speed."
 lore1 = "Speed burst duration"
 
 [mutated.signature.agility.crafting.third]
@@ -383,5 +383,5 @@ lore1 = "Water holds before landing"
 
 [mutated.signature.agility.seaborne.third]
 name = "Ink Kick"
-description = "A recovery jump after a hit taken in water kicks off harder and leaves an ink cloud behind you, blinding whatever was chasing you."
+description = "Jumping in water right after a hit, off the bottom or while swimming, kicks you off harder and leaves an ink cloud behind you, blinding whatever was chasing you."
 lore1 = "Extra launch strength"

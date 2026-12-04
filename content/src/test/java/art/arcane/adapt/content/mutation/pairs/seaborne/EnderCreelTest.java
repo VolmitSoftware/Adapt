@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
+import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRift;
@@ -92,6 +93,19 @@ class EnderCreelTest {
 
     assertThat(sea.bench.player.enderChest().item(0).amount()).isEqualTo(64);
     assertThat(sea.dropped("ink_sac")).isEqualTo(5);
+  }
+
+  @Test
+  void theStatLineNamesEachLevelsCatchesInTheServerLanguage() {
+    EnderCreel creel = sea.ability(AbilitySlot.THIRD, 1, EnderCreel.class);
+    StatLines first = new StatLines();
+    StatLines top = new StatLines();
+
+    creel.addSignatureStats(1, first);
+    creel.addSignatureStats(3, top);
+
+    assertThat(first.lines()).anySatisfy((String line) -> assertThat(line).contains("+ Fish§7"));
+    assertThat(top.lines()).anySatisfy((String line) -> assertThat(line).contains("+ Every catch§7"));
   }
 
   private void fill() {

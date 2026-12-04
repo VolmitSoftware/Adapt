@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.discovery;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.Hand;
@@ -78,6 +79,21 @@ class DiscoveryVillagerAttRuntimeTest {
     adapt.post(new PlayerInteractEntityEvent(player, baby, Hand.MAIN_HAND, null));
 
     assertThat(player.effect(HERO)).isNull();
+  }
+
+  @Test
+  void aPlayerShortOfLevelsIsToldHowManyTheBetterPricesNeed() {
+    DiscoveryVillagerAtt attraction = learn();
+    DiscoveryVillagerAtt.Config config = attraction.getConfig();
+    config.effectivenessBase = 1D;
+    int cost = DiscoveryVillagerAtt.xpCost(config.levelCostAdd, config.amplifier, config.levelDrain, 2);
+    player.setLevel(cost - 1);
+
+    adapt.post(new PlayerInteractEntityEvent(player, villager(2D), Hand.MAIN_HAND, null));
+
+    assertThat(player.effect(HERO)).isNull();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar)
+        .contains(Text.key("adapt.discovery.villager.needs").withMarkup("levels", String.valueOf(cost)).resolve()));
   }
 
   private FakeLiving villager(double x) {

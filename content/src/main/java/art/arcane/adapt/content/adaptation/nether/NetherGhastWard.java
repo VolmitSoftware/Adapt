@@ -181,7 +181,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
 
   }
 
-  @ConfigDescription("Harden against ghast blasts and wither-skeleton pressure.")
+  @ConfigDescription("Cuts damage from ghast fireballs, explosions and the arrows of bow-carrying wither skeletons.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Ghast Projectile Reduction Base for the Nether Ghast Ward adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double ghastProjectileReductionBase = 0.14;

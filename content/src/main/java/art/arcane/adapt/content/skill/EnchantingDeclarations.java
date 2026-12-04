@@ -108,8 +108,9 @@ public final class EnchantingDeclarations {
       ItemComponent.of(Id.adapt("steeped"), DataCodecs.STRING);
   public static final ItemComponent.Definition<String> SEEKING =
       ItemComponent.of(Id.adapt("seeking"), DataCodecs.STRING);
-  public static final ItemComponent.Definition<String> BOUND_TOOLS =
-      ItemComponent.of(Id.adapt("bound_tools"), DataCodecs.STRING);
+  /** Omni Binding: the enchanted tools inside an OMNI tool, one tooltip line each. */
+  public static final ItemComponent.Definition<String> BOUND_TOOLS = ItemComponent.of(Id.adapt("bound_tools"),
+      DataCodecs.STRING, (String bound) -> List.of(bound.split("\n")));
   public static final ItemComponent.Definition<String> RELIC =
       ItemComponent.of(Id.adapt("relic"), DataCodecs.STRING);
   public static final ItemComponent.Definition<String> LANDING_STAMP =

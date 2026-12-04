@@ -34,6 +34,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -166,6 +167,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     boolean masterworked = masterworked(p);
     int hungerCost = getConfig().hungerCost;
     if (!masterworked && p.foodLevel() - hungerCost < (preferenceEnabled(p, FOOD_RESERVE) ? 8 : 0)) {
+      HudStatus.show(p, this, Text.key("adapt.excavation.burrow.hungry"));
       return;
     }
 

@@ -12,8 +12,10 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,7 +41,8 @@ public final class EnderCreel extends PairAbility<EnderCreel.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, level >= 3 ? "all" : level >= 2 ? "fish, treasure" : "fish", 1);
+    String tier = level >= 3 ? "all" : level >= 2 ? "treasure" : "fish";
+    statLore(v, Text.key(PairMessages.signatureKey(getSlot()) + ".tier_" + tier).resolve(), 1);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)

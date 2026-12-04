@@ -156,10 +156,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
       return;
     }
 
-    String materialName = DiscoveryNames.enumName(hand.type());
-    if (!preferenceEnabled(p, materialName.startsWith("MUSIC_DISC_") ? DISCS
-        : materialName.endsWith("_HEAD") || materialName.endsWith("_SKULL") ? HEADS
-        : materialName.endsWith("_SMITHING_TEMPLATE") ? TRIMS : SHERDS)) {
+    if (!preferenceEnabled(p, kindPreference(hand.type()))) {
       return;
     }
     if (preferenceEnabled(p, CONFIRM) && !confirm(p, "appraise", hand)) {
@@ -194,6 +191,14 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
         })
         .onComplete(() -> fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).particle(Particles.ENCHANT, 8, 0, 0.4, 0, 0.3, 0.02))
         .start());
+  }
+
+  /** The setting that switches appraising this kind of relic on or off. */
+  public static PlayerPreference<CommonPreferences.Toggle> kindPreference(Id type) {
+    String name = DiscoveryNames.enumName(type);
+    return name.startsWith("MUSIC_DISC_") ? DISCS
+        : name.endsWith("_HEAD") || name.endsWith("_SKULL") ? HEADS
+        : name.endsWith("_SMITHING_TEMPLATE") ? TRIMS : SHERDS;
   }
 
   public static boolean isAppraisable(ItemRef item) {

@@ -30,6 +30,7 @@ public final class LifeTincture extends PairAbility<LifeTincture.Config> {
 
   public LifeTincture(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("totem_of_undying"));
+    requires(TragoulLastRites.ID);
   }
 
   @Override

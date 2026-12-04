@@ -276,7 +276,7 @@ adapt:stealth	adapt:stealth/shadowmeld	works
 adapt:stealth	adapt:stealth/silent_step	emulated	attribute minecraft:safe_fall_distance
 adapt:stealth	adapt:stealth/smoke_pellet	works	
 adapt:stealth	adapt:stealth/snatch	works	
-adapt:stealth	adapt:stealth/speed	partial	attribute minecraft:step_height (no step assist), attribute minecraft:sneaking_speed
+adapt:stealth	adapt:stealth/speed	partial	attribute minecraft:step_height (no step assist)
 adapt:stealth	adapt:stealth/trap_sense	works	
 adapt:stealth	adapt:stealth/umbral_recovery	works	
 adapt:stealth	adapt:stealth/vision	works	

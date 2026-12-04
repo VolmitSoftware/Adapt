@@ -40,6 +40,9 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
@@ -161,6 +164,11 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
 
     ItemRef hand = p.inventory().mainHand();
+    if (ItemKinds.isPickaxe(hand) && !isEligiblePickaxe(hand)) {
+      showPickaxeCostFailure(p);
+      HudStatus.show(p, this, Text.key("adapt.pickaxe.quarry_sense.weak_pickaxe"));
+      return false;
+    }
     if (!isEligiblePickaxe(hand) || p.hasCooldown(hand.type())
         || !scanCooldowns.isReady(p.uuid(), getCooldownTicks(level) * 50L)) {
       return false;

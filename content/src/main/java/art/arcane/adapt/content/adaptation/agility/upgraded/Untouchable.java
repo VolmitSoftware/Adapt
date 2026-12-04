@@ -208,6 +208,11 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     return tracked > 0F ? tracked : damage + SAFE_FALL_BLOCKS;
   }
 
+  /** Horizontal velocity of the recovery push, in blocks per tick. */
+  public double getRecoverySpeed() {
+    return getConfig().recoverySpeed;
+  }
+
   public double getDodgeChance(int level) {
     return Math.min(1D, getConfig().dodgeChanceBase + (level * getConfig().dodgeChancePerLevel));
   }
@@ -229,7 +234,7 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     return Math.max(10, getConfig().speedDurationTicksBase + (level * getConfig().speedDurationTicksPerLevel));
   }
 
-  long getRecoveryWindowMillis(int level) {
+  public long getRecoveryWindowMillis(int level) {
     return (long) (getConfig().recoveryWindowMillisBase + (level * getConfig().recoveryWindowMillisPerLevel));
   }
 

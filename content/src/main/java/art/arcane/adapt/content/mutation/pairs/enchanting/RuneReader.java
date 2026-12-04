@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
@@ -99,7 +100,7 @@ public final class RuneReader extends PairAbility<RuneReader.Config> {
       marks.entity(EnchantingDeclarations.MARK_CHANNEL_RUNE_READER, target.uuid().toString(), player, target,
           MarkStyle.outline(RUNE_VIOLET).seenThroughWalls(), ticks);
       List<String> tags = new ArrayList<>(read.size());
-      read.forEach((Id enchant, Integer level) -> tags.add(enchant.path().replace('_', ' ') + " " + level));
+      read.forEach((Id enchant, Integer level) -> tags.add(EnchantingBooks.name(enchant) + " " + level));
       tagged = marks.entityText(EnchantingDeclarations.MARK_CHANNEL_RUNE_READER, target.uuid() + "/tags", player, target,
           tags, MarkStyle.outline(RUNE_VIOLET), ticks);
     }
@@ -110,7 +111,7 @@ public final class RuneReader extends PairAbility<RuneReader.Config> {
         if (line.length() > 0) {
           line.append(TextFormat.GRAY).append(", ");
         }
-        line.append(TextFormat.LIGHT_PURPLE).append(enchant.path().replace('_', ' ')).append(' ').append(level);
+        line.append(TextFormat.LIGHT_PURPLE).append(EnchantingBooks.name(enchant)).append(' ').append(level);
       });
       HudStatus.show(player, line.toString());
     }

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -44,6 +45,7 @@ class LifeTinctureTest {
   void drinkingYourBottledLifeCutsFifteenPercentOfTheWait() {
     bench.ability("brewing", "tragoul", AbilitySlot.SECOND, 1);
     bench.handler("brewing", "tragoul", AbilitySlot.SECOND, LifeTincture.class);
+    bench.upgrade("tragoul", Deathless.class, 1);
     long now = System.currentTimeMillis();
     TragoulLastRites.DEATH_SAVE.activate(bench.player, now, 100_000L);
 
@@ -55,6 +57,7 @@ class LifeTinctureTest {
   @Test
   void theTopLevelCutsThirtyFivePercent() {
     bench.ability("brewing", "tragoul", AbilitySlot.SECOND, 3);
+    bench.upgrade("tragoul", Deathless.class, 1);
     long now = System.currentTimeMillis();
     TragoulLastRites.DEATH_SAVE.activate(bench.player, now, 100_000L);
 
@@ -66,12 +69,21 @@ class LifeTinctureTest {
   @Test
   void anotherBrewLeavesTheWait() {
     bench.ability("brewing", "tragoul", AbilitySlot.SECOND, 3);
+    bench.upgrade("tragoul", Deathless.class, 1);
     long now = System.currentTimeMillis();
     TragoulLastRites.DEATH_SAVE.activate(bench.player, now, 100_000L);
 
     BrewTestKit.drink(bench, BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "swiftness"));
 
     assertThat((double) TragoulLastRites.DEATH_SAVE.remaining(bench.player, now)).isCloseTo(100_000D, within(500D));
+  }
+
+  @Test
+  void itNamesLastRitesAsWhatItNeeds() {
+    bench.ability("brewing", "tragoul", AbilitySlot.SECOND, 1);
+
+    assertThat(bench.handler("brewing", "tragoul", AbilitySlot.SECOND, LifeTincture.class).getRequired())
+        .contains(TragoulLastRites.ID);
   }
 
   private ItemRef life() {

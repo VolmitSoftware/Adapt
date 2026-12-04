@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.golemancy.GolemAnimusBinding;
 import art.arcane.adapt.content.adaptation.tragoul.ServantRise;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
@@ -45,6 +46,7 @@ public final class RaisedByIron extends ServantRaiseAbility<RaisedByIron.Config>
 
   public RaisedByIron(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_ingot"));
+    requires(GolemAnimusBinding.ID);
   }
 
   @Override

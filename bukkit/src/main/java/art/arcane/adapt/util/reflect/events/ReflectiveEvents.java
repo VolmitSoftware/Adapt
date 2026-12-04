@@ -36,8 +36,6 @@ public class ReflectiveEvents {
   }
 
   public static void register(@NonNull Listener listener) {
-    if (Adapt.bad) return;
-
     Arrays.stream(listener.getClass().getDeclaredMethods())
         .filter(method -> method.isAnnotationPresent(ReflectiveHandler.class))
         .filter(method -> !Modifier.isStatic(method.getModifiers()))

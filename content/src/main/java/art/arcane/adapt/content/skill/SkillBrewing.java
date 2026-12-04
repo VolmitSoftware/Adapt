@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -67,7 +68,9 @@ import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
@@ -78,12 +81,14 @@ import art.arcane.adapt.platform.world.BlockRef;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   public static final Id ID = Id.adapt("brewing");
   private final XpSource drink = xpSource("drink", Text.key("adapt.xp_guide.brewing.drink"));
   private final XpSource splash = xpSource("splash", Text.key("adapt.xp_guide.brewing.splash"));
   private static final Id BREWING_STAND = Id.minecraft("brewing_stand");
+  private static final Set<Id> THROWN_BOTTLES = Set.of(Potions.Type.SPLASH.material(), Potions.Type.LINGERING.material());
   private static final Set<Id> EXCLUDED_BASE_POTIONS = Set.of(Id.minecraft("water"), Id.minecraft("mundane"),
       Id.minecraft("thick"), Id.minecraft("awkward"));
   private final Cooldowns cooldowns = cooldowns();
@@ -202,6 +207,15 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   public void keepDoses(PlayerItemConsumeEvent e) {
     if (BrewingDoses.opened(e.item())) {
       e.setCancelled(true);
+      HudStatus.show(e.player(), TextFormat.GRAY + Text.key("adapt.brewing.doses.opened").resolve());
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void keepThrownDoses(PlayerInteractEvent e) {
+    ItemRef item = e.item();
+    if (e.action().isRightClick() && item != null && THROWN_BOTTLES.contains(item.type()) && BrewingDoses.opened(item)) {
+      e.setUseItem(UseResult.DENY);
       HudStatus.show(e.player(), TextFormat.GRAY + Text.key("adapt.brewing.doses.opened").resolve());
     }
   }
@@ -338,9 +352,17 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
 
     PlayerRef player = e.player();
     shouldReturnForPlayer(player, e, () -> {
-      if (BlockOwners.owner(block).isPresent()) return;
-      BlockOwners.setOwner(block, player.uuid());
+      if (BlockOwners.owner(block).isEmpty()) {
+        BlockOwners.setOwner(block, player.uuid());
+      }
+      BlockOwners.owner(block).map(SkillBrewing::ownerName).ifPresent((String name) -> HudStatus.show(player,
+          TextFormat.GRAY + Text.key("adapt.brewing.stand.owner").with("owner", name).resolve(player)));
     });
+  }
+
+  private static String ownerName(UUID owner) {
+    PlayerRef online = AdaptApi.platform().host().player(owner);
+    return online != null ? online.name() : AdaptApi.platform().host().knownPlayerName(owner);
   }
 
   @Handle(priority = EventPriority.MONITOR)

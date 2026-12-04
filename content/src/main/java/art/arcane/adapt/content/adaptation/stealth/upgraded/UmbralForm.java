@@ -1,11 +1,8 @@
 package art.arcane.adapt.content.adaptation.stealth.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.attribute.AdaptAttributeService;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
@@ -18,11 +15,11 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.stealth.StealthArmorLayer;
+import art.arcane.adapt.content.adaptation.stealth.SneakSpeed;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthSpeed;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.skill.StealthDeclarations;
-import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +27,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -51,7 +50,6 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
 
   public UmbralForm() {
     super(ID);
-    needs(PlatformNeed.attribute(Attributes.SNEAKING_SPEED));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("black_stained_glass"));
     setInterval(250);
@@ -124,6 +122,22 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    Umbra umbra = umbrae.get(e.player().uuid());
+    if (umbra != null) {
+      emerge(umbra);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    Umbra umbra = umbrae.get(e.player().uuid());
+    if (umbra != null) {
+      emerge(umbra);
+    }
+  }
+
   @Override
   public void onTick() {
     for (Umbra umbra : umbrae.values()) {
@@ -156,8 +170,7 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     StealthVeil.veil(player);
     if (!umbra.veiled) {
       umbra.veiled = true;
-      AdaptAttributeService.get().apply(player, getId().toString(), SLOT_SNEAK, Attributes.SNEAKING_SPEED,
-          StealthSpeed.MAX_SNEAK_SCALAR, AttributeOperation.ADD_MULTIPLIED_TOTAL);
+      SneakSpeed.apply(player, getId().toString(), SLOT_SNEAK, StealthSpeed.MAX_SNEAK_SCALAR);
       umbra.lingering = linger(player);
       cue(player.location().add(0, 1.0D, 0), new FxCue(StealthDeclarations.cue("umbral_enter"), FxArgs.builder()
               .vector("direction", player.movement()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
@@ -196,7 +209,7 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     }
     umbra.veiled = false;
     PlayerRef player = umbra.player;
-    AdaptAttributeService.get().remove(player, getId().toString(), SLOT_SNEAK, Attributes.SNEAKING_SPEED);
+    SneakSpeed.remove(player, getId().toString(), SLOT_SNEAK);
     if (umbra.lingering != null) {
       umbra.lingering.stop();
       umbra.lingering = null;

@@ -18,16 +18,16 @@ import java.util.function.BiFunction;
  * A roll on crafted results taken from the grid, as Masterwork rolls: once on the taken stack, and for a shift-click
  * batch again on each result the grid shows during that tick, so every stack rolls on its own.
  */
-final class BatchRoll {
+public final class BatchRoll {
   private final Map<UUID, Id> batches = new ConcurrentHashMap<>();
   private final BiFunction<PlayerRef, ItemRef, ItemRef> roll;
 
-  BatchRoll(BiFunction<PlayerRef, ItemRef, ItemRef> roll) {
+  public BatchRoll(BiFunction<PlayerRef, ItemRef, ItemRef> roll) {
     this.roll = roll;
   }
 
   /** Rolls the taken result; call from a craft handler once it knows the result qualifies. */
-  void craft(CraftItemEvent e) {
+  public void craft(CraftItemEvent e) {
     PlayerRef player = e.player();
     batches.remove(player.uuid());
     if (!Refunds.takes(e)) {
@@ -45,7 +45,7 @@ final class BatchRoll {
   }
 
   /** Rolls the next result of a running batch. */
-  void prepare(PrepareItemCraftEvent e) {
+  public void prepare(PrepareItemCraftEvent e) {
     ItemRef result = e.result();
     Id running = batches.get(e.player().uuid());
     if (running == null || result == null || result.isEmpty() || !running.equals(key(e.recipeKey(), result))) {

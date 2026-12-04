@@ -6,11 +6,15 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationRequirement;
 import art.arcane.adapt.api.content.MasterworkGroup;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.client.view.RecipeView;
+import art.arcane.adapt.client.view.RecipeViews;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.engine.gui.RecipeGui;
 import art.arcane.adapt.engine.gui.SettingsMenus;
 import art.arcane.adapt.engine.masterwork.MasterworkGroups;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptDebugMode;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
@@ -40,7 +44,8 @@ import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 
 /**
  * The chest menus of a masterwork group: its entry on the skill page and its level page, where each level tile lists
- * what every member does at that level and a click learns or unlearns the whole group.
+ * what every member does at that level and a click learns or unlearns the whole group, and Recipes lists every member's
+ * recipes.
  */
 public final class MasterworkGroupGui {
   private MasterworkGroupGui() {
@@ -115,6 +120,17 @@ public final class MasterworkGroupGui {
     });
     GuiFrame.back(window, () -> ComponentHost.of(skill).openGui(player));
     GuiFrame.pager(window, currentPage, layout.pageCount(), levels.size(), (int target) -> open(skill, group, player, target));
+    SkillRegistry registry = AdaptCore.get().getAdaptServer().getSkillRegistry();
+    List<RecipeView> recipes = new ArrayList<>();
+    for (Adaptation<?> member : members) {
+      recipes.addAll(RecipeViews.page(registry, player.uuid(), member));
+    }
+    if (!recipes.isEmpty()) {
+      GuiFrame.footer(window, GuiFrame.Slot.LIST, AdaptationGuiSupport.recipesElement(() -> RecipeGui.open(player, skill,
+          "skill/" + SkillHost.lineKey(skill) + "|" + group.id() + "|recipes",
+          header(skill, group, members, adaptPlayer, line, current), recipes,
+          RecipeViews.conditions(registry, player.uuid(), recipes), current, 0, () -> open(skill, group, player, currentPage))));
+    }
     List<Adaptation<?>> configurable = configurable(members);
     if (AdaptConfig.get().isPlayerSettingsEnabled() && !configurable.isEmpty()) {
       GuiFrame.footer(window, GuiFrame.Slot.SETTINGS, SettingsMenus.opener("group-settings",

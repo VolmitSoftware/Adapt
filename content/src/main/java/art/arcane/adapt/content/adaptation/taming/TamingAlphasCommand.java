@@ -108,12 +108,15 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
       return;
     }
 
-    if (!(e.entity() instanceof LivingRef target)
-        || !pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)))) {
+    if (!(e.entity() instanceof LivingRef target)) {
       return;
     }
-
-    e.setCancelled(true);
+    TamePackCommand.Result result = pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)));
+    if (result == TamePackCommand.Result.COMMANDED) {
+      e.setCancelled(true);
+    } else {
+      result.explain(p);
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -134,7 +137,12 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
       return false;
     }
     LivingRef target = pack.aim(p, getCommandRange(level));
-    return target != null && pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)));
+    if (target == null) {
+      return false;
+    }
+    TamePackCommand.Result result = pack.command(p, target, (int commandLevel) -> tuning(commandLevel, masterworked(p)));
+    result.explain(p);
+    return result == TamePackCommand.Result.COMMANDED;
   }
 
   @Handle

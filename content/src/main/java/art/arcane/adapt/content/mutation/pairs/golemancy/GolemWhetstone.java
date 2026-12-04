@@ -56,6 +56,7 @@ public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().sharpMillisByLevel, level), 0), 1);
     statLore(v, Format.duration(getConfig().golemCooldownMillis, 0), 2);
+    statLore(v, Format.f(getConfig().bonusDamage, 1), 3);
   }
 
   @Override

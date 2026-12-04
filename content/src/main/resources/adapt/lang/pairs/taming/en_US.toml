@@ -105,6 +105,8 @@ description = "Sharpen your pets for ten minutes, as Whetstone Ritual sharpens a
 usage = "Sneak + right-click a grindstone with a bone."
 lore1 = "Bite damage"
 lore2 = "Experience level cost"
+no_pet = "No pet nearby"
+levels = "Need {levels} levels"
 
 [mutated.signature.taming.herbalism.third]
 name = "Pet Rations"

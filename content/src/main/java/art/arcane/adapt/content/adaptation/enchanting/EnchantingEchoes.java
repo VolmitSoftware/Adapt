@@ -60,7 +60,7 @@ public final class EnchantingEchoes {
   }
 
   public static void announce(PlayerRef p, Id upgraded) {
-    HudStatus.show(p, TextFormat.LIGHT_PURPLE + "+1 " + upgraded.path().replace('_', ' ')
+    HudStatus.show(p, TextFormat.LIGHT_PURPLE + "+1 " + EnchantingBooks.name(upgraded)
         + TextFormat.GRAY + " " + Text.key("adapt.enchanting.echo_of_knowledge.upgraded").resolve());
   }
 

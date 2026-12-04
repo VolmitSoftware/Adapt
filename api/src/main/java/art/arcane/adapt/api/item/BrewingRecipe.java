@@ -35,8 +35,9 @@ public record BrewingRecipe(Id id, Id ingredient, ItemRef basePotion, ItemRef re
   }
 
   /**
-   * Whether a stand bottle counts as the base: a stack similar to it, or, for a plain base potion, a bottle of the same
-   * kind and potion type whose extra effects are only that type's own, as a lengthened or brewer-stamped brew of it.
+   * Whether a stand bottle counts as the base: a stack similar to it once its {@link BrewMarks} are left out, or, for a
+   * plain base potion, a bottle of the same kind and potion type whose extra effects are only that type's own, as a
+   * lengthened or brewer-stamped brew of it.
    */
   public boolean takes(ItemRef bottle) {
     if (basePotion.isSimilar(bottle)) {
@@ -44,6 +45,9 @@ public record BrewingRecipe(Id id, Id ingredient, ItemRef basePotion, ItemRef re
     }
     if (bottle == null || bottle.isEmpty() || !bottle.type().equals(basePotion.type())) {
       return false;
+    }
+    if (basePotion.isSimilar(BrewMarks.unmarked(bottle))) {
+      return true;
     }
     PotionContents base = basePotion.potionContents().orElse(null);
     PotionContents contents = bottle.potionContents().orElse(null);

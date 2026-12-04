@@ -38,7 +38,7 @@ import java.util.zip.ZipFile;
  * is still loading, and {@link #take} hands it to the core start, waiting for the worker when it is not done yet.
  */
 public final class BuiltinAssets {
-  public static final String INDEX = "adapt-asset-index.txt";
+  public static final String INDEX = "assets/adapt/asset-index.txt";
   private static final String ROOT = "assets/" + Id.ADAPT + "/";
   private static final AtomicReference<Preload> PRELOAD = new AtomicReference<>();
 

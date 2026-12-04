@@ -143,6 +143,11 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
     return Math.max(1, original.getMaxLevel() - Math.max(0, getMaxLevel() - level));
   }
 
+  /** Whether this upgrade's page shows the usage of {@code original}, one of its sources, under its own. */
+  public boolean showsUsageOf(Adaptation<?> original) {
+    return true;
+  }
+
   /** An original this upgrade fuses landed an effect for the player on a level this upgrade lent; plays the work cue. */
   public void landed(PlayerRef player) {
     cue(player, MutationCue.WORK);

@@ -6,12 +6,16 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
@@ -73,8 +77,14 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
     BlockRef table = e.hitBlock();
     double range = byLevel(getConfig().rangeByLevel, use.level());
     if (!table.world().uid().equals(player.world().uid()) || table.center().distanceSquared(player.location()) > range * range
-        || !canInteract(player, table.location()) || !EnchantingRerolls.hasLapis(player, getConfig().lapisCost)
-        || player.level() < getConfig().levelCost) {
+        || !canInteract(player, table.location())) {
+      return Outcome.MISSED;
+    }
+    if (!EnchantingRerolls.hasLapis(player, getConfig().lapisCost) || player.level() < getConfig().levelCost) {
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.enchanting.offer_reroll.needs")
+          .withMarkup("lapis", String.valueOf(getConfig().lapisCost))
+          .withMarkup("levels", String.valueOf(getConfig().levelCost)).resolve());
+      FxPresets.failFizzle(this, table.location().add(0.5D, 1D, 0.5D));
       return Outcome.MISSED;
     }
     if (EnchantingRerolls.reroll(this, player, getConfig().lapisCost, getConfig().levelCost) != EnchantingRerolls.Outcome.REROLLED) {

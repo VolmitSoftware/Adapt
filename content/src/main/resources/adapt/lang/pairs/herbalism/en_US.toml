@@ -50,7 +50,7 @@ lore2 = "Book charge rate"
 
 [mutated.signature.herbalism.architect.first]
 name = "Overgrowth Pass"
-description = "Spore Bloom also weathers the blocks you placed nearby: cobblestone and stone bricks turn mossy, and vines hang from their undersides. Only blocks you placed since you logged in change."
+description = "Spore Bloom also weathers the blocks you placed nearby: cobblestone and stone bricks turn mossy, and vines hang from their undersides. Only your own placements change."
 lore1 = "Weathering reach"
 lore2 = "Vine chance"
 
@@ -62,7 +62,7 @@ lore1 = "Tiles sown along the guide"
 
 [mutated.signature.herbalism.architect.third]
 name = "Planter Boxes"
-description = "Crops growing on dirt or farmland you placed since you logged in get an extra stage from each growth pulse, so raised beds and rooftop gardens grow faster than a field."
+description = "Crops growing on dirt or farmland you placed yourself get an extra stage from each growth pulse, so raised beds and rooftop gardens grow faster than a field."
 lore1 = "Extra stage chance per pulse"
 
 [mutated.signature.herbalism.brewing.third]
@@ -358,7 +358,7 @@ lore1 = "Golems answer from"
 
 [mutated.signature.herbalism.golemancy.second]
 name = "Shared Compost"
-description = "A Compost Cascade on a composter beside your Deposit Node composts the seeds and produce your golems delivered and puts bone meal in the node for each Harvester nearby."
+description = "A Compost Cascade on a composter beside your Deposit Node composts the seeds and produce your golems delivered and puts bone meal in the node for each Harvester nearby. It takes any compostable in the node, up to 64 at a time, crops you stored there included."
 lore1 = "Bone meal per Harvester"
 
 [mutated.signature.herbalism.golemancy.third]

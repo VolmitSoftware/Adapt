@@ -9,14 +9,17 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +28,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -56,13 +60,32 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
   }
 
   private boolean bind(PlayerRef player) {
+    ItemRef held = player.inventory().mainHand();
     ItemRef book = player.inventory().offHand();
-    if (getActiveLevel(player) <= 0 || GolemItems.runeOf(player.inventory().mainHand()).isEmpty() || book == null
-        || !BOOK.equals(book.type())) {
+    int level = getActiveLevel(player);
+    Optional<GolemRune> rune = GolemItems.runeOf(held);
+    if (level <= 0 || rune.isEmpty() || book == null || !BOOK.equals(book.type())) {
       return false;
+    }
+    String refusal = refusal(held, rune.get(), book, level);
+    if (refusal != null) {
+      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + "." + refusal).resolve(player));
+      fx(player.location().add(0, 1.2D, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.5F, 1.2F);
+      return true;
     }
     fire(player, null, player.location(), false);
     return true;
+  }
+
+  /** The message key suffix saying why this rune and book cannot bind at {@code level}, or null when they can. */
+  private @Nullable String refusal(ItemRef held, GolemRune rune, ItemRef book, int level) {
+    if (held.amount() != 1) {
+      return "one_rune";
+    }
+    if (rune.tier() >= GolemRuneType.MAX_TIER) {
+      return "max_tier";
+    }
+    return bookLevel(book) < byLevel(getConfig().bookLevelByLevel, level) ? "weak_book" : null;
   }
 
   @Override
@@ -71,8 +94,7 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
     ItemRef held = player.inventory().mainHand();
     ItemRef book = player.inventory().offHand();
     Optional<GolemRune> rune = GolemItems.runeOf(held);
-    if (rune.isEmpty() || book == null || !BOOK.equals(book.type()) || bookLevel(book) < byLevel(getConfig().bookLevelByLevel, use.level())
-        || rune.get().tier() >= GolemRuneType.MAX_TIER || held.amount() != 1) {
+    if (rune.isEmpty() || book == null || !BOOK.equals(book.type()) || refusal(held, rune.get(), book, use.level()) != null) {
       return Outcome.MISSED;
     }
     int tier = Math.min(GolemRuneType.MAX_TIER, rune.get().tier() + byLevel(getConfig().tiersByLevel, use.level()));

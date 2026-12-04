@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -13,10 +14,12 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.CompassPort;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -60,7 +63,12 @@ public final class SeekingTome extends PairAbility<SeekingTome.Config> {
   public void on(InventoryClickEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) <= 0 || !EnchantingPairKit.isBookClick(e) || !COMPASS.equals(e.currentItem().type())
-        || e.currentItem().amount() != 1 || home(e.cursor()) == null) {
+        || home(e.cursor()) == null) {
+      return;
+    }
+    if (e.currentItem().amount() != 1) {
+      e.setCancelled(true);
+      refuse(player, Text.key(PairMessages.signatureKey(getSlot()) + ".one_compass"));
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -116,6 +124,8 @@ public final class SeekingTome extends PairAbility<SeekingTome.Config> {
     }
     Loc found = player.world().locateNearestStructure(player.location(), Id.parse(parts[0]), getConfig().searchChunks, false);
     if (found == null) {
+      refuse(player, Text.key(PairMessages.signatureKey(getSlot()) + ".not_found")
+          .with("structure", Id.parse(parts[0]).path().replace('_', ' ')));
       return Outcome.MISSED;
     }
     int left = Integer.parseInt(parts[1]) - 1;
@@ -142,6 +152,11 @@ public final class SeekingTome extends PairAbility<SeekingTome.Config> {
         (FxEmitter fx) -> fx
             .particle(Particles.END_ROD, 6, 0, 0, 0, 0.3D, 0.02D));
     return Outcome.INSTANT;
+  }
+
+  private void refuse(PlayerRef player, Text reason) {
+    HudStatus.show(player, this, reason);
+    FxPresets.failFizzle(this, player);
   }
 
   /** The charge left as pips in the compass tooltip, where components are registered. */

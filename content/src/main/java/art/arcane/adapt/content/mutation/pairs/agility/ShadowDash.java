@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -56,6 +57,14 @@ public final class ShadowDash extends PairAbility<ShadowDash.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
     dashes.after(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(EntityPotionEffectEvent e) {
+    if (e.entity() instanceof PlayerRef player && INVISIBILITY.equals(e.modifiedType())
+        && (e.action() == EntityPotionEffectEvent.Action.REMOVED || e.action() == EntityPotionEffectEvent.Action.CLEARED)) {
+      used.remove(player.uuid());
+    }
   }
 
   private boolean watchesDash(PlayerRef player) {

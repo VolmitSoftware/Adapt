@@ -74,7 +74,7 @@ public final class ScoutGolem extends PairAbility<ScoutGolem.Config> {
         break;
       }
       MobRef body = golem.entity();
-      List<BlockRef> seen = KeenEyeScan.within(owner, body.location(), radius, getConfig().maxHighlights - found, (Id type) -> true);
+      List<BlockRef> seen = KeenEyeScan.within(body, body.location(), radius, getConfig().maxHighlights - found, (Id type) -> true);
       for (BlockRef block : seen) {
         KeenEyeScan.glimmer(this, owner, block,
             KeenEyeScan.isSpawner(block.type()) ? DiscoveryKeenEye.SPAWNER_COLOR : DiscoveryKeenEye.CHEST_COLOR, getConfig().glimmerTicks);

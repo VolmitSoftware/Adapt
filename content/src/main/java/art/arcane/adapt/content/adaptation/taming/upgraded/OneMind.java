@@ -259,7 +259,9 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   }
 
   private void command(PlayerRef p, LivingRef target) {
-    if (!pack.command(p, target, this::commandTuning)) {
+    TamePackCommand.Result result = pack.command(p, target, this::commandTuning);
+    if (result != TamePackCommand.Result.COMMANDED) {
+      result.explain(p);
       return;
     }
     cue(p, MutationCue.FIGHT);
@@ -273,7 +275,8 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     }
     TameRecall.Tuning tuning = new TameRecall.Tuning(BeastmastersWhistle.MATERIAL, getRecallRadius(level), MIN_RECALL_DISTANCE_SQUARED,
         getRecallCooldownTicks(level), getConfig().recallHungerCost, TameRecall.candidateLimit(RECALL_CANDIDATES), TameRecall.affectedLimit(1));
-    boolean pets = recall.recall(p, level, tuning);
+    TameRecall.Result result = recall.recall(p, level, tuning);
+    boolean pets = result == TameRecall.Result.RECALLED;
     int hunger = Math.max(0, getConfig().recallHungerCost);
     TameBonds.Bonds bonds = TameBonds.find(this);
     boolean mount = bonds != null && TameRecall.affords(this, p, hunger) && bonds.call(p);
@@ -284,6 +287,8 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     }
     if (pets || mount) {
       cue(p, MutationCue.BOON);
+    } else {
+      result.explain(p);
     }
   }
 

@@ -36,7 +36,6 @@ import art.arcane.adapt.content.adaptation.rift.RiftResist;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.platform.EngineFeature;
-import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -147,7 +146,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
 
   @Override
   public boolean usesManualTrigger(PlayerRef player) {
-    return player.gameMode() == GameMode.SURVIVAL && hasActiveAdaptation(player);
+    return player.gameMode().isSurvivalLike() && hasActiveAdaptation(player);
   }
 
   @Handle(priority = EventPriority.MONITOR)

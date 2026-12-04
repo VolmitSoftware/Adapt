@@ -40,7 +40,6 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
@@ -177,7 +176,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getLockRange(level), 0), 1);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 2);
-    v.addLore(TextFormat.GRAY + Text.key("adapt.ranged.heartseeker.lore3").resolve());
+    statLore(v, getMaxChainPasses(), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)

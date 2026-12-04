@@ -403,7 +403,7 @@ final class AdaptationGuiSupport {
   }
 
   /** The footer's Recipes item, opening the adaptation's recipes. */
-  private static GuiElement recipesElement(Runnable open) {
+  static GuiElement recipesElement(Runnable open) {
     return GuiTheme.element("recipes", RECIPE_BOOK, "gui", "navigation", "recipes")
         .setName(C.WHITE + AdaptLanguage.text(GuiMessages.PACK_RECIPES))
         .setRole(MenuRole.NAVIGATION)

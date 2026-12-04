@@ -83,6 +83,7 @@ class CraftingCompactorItemsTest {
 
     assertThat(bench.count(INGOT)).isEqualTo(63);
     assertThat(bench.count(BLOCK)).isZero();
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Nothing to compact"));
   }
 
   private void swap() {

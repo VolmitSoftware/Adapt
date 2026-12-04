@@ -10,11 +10,13 @@ import art.arcane.adapt.client.ui.kit.Tabs;
 import art.arcane.adapt.client.ui.kit.UiNode;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
+import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.MasterworkGroupView;
 import art.arcane.adapt.client.view.MasterworkState;
 import art.arcane.adapt.client.view.MasterworkView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
+import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import org.junit.jupiter.api.Test;
@@ -271,6 +273,25 @@ class MasterworkControlTest {
         fixture.click(fixture.find("pref:jump-sound"));
         assertEquals(List.of(new ClientFrame.SetPreference(PreferenceOwner.ADAPTATION, "agility-wall-jump", "jump-sound", "OFF")),
                 fixture.sent);
+    }
+
+    @Test
+    void aGroupPageShowsTheRecipesOfEveryMember() {
+        ScreenFixture fixture = leaps(Map.of());
+        RecipeView.Item feather = new RecipeView.Item(IconRef.item("minecraft:feather"), "", "item.minecraft.feather", 1, List.of());
+        fixture.state.acceptRecipes(List.of(
+                new RecipeView("agility-wall-jump", RecipeView.Kind.SHAPELESS, 1, "grip", 0, List.of(feather),
+                        new RecipeView.Item(IconRef.item("minecraft:tripwire_hook"), "Grip", "", 1, List.of())),
+                new RecipeView("agility-super-jump", RecipeView.Kind.SHAPELESS, 1, "spring", 0, List.of(feather, feather),
+                        new RecipeView.Item(IconRef.item("minecraft:leather_boots"), "Springs", "", 1, List.of()))));
+        AdaptationScreen page = fixture.open(new Route.Adaptation(LEAPS));
+        while (!fixture.shows("heading:recipes") && page.leaf() < page.leaves() - 1) {
+            fixture.click(fixture.find("leaf:next"));
+        }
+
+        assertTrue(fixture.shows("heading:recipes"));
+        long frames = fixture.find("recipes").children().stream().filter((UiNode child) -> child.kind().equals("recipe-frame")).count();
+        assertEquals(2, frames);
     }
 
     @Test

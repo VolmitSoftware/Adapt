@@ -19,6 +19,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TameRegeneration;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.PlayerPlacements;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -49,7 +51,8 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
   private static final String CHANNEL = "architect/kennel_yard";
   private static final Rgb HOME = Rgb.of(0xF3C98B);
   private static final int RING_TICKS = 30;
-  private final PlacedBlocks beds = new PlacedBlocks(4);
+  private static final int MOST_BEDS = 4;
+  private final PlayerPlacements beds = new PlayerPlacements("kennel-yard-beds", MOST_BEDS);
   private final Map<UUID, Set<UUID>> resting = new ConcurrentHashMap<>();
   private final Map<UUID, Long> healedAt = playerState();
 
@@ -76,9 +79,14 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
-    if (e.block().type().path().endsWith("_bed") && getActiveLevel(e.player()) > 0) {
+    if (isBed(e.block()) && getActiveLevel(e.player()) > 0) {
       beds.record(e.player(), e.block());
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    beds.forget(e.player().uuid());
   }
 
   @Override
@@ -104,7 +112,7 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
       healedAt.put(owner.uuid(), time);
     }
     boolean acted = false;
-    for (BlockRef bed : beds.recent(owner.uuid(), Long.MAX_VALUE)) {
+    for (BlockRef bed : beds.standing(owner, KennelYard::isBed)) {
       double radius = getConfig().radius;
       boolean ringed = false;
       boolean away = !bed.world().equals(owner.world()) || owner.location().distanceSquared(bed.center())
@@ -141,6 +149,10 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
       resting.put(owner.uuid(), now);
     }
     return acted ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  private static boolean isBed(BlockRef block) {
+    return block.type().path().endsWith("_bed");
   }
 
   @ConfigDescription("Pets sitting by a bed you placed heal while you are away and stand up with Speed.")

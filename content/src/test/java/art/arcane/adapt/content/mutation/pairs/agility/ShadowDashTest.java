@@ -5,6 +5,9 @@ import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
+import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,6 +70,26 @@ class ShadowDashTest {
     AgilityParents.leftClickAir(bench);
 
     assertThat(hunter.target()).isNotNull();
+  }
+
+  @Test
+  void theDashesComeBackWhenTheInvisibilityEnds() {
+    learn(1);
+    AgilityMob hunter = hunter(4.5D);
+    EffectInstance invisibility = EffectInstance.of(Id.minecraft("invisibility"), 600, 0);
+    bench.player.addEffect(invisibility);
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+    hunter.setTarget(bench.player);
+
+    bench.player.removeEffect(invisibility.type());
+    bench.adapt.post(new EntityPotionEffectEvent(bench.player, invisibility.type(), invisibility, null,
+        EntityPotionEffectEvent.Action.REMOVED, EntityPotionEffectEvent.Cause.EXPIRATION));
+    bench.player.addEffect(invisibility);
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+
+    assertThat(hunter.target()).isNull();
   }
 
   private AgilityMob hunter(double x) {

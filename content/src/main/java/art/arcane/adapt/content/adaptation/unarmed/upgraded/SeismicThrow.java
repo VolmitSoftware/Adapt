@@ -18,6 +18,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPreferences;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwave;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwaveClap;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -33,7 +34,7 @@ import java.util.Set;
 
 /**
  * Grapple and Shockwave Clap fused: a grabbed target is hurled as with Grapple, and where it lands it releases a
- * shockwave that damages and knocks back everything around it.
+ * shockwave that damages and knocks back everything around it. The clap itself does not survive, so its usage is not shown.
  */
 public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
   public static final Id ID = Id.adapt("unarmed/upgrade/seismic_throw");
@@ -54,6 +55,11 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     grab.forget(player.player());
+  }
+
+  @Override
+  public boolean showsUsageOf(Adaptation<?> original) {
+    return !original.getId().equals(UnarmedShockwaveClap.ID);
   }
 
   @Override

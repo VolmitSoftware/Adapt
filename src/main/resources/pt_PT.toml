@@ -3175,6 +3175,7 @@ lore1 = "Velocidade de deslize (blocos/s)"
 lore2 = "Tempo de recarga do deslize"
 lore3 = "Nível máximo: as criaturas por onde deslizas ficam mais lentas"
 lore = ["Velocidade de deslize (blocos/s)", "Tempo de recarga do deslize", "Nível máximo: as criaturas por onde deslizas ficam mais lentas"]
+hungry = "Demasiada fome"
 
 [adapt.agility.air_dash]
 masterwork = "A investida não gasta fome e fica pronta com qualquer salto, não só com um salto a correr."
@@ -3184,6 +3185,7 @@ description = "Investe em frente pelo ar com velocidade puramente horizontal."
 lore1 = "Velocidade da investida (blocos/s)"
 lore2 = "Cargas de investida no ar"
 lore = ["Velocidade da investida (blocos/s)", "Cargas de investida no ar"]
+hungry = "Demasiada fome"
 
 [adapt.agility.cat_reflexes]
 masterwork = "Também podes esquivar projéteis no ar, não só a correr."
@@ -3371,6 +3373,8 @@ lore = ["Os blocos que acabaste de colocar partem-se quase instantaneamente", "S
 usage = "Parte um bloco que colocaste nos últimos segundos"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "Segura um cortador de pedra na mão secundária"
+needs = "Leva um cortador de pedra"
 masterwork = "Também conta um cortador de pedra guardado numa caixa de shulker, saco ou mochila que leves contigo."
 usage = "Agachado, dá um soco no ar com a mão vazia"
 name = "Sábio do Cortador de Pedra"
@@ -3596,6 +3600,7 @@ item_name = "Escudo reforçado com Netherite"
 description = "Desbloqueia duas receitas de escudo; o nível 2 reforça um escudo até 1200 de durabilidade."
 lore1 = "O nível 2 confere 1.200 de durabilidade."
 lore = ["O nível 2 confere 1.200 de durabilidade."]
+needs_level = "Requer Artesão da Falange nível {level}"
 
 [adapt.blocking.interpose]
 masterwork = "Interpor não gasta fome e chega ao dobro da distância."
@@ -3633,6 +3638,9 @@ lore = ["Nota: a Escuridão impede quem a bebe de correr!"]
 [adapt.brewing.doses]
 left = "Aberta: restam {left}/{total} doses"
 opened = "Aberta: apenas doses"
+
+[adapt.brewing.stand]
+owner = "Dono: {owner}"
 
 [adapt.brewing.haste]
 masterwork = "A tua poção forte de Pressa mantém a duração toda da poção normal."
@@ -3968,6 +3976,8 @@ name = "Desconstrução"
 description = "Corta um item largado de volta em metade do seu material principal."
 lore1 = "A armadura tem de estar totalmente reparada"
 lore = ["A armadura tem de estar totalmente reparada"]
+filtered = "Categoria não permitida"
+nothing = "Nada para desmontar"
 
 [adapt.crafting.xp]
 name = "XP de fabrico"
@@ -3986,7 +3996,7 @@ description = "Fabrica couro a partir de carne podre"
 
 [adapt.crafting.backpacks]
 masterwork = "Clique direito de mão vazia abre a Mochila que vestes ou levas na barra rápida."
-usage = "Clique direito na mochila"
+usage = "Clique direito na mochila. Fabrica-a sozinha e vazia para mudar o modo de armazenamento"
 name = "As Mochilas de Boutilier"
 description = "Fabrica uma mochila que guarda pilhas inteiras e abre como um contentor próprio."
 lore1 = "Abre como um contentor próprio"
@@ -4065,8 +4075,8 @@ lore = ["Repara na grelha duas ferramentas iguais para manter os melhores encant
 name = "Fornecedor"
 description = "Fabricar ou cozinhar comida tem probabilidade de render porções bónus. Fica perto da fornalha para a comida cozinhada."
 lore1 = "probabilidade de porções de comida bónus"
-lore2 = "porções bónus por ativação"
-lore = ["probabilidade de porções de comida bónus", "porções bónus por ativação"]
+lore2 = "porções bónus de cada vez"
+lore = ["probabilidade de porções de comida bónus", "porções bónus de cada vez"]
 
 [adapt.discovery.armor]
 masterwork = "Sofrer um golpe reforça a Armadura do Mundo durante uns segundos."
@@ -4076,7 +4086,7 @@ lore1 = "Armadura Passiva"
 lore2 = "Baseada na dureza dos blocos próximos"
 lore3 = "Resistência da Armadura:"
 passive = "Armadura passiva, baseada na dureza dos blocos próximos"
-strength = "Resistência da armadura: +{strength}"
+strength = "Resistência da armadura: até +{strength}"
 lore = ["Armadura Passiva", "Baseada na dureza dos blocos próximos", "Resistência da Armadura:"]
 
 [adapt.discovery.unity]
@@ -4096,6 +4106,7 @@ lore0 = "Só com Pouca Vida, uma vez a Cada 15 Segundos"
 lore1 = "Redução de Dano"
 lore2 = "Níveis de Experiência Gastos"
 lore = ["Redução de Dano", "Níveis de Experiência Gastos", "Só com Pouca Vida, uma vez a Cada 15 Segundos"]
+needs = "Precisa de {levels} níveis"
 
 [adapt.discovery.villager]
 masterwork = "Os preços melhores já não custam níveis de experiência."
@@ -4105,6 +4116,7 @@ lore1 = "Melhores Preços Custam Níveis de Experiência"
 lore2 = "Probabilidade de Melhores Preços"
 lore3 = "Níveis de Experiência Gastos"
 lore = ["Melhores Preços Custam Níveis de Experiência", "Probabilidade de Melhores Preços", "Níveis de Experiência Gastos"]
+needs = "Precisa de {levels} níveis"
 
 [adapt.discovery.better_mending]
 masterwork = "Uma pressão que termina de reparar o item na mão gasta o resto do XP disponível na armadura com Remendo que vestes."
@@ -4206,7 +4218,8 @@ lore = ["Alcance da Linha de Visão", "Duração do Contorno"]
 name = "Retorno de Lápis-Lazúli"
 description = "Encantar numa mesa tem probabilidade de devolver o lápis-lazúli gasto, mais nos níveis altos."
 lore1 = "Probabilidade de devolver lápis-lazúli gasto, até ao teu nível e nunca mais do que o encantamento custa"
-lore = ["Probabilidade de devolver lápis-lazúli gasto, até ao teu nível e nunca mais do que o encantamento custa"]
+lore = ["Probabilidade de devolver lápis-lazúli gasto, até ao teu nível e nunca mais do que o encantamento custa", "Recarga do reembolso"]
+lore2 = "Recarga do reembolso"
 
 [adapt.enchanting.quick_enchant]
 masterwork = "Um livro com o mesmo encantamento ao mesmo nível sobe-o um nível, até ao máximo vanilla."
@@ -4225,7 +4238,8 @@ name = "Retorno de XP"
 description = "Os encantamentos feitos devolvem periodicamente um orbe de XP normal limitado."
 lore1 = "Os encantamentos em sobrevivência devolvem XP vanilla após um tempo de espera, nunca mais do que custaram"
 lore2 = "Máximo de Pontos de Experiência por Encantamento"
-lore = ["Os encantamentos em sobrevivência devolvem XP vanilla após um tempo de espera, nunca mais do que custaram", "Máximo de Pontos de Experiência por Encantamento"]
+lore = ["Os encantamentos em sobrevivência devolvem XP vanilla após um tempo de espera, nunca mais do que custaram", "Máximo de Pontos de Experiência por Encantamento", "Recarga da devolução"]
+lore3 = "Recarga da devolução"
 
 [adapt.enchanting.anvil_savant]
 name = "Sábio da Bigorna"
@@ -4320,6 +4334,8 @@ lore2 = "Custo em Níveis de Experiência"
 moved = "Encantamento Transferido"
 message = "+ {enchantment} {level} Encantamento Transferido"
 lore = ["Probabilidade de o Item da Direita Sobreviver", "Custo em Níveis de Experiência"]
+nothing_fits = "Nada no sacrifício serve"
+needs = "Precisa de {levels} níveis"
 
 [adapt.enchanting.echo_of_knowledge]
 masterwork = "Um livro encantado na mão secundária também carrega."
@@ -4403,6 +4419,7 @@ lore2 = "Aplica-se ao aterrar em terra, areia, cascalho, argila, lama ou areia d
 lore = ["Redução do Dano de Queda", "Aplica-se ao aterrar em terra, areia, cascalho, argila, lama ou areia das almas"]
 
 [adapt.excavation.earth_mover]
+hungry = "Demasiada fome"
 masterwork = "As ondas não gastam fome, e cada torrão do Atira-torrões que atinge um mob tira 2 segundos ao tempo de recarga."
 usage = "Agacha-te e faz clique direito no ar com uma pá."
 name = "Movedor de Terra"
@@ -4416,6 +4433,7 @@ lore6 = "Custo de Fome"
 lore = ["Raio da Onda", "Multiplicador de Dano da Pá", "Força de Repulsão", "Duração do Abrandamento", "Tempo de Recarga da Onda", "Custo de Fome"]
 
 [adapt.excavation.burrow]
+hungry = "Demasiada fome"
 masterwork = "As tocas não gastam fome, e saltar no fundo de um poço acabado de cavar devolve-te ao topo."
 usage = "Agacha-te e faz clique direito em terreno macio com uma pá."
 name = "Toca"
@@ -5579,7 +5597,7 @@ lore2 = "Blocos de distância a que vês o rasto"
 lore = ["Segundos que o rasto dura", "Blocos de distância a que vês o rasto", "Dano máximo depois de seguir o rasto", "Dano por gota de sangue seguida"]
 
 [adapt.hunter.snare_line]
-masterwork = "Um mob apanhado num laço também deixa um Trilho de Sangue."
+masterwork = "Um mob apanhado num laço também deixa um Trilho de Sangue. Requer Trilho de Sangue."
 usage = "Fabrica a armadilha com fio e ferro e depois faz clique direito no chão"
 name = "Linha de Laços"
 description = "As armadilhas do caçador imobilizam brevemente os mobs hostis que passam por elas. Os chefes, os guardiões e os guardiões anciãos são imunes."
@@ -5888,7 +5906,7 @@ hungry = "Demasiada fome para a lava"
 [adapt.nether.ghast_ward]
 masterwork = "As bolas de fogo dos blazes também são atenuadas, tal como os projéteis de ghast."
 name = "Proteção contra Ghasts"
-description = "Endurece contra explosões de ghast e a pressão à distância dos esqueletos wither."
+description = "Recebe menos dano das bolas de fogo de ghast e das explosões, e das flechas do raro esqueleto wither que usa arco."
 lore1 = "Redução de projéteis de Ghast"
 lore2 = "Redução de explosões"
 lore3 = "Redução das flechas de esqueletos Wither"
@@ -6022,6 +6040,7 @@ lore1 = "Raio de deteção de minérios"
 lore2 = "Da durabilidade máxima por exame"
 lore3 = "Tempo de recarga do exame"
 lore = ["Raio de deteção de minérios", "Da durabilidade máxima por exame", "Tempo de recarga do exame"]
+weak_pickaxe = "Precisa de uma picareta de ferro ou melhor"
 
 [adapt.pickaxe.tunnel_bore]
 masterwork = "Os minérios na face da perfuração partem-se com ela em vez de ficarem de pé como pilares."
@@ -6067,10 +6086,10 @@ lore = ["Cada bloco partido pode restaurar 1-2 de durabilidade", "Probabilidade 
 [adapt.pickaxe.gem_polish]
 name = "Polimento de troféus"
 description = "Minerar cabeças e crânios naturais, como a cabeça de dragão num navio do End, dá experiência."
-lore1 = "Minera cabeças, caveiras ou ovos de dragão naturais"
+lore1 = "Minera cabeças e caveiras naturais"
 lore2 = "Troféus colocados por jogadores não atribuem XP"
 lore3 = "Experiência por troféu"
-lore = ["Minera cabeças, caveiras ou ovos de dragão naturais", "Troféus colocados por jogadores não atribuem XP", "Experiência por troféu"]
+lore = ["Minera cabeças e caveiras naturais", "Troféus colocados por jogadores não atribuem XP", "Experiência por troféu"]
 
 [adapt.pickaxe.stone_skin]
 masterwork = "A pedra cortada pela Perfuradora de Túneis conta para as cargas, por isso um túnel perfurado endurece-te tão depressa como o escavas."
@@ -6189,8 +6208,8 @@ name = "Buscador de Corações"
 description = "A tua flecha curva pelo ar até uma criatura fixada, contornando obstáculos."
 lore1 = "Alcance de fixação em blocos"
 lore2 = "Tempo de Recarga do arco após um tiro perseguidor"
-lore3 = "As perfurações e os ressaltos encadeiam-se em mais alvos"
-lore = ["Alcance de fixação em blocos", "Tempo de recarga do arco após um disparo teleguiado", "A perfuração e os ricochetes encadeiam-se a mais alvos"]
+lore3 = "Máximo de alvos extra com Perfuração de Flechas e Virote de Ricochete"
+lore = ["Alcance de fixação em blocos", "Tempo de recarga do arco após um disparo teleguiado", "Máximo de alvos extra com Perfuração de Flechas e Virote de Ricochete"]
 
 [adapt.rift.remote_access]
 usage = "Agachar + clique esquerdo num contentor com a Chave Portal para o vincular; agachar + clique esquerdo no ar para desvincular."
@@ -6275,6 +6294,7 @@ lore1 = "Puxa uma pilha correspondente do teu baú do End"
 lore2 = "Reabastecimento automático de construção a partir do baú do ender"
 lore3 = "Guarda itens no teu baú do End"
 lore = ["Puxa uma pilha correspondente do teu baú do End", "Reabastecimento automático da construção a partir do baú do End", "Guarda itens no teu baú do End"]
+ender_chest_full = "Baú do End cheio"
 
 [adapt.rift.ender_taglock]
 masterwork = "Um alvo enviado aterra com Lentidão e Fraqueza breves."
@@ -6618,7 +6638,7 @@ wither = "Wither"
 exploring = "Exploração"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Segurar qualquer picareta deixa-te alcançar e minerar blocos {reach} blocos mais longe."
+masterwork_perk = "Segurar qualquer picareta deixa-te minerar blocos {reach} blocos mais longe."
 name = "Picareta"
 icon = "⛏"
 description = "Os anões são os mineiros, mas aprendi uma coisa ou duas no meu tempo. Sobe de nível minerando pedra e minérios com picaretas."
@@ -7075,6 +7095,9 @@ lore = ["Dano bónus em golpes de espada", "Duração do bónus", "Custo de dura
 lore4 = "Custo em níveis de XP"
 lore5 = "Tempo de recarga do ritual"
 lore3 = "Custo de durabilidade da espada"
+needs_levels = "Precisa de {levels} níveis"
+needs_durability = "Precisa de {durability} de durabilidade da espada"
+ready_in = "Pronto em {time}"
 
 [adapt.sword.crescent_guard]
 masterwork = "Cada morte com espada enquanto a guarda está ativa sobe a absorção um nível, até dois níveis acima do normal."
@@ -7140,6 +7163,9 @@ lore1 = "Raio de retorno"
 lore2 = "Tempo de Recarga do retorno"
 lore = ["Raio de retorno", "Tempo de Recarga do retorno"]
 lore_cost_hunger = "Custo de fome por retorno"
+hungry = "Demasiada fome"
+no_pet = "Nenhum animal para chamar"
+no_spot = "Nenhum sítio seguro"
 
 [adapt.taming.shared_pain]
 masterwork = "Quando os teus animais absorvem parte de um golpe, viram-se contra quem o deu."
@@ -7174,6 +7200,8 @@ description = "Marca um alvo com um brilho vermelho só para ti e ordena aos ani
 lore1 = "Alcance do comando"
 lore2 = "Duração do foco"
 lore = ["Alcance do comando", "Duração do foco"]
+bones = "Ossos insuficientes"
+no_pet = "Nenhum animal ao alcance"
 
 [adapt.taming.guardian_instinct]
 masterwork = "O animal que leva um disparo por ti vai depois atrás do atirador."
@@ -34730,7 +34758,7 @@ usage = "Clique esquerdo com Estacas de Nivelamento, uma Varinha de Giz traçada
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "Campo do pastor"
-description = "Colher uma colheita que cresceu sozinha alimenta os teus animais e os animais que alimentaste ao alcance do Crescimento Selvagem, um item da sua comida do teu inventário para cada: curam-se e pastam no lugar sem pisar, e nunca se reproduzem com isso."
+description = "Colher uma colheita madura alimenta os teus animais e os animais que alimentaste ao alcance do Crescimento Selvagem, um item da sua comida do teu inventário para cada: curam-se e pastam no lugar sem pisar, e nunca se reproduzem com isso."
 lore1 = "Animais alimentados por colheita"
 lore2 = "Cura por alimentação"
 lore3 = "Tempo de pastagem"
@@ -34861,6 +34889,8 @@ serrated = "Serrilhada"
 weighted = "Pesada"
 keen = "Afiada"
 usage = "Clique direito com uma espada na mão secundária"
+no_sword = "Precisa de uma espada na mão secundária"
+ritual_running = "Ritual da Pedra de Afiar ativo"
 
 [adapt.upgrade.axes.timberfall]
 usage = "Agacha-te e parte um tronco com um machado"
@@ -34973,6 +35003,10 @@ lore2 = "Largura do Muro"
 lore3 = "Duração do Muro"
 lore4 = "Recarga do Muro"
 usage = "Agacha-te atrás de um escudo levantado, fica quieto até ao sinal de pronto e depois deixa de te agachar. Clique direito na parede para recuperar o escudo"
+not_ready = "Muralha não está pronta"
+worn = "Escudo demasiado gasto"
+reserve = "Reserva do escudo atingida"
+no_room = "Sem espaço para a muralha"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "Ergue o escudo durante um salto em corrida"
@@ -35113,6 +35147,10 @@ lore5 = "Maior Queda Amortecida"
 name = "Gancho"
 usage = "Clique direito num bloco para te puxares, clique direito outra vez para largar"
 usage_held = "Mantém usar num bloco para balançar, larga para soltar"
+out_of_reach = "Fora de alcance"
+blocked = "Corda bloqueada"
+protected = "Protegido"
+no_charges = "Sem cargas"
 
 [adapt.upgrade.kinetics.comet]
 name = "Cometa"
@@ -35126,6 +35164,7 @@ lore6 = "Raio Extra da Onda de Choque Titã"
 lore7 = "Redução do Dano de Queda de Bolso"
 lore8 = "Queda necessária (blocos)"
 usage = "No chão, agacha-te + troca de mãos: olha para cima para Titã, para baixo para Bolso, em frente para normal"
+ready_in = "Pronto em {time}"
 
 [adapt.upgrade.kinetics.lancer]
 name = "Lanceiro"
@@ -35282,6 +35321,7 @@ worn = "Picareta gasta"
 protected = "Parada em terreno protegido"
 usage = "Clique direito em pedra para colocar, depois segura a picareta; agacha-te + clique direito alterna a queda de pedra"
 hold_pickaxe = "Segura a picareta quando detonar"
+put_away = "Picareta guardada"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "Cada escavação com pá em terreno mole talha um plano; agacha-te ao cavar para abrir um poço em vez disso; agacha-te + clique direito no chão com uma pá para golpear"
@@ -35474,7 +35514,7 @@ other = "{pages} páginas preenchidas"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Mão Arcana"
-description = "Move, divide e aplica encantamentos à mão sem bigorna, e passa um para um livro numa mó em vez da Recuperação na Mó."
+description = "Move, divide e aplica encantamentos à mão sem bigorna, e passa um para um livro numa mó. Desliga a Recuperação na Mó."
 lore1 = "Máximo de Níveis de Encantamento Totais"
 lore2 = "Níveis de Experiência por Movimento"
 lore3 = "Níveis de Experiência por Divisão"
@@ -35494,7 +35534,7 @@ lore3 = "Tempo de Recarga do Novo Sorteio"
 [adapt.upgrade.enchanting.soulforged]
 usage = "Agachar + clique direito numa bigorna com o item para o ligar; agachar + clique esquerdo numa mesa de encantamentos para o ascender"
 name = "Forjado na Alma"
-description = "O equipamento ligado sobrevive à morte, cresce à medida que ganhas XP, liberta-se de maldições e ascende além do máximo."
+description = "Um item ligado sobrevive à morte, cresce à medida que ganhas XP, liberta-se das suas maldições e pode ascender um encantamento que fez crescer até ao máximo. Os livros encantados deixam de carregar com XP e a mó deixa de retirar maldições."
 lore1 = "Níveis de Experiência a Manter na Morte"
 lore2 = "Carga por Ponto de Experiência"
 lore3 = "Tempo de Recarga do Novo Vínculo"
@@ -36385,12 +36425,14 @@ lore1 = "Probabilidade de devolução"
 name = "Fundidor de Grelha"
 description = "Ferro, ouro e cobre em bruto fundem-se em lingotes na tua grelha de fabrico, queimando um pouco de carvão do teu inventário. No nível 3 a Fundição Automática pode acrescentar um lingote."
 lore1 = "Minério em bruto por carvão"
+no_fuel = "Requer carvão ou carvão vegetal"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "Cópia de Molde"
 description = "Fabrica um Molde do pedreiro (do Gancho Celeste do Arquiteto) com papel para copiar a sua forma e rotação, para que um amigo o construa com os seus próprios blocos."
 lore1 = "Cópias por fabrico"
 lore2 = "Folhas de papel por cópia"
+paper = "Requer {count} de papel"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "Empenagem de Obra-Prima"
@@ -36586,7 +36628,7 @@ condition = "Custa níveis de XP; um fabrico de cada vez"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Oficina Andante"
-description = "Abre uma estação guardada no baú de casa de um dos teus golems enquanto o golem está a menos de 96 blocos dele, sem a fome das Bancadas Portáteis. Primeiro uma mesa de trabalho, cortadores de pedra, teares e mesas de cartografia a partir do nível 2, bigornas e mós no nível 3."
+description = "Abre uma estação guardada no baú de casa de um dos teus golems enquanto o golem está a menos de 96 blocos dele, sem a fome das Bancadas Portáteis. Primeiro uma mesa de trabalho, cortadores de pedra, teares e mesas de cartografia a partir do nível 2, bigornas e mós no nível 3. Abre a estação de nível mais alto do baú."
 lore1 = "Tipos de estação que abre"
 usage = "Agacha-te + clique direito de mão vazia no teu golem"
 
@@ -36697,6 +36739,8 @@ description = "Um fragmento de cerâmica pressionado em argila na mesa faz uma c
 lore1 = "Argila por cópia"
 lore2 = "Cópias por dia"
 condition = "Argila extra do teu inventário; limite diário; um fabrico de cada vez"
+none_left = "Sem cópias hoje"
+clay = "Requer {count} de argila"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "Pancada de Parede"
@@ -37087,12 +37131,12 @@ lore1 = "Distância do Piscar"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "Ponte corrida"
-description = "À velocidade máxima da Esteira, sair de uma beira a correr coloca um caminho de vidro fumado sob cada passo. Cada painel racha e desaparece alguns segundos depois de passares."
+description = "À velocidade máxima da Esteira, sair de uma beira a correr sem saltar coloca um caminho de vidro fumado sob cada passo (blocos de fundação em servidores com mods). Cada peça racha e desaparece alguns segundos depois de passares."
 lore1 = "Painéis por Ponte"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "Apoio de bolso"
-description = "Um bloco da tua barra rápida fica ao teu lado no ar para o Corredor dos Céus se agarrar, e volta ao teu inventário quando expira."
+description = "Um bloco sólido completo da tua barra rápida fica ao teu lado no ar para o Corredor dos Céus se agarrar, e volta ao teu inventário quando expira. Em servidores com mods aparece antes um bloco de fundação e o teu bloco fica onde está."
 lore1 = "Apoios por Tempo no Ar"
 lore2 = "Espera depois de Aterrar"
 usage = "Agacha-te no ar sem nenhuma parede ao alcance"
@@ -37244,7 +37288,7 @@ lore1 = "Blocos Escavados por Deslize"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "Corredor das dunas"
-description = "A corrida da Esteira acumula mais depressa em areia, gravilha, caminhos de terra e lama, e as aterragens aí são amortecidas enquanto corres. Praias e desertos tornam-se o teu terreno mais rápido."
+description = "A corrida da Esteira acumula mais depressa em solo mole (areia, gravilha, terra, relva, argila, lama, neve e areia das almas), e as aterragens aí são amortecidas enquanto corres."
 lore1 = "Impulso de Corrida em Solo Macio"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "Duração da Cegueira"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "Investida demolidora"
-description = "Uma investida aérea com uma picareta na mão principal esmaga a pedra no caminho e continua. Cada bloco parte-se como a tua picareta o partiria e gasta a picareta."
+description = "Uma investida aérea com uma picareta na mão principal parte 1, 2 ou 3 blocos no caminho nos níveis 1, 2 e 3 e continua. Cada bloco parte-se como a tua picareta o partiria e gasta a picareta."
 lore1 = "Blocos Partidos por Investida"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "Tempo de Permanência por Peça"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "Ração do corredor"
-description = "Pão, bolachas, tarte, guisados, sopas e comida dourada comidos em plena corrida mantêm-te a correr e devolvem-te a passada com uma curta rajada de Velocidade."
+description = "Pão, bolachas, tarte de abóbora, guisados, sopas, cenouras douradas e maçãs douradas comidos em plena corrida mantêm-te a correr e devolvem-te a passada com uma curta rajada de Velocidade."
 lore1 = "Duração do Impulso de Velocidade"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "Agacha-te no ar junto à água"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "Pontapé de tinta"
-description = "Um salto de recuperação depois de um golpe recebido na água impulsiona-te com mais força e deixa uma nuvem de tinta atrás de ti, cegando o que te perseguia."
+description = "Saltar na água logo a seguir a um golpe, do fundo ou a nadar, impulsiona-te com mais força e deixa uma nuvem de tinta atrás de ti, cegando o que te perseguia."
 lore1 = "Força de Lançamento Extra"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "Velocidade ao Levantar"
 name = "Trela de giz"
 description = "Os teus animais de pé dentro de um círculo de Linha de Giz que desenhaste ficam lá dentro e vão atrás dos hostis que cruzam a linha."
 lore1 = "Círculo Mais Largo, Blocos de Diâmetro"
+usage = "Mantém a Varinha de Giz com o teu círculo na barra rápida ou na mão secundária"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "Argamassa tintada"
@@ -38097,6 +38142,7 @@ lore2 = "Tempo de Recarga Extra do Lançamento"
 name = "Engarrafar a seiva"
 description = "Cortar troncos com uma garrafa vazia na mão secundária enche-a lentamente de seiva. Quando está cheia torna-se uma poção de Absorção Engarrafada."
 lore1 = "Troncos por Frasco"
+progress = "Seiva {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "Mistura fendida"
@@ -38110,6 +38156,7 @@ description = "Um Esmagamento do Solo com Machado faz os teus golems próximos g
 lore1 = "Máximo de Golems"
 lore2 = "Alcance dos Golems em Blocos"
 lore3 = "Parte do Teu Esmagamento"
+usage = "Salta e mantém-te agachado até aterrares, a segurar um machado"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "Carrinho de excesso"
@@ -38330,7 +38377,7 @@ lore2 = "Guardiões Enviados"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "Golem médico"
-description = "Um golem Guardião com poções arremessáveis no baú de casa atira-te cura quando ficas com pouca vida e poções nocivas ao que está a combater."
+description = "Um golem Guardião com poções arremessáveis no baú de casa atira-te cura quando ficas com pouca vida e poções nocivas ao que está a combater. Atira-te Cura ou Regeneração, e Dano, Veneno, Lentidão ou Fraqueza aos inimigos."
 lore1 = "Alcance do Lançamento em Blocos"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "Clique direito num animal com o Cajado do Artífice"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "Sentinela silenciosa"
-description = "Os golems Guardiões ficam invisíveis e silenciosos até um mob te visar. Então um aparece atrás dele, e o seu primeiro golpe acerta com parte do teu Assassinar."
+description = "Os golems Guardiões ficam invisíveis e silenciosos até um mob te visar. Então um aparece atrás dele, e o seu primeiro golpe acerta com parte do teu Assassinar. O bónus precisa de Assassinar aprendido."
 lore1 = "Parte do Bónus de Dano da Emboscada"
 lore2 = "Espera antes de Se Esconder Outra Vez"
 
@@ -38425,7 +38472,7 @@ lore2 = "Parte do Ritmo da Aura"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "Mãos verdes"
-description = "Os teus golems ceifeiros levam a tua Aura de Crescimento enquanto trabalham. A partir do nível 2, as sementes acima de 64 de um tipo no baú de casa viram farinha de ossos no compostor."
+description = "Os teus golems ceifeiros levam a tua Aura de Crescimento enquanto trabalham. A partir do nível 2, as sementes acima de 64 de um tipo no baú de casa viram farinha de ossos no compostor. A aura precisa de Aura de Crescimento aprendida."
 lore1 = "Parte da tua Aura de Crescimento"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "Raio de Atração em Blocos"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "Golem batedor"
-description = "Um golem que te segue contorna os baús e geradores à sua volta, como faz o Olho Atento. No nível 3 espera junto ao primeiro baú que encontra até chegares."
+description = "Um golem que te segue contorna os baús e geradores à sua volta, como faz o Olho Atento. No nível 3 espera junto ao primeiro baú que encontra até chegares. Só destaca o que consegue ver de onde está."
 lore1 = "Raio de Busca em Blocos"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "Clique direito no teu golem de cobre em forma de Bolso"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "Golem escavador"
-description = "Um golem demolidor com uma pá no baú de casa escava o terreno macio à volta de cada bloco que parte, como o Tuneleiro se espalha, e sorteia descobertas do Caçador de Tesouros em areia e gravilha."
+description = "Um golem demolidor com uma pá no baú de casa escava o terreno macio à volta de cada bloco que parte, como o Tuneleiro se espalha, e sorteia descobertas do Caçador de Tesouros em areia e gravilha. As descobertas precisam de Caçador de Tesouros aprendido."
 lore1 = "Blocos Macios Escavados por Quebra"
 lore2 = "Parte da Tua Hipótese de Tesouro"
 
@@ -38500,7 +38547,7 @@ lore1 = "Parte da Tua Hipótese de Troféu"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "Golem desmanchador"
-description = "Um golem coletor com uma tesoura no baú de casa desmonta as ferramentas e armaduras danificadas que apanha, como faz a Desconstrução, e entrega os materiais em casa."
+description = "Um golem coletor com uma tesoura no baú de casa desmonta as ferramentas e armaduras danificadas que apanha, como faz a Desconstrução, e entrega os materiais em casa. Apenas equipamento de ferro, ouro, cobre, cota de malha, diamante e netherite."
 lore1 = "Itens Desmontados por Minuto"
 lore2 = "Parte dos Materiais Devolvida"
 
@@ -38519,7 +38566,7 @@ usage = "Agacha-te + clique direito de mão vazia no teu golem demolidor"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "Golem de bancada"
-description = "Um golem classificador a trabalhar ao lado de uma mesa de trabalho aplica o Compactador ao seu baú de casa: as pilhas cheias de um item suportado tornam-se blocos."
+description = "Um golem classificador a trabalhar ao lado de uma mesa de trabalho aplica o Compactador ao seu baú de casa: as pilhas cheias de um item suportado tornam-se blocos. Funciona com lingotes, pepitas, minério bruto, diamantes, esmeraldas, lápis-lazúli, redstone, carvão, trigo, bolas de slime, farinha de osso e algas secas enquanto o baú tiver espaço para os blocos."
 lore1 = "Pilhas Compactadas por Tarefa"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "Suportes por Golem"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "Runa preparada"
-description = "Infunde uma poção num dos teus golems. O golem mantém esse efeito enquanto está perto de ti."
+description = "Infunde uma poção num dos teus golems. O golem mantém esse efeito enquanto está perto de ti. Funciona com Rapidez, Força, Regeneração, Resistência ao fogo, Respiração aquática, Invisibilidade, Visão noturna, Salto, Queda lenta e Mestre tartaruga."
 lore1 = "Preparações por Golem"
 lore2 = "Nível do Efeito"
 usage = "Agacha-te + dá uma poção ao golem"
+unbrewable = "Os golems não conseguem manter essa poção"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "Estantes de essência"
-description = "Um golem coletor com essência perto da tua mesa de encantamentos conta como estantes. Os coletores guardam essência a partir do nível 2 do Núcleo de Coletor."
+description = "Um golem coletor com essência perto da tua mesa de encantamentos conta como estantes. Os coletores guardam essência a partir do nível 2 do Núcleo de Coletor. Os orbes levados pelo Coletor de orbes não dão essência."
 lore1 = "Pontos de Essência por Estante"
 lore2 = "Máximo de Estantes Acrescentadas"
 
@@ -38549,12 +38597,15 @@ lore2 = "Máximo de Estantes Acrescentadas"
 name = "Runas ligadas a livros"
 description = "Sobe uma runa de golem um nível com um livro encantado. O livro é gasto."
 lore1 = "Níveis Ganhos"
-lore2 = "Nível Mais Baixo de Encantamento no Livro"
+lore2 = "Nível de encantamento do livro necessário"
 usage = "Agacha-te + usa uma runa de golem com um livro encantado na mão secundária"
+one_rune = "Uma runa de cada vez"
+max_tier = "A runa está no seu nível máximo"
+weak_book = "Encantamento do livro demasiado fraco"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "Coletor de orbes"
-description = "Os golems coletores também apanham orbes de experiência e entregam-te a experiência quando te aproximas."
+description = "Os golems coletores também apanham orbes de experiência e entregam-te a experiência quando te aproximas. Os orbes levados assim não dão essência."
 lore1 = "Alcance dos Orbes em Blocos"
 lore2 = "Máximo de Pontos de Experiência Guardados"
 
@@ -38566,7 +38617,7 @@ lore2 = "Máximo de Tempo Acumulado"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "Depósito do vazio"
-description = "Um golem cujo baú de casa é um baú do End entrega o que leva no teu próprio baú do End."
+description = "Um golem cujo baú de casa é um baú do End entrega o que leva no teu próprio baú do End. Só entregam tantos golems quantos indicados, sempre os mesmos; os restantes guardam a carga."
 lore1 = "Golems que Entregam"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "Pedra de afiar do golem"
 description = "Os golems de cobre em casa com uma mó ao alcance afiam as espadas do baú de casa, como faz o Ritual da Pedra de Afiar, por isso as tuas lâminas de reserva estão prontas quando as pegas."
 lore1 = "Fica Afiada Durante"
 lore2 = "Tempo por Espada"
+lore3 = "Dano extra por golpe"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "Golem corredor"
@@ -38710,7 +38762,7 @@ lore1 = "Probabilidade de um Osso Suportar o Desgaste"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "Guarda Rebitada"
-description = "Quando um golpe bloqueado custaria durabilidade ao escudo, pode antes gastar-se uma tábua, pepita de ferro ou lingote do teu inventário, como numa reparação de fabrico. Num escudo de Obra-Prima, cada item gasto também restaura alguma durabilidade."
+description = "Quando um golpe bloqueado custaria durabilidade ao escudo, pode antes gastar-se uma tábua, pepita de ferro ou lingote do teu inventário, como numa reparação de fabrico. Num escudo de Obra-Prima, cada item gasto também restaura alguma durabilidade. Com Grande Artesão, os escudos que fabricas podem sair Obra-Prima."
 lore1 = "Probabilidade de um Material Suportar o Desgaste"
 lore2 = "Durabilidade Reparada num Escudo Obra-Prima"
 
@@ -39743,7 +39795,7 @@ lore1 = "Tempo Extra de Lentidão e Fraqueza"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "Pincelada Nua"
-description = "Podes escovar areia e gravilha suspeitas de mão vazia, mais depressa do que com uma escova, e a probabilidade de descoberta rara do Arqueólogo aumenta."
+description = "Podes escovar areia e gravilha suspeitas de mão vazia, mais depressa do que com uma escova, e a probabilidade de descoberta rara do Arqueólogo aumenta. A descoberta própria do bloco é substituída por uma recompensa do Arqueólogo."
 lore1 = "Velocidade de Escovagem"
 lore2 = "Probabilidade de Achado Raro"
 usage = "Clique direito de mão vazia em areia ou gravilha suspeita"
@@ -39903,6 +39955,8 @@ name = "Tomo Buscador"
 description = "Um livro de tesouro como Remendo, Passos Gélidos ou Velocidade das Almas transforma uma bússola num indicador da estrutura mais próxima que tem esse encantamento."
 lore1 = "Usos da Bússola por Livro"
 usage = "Clica com o livro numa bússola e depois usa a bússola"
+one_compass = "Uma bússola de cada vez"
+not_found = "Nenhum {structure} por perto"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Mesa Verdejante"
@@ -40559,7 +40613,7 @@ lore2 = "Ritmo de carga do livro"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Passagem de vegetação"
-description = "A Floração de Esporos também desgasta os blocos que colocaste por perto: a pedra arredondada e os tijolos de pedra ganham musgo, e as trepadeiras pendem por baixo deles. Só mudam os blocos que colocaste desde que entraste."
+description = "A Floração de Esporos também desgasta os blocos que colocaste por perto: a pedra arredondada e os tijolos de pedra ganham musgo, e as trepadeiras pendem por baixo deles. Só as tuas colocações mudam."
 lore1 = "Alcance da erosão"
 lore2 = "Probabilidade de vinha"
 
@@ -40571,7 +40625,7 @@ usage = "Desenha uma guia com uma Varinha de Giz (Linha de Giz do Arquiteto), ma
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "Floreiras"
-description = "As colheitas a crescer em terra ou terra cultivada que colocaste desde que entraste recebem uma fase extra de cada pulso de crescimento, por isso canteiros elevados e jardins no telhado crescem mais depressa do que um campo."
+description = "As colheitas a crescer em terra ou terra cultivada que colocaste tu recebem uma fase extra de cada pulso de crescimento, por isso canteiros elevados e jardins no telhado crescem mais depressa do que um campo."
 lore1 = "Probabilidade de estádio extra por pulso"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -40870,7 +40924,7 @@ lore1 = "Os golems respondem a partir de"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "Composto partilhado"
-description = "Uma Cascata de Composto num compostor ao lado do teu Nó de Depósito faz composto com as sementes e a produção que os teus golems entregaram e põe farinha de ossos no nó por cada ceifeiro próximo."
+description = "Uma Cascata de Composto num compostor ao lado do teu Nó de Depósito faz composto com as sementes e a produção que os teus golems entregaram e põe farinha de ossos no nó por cada ceifeiro próximo. Leva qualquer coisa compostável do nó, até 64 de cada vez, incluindo colheitas que guardaste lá."
 lore1 = "Farinha de ossos por Ceifeiro"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -41036,7 +41090,7 @@ lore2 = "Tempo de sorte depois de um golpe"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "Foco afiado"
-description = "O aumento do Predador Supremo passa do limite com uma arma de Obra-Prima na mão, um passo por cada parte de durabilidade de Obra-Prima que ela tem."
+description = "O aumento do Predador Supremo passa do limite com uma arma de Obra-Prima na mão, um passo por cada parte de durabilidade de Obra-Prima que ela tem. Armas de diamante e netherite dão passos; o ferro só no nível máximo; madeira, pedra e ouro nunca."
 lore1 = "Durabilidade de obra-prima por degrau"
 lore2 = "Máximo de acumulações extra"
 
@@ -42617,7 +42671,7 @@ usage = "Agacha-te + clique esquerdo na água com uma Chave Portal, a olhar para
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Carga Remota"
-description = "Vincula um dos teus golems com uma Chave Portal do Relicário e depois abre a sua carga de qualquer ponto do seu mundo enquanto estiver carregado. Vincular substitui a ligação da Chave Portal."
+description = "Vincula um dos teus golems com uma Chave Portal do Relicário e depois abre a sua carga de qualquer ponto do seu mundo enquanto estiver carregado. Vincular substitui a ligação da Chave Portal. A Chave de Portal vem de Acesso Remoto."
 lore1 = "Golems ligados ao mesmo tempo"
 title = "Carga do Golem"
 usage = "Agacha-te + clique direito num golem com uma Chave Portal."
@@ -42924,6 +42978,9 @@ lore1 = "Maior vida máxima teletransportada"
 name = "Cesto do Ender"
 description = "Quando o teu inventário está cheio, as tuas capturas vão para o teu baú do ender em vez da água: peixe no nível 1, também tesouro no nível 2, todas as capturas no nível 3."
 lore1 = "Capturas enviadas para o teu baú do ender"
+tier_fish = "Peixes"
+tier_treasure = "Peixes, tesouros"
+tier_all = "Todas as capturas"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "Águas Lamacentas"
@@ -43359,8 +43416,9 @@ lore2 = "Máximo de itens por puxão"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Apanha de Transbordo"
-description = "Quando o teu inventário está cheio, Apanhar Itens envia o que agarra para o teu golem coletor mais próximo, que o leva para casa."
+description = "Quando o teu inventário está cheio, Apanhar Itens envia o que agarra para o teu golem coletor mais próximo, que o leva para casa. Só enquanto estás agachado: os itens caem aos pés do golem, e um coletor a trabalhar leva-os para casa."
 lore1 = "Alcance do golem Coletor (blocos)"
+usage = "Agacha-te com o inventário cheio"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Apanha de Lava"
@@ -43919,6 +43977,8 @@ description = "Afia os teus animais durante dez minutos, como o Ritual da Pedra 
 lore1 = "Dano da dentada"
 lore2 = "Custo em níveis de experiência"
 usage = "Agacha-te + clique direito numa mó com um osso."
+no_pet = "Nenhum animal por perto"
+levels = "Precisa de {levels} níveis"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "Rações dos Animais"
@@ -44742,7 +44802,7 @@ lore1 = "Dano do eco"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "Horas de Sossego"
-description = "Enquanto fazes Meditação, o tempo de recarga partilhado pelo Rebobinar, Retorno Instantâneo e Guarda da Ampulheta corre mais depressa. Descansar entre lutas volta a dar corda ao relógio."
+description = "Enquanto fazes Meditação, o tempo de recarga de salvamento da Guarda da Ampulheta ou da Segunda Oportunidade corre mais depressa. Descansar entre lutas volta a dar corda ao relógio."
 lore1 = "Vezes mais rápido"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "Obra-prima {level}/{required}"
 ready = "Obra-prima pronta"
 mutated = "Mutada"
 announce = "{player} concluiu a obra-prima de {skill}"
+
+[adapt.crafting.refusal]
+one_at_a_time = "Um de cada vez"
+nothing_to_compact = "Nada para compactar"
+not_ready = "Não está pronto"
+levels = "Requer {levels} níveis"
+too_hungry = "Demasiada fome"

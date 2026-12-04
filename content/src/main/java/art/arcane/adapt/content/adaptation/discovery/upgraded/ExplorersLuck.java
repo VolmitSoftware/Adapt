@@ -16,6 +16,8 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
@@ -38,6 +40,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -58,6 +61,12 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("filled_map"));
     setInterval(600);
+  }
+
+  @Override
+  protected List<PlayerPreference<?>> upgradePreferences() {
+    return List.of(CommonPreferences.ENABLED, DiscoveryRelicAppraiser.CONFIRM, DiscoveryRelicAppraiser.DISCS,
+        DiscoveryRelicAppraiser.HEADS, DiscoveryRelicAppraiser.TRIMS, DiscoveryRelicAppraiser.SHERDS);
   }
 
   @Override
@@ -163,7 +172,14 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     ItemRef hand = player.inventory().mainHand();
     UUID id = player.uuid();
     if (hand.isEmpty() || !DiscoveryRelicAppraiser.isAppraisable(hand) || RelicAppraisal.isAppraised(hand)
-        || !appraiseCooldowns.isReady(id, APPRAISE_COOLDOWN_MILLIS)) {
+        || !appraiseCooldowns.isReady(id, APPRAISE_COOLDOWN_MILLIS)
+        || !preferenceEnabled(player, DiscoveryRelicAppraiser.kindPreference(hand.type()))) {
+      return;
+    }
+    if (preferenceEnabled(player, DiscoveryRelicAppraiser.CONFIRM) && !confirm(player, "appraise", hand)) {
+      if (e != null) {
+        e.setCancelled(true);
+      }
       return;
     }
     appraiseCooldowns.mark(id);

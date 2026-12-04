@@ -29,8 +29,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Excavation leading Agility, third ability: Earth Mover aimed at the ground under your own feet throws you up and
- * forward like a Super Jump. Soft Fall covers the landing on soft ground. The wave still goes out around you, since
- * the ability rides Earth Mover's gesture rather than replacing it.
+ * forward like a Super Jump. Soft Fall covers the landing on soft ground. A heave takes the click, so Burrow and
+ * Landshaper's slam leave it alone.
  */
 public final class GroundHeave extends PairAbility<GroundHeave.Config> {
   private static final double GRAVITY = 0.08D;
@@ -47,19 +47,19 @@ public final class GroundHeave extends PairAbility<GroundHeave.Config> {
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (Launches.clicked(e)) {
-      heave(e.player(), e.clickedBlock());
+    if (Launches.clicked(e) && heave(e.player(), e.clickedBlock())) {
+      e.setCancelled(true);
     }
   }
 
-  private void heave(PlayerRef player, @Nullable BlockRef clicked) {
+  private boolean heave(PlayerRef player, @Nullable BlockRef clicked) {
     if (getActiveLevel(player) <= 0 || player.location().pitch() < getConfig().minPitch || !player.isOnGround()) {
-      return;
+      return false;
     }
     if (clicked != null && (clicked.x() != player.location().blockX() || clicked.z() != player.location().blockZ())) {
-      return;
+      return false;
     }
-    fire(player, null, player.location(), false);
+    return fire(player, null, player.location(), false);
   }
 
   @Override

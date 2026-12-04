@@ -6,9 +6,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
-import art.arcane.adapt.platform.event.inventory.InventoryAction;
-import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
-import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
@@ -19,8 +16,8 @@ import java.util.UUID;
 
 /**
  * Keeps {@link Brews} stamps: a finished brew is stamped with the stand owner, a lingering cloud with its potion's
- * brewer, and a drink of your own brew is remembered. A stamped potion put back into a stand loses its stamp, so it
- * still matches the stand's custom recipes, and the brew that finishes stamps it again.
+ * brewer, and a drink of your own brew is remembered. The stamp is a {@link art.arcane.adapt.api.item.BrewMarks brew
+ * mark}, so a stamped potion still matches the stand's custom recipes.
  */
 public final class BrewStamp {
   @Handle(priority = EventPriority.MONITOR)
@@ -71,27 +68,5 @@ public final class BrewStamp {
     if (!e.isCancelled() && Brews.brewedBy(e.item(), e.player())) {
       Brews.drank(e.player(), Brews.effects(e.item()));
     }
-  }
-
-  @Handle(priority = EventPriority.LOWEST)
-  public void on(InventoryClickEvent e) {
-    if (e.isCancelled() || e.viewKind() != InventoryKind.BREWING) {
-      return;
-    }
-    if (e.clickedKind() == InventoryKind.BREWING && e.rawSlot() < BrewingStandRef.BOTTLE_SLOTS
-        && marked(e.cursor())) {
-      ItemRef cursor = e.cursor().copy();
-      Brews.unstamp(cursor);
-      e.setCursor(cursor);
-    } else if (e.clickedKind() == InventoryKind.PLAYER && e.action() == InventoryAction.MOVE_TO_OTHER_INVENTORY
-        && marked(e.currentItem())) {
-      ItemRef moved = e.currentItem().copy();
-      Brews.unstamp(moved);
-      e.setCurrentItem(moved);
-    }
-  }
-
-  private static boolean marked(ItemRef item) {
-    return Brews.brewer(item) != null || (!item.isEmpty() && item.data().has(FleetfootDraught.FOOTWORK));
   }
 }

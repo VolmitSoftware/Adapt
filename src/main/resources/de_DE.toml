@@ -3175,6 +3175,7 @@ lore2 = "Abklingzeit des Gleitens"
 lore3 = "Maximale Stufe: Kreaturen, durch die du hindurchgleitest, werden verlangsamt"
 lore = ["Gleitgeschwindigkeit (Blöcke/Sek.)", "Abklingzeit des Gleitens", "Maximale Stufe: Kreaturen, durch die du hindurchgleitest, werden verlangsamt"]
 masterwork = "Rutschen kostet keinen Hunger, und eine gelungene Abrolllandung setzt die Abklingzeit des Rutschens zurück."
+hungry = "Zu hungrig"
 
 [adapt.agility.air_dash]
 usage = "Linksklick in die Luft nach einem Sprintsprung"
@@ -3184,6 +3185,7 @@ lore1 = "Dash-Geschwindigkeit (Blöcke/Sek.)"
 lore2 = "Dash-Ladungen in der Luft"
 lore = ["Dash-Geschwindigkeit (Blöcke/Sek.)", "Dash-Ladungen in der Luft"]
 masterwork = "Dashes kosten keinen Hunger und lassen sich aus jedem Sprung auslösen, nicht nur aus einem Sprintsprung."
+hungry = "Zu hungrig"
 
 [adapt.agility.cat_reflexes]
 name = "Katzenreflexe"
@@ -3371,6 +3373,8 @@ masterwork = "Radierst du eine frische Platzierung, verschwinden auch deine angr
 usage = "Einen Block abbauen, den du in den letzten Sekunden platziert hast"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "Halte eine Steinsäge in der Zweithand"
+needs = "Trage eine Steinsäge bei dir"
 usage = "Mit leerer Hand schleichend in die Luft schlagen"
 name = "Steinsägen-Meister"
 description = "Öffne überall eine Steinsäge, solange du eine dabeihast."
@@ -3596,6 +3600,7 @@ item_name = "Netherit-verstärkter Schild"
 description = "Schalte zwei Schildrezepte frei; Stufe 2 verstärkt einen Schild auf 1.200 Haltbarkeit."
 lore1 = "Stufe 2 ergibt 1.200 Haltbarkeit."
 lore = ["Stufe 2 ergibt 1.200 Haltbarkeit."]
+needs_level = "Braucht Phalanx-Schmied Stufe {level}"
 
 [adapt.blocking.interpose]
 usage = "Neben einem verwundeten Verbündeten schleichen und blocken"
@@ -3633,6 +3638,9 @@ masterwork = "Ein selbst gebrauter Dunkelheits-Wurftrank verdunkelt dich nicht m
 [adapt.brewing.doses]
 left = "Geöffnet: {left}/{total} Schlucke übrig"
 opened = "Geöffnet: nur Dosen"
+
+[adapt.brewing.stand]
+owner = "Besitzer: {owner}"
 
 [adapt.brewing.haste]
 name = "Abgefüllte Eile"
@@ -3968,6 +3976,8 @@ description = "Schneide einen fallengelassenen Gegenstand in die Hälfte seines 
 lore1 = "Rüstung muss vollständig repariert sein"
 lore = ["Rüstung muss vollständig repariert sein"]
 masterwork = "Ein Schnitt zerlegt auch jeden verwertbaren Drop im Umkreis von 2 Blöcken, mit gleichem Ertrag und gleicher Scherenabnutzung pro Gegenstand."
+filtered = "Kategorie nicht erlaubt"
+nothing = "Nichts zu zerlegen"
 
 [adapt.crafting.xp]
 name = "Herstellungs-XP"
@@ -3985,7 +3995,7 @@ name = "Herstellbares Leder"
 description = "Stelle Leder aus verrottetem Fleisch her"
 
 [adapt.crafting.backpacks]
-usage = "Rechtsklick auf den Rucksack"
+usage = "Rechtsklick auf den Rucksack. Leer und allein herstellen, um den Speichermodus zu wechseln"
 name = "Boutiliers Rucksäcke"
 description = "Stelle einen Rucksack her, der ganze Stapel lagert und sich als eigener Behälter öffnet."
 lore1 = "Öffnet sich als eigener Behälter"
@@ -4065,8 +4075,8 @@ masterwork = "Kombinierst du zwei Meisterwerk-Werkzeuge, bleibt der bessere ihre
 name = "Proviantmeister"
 description = "Das Herstellen oder Kochen von Nahrung hat eine Chance auf Bonusportionen. Bleib für gekochte Nahrung in der Nähe des Ofens."
 lore1 = "Chance auf Bonus-Essensportionen"
-lore2 = "Bonusportionen pro Auslösung"
-lore = ["Chance auf Bonus-Essensportionen", "Bonusportionen pro Auslösung"]
+lore2 = "Bonusportionen jedes Mal"
+lore = ["Chance auf Bonus-Essensportionen", "Bonusportionen jedes Mal"]
 
 [adapt.discovery.armor]
 name = "Weltrüstung"
@@ -4075,7 +4085,7 @@ lore1 = "Passive Rüstung"
 lore2 = "Basiert auf der Härte nahegelegener Blöcke"
 lore3 = "Rüstungsstärke:"
 passive = "Passive Rüstung, basierend auf der Härte nahegelegener Blöcke"
-strength = "Rüstungsstärke: +{strength}"
+strength = "Rüstungsstärke: bis zu +{strength}"
 lore = ["Passive Rüstung", "Basiert auf der Härte nahegelegener Blöcke", "Rüstungsstärke:"]
 masterwork = "Ein erlittener Treffer verstärkt die Weltrüstung für ein paar Sekunden."
 
@@ -4096,6 +4106,7 @@ lore1 = "Schadensminderung"
 lore2 = "Ausgegebene Erfahrungsstufen"
 lore = ["Schadensminderung", "Ausgegebene Erfahrungsstufen", "Nur bei wenig Gesundheit, einmal alle 15 Sekunden"]
 masterwork = "Rettet sie dich, verlieren Mobs in der Nähe, die dich anvisieren, deine Spur."
+needs = "Braucht {levels} Stufen"
 
 [adapt.discovery.villager]
 name = "Dorfbewohner-Anziehung"
@@ -4105,6 +4116,7 @@ lore2 = "Chance auf bessere Preise"
 lore3 = "Ausgegebene Erfahrungsstufen"
 lore = ["Bessere Preise kosten Erfahrungsstufen", "Chance auf bessere Preise", "Ausgegebene Erfahrungsstufen"]
 masterwork = "Die besseren Preise kosten keine Erfahrungsstufen mehr."
+needs = "Braucht {levels} Stufen"
 
 [adapt.discovery.better_mending]
 usage = "Schleichen + Linksklick mit einem Gegenstand mit Reparatur in der Hand"
@@ -4206,7 +4218,8 @@ masterwork = "Truhen und Spawner werden rundum und durch Wände angezeigt, nicht
 name = "Lapislazuli-Rückgabe"
 description = "Verzaubern am Tisch hat eine Chance, ausgegebenen Lapislazuli zu erstatten, auf höheren Stufen mehr."
 lore1 = "Chance auf Rückgabe verbrauchten Lapislazulis, bis zu deiner Stufe und höchstens den Kosten der Verzauberung"
-lore = ["Chance auf Rückgabe verbrauchten Lapislazulis, bis zu deiner Stufe und höchstens den Kosten der Verzauberung"]
+lore = ["Chance auf Rückgabe verbrauchten Lapislazulis, bis zu deiner Stufe und höchstens den Kosten der Verzauberung", "Abklingzeit der Rückgabe"]
+lore2 = "Abklingzeit der Rückgabe"
 
 [adapt.enchanting.quick_enchant]
 usage = "Ein verzaubertes Buch auf einen Gegenstand klicken"
@@ -4225,7 +4238,8 @@ name = "XP-Rückgabe"
 description = "Ausgeführte Verzauberungen geben regelmäßig eine begrenzte normale Erfahrungskugel zurück."
 lore1 = "Verzauberungen im Überlebensmodus geben nach einer Abklingzeit Vanilla-XP zurück, nie mehr als sie gekostet haben"
 lore2 = "Max. Erfahrungspunkte pro Verzauberung"
-lore = ["Verzauberungen im Überlebensmodus geben nach einer Abklingzeit Vanilla-XP zurück, nie mehr als sie gekostet haben", "Max. Erfahrungspunkte pro Verzauberung"]
+lore = ["Verzauberungen im Überlebensmodus geben nach einer Abklingzeit Vanilla-XP zurück, nie mehr als sie gekostet haben", "Max. Erfahrungspunkte pro Verzauberung", "Abklingzeit der Rückgabe"]
+lore3 = "Abklingzeit der Rückgabe"
 
 [adapt.enchanting.anvil_savant]
 name = "Amboss-Meister"
@@ -4320,6 +4334,8 @@ moved = "Verzauberung übertragen"
 message = "+ {enchantment} {level} Verzauberung übertragen"
 lore = ["Überlebenschance des rechten Gegenstands", "Kosten in Erfahrungsstufen"]
 masterwork = "Ein Rechtsklick überträgt jede kompatible Verzauberung und zahlt die EP-Kosten für jede einzeln."
+nothing_fits = "Nichts auf dem Opfergegenstand passt"
+needs = "Braucht {levels} Stufen"
 
 [adapt.enchanting.echo_of_knowledge]
 usage = "Das Buch halten, während du Erfahrung sammelst"
@@ -4403,6 +4419,7 @@ lore = ["Fallschadensreduzierung", "Gilt bei der Landung auf Erde, Sand, Kies, T
 masterwork = "Federt es eine Landung aus ausreichender Höhe ab, werden feindliche Mobs in der Nähe zurückgeschleudert und verlangsamt."
 
 [adapt.excavation.earth_mover]
+hungry = "Zu hungrig"
 usage = "Schleichen und mit einer Schaufel in die Luft rechtsklicken."
 name = "Erdbeweger"
 description = "Sendet eine Erdwelle, die feindselige Mobs verletzt, zurückstößt und verlangsamt. Der Schaden wächst mit deiner Schaufel, und jede Welle kostet Hunger."
@@ -4416,6 +4433,7 @@ lore = ["Wellenradius", "Schaufelschaden-Multiplikator", "Rückstoßkraft", "Ver
 masterwork = "Wellen kosten keinen Hunger, und jeder Erdbrocken, der einen Mob trifft, verkürzt die Abklingzeit um 2 Sekunden."
 
 [adapt.excavation.burrow]
+hungry = "Zu hungrig"
 usage = "Schleichen und mit einer Schaufel auf weichen Boden rechtsklicken."
 name = "Eingraben"
 description = "Gräbt dich schnell senkrecht durch weichen Boden nach unten und stoppt vor Gefahren. Kostet Hunger und Werkzeughaltbarkeit."
@@ -5586,7 +5604,7 @@ item = "Schlinge des Jägers"
 lore1 = "Sekunden, die Kreaturen festgehalten werden"
 lore2 = "Auslösungen pro Schlinge"
 lore = ["Sekunden, die Kreaturen festgehalten werden", "Auslösungen pro Schlinge"]
-masterwork = "Ein gefangener Mob hinterlässt zudem eine Blutspur."
+masterwork = "Ein gefangener Mob hinterlässt zudem eine Blutspur. Benötigt Blutspur."
 needs = "Braucht Schlingenfalle oder Pirschfährte"
 
 [adapt.gui.common]
@@ -5887,7 +5905,7 @@ hungry = "Zu hungrig für Lava"
 
 [adapt.nether.ghast_ward]
 name = "Ghastschutz"
-description = "Härte dich gegen Ghastexplosionen und Fernangriffe von Witherskeletten ab."
+description = "Nimm weniger Schaden durch Ghast-Feuerbälle und Explosionen sowie durch Pfeile des seltenen Witherskeletts mit Bogen."
 lore1 = "Verringerung von Ghast-Geschossen"
 lore2 = "Explosionsverringerung"
 lore3 = "Verringerung durch Witherskelett-Pfeile"
@@ -6022,6 +6040,7 @@ lore2 = "Der maximalen Haltbarkeit pro Scan"
 lore3 = "Scan-Abklingzeit"
 lore = ["Erz-Scanradius", "Der maximalen Haltbarkeit pro Scan", "Scan-Abklingzeit"]
 masterwork = "Scans finden auch antiken Schutt und Mod-Erze, nicht nur die Vanilla-Liste."
+weak_pickaxe = "Braucht eine Eisen- oder bessere Spitzhacke"
 
 [adapt.pickaxe.tunnel_bore]
 usage = "Schleichen und Stein abbauen"
@@ -6067,10 +6086,10 @@ lore = ["Jeder abgebaute Block kann 1-2 Haltbarkeit wiederherstellen", "Reparatu
 [adapt.pickaxe.gem_polish]
 name = "Trophäenpolitur"
 description = "Das Abbauen natürlicher Köpfe und Schädel, etwa des Drachenkopfs auf einem Endschiff, gewährt Erfahrung."
-lore1 = "Baue natürliche Köpfe, Schädel oder Dracheneier ab"
+lore1 = "Baue natürliche Köpfe und Schädel ab"
 lore2 = "Von Spielern platzierte Trophäen gewähren keine XP"
 lore3 = "Erfahrung pro Trophäe"
-lore = ["Baue natürliche Köpfe, Schädel oder Dracheneier ab", "Von Spielern platzierte Trophäen gewähren keine XP", "Erfahrung pro Trophäe"]
+lore = ["Baue natürliche Köpfe und Schädel ab", "Von Spielern platzierte Trophäen gewähren keine XP", "Erfahrung pro Trophäe"]
 
 [adapt.pickaxe.stone_skin]
 name = "Steinhaut"
@@ -6188,8 +6207,8 @@ name = "Herzsucher"
 description = "Dein Pfeil fliegt im Bogen zu einer erfassten Kreatur und weicht dabei Hindernissen aus."
 lore1 = "Erfassungsreichweite in Blöcken"
 lore2 = "Bogen-Abklingzeit nach einem Suchschuss"
-lore3 = "Durchbohrungen und Abpraller springen auf weitere Ziele über"
-lore = ["Erfassungsreichweite in Blöcken", "Bogen-Abklingzeit nach einem Suchschuss", "Durchschuss und Abpraller springen auf weitere Ziele über"]
+lore3 = "Meiste zusätzliche Ziele durch Pfeildurchbohrung und Abprallbolzen"
+lore = ["Erfassungsreichweite in Blöcken", "Bogen-Abklingzeit nach einem Suchschuss", "Meiste zusätzliche Ziele durch Pfeildurchbohrung und Abprallbolzen"]
 masterwork = "Ein suchender Pfeil, der sein Ziel tötet, fliegt weiter zum nächsten anderen Feind."
 
 [adapt.rift.remote_access]
@@ -6275,6 +6294,7 @@ lore2 = "Automatisches Auffüllen beim Bauen aus der Endertruhe"
 lore3 = "Lagert Gegenstände in deiner Endertruhe ein"
 lore = ["Zieht einen passenden Stapel aus deiner Endertruhe", "Automatisches Auffüllen beim Bauen aus der Endertruhe", "Lagert Gegenstände in deiner Endertruhe ein"]
 masterwork = "Wirfst du schleichend einen Gegenstand ab, werden alle Stapel davon aus deinem Inventar eingelagert."
+ender_chest_full = "Endertruhe voll"
 
 [adapt.rift.ender_taglock]
 usage = "Schleichen + Linksklick mit einer Enderperle auf ein Ziel zum Markieren, dann werfen."
@@ -6624,7 +6644,7 @@ description = "Zwerge sind die Bergleute, aber ich habe in meiner Zeit auch eini
 quip = "Die Zwerge wären stolz. Meistens."
 unlock_quip_1 = "Fels und Stein, bis ins Gebein"
 unlock_quip_2 = "Gut, dass du weitergegraben hast"
-masterwork_perk = "Mit einer beliebigen Spitzhacke erreichst und baust du Blöcke {reach} Blöcke weiter entfernt ab."
+masterwork_perk = "Mit einer beliebigen Spitzhacke baust du Blöcke {reach} Blöcke weiter entfernt ab."
 
 [adapt.skill.pickaxe.group]
 mining = "Abbau"
@@ -7075,6 +7095,9 @@ masterwork = "Das Ritual kostet keine Erfahrungsstufen und keine Schwerthaltbark
 lore4 = "EP-Stufenkosten"
 lore5 = "Ritual-Abklingzeit"
 lore3 = "Schwert-Haltbarkeitskosten"
+needs_levels = "Braucht {levels} Stufen"
+needs_durability = "Braucht {durability} Schwerthaltbarkeit"
+ready_in = "Bereit in {time}"
 
 [adapt.sword.crescent_guard]
 name = "Halbmondwache"
@@ -7140,6 +7163,9 @@ lore2 = "Rückruf-Abklingzeit"
 lore = ["Rückrufradius", "Rückruf-Abklingzeit"]
 lore_cost_hunger = "Hungerkosten pro Rückruf"
 masterwork = "Rückrufe kosten keinen Hunger, und die Abklingzeit ist halbiert."
+hungry = "Zu hungrig"
+no_pet = "Kein Haustier zum Rufen"
+no_spot = "Kein sicherer Platz"
 
 [adapt.taming.shared_pain]
 name = "Geteilter Schmerz"
@@ -7174,6 +7200,8 @@ lore1 = "Befehlsreichweite"
 lore2 = "Fokusdauer"
 lore = ["Befehlsreichweite", "Fokusdauer"]
 masterwork = "Befehle verbrauchen keinen Knochen mehr, und der Fokus-Buff ist eine Stufe stärker."
+bones = "Nicht genug Knochen"
+no_pet = "Kein Haustier in Reichweite"
 
 [adapt.taming.guardian_instinct]
 name = "Beschützerinstinkt"
@@ -34730,7 +34758,7 @@ usage = "Linksklick mit Planierpflöcken, einem entworfenen Kreidestab und einer
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "Feld des Hirten"
-description = "Eine von selbst gewachsene Pflanze zu ernten füttert deine Haustiere und die Tiere, die du in der Reichweite von Wildwuchs gefüttert hast, mit je einem Stück ihres Futters aus deinem Inventar: Sie heilen und grasen an Ort und Stelle, ohne zu zertrampeln, und vermehren sich nie dadurch."
+description = "Eine reife Pflanze zu ernten füttert deine Haustiere und die Tiere, die du in der Reichweite von Wildwuchs gefüttert hast, mit je einem Stück ihres Futters aus deinem Inventar: Sie heilen und grasen an Ort und Stelle, ohne zu zertrampeln, und vermehren sich nie dadurch."
 lore1 = "Gefütterte Tiere pro Ernte"
 lore2 = "Heilung pro Fütterung"
 lore3 = "Grasedauer"
@@ -34861,6 +34889,8 @@ serrated = "Gezahnt"
 weighted = "Beschwert"
 keen = "Scharf"
 usage = "Rechtsklick mit einem Schwert in der Zweithand"
+no_sword = "Braucht ein Schwert in der Zweithand"
+ritual_running = "Schleifstein-Ritual läuft"
 
 [adapt.upgrade.axes.timberfall]
 usage = "Schleichen und mit einer Axt einen Stamm abbauen"
@@ -34973,6 +35003,10 @@ lore2 = "Mauerbreite"
 lore3 = "Mauerdauer"
 lore4 = "Mauer-Abklingzeit"
 usage = "Hinter einem erhobenen Schild schleichen, still halten bis zum Bereit-Signal, dann Schleichen loslassen. Rechtsklick auf die Mauer, um deinen Schild zurückzunehmen"
+not_ready = "Mauer nicht bereit"
+worn = "Schild zu abgenutzt"
+reserve = "Schildreserve erreicht"
+no_room = "Kein Platz für die Mauer"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "Während eines Sprintsprungs den Schild heben"
@@ -35113,6 +35147,10 @@ lore5 = "Höchster abgerollter Sturz"
 name = "Enterleine"
 usage = "Rechtsklick auf einen Block zum Heranziehen, erneut Rechtsklick zum Loslassen"
 usage_held = "Benutzen auf einem Block halten zum Schwingen, loslassen zum Lösen"
+out_of_reach = "Außer Reichweite"
+blocked = "Leine blockiert"
+protected = "Geschützt"
+no_charges = "Keine Ladungen"
 
 [adapt.upgrade.kinetics.comet]
 name = "Komet"
@@ -35126,6 +35164,7 @@ lore6 = "Zusätzlicher Schockwellenradius als Titan"
 lore7 = "Verringerter Fallschaden als Taschenform"
 lore8 = "Nötige Fallhöhe (Blöcke)"
 usage = "Am Boden Schleichen + Hände tauschen: nach oben blicken für Titan, nach unten für Tasche, geradeaus für normal"
+ready_in = "Bereit in {time}"
 
 [adapt.upgrade.kinetics.lancer]
 name = "Lanzenreiter"
@@ -35282,6 +35321,7 @@ worn = "Spitzhacke abgenutzt"
 protected = "An geschütztem Boden gestoppt"
 usage = "Rechtsklick auf Stein zum Setzen, dann deine Spitzhacke halten; Schleichen + Rechtsklick schaltet Steindrops um"
 hold_pickaxe = "Halte deine Spitzhacke, wenn sie zündet"
+put_away = "Spitzhacke weggesteckt"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "Jedes Graben in weichem Boden mit der Schaufel ebnet eine Fläche; beim Graben schleichen, um stattdessen einen Schacht zu senken; Schleichen + Rechtsklick mit einer Schaufel auf den Boden zum Stampfen"
@@ -35474,7 +35514,7 @@ other = "{pages} Seiten beschrieben"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Arkane Hand"
-description = "Verschiebe, teile und lege Verzauberungen von Hand ohne Amboss an, und ziehe an einem Schleifstein eine auf ein Buch statt Schleifstein-Rückgewinnung."
+description = "Verschiebe, teile und lege Verzauberungen von Hand ohne Amboss an, und ziehe an einem Schleifstein eine auf ein Buch. Schaltet Schleifstein-Rückgewinnung ab."
 lore1 = "Höchste Gesamtstufe der Verzauberungen"
 lore2 = "Erfahrungsstufen pro Verschieben"
 lore3 = "Erfahrungsstufen pro Teilen"
@@ -35494,7 +35534,7 @@ lore3 = "Neuwurf-Abklingzeit"
 [adapt.upgrade.enchanting.soulforged]
 usage = "Schleichen + Rechtsklick auf einen Amboss mit dem Gegenstand zum Verbinden; Schleichen + Linksklick auf einen Zaubertisch zum Aufsteigen"
 name = "Seelengeschmiedet"
-description = "Gebundene Ausrüstung übersteht den Tod, wächst mit deiner Erfahrung, wirft Flüche ab und steigt über ihr Maximum hinaus."
+description = "Ein gebundener Gegenstand übersteht den Tod, wächst mit deiner Erfahrung, wirft seine Flüche ab und kann eine Verzauberung aufsteigen lassen, die er bis zum Maximum gesteigert hat. Verzauberte Bücher laden sich nicht mehr mit Erfahrung auf, und der Schleifstein entfernt keine Flüche mehr."
 lore1 = "Erfahrungsstufen, die beim Tod bleiben"
 lore2 = "Ladung pro Erfahrungspunkt"
 lore3 = "Abklingzeit für Neuverbindung"
@@ -36385,12 +36425,14 @@ lore1 = "Erstattungschance"
 name = "Gitterschmelzer"
 description = "Roheisen, Rohgold und Rohkupfer schmelzen in deinem Herstellungsfeld zu Barren und verbrennen dabei etwas Kohle aus deinem Inventar. Auf Stufe 3 kann Automatisches Schmelzen einen Barren hinzufügen."
 lore1 = "Rohes Erz pro Kohle"
+no_fuel = "Braucht Kohle oder Holzkohle"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "Schablonenkopie"
 description = "Stelle eine Steinmetz-Schablone (aus Himmelshaken von Architekt) mit Papier her, um Form und Drehung zu kopieren, damit ein Freund sie mit eigenen Blöcken bauen kann."
 lore1 = "Kopien pro Herstellung"
 lore2 = "Blatt Papier pro Kopie"
+paper = "Braucht {count} Papier"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "Meisterliche Befiederung"
@@ -36586,7 +36628,7 @@ condition = "Kostet EP-Stufen; eine Herstellung nach der anderen"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Wandelnde Werkstatt"
-description = "Öffne einen Arbeitsblock aus der Heimtruhe eines deiner Golems, solange der Golem innerhalb von 96 Blöcken davon ist, ohne Hunger von Tragbare Tische. Zuerst eine Werkbank, ab Stufe 2 Steinsägen, Webstühle und Kartentische, auf Stufe 3 Ambosse und Schleifsteine."
+description = "Öffne einen Arbeitsblock aus der Heimtruhe eines deiner Golems, solange der Golem innerhalb von 96 Blöcken davon ist, ohne Hunger von Tragbare Tische. Zuerst eine Werkbank, ab Stufe 2 Steinsägen, Webstühle und Kartentische, auf Stufe 3 Ambosse und Schleifsteine. Er öffnet den Arbeitsblock der höchsten Stufe in der Truhe."
 lore1 = "Geöffnete Werkstationsarten"
 usage = "Schleichen + Rechtsklick mit leerer Hand auf deinen Golem"
 
@@ -36697,6 +36739,8 @@ description = "Eine am Tisch in Ton gepresste Töpferscherbe erzeugt eine Kopie 
 lore1 = "Ton pro Kopie"
 lore2 = "Kopien pro Tag"
 condition = "Zusätzlicher Ton aus deinem Inventar; Tageslimit; eine Herstellung nach der anderen"
+none_left = "Heute keine Kopien mehr"
+clay = "Braucht {count} Ton"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "Wandpflanz-Schlag"
@@ -37087,12 +37131,12 @@ lore1 = "Blinzelstrecke"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "Laufbrücke"
-description = "Mit dem Höchsttempo von Windschatten legt ein Lauf über eine Kante unter jedem Schritt einen Pfad aus getöntem Glas. Jede Scheibe zerspringt einige Sekunden, nachdem du vorbei bist."
+description = "Mit dem Höchsttempo von Windschatten legt ein Lauf über eine Kante, ohne zu springen, unter jedem Schritt einen Pfad aus getöntem Glas (auf Modded-Servern Fundamentblöcke). Jedes Stück zerspringt einige Sekunden, nachdem du vorbei bist."
 lore1 = "Scheiben pro Brücke"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "Taschengriff"
-description = "Ein Block aus deiner Schnellleiste setzt sich neben dir in die Luft, damit Himmelsläufer sich daran festhalten kann, und kehrt nach Ablauf in dein Inventar zurück."
+description = "Ein voller fester Block aus deiner Schnellleiste setzt sich neben dir in die Luft, damit Himmelsläufer sich daran festhalten kann, und kehrt nach Ablauf in dein Inventar zurück. Auf Modded-Servern erscheint stattdessen ein Fundamentblock und dein Block bleibt, wo er ist."
 lore1 = "Griffe pro Luftphase"
 lore2 = "Wartezeit nach der Landung"
 usage = "In der Luft schleichen, ohne Wand in Reichweite"
@@ -37244,7 +37288,7 @@ lore1 = "Gegrabene Blöcke pro Rutsche"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "Dünenläufer"
-description = "Der Lauf von Windschatten baut sich auf Sand, Kies, Trampelpfaden und Schlamm schneller auf, und Landungen dort werden beim Sprinten abgefedert. Strände und Wüsten werden zu deinem schnellsten Boden."
+description = "Der Lauf von Windschatten baut sich auf weichem Boden (Sand, Kies, Erde, Gras, Ton, Schlamm, Schnee und Seelensand) schneller auf, und Landungen dort werden beim Sprinten abgefedert."
 lore1 = "Lauftempo-Schub auf weichem Boden"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "Blindheitsdauer"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "Durchbruchs-Dash"
-description = "Ein Luft-Dash mit einer Spitzhacke in der Haupthand zertrümmert den Stein auf seinem Weg und fliegt weiter. Jeder Block bricht, wie deine Spitzhacke ihn brechen würde, und nutzt die Spitzhacke ab."
+description = "Ein Luft-Dash mit einer Spitzhacke in der Haupthand bricht auf Stufe 1, 2 und 3 jeweils 1, 2 oder 3 Blöcke auf seinem Weg und fliegt weiter. Jeder Block bricht, wie deine Spitzhacke ihn brechen würde, und nutzt die Spitzhacke ab."
 lore1 = "Zerstörte Blöcke pro Dash"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "Verweildauer pro Teil"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "Läuferration"
-description = "Brot, Kekse, Kuchen, Eintöpfe, Suppen und goldene Nahrung, im vollen Sprint gegessen, halten dich im Sprint und geben dir deinen Schritt mit einem kurzen Schub Schnelligkeit zurück."
+description = "Brot, Kekse, Kürbiskuchen, Eintöpfe, Suppen, goldene Karotten und goldene Äpfel, im vollen Sprint gegessen, halten dich im Sprint und geben dir deinen Schritt mit einem kurzen Schub Schnelligkeit zurück."
 lore1 = "Dauer des Temposchubs"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "In der Luft neben Wasser schleichen"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "Tintentritt"
-description = "Ein Erholungssprung nach einem Treffer im Wasser stößt sich härter ab und hinterlässt eine Tintenwolke, die deinen Verfolger blendet."
+description = "Springst du direkt nach einem Treffer im Wasser, vom Grund oder schwimmend, stößt du dich härter ab und hinterlässt eine Tintenwolke, die deinen Verfolger blendet."
 lore1 = "Zusätzliche Startstärke"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "Tempo beim Aufstehen"
 name = "Kreideleine"
 description = "Deine stehenden Haustiere in einem von dir gezeichneten Kreidelinie-Kreis bleiben darin und greifen Feinde an, die die Linie überqueren."
 lore1 = "Breitester Kreis, Blöcke im Durchmesser"
+usage = "Behalte den Kreidestab mit deinem Kreis in der Schnellleiste oder Zweithand"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "Getönter Mörtel"
@@ -38097,6 +38142,7 @@ lore2 = "Zusätzliche Wurf-Abklingzeit"
 name = "Saftabfüllung"
 description = "Stämme mit einer leeren Flasche in der Zweithand zu hacken füllt sie langsam mit Harz. Ist sie voll, wird sie zu einem Trank Abgefüllte Absorption."
 lore1 = "Stämme pro Flasche"
+progress = "Saft {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "Zerfetztes Gebräu"
@@ -38110,6 +38156,7 @@ description = "Ein Axt-Bodenschlag lässt deine Golems in der Nähe mit dir auf 
 lore1 = "Höchstzahl Golems"
 lore2 = "Golemreichweite in Blöcken"
 lore3 = "Anteil deines Schlags"
+usage = "Springen, dann mit einer Axt in der Hand schleichen, bis du landest"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "Überlaufkarren"
@@ -38330,7 +38377,7 @@ lore2 = "Entsandte Wächter"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "Sanitäter-Golem"
-description = "Ein Wächter-Golem mit Wurftränken in seiner Heimtruhe wirft dir Heilung zu, wenn du tief sinkst, und schädliche Gebräue auf das, was er bekämpft."
+description = "Ein Wächter-Golem mit Wurftränken in seiner Heimtruhe wirft dir Heilung zu, wenn du tief sinkst, und schädliche Gebräue auf das, was er bekämpft. Er wirft dir Heilung oder Regeneration zu und Schaden, Gift, Langsamkeit oder Schwäche auf Feinde."
 lore1 = "Wurfreichweite in Blöcken"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "Mit dem Stab des Artefaktschmieds auf ein Haustier rechtsklicken"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "Stiller Posten"
-description = "Wächter-Golems bleiben unsichtbar und lautlos, bis ein Mob dich anvisiert. Dann erscheint einer hinter ihm, und sein erster Treffer landet mit einem Teil deines Meuchelns."
+description = "Wächter-Golems bleiben unsichtbar und lautlos, bis ein Mob dich anvisiert. Dann erscheint einer hinter ihm, und sein erster Treffer landet mit einem Teil deines Meuchelns. Der Bonus braucht gelerntes Meucheln."
 lore1 = "Anteil des Hinterhalt-Schadensbonus"
 lore2 = "Wartezeit vor dem erneuten Verstecken"
 
@@ -38425,7 +38472,7 @@ lore2 = "Anteil der Aurarate"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "Grüne Hände"
-description = "Deine Ernter-Golems tragen bei der Arbeit deine Wachstumsaura. Ab Stufe 2 werden Samen über 64 einer Sorte in ihrer Heimtruhe zu Knochenmehl kompostiert."
+description = "Deine Ernter-Golems tragen bei der Arbeit deine Wachstumsaura. Ab Stufe 2 werden Samen über 64 einer Sorte in ihrer Heimtruhe zu Knochenmehl kompostiert. Die Aura braucht gelernte Wachstumsaura."
 lore1 = "Anteil deiner Wachstumsaura"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "Zugradius in Blöcken"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "Späher-Golem"
-description = "Ein dir folgender Golem umreißt Truhen und Spawner rundum wie Scharfes Auge. Auf Stufe 3 wartet er an der ersten gefundenen Truhe, bis du aufschließt."
+description = "Ein dir folgender Golem umreißt Truhen und Spawner rundum wie Scharfes Auge. Auf Stufe 3 wartet er an der ersten gefundenen Truhe, bis du aufschließt. Er umreißt nur, was er von seinem Standort aus sieht."
 lore1 = "Suchradius in Blöcken"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "Auf deinen Kupfergolem in Taschenform rechtsklicken"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "Gräber-Golem"
-description = "Ein Brecher-Golem mit einer Schaufel in seiner Heimtruhe gräbt den weichen Boden um jeden gebrochenen Block ab, wie Tunnelgräber sich ausbreitet, und würfelt auf Sand und Kies Schatzjäger-Funde."
+description = "Ein Brecher-Golem mit einer Schaufel in seiner Heimtruhe gräbt den weichen Boden um jeden gebrochenen Block ab, wie Tunnelgräber sich ausbreitet, und würfelt auf Sand und Kies Schatzjäger-Funde. Die Funde brauchen gelernten Schatzjäger."
 lore1 = "Pro Abbau gegrabene weiche Blöcke"
 lore2 = "Anteil deiner Schatzchance"
 
@@ -38500,7 +38547,7 @@ lore1 = "Anteil deiner Trophäenchance"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "Verwerter-Golem"
-description = "Ein Sammler-Golem mit einer Schere in seiner Heimtruhe zerlegt aufgesammelte beschädigte Werkzeuge und Rüstung wie Dekonstruktion und liefert die Materialien heim."
+description = "Ein Sammler-Golem mit einer Schere in seiner Heimtruhe zerlegt aufgesammelte beschädigte Werkzeuge und Rüstung wie Dekonstruktion und liefert die Materialien heim. Nur Ausrüstung aus Eisen, Gold, Kupfer, Kette, Diamant und Netherit."
 lore1 = "Pro Minute zerlegte Gegenstände"
 lore2 = "Anteil zurückgegebener Materialien"
 
@@ -38519,7 +38566,7 @@ usage = "Schleichen + Rechtsklick mit leerer Hand auf deinen Brecher-Golem"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "Werkbank-Golem"
-description = "Ein Sortierer-Golem neben einer Werkbank wendet Verdichter auf seine Heimtruhe an: Volle Stapel eines unterstützten Gegenstands werden zu Blöcken."
+description = "Ein Sortierer-Golem neben einer Werkbank wendet Verdichter auf seine Heimtruhe an: Volle Stapel eines unterstützten Gegenstands werden zu Blöcken. Gilt für Barren, Nuggets, Roherz, Diamanten, Smaragde, Lapis, Redstone, Kohle, Weizen, Schleimbälle, Knochenmehl und getrockneten Seetang, solange die Truhe Platz für die Blöcke hat."
 lore1 = "Pro Aufgabe verdichtete Stapel"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "Brauständer pro Golem"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "Gebraute Rune"
-description = "Braue einen Trank in einen deiner Golems. Der Golem behält diesen Effekt, solange er in deiner Nähe ist."
+description = "Braue einen Trank in einen deiner Golems. Der Golem behält diesen Effekt, solange er in deiner Nähe ist. Funktioniert mit Schnelligkeit, Stärke, Regeneration, Feuerresistenz, Unterwasseratmung, Unsichtbarkeit, Nachtsicht, Sprungkraft, Sanftem Fall und Schildkrötenmeister."
 lore1 = "Gebräue pro Golem"
 lore2 = "Effektstufe"
 usage = "Schleichen + dem Golem einen Trank geben"
+unbrewable = "Golems können diesen Trank nicht behalten"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "Essenzregale"
-description = "Ein Sammler-Golem mit Essenz nahe deinem Zaubertisch zählt als Bücherregale. Sammler halten Essenz ab Sammler-Kern Stufe 2."
+description = "Ein Sammler-Golem mit Essenz nahe deinem Zaubertisch zählt als Bücherregale. Sammler halten Essenz ab Sammler-Kern Stufe 2. Kugeln, die Kugelsammler nimmt, geben keine Essenz."
 lore1 = "Essenzpunkte pro Bücherregal"
 lore2 = "Maximal hinzugefügte Bücherregale"
 
@@ -38549,12 +38597,15 @@ lore2 = "Maximal hinzugefügte Bücherregale"
 name = "Buchgebundene Runen"
 description = "Hebe eine Golemrune mit einem verzauberten Buch eine Stufe an. Das Buch wird verbraucht."
 lore1 = "Gewonnene Stufen"
-lore2 = "Niedrigste Verzauberungsstufe auf dem Buch"
+lore2 = "Nötige Verzauberungsstufe des Buchs"
 usage = "Schleichen + eine Golem-Rune benutzen, ein verzaubertes Buch in der Zweithand"
+one_rune = "Nur eine Rune auf einmal"
+max_tier = "Die Rune ist auf ihrer höchsten Stufe"
+weak_book = "Verzauberung des Buchs zu schwach"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "Kugelsammler"
-description = "Sammler-Golems heben auch Erfahrungskugeln auf und geben dir die Erfahrung, wenn du in die Nähe kommst."
+description = "Sammler-Golems heben auch Erfahrungskugeln auf und geben dir die Erfahrung, wenn du in die Nähe kommst. So genommene Kugeln geben keine Essenz."
 lore1 = "Kugelreichweite in Blöcken"
 lore2 = "Höchste gehaltene Erfahrungspunkte"
 
@@ -38566,7 +38617,7 @@ lore2 = "Höchste gespeicherte Zeit"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "Leere-Ablage"
-description = "Ein Golem, dessen Heimtruhe eine Endertruhe ist, liefert seine Ladung in deine eigene Endertruhe."
+description = "Ein Golem, dessen Heimtruhe eine Endertruhe ist, liefert seine Ladung in deine eigene Endertruhe. Nur so viele Golems wie angezeigt liefern ab, immer dieselben; die übrigen behalten ihre Ladung."
 lore1 = "Golems, die abliefern"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "Golem-Wetzstein"
 description = "Kupfergolems zu Hause mit einem Schleifstein in Reichweite schärfen Schwerter in ihrer Heimtruhe wie Schleifstein-Ritual, sodass deine Ersatzklingen bereit sind, wenn du sie aufnimmst."
 lore1 = "Bleibt scharf für"
 lore2 = "Zeit pro Schwert"
+lore3 = "Zusätzlicher Schaden pro Treffer"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "Läufer-Golem"
@@ -38710,7 +38762,7 @@ lore1 = "Chance, dass ein Knochen die Abnutzung trägt"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "Genietete Wehr"
-description = "Würde ein geblockter Treffer Schildhaltbarkeit kosten, kann stattdessen ein Brett, ein Eisennugget oder ein Barren aus deinem Inventar verbraucht werden, wie bei einer Reparatur durch Herstellen. Auf einem Meisterwerk-Schild stellt jeder verbrauchte Gegenstand zudem etwas Haltbarkeit wieder her."
+description = "Würde ein geblockter Treffer Schildhaltbarkeit kosten, kann stattdessen ein Brett, ein Eisennugget oder ein Barren aus deinem Inventar verbraucht werden, wie bei einer Reparatur durch Herstellen. Auf einem Meisterwerk-Schild stellt jeder verbrauchte Gegenstand zudem etwas Haltbarkeit wieder her. Mit Großkunsthandwerker können deine hergestellten Schilde zum Meisterwerk werden."
 lore1 = "Chance, dass ein Material die Abnutzung trägt"
 lore2 = "Auf einem Meisterwerk-Schild ausgebesserte Haltbarkeit"
 
@@ -39743,7 +39795,7 @@ lore1 = "Zusätzliche Zeit von Langsamkeit und Schwäche"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "Bloßes Bürsten"
-description = "Du kannst seltsamen Sand und Kies mit leerer Hand abpinseln, schneller als mit einem Pinsel, und die Chance auf seltene Funde von Archäologe steigt."
+description = "Du kannst seltsamen Sand und Kies mit leerer Hand abpinseln, schneller als mit einem Pinsel, und die Chance auf seltene Funde von Archäologe steigt. Der eigene Fund des Blocks wird durch eine Belohnung von Archäologe ersetzt."
 lore1 = "Bürstentempo"
 lore2 = "Chance auf seltenen Fund"
 usage = "Mit leerer Hand auf seltsamen Sand oder Kies rechtsklicken"
@@ -39903,6 +39955,8 @@ name = "Suchender Foliant"
 description = "Ein Schatzbuch wie Reparatur, Eisläufer oder Seelenläufer macht einen Kompass zum Wegweiser zum nächsten Bauwerk, das diese Verzauberung birgt."
 lore1 = "Kompassnutzungen pro Buch"
 usage = "Das Buch auf einen Kompass klicken, dann den Kompass benutzen"
+one_compass = "Nur ein Kompass auf einmal"
+not_found = "Kein {structure} in der Nähe"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Grüner Tisch"
@@ -41143,7 +41197,7 @@ usage = "Schleichen + Linksklick mit einem Portschlüssel auf das Wasser, währe
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Fernfracht"
-description = "Binde einen deiner Golems mit einem Reliquien-Portschlüssel und öffne dann seine Ladung von überall in seiner Welt, solange er geladen ist. Das Binden ersetzt die Verbindung des Portschlüssels."
+description = "Binde einen deiner Golems mit einem Reliquien-Portschlüssel und öffne dann seine Ladung von überall in seiner Welt, solange er geladen ist. Das Binden ersetzt die Verbindung des Portschlüssels. Der Portschlüssel stammt aus Fernzugriff."
 lore1 = "Gleichzeitig gebundene Golems"
 title = "Golemfracht"
 usage = "Schleichen + Rechtsklick mit einem Portschlüssel auf einen Golem."
@@ -41450,6 +41504,9 @@ lore1 = "Größte maximale Gesundheit, die teleportiert wird"
 name = "Ender-Fischkorb"
 description = "Ist dein Inventar voll, landen deine Fänge in deiner Endertruhe statt im Wasser: Fisch auf Stufe 1, auch Schätze auf Stufe 2, jeder Fang auf Stufe 3."
 lore1 = "In deine Endertruhe geschickte Fänge"
+tier_fish = "Fische"
+tier_treasure = "Fische, Schätze"
+tier_all = "Jeder Fang"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "Trübes Wasser"
@@ -42039,7 +42096,7 @@ lore2 = "Buchladerate"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Überwucherungspass"
-description = "Sporenblüte lässt auch deine gesetzten Blöcke in der Nähe verwittern: Bruchstein und Steinziegel werden bemoost, und Ranken hängen an ihrer Unterseite. Nur Blöcke, die du seit dem Einloggen gesetzt hast, ändern sich."
+description = "Sporenblüte lässt auch deine platzierten Blöcke in der Nähe verwittern: Bruchstein und Steinziegel werden bemoost, und Ranken hängen an ihrer Unterseite. Nur deine eigenen Platzierungen ändern sich."
 lore1 = "Verwitterungsreichweite"
 lore2 = "Ranken-Chance"
 
@@ -42051,7 +42108,7 @@ usage = "Mit einem Kreidestab (Kreidelinie von Architekt) eine Vorlage zeichnen,
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "Pflanzkästen"
-description = "Pflanzen auf Erde oder Ackerboden, den du seit dem Einloggen gesetzt hast, erhalten bei jedem Wachstumsimpuls eine zusätzliche Stufe, sodass Hochbeete und Dachgärten schneller wachsen als ein Feld."
+description = "Pflanzen auf selbst platzierter Erde oder selbst platziertem Ackerboden erhalten bei jedem Wachstumsimpuls eine zusätzliche Stufe, sodass Hochbeete und Dachgärten schneller wachsen als ein Feld."
 lore1 = "Chance auf Extrastufe pro Impuls"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -42350,7 +42407,7 @@ lore1 = "Golems antworten aus"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "Gemeinsamer Kompost"
-description = "Eine Kompostkaskade an einem Komposter neben deinem Ablageknoten kompostiert die Samen und Ernte, die deine Golems geliefert haben, und legt für jeden Ernter in der Nähe Knochenmehl in den Knoten."
+description = "Eine Kompostkaskade an einem Komposter neben deinem Ablageknoten kompostiert die Samen und Ernte, die deine Golems geliefert haben, und legt für jeden Ernter in der Nähe Knochenmehl in den Knoten. Er nimmt alles Kompostierbare im Knoten, bis zu 64 auf einmal, auch dort gelagerte Ernte."
 lore1 = "Knochenmehl pro Ernter"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -42516,7 +42573,7 @@ lore2 = "Glückszeit nach einem Treffer"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "Geschärfter Fokus"
-description = "Die Steigerung von Spitzenräuber klettert mit einer Meisterwerk-Waffe in der Hand über ihre Grenze, eine Stufe je Anteil Meisterwerk-Haltbarkeit der Waffe."
+description = "Die Steigerung von Spitzenräuber klettert mit einer Meisterwerk-Waffe in der Hand über ihre Grenze, eine Stufe je Anteil Meisterwerk-Haltbarkeit der Waffe. Diamant- und Netheritwaffen geben Stufen, Eisen nur auf der höchsten Fähigkeitsstufe, Holz, Stein und Gold nie."
 lore1 = "Meisterwerk-Haltbarkeit pro Stufe"
 lore2 = "Meiste zusätzliche Stapel"
 
@@ -43359,8 +43416,9 @@ lore2 = "Meiste Drops pro Zug"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Überlauf-Schnappen"
-description = "Ist dein Inventar voll, schickt Gegenstand-Schnappen das Gegriffene an deinen nächsten Sammler-Golem, der es heimbringt."
+description = "Ist dein Inventar voll, schickt Gegenstand-Schnappen das Gegriffene an deinen nächsten Sammler-Golem, der es heimbringt. Nur während du schleichst: Die Drops landen vor den Füßen des Golems, und ein arbeitender Sammler bringt sie heim."
 lore1 = "Reichweite des Sammler-Golems (Blöcke)"
+usage = "Mit vollem Inventar schleichen"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lava-Schnappen"
@@ -43919,6 +43977,8 @@ description = "Schärfe deine Haustiere zehn Minuten lang, wie Schleifstein-Ritu
 lore1 = "Bissschaden"
 lore2 = "Kosten in Erfahrungsstufen"
 usage = "Schleichen + Rechtsklick mit einem Knochen auf einen Schleifstein."
+no_pet = "Kein Haustier in der Nähe"
+levels = "Braucht {levels} Stufen"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "Haustierrationen"
@@ -44742,7 +44802,7 @@ lore1 = "Echoschaden"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "Ruhige Stunden"
-description = "Während du meditierst, läuft die gemeinsame Abklingzeit von Zurückspulen, Sofortige Rückkehr und Sanduhr-Schutz schneller. Rast zwischen Kämpfen zieht die Uhr wieder auf."
+description = "Während du meditierst, läuft die Todesrettungs-Abklingzeit von Sanduhr-Schutz oder Zweite Chance schneller. Rast zwischen Kämpfen zieht die Uhr wieder auf."
 lore1 = "Mal so schnell"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "Meisterwerk {level}/{required}"
 ready = "Meisterwerk bereit"
 mutated = "Mutiert"
 announce = "{player} hat das Meisterwerk in {skill} vollendet"
+
+[adapt.crafting.refusal]
+one_at_a_time = "Eins nach dem anderen"
+nothing_to_compact = "Nichts zu verdichten"
+not_ready = "Nicht bereit"
+levels = "Braucht {levels} Stufen"
+too_hungry = "Zu hungrig"

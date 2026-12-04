@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -159,9 +160,14 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
 
     boolean netherite = netheriteRecipe.key().equals(e.recipeKey());
     int requiredLevel = netherite ? 2 : 1;
-    if (getActiveLevel(p) < requiredLevel) {
+    int level = getActiveLevel(p);
+    if (level < requiredLevel) {
       e.setCancelled(true);
       denyCue(p);
+      if (level > 0) {
+        HudStatus.show(p, this, Text.key("adapt.blocking.phalanx_crafter.needs_level")
+            .withMarkup("level", String.valueOf(requiredLevel)));
+      }
       return;
     }
     if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {

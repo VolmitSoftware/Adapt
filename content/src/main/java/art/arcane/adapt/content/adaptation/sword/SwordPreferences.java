@@ -104,11 +104,13 @@ public final class SwordPreferences {
       int maximum = item.maxDamage();
       return maximum > 0 && maximum - item.damage() - cost >= Math.ceil(maximum * fraction);
     }
+    int kept(int maximum) { return (int) Math.ceil(maximum * fraction); }
   }
   enum XpReserve {
     NONE(0), FIVE(5), TEN(10), THIRTY(30);
     private final int minimum;
     XpReserve(int minimum) { this.minimum = minimum; }
     boolean permits(int levels, int cost) { return levels - cost >= minimum; }
+    int needed(int cost) { return cost + minimum; }
   }
 }

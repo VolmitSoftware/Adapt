@@ -8,10 +8,18 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -32,6 +40,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 class AxeMasterworkRuntimeTest {
+  private static final Id IRON_AXE = Id.minecraft("iron_axe");
+
   @TempDir
   Path data;
 
@@ -114,6 +124,67 @@ class AxeMasterworkRuntimeTest {
     assertThat(bystander.attributeValue(Attributes.ARMOR)).isEqualTo(10D);
   }
 
+  @Test
+  void aMasterworkedKillByTheThrownAxeClearsTheThrowCooldown() {
+    masterwork();
+    learnMax(AxeThrowingAxe.class);
+    ProjectileRef axe = throwAxe();
+    assertThat(player.cooldownTicks(IRON_AXE)).isPositive();
+    Mortal zombie = world.add(new Mortal(new Loc(world, 0.5D, 61D, 4.5D)));
+
+    adapt.post(new ProjectileHitEvent(axe, zombie, null, null));
+    platform.scheduler().advance(4);
+
+    assertThat(zombie.isDead()).isTrue();
+    assertThat(player.cooldownTicks(IRON_AXE)).isZero();
+  }
+
+  @Test
+  void aMasterworkedKillOnTheAxesWayBackClearsTheThrowCooldown() {
+    masterwork();
+    learnMax(AxeThrowingAxe.class);
+    ProjectileRef axe = throwAxe();
+    Mortal zombie = world.add(new Mortal(new Loc(world, 0.5D, 61D, 4.5D)));
+    world.set(0, 61, 9, "stone");
+    axe.teleport(new Loc(world, 0.5D, 62D, 8.5D), null);
+
+    adapt.post(new ProjectileHitEvent(axe, null, world.blockAt(0, 61, 9), null));
+    platform.scheduler().advance(4);
+
+    assertThat(zombie.isDead()).isTrue();
+    assertThat(player.cooldownTicks(IRON_AXE)).isZero();
+  }
+
+  @Test
+  void aThrownKillKeepsTheCooldownWithoutMasterwork() {
+    learnMax(AxeThrowingAxe.class);
+    ProjectileRef axe = throwAxe();
+    Mortal zombie = world.add(new Mortal(new Loc(world, 0.5D, 61D, 4.5D)));
+
+    adapt.post(new ProjectileHitEvent(axe, zombie, null, null));
+    platform.scheduler().advance(4);
+
+    assertThat(zombie.isDead()).isTrue();
+    assertThat(player.cooldownTicks(IRON_AXE)).isPositive();
+  }
+
+  private ProjectileRef throwAxe() {
+    player.setSneaking(true);
+    adapt.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.empty(),
+        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    for (EntityRef entity : world.entities()) {
+      if (entity instanceof ProjectileRef ball && ball.isValid() && player.uuid().equals(ball.shooterId())) {
+        return ball;
+      }
+    }
+    throw new AssertionError("no axe was thrown");
+  }
+
+  private <A extends Adaptation<?>> void learnMax(Class<A> type) {
+    A adaptation = learn(type, 1);
+    learn(type, adaptation.getMaxLevel());
+  }
+
   private void masterwork() {
     PlayerSkillLine line = profile.getData().getSkillLine("axes");
     line.setXp(XP.getXpForLevel(20) + 1D);
@@ -135,6 +206,26 @@ class AxeMasterworkRuntimeTest {
     zombie.trait(EntityTrait.ENEMY);
     zombie.setAttributeBase(Attributes.ARMOR, 10D);
     return zombie;
+  }
+
+  /** A one-health zombie that reports its damage and death the way the server does. */
+  private final class Mortal extends FakeLiving {
+    private Mortal(Loc at) {
+      super(Id.minecraft("zombie"), at);
+      trait(EntityTrait.MONSTER);
+      trait(EntityTrait.ENEMY);
+      setHealth(1D);
+    }
+
+    @Override
+    public void damage(double amount, EntityRef source) {
+      adapt.post(new EntityDamageByEntityEvent(this, source, source, DamageCause.ENTITY_ATTACK,
+          Id.minecraft("player_attack"), amount, false, FinalDamage.IDENTITY));
+      super.damage(amount, source);
+      if (isDead()) {
+        adapt.post(new EntityDeathEvent(this, player, player, player, DamageCause.ENTITY_ATTACK, List.of(), 0));
+      }
+    }
   }
 
   private void hit(FakeLiving target, double damage, boolean critical) {

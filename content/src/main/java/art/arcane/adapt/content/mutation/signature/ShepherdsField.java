@@ -11,7 +11,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
@@ -50,7 +49,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Herbalism leading Taming, first ability: harvesting a crop that grew on its own feeds your pets
+ * Herbalism leading Taming, first ability: harvesting a ripe crop feeds your pets
  * and the animals you fed inside Wildgrowth's reach from your own produce, healing them and keeping them grazing in
  * place without trampling the field.
  */
@@ -77,11 +76,6 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
   @Override
   public long cooldownMillis(int level) {
     return Math.max(0L, getConfig().cooldownMillis);
-  }
-
-  @Override
-  public boolean paysOut() {
-    return true;
   }
 
   @Override
@@ -141,10 +135,10 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
 
   private void harvested(PlayerRef player, @Nullable BlockRef crop) {
     if (crop == null || getActiveLevel(player) <= 0 || !HerbalismGrowables.isCrop(crop.type())
-        || !HerbalismHarvest.isMature(crop) || !AdaptApi.settings().bonemealTracking()) {
+        || !HerbalismHarvest.isMature(crop)) {
       return;
     }
-    fire(player, null, crop.center(), Mutations.farmedHarvest(crop));
+    fire(player, null, crop.center(), false);
   }
 
   @Override
@@ -245,7 +239,7 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
   private record Graze(MobRef animal, Loc anchor, long until) {
   }
 
-  @ConfigDescription("Harvesting a crop that grew on its own feeds your animals inside Wildgrowth's reach from your produce; they heal and graze in place.")
+  @ConfigDescription("Harvesting a ripe crop feeds your animals inside Wildgrowth's reach from your produce; they heal and graze in place.")
   public static class Config extends Signature.Config {
     @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
     long cooldownMillis = 45_000L;

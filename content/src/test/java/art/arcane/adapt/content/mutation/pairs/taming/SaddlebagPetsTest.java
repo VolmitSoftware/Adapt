@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.FieldWorkshop;
+import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.skill.SkillCrafting;
@@ -170,6 +172,7 @@ class SaddlebagPetsTest {
   void aBaggedWolfFetchesIntoItsBag() {
     pets.learn(1);
     pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("crafting", FieldWorkshop.class, 1);
     PetMob wolf = pets.wolf(1.5D, 0.5D);
     PetSaddlebags.strap(wolf, 9);
     pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 2.5D, 61D, 0.5D), FakeItem.of("cobblestone")));
@@ -178,6 +181,13 @@ class SaddlebagPetsTest {
     pets.bench.advance(12);
 
     assertThat(PetSaddlebags.contents(wolf)).extracting(ItemRef::type).contains(Id.minecraft("cobblestone"));
+  }
+
+  @Test
+  void itNamesBackpacksAndFetchAsWhatItNeeds() {
+    pets.learn(1);
+
+    assertThat(pets.handler(SaddlebagPets.class).getRequired()).contains(CraftingBackpacks.ID, TamingFetch.ID);
   }
 
   private void click(PetMob pet) {

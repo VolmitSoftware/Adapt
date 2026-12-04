@@ -8,6 +8,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.ItemWear;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -139,6 +140,19 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     lines.add(TextFormat.GRAY + Text.key("adapt.tool.swords.whetstone.usage").resolve());
   }
 
+  private @Nullable Text refusal(PlayerRef p, ItemRef sword, int cost) {
+    if (!ItemKinds.isSword(sword)) {
+      return Text.key("adapt.tool.swords.whetstone.no_sword");
+    }
+    if (sharpened(p)) {
+      return Text.key("adapt.tool.swords.whetstone.ritual_running");
+    }
+    if (!sword.isUnbreakable() && sword.maxDamage() - sword.damage() <= cost) {
+      return Text.key("adapt.sword.whetstone_ritual.needs_durability").with("durability", cost + 1);
+    }
+    return null;
+  }
+
   @Override
   public void use(ToolUse use) {
     if (!use.rightClick()) {
@@ -149,8 +163,11 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     Grind grind = data == null ? null : Grind.of(data.grind);
     ItemRef sword = p.inventory().offHand();
     int cost = flow.getConfig().whetstoneDurabilityCost;
-    if (grind == null || !ItemKinds.isSword(sword) || sharpened(p)
-        || (!sword.isUnbreakable() && sword.maxDamage() - sword.damage() <= cost)) {
+    Text refusal = grind == null ? null : refusal(p, sword, cost);
+    if (grind == null || refusal != null) {
+      if (refusal != null) {
+        HudStatus.show(p, TextFormat.RED + refusal.resolve());
+      }
       Fx.now(flow, p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
       return;
     }

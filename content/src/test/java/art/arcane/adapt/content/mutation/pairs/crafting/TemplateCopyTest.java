@@ -87,6 +87,7 @@ class TemplateCopyTest {
     craft.ability(AbilitySlot.SECOND, 1, TemplateCopy.class);
 
     assertThat(copy().isCancelled()).isTrue();
+    assertThat(craft.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs 3 paper"));
   }
 
   private CraftItemEvent copy() {

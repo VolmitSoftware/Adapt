@@ -68,6 +68,7 @@ class BenchRunesTest {
     craft.bench.player.setLevel(0);
 
     assertThat(runeCraft().isCancelled()).isTrue();
+    assertThat(craft.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).containsPattern("Needs \\d+ levels"));
   }
 
   @Test

@@ -37,6 +37,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -109,7 +110,7 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.discovery.armor.passive").resolve());
-    v.addLore(TextFormat.YELLOW + "~ " + Text.key("adapt.discovery.armor.strength").withMarkup("strength", TextFormat.BLUE + String.valueOf(level * 0.25)).resolve());
+    v.addLore(TextFormat.YELLOW + "~ " + Text.key("adapt.discovery.armor.strength").withMarkup("strength", TextFormat.BLUE + Format.f(WorldArmor.maximumArmor(level), 1)).resolve());
   }
 
   @Override

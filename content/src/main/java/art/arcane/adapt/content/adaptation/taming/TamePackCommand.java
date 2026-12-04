@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 import art.arcane.adapt.platform.entity.AnimalOps;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.viewer.GlowColor;
 import art.arcane.adapt.platform.world.RayHit;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,29 +70,50 @@ public final class TamePackCommand {
   public record Tuning(double range, int focusTicks, int amplifier, long cooldownMillis, int petLimit, boolean spendsBone) {
   }
 
-  /** Sends the pets at {@code target}; returns false when nothing was commanded and the gesture should pass through. */
-  public boolean command(PlayerRef p, LivingRef target, IntFunction<Tuning> tuningForLevel) {
+  /** How a command ended; anything but {@link #COMMANDED} lets the gesture pass through. */
+  public enum Result {
+    COMMANDED(null),
+    PASSED(null),
+    NO_BONES("adapt.taming.alphas_command.bones"),
+    NO_PET("adapt.taming.alphas_command.no_pet");
+
+    private final @Nullable String reason;
+
+    Result(@Nullable String reason) {
+      this.reason = reason;
+    }
+
+    /** Tells the player on the action bar what stopped the command, when it is something they can change. */
+    public void explain(PlayerRef p) {
+      if (reason != null) {
+        p.sendActionBar(Text.key(reason).resolve(p));
+      }
+    }
+  }
+
+  /** Sends the pets at {@code target}. */
+  public Result command(PlayerRef p, LivingRef target, IntFunction<Tuning> tuningForLevel) {
     if (closed.get() || !isEligibleTarget(p, target) || !owner.preference(p, TamingPreferences.TARGETS).accepts(target)) {
-      return false;
+      return Result.PASSED;
     }
 
     int level = owner.getActiveLevel(p);
     if (level <= 0) {
-      return false;
+      return Result.PASSED;
     }
 
     Tuning tuning = tuningForLevel.apply(level);
     if (tuning.spendsBone() && !owner.preference(p, TamingPreferences.BONES).permits(p.inventory().mainHand().amount(), 1)) {
-      return false;
+      return Result.NO_BONES;
     }
     UUID playerId = p.uuid();
     if (!commandCd.isReady(playerId, tuning.cooldownMillis())) {
-      return false;
+      return Result.PASSED;
     }
 
     List<MobRef> pets = collectPets(p, tuning.range(), target, tuning.petLimit());
     if (pets.isEmpty()) {
-      return false;
+      return Result.NO_PET;
     }
 
     int focusTicks = tuning.focusTicks();
@@ -103,7 +126,7 @@ public final class TamePackCommand {
       }
     }
     if (scheduled <= 0) {
-      return false;
+      return Result.PASSED;
     }
 
     commandCd.mark(playerId, tuning.cooldownMillis());
@@ -116,7 +139,7 @@ public final class TamePackCommand {
     Loc origin = p.location().add(0, 1, 0);
     TamingAlphasCommand.commandFx(owner, p, origin);
     onCommand.accept(p);
-    return true;
+    return Result.COMMANDED;
   }
 
   /** The living entity the player is looking at within {@code range}, never the player's own pet. */

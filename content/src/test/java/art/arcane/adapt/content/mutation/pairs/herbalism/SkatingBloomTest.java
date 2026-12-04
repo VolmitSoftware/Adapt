@@ -6,6 +6,7 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsSurfaceSkate;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -72,10 +73,22 @@ class SkatingBloomTest {
     assertThat(beside.state().age()).isZero();
   }
 
-  private void learn(int level) {
+  @Test
+  void withSurfaceSkateArmedSkatingWithoutSprintingGrowsACrop() {
+    KineticsSurfaceSkate skate = learn(1);
+    PlayerPreferences.set(skate, bench.profile, KineticsSurfaceSkate.CONTROL, KineticsSurfaceSkate.Control.ARMED);
+    bench.player.setSprinting(false);
+    BlockRef beside = HerbalismG1Fixtures.wheat(bench, 2, 61, 0, 0);
+
+    skate();
+
+    assertThat(beside.state().age()).isEqualTo(1);
+  }
+
+  private KineticsSurfaceSkate learn(int level) {
     bench.ability("herbalism", "kinetics", AbilitySlot.THIRD, level);
     bench.upgrade("herbalism", Wildgrowth.class, 1);
-    HerbalismG1Fixtures.parent(bench, "kinetics", KineticsSurfaceSkate.class, 1);
+    return HerbalismG1Fixtures.parent(bench, "kinetics", KineticsSurfaceSkate.class, 1);
   }
 
   private void skate() {

@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -79,10 +80,16 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
     PlayerRef player = e.player();
-    if (RECIPE.equals(e.recipeKey()) && sherd(e.matrix()) != null
-        && (!Refunds.takes(e) || Refunds.batch(e) || !fire(player, null, player.location(), false, e))) {
+    int level = getActiveLevel(player);
+    if (!RECIPE.equals(e.recipeKey()) || sherd(e.matrix()) == null || level <= 0) {
+      return;
+    }
+    Text missing = !Refunds.takes(e) || Refunds.batch(e) ? Text.key(CraftingRefusals.ONE_AT_A_TIME) : missing(player, level);
+    if (missing != null) {
       e.setCancelled(true);
-      refuseCraft(player, RECIPE);
+      CraftingRefusals.refuse(this, player, missing);
+    } else if (!fire(player, null, player.location(), false, e)) {
+      e.setCancelled(true);
     }
   }
 
@@ -94,21 +101,34 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
     if (sherd == null) {
       return Outcome.MISSED;
     }
-    LocalDate today = LocalDate.now();
-    Day day = pressed.get(player.uuid());
-    int made = day != null && day.date().equals(today) ? day.copies() : 0;
-    int extraClay = byLevel(getConfig().clayByLevel, use.level()) - 1;
-    if (made >= byLevel(getConfig().copiesPerDayByLevel, use.level())
-        || (extraClay > 0 && !player.inventory().contains(CLAY, extraClay))) {
+    if (missing(player, use.level()) != null) {
       return Outcome.MISSED;
     }
+    int extraClay = byLevel(getConfig().clayByLevel, use.level()) - 1;
     if (extraClay > 0) {
       player.inventory().removeItem(CLAY, extraClay);
     }
-    pressed.put(player.uuid(), new Day(today, made + 1));
+    pressed.put(player.uuid(), new Day(LocalDate.now(), madeToday(player) + 1));
     e.setCurrentItem(sherd.copyWithAmount(1));
     Refunds.give(player, sherd.copyWithAmount(1));
     return Outcome.INSTANT;
+  }
+
+  /** What a copy at {@code level} lacks: a copy left today, or the extra clay in the inventory; null when it can be made. */
+  private @Nullable Text missing(PlayerRef player, int level) {
+    if (madeToday(player) >= byLevel(getConfig().copiesPerDayByLevel, level)) {
+      return Text.key("adapt.mutated.signature.crafting.discovery.second.none_left");
+    }
+    int extraClay = byLevel(getConfig().clayByLevel, level) - 1;
+    if (extraClay > 0 && !player.inventory().contains(CLAY, extraClay)) {
+      return Text.key("adapt.mutated.signature.crafting.discovery.second.clay").withMarkup("count", String.valueOf(extraClay));
+    }
+    return null;
+  }
+
+  private int madeToday(PlayerRef player) {
+    Day day = pressed.get(player.uuid());
+    return day != null && day.date().equals(LocalDate.now()) ? day.copies() : 0;
   }
 
   private static @Nullable ItemRef sherd(List<ItemRef> matrix) {

@@ -5,10 +5,16 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.internal.HostMenus;
+import art.arcane.adapt.client.view.RecipeViews;
 import art.arcane.adapt.content.adaptation.golemancy.GolemAnimusBinding;
+import art.arcane.adapt.content.adaptation.golemancy.GolemAnglerCore;
+import art.arcane.adapt.content.adaptation.golemancy.GolemBreakerCore;
 import art.arcane.adapt.content.adaptation.golemancy.GolemCopperFrame;
 import art.arcane.adapt.content.adaptation.golemancy.GolemFrostFrame;
+import art.arcane.adapt.content.adaptation.golemancy.GolemHarvesterCore;
 import art.arcane.adapt.content.adaptation.golemancy.GolemIronFrame;
+import art.arcane.adapt.content.adaptation.golemancy.GolemLumberCore;
+import art.arcane.adapt.content.adaptation.golemancy.GolemRancherCore;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.player.PlayerApi;
@@ -157,6 +163,24 @@ class MasterworkGroupMenusTest {
     click(button("Golems I").orElseThrow());
     assertThat(line.getAdaptationLevel(GolemIronFrame.ID.toString())).isEqualTo(1);
     assertThat(line.getAdaptationLevel(GolemCopperFrame.ID.toString())).isEqualTo(1);
+  }
+
+  @Test
+  void aGroupPageListsTheRecipesOfEveryMember() {
+    masterwork();
+    open();
+    click(button("Gathering").orElseThrow());
+
+    click(button("Recipes").orElseThrow());
+
+    int total = 0;
+    for (Id member : List.of(GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemAnglerCore.ID, GolemRancherCore.ID)) {
+      int recipes = RecipeViews.page(registry, player.uuid(), adaptation(member)).size();
+      assertThat(recipes).as(member.toString()).isPositive();
+      total += recipes;
+    }
+    assertThat(menus.menu.title()).isEqualTo("Recipes");
+    assertThat(menus.menu.paging().total()).isEqualTo(total);
   }
 
   @Test

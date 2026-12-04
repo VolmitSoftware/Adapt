@@ -6,7 +6,7 @@
       "class": "UmbralForm",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/upgraded/UmbralForm.java",
       "fuses": ["adapt:stealth/shadowmeld", "adapt:stealth/ghost_armor", "adapt:stealth/speed"],
-      "triggers": ["PlayerToggleSneakEvent", "EntityDamageByEntityEvent", "EntityDamageEvent", "PlayerQuitEvent"]
+      "triggers": ["PlayerToggleSneakEvent", "EntityDamageByEntityEvent", "EntityDamageEvent", "PlayerQuitEvent", "PlayerDeathEvent", "PlayerChangedWorldEvent"]
     },
     {
       "name": "adapt:stealth/upgrade/death_mark",

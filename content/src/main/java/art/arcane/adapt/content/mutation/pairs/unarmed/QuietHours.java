@@ -24,8 +24,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Unarmed leading Chronos, third ability: while you Meditate, the shared cooldown of Rewind, Instant Recall and
- * Hourglass Guard runs faster.
+ * Unarmed leading Chronos, third ability: while you Meditate, the death-save cooldown Hourglass Guard and Second
+ * Chance share runs faster.
  */
 public final class QuietHours extends MeditationAbility<QuietHours.Config> {
   private static final Rgb SAND = new Rgb(232, 195, 106);
@@ -68,7 +68,7 @@ public final class QuietHours extends MeditationAbility<QuietHours.Config> {
     return true;
   }
 
-  @ConfigDescription("While you Meditate, the cooldown of Rewind, Instant Recall and Hourglass Guard runs faster.")
+  @ConfigDescription("While you Meditate, the death-save cooldown of Hourglass Guard or Second Chance runs faster.")
   public static class Config extends MeditationAbility.Config {
     @ConfigDoc(value = "How many times as fast the cooldown runs at levels 1, 2 and 3.", impact = "Higher values wind the clock back sooner.")
     double[] speedByLevel = {1.5D, 2D, 2.5D};

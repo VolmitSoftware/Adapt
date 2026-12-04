@@ -46,7 +46,6 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
 
   public HiveMark(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honeycomb"));
-    requires(HerbalismBeeShepherd.ID);
   }
 
   @Override
@@ -59,7 +58,7 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof ProjectileRef projectile) || !(projectile.shooter() instanceof PlayerRef player)
         || !(e.entity() instanceof LivingRef target) || target instanceof PlayerRef || getActiveLevel(player) <= 0
-        || !HerbalismParts.holdsFlower(player) || HerbalismParts.level(HerbalismBeeShepherd.ID, player) <= 0) {
+        || !HerbalismParts.holdsFlower(player)) {
       return;
     }
     fire(player, target, target.location(), false);

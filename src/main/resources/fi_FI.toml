@@ -3175,6 +3175,7 @@ lore1 = "Liukunopeus (lohkoa/s)"
 lore2 = "Liu'un jäähyaika"
 lore3 = "Enimmäistaso: olennot, joiden läpi liu'ut, hidastuvat"
 lore = ["Liukunopeus (lohkoa/s)", "Liu'un jäähyaika", "Enimmäistaso: olennot, joiden läpi liu'ut, hidastuvat"]
+hungry = "Liian nälkäinen"
 
 [adapt.agility.air_dash]
 masterwork = "Syöksy ei kuluta nälkää ja virittyy mistä tahansa hypystä, ei vain juoksuhypystä."
@@ -3184,6 +3185,7 @@ description = "Syöksy ilmassa eteenpäin puhtaalla vaakanopeudella."
 lore1 = "Syöksyn nopeus (lohkoa/s)"
 lore2 = "Ilmasyöksyjen latauksia"
 lore = ["Syöksyn nopeus (lohkoa/s)", "Ilmasyöksyjen latauksia"]
+hungry = "Liian nälkäinen"
 
 [adapt.agility.cat_reflexes]
 masterwork = "Ammuksia voi väistää myös ilmassa, ei vain juostessa."
@@ -3371,6 +3373,8 @@ lore = ["Tuoreet asettamasi lohkot hajoavat lähes välittömästi", "Sekuntia, 
 usage = "Riko lohko, jonka asetit viime sekuntien aikana"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "Pidä kivileikkuria toisessa kädessä"
+needs = "Kanna kivileikkuria"
 masterwork = "Myös mukanasi olevaan shulker-laatikkoon, nyyttiin tai reppuun pakattu kivileikkuri kelpaa."
 usage = "Lyö ilmaa hiipien tyhjällä kädellä"
 name = "Kivileikkurin taituri"
@@ -3596,6 +3600,7 @@ item_name = "Netheriittivahvistettu kilpi"
 description = "Avaa kaksi kilpireseptiä; taso 2 vahvistaa kilven 1 200 kestävyyteen."
 lore1 = "Taso 2 antaa 1 200 kestävyyttä."
 lore = ["Taso 2 antaa 1 200 kestävyyttä."]
+needs_level = "Vaatii Falangiseppä-tason {level}"
 
 [adapt.blocking.interpose]
 masterwork = "Väliintulo ei kuluta nälkää ja ulottuu kaksi kertaa kauemmas."
@@ -3633,6 +3638,9 @@ lore = ["Huomaa: pimeys estää juojaa juoksemasta!"]
 [adapt.brewing.doses]
 left = "Avattu: {left}/{total} annosta jäljellä"
 opened = "Avattu: vain annokset"
+
+[adapt.brewing.stand]
+owner = "Omistaja: {owner}"
 
 [adapt.brewing.haste]
 masterwork = "Vahva Kiire-keitoksesi kestää yhtä kauan kuin tavallinen keitos."
@@ -3968,6 +3976,8 @@ name = "Purkaminen"
 description = "Leikkaa pudotettu esine takaisin puoleksi sen päämateriaalista."
 lore1 = "Panssarin on oltava täysin korjattu"
 lore = ["Panssarin on oltava täysin korjattu"]
+filtered = "Luokka ei sallittu"
+nothing = "Ei mitään purettavaa"
 
 [adapt.crafting.xp]
 name = "Valmistuskokemus"
@@ -3986,7 +3996,7 @@ description = "Valmista nahkaa mädästä lihasta"
 
 [adapt.crafting.backpacks]
 masterwork = "Oikea napsautus tyhjällä kädellä avaa yllä tai pikapalkissa olevan Repun."
-usage = "Napsauta reppua oikealla"
+usage = "Napsauta reppua oikealla. Valmista se yksinään tyhjänä vaihtaaksesi tallennustilaa"
 name = "Boutilierin reput"
 description = "Valmista Reppu, joka säilöö kokonaisia pinoja ja avautuu omana säiliönään."
 lore1 = "Avautuu omana säiliönään"
@@ -4065,8 +4075,8 @@ lore = ["Korjaa kaksi samanlaista työkalua ruudukossa säilyttääksesi paremma
 name = "Muonittaja"
 description = "Ruoan valmistamisesta tai kypsentämisestä voi saada lisäannoksia. Pysy uunin lähellä kypsennettyä ruokaa varten."
 lore1 = "mahdollisuus ylimääräisiin ruoka-annoksiin"
-lore2 = "lisäannoksia laukeamista kohden"
-lore = ["mahdollisuus ylimääräisiin ruoka-annoksiin", "lisäannoksia laukeamista kohden"]
+lore2 = "lisäannosta kerralla"
+lore = ["mahdollisuus ylimääräisiin ruoka-annoksiin", "lisäannosta kerralla"]
 
 [adapt.discovery.armor]
 masterwork = "Osuman ottaminen vahvistaa Maailmanpanssaria muutamaksi sekunniksi."
@@ -4076,7 +4086,7 @@ lore1 = "Passiivinen panssari"
 lore2 = "Perustuu läheisten lohkojen kovuuteen"
 lore3 = "Panssarin vahvuus:"
 passive = "Passiivinen panssari, joka perustuu läheiseen lohkon kovuuteen"
-strength = "Panssarin vahvuus: +{strength}"
+strength = "Panssarin vahvuus: enintään +{strength}"
 lore = ["Passiivinen panssari", "Perustuu läheisten lohkojen kovuuteen", "Panssarin vahvuus:"]
 
 [adapt.discovery.unity]
@@ -4096,6 +4106,7 @@ lore0 = "Vain vähällä elämällä, kerran 15 sekunnissa"
 lore1 = "Vahingon vähennys"
 lore2 = "Kulutetut kokemustasot"
 lore = ["Vahingon vähennys", "Kulutetut kokemustasot", "Vain vähällä elämällä, kerran 15 sekunnissa"]
+needs = "Vaatii {levels} tasoa"
 
 [adapt.discovery.villager]
 masterwork = "Paremmat hinnat eivät enää maksa kokemustasoja."
@@ -4105,6 +4116,7 @@ lore1 = "Paremmat hinnat maksavat kokemustasoja"
 lore2 = "Parempien hintojen mahdollisuus"
 lore3 = "Kulutetut kokemustasot"
 lore = ["Paremmat hinnat maksavat kokemustasoja", "Parempien hintojen mahdollisuus", "Kulutetut kokemustasot"]
+needs = "Vaatii {levels} tasoa"
 
 [adapt.discovery.better_mending]
 masterwork = "Painallus, joka korjaa pidetyn esineen loppuun, käyttää loput kokemuskiintiöstä yllä oleviin Korjaus-panssareihin."
@@ -4206,7 +4218,8 @@ lore = ["Näköetäisyys", "Ääriviivan kesto"]
 name = "Lasuurin palautus"
 description = "Lumoaminen pöydällä voi palauttaa käytetyn lapiksen, useammin korkeammilla tasoilla."
 lore1 = "Mahdollisuus palauttaa käytettyä lasuuria tasosi verran, mutta ei koskaan enempää kuin lumous maksaa"
-lore = ["Mahdollisuus palauttaa käytettyä lasuuria tasosi verran, mutta ei koskaan enempää kuin lumous maksaa"]
+lore = ["Mahdollisuus palauttaa käytettyä lasuuria tasosi verran, mutta ei koskaan enempää kuin lumous maksaa", "Palautuksen odotusaika"]
+lore2 = "Palautuksen odotusaika"
 
 [adapt.enchanting.quick_enchant]
 masterwork = "Kirja, jossa on sama lumous samalla tasolla, nostaa sitä yhden tason, enintään vanillan maksimiin."
@@ -4225,7 +4238,8 @@ name = "Kokemuksen palautus"
 description = "Tehdyt lumoukset palauttavat ajoittain rajatun peruspelin kokemuspallon."
 lore1 = "Selviytymistilan lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen, ei koskaan enempää kuin ne maksoivat"
 lore2 = "Enintään kokemuspisteitä lumousta kohden"
-lore = ["Selviytymistilan lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen, ei koskaan enempää kuin ne maksoivat", "Enintään kokemuspisteitä lumousta kohden"]
+lore = ["Selviytymistilan lumoukset palauttavat vanilla-kokemusta jäähyajan jälkeen, ei koskaan enempää kuin ne maksoivat", "Enintään kokemuspisteitä lumousta kohden", "Palautuksen odotusaika"]
+lore3 = "Palautuksen odotusaika"
 
 [adapt.enchanting.anvil_savant]
 name = "Alasimen taituri"
@@ -4320,6 +4334,8 @@ lore2 = "Kokemustasokustannus"
 moved = "Lumous siirretty"
 message = "+ {enchantment} {level} lumous siirretty"
 lore = ["Oikean esineen säilymisen mahdollisuus", "Kokemustasokustannus"]
+nothing_fits = "Mikään uhrista ei sovi"
+needs = "Vaatii {levels} tasoa"
 
 [adapt.enchanting.echo_of_knowledge]
 masterwork = "Myös sivukädessä oleva lumottu kirja latautuu."
@@ -4403,6 +4419,7 @@ lore2 = "Pätee laskeuduttaessa multaan, hiekkaan, soraan, saveen, mutaan tai si
 lore = ["Putoamisvahingon vähennys", "Pätee laskeuduttaessa multaan, hiekkaan, soraan, saveen, mutaan tai sieluhiekkaan"]
 
 [adapt.excavation.earth_mover]
+hungry = "Liian nälkäinen"
 masterwork = "Aallot eivät kuluta nälkää, ja jokainen olentoon osuva Paakkujen heittäjän paakku vähentää jäähyaikaa 2 sekuntia."
 usage = "Hiivi ja napsauta ilmaa oikealla lapio kädessä."
 name = "Maansiirtäjä"
@@ -4416,6 +4433,7 @@ lore6 = "Nälkäkustannus"
 lore = ["Aallon säde", "Lapion vahinkokerroin", "Tönäisyn voima", "Hidastuksen kesto", "Aallon jäähyaika", "Nälkäkustannus"]
 
 [adapt.excavation.burrow]
+hungry = "Liian nälkäinen"
 masterwork = "Kolot eivät kuluta nälkää, ja hyppy tuoreen kuilun pohjalla ponnauttaa sinut takaisin ylös."
 usage = "Hiivi ja napsauta pehmeää maata oikealla lapio kädessä."
 name = "Kolo"
@@ -5579,7 +5597,7 @@ lore2 = "Lohkot, joista näet jäljen"
 lore = ["Sekuntia, jotka jälki kestää", "Lohkoja, joiden päästä näet jäljen", "Suurin vahinko jäljen seuraamisen jälkeen", "Vahinkoa seurattua veripisaraa kohden"]
 
 [adapt.hunter.snare_line]
-masterwork = "Ansaan jäänyt olento jättää myös Verijäljen."
+masterwork = "Ansaan jäänyt olento jättää myös Verijäljen. Vaatii Verijäljen."
 usage = "Valmista ansa langasta ja raudasta ja napsauta sitten maata oikealla"
 name = "Ansalinja"
 description = "Metsästäjän ansat juurruttavat ne ylittävät vihamieliset olennot hetkeksi paikalleen. Pomot, vartijat ja vanhimmat vartijat ovat immuuneja."
@@ -5888,7 +5906,7 @@ hungry = "Liian nälkäinen laavalle"
 [adapt.nether.ghast_ward]
 masterwork = "Myös roihujen tulipallot pehmenevät ghast-ammusten vähennyksellä."
 name = "Ghast-suoja"
-description = "Kestä ghastien räjähdyksiä ja wither-luurankojen kaukohyökkäyksiä."
+description = "Ota vähemmän vahinkoa ghastien tulipalloista ja räjähdyksistä sekä harvinaisen jousella varustetun wither-luurangon nuolista."
 lore1 = "Ghast-ammusten vähennys"
 lore2 = "Räjähdysvahingon vähennys"
 lore3 = "Wither-luurankojen nuolivahingon vähennys"
@@ -6022,6 +6040,7 @@ lore1 = "Malmiskannauksen säde"
 lore2 = "Enimmäiskestävyydestä skannausta kohti"
 lore3 = "Skannauksen jäähyaika"
 lore = ["Malmiskannauksen säde", "Enimmäiskestävyydestä skannausta kohti", "Skannauksen jäähyaika"]
+weak_pickaxe = "Vaatii rauta- tai paremman hakun"
 
 [adapt.pickaxe.tunnel_bore]
 masterwork = "Porauspinnan sisällä olevat malmit rikkoutuvat sen mukana eivätkä jää pylväiksi."
@@ -6067,10 +6086,10 @@ lore = ["Jokainen rikottu lohko voi palauttaa 1-2 kestävyyttä", "Korjauksen to
 [adapt.pickaxe.gem_polish]
 name = "Pokaalien kiillotus"
 description = "Luonnollisten päiden ja kallojen, kuten End-laivan lohikäärmeenpään, louhiminen antaa kokemusta."
-lore1 = "Louhi luonnollisia päitä, kalloja tai lohikäärmeenmunia"
+lore1 = "Louhi luonnollisia päitä ja kalloja"
 lore2 = "Pelaajan asettamat pokaalit eivät anna kokemusta"
 lore3 = "Kokemus pokaalia kohti"
-lore = ["Louhi luonnollisia päitä, kalloja tai lohikäärmeenmunia", "Pelaajan asettamat pokaalit eivät anna kokemusta", "Kokemus pokaalia kohti"]
+lore = ["Louhi luonnollisia päitä ja kalloja", "Pelaajan asettamat pokaalit eivät anna kokemusta", "Kokemus pokaalia kohti"]
 
 [adapt.pickaxe.stone_skin]
 masterwork = "Tunneliporauksen leikkaama kivi lasketaan pinoihin, joten porattu tunneli kovettaa sinua yhtä nopeasti kuin kaivat sitä."
@@ -6189,8 +6208,8 @@ name = "Sydäntenetsijä"
 description = "Nuolesi kaartuu ilmassa kohti lukittua olentoa ja väistelee esteitä."
 lore1 = "Lukitusetäisyys lohkoina"
 lore2 = "Jousen jäähyaika hakeutuvan laukauksen jälkeen"
-lore3 = "Lävistykset ja kimmokkeet ketjuuntuvat useampiin kohteisiin"
-lore = ["Lukitusetäisyys lohkoina", "Jousen latausaika hakeutuvan laukauksen jälkeen", "Läpäisy ja kimmokkeet ketjuuntuvat useampiin kohteisiin"]
+lore3 = "Enimmäislisäkohteet Nuolen lävistyksestä ja Kimmokepultista"
+lore = ["Lukitusetäisyys lohkoina", "Jousen latausaika hakeutuvan laukauksen jälkeen", "Enimmäislisäkohteet Nuolen lävistyksestä ja Kimmokepultista"]
 
 [adapt.rift.remote_access]
 usage = "Hiivi + napsauta säiliötä vasemmalla porttiavaimella sitoaksesi sen; hiivi + napsauta ilmaa vasemmalla irrottaaksesi."
@@ -6275,6 +6294,7 @@ lore1 = "Vetää vastaavan pinon ääreisarkustasi"
 lore2 = "Rakennuspinon automaattinen täyttö ender-arkusta"
 lore3 = "Säilöö esineitä ääreisarkkuusi"
 lore = ["Vetää vastaavan pinon ääreisarkustasi", "Rakennuspinon automaattinen täyttö ääreisarkusta", "Säilöö esineitä ääreisarkkuusi"]
+ender_chest_full = "Ääreisarkku täynnä"
 
 [adapt.rift.ender_taglock]
 masterwork = "Lähetetty kohde laskeutuu lyhyen Hitauden ja Heikkouden kanssa."
@@ -6618,7 +6638,7 @@ wither = "Wither"
 exploring = "Tutkiminen"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Kun pidät mitä tahansa hakkua, ylletyt ja louhit lohkoja {reach} lohkoa kauempaa."
+masterwork_perk = "Kun pidät mitä tahansa hakkua, louhit lohkoja {reach} lohkoa kauempaa."
 name = "Hakku"
 icon = "⛏"
 description = "Kääpiöt ovat kaivosmiehiä, mutta olen oppinut pari juttua aikanani. Nosta tasoa louhimalla kiveä ja malmeja hakuilla."
@@ -7075,6 +7095,9 @@ lore = ["Lisävahinko miekkaosumilla", "Tehosteen kesto", "Miekan kestävyyskust
 lore4 = "Kokemustasokustannus"
 lore5 = "Rituaalin latausaika"
 lore3 = "Miekan kestävyyskustannus"
+needs_levels = "Vaatii {levels} tasoa"
+needs_durability = "Vaatii {durability} miekan kestävyyttä"
+ready_in = "Valmis {time} kuluttua"
 
 [adapt.sword.crescent_guard]
 masterwork = "Jokainen miekkatappo suojan ollessa päällä nostaa imeytymistä yhden portaan, enintään kaksi porrasta normaalia korkeammalle."
@@ -7140,6 +7163,9 @@ lore1 = "Kutsun säde"
 lore2 = "Kutsun jäähyaika"
 lore = ["Kutsun säde", "Kutsun jäähyaika"]
 lore_cost_hunger = "Nälkäkustannus kutsua kohden"
+hungry = "Liian nälkäinen"
+no_pet = "Ei kutsuttavaa lemmikkiä"
+no_spot = "Ei turvallista paikkaa"
 
 [adapt.taming.shared_pain]
 masterwork = "Kun lemmikkisi ottavat osan osumasta, ne käyvät sen tekijän kimppuun."
@@ -7174,6 +7200,8 @@ description = "Merkitse kohde yksityisellä punaisella hehkulla ja käske lähel
 lore1 = "Komennon kantama"
 lore2 = "Keskittymisen kesto"
 lore = ["Komennon kantama", "Keskittymisen kesto"]
+bones = "Liian vähän luita"
+no_pet = "Ei lemmikkiä kantamalla"
 
 [adapt.taming.guardian_instinct]
 masterwork = "Puolestasi laukauksen ottava lemmikki käy sen jälkeen ampujan kimppuun."
@@ -34730,7 +34758,7 @@ usage = "Napsauta vasemmalla, kun pikapalkissasi on Tasauspaalut, luonnosteltu l
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "Paimenen pelto"
-description = "Itsestään kasvaneen sadon korjaaminen ruokkii lemmikkisi ja Villikasvun ulottuvilla ruokkimasi eläimet, kukin yhdellä ruokaesineellä tavaraluettelostasi: ne paranevat ja laiduntavat paikallaan tallaamatta eivätkä koskaan lisäänny siitä."
+description = "Kypsän sadon korjaaminen ruokkii lemmikkisi ja Villikasvun ulottuvilla ruokkimasi eläimet, kukin yhdellä ruokaesineellä tavaraluettelostasi: ne paranevat ja laiduntavat paikallaan tallaamatta eivätkä koskaan lisäänny siitä."
 lore1 = "Ruokittuja eläimiä sadonkorjuuta kohden"
 lore2 = "Parannus ruokintaa kohden"
 lore3 = "Laidunnusaika"
@@ -34861,6 +34889,8 @@ serrated = "Sahalaitainen"
 weighted = "Painotettu"
 keen = "Terävä"
 usage = "Napsauta oikealla miekka toisessa kädessä"
+no_sword = "Vaatii miekan toiseen käteen"
+ritual_running = "Hiomakiven rituaali on käynnissä"
 
 [adapt.upgrade.axes.timberfall]
 usage = "Hiivi ja riko tukki kirveellä"
@@ -34973,6 +35003,10 @@ lore2 = "Muurin leveys"
 lore3 = "Muurin kesto"
 lore4 = "Muurin latausaika"
 usage = "Hiivi nostetun kilven takana, pysy paikallasi valmiusmerkkiin asti ja lopeta sitten hiipiminen. Napsauta muuria oikealla ottaaksesi kilpesi takaisin"
+not_ready = "Muuri ei ole valmis"
+worn = "Kilpi liian kulunut"
+reserve = "Kilven varanto saavutettu"
+no_room = "Muurille ei ole tilaa"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "Nosta kilpi juoksuhypyn aikana"
@@ -35113,6 +35147,10 @@ lore5 = "Korkein pehmennetty putoaminen"
 name = "Tarttumaköysi"
 usage = "Oikea klikkaus palikkaan vetää sinut, uusi oikea klikkaus irrottaa"
 usage_held = "Pidä käyttöpainiketta pohjassa lohkoon heilahtaaksesi, päästä irti irrottautuaksesi"
+out_of_reach = "Ei ulottuvilla"
+blocked = "Köysi estetty"
+protected = "Suojattu"
+no_charges = "Ei latauksia"
 
 [adapt.upgrade.kinetics.comet]
 name = "Komeetta"
@@ -35126,6 +35164,7 @@ lore6 = "Titaanin shokkiaallon lisäsäde"
 lore7 = "Taskumuodon putoamisvahingon vähennys"
 lore8 = "Tarvittava pudotus (lohkoa)"
 usage = "Maassa hiivi + vaihda kättä: katso ylös Titaaniin, alas Taskuun, suoraan tavalliseen"
+ready_in = "Valmis {time} kuluttua"
 
 [adapt.upgrade.kinetics.lancer]
 name = "Peitsiritari"
@@ -35282,6 +35321,7 @@ worn = "Hakku kulunut loppuun"
 protected = "Pysähtyi suojattuun maahan"
 usage = "Napsauta kiveä oikealla asettaaksesi, pidä sitten hakkua kädessä; hiivi + napsauta oikealla vaihtaa kivipudotukset päälle tai pois"
 hold_pickaxe = "Pidä hakkua kädessä, kun se laukeaa"
+put_away = "Hakku laitettu pois"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "Jokainen lapiokaivu pehmeään maahan kaivertaa tason; hiivi kaivaessasi upottaaksesi sen sijaan kuilun; hiivi + napsauta maata oikealla lapio kädessä iskeäksesi"
@@ -35474,7 +35514,7 @@ other = "{pages} sivua täytetty"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Arkaaninen käsi"
-description = "Siirrä, jaa ja käytä lumouksia käsin ilman alasinta, ja vedä yksi kirjaan tahkokivellä Tahkokiven talteenoton sijaan."
+description = "Siirrä, jaa ja lisää lumouksia käsin ilman alasinta, ja vedä yksi kirjaan tahkokivellä. Poistaa käytöstä Tahkokiven talteenoton."
 lore1 = "Lumouksen tasojen enimmäissumma"
 lore2 = "Kokemustasoja siirtoa kohden"
 lore3 = "Kokemustasoja jakoa kohden"
@@ -35494,7 +35534,7 @@ lore3 = "Uudelleenarvonnan jäähyaika"
 [adapt.upgrade.enchanting.soulforged]
 usage = "Hiivi + napsauta alasinta oikealla esine kädessä linkittääksesi sen; hiivi + napsauta lumouspöytää vasemmalla nostaaksesi sen tasoa"
 name = "Sielutaottu"
-description = "Sidottu varuste säilyy kuolemassa, kasvaa kokemuksen myötä, karistaa kiroukset ja nousee enimmäistasonsa yli."
+description = "Yksi sidottu esine säilyy kuolemassa, kasvaa kokemuksen myötä, karistaa kirouksensa ja voi nostaa enimmäistasolle kasvattamansa lumouksen sen yli. Lumotut kirjat eivät enää lataudu kokemuksesta, eikä tahkokivi enää poista kirouksia."
 lore1 = "Kuollessa säilytettävät kokemustasot"
 lore2 = "Latausta kokemuspistettä kohden"
 lore3 = "Uudelleenlinkityksen jäähyaika"
@@ -36385,12 +36425,14 @@ lore1 = "Palautuksen todennäköisyys"
 name = "Ristikon sulatin"
 description = "Raakarauta, -kulta ja -kupari sulavat harkoiksi valmistusruudukossasi polttaen hieman hiiltä tavaraluettelostasi. Tasolla 3 Automaattisulatus voi lisätä harkon."
 lore1 = "Raakamalmia hiiltä kohti"
+no_fuel = "Vaatii hiiltä tai puuhiiltä"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "Mallineen kopio"
 description = "Valmista Kivenhakkaajan malline (Arkkitehdin Taivaskoukusta) paperin kanssa kopioidaksesi sen muodon ja kierron, jotta ystävä voi rakentaa sen omilla lohkoillaan."
 lore1 = "Kopioita valmistusta kohti"
 lore2 = "Paperiarkkeja kopiota kohti"
+paper = "Vaatii {count} paperia"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "Mestariteoksen sulitus"
@@ -36586,7 +36628,7 @@ condition = "Maksaa kokemustasoja; yksi valmistus kerrallaan"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Kävelevä työpaja"
-description = "Avaa golemisi kotiarkussa säilytetty työasema, kun golemi on 96 lohkon sisällä siitä, ilman Kannettavien pöytien nälkää. Aluksi työpöytä, tasolta 2 alkaen kivileikkurit, kangaspuut ja kartografin pöydät, tasolla 3 alasimet ja tahkokivet."
+description = "Avaa golemisi kotiarkussa säilytetty työasema, kun golemi on 96 lohkon sisällä siitä, ilman Kannettavien pöytien nälkää. Aluksi työpöytä, tasolta 2 alkaen kivileikkurit, kangaspuut ja kartografin pöydät, tasolla 3 alasimet ja tahkokivet. Se avaa arkun korkeimman tason työaseman."
 lore1 = "Avattavien asemien lajit"
 usage = "Hiivi + napsauta golemiasi oikealla tyhjällä kädellä"
 
@@ -36697,6 +36739,8 @@ description = "Pöydällä saveen painettu ruukunsirpale tekee siitä kopion, ja
 lore1 = "Savea kopiota kohti"
 lore2 = "Kopioita päivässä"
 condition = "Lisäsavi tavaraluettelostasi; päivittäinen raja; yksi valmistus kerrallaan"
+none_left = "Ei kopioita enää tänään"
+clay = "Vaatii {count} savea"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "Seinäpamaus"
@@ -37087,12 +37131,12 @@ lore1 = "Välähdysmatka"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "Juoksusilta"
-description = "Peesin huippunopeudella reunan yli juokseminen asettaa sävytetyn lasin polun jokaisen askeleen alle. Jokainen ruutu halkeaa pois muutama sekunti ohitettuasi sen."
+description = "Peesin huippunopeudella reunan yli juokseminen hyppäämättä asettaa sävytetyn lasin polun jokaisen askeleen alle (modatuilla palvelimilla perustuslohkoja). Jokainen pala halkeaa pois muutama sekunti ohitettuasi sen."
 lore1 = "Ruutuja siltaa kohti"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "Taskukahva"
-description = "Pikapalkkisi lohko asettuu viereesi ilmaan Taivasjuoksijan tarrautumista varten ja palaa tavaraluetteloosi vanhentuessaan."
+description = "Pikapalkkisi täysi kiinteä lohko asettuu viereesi ilmaan Taivasjuoksijan tarrautumista varten ja palaa tavaraluetteloosi vanhentuessaan. Modatuilla palvelimilla tilalle tulee perustuslohko ja oma lohkosi pysyy paikallaan."
 lore1 = "Kahvoja ilmassaoloaikaa kohti"
 lore2 = "Odotus laskeutumisen jälkeen"
 usage = "Hiivi ilmassa, kun ulottuvillasi ei ole seinää"
@@ -37244,7 +37288,7 @@ lore1 = "Kaivettuja lohkoja liukua kohti"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "Dyynijuoksija"
-description = "Peesin juoksu kasvaa nopeammin hiekalla, soralla, polkulohkoilla ja mudalla, ja laskeutumiset niille pehmenevät juostessasi. Rannoista ja aavikoista tulee nopein maasi."
+description = "Peesin juoksu kasvaa nopeammin pehmeällä maalla (hiekka, sora, multa, ruoho, savi, muta, lumi ja sieluhiekka), ja laskeutumiset sille pehmenevät juostessasi."
 lore1 = "Juoksupotku pehmeällä maalla"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "Sokeuden kesto"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "Murtosyöksy"
-description = "Ilmasyöksy hakku pääkädessä murskaa tiellään olevan kiven ja jatkaa matkaa. Jokainen lohko rikkoutuu kuin hakkusi rikkoisi sen ja kuluttaa hakkua."
+description = "Ilmasyöksy hakku pääkädessä rikkoo tieltään 1, 2 tai 3 lohkoa tasoilla 1, 2 ja 3 ja jatkaa matkaa. Jokainen lohko rikkoutuu kuin hakkusi rikkoisi sen ja kuluttaa hakkua."
 lore1 = "Rikottuja lohkoja syöksyä kohti"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "Viipymisaika osaa kohti"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "Juoksijan muona"
-description = "Täydessä juoksussa syöty leipä, keksit, piirakka, muhennokset, keitot ja kultainen ruoka pitävät juoksusi yllä ja palauttavat askeleesi lyhyellä Nopeus-pyrähdyksellä."
+description = "Täydessä juoksussa syöty leipä, keksit, kurpitsapiirakka, muhennokset, keitot, kultaporkkanat ja kultaomenat pitävät juoksusi yllä ja palauttavat askeleesi lyhyellä Nopeus-pyrähdyksellä."
 lore1 = "Nopeuspyrähdyksen kesto"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "Hiivi ilmassa veden vieressä"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "Mustepotku"
-description = "Vedessä saadun osuman jälkeinen palautumishyppy ponnistaa voimakkaammin ja jättää taaksesi mustepilven, joka sokaisee sinua jahdanneen."
+description = "Hyppy vedessä heti osuman jälkeen, pohjasta tai uidessa, ponnistaa voimakkaammin ja jättää taaksesi mustepilven, joka sokaisee sinua jahdanneen."
 lore1 = "Lisäsinkoamisvoima"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "Nopeus seisomaan noustessa"
 name = "Liituhihna"
 description = "Piirtämäsi Liituviivan ympyrän sisällä seisovat lemmikkisi pysyvät sen sisällä ja hyökkäävät viivan ylittävien vihamielisten kimppuun."
 lore1 = "Leveisin ympyrä, lohkoa poikki"
+usage = "Pidä ympyräsi Liitusauva pikapalkissa tai toisessa kädessä"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "Juomalaasti"
@@ -38097,6 +38142,7 @@ lore2 = "Heiton lisäjäähyaika"
 name = "Pihkan pullotus"
 description = "Tukkien hakkaaminen tyhjä pullo toisessa kädessä täyttää sen hitaasti mahlalla. Täynnä se muuttuu Pullotettu imeytyminen -taikajuomaksi."
 lore1 = "Tukkeja pulloa kohti"
+progress = "Pihka {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "Murrettu haude"
@@ -38110,6 +38156,7 @@ description = "Kirveen maaisku saa lähellä olevat golemisi iskemään maahan k
 lore1 = "Eniten golemeja"
 lore2 = "Golemien kantama lohkoina"
 lore3 = "Osuus iskustasi"
+usage = "Hyppää ja pidä hiipimistä pohjassa laskeutumiseen asti kirves kädessä"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "Ylivuotokärry"
@@ -38330,7 +38377,7 @@ lore2 = "Lähetetyt Vartijat"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "Lääkärigolemi"
-description = "Vartijagolemi, jonka kotiarkussa on roisketaikajuomia, heittää sinulle parannusta, kun terveytesi laskee, ja haitallisia juomia siihen, mitä se taistelee."
+description = "Vartijagolemi, jonka kotiarkussa on roisketaikajuomia, heittää sinulle parannusta, kun terveytesi laskee, ja haitallisia juomia siihen, mitä se taistelee. Se heittää sinulle Parannusta tai Uusiutumista ja vihollisille Vahinkoa, Myrkkyä, Hitautta tai Heikkoutta."
 lore1 = "Heittokantama lohkoina"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "Napsauta lemmikkiä oikealla Artefaktisepän sauvalla"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "Hiljainen vartija"
-description = "Vartijagolemit pysyvät näkymättöminä ja äänettöminä, kunnes olento kohdistaa sinuun. Sitten yksi ilmestyy sen taakse, ja sen ensimmäinen osuma osuu osalla Salamurhastasi."
+description = "Vartijagolemit pysyvät näkymättöminä ja äänettöminä, kunnes olento kohdistaa sinuun. Sitten yksi ilmestyy sen taakse, ja sen ensimmäinen osuma osuu osalla Salamurhastasi. Bonus vaatii opitun Salamurhan."
 lore1 = "Osuus väijytysvahingon bonuksesta"
 lore2 = "Odotus ennen uutta piiloutumista"
 
@@ -38425,7 +38472,7 @@ lore2 = "Osuus auran nopeudesta"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "Vihreät kädet"
-description = "Sadonkorjaajagolemisi kantavat Kasvuauraasi työskennellessään. Tasolta 2 alkaen niiden kotiarkun siemenet, joita on yli 64 samaa lajia, kompostoidaan luujauhoksi."
+description = "Sadonkorjaajagolemisi kantavat Kasvuauraasi työskennellessään. Tasolta 2 alkaen niiden kotiarkun siemenet, joita on yli 64 samaa lajia, kompostoidaan luujauhoksi. Aura vaatii opitun Kasvuauran."
 lore1 = "Osuus Kasvuaurastasi"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "Vetosäde lohkoina"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "Tiedustelijagolemi"
-description = "Sinua seuraava golemi piirtää ääriviivat arkuille ja synnyttäjille kaikkialla ympärillään, kuten Tarkka silmä. Tasolla 3 se odottaa ensimmäisen löytämänsä arkun luona, kunnes saavutat sen."
+description = "Sinua seuraava golemi piirtää ääriviivat arkuille ja synnyttäjille kaikkialla ympärillään, kuten Tarkka silmä. Tasolla 3 se odottaa ensimmäisen löytämänsä arkun luona, kunnes saavutat sen. Se korostaa vain sen, minkä se näkee paikaltaan."
 lore1 = "Hakusäde lohkoina"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "Napsauta kuparigolemiasi oikealla Tasku-muodossa"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "Kaivajagolemi"
-description = "Murtajagolemi, jonka kotiarkussa on lapio, kaivaa pehmeän maan jokaisen rikkomansa lohkon ympäriltä, kuten Tunneloija leviää, ja arpoo Aarteenmetsästäjän löytöjä hiekalla ja soralla."
+description = "Murtajagolemi, jonka kotiarkussa on lapio, kaivaa pehmeän maan jokaisen rikkomansa lohkon ympäriltä, kuten Tunneloija leviää, ja arpoo Aarteenmetsästäjän löytöjä hiekalla ja soralla. Löydöt vaativat opitun Aarteenmetsästäjän."
 lore1 = "Pehmeitä lohkoja kaivetaan rikkomista kohti"
 lore2 = "Osuus aarremahdollisuudestasi"
 
@@ -38500,7 +38547,7 @@ lore1 = "Osuus pokaalimahdollisuudestasi"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "Romuttajagolemi"
-description = "Keräilijägolemi, jonka kotiarkussa on keritsimet, purkaa poimimansa vahingoittuneet työkalut ja panssarit kuten Purkaminen ja toimittaa materiaalit kotiin."
+description = "Keräilijägolemi, jonka kotiarkussa on keritsimet, purkaa poimimansa vahingoittuneet työkalut ja panssarit kuten Purkaminen ja toimittaa materiaalit kotiin. Vain rauta-, kulta-, kupari-, rengas-, timantti- ja netheriittivarusteet."
 lore1 = "Purettuja esineitä minuutissa"
 lore2 = "Osuus palautetuista materiaaleista"
 
@@ -38519,7 +38566,7 @@ usage = "Hiivi + napsauta Murtajagolemiasi oikealla tyhjällä kädellä"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "Työpöytägolemi"
-description = "Työpöydän vieressä työskentelevä Lajittelijagolemi käyttää Tiivistintä kotiarkkuunsa: tuetun esineen täydet pinot muuttuvat lohkoiksi."
+description = "Työpöydän vieressä työskentelevä Lajittelijagolemi käyttää Tiivistintä kotiarkkuunsa: tuetun esineen täydet pinot muuttuvat lohkoiksi. Toimii harkoille, hipuille, raakamalmille, timanteille, smaragdeille, lapikselle, redstonelle, hiilelle, vehnälle, limapalloille, luujauholle ja kuivatulle merilevälle, kun arkussa on tilaa kuutioille."
 lore1 = "Tiivistettyjä pinoja työtä kohti"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "Telineitä golemia kohti"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "Haudutettu riimu"
-description = "Hauduta taikajuoma golemiisi. Golemi pitää sen vaikutuksen ollessaan lähelläsi."
+description = "Hauduta taikajuoma golemiisi. Golemi pitää sen vaikutuksen ollessaan lähelläsi. Toimii Nopeuden, Voiman, Uusiutumisen, Tulenkestävyyden, Vedenalaisen hengityksen, Näkymättömyyden, Pimeänäön, Hypyn, Hitaan putoamisen ja Kilpikonnamestarin kanssa."
 lore1 = "Hautteita golemia kohti"
 lore2 = "Vaikutuksen taso"
 usage = "Hiivi + anna golemille taikajuoma"
+unbrewable = "Golemit eivät voi pitää tätä juomaa"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "Esenssihyllyt"
-description = "Olemusta pitävä Keräilijägolemi lumouspöytäsi lähellä lasketaan kirjahyllyiksi. Keräilijät pitävät olemusta Keräilijäytimen tasolta 2 alkaen."
+description = "Olemusta pitävä Keräilijägolemi lumouspöytäsi lähellä lasketaan kirjahyllyiksi. Keräilijät pitävät olemusta Keräilijäytimen tasolta 2 alkaen. Pallonkerääjän ottamat pallot eivät anna olemusta."
 lore1 = "Esenssipisteitä kirjahyllyä kohti"
 lore2 = "Eniten lisättyjä kirjahyllyjä"
 
@@ -38549,12 +38597,15 @@ lore2 = "Eniten lisättyjä kirjahyllyjä"
 name = "Kirjaan sidotut riimut"
 description = "Nosta golemiriimua tasolla lumotulla kirjalla. Kirja kuluu."
 lore1 = "Saadut luokat"
-lore2 = "Kirjan alin lumoustaso"
+lore2 = "Kirjan vaadittu lumoustaso"
 usage = "Hiivi + käytä golemiriimua lumottu kirja toisessa kädessä"
+one_rune = "Yksi riimu kerrallaan"
+max_tier = "Riimu on korkeimmalla tasollaan"
+weak_book = "Kirjan lumous on liian heikko"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "Pallonkerääjä"
-description = "Keräilijägolemit poimivat myös kokemuspallot ja antavat kokemuksen sinulle, kun tulet lähelle."
+description = "Keräilijägolemit poimivat myös kokemuspallot ja antavat kokemuksen sinulle, kun tulet lähelle. Näin otetut pallot eivät anna olemusta."
 lore1 = "Pallojen kantama lohkoina"
 lore2 = "Eniten pidettyjä kokemuspisteitä"
 
@@ -38566,7 +38617,7 @@ lore2 = "Eniten varastoitua aikaa"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "Tyhjyystalletus"
-description = "Golemi, jonka kotiarkku on ääreisarkku, toimittaa kantamansa omaan ääreisarkkuusi."
+description = "Golemi, jonka kotiarkku on ääreisarkku, toimittaa kantamansa omaan ääreisarkkuusi. Vain näytetty määrä golemeja toimittaa, aina samat; muut pitävät lastinsa."
 lore1 = "Toimittavat golemit"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "Golemin hiomakivi"
 description = "Kotona olevat kuparigolemit, joiden ulottuvilla on tahkokivi, teroittavat kotiarkkunsa miekat kuten Hiomakiven rituaali, joten varaterät ovat valmiina, kun otat ne."
 lore1 = "Pysyy terävänä"
 lore2 = "Aika miekkaa kohti"
+lore3 = "Lisävahinko osumaa kohden"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "Juoksijagolemi"
@@ -38710,7 +38762,7 @@ lore1 = "Todennäköisyys, että luu ottaa kulumisen"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "Niitattu torjunta"
-description = "Kun torjuttu osuma maksaisi kilpesi kestävyyttä, tavaraluettelostasi voidaan käyttää sen sijaan lankku, rautahippu tai harkko, kuten valmistuskorjauksessa. Mestariteos-kilvellä jokainen käytetty esine myös palauttaa hieman kestävyyttä."
+description = "Kun torjuttu osuma maksaisi kilpesi kestävyyttä, tavaraluettelostasi voidaan käyttää sen sijaan lankku, rautahippu tai harkko, kuten valmistuskorjauksessa. Mestariteos-kilvellä jokainen käytetty esine myös palauttaa hieman kestävyyttä. Suurartesaanin kanssa valmistamasi kilvet voivat onnistua Mestariteoksina."
 lore1 = "Todennäköisyys, että materiaali ottaa kulumisen"
 lore2 = "Korjattu kestävyys Mestariteos-kilvessä"
 
@@ -39743,7 +39795,7 @@ lore1 = "Lisäaika Hitaudelle ja Heikkoudelle"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "Paljas harjaus"
-description = "Voit harjata epäilyttävää hiekkaa ja soraa tyhjällä kädellä harjaa nopeammin, ja Arkeologin harvinaisen löydön mahdollisuus kasvaa."
+description = "Voit harjata epäilyttävää hiekkaa ja soraa tyhjällä kädellä harjaa nopeammin, ja Arkeologin harvinaisen löydön mahdollisuus kasvaa. Lohkon oma löytö korvautuu Arkeologin palkinnolla."
 lore1 = "Harjausnopeus"
 lore2 = "Harvinaisen löydön mahdollisuus"
 usage = "Napsauta oikealla epäilyttävää hiekkaa tai soraa tyhjällä kädellä"
@@ -39903,6 +39955,8 @@ name = "Etsijän kirja"
 description = "Aarrekirja, kuten Korjaus, Pakkaskävelijä tai Sielunnopeus, muuttaa kompassin osoittimeksi lähimpään rakennelmaan, jossa se lumous on."
 lore1 = "Kompassin käyttökertoja kirjaa kohden"
 usage = "Napsauta kirja kompassiin ja käytä sitten kompassia"
+one_compass = "Vain yksi kompassi kerrallaan"
+not_found = "Ei {structure} lähellä"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Vehreä pöytä"
@@ -40559,7 +40613,7 @@ lore2 = "Kirjan latausnopeus"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Rehevöitymisen läpikäynti"
-description = "Itiökukinta rapauttaa myös lähelle asettamiasi lohkoja: mukulakivi ja kivitiilet sammaloituvat, ja köynnöksiä roikkuu niiden alapinnoilta. Vain sisäänkirjautumisesi jälkeen asettamasi lohkot muuttuvat."
+description = "Itiökukinta rapauttaa myös lähelle asettamiasi lohkoja: mukulakivi ja kivitiilet sammaloituvat, ja köynnöksiä roikkuu niiden alapinnoilta. Vain omat asettamasi lohkot muuttuvat."
 lore1 = "Rapautumisen kantama"
 lore2 = "Köynnöksen todennäköisyys"
 
@@ -40571,7 +40625,7 @@ usage = "Piirrä ohje liitusauvalla (Arkkitehdin Liituviiva), pidä se pikapalki
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "Istutuslaatikot"
-description = "Sisäänkirjautumisesi jälkeen asettamallasi mullalla tai viljelysmaalla kasvavat sadot saavat jokaisesta kasvupulssista lisävaiheen, joten kohopenkit ja kattopuutarhat kasvavat peltoa nopeammin."
+description = "Itse asettamallasi mullalla tai viljelysmaalla kasvavat sadot saavat jokaisesta kasvupulssista lisävaiheen, joten kohopenkit ja kattopuutarhat kasvavat peltoa nopeammin."
 lore1 = "Lisävaiheen todennäköisyys pulssia kohden"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -40870,7 +40924,7 @@ lore1 = "Golemit vastaavat etäisyydeltä"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "Yhteinen komposti"
-description = "Kompostikaskadi Talletussolmusi vieressä olevaan kompostoriin kompostoi golemiesi toimittamat siemenet ja sadon ja laittaa solmuun luujauhoa jokaista lähellä olevaa Sadonkorjaajaa kohden."
+description = "Kompostikaskadi Talletussolmusi vieressä olevaan kompostoriin kompostoi golemiesi toimittamat siemenet ja sadon ja laittaa solmuun luujauhoa jokaista lähellä olevaa Sadonkorjaajaa kohden. Se ottaa solmusta mitä tahansa kompostoitavaa, enintään 64 kerrallaan, myös sinne varastoimasi sadon."
 lore1 = "Luujauhoa Sadonkorjaajaa kohden"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -41036,7 +41090,7 @@ lore2 = "Onnen aika iskun jälkeen"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "Teroitettu keskittyminen"
-description = "Huippupedon kasvu nousee rajansa yli Mestariteos-ase kädessäsi, yksi askel kutakin sen kantamaa Mestariteos-kestävyyden osuutta kohden."
+description = "Huippupedon kasvu nousee rajansa yli Mestariteos-ase kädessäsi, yksi askel kutakin sen kantamaa Mestariteos-kestävyyden osuutta kohden. Timantti- ja netheriittiaseet antavat askelia, rauta vain korkeimmalla tasolla, puu, kivi ja kulta eivät koskaan."
 lore1 = "Mestariteoksen kestävyys askelta kohden"
 lore2 = "Lisäpinoja enintään"
 
@@ -42617,7 +42671,7 @@ usage = "Hiivi + napsauta vettä vasemmalla porttiavaimella arkkua katsoen."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Etäkuorma"
-description = "Sido yksi golemeistasi Reliikkiporttiavaimella ja avaa sen lasti mistä tahansa sen maailmassa, kun se on ladattuna. Sitominen korvaa porttiavaimen linkin."
+description = "Sido yksi golemeistasi Reliikkiporttiavaimella ja avaa sen lasti mistä tahansa sen maailmassa, kun se on ladattuna. Sitominen korvaa porttiavaimen linkin. Porttiavain tulee Etäkäytöstä."
 lore1 = "Samanaikaisesti sidotut golemit"
 title = "Golemin kuorma"
 usage = "Hiivi + napsauta golemia oikealla porttiavaimella."
@@ -42924,6 +42978,9 @@ lore1 = "Suurin siirretty enimmäisterveys"
 name = "Äärikori"
 description = "Kun tavaraluettelosi on täynnä, saaliisi menevät Ender-arkkuusi veden sijaan: kalat tasolla 1, myös aarteet tasolla 2, jokainen saalis tasolla 3."
 lore1 = "Ender-arkkuun lähetetyt saaliit"
+tier_fish = "Kalat"
+tier_treasure = "Kalat, aarteet"
+tier_all = "Kaikki saaliit"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "Samea vesi"
@@ -43359,8 +43416,9 @@ lore2 = "Saaliita enintään vedolla"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Ylivuotonappaus"
-description = "Kun tavaraluettelosi on täynnä, Esinenappaus lähettää nappaamansa lähimmälle Keräilijägolemillesi, joka vie sen kotiin."
+description = "Kun tavaraluettelosi on täynnä, Esinenappaus lähettää nappaamansa lähimmälle Keräilijägolemillesi, joka vie sen kotiin. Vain hiipiessäsi: tavarat putoavat golemin jalkoihin, ja työssä oleva Keräilijä vie ne kotiin."
 lore1 = "Keräilijägolemin ulottuvuus (lohkoa)"
+usage = "Hiivi täysi tavaraluettelo"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Laavanappaus"
@@ -43919,6 +43977,8 @@ description = "Teroita lemmikkisi kymmeneksi minuutiksi, kuten Hiomakiven rituaa
 lore1 = "Puremavahinko"
 lore2 = "Kokemustasojen hinta"
 usage = "Hiivi + napsauta tahkokiveä oikealla luu kädessä."
+no_pet = "Ei lemmikkiä lähellä"
+levels = "Tarvitaan {levels} tasoa"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "Lemmikkien muona"
@@ -44742,7 +44802,7 @@ lore1 = "Kaiun vahinko"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "Hiljaiset tunnit"
-description = "Meditoidessasi Takaisinkelauksen, Pikakelauksen ja Tiimalasisuojan yhteinen latausaika kuluu nopeammin. Lepo taistelujen välillä vetää kellon taas ylös."
+description = "Meditoidessasi Tiimalasisuojan tai Toisen mahdollisuuden kuolemanpelastuksen latausaika kuluu nopeammin. Lepo taistelujen välillä vetää kellon taas ylös."
 lore1 = "Kertaa nopeammin"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "Mestariteos {level}/{required}"
 ready = "Mestariteos valmiina"
 mutated = "Mutatoitu"
 announce = "{player} teki mestariteoksen taidosta {skill}"
+
+[adapt.crafting.refusal]
+one_at_a_time = "Yksi kerrallaan"
+nothing_to_compact = "Ei mitään tiivistettävää"
+not_ready = "Ei valmis"
+levels = "Vaatii {levels} tasoa"
+too_hungry = "Liian nälkäinen"

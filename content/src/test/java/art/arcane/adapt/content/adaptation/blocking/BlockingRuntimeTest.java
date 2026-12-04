@@ -279,6 +279,7 @@ class BlockingRuntimeTest {
 
     assertThat(craft.isCancelled()).isTrue();
     assertThat(profile.getData().getStat("blocking.phalanx-crafter.items-crafted")).isZero();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs Phalanx Crafter level 2"));
   }
 
   @Test

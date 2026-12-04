@@ -32,7 +32,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Seaborne leading Excavation, second ability: fishing over a soft bottom can hook Treasure Hunter's loot. */
 public final class MuddyWaters extends PairAbility<MuddyWaters.Config> {
-  private static final Id WATER = Id.minecraft("water");
+  private static final Set<Id> WATER_COLUMN = Set.of(Id.minecraft("water"), Id.minecraft("seagrass"),
+      Id.minecraft("tall_seagrass"), Id.minecraft("kelp"), Id.minecraft("kelp_plant"), Id.minecraft("sea_pickle"));
   private static final Set<Id> SOFT = Set.of(Id.minecraft("sand"), Id.minecraft("red_sand"), Id.minecraft("clay"),
       Id.minecraft("mud"), Id.minecraft("gravel"));
   private static final int MAX_DEPTH = 16;
@@ -84,7 +85,7 @@ public final class MuddyWaters extends PairAbility<MuddyWaters.Config> {
 
   private static boolean softBottom(BlockRef from) {
     BlockRef block = from;
-    for (int depth = 0; depth < MAX_DEPTH && WATER.equals(block.type()); depth++) {
+    for (int depth = 0; depth < MAX_DEPTH && WATER_COLUMN.contains(block.type()); depth++) {
       block = block.relative(BlockFace.DOWN);
     }
     return SOFT.contains(block.type());

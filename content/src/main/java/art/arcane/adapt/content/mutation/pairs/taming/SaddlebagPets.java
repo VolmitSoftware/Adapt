@@ -54,7 +54,7 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
 
   public SaddlebagPets(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("barrel"));
-    requires(TamingFetch.ID);
+    requires(CraftingBackpacks.ID, TamingFetch.ID);
     setInterval(2000);
   }
 

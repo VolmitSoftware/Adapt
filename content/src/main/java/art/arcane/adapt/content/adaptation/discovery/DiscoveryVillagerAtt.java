@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
@@ -156,6 +157,8 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
 
     int cost = masterworked(p) ? 0 : getXpTaken(level);
     if (cost > 0 && p.level() - cost < preference(p, XP_RESERVE).amount()) {
+      HudStatus.show(p, TextFormat.RED + Text.key("adapt.discovery.villager.needs")
+          .withMarkup("levels", String.valueOf(cost + preference(p, XP_RESERVE).amount())).resolve());
       AdaptApi.platform().host().animals().shakeHead(villager);
       cue(villager.location().add(0, 1.6, 0), new FxCue(DiscoveryDeclarations.CUE_MAP_FIZZLE, FxArgs.builder().id("sound", Sounds.ENTITY_VILLAGER_NO)
               .number("pitch", 1D).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fallback) -> fallback

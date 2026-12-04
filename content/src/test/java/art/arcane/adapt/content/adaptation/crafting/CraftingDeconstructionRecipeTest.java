@@ -3,10 +3,14 @@ package art.arcane.adapt.content.adaptation.crafting;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.engine.platform.EngineRecipeView;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +46,20 @@ class CraftingDeconstructionRecipeTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void aDropWithNothingToSalvageSaysSo() {
+    bench.profile.getData().getSkillLine("crafting").setAdaptation(bench.registry.getAdaptation(CraftingDeconstruction.ID), 1);
+    bench.world.dropItem(new Vec3(0.5D, 61D, 3.5D), FakeItem.of("dirt"));
+    ItemRef shears = FakeItem.tool("shears", 238);
+    bench.player.holding(shears);
+    bench.player.setSneaking(true);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, shears, null,
+        null, null, null, null));
+
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Nothing to salvage"));
   }
 
   @Test

@@ -73,6 +73,17 @@ class OmniBindingTest {
     assertThat(click.currentItem().enchantments()).isEmpty();
   }
 
+  @Test
+  void theBoundListNamesToolsAndEnchantmentsInTheClientLanguage() {
+    ItemRef pickaxe = FakeItem.tool("iron_pickaxe", 250).enchant("efficiency", 3);
+    ItemRef shovel = FakeItem.tool("iron_shovel", 250);
+    ItemRef axe = FakeItem.tool("iron_axe", 250).enchant("unbreaking", 2);
+
+    assertThat(OmniBinding.boundList(pickaxe, List.of(shovel, axe)).split("\n")).containsExactly(
+        "<gray><lang:item.minecraft.iron_pickaxe>: <lang:enchantment.minecraft.efficiency> 3</gray>",
+        "<gray><lang:item.minecraft.iron_axe>: <lang:enchantment.minecraft.unbreaking> 2</gray>");
+  }
+
   private static ItemRef omni() {
     return OMNI.build(FakeItem.tool("iron_pickaxe", 250), FakeItem.tool("iron_axe", 250), FakeItem.tool("iron_shovel", 250));
   }

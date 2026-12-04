@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -97,6 +98,20 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
 
 
   @Handle(priority = EventPriority.HIGH)
+  public void on(PrepareItemCraftEvent e) {
+    PlayerRef p = e.player();
+    ItemRef result = e.result();
+    int level = getActiveLevel(p);
+    if (level <= 0 || result == null || result.isEmpty() || result.type().isAir()) {
+      return;
+    }
+    ItemRef preview = tinker(p, e.matrix(), result, true);
+    if (preview != null) {
+      e.setResult(preview);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
     if (e.action() == InventoryAction.NOTHING || e.action() == InventoryAction.CLONE_STACK) {
@@ -113,39 +128,15 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
       return;
     }
 
-    List<ItemRef> inputs = repairInputs(e.matrix(), result.type());
-    if (inputs == null) {
-      return;
-    }
-
-    Map<Id, Integer> merged = mergeEnchants(inputs);
-    CraftingMasterwork masterwork = masterworked(p) ? Forging.masterwork() : null;
-    CraftingMasterwork.Bonus kept = masterwork == null ? null
-        : better(CraftingMasterwork.bonus(inputs.get(0)), CraftingMasterwork.bonus(inputs.get(1)));
-    if (merged.isEmpty() && kept == null) {
-      return;
-    }
-
     boolean lossless = level >= getMaxLevel() || ThreadLocalRandom.current().nextDouble() <= getPreserveChance(level);
-    if (!lossless && !merged.isEmpty()) {
-      dropRandomEnchant(merged);
-    }
-
-    if (merged.isEmpty() && kept == null) {
+    ItemRef tinkered = tinker(p, e.matrix(), result, lossless);
+    if (tinkered == null) {
       return;
-    }
-
-    ItemRef tinkered = result.copy();
-    for (Map.Entry<Id, Integer> entry : merged.entrySet()) {
-      tinkered.setEnchantment(entry.getKey(), entry.getValue());
-    }
-    if (kept != null) {
-      ItemRef bonded = masterwork.apply(tinkered, kept);
-      if (bonded != null) {
-        tinkered = bonded;
-      }
     }
     e.setCurrentItem(tinkered);
+    if (tinkered.enchantments().isEmpty() && CraftingMasterwork.bonus(tinkered) == null) {
+      return;
+    }
 
     addStat(p, "crafting.tinkerer.tools-tinkered", 1);
     Mutations.landed(this, p);
@@ -156,6 +147,46 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
         .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.4D)
         .burst(Particles.CRIT, 6, 0.2D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.1F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, lossless ? 1.6F : 1.0F));
+  }
+
+  /**
+   * The repaired {@code result} carrying the inputs' merged enchantments and, with Masterwork's perk, the better kept
+   * bonus; one merged enchantment is dropped unless {@code lossless}. Enchantments a shown preview put on
+   * {@code result} that the merge does not keep are removed. Null when the grid is not a Tinkerer repair.
+   */
+  private @Nullable ItemRef tinker(PlayerRef p, List<ItemRef> matrix, ItemRef result, boolean lossless) {
+    List<ItemRef> inputs = repairInputs(matrix, result.type());
+    if (inputs == null) {
+      return null;
+    }
+
+    Map<Id, Integer> merged = mergeEnchants(inputs);
+    CraftingMasterwork masterwork = masterworked(p) ? Forging.masterwork() : null;
+    CraftingMasterwork.Bonus kept = masterwork == null ? null
+        : better(CraftingMasterwork.bonus(inputs.get(0)), CraftingMasterwork.bonus(inputs.get(1)));
+    if (merged.isEmpty() && kept == null) {
+      return null;
+    }
+    if (!lossless && !merged.isEmpty()) {
+      dropRandomEnchant(merged);
+    }
+
+    ItemRef tinkered = result.copy();
+    for (Id shown : List.copyOf(tinkered.enchantments().keySet())) {
+      if (!merged.containsKey(shown)) {
+        tinkered.removeEnchantment(shown);
+      }
+    }
+    for (Map.Entry<Id, Integer> entry : merged.entrySet()) {
+      tinkered.setEnchantment(entry.getKey(), entry.getValue());
+    }
+    if (kept != null) {
+      ItemRef bonded = masterwork.apply(tinkered, kept);
+      if (bonded != null) {
+        tinkered = bonded;
+      }
+    }
+    return tinkered;
   }
 
   /** Masterwork: the one bonus a combined tool keeps; the Edge outranks durability, never both bonuses together. */

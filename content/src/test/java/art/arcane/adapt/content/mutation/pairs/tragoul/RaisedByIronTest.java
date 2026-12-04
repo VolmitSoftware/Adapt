@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.golemancy.GolemAnimusBinding;
+import art.arcane.adapt.content.adaptation.golemancy.upgraded.Forgemaster;
 import art.arcane.adapt.content.adaptation.tragoul.ServantTestRaise;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
@@ -66,6 +68,7 @@ class RaisedByIronTest {
   @Test
   void aServantRaisedWithTheCrookRisesBesideTheGolemYouLookAt() {
     bench.ability("tragoul", "golemancy", AbilitySlot.THIRD, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
     assertThat(bench.handler("tragoul", "golemancy", AbilitySlot.THIRD, RaisedByIron.class)).isNotNull();
 
     ServantTestRaise.ServantTestMob servant = servants.raise(GolemItems.crook());
@@ -76,11 +79,20 @@ class RaisedByIronTest {
   @Test
   void aGolemPastTheReachIsOutOfTouch() {
     bench.ability("tragoul", "golemancy", AbilitySlot.THIRD, 1);
+    bench.upgrade("golemancy", Forgemaster.class, 1);
     golem.moveTo(new Loc(bench.world, 0.5D, SignatureBench.Y, 30.5D));
 
     ServantTestRaise.ServantTestMob servant = servants.raise(GolemItems.crook());
 
     assertThat(servant.location().z()).isLessThan(2D);
+  }
+
+  @Test
+  void itNamesAnimusBindingAsWhatItNeeds() {
+    bench.ability("tragoul", "golemancy", AbilitySlot.THIRD, 1);
+
+    assertThat(bench.handler("tragoul", "golemancy", AbilitySlot.THIRD, RaisedByIron.class).getRequired())
+        .contains(GolemAnimusBinding.ID);
   }
 
   @Test

@@ -269,8 +269,9 @@ lore2 = "Most drops per pull"
 
 [mutated.signature.stealth.golemancy.second]
 name = "Overflow Snatch"
-description = "When your inventory is full, Item Snatch sends what it grabs to your nearest Gatherer golem, which takes it home."
+description = "When your inventory is full, Item Snatch sends what it grabs to your nearest Gatherer golem, which takes it home. Only while you sneak: the drops land at the golem's feet, and a Gatherer at work takes them home."
 lore1 = "Gatherer golem reach (blocks)"
+usage = "Sneak with a full inventory"
 
 [mutated.signature.stealth.nether.second]
 name = "Lava Snatch"

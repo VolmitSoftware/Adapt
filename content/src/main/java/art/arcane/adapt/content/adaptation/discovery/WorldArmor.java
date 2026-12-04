@@ -120,6 +120,11 @@ public final class WorldArmor {
     return Double.isFinite(points) && points > 0D ? points : 0D;
   }
 
+  /** The most armor the rock around a player gives at {@code level}: every sampled block as hard as bedrock. */
+  static double maximumArmor(int level) {
+    return scaleArmor(computeArmorPoints(2000D, -1D), 1, level);
+  }
+
   static double scaleArmor(double armorValue, int count, int level) {
     if (count <= 0 || armorValue <= 0D || level <= 0) {
       return 0D;

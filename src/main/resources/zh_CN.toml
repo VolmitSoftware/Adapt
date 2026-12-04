@@ -3175,6 +3175,7 @@ lore1 = "滑行速度（格/秒）"
 lore2 = "滑行冷却时间"
 lore3 = "满级：滑行穿过的生物会被减速"
 lore = ["滑行速度（格/秒）", "滑行冷却时间", "满级：滑行穿过的生物会被减速"]
+hungry = "太饿了"
 
 [adapt.agility.air_dash]
 masterwork = "冲刺不消耗饥饿值，任何跳跃都能触发，不再只限疾跑跳。"
@@ -3184,6 +3185,7 @@ description = "以纯水平速度在空中向前冲刺。"
 lore1 = "冲刺速度（格/秒）"
 lore2 = "空中冲刺可用次数"
 lore = ["冲刺速度（格/秒）", "空中冲刺可用次数"]
+hungry = "太饿了"
 
 [adapt.agility.cat_reflexes]
 masterwork = "在空中时也能闪避弹射物，不再只限疾跑时。"
@@ -3371,6 +3373,8 @@ lore = ["自己刚放置的方块几乎可以瞬间拆除", "方块放置后可�
 usage = "破坏你在最近几秒内放置的方块"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "副手需持有切石机"
+needs = "需携带切石机"
 masterwork = "随身携带的潜影盒、收纳袋或背包里的切石机也算数。"
 usage = "空手潜行并敲击空气"
 name = "切石巧匠"
@@ -3596,6 +3600,7 @@ item_name = "下界合金强化盾牌"
 description = "解锁两种盾牌配方；2 级可将盾牌强化至 1,200 耐久度。"
 lore1 = "2 级获得 1,200 点耐久度。"
 lore = ["2 级获得 1,200 点耐久度。"]
+needs_level = "需要方阵工匠等级 {level}"
 
 [adapt.blocking.interpose]
 masterwork = "挺身相护不消耗饥饿值，距离翻倍。"
@@ -3633,6 +3638,9 @@ lore = ["注意：黑暗效果会阻止饮用者疾跑！"]
 [adapt.brewing.doses]
 left = "已开封：剩余 {left}/{total} 份"
 opened = "已开封：仅剩剂量"
+
+[adapt.brewing.stand]
+owner = "主人：{owner}"
 
 [adapt.brewing.haste]
 masterwork = "你酿造的强效急迫药水保留普通药水的完整时长。"
@@ -3968,6 +3976,8 @@ name = "分解回收"
 description = "把掉落的物品剪回其主要材料的一半。"
 lore1 = "护甲必须完全修复"
 lore = ["护甲必须完全修复"]
+filtered = "不允许的类别"
+nothing = "没有可拆解的"
 
 [adapt.crafting.xp]
 name = "合成经验"
@@ -3986,7 +3996,7 @@ description = "用腐肉制作皮革"
 
 [adapt.crafting.backpacks]
 masterwork = "空手右键即可打开你穿戴或放在快捷栏中的背包。"
-usage = "右键点击背包"
+usage = "右键点击背包。将空背包单独合成即可切换存储模式"
 name = "布蒂利埃的背包"
 description = "合成一个能存放整组物品、作为独立容器打开的背包。"
 lore1 = "作为独立容器打开"
@@ -4065,8 +4075,8 @@ lore = ["在合成栏中修复两件同类工具，保留较好的附魔", "保�
 name = "补给厨师"
 description = "合成或烹饪食物有几率获得额外份数。烹饪食物时请待在熔炉附近。"
 lore1 = "获得额外食物的概率"
-lore2 = "每次触发增加的食物份数"
-lore = ["获得额外食物的概率", "每次触发增加的食物份数"]
+lore2 = "每次额外的食物份数"
+lore = ["获得额外食物的概率", "每次额外的食物份数"]
 
 [adapt.discovery.armor]
 masterwork = "受到攻击时，大地之甲会短暂提升几秒。"
@@ -4076,7 +4086,7 @@ lore1 = "被动护甲"
 lore2 = "取决于附近方块的硬度"
 lore3 = "护甲强度："
 passive = "被动护甲，取决于附近方块的硬度"
-strength = "护甲强度：+{strength}"
+strength = "护甲强度：最多 +{strength}"
 lore = ["被动护甲", "取决于附近方块的硬度", "护甲强度："]
 
 [adapt.discovery.unity]
@@ -4096,6 +4106,7 @@ lore0 = "仅在生命值较低时，每 15 秒一次"
 lore1 = "伤害减免"
 lore2 = "消耗的经验等级"
 lore = ["伤害减免", "消耗的经验等级", "仅在生命值较低时，每 15 秒一次"]
+needs = "需要 {levels} 级"
 
 [adapt.discovery.villager]
 masterwork = "更优惠的价格不再消耗经验等级。"
@@ -4105,6 +4116,7 @@ lore1 = "更优惠的价格会消耗经验等级"
 lore2 = "获得更优惠价格的几率"
 lore3 = "消耗的经验等级"
 lore = ["更优惠的价格会消耗经验等级", "获得更优惠价格的几率", "消耗的经验等级"]
+needs = "需要 {levels} 级"
 
 [adapt.discovery.better_mending]
 masterwork = "一次修补把手持物品修满后，剩余的经验额度会用于你穿着的经验修补护甲。"
@@ -4206,7 +4218,8 @@ lore = ["视线侦测范围", "轮廓持续时间"]
 name = "青金石回馈"
 description = "在附魔台附魔时有几率返还消耗的青金石，等级越高越多。"
 lore1 = "有概率返还已消耗的青金石，数量最多等于适应等级，且绝不超过附魔实际消耗量"
-lore = ["有概率返还已消耗的青金石，数量最多等于适应等级，且绝不超过附魔实际消耗量"]
+lore = ["有概率返还已消耗的青金石，数量最多等于适应等级，且绝不超过附魔实际消耗量", "返还冷却时间"]
+lore2 = "返还冷却时间"
 
 [adapt.enchanting.quick_enchant]
 masterwork = "同附魔同等级的附魔书会将其提升一级，最高到原版上限。"
@@ -4225,7 +4238,8 @@ name = "经验返还"
 description = "完成附魔后会定期返还数量有限的原版经验球。"
 lore1 = "生存模式附魔经过冷却时间后返还原版经验，不会超过其消耗"
 lore2 = "每次附魔的最多经验点数"
-lore = ["生存模式附魔经过冷却时间后返还原版经验，不会超过其消耗", "每次附魔的最多经验点数"]
+lore = ["生存模式附魔经过冷却时间后返还原版经验，不会超过其消耗", "每次附魔的最多经验点数", "返还冷却时间"]
+lore3 = "返还冷却时间"
 
 [adapt.enchanting.anvil_savant]
 name = "铁砧巧匠"
@@ -4320,6 +4334,8 @@ lore2 = "经验等级花费"
 moved = "附魔已转移"
 message = "+ 已转移附魔：{enchantment} {level}"
 lore = ["右侧物品保留几率", "经验等级花费"]
+nothing_fits = "祭品上没有合适的附魔"
+needs = "需要 {levels} 级"
 
 [adapt.enchanting.echo_of_knowledge]
 masterwork = "副手中的附魔书也会充能。"
@@ -4403,6 +4419,7 @@ lore2 = "落在泥土、沙子、沙砾、黏土、泥巴或灵魂沙上时生�
 lore = ["摔落伤害减免", "落在泥土、沙子、沙砾、黏土、泥巴或灵魂沙上时生效"]
 
 [adapt.excavation.earth_mover]
+hungry = "太饿了"
 masterwork = "冲击波不消耗饥饿值，每个命中生物的掷土块都会让冷却时间减少 2 秒。"
 usage = "手持铲子，潜行并右键点击空气。"
 name = "撼地者"
@@ -4416,6 +4433,7 @@ lore6 = "饥饿值消耗"
 lore = ["冲击波半径", "锹伤害倍率", "击退力度", "减速持续时间", "冲击波冷却时间", "饥饿值消耗"]
 
 [adapt.excavation.burrow]
+hungry = "太饿了"
 masterwork = "钻地不消耗饥饿值，在新挖竖井底部跳跃会把你弹回顶部。"
 usage = "手持铲子，潜行并右键点击松软地面。"
 name = "钻地"
@@ -5579,7 +5597,7 @@ lore2 = "能看到血迹的距离（格）"
 lore = ["血迹持续秒数", "能看到血迹的距离（格）", "追踪血迹后的最高伤害", "每追踪一滴血迹的伤害"]
 
 [adapt.hunter.snare_line]
-masterwork = "被绊住的生物也会留下血迹。"
+masterwork = "被绊住的生物也会留下血迹。需要血迹追踪。"
 usage = "用线和铁合成陷阱，然后右键点击地面"
 name = "绊索陷阱"
 description = "猎人陷阱会将经过的敌对生物短暂定身。首领、监守者和远古守卫者免疫。"
@@ -5888,7 +5906,7 @@ hungry = "太饿了，无法踏过熔岩"
 [adapt.nether.ghast_ward]
 masterwork = "烈焰人的火球也会被削弱，削弱幅度与恶魂弹射物相同。"
 name = "恶魂防护"
-description = "更能抵御恶魂火球和凋灵骷髅的远程攻击。"
+description = "减少受到的恶魂火球和爆炸伤害，以及少见的持弓凋灵骷髅射出的箭矢伤害。"
 lore1 = "恶魂弹射物伤害减免"
 lore2 = "爆炸伤害减免"
 lore3 = "凋灵骷髅箭矢伤害减免"
@@ -6022,6 +6040,7 @@ lore1 = "矿石扫描半径"
 lore2 = "每次探测消耗的最大耐久度比例"
 lore3 = "探测冷却时间"
 lore = ["矿石扫描半径", "每次探测消耗的最大耐久度比例", "探测冷却时间"]
+weak_pickaxe = "需要铁镐或更好的镐"
 
 [adapt.pickaxe.tunnel_bore]
 masterwork = "钻掘面内的矿石会一起挖掉，不再留下一根根柱子。"
@@ -6067,10 +6086,10 @@ lore = ["每破坏一个方块，有概率恢复 1–2 点耐久度", "每个被
 [adapt.pickaxe.gem_polish]
 name = "战利品打磨"
 description = "挖掘天然的头颅和头骨（例如末地船上的龙首）可获得经验。"
-lore1 = "采集自然生成的头颅、骷髅头颅或龙蛋"
+lore1 = "采集自然生成的头颅和骷髅头颅"
 lore2 = "玩家放置的战利品不提供经验"
 lore3 = "每个战利品的经验"
-lore = ["采集自然生成的头颅、骷髅头颅或龙蛋", "玩家放置的战利品不提供经验", "每个战利品的经验"]
+lore = ["采集自然生成的头颅和骷髅头颅", "玩家放置的战利品不提供经验", "每个战利品的经验"]
 
 [adapt.pickaxe.stone_skin]
 masterwork = "隧道钻掘挖下的石头也计入层数，挖隧道有多快，身体硬化就有多快。"
@@ -6189,8 +6208,8 @@ name = "追心箭"
 description = "你的箭矢会在空中弯向锁定的生物，并绕开障碍物。"
 lore1 = "锁定范围（格）"
 lore2 = "追踪射击后的弓冷却时间"
-lore3 = "穿透和反弹可连锁更多目标"
-lore = ["锁定范围（格）", "追踪射击后的弓冷却时间", "穿透和反弹可连锁更多目标"]
+lore3 = "箭矢穿透和反弹箭的额外目标上限"
+lore = ["锁定范围（格）", "追踪射击后的弓冷却时间", "箭矢穿透和反弹箭的额外目标上限"]
 
 [adapt.rift.remote_access]
 usage = "手持传送钥潜行并左键点击容器进行绑定；潜行并左键点击空气解除绑定。"
@@ -6275,6 +6294,7 @@ lore1 = "从末影箱中取出一组同类物品"
 lore2 = "建造时从末影箱自动补充"
 lore3 = "将物品存入你的末影箱"
 lore = ["从末影箱中取出一组同类物品", "建造时从末影箱自动补充", "将物品存入你的末影箱"]
+ender_chest_full = "末影箱已满"
 
 [adapt.rift.ender_taglock]
 masterwork = "被传送的目标落地时会短暂获得缓慢和虚弱。"
@@ -6618,7 +6638,7 @@ wither = "凋灵"
 exploring = "探索"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "手持任意镐时，可触及和挖掘的距离增加 {reach} 格。"
+masterwork_perk = "手持任意镐时，挖掘距离增加 {reach} 格。"
 name = "采矿"
 icon = "⛏"
 description = "矮人善于采矿，而我也学会了几手。用镐开采石头和矿石来升级。"
@@ -7075,6 +7095,9 @@ lore = ["剑击额外伤害", "增益持续时间", "剑的耐久消耗", "经�
 lore4 = "经验等级消耗"
 lore5 = "仪式冷却时间"
 lore3 = "剑的耐久消耗"
+needs_levels = "需要 {levels} 级"
+needs_durability = "需要 {durability} 点剑耐久"
+ready_in = "{time} 后就绪"
 
 [adapt.sword.crescent_guard]
 masterwork = "守护期间每次用剑击杀，伤害吸收提升一档，最多比平常高两档。"
@@ -7140,6 +7163,9 @@ lore1 = "召回半径"
 lore2 = "召回冷却时间"
 lore = ["召回半径", "召回冷却时间"]
 lore_cost_hunger = "每次召回的饥饿值消耗"
+hungry = "太饿了"
+no_pet = "没有可召回的宠物"
+no_spot = "没有安全位置"
 
 [adapt.taming.shared_pain]
 masterwork = "宠物替你分担伤害时，会转而攻击造成伤害的一方。"
@@ -7174,6 +7200,8 @@ description = "用只有你能看到的红色光芒标记目标，命令附近�
 lore1 = "指令范围"
 lore2 = "集火持续时间"
 lore = ["指令范围", "集火持续时间"]
+bones = "骨头不足"
+no_pet = "范围内没有宠物"
 
 [adapt.taming.guardian_instinct]
 masterwork = "替你挡箭的宠物随后会追击射手。"
@@ -34730,7 +34758,7 @@ usage = "快捷栏中放有平整桩、已绘制的粉笔魔杖和铲子，副�
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "牧人之田"
-description = "收获自然长成的作物时，会从你的背包中取一份对应食物，喂给野性生长范围内的宠物和你喂过的动物：它们原地恢复生命并吃草，不会踩坏作物，也不会因此繁殖。"
+description = "收获成熟的作物时，会从你的背包中取一份对应食物，喂给野性生长范围内的宠物和你喂过的动物：它们原地恢复生命并吃草，不会踩坏作物，也不会因此繁殖。"
 lore1 = "每次收获喂食的动物数"
 lore2 = "每次喂食恢复"
 lore3 = "吃草时间"
@@ -34861,6 +34889,8 @@ serrated = "锯齿"
 weighted = "重刃"
 keen = "锋锐"
 usage = "副手持剑右键点击"
+no_sword = "副手需要一把剑"
+ritual_running = "砺刃仪式生效中"
 
 [adapt.upgrade.axes.timberfall]
 usage = "潜行并用斧破坏原木"
@@ -34973,6 +35003,10 @@ lore2 = "墙体宽度"
 lore3 = "墙体持续时间"
 lore4 = "墙体冷却时间"
 usage = "举起盾牌后潜行，保持不动直到出现就绪提示，然后松开潜行。右键点击墙壁以取回盾牌"
+not_ready = "墙尚未就绪"
+worn = "盾牌磨损过重"
+reserve = "已达盾牌保留量"
+no_room = "没有空间放墙"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "疾跑跳跃时举起盾牌"
@@ -35113,6 +35147,10 @@ lore5 = "翻滚化解的最大坠落高度"
 name = "钩索"
 usage = "右键方块将自己拉过去，再次右键松开"
 usage_held = "对方块按住使用键以摆荡，松开以脱离"
+out_of_reach = "够不着"
+blocked = "绳索受阻"
+protected = "受保护"
+no_charges = "没有充能"
 
 [adapt.upgrade.kinetics.comet]
 name = "彗星"
@@ -35126,6 +35164,7 @@ lore6 = "泰坦冲击波额外半径"
 lore7 = "口袋形态减免的坠落伤害"
 lore8 = "所需下落高度（格）"
 usage = "在地面上潜行 + 切换副手：向上看为泰坦，向下看为袖珍，平视为普通"
+ready_in = "{time} 后就绪"
 
 [adapt.upgrade.kinetics.lancer]
 name = "枪骑士"
@@ -35282,6 +35321,7 @@ worn = "镐已磨损"
 protected = "在受保护的地面停止"
 usage = "右键点击石头以安放，然后手持镐子；潜行 + 右键点击切换石头掉落"
 hold_pickaxe = "引爆时请手持镐子"
+put_away = "已收起镐"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "每次用铲子挖掘松软地面都会削出一个平面；挖掘时潜行则改为下挖竖井；手持铲子潜行 + 右键点击地面以重击"
@@ -35474,7 +35514,7 @@ other = "已写 {pages} 页"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "奥术之手"
-description = "无需铁砧，徒手移动、拆分和应用附魔，并可在砂轮上把一个附魔转移到书上，取代砂轮回收。"
+description = "无需铁砧，徒手移动、拆分和施加附魔，并在砂轮处将一个附魔取到书上。会关闭砂轮回收。"
 lore1 = "附魔总等级上限"
 lore2 = "每次转移消耗的经验等级"
 lore3 = "每次拆分消耗的经验等级"
@@ -35494,7 +35534,7 @@ lore3 = "重选冷却时间"
 [adapt.upgrade.enchanting.soulforged]
 usage = "手持物品，潜行并右键点击铁砧以链接；潜行并左键点击附魔台以升华"
 name = "灵魂锻造"
-description = "链接的装备在死亡后保留，随你获得经验而成长，摆脱诅咒，并突破等级上限。"
+description = "一件链接的物品在死亡后保留，随你获得经验而成长，摆脱自身诅咒，并可让一个由它培养到上限的附魔突破上限。附魔书不再通过经验充能，砂轮也不再去除诅咒。"
 lore1 = "死亡时保留的经验等级"
 lore2 = "每点经验获得的充能"
 lore3 = "重新链接冷却时间"
@@ -36385,12 +36425,14 @@ lore1 = "退还几率"
 name = "网格熔炼"
 description = "粗铁、粗金和粗铜可在合成格中熔炼成锭，消耗物品栏中的少量煤炭。3 级时自动熔炼可能额外产出一个锭。"
 lore1 = "每块煤炭对应的粗矿"
+no_fuel = "需要煤炭或木炭"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "模板复制"
 description = "用纸合成石匠模板（来自建筑的天钩），复制其形状和朝向，让朋友用自己的方块建造。"
 lore1 = "每次合成的副本数"
 lore2 = "每份副本所需纸张"
+paper = "需要 {count} 张纸"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "精工箭羽"
@@ -36586,7 +36628,7 @@ condition = "消耗经验等级；一次合成一个"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "行走的工坊"
-description = "傀儡在其住所箱子 96 格内时，可打开存放在箱中的工作站，且不消耗便携工作站的饥饿值。起初为工作台，2 级起可用切石机、织布机和制图台，3 级可用铁砧和砂轮。"
+description = "傀儡在其住所箱子 96 格内时，可打开存放在箱中的工作站，且不消耗便携工作站的饥饿值。起初为工作台，2 级起可用切石机、织布机和制图台，3 级可用铁砧和砂轮。它会打开箱子里阶级最高的工作站。"
 lore1 = "可打开的工作站种类"
 usage = "空手潜行 + 右键点击你的傀儡"
 
@@ -36697,6 +36739,8 @@ description = "在工作台上把陶片压入黏土会制成一份副本，原�
 lore1 = "每份副本的粘土"
 lore2 = "每日副本数"
 condition = "从背包额外消耗黏土；每日有上限；一次合成一个"
+none_left = "今天的复制次数已用完"
+clay = "需要 {count} 个黏土"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "贴墙砸击"
@@ -37087,12 +37131,12 @@ lore1 = "闪现距离"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "奔跑之桥"
-description = "达到疾风尾流的最高速度时，冲出边缘会在每一步下方铺出遮光玻璃路。每块玻璃在你经过几秒后碎裂消失。"
+description = "达到疾风尾流的最高速度时，不跳跃直接冲出边缘会在每一步下方铺出遮光玻璃路（模组服务器上为地基方块）。每一块在你经过几秒后碎裂消失。"
 lore1 = "每座桥的玻璃板数"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "随身把手"
-description = "快捷栏中的一个方块会在你身旁的空中固定，供天空行者攀附，到期后回到物品栏。"
+description = "快捷栏中的一个完整实心方块会在你身旁的空中固定，供天空行者攀附，到期后回到物品栏。在模组服务器上会改为出现一个地基方块，你的方块原地不动。"
 lore1 = "每次滞空的把手数"
 lore2 = "落地后的等待时间"
 usage = "在空中且够不到墙时潜行"
@@ -37244,7 +37288,7 @@ lore1 = "每次滑行挖掘的方块数"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "沙丘奔行者"
-description = "在沙子、沙砾、土径和泥巴上，疾风尾流的速度累积更快，疾跑时在那里落地也有缓冲。海滩和沙漠成为你最快的地面。"
+description = "在松软地面（沙子、沙砾、泥土、草方块、黏土、泥巴、雪和灵魂沙）上，疾风尾流的速度累积更快，疾跑时在那里落地也有缓冲。"
 lore1 = "松软地面上的奔跑加速"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "失明持续时间"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "破障冲刺"
-description = "主手持镐空中冲刺会击碎路径上的石头并继续前进。每个方块按镐的方式破坏，并消耗镐的耐久度。"
+description = "主手持镐空中冲刺在 1、2、3 级时分别击碎路径上的 1、2、3 个方块并继续前进。每个方块按镐的方式破坏，并消耗镐的耐久度。"
 lore1 = "每次冲刺破坏的方块数"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "每件保留时间"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "跑者口粮"
-description = "全速疾跑时吃下面包、曲奇、派、炖菜、汤或金色食物不会打断疾跑，并短暂获得速度来恢复步伐。"
+description = "全速疾跑时吃下面包、曲奇、南瓜派、炖菜、汤、金胡萝卜或金苹果不会打断疾跑，并短暂获得速度来恢复步伐。"
 lore1 = "速度持续时间"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "在水边的空中潜行"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "墨汁踢"
-description = "在水中受击后的恢复跳跃蹬得更猛，并在身后留下一团墨汁，使追击者失明。"
+description = "受击后立刻在水中起跳，无论是从水底还是游泳时，都会蹬得更猛，并在身后留下一团墨汁，使追击者失明。"
 lore1 = "额外弹射力度"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "站起时的速度"
 name = "粉笔牵绳"
 description = "在你画的粉笔辅助线圆圈内站立的宠物会留在圈内，并攻击越过界线的敌对生物。"
 lore1 = "最宽的圆（直径方块数）"
+usage = "把画了圆圈的粉笔杖放在快捷栏或副手"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "药染砂浆"
@@ -38097,6 +38142,7 @@ lore2 = "额外投掷冷却时间"
 name = "树液装瓶"
 description = "副手持空玻璃瓶砍伐原木，瓶子会慢慢装满树液。装满后变成一瓶瓶装伤害吸收药水。"
 lore1 = "每瓶所需原木数"
+progress = "树液 {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "破碎药剂"
@@ -38110,6 +38156,7 @@ description = "地面震击会让你附近的傀儡与你一同砸向地面，�
 lore1 = "最多傀儡数"
 lore2 = "傀儡范围（方块）"
 lore3 = "占你重击的比例"
+usage = "手持斧头跳起，然后按住潜行直到落地"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "溢出推车"
@@ -38330,7 +38377,7 @@ lore2 = "派出的守护者数"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "医疗傀儡"
-description = "住所箱子里有喷溅药水的守护者傀儡会在你生命值低时向你投掷治疗药水，并向它的交战对象投掷有害药水。"
+description = "住所箱子里有喷溅药水的守护者傀儡会在你生命值低时向你投掷治疗药水，并向它的交战对象投掷有害药水。它会向你投掷治疗或再生，向敌人投掷伤害、中毒、缓慢或虚弱。"
 lore1 = "投掷距离（方块）"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "手持巧匠之杖右键点击宠物"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "静默哨兵"
-description = "守护者傀儡会保持隐身和静默，直到有生物以你为目标。随后一个傀儡会出现在它身后，第一击带有你暗杀效果的一部分。"
+description = "守护者傀儡会保持隐身和静默，直到有生物以你为目标。随后一个傀儡会出现在它身后，第一击带有你暗杀效果的一部分。加成需要已学会暗杀。"
 lore1 = "伏击伤害加成比例"
 lore2 = "再次隐藏前的等待"
 
@@ -38425,7 +38472,7 @@ lore2 = "光环速度占比"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "绿手指"
-description = "收割者傀儡工作时带着你的生长光环。2 级起，其住所箱子里同种种子超过 64 个的部分会被堆肥成骨粉。"
+description = "收割者傀儡工作时带着你的生长光环。2 级起，其住所箱子里同种种子超过 64 个的部分会被堆肥成骨粉。光环需要已学会生长光环。"
 lore1 = "占你生长光环的比例"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "吸引半径（方块）"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "斥候傀儡"
-description = "跟随你的傀儡会像明察秋毫一样显示其周围所有箱子和刷怪笼的轮廓。3 级时，它会在发现的第一个箱子旁等你跟上。"
+description = "跟随你的傀儡会像明察秋毫一样显示其周围所有箱子和刷怪笼的轮廓。3 级时，它会在发现的第一个箱子旁等你跟上。它只标出自己所站位置能看到的东西。"
 lore1 = "搜索半径（方块）"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "右键点击袖珍形态的铜傀儡"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "挖掘傀儡"
-description = "住所箱子里有铲子的破坏者傀儡每破坏一个方块，都会像隧道挖掘一样挖开周围的松软地面，并在沙子和沙砾上抽取宝藏猎人的发现物。"
+description = "住所箱子里有铲子的破坏者傀儡每破坏一个方块，都会像隧道挖掘一样挖开周围的松软地面，并在沙子和沙砾上抽取宝藏猎人的发现物。发现物需要已学会宝藏猎人。"
 lore1 = "每次破坏挖掉的松软方块数"
 lore2 = "占你宝物几率的比例"
 
@@ -38500,7 +38547,7 @@ lore1 = "占你战利品几率的比例"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "拆解傀儡"
-description = "住所箱子里有剪刀的采集者傀儡会像分解回收一样拆解捡到的受损工具和护甲，并把材料送回住所。"
+description = "住所箱子里有剪刀的采集者傀儡会像分解回收一样拆解捡到的受损工具和护甲，并把材料送回住所。仅限铁、金、铜、锁链、钻石和下界合金装备。"
 lore1 = "每分钟拆解的物品数"
 lore2 = "返还材料的比例"
 
@@ -38519,7 +38566,7 @@ usage = "空手潜行 + 右键点击你的破坏者傀儡"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "工作台傀儡"
-description = "在工作台旁工作的分拣者傀儡会对其住所箱子运行压缩合成：受支持物品的整组会变成方块。"
+description = "在工作台旁工作的分拣者傀儡会对其住所箱子运行压缩合成：受支持物品的整组会变成方块。适用于锭、粒、粗矿、钻石、绿宝石、青金石、红石、煤炭、小麦、黏液球、骨粉和干海带，箱子需有放方块的空位。"
 lore1 = "每项工作压缩的堆叠数"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "每个傀儡的酿造台数"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "酿制符文"
-description = "把药水注入你的一个傀儡。傀儡在你附近时会保持该效果。"
+description = "把药水注入你的一个傀儡。傀儡在你附近时会保持该效果。适用于迅捷、力量、再生、抗火、水肺、隐身、夜视、跳跃提升、缓降和神龟药水。"
 lore1 = "每个傀儡的药剂数"
 lore2 = "效果等级"
 usage = "潜行 + 给傀儡一瓶药水"
+unbrewable = "傀儡无法保留这种药水"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "精华书架"
-description = "附魔台附近持有精华的采集者傀儡会算作书架。采集者核心 2 级起，采集者可持有精华。"
+description = "附魔台附近持有精华的采集者傀儡会算作书架。采集者核心 2 级起，采集者可持有精华。被经验球收集者取走的经验球不提供精华。"
 lore1 = "每个书架所需精华点数"
 lore2 = "最多增加的书架数"
 
@@ -38549,12 +38597,15 @@ lore2 = "最多增加的书架数"
 name = "书缚符文"
 description = "用附魔书把傀儡符文提升一阶。书会被用掉。"
 lore1 = "提升的等级"
-lore2 = "书上最低附魔等级"
+lore2 = "所需书本魔咒等级"
 usage = "副手持附魔书，潜行 + 使用傀儡符文"
+one_rune = "一次一个符文"
+max_tier = "符文已是最高阶"
+weak_book = "书本魔咒太弱"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "经验球收集者"
-description = "采集者傀儡也会拾取经验球，并在你靠近时把经验交给你。"
+description = "采集者傀儡也会拾取经验球，并在你靠近时把经验交给你。这样取走的经验球不提供精华。"
 lore1 = "经验球触及距离（方块）"
 lore2 = "持有的最大经验点数"
 
@@ -38566,7 +38617,7 @@ lore2 = "最多存入的时间"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "虚空存放"
-description = "住所箱子是末影箱的傀儡会把携带的物品送进你自己的末影箱。"
+description = "住所箱子是末影箱的傀儡会把携带的物品送进你自己的末影箱。只有显示数量的傀儡会送货，且总是同一批；其余的保留货物。"
 lore1 = "送货的傀儡数"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "傀儡磨刀石"
 description = "住所旁、砂轮在可及范围内的铜傀儡会像砺刃仪式一样磨利住所箱子里的剑，你拿起备用剑时就已备好。"
 lore1 = "保持锋利的时间"
 lore2 = "每把剑所需时间"
+lore3 = "每次命中的额外伤害"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "跑腿傀儡"
@@ -38710,7 +38762,7 @@ lore1 = "由骨头承担磨损的几率"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "铆钉盾缘"
-description = "格挡的攻击本会消耗盾牌耐久度时，可以像合成修复那样改为消耗物品栏中的一块木板、铁粒或铁锭。杰作盾牌每消耗一件物品还会恢复一些耐久度。"
+description = "格挡的攻击本会消耗盾牌耐久度时，可以像合成修复那样改为消耗物品栏中的一块木板、铁粒或铁锭。杰作盾牌每消耗一件物品还会恢复一些耐久度。 拥有宗师工匠时，你合成的盾牌可能成为杰作。"
 lore1 = "由材料承担磨损的几率"
 lore2 = "精工盾牌修复的耐久度"
 
@@ -39743,7 +39795,7 @@ lore1 = "缓慢与虚弱的额外时间"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "徒手刷挖"
-description = "你可以空手刷可疑的沙子和沙砾，比刷子更快，考古学家的稀有发现几率也会提高。"
+description = "你可以空手刷可疑的沙子和沙砾，比刷子更快，考古学家的稀有发现几率也会提高。方块本身的发现物会被考古学家的奖励取代。"
 lore1 = "刷挖速度"
 lore2 = "稀有发现几率"
 usage = "空手右键点击可疑的沙子或沙砾"
@@ -39903,6 +39955,8 @@ name = "寻迹魔典"
 description = "经验修补、冰霜行者或灵魂疾行之类的宝藏附魔书，可把指南针变成指向最近的、藏有该附魔的结构的指针。"
 lore1 = "每本书对应的指南针使用次数"
 usage = "把书点到指南针上，然后使用指南针"
+one_compass = "一次只能用一个指南针"
+not_found = "附近没有{structure}"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "青翠附魔台"
@@ -40559,7 +40613,7 @@ lore2 = "书的充能速度"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "蔓生修整"
-description = "孢子绽放也会使你附近放置的方块风化：圆石和石砖长出苔藓，底面垂下藤蔓。只有你登录后放置的方块会变化。"
+description = "孢子绽放也会使你附近放置的方块风化：圆石和石砖长出苔藓，底面垂下藤蔓。只有你自己放置的方块会变化。"
 lore1 = "风化触及范围"
 lore2 = "藤蔓几率"
 
@@ -40571,7 +40625,7 @@ usage = "用粉笔魔杖（建筑的粉笔辅助线）画出辅助线，将其�
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "种植箱"
-description = "生长在你登录后放置的泥土或耕地上的作物，每次生长脉冲多长一个阶段，高架苗床和屋顶花园比田地长得更快。"
+description = "生长在你亲手放置的泥土或耕地上的作物，每次生长脉冲多长一个阶段，高架苗床和屋顶花园比田地长得更快。"
 lore1 = "每次脉冲额外生长的几率"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -40870,7 +40924,7 @@ lore1 = "傀儡响应距离"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "共享堆肥"
-description = "在存放节点旁的堆肥桶上发动连锁堆肥，会把傀儡送来的种子和农产品堆肥，并为附近每个收割者傀儡在节点中放入骨粉。"
+description = "在存放节点旁的堆肥桶上发动连锁堆肥，会把傀儡送来的种子和农产品堆肥，并为附近每个收割者傀儡在节点中放入骨粉。它会从节点取走任何可堆肥物，每次最多 64 个，包括你存放在那里的作物。"
 lore1 = "每只收割者的骨粉"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -41036,7 +41090,7 @@ lore2 = "受击后的幸运时间"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "磨砺专注"
-description = "手持精工武器时，顶级掠食者的叠层可突破上限，武器上精工耐久度每占一份就多一层。"
+description = "手持精工武器时，顶级掠食者的叠层可突破上限，武器上精工耐久度每占一份就多一层。钻石和下界合金武器可增加层数，铁质仅在最高等级时可以，木、石、金质则不行。"
 lore1 = "每档的精工耐久"
 lore2 = "额外层数上限"
 
@@ -42617,7 +42671,7 @@ usage = "看着箱子，手持传送钥潜行 + 左键点击水面。"
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "远程货运"
-description = "用宝库传送钥绑定你的某个傀儡，在它已加载时，即可在它所在世界的任何地方打开它的货物。绑定会取代传送钥原有的链接。"
+description = "用宝库传送钥绑定你的某个傀儡，在它已加载时，即可在它所在世界的任何地方打开它的货物。绑定会取代传送钥原有的链接。传送钥匙来自远程存取。"
 lore1 = "同时绑定的傀儡数"
 title = "傀儡货运"
 usage = "手持传送钥潜行 + 右键点击傀儡。"
@@ -42924,6 +42978,9 @@ lore1 = "可传送的最大生命值上限"
 name = "末影鱼篓"
 description = "背包已满时，你的渔获会进入末影箱而不是掉进水里：1 级为鱼，2 级加上宝藏，3 级为所有渔获。"
 lore1 = "送入末影箱的渔获"
+tier_fish = "鱼"
+tier_treasure = "鱼、宝藏"
+tier_all = "全部渔获"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "浑水"
@@ -43359,8 +43416,9 @@ lore2 = "每次吸引的最大掉落物"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "溢出夺取"
-description = "背包已满时，物品夺取会把抓到的东西送到你最近的采集者傀儡那里，由它带回家。"
+description = "背包已满时，物品夺取会把抓到的东西送到你最近的采集者傀儡那里，由它带回家。仅在潜行时：掉落物落在傀儡脚下，由工作中的采集者带回家。"
 lore1 = "采集者傀儡范围（格）"
+usage = "背包满时潜行"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "岩浆夺取"
@@ -43919,6 +43977,8 @@ description = "像砺刃仪式磨剑那样磨利你的宠物，持续十分钟�
 lore1 = "撕咬伤害"
 lore2 = "经验等级消耗"
 usage = "手持骨头潜行 + 右键点击砂轮。"
+no_pet = "附近没有宠物"
+levels = "需要 {levels} 级"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "宠物口粮"
@@ -44742,7 +44802,7 @@ lore1 = "回响伤害"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "静谧时光"
-description = "你冥想时，时光倒流、瞬间回溯和沙漏守护共用的冷却时间流逝得更快。战斗间歇的休息会把时钟重新上满。"
+description = "你冥想时，沙漏守护或第二次机会的免死冷却时间流逝得更快。战斗间歇的休息会把时钟重新上满。"
 lore1 = "速度倍数"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "精工 {level}/{required}"
 ready = "可以精工"
 mutated = "已变异"
 announce = "{player} 精工了 {skill}"
+
+[adapt.crafting.refusal]
+one_at_a_time = "一次一个"
+nothing_to_compact = "没有可压缩的"
+not_ready = "尚未就绪"
+levels = "需要 {levels} 级"
+too_hungry = "太饿了"

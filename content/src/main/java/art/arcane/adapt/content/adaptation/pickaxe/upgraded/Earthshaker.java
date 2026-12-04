@@ -144,13 +144,13 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
   }
 
   /** Pays for the natural blocks a charge opened and reports how its batch ended. */
-  void chargeDone(PlayerRef player, List<BlockRef> opened, BuildResult result) {
+  void chargeDone(PlayerRef player, List<BlockRef> opened, BuildResult result, boolean putAway) {
     if (!opened.isEmpty()) {
       xpOnBlocks(player, opened, getConfig().xpPerBlock);
       addStat(player, "pickaxe.earthshaker.blocks-blasted", opened.size());
       cue(player, MutationCue.WORK);
     }
-    String message = switch (result.stop()) {
+    String message = putAway ? TextFormat.RED + Text.key("adapt.tool.pickaxe.prospectors_charge.put_away").resolve() : switch (result.stop()) {
       case TOOL_WORN -> TextFormat.RED + Text.key("adapt.tool.pickaxe.prospectors_charge.worn").resolve();
       case PROTECTED, OUT_OF_REACH -> TextFormat.RED + Text.key("adapt.tool.pickaxe.prospectors_charge.protected").resolve();
       default -> TextFormat.GRAY + Text.key("adapt.tool.pickaxe.prospectors_charge.opened").withMarkup("blocks", String.valueOf(opened.size())).resolve();

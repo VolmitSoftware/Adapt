@@ -8,6 +8,7 @@ import art.arcane.adapt.api.ability.AbilityCostProvider;
 import art.arcane.adapt.api.ability.AbilityQuote;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillEnchanting;
@@ -166,6 +167,72 @@ class EnchantingRuntimeTest {
 
     assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("Nothing on this book fits")),
         () -> String.valueOf(player.actionBars()));
+  }
+
+  @Test
+  void infusionTransferSaysSoWhenNothingOnTheSacrificeFits() {
+    learn(EnchantingInfusionTransfer.class, 1);
+    player.setLevel(30);
+
+    InventoryClickEvent click = adapt.post(infusionClick(FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 3),
+        FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 2)));
+
+    assertTrue(click.isCancelled());
+    assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("Nothing on the sacrifice fits")),
+        () -> String.valueOf(player.actionBars()));
+  }
+
+  @Test
+  void infusionTransferNamesTheLevelsItNeeds() {
+    learn(EnchantingInfusionTransfer.class, 1);
+    player.setLevel(0);
+    FakeItem base = FakeItem.tool("diamond_sword", 1561);
+
+    adapt.post(infusionClick(base, FakeItem.tool("diamond_sword", 1561).enchant("sharpness", 3)));
+
+    assertFalse(base.enchantments().containsKey(SHARPNESS));
+    assertTrue(player.actionBars().stream().anyMatch((String bar) -> bar.contains("Needs") && bar.contains("levels")),
+        () -> String.valueOf(player.actionBars()));
+  }
+
+  @Test
+  void infusionTransferLeavesARepairClickToTheAnvil() {
+    learn(EnchantingInfusionTransfer.class, 1);
+    player.setLevel(30);
+
+    InventoryClickEvent click = adapt.post(infusionClick(FakeItem.tool("diamond_sword", 1561), FakeItem.of("diamond")));
+
+    assertFalse(click.isCancelled());
+    assertTrue(player.actionBars().isEmpty(), () -> String.valueOf(player.actionBars()));
+  }
+
+  private InventoryClickEvent infusionClick(ItemRef base, ItemRef sacrifice) {
+    FakeInventory anvil = new FakeInventory();
+    anvil.setItem(0, base);
+    anvil.setItem(1, sacrifice);
+    player.openMenu(anvil, null);
+    return new InventoryClickEvent(player, InventoryKind.ANVIL, InventoryKind.ANVIL, 0, 0, SlotKind.CONTAINER,
+        ClickKind.RIGHT, InventoryAction.PICKUP_HALF, -1, base, FakeItem.empty());
+  }
+
+  @Test
+  void lapisReturnShowsItsRefundCooldown() {
+    StatLines stats = new StatLines();
+
+    adaptation(EnchantingLapisReturn.class).addStats(1, stats);
+
+    assertTrue(stats.lines().stream().anyMatch((String line) -> line.contains("Refund Cooldown") && line.contains("20")),
+        () -> String.valueOf(stats.lines()));
+  }
+
+  @Test
+  void xpReturnShowsItsCooldown() {
+    StatLines stats = new StatLines();
+
+    adaptation(EnchantingXPReturn.class).addStats(1, stats);
+
+    assertTrue(stats.lines().stream().anyMatch((String line) -> line.contains("Return Cooldown") && line.contains("30")),
+        () -> String.valueOf(stats.lines()));
   }
 
   @Test

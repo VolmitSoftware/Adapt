@@ -468,7 +468,12 @@ public final class AdaptationScreen extends AdaptScreen {
         AdaptationView owner = members.isEmpty() ? adaptation : members.get(Math.max(0, memberTabs.selected()));
         settingsOwner = owner == null ? adaptationId : owner.id();
         settings = open && player.access().preferences() && !owner.preferences().isEmpty();
-        List<RecipeView> unlocked = open ? router().state().recipes(adaptationId) : List.of();
+        List<RecipeView> unlocked = new ArrayList<>();
+        if (open) {
+            for (String page : catalog.recipePages(adaptation)) {
+                unlocked.addAll(router().state().recipes(page));
+            }
+        }
         recipes.update(unlocked, 1);
         tools.update(catalog, player, open && unlocked.isEmpty() ? router().state().tools(adaptationId) : List.of());
         summary.setVisible(ready);

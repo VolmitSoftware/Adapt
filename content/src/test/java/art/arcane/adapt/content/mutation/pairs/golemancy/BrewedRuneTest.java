@@ -51,6 +51,21 @@ class BrewedRuneTest extends GolemAbilityTest {
   }
 
   @Test
+  void aPotionGolemsCannotKeepIsRefusedWithAReason() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 1.5D, 0.5D);
+    FakeItem potion = FakeItem.of("potion");
+    potion.setPotionContents(PotionContents.of(Id.minecraft("poison")));
+    bench.player.holding(potion);
+    bench.player.setSneaking(true);
+
+    bench.adapt.post(new PlayerInteractEntityEvent(bench.player, golem.mob(), Hand.MAIN_HAND, new Vec3(1.5D, 62D, 0.5D)));
+
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Golems can't keep that potion"));
+    assertThat(bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("potion"));
+  }
+
+  @Test
   void aPlainClickBrewsNothing() {
     learn(3);
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 1.5D, 0.5D);

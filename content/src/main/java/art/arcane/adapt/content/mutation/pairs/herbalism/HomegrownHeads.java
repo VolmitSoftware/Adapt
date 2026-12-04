@@ -5,7 +5,6 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -19,8 +18,8 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.golemancy.GolemFrostFrame;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.HerbalismDeclarations;
-import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,7 +28,6 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -39,8 +37,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Herbalism leading Golemancy, third ability: while you hold pumpkins you grew and harvested yourself, a snow golem you
- * build for Frost Frame starts with more health. Each golem spends one of your own pumpkins.
+ * Herbalism leading Golemancy, third ability: each pumpkin you grew and harvested yourself lets one snow golem you build
+ * for Frost Frame start with more health.
  */
 public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
   private static final Id PUMPKIN = Id.minecraft("pumpkin");
@@ -48,7 +46,8 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
   private static final Set<Id> HEADS = Set.of(Id.minecraft("carved_pumpkin"), Id.minecraft("jack_o_lantern"));
   private static final long BUILD_WINDOW_MILLIS = 2_000L;
   private static final double BUILD_REACH_SQUARED = 9D;
-  private final HerbalismG1Parts.Tally grown = new HerbalismG1Parts.Tally();
+  private static final DataKey<Integer> GROWN = DataKey.adapt("homegrown-heads", DataCodecs.INT);
+  private static final int MOST_KEPT = 576;
   private final Map<UUID, Head> heads = new ConcurrentHashMap<>();
 
   public HomegrownHeads(MutationSlot slot) {
@@ -68,27 +67,13 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
         || Mutations.farmed(e.block())) {
       return;
     }
-    if (!Declarations.registered()) {
-      grown.add(player, PUMPKIN, 1);
-      return;
-    }
-    for (ItemEntityRef item : e.items()) {
-      ItemRef stack = item.item();
-      if (PUMPKIN.equals(stack.type()) && HerbalismDeclarations.HOMEGROWN.write(stack, player.uuid())) {
-        item.setItem(stack);
-      }
-    }
+    count(player, 1);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
     PlayerRef player = e.player();
-    if (Declarations.registered() && PUMPKIN.equals(e.block().type()) && getActiveLevel(player) > 0
-        && HerbalismDeclarations.HOMEGROWN.read(e.itemInHand()).map(player.uuid()::equals).orElse(false)) {
-      grown.add(player, PUMPKIN, 1);
-      return;
-    }
-    if (HEADS.contains(e.block().type()) && getActiveLevel(player) > 0 && grown.of(player, PUMPKIN) > 0) {
+    if (HEADS.contains(e.block().type()) && getActiveLevel(player) > 0 && grown(player) > 0) {
       heads.put(player.uuid(), new Head(e.block().center(), System.currentTimeMillis()));
     }
   }
@@ -127,10 +112,10 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
   public Outcome run(BlockUse use) {
     LivingRef golem = use.target();
     PlayerRef player = use.player();
-    if (golem == null || grown.of(player, PUMPKIN) <= 0 || HerbalismParts.level(GolemFrostFrame.ID, player) <= 0) {
+    if (golem == null || grown(player) <= 0 || HerbalismParts.level(GolemFrostFrame.ID, player) <= 0) {
       return Outcome.MISSED;
     }
-    grown.add(player, PUMPKIN, -1);
+    count(player, -1);
     double health = golem.attributeBase(Attributes.MAX_HEALTH) * (1D + byLevel(getConfig().healthBonusByLevel, use.level()));
     golem.setAttributeBase(Attributes.MAX_HEALTH, health);
     golem.setHealth(health);
@@ -138,6 +123,19 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
         (FxEmitter emitter) -> emitter
             .particle(Particles.SNOWFLAKE, 12, 0, 0.5D, 0, 0.5D, 0.02D));
     return Outcome.INSTANT;
+  }
+
+  private static int grown(PlayerRef player) {
+    return Math.max(0, player.data().getOrDefault(GROWN, 0));
+  }
+
+  private static void count(PlayerRef player, int delta) {
+    int next = Math.max(0, Math.min(MOST_KEPT, grown(player) + delta));
+    if (next <= 0) {
+      player.data().remove(GROWN);
+    } else {
+      player.data().set(GROWN, next);
+    }
   }
 
   private record Head(Loc where, long at) {

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -75,6 +77,34 @@ class HomegrownHeadsTest {
     bench.advance(1);
 
     assertThat(golem.attributeBase(Attributes.MAX_HEALTH)).isCloseTo(6D, within(1.0E-9D));
+  }
+
+  @Test
+  void aPumpkinHarvestedBeforeARestartStillToughensAGolemBuiltAfterIt() {
+    learn(3);
+    harvestPumpkin();
+
+    bench.restart();
+
+    assertThat(build().attributeBase(Attributes.MAX_HEALTH)).isCloseTo(6D, within(1.0E-9D));
+  }
+
+  @Test
+  void whereItemsCarryComponentsAHarvestedPumpkinCountsWithoutBeingPlaced() {
+    learn(3);
+    AdaptPorts.install(DeclaredContent.class, new DeclaredContent() {
+      @Override
+      public boolean registered() {
+        return true;
+      }
+    });
+    try {
+      harvestPumpkin();
+
+      assertThat(build().attributeBase(Attributes.MAX_HEALTH)).isCloseTo(6D, within(1.0E-9D));
+    } finally {
+      AdaptPorts.uninstall(DeclaredContent.class);
+    }
   }
 
   @Test

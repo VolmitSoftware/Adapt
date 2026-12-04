@@ -37,6 +37,8 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -148,21 +150,25 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
       return;
     }
 
-    if (!ritualCooldown.isReady(p.uuid(), (long) getConfig().cooldownMillis)) {
+    long cooldown = (long) getConfig().cooldownMillis;
+    if (!ritualCooldown.isReady(p.uuid(), cooldown)) {
+      refuse(e, p, Text.key("adapt.sword.whetstone_ritual.ready_in")
+          .withMarkup("time", Format.duration(ritualCooldown.remaining(p.uuid(), cooldown), 0)));
       return;
     }
 
     boolean masterworked = masterworked(p);
     int xpCost = getConfig().xpCost;
-    if (!masterworked && (!preference(p, SwordPreferences.XP).permits(p.level(), xpCost)
-        || !preference(p, SwordPreferences.DURABILITY).permits(hand, getConfig().durabilityCost))) {
-      e.setCancelled(true);
-      fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-          .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
+    int durabilityCost = getConfig().durabilityCost;
+    SwordPreferences.XpReserve xpReserve = preference(p, SwordPreferences.XP);
+    if (!masterworked && !xpReserve.permits(p.level(), xpCost)) {
+      refuse(e, p, Text.key("adapt.sword.whetstone_ritual.needs_levels").with("levels", xpReserve.needed(xpCost)));
       return;
     }
-
-    if (!masterworked && !applyDurabilityCost(hand, getConfig().durabilityCost)) {
+    SwordPreferences.Reserve reserve = preference(p, SwordPreferences.DURABILITY);
+    if (!masterworked && (!reserve.permits(hand, durabilityCost) || !applyDurabilityCost(hand, durabilityCost))) {
+      int kept = Math.max(1, reserve.kept(AdaptApi.platform().host().items().maxDurability(hand.type())));
+      refuse(e, p, Text.key("adapt.sword.whetstone_ritual.needs_durability").with("durability", durabilityCost + kept));
       return;
     }
 
@@ -171,7 +177,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
       p.inventory().setMainHand(hand);
       p.giveExpLevels(-xpCost);
     }
-    ritualCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
+    ritualCooldown.mark(p.uuid(), cooldown);
 
     sharpUntil.put(p.uuid(), System.currentTimeMillis() + (duration * 50L));
     sharpen(p, sharpnessDamage(getBuffStrength(level)), duration);
@@ -181,6 +187,13 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     glint(p, (int) duration, 0);
     xp(p, getConfig().skillXpOnRitual);
     addStat(p, "swords.whetstone-ritual.rituals", 1);
+  }
+
+  private void refuse(PlayerInteractEvent e, PlayerRef p, Text reason) {
+    e.setCancelled(true);
+    HudStatus.show(p, TextFormat.RED + reason.resolve());
+    fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
+        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
   }
 
   /** Gives the player's sword hits {@code damage} extra for {@code ticks}, replacing any sharpness running now. */

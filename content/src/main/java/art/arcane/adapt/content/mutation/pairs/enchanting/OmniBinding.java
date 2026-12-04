@@ -90,24 +90,22 @@ public final class OmniBinding extends PairAbility<OmniBinding.Config> {
     return Outcome.INSTANT;
   }
 
-  /** Each inner tool and its enchantments, for the OMNI tool's tooltip: {@code tool: enchant level, ...; tool: ...}. */
-  private static String boundList(ItemRef showing, List<ItemRef> inside) {
-    StringBuilder list = new StringBuilder();
+  /** One line per enchanted tool in the OMNI tool, its item and enchantment names as client translations. */
+  static String boundList(ItemRef showing, List<ItemRef> inside) {
     List<ItemRef> all = new ArrayList<>(inside.size() + 1);
     all.add(showing);
     all.addAll(inside);
+    List<String> lines = new ArrayList<>(all.size());
     for (ItemRef tool : all) {
       if (tool.enchantments().isEmpty()) {
         continue;
       }
-      if (list.length() > 0) {
-        list.append("; ");
-      }
-      list.append(tool.type().path().replace('_', ' ')).append(':');
-      tool.enchantments().forEach((Id enchant, Integer level) ->
-          list.append(' ').append(enchant.path().replace('_', ' ')).append(' ').append(level));
+      List<String> enchants = new ArrayList<>(tool.enchantments().size());
+      tool.enchantments().forEach((Id enchant, Integer level) -> enchants.add(EnchantingBooks.name(enchant) + " " + level));
+      lines.add("<gray><lang:item." + tool.type().namespace() + "." + tool.type().path() + ">: "
+          + String.join(", ", enchants) + "</gray>");
     }
-    return list.toString();
+    return String.join("\n", lines);
   }
 
   /** Writes what the tool can take from the book onto it; true when it took anything. */

@@ -17,6 +17,7 @@ import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -241,6 +242,32 @@ class RiftUpgradesRuntimeTest {
     doubleJump();
 
     assertThat(player.health()).isEqualTo(19D);
+  }
+
+  @Test
+  void phaseStepBlinksInAdventure() {
+    mutate();
+    learn(PhaseStep.class, 1);
+    floor(45);
+    player.setGameMode(GameMode.ADVENTURE);
+    Loc origin = player.location();
+
+    doubleJump();
+
+    assertThat(player.location().distance(origin)).isGreaterThan(10D);
+  }
+
+  @Test
+  void phaseStepDoesNotBlinkInSpectator() {
+    mutate();
+    learn(PhaseStep.class, 1);
+    floor(45);
+    player.setGameMode(GameMode.SPECTATOR);
+    Loc origin = player.location();
+
+    doubleJump();
+
+    assertThat(player.location().distance(origin)).isLessThan(1D);
   }
 
   @Test

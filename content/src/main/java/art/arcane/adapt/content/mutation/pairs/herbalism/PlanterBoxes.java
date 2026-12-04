@@ -10,6 +10,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.PlayerPlacements;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -31,7 +32,7 @@ public final class PlanterBoxes extends PairAbility<PlanterBoxes.Config> {
   private static final Set<Id> SOIL = Set.of(Id.minecraft("dirt"), Id.minecraft("coarse_dirt"), Id.minecraft("rooted_dirt"),
       Id.minecraft("farmland"), Id.minecraft("grass_block"), Id.minecraft("soul_sand"));
   private static final int TRACKED_PLACEMENTS = 256;
-  private final HerbalismPlacements placements = new HerbalismPlacements(TRACKED_PLACEMENTS);
+  private final PlayerPlacements placements = new PlayerPlacements("planter-placements", TRACKED_PLACEMENTS);
 
   public PlanterBoxes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flower_pot"));

@@ -21,6 +21,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ViewerGlowCoordinator {
+  private static final Object GLOWING_ENTITIES_LOCK = new Object();
   private final Map<GlowKey, GlowState> glows = new HashMap<>();
   private final PacketSink packetSink;
   private final ViewerExecutor viewerExecutor;
@@ -37,6 +38,11 @@ public final class ViewerGlowCoordinator {
   ViewerGlowCoordinator(PacketSink packetSink, ViewerExecutor viewerExecutor) {
     this.packetSink = packetSink;
     this.viewerExecutor = viewerExecutor;
+  }
+
+  /** Held around every glowing-entity packet write, here and in the platform features. */
+  public static Object glowingEntitiesLock() {
+    return GLOWING_ENTITIES_LOCK;
   }
 
   public synchronized boolean isAvailable() {
@@ -243,7 +249,7 @@ public final class ViewerGlowCoordinator {
 
   private boolean setPacket(Entity entity, Player viewer, ChatColor color) {
     try {
-      synchronized (Adapt.glowingEntitiesLock()) {
+      synchronized (GLOWING_ENTITIES_LOCK) {
         packetSink.set(entity, viewer, color);
       }
       return true;
@@ -255,7 +261,7 @@ public final class ViewerGlowCoordinator {
 
   private boolean unsetPacket(int runtimeEntityId, Player viewer) {
     try {
-      synchronized (Adapt.glowingEntitiesLock()) {
+      synchronized (GLOWING_ENTITIES_LOCK) {
         packetSink.unset(runtimeEntityId, viewer);
       }
       return true;

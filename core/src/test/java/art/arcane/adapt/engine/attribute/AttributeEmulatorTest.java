@@ -123,22 +123,6 @@ class AttributeEmulatorTest {
   }
 
   @Test
-  void sneakingSpeedAppliesSpeedOnlyWhileSneaking() {
-    TestPlatform platform = platform(FakeGameContent.v1_20_1());
-    FakePlayer player = join(platform);
-    attributes().apply(player, ADAPTATION, "sneak", Attributes.SNEAKING_SPEED, 0.3D, AttributeOperation.ADD_VALUE);
-    assertThat(player.hasEffect(SPEED)).isFalse();
-
-    player.setSneaking(true);
-    platform.scheduler().advance(2);
-    assertThat(player.effect(SPEED)).as("0.6 / 0.3 = twice the sneak speed").isEqualTo(hidden(SPEED, 4));
-
-    player.setSneaking(false);
-    platform.scheduler().advance(2);
-    assertThat(player.hasEffect(SPEED)).isFalse();
-  }
-
-  @Test
   void movementEfficiencyCancelsTheSoulSandSlowdownWithSpeed() {
     FakePlayer player = startOn(FakeGameContent.v1_20_1());
 

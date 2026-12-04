@@ -308,6 +308,28 @@ class BrewingDepthRuntimeTest {
   }
 
   @Test
+  void anOpenedSplashOrLingeringDoseBottleIsNotThrownAndSaysWhy() {
+    for (String type : List.of("splash_potion", "lingering_potion")) {
+      player.inventory().setOffHand(potion(type, "poison"));
+      BrewingDoses.take(player, BrewingDoses.find(player));
+      ItemRef opened = player.inventory().offHand();
+      player.holding(opened);
+
+      PlayerInteractEvent toss = use();
+
+      assertThat(toss.useItem()).isEqualTo(UseResult.DENY);
+    }
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Opened: doses only"));
+  }
+
+  @Test
+  void anUnopenedSplashBottleIsThrownAsUsual() {
+    player.holding(potion("splash_potion", "poison"));
+
+    assertThat(use().useItem()).isEqualTo(UseResult.DEFAULT);
+  }
+
+  @Test
   void aBandolierNeverStacksSoItsPotionsCannotBeSplitIntoTwo() {
     kit.mutate("brewing", "swords");
     MasterDistiller distiller = learn(MasterDistiller.class, 1);

@@ -66,6 +66,13 @@ class SwarmCoverTest {
   }
 
   @Test
+  void itNeedsOnlyAFlowerAndBees() {
+    bench.ability("herbalism", "stealth", AbilitySlot.FIRST, 1);
+
+    assertThat(bench.handler("herbalism", "stealth", AbilitySlot.FIRST, SwarmCover.class).getRequired()).isEmpty();
+  }
+
+  @Test
   void withoutBeesTheMobKeepsItsTarget() {
     bench.ability("herbalism", "stealth", AbilitySlot.FIRST, 3);
     HerbalismG1Mob zombie = HerbalismG1Mob.monster(bench.platform, Id.minecraft("zombie"), 6.5D, 0.5D);

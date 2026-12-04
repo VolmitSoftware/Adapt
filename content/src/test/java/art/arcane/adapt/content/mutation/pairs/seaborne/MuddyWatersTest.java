@@ -53,6 +53,19 @@ class MuddyWatersTest {
     assertThat(sea.dropped("cod")).isEqualTo(1);
   }
 
+  @Test
+  void seagrassOverSandStillReadsTheSandBottom() {
+    MuddyWaters ability = sea.ability(AbilitySlot.SECOND, 1, MuddyWaters.class);
+    ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    sea.bench.world.set(new BlockPos(3, SignatureBench.Y, 0), FakeBlockState.of("water"));
+    sea.bench.world.set(new BlockPos(3, SignatureBench.Y - 1, 0), FakeBlockState.of("seagrass"));
+    sea.bench.world.set(new BlockPos(3, SignatureBench.Y - 2, 0), FakeBlockState.of("sand"));
+
+    sea.catchFish("cod", 3.5D, SignatureBench.Y, 0.5D);
+
+    assertThat(sea.dropped("cod")).isZero();
+  }
+
   private void bottom(String type) {
     sea.bench.world.set(new BlockPos(3, SignatureBench.Y, 0), FakeBlockState.of("water"));
     sea.bench.world.set(new BlockPos(3, SignatureBench.Y - 1, 0), FakeBlockState.of("water"));

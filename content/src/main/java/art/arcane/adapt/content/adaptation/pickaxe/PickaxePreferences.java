@@ -1,8 +1,13 @@
 package art.arcane.adapt.content.adaptation.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.player.PreferenceStore;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -15,7 +20,7 @@ public final class PickaxePreferences {
   static final PlayerPreference<CommonPreferences.Toggle> REQUIRE_SNEAK = CommonPreferences.toggle("require-sneak", key("require_sneak"), CommonPreferences.Toggle.OFF);
   static final PlayerPreference<CommonPreferences.Toggle> NOTICE = CommonPreferences.toggle("durability-notice", key("notice"), CommonPreferences.Toggle.OFF);
   static final Text LOW_DURABILITY = key("low_durability");
-  static final PlayerPreference<Trigger> TRIGGER = PlayerPreference.of("trigger", Trigger.class, Trigger.SNEAK, List.of(
+  public static final PlayerPreference<Trigger> TRIGGER = PlayerPreference.of("trigger", Trigger.class, Trigger.SNEAK, List.of(
           choice(Trigger.SNEAK, "sneak", Id.minecraft("leather_boots")),
           choice(Trigger.NOT_SNEAKING, "not_sneaking", Id.minecraft("iron_boots")),
           choice(Trigger.ALWAYS, "always", Id.minecraft("diamond_boots")))).labelled(key("trigger"));
@@ -45,6 +50,14 @@ public final class PickaxePreferences {
   private PickaxePreferences() {
   }
 
+  /** Whether {@code adaptation}'s trigger takes the player's break; with none saved on it, the one saved on {@code inherited} counts. */
+  public static boolean triggered(Adaptation<?> adaptation, Id inherited, PlayerRef player) {
+    PreferenceStore saved = AdaptApi.players().find(player).map(PlayerProfile::preferences).orElse(null);
+    String choice = saved == null ? null : saved.saved(adaptation.getId(), TRIGGER.id())
+        .or(() -> saved.saved(inherited, TRIGGER.id())).orElse(null);
+    return adaptation.preferenceFor(adaptation.getLevel(player), choice, TRIGGER).accepts(player.isSneaking());
+  }
+
 
   private static Text key(String id) {
     return Text.key("adapt.pickaxe.preferences." + id);
@@ -54,7 +67,7 @@ public final class PickaxePreferences {
     return new PlayerPreference.Choice<>(value, key(id), icon, 1);
   }
 
-  enum Trigger {
+  public enum Trigger {
     SNEAK, NOT_SNEAKING, ALWAYS;
 
     boolean accepts(boolean sneaking) {

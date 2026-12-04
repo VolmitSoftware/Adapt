@@ -36,9 +36,10 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
 
 /**
- * Crafting leading Golemancy, third ability: sneak right-click one of your golems with an empty hand to open a station
- * kept in its home chest, wherever the golem has walked, with no Portable Tables hunger. A crafting table works from
- * level 1, stonecutters, looms and cartography tables from level 2, anvils and grindstones at level 3.
+ * Crafting leading Golemancy, third ability: sneak right-click one of your golems with an empty hand to open the
+ * highest-tier station kept in its home chest while the golem is near that chest, with no Portable Tables hunger. A
+ * crafting table works from level 1, stonecutters, looms and cartography tables from level 2, anvils and grindstones
+ * at level 3.
  */
 public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
   public WalkingWorkshop(MutationSlot slot) {
@@ -90,15 +91,16 @@ public final class WalkingWorkshop extends PairAbility<WalkingWorkshop.Config> {
     return Outcome.INSTANT;
   }
 
-  /** The first station in the chest that works at {@code level}, or null. */
+  /** The highest-tier station in the chest that works at {@code level}, the first of its tier, or null. */
   static @Nullable CraftingStation kept(InventoryRef chest, int level) {
+    CraftingStation best = null;
     for (ItemRef item : chest.contents()) {
       CraftingStation station = item == null || item.isEmpty() ? null : PortableStations.station(item.type());
-      if (station != null && opensAt(station) <= level) {
-        return station;
+      if (station != null && opensAt(station) <= level && (best == null || opensAt(station) > opensAt(best))) {
+        best = station;
       }
     }
-    return null;
+    return best;
   }
 
   /** The lowest level that opens {@code station}. */

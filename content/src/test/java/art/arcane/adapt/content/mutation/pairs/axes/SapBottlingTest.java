@@ -63,6 +63,15 @@ class SapBottlingTest {
   }
 
   @Test
+  void eachLogShowsHowFullTheBottleIs() {
+    axes.bench.ability("axes", "brewing", AbilitySlot.SECOND, 1);
+
+    chop(3);
+
+    assertThat(axes.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("3/16"));
+  }
+
+  @Test
   void choppingWithoutABottleFillsNothing() {
     axes.bench.ability("axes", "brewing", AbilitySlot.SECOND, 3);
     axes.bench.player.inventory().setOffHand(FakeItem.empty());

@@ -9,6 +9,8 @@ import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.LearnRules;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
+import art.arcane.adapt.client.view.IconRef;
+import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.pack.FakeMenuHost;
 import art.arcane.adapt.pack.FakePackWindows;
 import art.arcane.adapt.pack.PackResources;
@@ -30,6 +32,7 @@ import art.arcane.adapt.util.common.misc.MenuSounds;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -337,6 +340,25 @@ class PackMasterworkTest {
     windows.window(player).click(settings.slot("foot.back"), ClickKind.LEFT);
     assertThat(name(rows.get(0))).isEqualTo("Super Jump");
     assertThat(server.routes).isEmpty();
+  }
+
+  @Test
+  void aGroupPagesRecipesListEveryMembersRecipesInMemberOrder() {
+    openLeaps(3, Map.of());
+    RecipeView.Item string = new RecipeView.Item(IconRef.item("minecraft:string"), "", "item.minecraft.string", 1, List.of());
+    RecipeView.Item hook = new RecipeView.Item(IconRef.item("minecraft:tripwire_hook"), "Hook", "", 1, List.of());
+    List<RecipeView> recipes = new ArrayList<>(List.of(new RecipeView("adapt:agility/wall_jump", RecipeView.Kind.SHAPELESS, 1, "", 0,
+        List.of(string, string), hook)));
+    recipes.addAll(ScreenFixtures.recipes());
+    server.recipes = recipes;
+    screens.openAdaptation(player, ScreenFixtures.LEAPS);
+    List<PackSlot> tabs = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.LEVELS).slots("foot.tabs");
+
+    PackSlot recipesTab = tabs.stream().filter((PackSlot tab) -> "Recipes".equals(name(tab))).findFirst().orElseThrow();
+    windows.window(player).click(recipesTab, ClickKind.LEFT);
+    List<PackSlot> picks = layout(PackAdaptationScreen.SCREEN + "." + PackAdaptationScreen.RECIPES).slots("recipe.pick");
+
+    assertThat(List.of(name(picks.get(0)), name(picks.get(1)), name(picks.get(2)))).containsExactly("Springs", "Pads", "Hook");
   }
 
   @Test

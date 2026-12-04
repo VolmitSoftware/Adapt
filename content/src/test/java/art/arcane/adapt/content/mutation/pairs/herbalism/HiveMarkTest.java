@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -83,8 +82,7 @@ class HiveMarkTest {
 
   private void learn(int level) {
     bench.ability("herbalism", "ranged", AbilitySlot.FIRST, level);
-    assertThat(bench.handler("herbalism", "ranged", AbilitySlot.FIRST, HiveMark.class)).isNotNull();
-    bench.upgrade("herbalism", Wildgrowth.class, 1);
+    assertThat(bench.handler("herbalism", "ranged", AbilitySlot.FIRST, HiveMark.class).getRequired()).isEmpty();
   }
 
   private void shoot() {

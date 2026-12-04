@@ -46,7 +46,7 @@ final class BukkitLearningEconomyPort implements LearningEconomyPort {
 
   private static VaultEconomy economy() {
     Adapt active = Adapt.instance;
-    return active == null ? null : active.getVaultEconomy();
+    return active == null ? null : active.lifecycle().vaultEconomy();
   }
 
   private static OfflinePlayer player(UUID playerId) {

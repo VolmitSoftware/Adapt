@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.adaptation.blocking.upgraded;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.blocking.BlockingPreferences;
 import art.arcane.adapt.engine.mutation.SkillMutations;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -167,6 +169,7 @@ class BlockingDepthRuntimeTest {
     assertThat(shields()).isEqualTo(1);
     assertThat(player.inventory().offHand().damage()).isZero();
     assertThat(player.data().get(PLANTED_SHIELD)).isNull();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No room for the wall"));
   }
 
   @Test
@@ -181,6 +184,23 @@ class BlockingDepthRuntimeTest {
 
     assertThat(wallBlocks()).isEmpty();
     assertThat(player.inventory().offHand().damage()).isEqualTo(320);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Shield too worn"));
+  }
+
+  @Test
+  void theShieldReserveSettingRefusesTheWallWithAReason() {
+    mutate();
+    LivingWall wall = learn(LivingWall.class, 1);
+    assertThat(PlayerPreferences.set(wall, profile, BlockingPreferences.RESERVE, BlockingPreferences.Reserve.HALF)).isTrue();
+    ItemRef shield = player.inventory().offHand();
+    shield.setDamage(160);
+    player.inventory().setOffHand(shield);
+
+    plant();
+
+    assertThat(wallBlocks()).isEmpty();
+    assertThat(player.inventory().offHand().damage()).isEqualTo(160);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Shield reserve reached"));
   }
 
   @Test
@@ -285,6 +305,7 @@ class BlockingDepthRuntimeTest {
     assertThat(wall.getCooldownMillis(1)).isPositive();
     assertThat(wallBlocks()).isEmpty();
     assertThat(shields()).isEqualTo(1);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Wall not ready"));
   }
 
   @Test

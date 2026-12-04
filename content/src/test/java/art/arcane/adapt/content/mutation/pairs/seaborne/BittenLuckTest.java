@@ -39,6 +39,7 @@ class BittenLuckTest {
   @Test
   void aHitDoublesYourLuck() {
     BittenLuck ability = sea.ability(AbilitySlot.THIRD, 1, BittenLuck.class);
+    sea.bench.player.setAttributeBase(Attributes.LUCK, 1D);
 
     hit();
 
@@ -50,6 +51,16 @@ class BittenLuckTest {
   void withoutTheAbilityNoLuckIsAdded() {
     sea.mutateOnly();
     BittenLuck ability = (BittenLuck) sea.bench.kit.adaptation("seaborne", "hunter", AbilitySlot.THIRD).getSignature();
+
+    hit();
+
+    assertThat(luck(ability)).isNull();
+  }
+
+  @Test
+  void withNoLuckToDoubleNothingFires() {
+    BittenLuck ability = sea.ability(AbilitySlot.THIRD, 1, BittenLuck.class);
+    sea.bench.player.setAttributeBase(Attributes.LUCK, -10D);
 
     hit();
 

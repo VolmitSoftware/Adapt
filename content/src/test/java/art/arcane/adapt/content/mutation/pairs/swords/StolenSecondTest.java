@@ -58,6 +58,18 @@ class StolenSecondTest {
   }
 
   @Test
+  void aBottleInTheOffHandIsSpentToo() {
+    bench.ability("swords", "chronos", AbilitySlot.FIRST, 1);
+    ready(10D);
+    bench.player.inventory().setItem(BOTTLE_SLOT, FakeItem.empty());
+    bench.player.inventory().setOffHand(ChronoTimeBottle.withStoredSeconds(10D));
+
+    bench.kit.hit(bench.player, foe, 4D, true);
+
+    assertThat(ChronoTimeBottle.getStoredSeconds(bench.player.inventory().offHand())).isCloseTo(8D, within(1.0E-6D));
+  }
+
+  @Test
   void aSecondCritWithinTheCooldownSpendsNothing() {
     bench.ability("swords", "chronos", AbilitySlot.FIRST, 3);
     ready(10D);

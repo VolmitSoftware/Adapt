@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -136,7 +137,11 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
 
   private void open(PlayerRef p, @Nullable Predicate<PlayerRef> requirement) {
     PlayerInventoryRef inventory = p.inventory();
-    if (!(hasStonecutter(inventory) || (masterworked(p) && carriesPacked(p))) || (BindingRoute.inputOn(this, p, OFFHAND) && !STONECUTTER.equals(inventory.offHand().type()))) {
+    boolean offhandOnly = getConfig().requireOffhand || BindingRoute.inputOn(this, p, OFFHAND);
+    if (!(hasStonecutter(inventory) || (masterworked(p) && carriesPacked(p))) || (offhandOnly && !STONECUTTER.equals(inventory.offHand().type()))) {
+      if (getActiveLevel(p) > 0) {
+        HudStatus.show(p, this, Text.key(offhandOnly ? "adapt.architect.stonecutter_savant.needs_offhand" : "adapt.architect.stonecutter_savant.needs"));
+      }
       return;
     }
     if (resolveInteractContext(p, p.location(), requirement) == null) {

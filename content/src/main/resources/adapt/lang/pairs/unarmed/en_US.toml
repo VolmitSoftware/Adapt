@@ -185,7 +185,7 @@ lore1 = "Echo damage"
 
 [mutated.signature.unarmed.chronos.third]
 name = "Quiet Hours"
-description = "While you Meditate, the cooldown your Rewind, Instant Recall and Hourglass Guard share runs faster. Rest between fights winds the clock back up."
+description = "While you Meditate, the death-save cooldown of Hourglass Guard or Second Chance runs faster. Rest between fights winds the clock back up."
 lore1 = "Times as fast"
 
 [mutated.signature.unarmed.enchanting.first]

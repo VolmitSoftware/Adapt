@@ -2,8 +2,12 @@ package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.player.SkillProgress;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryRelicAppraiser;
+import art.arcane.adapt.content.adaptation.discovery.RelicAppraisal;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.player.PlayerApi;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -20,9 +24,14 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -141,6 +150,28 @@ class DiscoveryUpgradesRuntimeTest {
   }
 
   @Test
+  void explorersLuckAppraisesARelicInTheMainHand() {
+    mutate();
+    learn(ExplorersLuck.class, 1);
+
+    appraise(Id.minecraft("zombie_head"));
+
+    assertThat(RelicAppraisal.isAppraised(player.inventory().mainHand())).isTrue();
+  }
+
+  @Test
+  void explorersLuckLeavesARelicKindSwitchedOffInItsSettingsUnappraised() {
+    mutate();
+    ExplorersLuck luck = learn(ExplorersLuck.class, 1);
+    assertThat(luck.getPlayerPreferences()).contains(DiscoveryRelicAppraiser.HEADS);
+    assertThat(PlayerPreferences.set(luck, profile, DiscoveryRelicAppraiser.HEADS, CommonPreferences.Toggle.OFF)).isTrue();
+
+    appraise(Id.minecraft("zombie_head"));
+
+    assertThat(RelicAppraisal.isAppraised(player.inventory().mainHand())).isFalse();
+  }
+
+  @Test
   void unityPrimeDoesNothingForAPlayerWhoHasNotMutated() {
     UnityPrime unity = upgrade(UnityPrime.class);
     profile.getData().getSkillLine("discovery").setAdaptation(unity, 1);
@@ -174,6 +205,13 @@ class DiscoveryUpgradesRuntimeTest {
   private <A extends Adaptation<?>> A upgrade(Class<A> type) {
     return SkillHost.of(registry.getSkill("discovery")).getUpgrades().stream().filter(type::isInstance).map(type::cast).findFirst()
         .orElseThrow();
+  }
+
+  private void appraise(Id relic) {
+    player.setSneaking(true);
+    player.holding(new FakeItem(relic, 1));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   private FakeLiving zombie(double x, double z) {

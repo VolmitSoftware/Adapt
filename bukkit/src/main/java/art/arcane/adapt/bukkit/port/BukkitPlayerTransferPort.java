@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 public final class BukkitPlayerTransferPort implements PlayerTransferPort {
   private static RedisSync redis() {
     Adapt plugin = Adapt.instance;
-    return plugin == null ? null : plugin.getRedisSync();
+    return plugin == null ? null : plugin.lifecycle().redisSync();
   }
 
   @Override

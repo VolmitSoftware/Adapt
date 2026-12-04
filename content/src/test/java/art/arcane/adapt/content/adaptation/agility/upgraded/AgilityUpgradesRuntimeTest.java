@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.agility.upgraded;
 import art.arcane.adapt.content.adaptation.agility.AgilityFeatherfoot;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.content.adaptation.agility.AgilityRunRamp;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -378,6 +379,12 @@ class AgilityUpgradesRuntimeTest {
     }
     assertThat(SkillMutations.mutate(profile.getData(), registry.getSkill("agility"), registry.getSkill("stealth"), "Runner"))
         .isEqualTo(SkillMutations.Result.MUTATED);
+  }
+
+  @Test
+  void skyrunnerDeclaresTheGravityAndJumpStrengthItsLatchAndHighJumpUse() {
+    assertThat(upgrade(Skyrunner.class).getPlatformNeeds()).contains(
+        PlatformNeed.attribute(Attributes.GRAVITY), PlatformNeed.attribute(Attributes.JUMP_STRENGTH));
   }
 
   private <A extends Adaptation<?>> A learn(Class<A> type, int level) {

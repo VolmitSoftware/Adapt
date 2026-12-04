@@ -85,6 +85,32 @@ class SeekingTomeTest {
     assertThat(click.cursor().isEmpty()).isFalse();
   }
 
+  @Test
+  void aStackOfCompassesIsRefusedWithAReasonAndKeepsTheBook() {
+    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 1);
+    FakeItem compasses = FakeItem.of("compass");
+    compasses.setAmount(2);
+
+    InventoryClickEvent click = Moves.bookClick(bench, compasses, Moves.book("mending", 1));
+
+    assertThat(click.isCancelled()).isTrue();
+    assertThat(click.cursor().isEmpty()).isFalse();
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("One compass at a time"));
+  }
+
+  @Test
+  void aChargedCompassWithNoStructureInReachSaysSoAndKeepsItsCharge() {
+    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 1);
+    ItemRef charged = Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("mending", 1)).currentItem();
+    bench.player.holding(charged);
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isNull();
+    assertThat(bench.player.inventory().mainHand().isSimilar(charged)).isTrue();
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No stronghold nearby"));
+  }
+
   private void use() {
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
         bench.player.inventory().mainHand(), null, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));

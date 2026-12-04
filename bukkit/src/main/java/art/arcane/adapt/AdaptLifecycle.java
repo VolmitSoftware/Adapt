@@ -6,6 +6,7 @@ import art.arcane.adapt.api.projectile.ProjectileReplacements;
 import art.arcane.adapt.bukkit.feature.BukkitFeatures;
 import art.arcane.adapt.bukkit.feature.menu.MenuCursor;
 import art.arcane.adapt.bukkit.platform.AddonProviders;
+import art.arcane.adapt.bukkit.platform.BukkitLog;
 import art.arcane.adapt.bukkit.platform.BukkitNatives;
 import art.arcane.adapt.bukkit.platform.BukkitPlatform;
 import art.arcane.adapt.bukkit.platform.BukkitSupportedVersions;
@@ -33,13 +34,16 @@ import art.arcane.adapt.engine.data.WorldDataLoader;
 import art.arcane.adapt.engine.fx.ViewerDisplayDirector;
 import art.arcane.adapt.engine.fx.ViewerGlowCoordinator;
 import art.arcane.adapt.engine.protection.RegionPolicyService;
+import art.arcane.adapt.engine.tick.Ticker;
 import art.arcane.adapt.engine.version.Version;
+import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.papi.AdaptPlaceholderInstaller;
 import art.arcane.adapt.papi.AdaptPlaceholders;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.plugin.AdaptService;
+import art.arcane.adapt.util.common.scheduling.J;
 import art.arcane.adapt.util.common.world.WorldBlockScanScheduler;
 import art.arcane.adapt.util.config.ConfigFileSupport;
 import art.arcane.adapt.util.project.redis.RedisSync;
@@ -53,6 +57,7 @@ import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.diagnostics.BukkitDebugDump;
 import art.arcane.volmlib.util.diagnostics.DebugDumpContributor;
 import art.arcane.volmlib.util.director.help.DirectorMiniMenu;
+import art.arcane.volmlib.util.io.JarScanner;
 import art.arcane.volmlib.util.plugin.ComponentText;
 import art.arcane.volmlib.util.plugin.SplashScreenSupport;
 import art.arcane.volmlib.util.update.BukkitUpdateService;
@@ -60,9 +65,14 @@ import de.crazydev22.platformutils.PlatformUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.PluginManager;
 
+import java.io.File;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -71,10 +81,10 @@ import java.util.logging.Logger;
 import static art.arcane.adapt.util.director.context.AdaptationListingHandler.initializeAdaptationListings;
 
 /**
- * Starts and stops Adapt's runtime for the plugin class. Kept apart from {@link Adapt} so the classes only startup and
- * shutdown touch stay out of the packed jar's bootstrap and ship inside its compressed runtime.
+ * Starts and stops Adapt's runtime for the plugin class and hands out its services. Kept apart from {@link Adapt} so
+ * the classes these touch stay out of the packed jar's bootstrap and ship inside its compressed runtime.
  */
-final class AdaptLifecycle {
+public final class AdaptLifecycle {
   private static final long STARTUP_SLOW_PHASE_MS = 1500L;
   private static final long SHUTDOWN_CLEANUP_TIMEOUT_MS = 5_000L;
   private static final int BSTATS_PLUGIN_ID = 24221;
@@ -100,33 +110,56 @@ final class AdaptLifecycle {
     this.adapt = adapt;
   }
 
-  Object service(Class<?> type) {
-    KMap<Class<? extends AdaptService>, AdaptService> current = services;
-    return current == null ? null : current.get(type);
+  static void installEnvironment() {
+    AdaptEnvironment.install(new BukkitLog(), AdaptLifecycle::dataDirectory);
+    AdaptEnvironment.bindConfig(new BukkitAdaptConfig());
   }
 
-  EntityGlow glowingEntities() {
+  private static Path dataDirectory() {
+    Adapt current = Adapt.instance;
+    File folder = current == null ? null : current.getDataFolder();
+    return folder == null ? null : folder.toPath();
+  }
+
+  private EntityGlow glowingEntities() {
     return glowingEntities;
   }
 
-  ViewerGlowCoordinator viewerGlowCoordinator() {
+  public ViewerGlowCoordinator viewerGlowCoordinator() {
     return viewerGlowCoordinator;
   }
 
-  AdaptCore core() {
+  public AdaptCore core() {
     return core;
   }
 
-  RedisSync redisSync() {
+  public RedisSync redisSync() {
     return redisSync;
   }
 
-  VaultEconomy vaultEconomy() {
+  public VaultEconomy vaultEconomy() {
     return vaultEconomy;
   }
 
-  BukkitDebugDump debugDump() {
+  public BukkitDebugDump debugDump() {
     return debugDump;
+  }
+
+  Ticker ticker() {
+    AdaptCore running = core;
+    return running == null ? null : running.getTicker();
+  }
+
+  AdaptServer adaptServer() {
+    AdaptCore running = core;
+    return running == null ? null : running.getAdaptServer();
+  }
+
+  void discardViewer(UUID viewer) {
+    ViewerGlowCoordinator coordinator = viewerGlowCoordinator;
+    if (coordinator != null) {
+      coordinator.discardViewer(viewer);
+    }
   }
 
   void postShutdown(Runnable r) {
@@ -180,7 +213,7 @@ final class AdaptLifecycle {
     Adapt.platform = PlatformUtils.createPlatform(adapt);
     Adapt.audiences = Adapt.platform.getAudienceProvider();
     services = new KMap<>();
-    runStartupPhaseVoid("discover-services", () -> Adapt.initialize("art.arcane.adapt.service")
+    runStartupPhaseVoid("discover-services", () -> initialize("art.arcane.adapt.service")
         .forEach((i) -> services.put((Class<? extends AdaptService>) i.getClass(), (AdaptService) i)));
     runStartupPhaseVoid("platform", () -> {
       installPlatformFeatures();
@@ -247,9 +280,29 @@ final class AdaptLifecycle {
     ConfigFileSupport.flushCreatedConfigSummary();
   }
 
+  private KList<Object> initialize(String packageName) {
+    JarScanner js = new JarScanner(adapt.getJarFile(), packageName);
+    KList<Object> v = new KList<>();
+    J.attempt(js::scan);
+    for (Class<?> i : js.getClasses()) {
+      try {
+        Adapt.verbose("Found class: " + i.getName());
+        v.add(i.getDeclaredConstructor().newInstance());
+      } catch (Throwable e) {
+        Adapt.verbose("Failed to load class: " + i.getName());
+        StringWriter writer = new StringWriter();
+        e.printStackTrace(new PrintWriter(writer));
+        for (String line : writer.toString().split("\n")) {
+          Adapt.verbose(line);
+        }
+      }
+    }
+    return v;
+  }
+
   private void installPlatformFeatures() {
     try {
-      BukkitFeatures.install(adapt, adapt::getGlowingEntities, Adapt.glowingEntitiesLock());
+      BukkitFeatures.install(adapt, this::glowingEntities, ViewerGlowCoordinator.glowingEntitiesLock());
     } catch (RuntimeException | LinkageError failure) {
       Adapt.warn("Platform features are unavailable: " + summarizeThrowable(failure));
     }

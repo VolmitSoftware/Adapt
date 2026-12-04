@@ -95,6 +95,12 @@ public final class CatalogIndex {
     return members;
   }
 
+  /** The adaptation ids whose recipes {@code entry}'s page shows: the members of the group it stands for, in order, else its own. */
+  public List<String> recipePages(AdaptationView entry) {
+    MasterworkGroupView group = masterworkGroups.get(entry.id());
+    return group == null ? List.of(entry.id()) : group.members();
+  }
+
   /** The masterwork group with that id, or null when {@code id} names none. */
   public MasterworkGroupView masterworkGroup(String id) {
     return masterworkGroups.get(id);

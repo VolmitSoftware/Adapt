@@ -35,7 +35,7 @@ public final class RunnersRation extends PairAbility<RunnersRation.Config> {
   private static final Id SPEED = Id.minecraft("speed");
   private static final Set<Id> CRAFTED = Set.of(Id.minecraft("bread"), Id.minecraft("cookie"), Id.minecraft("pumpkin_pie"),
       Id.minecraft("mushroom_stew"), Id.minecraft("rabbit_stew"), Id.minecraft("beetroot_soup"),
-      Id.minecraft("suspicious_stew"), Id.minecraft("golden_carrot"), Id.minecraft("golden_apple"), Id.minecraft("cake"));
+      Id.minecraft("suspicious_stew"), Id.minecraft("golden_carrot"), Id.minecraft("golden_apple"));
 
   private final RunningUse runs = new RunningUse(playerState());
 

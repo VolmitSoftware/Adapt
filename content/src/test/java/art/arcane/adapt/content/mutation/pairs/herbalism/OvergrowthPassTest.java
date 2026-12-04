@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -55,6 +56,17 @@ class OvergrowthPassTest {
 
     assertThat(mine.type()).isEqualTo(MOSSY);
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void cobbleYouPlacedBeforeLoggingOutStillWeathers() {
+    learn(1);
+    BlockRef mine = place(2, 1, "cobblestone");
+
+    bench.handler("herbalism", "architect", AbilitySlot.FIRST, OvergrowthPass.class).on(new PlayerQuitEvent(bench.player));
+    bloom();
+
+    assertThat(mine.type()).isEqualTo(MOSSY);
   }
 
   @Test

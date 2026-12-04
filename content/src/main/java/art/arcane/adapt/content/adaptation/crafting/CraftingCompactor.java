@@ -141,6 +141,8 @@ public class CraftingCompactor extends SimpleAdaptation<CraftingCompactor.Config
           (FxEmitter fx) -> fx
               .particle(Particles.CRIT, Math.min(12, 3 + blocks), 0, 0.2D, 0, 0.25D, 0.15D)
               .sound(Sounds.BLOCK_STONE_PLACE, 0.4F, 1.2F));
+    } else {
+      CraftingRefusals.refuse(this, p, CraftingRefusals.NOTHING_TO_COMPACT);
     }
     return true;
   }

@@ -10,6 +10,10 @@ import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
@@ -104,6 +108,65 @@ class CraftingClicksRuntimeTest {
 
     assertThat(e.currentItem().enchantments()).containsEntry(Id.minecraft("fortune"), 3)
         .doesNotContainKey(Id.minecraft("silk_touch"));
+  }
+
+  @Test
+  void tinkerersResultPreviewShowsTheEnchantmentsItKeeps() {
+    learn(CraftingTinkerer.class, 5);
+    List<ItemRef> matrix = List.of(FakeItem.tool("diamond_pickaxe", 1561).enchant("fortune", 3),
+        FakeItem.tool("diamond_pickaxe", 1561).enchant("efficiency", 2));
+
+    PrepareItemCraftEvent e = adapt.post(new PrepareItemCraftEvent(player, matrix, Id.minecraft("repair_item"),
+        CraftItemEvent.RecipeKind.SHAPELESS, true, FakeItem.tool("diamond_pickaxe", 1561)));
+
+    assertThat(e.result().enchantments()).containsEntry(Id.minecraft("fortune"), 3)
+        .containsEntry(Id.minecraft("efficiency"), 2);
+  }
+
+  @Test
+  void takingAPreviewedTinkerResultKeepsOnlyWhatTheCraftKeeps() {
+    learn(CraftingTinkerer.class, 1);
+    List<ItemRef> matrix = List.of(FakeItem.tool("diamond_pickaxe", 1561).enchant("fortune", 3),
+        FakeItem.tool("diamond_pickaxe", 1561).enchant("efficiency", 2));
+    int lost = 0;
+    for (int craft = 0; craft < TRIES; craft++) {
+      ItemRef preview = adapt.post(new PrepareItemCraftEvent(player, matrix, Id.minecraft("repair_item"),
+          CraftItemEvent.RecipeKind.SHAPELESS, true, FakeItem.tool("diamond_pickaxe", 1561))).result();
+      CraftItemEvent e = adapt.post(new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT,
+          InventoryAction.PICKUP_ALL, -1, preview, FakeItem.empty(), Id.minecraft("repair_item"),
+          CraftItemEvent.RecipeKind.SHAPELESS, matrix));
+      int kept = e.currentItem().enchantments().size();
+      assertThat(kept).isBetween(1, 2);
+      lost += kept == 1 ? 1 : 0;
+    }
+
+    assertThat(lost).isPositive();
+  }
+
+  @Test
+  void aPortableTableStillCoolingDownSaysSo() {
+    learn(CraftingStations.class, 1);
+    ItemRef table = FakeItem.of("crafting_table");
+    player.holding(table);
+    player.setCooldown(table.type(), 40);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, table, null, null, null,
+        null, null));
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Not ready"));
+  }
+
+  @Test
+  void aPortableTableTooHungryToOpenSaysSo() {
+    learn(CraftingStations.class, 1);
+    ItemRef table = FakeItem.of("crafting_table");
+    player.holding(table);
+    player.setFoodLevel(0);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, table, null, null, null,
+        null, null));
+
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Too hungry"));
   }
 
   @Test

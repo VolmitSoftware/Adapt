@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -49,6 +50,17 @@ class PlanterBoxesTest {
 
     assertThat(crop.state().age()).isEqualTo(1);
     assertThat(bench.player.heardSounds()).isNotEmpty();
+  }
+
+  @Test
+  void soilYouPlacedBeforeLoggingOutStillCounts() {
+    learn(3);
+    BlockRef crop = bed(2, true);
+
+    boxes.on(new PlayerQuitEvent(bench.player));
+    boxes.onTick();
+
+    assertThat(crop.state().age()).isEqualTo(1);
   }
 
   @Test

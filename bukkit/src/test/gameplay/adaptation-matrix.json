@@ -235,9 +235,11 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "PlayerChangedWorldEvent",
         "PlayerGameModeChangeEvent",
         "PlayerJumpEvent",
+        "PlayerMoveEvent",
         "PlayerToggleSneakEvent"
       ],
       "expectation": "Sneak and jump for exceptional height advantage.",
@@ -737,6 +739,7 @@
       },
       "triggers": [
         "BlockBreakEvent",
+        "EntityDamageByEntityEvent",
         "PlayerDeathEvent"
       ],
       "expectation": "Chopping logs layers on short-lived absorption that fades once you stop working.",
@@ -1179,7 +1182,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "PlayerInteractEvent"
       ],
       "expectation": "Blocking with a shield can reflect incoming projectiles at reduced force and damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingMirrorBlock.java",
@@ -1435,7 +1439,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PotionSplashEvent"
       ],
       "expectation": "Brew a Potion of Darkness from NightVision Potion and Black Concrete.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingDarkness.java",
@@ -1457,7 +1462,9 @@
       },
       "triggers": [
         "AdaptBrewCompleteEvent",
-        "PlayerItemHeldEvent"
+        "EntityDeathEvent",
+        "PlayerItemHeldEvent",
+        "PotionSplashEvent"
       ],
       "expectation": "Brew a Potion of Wither from Weakness Potion and Poisonous Potato.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingDecay.java",
@@ -1480,7 +1487,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PotionSplashEvent"
       ],
       "expectation": "Brew a Potion of Fatigue from Weakness Potion and Slime.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingFatigue.java",
@@ -1526,7 +1534,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PlayerItemConsumeEvent"
       ],
       "expectation": "Brew a Potion of Health Boost from Instant Heal and Golden Apple.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingHealthBoost.java",
@@ -1548,7 +1557,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PotionSplashEvent"
       ],
       "expectation": "Brew a Potion of Hunger from Awkward Potion and Rotten Flesh.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingHunger.java",
@@ -1570,7 +1580,8 @@
         "kind": "always"
       },
       "triggers": [
-        "BrewEvent"
+        "BrewEvent",
+        "PlayerItemConsumeEvent"
       ],
       "expectation": "Brewed potions last longer.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingLingering.java",
@@ -1593,7 +1604,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PotionSplashEvent"
       ],
       "expectation": "Brew a Potion of Nausea from Awkward Potion and Mushroom.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingNausea.java",
@@ -1615,7 +1627,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PlayerItemConsumeEvent"
       ],
       "expectation": "Brew a Potion of Resistance from Awkward Potion and Iron.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingResistance.java",
@@ -1637,7 +1650,8 @@
         "kind": "always"
       },
       "triggers": [
-        "AdaptBrewCompleteEvent"
+        "AdaptBrewCompleteEvent",
+        "PlayerItemConsumeEvent"
       ],
       "expectation": "Brew a Potion of Saturation from Regen Potion and Baked Potato.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/brewing/BrewingSaturation.java",
@@ -1740,6 +1754,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "EntityDamageEvent",
         "PlayerDeathEvent",
         "PlayerJoinEvent",
@@ -1791,17 +1806,21 @@
       },
       "triggers": [
         "EntityDamageEvent",
+        "PlayerMoveEvent",
         "PlayerQuitEvent",
+        "PlayerTeleportEvent",
         "tick"
       ],
       "expectation": "A killing blow instead leaves you at half a heart, granting brief invulnerability and slowing nearby enemies, on a long cooldown.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosHourglassGuard.java",
       "sounds": [
-        "BLOCK_BELL_USE"
+        "BLOCK_BELL_USE",
+        "BLOCK_GLASS_BREAK"
       ],
       "particles": [
         "END_ROD",
         "FLASH",
+        "REVERSE_PORTAL",
         "TOTEM"
       ],
       "feedbackPresets": [
@@ -1874,6 +1893,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "EntityPotionEffectEvent",
         "PlayerQuitEvent",
         "tick"
@@ -1935,6 +1955,7 @@
       "triggers": [
         "ChunkEntitiesEvent",
         "EntityDamageEvent",
+        "EntityDeathEvent",
         "EntityRemoveEvent",
         "PlayerInteractEvent",
         "PlayerQuitEvent",
@@ -2350,7 +2371,8 @@
         "kind": "always"
       },
       "triggers": [
-        "CraftItemEvent"
+        "CraftItemEvent",
+        "PrepareItemCraftEvent"
       ],
       "expectation": "Combine two damaged tools of the same type in the grid to keep their best enchantments instead of stripping them.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/crafting/CraftingTinkerer.java",
@@ -2676,6 +2698,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "PlayerJoinEvent",
         "tick"
       ],
@@ -2792,7 +2815,8 @@
         "kind": "always"
       },
       "triggers": [
-        "InventoryClickEvent"
+        "InventoryClickEvent",
+        "PlayerInteractEvent"
       ],
       "expectation": "While sneaking, taking a grindstone result removes curses from the original item first, preserves its other properties, and grants Enchanting XP.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/enchanting/EnchantingCurseCleansing.java",
@@ -3064,13 +3088,17 @@
         "kind": "always"
       },
       "triggers": [
-        "PlayerInteractEvent"
+        "EntityDamageEvent",
+        "PlayerInteractEvent",
+        "PlayerJumpEvent",
+        "PlayerQuitEvent"
       ],
       "expectation": "Sneak-right-click soft ground with a shovel to rapidly dig straight down, stopping before hazards.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/excavation/ExcavationBurrow.java",
       "sounds": [
         "BLOCK_ANVIL_PLACE",
         "BLOCK_ROOTED_DIRT_BREAK",
+        "BLOCK_SLIME_BLOCK_FALL",
         "ITEM_SHIELD_BLOCK",
         "ITEM_SHOVEL_FLATTEN"
       ],
@@ -3115,7 +3143,8 @@
         "kind": "always"
       },
       "triggers": [
-        "BlockDropItemEvent"
+        "BlockDropItemEvent",
+        "EntityDeathEvent"
       ],
       "expectation": "Excavated blocks drop directly into your inventory.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/excavation/ExcavationDropToInventory.java",
@@ -3196,6 +3225,7 @@
         "kind": "always"
       },
       "triggers": [
+        "BlockBreakEvent",
         "BlockDamageEvent"
       ],
       "expectation": "Gain Haste while excavating blocks.",
@@ -3809,6 +3839,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityTargetEvent",
         "PlayerQuitEvent",
         "tick"
       ],
@@ -3821,7 +3852,8 @@
       ],
       "particles": [
         "COMPOSTER",
-        "HAPPY_VILLAGER"
+        "HAPPY_VILLAGER",
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -4271,7 +4303,9 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageEvent"
+        "EntityDamageEvent",
+        "EntityTargetEvent",
+        "PlayerQuitEvent"
       ],
       "expectation": "Gain invisibility when struck, at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterInvis.java",
@@ -4446,7 +4480,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageEvent"
+        "EntityDamageEvent",
+        "EntityDeathEvent"
       ],
       "expectation": "Gain speed when struck, at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterSpeed.java",
@@ -4471,6 +4506,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "EntityDamageEvent",
         "PlayerDeathEvent"
       ],
@@ -4525,6 +4561,7 @@
       },
       "triggers": [
         "EntityAttemptSmashAttackEvent",
+        "EntityDamageByEntityEvent",
         "tick"
       ],
       "expectation": "Your mace smashes shred the target's armor for a short time.",
@@ -4563,7 +4600,7 @@
       "triggers": [
         "EntityDamageByEntityEvent"
       ],
-      "expectation": "Enemies that crowd inside your spear's dead zone get shoved out, arming a riposte.",
+      "expectation": "While you hold a spear, an enemy that hits you from inside your dead zone is shoved out, arming a riposte.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsDeadZone.java",
       "sounds": [
         "ENTITY_PLAYER_ATTACK_CRIT",
@@ -4585,6 +4622,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "PlayerItemHeldEvent",
         "PlayerToggleSneakEvent"
       ],
@@ -4649,6 +4687,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "PlayerDeathEvent",
         "PlayerQuitEvent",
         "PlayerSwapHandItemsEvent",
@@ -4691,7 +4730,8 @@
         "kind": "always"
       },
       "triggers": [
-        "PlayerJumpEvent"
+        "PlayerJumpEvent",
+        "PlayerToggleSneakEvent"
       ],
       "expectation": "Each level raises every jump by 0.5 blocks; sneak-jump for an additional floaty, low-gravity hop.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsMoonJump.java",
@@ -4771,7 +4811,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityAttemptSmashAttackEvent"
+        "EntityAttemptSmashAttackEvent",
+        "PlayerMoveEvent"
       ],
       "expectation": "Each smash coils your legs: land springy and cushioned, ready for a second meteor.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsReboundAnvil.java",
@@ -4996,7 +5037,7 @@
         "EntityDamageByEntityEvent",
         "EntityDamageEvent"
       ],
-      "expectation": "Harden against ghast blasts and wither-skeleton pressure.",
+      "expectation": "Cuts damage from ghast fireballs, explosions and the arrows of bow-carrying wither skeletons.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherGhastWard.java",
       "sounds": [
         "BLOCK_BEACON_DEACTIVATE",
@@ -5095,7 +5136,11 @@
         "kind": "always"
       },
       "triggers": [
-        "PiglinBarterEvent"
+        "BlockBreakEvent",
+        "EntityDamageByEntityEvent",
+        "EntityTargetEvent",
+        "PiglinBarterEvent",
+        "PlayerInteractEvent"
       ],
       "expectation": "Nearby piglin bartering can yield extra or improved rolls.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherPiglinBroker.java",
@@ -5127,7 +5172,8 @@
         "EntityDeathEvent",
         "EntityExplodeEvent",
         "EntityRemoveEvent",
-        "PlayerInteractEvent"
+        "PlayerInteractEvent",
+        "ProjectileLaunchEvent"
       ],
       "expectation": "Throw Wither Skulls that explode on impact.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherSkullYeet.java",
@@ -5275,6 +5321,7 @@
         "kind": "always"
       },
       "triggers": [
+        "BlockBreakEvent",
         "PlayerInteractEvent"
       ],
       "expectation": "Right-click ores to chisel extra ore at a severe durability cost.",
@@ -5592,6 +5639,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDeathEvent",
         "ProjectileHitEvent",
         "ProjectileLaunchEvent"
       ],
@@ -5964,6 +6012,7 @@
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_HIT",
         "BLOCK_CONDUIT_DEACTIVATE",
+        "BLOCK_RESPAWN_ANCHOR_CHARGE",
         "ENTITY_ENDERMAN_TELEPORT"
       ],
       "particles": [
@@ -5982,6 +6031,7 @@
       },
       "triggers": [
         "InventoryCloseEvent",
+        "InventoryMoveItemEvent",
         "PlayerInteractEvent",
         "PlayerJoinEvent",
         "PlayerQuitEvent",
@@ -6184,6 +6234,7 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "PlayerInteractEvent"
       ],
       "expectation": "Gain resistance when using Ender items and abilities.",
@@ -6306,6 +6357,7 @@
         "kind": "always"
       },
       "triggers": [
+        "BlockBreakEvent",
         "BlockFadeEvent",
         "BlockPlaceEvent",
         "PlayerInteractEvent",
@@ -6804,6 +6856,7 @@
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
+        "CAMPFIRE_COSY_SMOKE",
         "CRIT",
         "END_ROD",
         "REVERSE_PORTAL",
@@ -6938,6 +6991,7 @@
         "kind": "always"
       },
       "triggers": [
+        "PlayerChangedWorldEvent",
         "PlayerDeathEvent",
         "PlayerMoveEvent",
         "PlayerQuitEvent",
@@ -7254,6 +7308,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "PlayerInteractEvent",
         "PlayerItemHeldEvent",
         "tick"
       ],
@@ -7524,6 +7579,7 @@
       },
       "triggers": [
         "ChunkEntitiesEvent",
+        "EntityDamageEvent",
         "EntityDeathEvent",
         "tick"
       ],
@@ -7678,7 +7734,8 @@
       },
       "triggers": [
         "EntityBreedEvent",
-        "EntityTameEvent"
+        "EntityTameEvent",
+        "PlayerInteractEntityEvent"
       ],
       "expectation": "Animals you tame or breed keep a permanent bias toward better speed, jump, health, and safe fall distance.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/taming/TamingStableHand.java",
@@ -8069,7 +8126,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "tick"
       ],
       "expectation": "Reflect damage back to your attacker.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/TragoulThorns.java",
@@ -8123,6 +8181,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "EntityDamageEvent",
         "PlayerInteractEvent"
       ],
       "expectation": "Consecutive unarmed hits build combo stacks for increased punch damage.",
@@ -8315,7 +8374,8 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityDamageByEntityEvent"
+        "EntityDamageByEntityEvent",
+        "EntityDeathEvent"
       ],
       "expectation": "Bare-hand hits apply stacking slowness, with weakness at higher levels.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/unarmed/UnarmedPressurePoint.java",
@@ -8401,6 +8461,7 @@
         "ENTITY_GENERIC_EXPLODE",
         "ENTITY_PLAYER_ATTACK_CRIT",
         "ENTITY_PLAYER_ATTACK_STRONG",
+        "ITEM_SHIELD_BREAK",
         "ITEM_TOTEM_USE"
       ],
       "particles": [

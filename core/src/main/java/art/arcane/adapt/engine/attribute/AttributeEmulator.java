@@ -5,7 +5,6 @@ import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -28,7 +27,6 @@ import java.util.function.Predicate;
  *   <li>{@code jump_strength}: Jump Boost (increases only)</li>
  *   <li>{@code safe_fall_distance}, {@code fall_damage_multiplier}: fall damage rescaled in the damage event</li>
  *   <li>{@code oxygen_bonus}: each tick an air loss is undone with chance {@code bonus / (bonus + 1)}, as 1.21 does</li>
- *   <li>{@code sneaking_speed}: Speed while sneaking</li>
  *   <li>{@code movement_efficiency}: Speed sized to cancel the soul sand slowdown</li>
  *   <li>{@code water_movement_efficiency}: Dolphin's Grace</li>
  *   <li>{@code gravity}: Slow Falling while gravity is reduced; increases have no substitute</li>
@@ -59,7 +57,6 @@ public final class AttributeEmulator {
       Map.entry(Attributes.SAFE_FALL_DISTANCE, 3.0D),
       Map.entry(Attributes.FALL_DAMAGE_MULTIPLIER, 1.0D),
       Map.entry(Attributes.OXYGEN_BONUS, 0.0D),
-      Map.entry(Attributes.SNEAKING_SPEED, 0.3D),
       Map.entry(Attributes.MOVEMENT_EFFICIENCY, 0.0D),
       Map.entry(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.0D),
       Map.entry(Attributes.GRAVITY, 0.08D),
@@ -230,9 +227,6 @@ public final class AttributeEmulator {
       }
       state.lastAir = air;
     }
-    if (state.modifiers.containsKey(Attributes.SNEAKING_SPEED)) {
-      applyEffects(target, state, desiredEffects(target, state));
-    }
   }
 
   private static Map<Id, Integer> desiredEffects(LivingRef target, State state) {
@@ -252,10 +246,6 @@ public final class AttributeEmulator {
     if (state.modifiers.containsKey(Attributes.JUMP_STRENGTH)) {
       double extra = state.value(Attributes.JUMP_STRENGTH) - base(Attributes.JUMP_STRENGTH);
       want(desired, JUMP_BOOST, (int) Math.round(extra / JUMP_BOOST_STEP));
-    }
-    if (state.modifiers.containsKey(Attributes.SNEAKING_SPEED) && target instanceof PlayerRef player && player.isSneaking()) {
-      double multiplier = state.value(Attributes.SNEAKING_SPEED) / base(Attributes.SNEAKING_SPEED);
-      want(desired, SPEED, (int) Math.round((multiplier - 1D) / SPEED_STEP));
     }
     if (state.modifiers.containsKey(Attributes.MOVEMENT_EFFICIENCY)) {
       double efficiency = Math.max(0D, Math.min(1D, state.value(Attributes.MOVEMENT_EFFICIENCY)));
@@ -303,7 +293,7 @@ public final class AttributeEmulator {
   }
 
   private static boolean needsTicking(State state) {
-    return state.modifiers.containsKey(Attributes.OXYGEN_BONUS) || state.modifiers.containsKey(Attributes.SNEAKING_SPEED);
+    return state.modifiers.containsKey(Attributes.OXYGEN_BONUS);
   }
 
   private void startTicking(LivingRef target, State state) {

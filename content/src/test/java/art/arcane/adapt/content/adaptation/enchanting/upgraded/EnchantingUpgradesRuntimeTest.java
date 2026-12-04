@@ -218,7 +218,8 @@ class EnchantingUpgradesRuntimeTest {
     assertThat(offers).extracting(EnchantOffer::cost).containsExactly(
         Math.min(30, 5 + power), Math.min(30, 10 + power), Math.min(30, 15 + power));
     assertThat(player.actionBars()).isNotEmpty();
-    assertThat(player.actionBars().getLast()).contains("sharpness").contains("unbreaking");
+    assertThat(player.actionBars().getLast()).contains("<lang:enchantment.minecraft.sharpness>")
+        .contains("<lang:enchantment.minecraft.unbreaking>");
     assertThat(player.actionBars().getLast().split("\\|")).hasSize(3);
   }
 
@@ -349,7 +350,9 @@ class EnchantingUpgradesRuntimeTest {
     ItemRef ascended = player.inventory().mainHand();
     assertThat(click.isCancelled()).isTrue();
     assertThat(ascended.enchantmentLevel(SHARPNESS)).isEqualTo(6);
-    assertThat(ascended.lore()).anySatisfy((String line) -> assertThat(line).contains("Ascended").contains("sharpness"));
+    assertThat(ascended.lore()).anySatisfy((String line) -> assertThat(line).contains("Ascended")
+        .contains("<lang:enchantment.minecraft.sharpness>"));
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("<lang:enchantment.minecraft.sharpness>"));
     assertThat(player.level()).isEqualTo(40 - soulforged.getAscensionCost(1));
   }
 

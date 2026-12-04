@@ -27,7 +27,7 @@ public final class AdaptationUsage {
 
   /**
    * The usage {@code adaptation} shows, or empty when it declares none or a modded server shows its key instead. An
-   * upgrade follows its own usage with the usage of each original it replaces, one per line.
+   * upgrade follows its own usage with the usage of each original it replaces and shows, one per line.
    */
   public static String shown(Adaptation<?> adaptation) {
     boolean modded = ClientUiService.modded();
@@ -46,7 +46,7 @@ public final class AdaptationUsage {
     }
     List<String> lines = new ArrayList<>(3);
     for (Adaptation<?> original : upgrade.getSkill().getAdaptations()) {
-      if (!upgrade.isSource(original)) {
+      if (!upgrade.isSource(original) || !upgrade.showsUsageOf(original)) {
         continue;
       }
       String usage = shown(original.getUsage(), modded, modded && keyed(original));

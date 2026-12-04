@@ -140,6 +140,7 @@ class GrapplingLineKernelTest {
 
     assertThat(wear()).isZero();
     assertThat(entered).containsExactly(AgilityKernels.IDLE);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Protected"));
   }
 
   private void bite() {

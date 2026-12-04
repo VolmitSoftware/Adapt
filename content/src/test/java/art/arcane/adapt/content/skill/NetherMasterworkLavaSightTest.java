@@ -1,0 +1,86 @@
+package art.arcane.adapt.content.skill;
+
+import art.arcane.adapt.content.adaptation.nether.NetherLavaSwim;
+import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class NetherMasterworkLavaSightTest {
+  private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
+  private static final Id NIGHT_VISION = Id.minecraft("night_vision");
+
+  @TempDir
+  Path data;
+
+  private FakeWorld world;
+  private FakePlayer player;
+  private TestAdapt adapt;
+  private AdaptPlayer profile;
+
+  @BeforeEach
+  void start() {
+    TestPlatform platform = TestPlatform.builder(data).build();
+    world = platform.world();
+    adapt = TestAdapt.start(platform, List.of(SkillNether.class));
+    player = platform.player("Strider", 0.5D, 61D, 0.5D);
+    profile = adapt.join(player);
+  }
+
+  @AfterEach
+  void stop() {
+    adapt.close();
+    assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void withoutTheClientModEyesInLavaGetHiddenFireResistanceUntilTheyLeave() {
+    profile.getData().addMasterwork(SkillNether.ID);
+    world.set(0, 62, 0, "lava");
+
+    adapt.awaitTicks(() -> player.hasEffect(FIRE_RESISTANCE), 5000L);
+    EffectInstance ward = player.effect(FIRE_RESISTANCE);
+    assertThat(ward.particles()).isFalse();
+    assertThat(ward.icon()).isFalse();
+    assertThat(player.hasEffect(NIGHT_VISION)).isFalse();
+
+    world.set(0, 62, 0, "air");
+    adapt.awaitTicks(() -> !player.hasEffect(FIRE_RESISTANCE), 5000L);
+  }
+
+  @Test
+  void aLongerFireResistanceIsNeitherShortenedNorTakenAway() {
+    EffectInstance potion = EffectInstance.of(FIRE_RESISTANCE, 3600, 0);
+    player.addEffect(potion);
+
+    assertThat(NetherLavaSwim.lavaWard(player, 60)).isFalse();
+    NetherLavaSwim.clearLavaWard(player, 60);
+
+    assertThat(player.effect(FIRE_RESISTANCE)).isEqualTo(potion);
+  }
+
+  @Test
+  void theWardRefreshesAndIsRemovedWithoutTouchingAShortPotion() {
+    assertThat(NetherLavaSwim.lavaWard(player, 60)).isTrue();
+    assertThat(NetherLavaSwim.lavaWard(player, 60)).isTrue();
+    NetherLavaSwim.clearLavaWard(player, 60);
+    assertThat(player.hasEffect(FIRE_RESISTANCE)).isFalse();
+
+    EffectInstance potion = EffectInstance.of(FIRE_RESISTANCE, 40, 0);
+    player.addEffect(potion);
+    NetherLavaSwim.clearLavaWard(player, 60);
+    assertThat(player.effect(FIRE_RESISTANCE)).isEqualTo(potion);
+  }
+}

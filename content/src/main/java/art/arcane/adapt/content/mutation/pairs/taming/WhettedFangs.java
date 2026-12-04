@@ -13,11 +13,13 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -69,6 +71,15 @@ public final class WhettedFangs extends PairAbility<WhettedFangs.Config> {
         || e.clickedBlock() == null || !GRINDSTONE.equals(e.clickedBlock().type())
         || !BONE.equals(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0
         || PetEvents.level(SwordsWhetstoneRitual.ID, player) <= 0) {
+      return;
+    }
+    int cost = byLevel(getConfig().levelCostByLevel, getActiveLevel(player));
+    if (TamePets.near(player, getConfig().radius).isEmpty()) {
+      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".no_pet").resolve(player));
+      return;
+    }
+    if (player.level() < cost) {
+      player.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".levels").with("levels", cost).resolve(player));
       return;
     }
     fire(player, null, e.clickedBlock().location(), false, e);

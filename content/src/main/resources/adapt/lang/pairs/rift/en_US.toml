@@ -253,7 +253,7 @@ lore1 = "Bind reach in blocks"
 
 [mutated.signature.rift.golemancy.third]
 name = "Remote Cargo"
-description = "Bind one of your golems with a Reliquary Portkey, then open its cargo from anywhere in its world while it is loaded. Binding replaces the Portkey's link."
+description = "Bind one of your golems with a Reliquary Portkey, then open its cargo from anywhere in its world while it is loaded. Binding replaces the Portkey's link. The Portkey comes from Remote Access."
 usage = "Sneak + right-click a golem with a Portkey."
 lore1 = "Golems bound at once"
 title = "Golem Cargo"

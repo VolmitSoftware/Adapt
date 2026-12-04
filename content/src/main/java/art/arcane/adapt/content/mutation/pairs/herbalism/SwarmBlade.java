@@ -44,7 +44,6 @@ public final class SwarmBlade extends PairAbility<SwarmBlade.Config> {
 
   public SwarmBlade(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bee_nest"));
-    requires(HerbalismBeeShepherd.ID);
   }
 
   @Override
@@ -57,8 +56,7 @@ public final class SwarmBlade extends PairAbility<SwarmBlade.Config> {
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)
         || target instanceof PlayerRef || getActiveLevel(player) <= 0 || !ItemKinds.isSword(player.inventory().mainHand())
-        || !HerbalismParts.flower(player.inventory().offHand())
-        || HerbalismParts.level(HerbalismBeeShepherd.ID, player) <= 0) {
+        || !HerbalismParts.flower(player.inventory().offHand())) {
       return;
     }
     fire(player, target, target.location(), false);

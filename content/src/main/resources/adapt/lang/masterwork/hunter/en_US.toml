@@ -40,4 +40,4 @@ masterwork = "The damage bonus counts every boss-class mob."
 masterwork = "Trails start below three quarters health instead of half."
 
 [hunter.snare_line]
-masterwork = "A snared mob also leaves a Blood Trail."
+masterwork = "A snared mob also leaves a Blood Trail. Needs Blood Trail."

@@ -3175,6 +3175,7 @@ lore1 = "슬라이드 속도(블록/초)"
 lore2 = "슬라이드 재사용 대기시간"
 lore3 = "최대 레벨: 미끄러져 통과한 몹이 느려집니다"
 lore = ["슬라이드 속도(블록/초)", "슬라이드 재사용 대기시간", "최대 레벨: 미끄러져 통과한 몹이 느려집니다"]
+hungry = "너무 배고픔"
 
 [adapt.agility.air_dash]
 masterwork = "대시에 허기가 들지 않고, 달리기 점프뿐 아니라 어떤 점프에서도 쓸 수 있습니다."
@@ -3184,6 +3185,7 @@ description = "순수한 수평 속도로 공중에서 앞으로 돌진합니다
 lore1 = "대시 속도(블록/초)"
 lore2 = "공중 대시 충전 횟수"
 lore = ["대시 속도(블록/초)", "공중 대시 충전 횟수"]
+hungry = "너무 배고픔"
 
 [adapt.agility.cat_reflexes]
 masterwork = "달릴 때뿐 아니라 공중에서도 투사체를 피할 수 있습니다."
@@ -3371,6 +3373,8 @@ lore = ["최근에 설치한 블록이 거의 즉시 부서집니다", "설치 �
 usage = "몇 초 안에 설치한 블록 부수기"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "보조 손에 석재 절단기를 드세요"
+needs = "석재 절단기를 지니세요"
 masterwork = "가지고 다니는 셜커 상자, 꾸러미, 배낭 안의 석재 절단기도 인정됩니다."
 usage = "맨손으로 웅크려 허공을 치기"
 name = "석재 절단기 달인"
@@ -3596,6 +3600,7 @@ item_name = "네더라이트 강화 방패"
 description = "방패 제작법 두 가지를 해금하며, 레벨 2에서는 방패를 내구도 1,200으로 강화합니다."
 lore1 = "레벨 2는 내구도 1,200을 부여합니다."
 lore = ["레벨 2는 내구도 1,200을 부여합니다."]
+needs_level = "방진 제작자 레벨 {level} 필요"
 
 [adapt.blocking.interpose]
 masterwork = "대신 막기에 허기가 들지 않고 닿는 거리가 두 배가 됩니다."
@@ -3633,6 +3638,9 @@ lore = ["참고: 어둠은 마신 사람의 질주를 막습니다!"]
 [adapt.brewing.doses]
 left = "개봉됨: {left}/{total}회분 남음"
 opened = "개봉됨: 한 모금씩만"
+
+[adapt.brewing.stand]
+owner = "소유자: {owner}"
 
 [adapt.brewing.haste]
 masterwork = "강화된 성급함 물약도 일반 물약의 지속시간을 그대로 유지합니다."
@@ -3968,6 +3976,8 @@ name = "해체"
 description = "떨어진 아이템을 잘라 주재료의 절반으로 되돌립니다."
 lore1 = "방어구는 완전히 수리되어 있어야 함"
 lore = ["방어구는 완전히 수리되어 있어야 함"]
+filtered = "허용되지 않은 분류"
+nothing = "분해할 것 없음"
 
 [adapt.crafting.xp]
 name = "제작 경험치"
@@ -3986,7 +3996,7 @@ description = "썩은 살점으로 가죽을 제작합니다"
 
 [adapt.crafting.backpacks]
 masterwork = "빈손으로 우클릭하면 착용 중이거나 핫바에 있는 배낭이 열립니다."
-usage = "배낭을 우클릭"
+usage = "배낭을 우클릭. 빈 배낭만 제작대에 올려 제작하면 보관 방식이 바뀝니다"
 name = "부틸리에의 배낭"
 description = "가득 찬 묶음을 통째로 담고 전용 보관함으로 열리는 배낭을 제작합니다."
 lore1 = "전용 보관함으로 열림"
@@ -4065,8 +4075,8 @@ lore = ["일치하는 도구 두 개를 제작 칸에서 수리해 더 좋은 �
 name = "보급 담당자"
 description = "음식을 제작하거나 요리하면 일정 확률로 추가 몫을 얻습니다. 익힌 음식은 화로 근처에 있어야 합니다."
 lore1 = "보너스 음식 분량 확률"
-lore2 = "발동당 보너스 분량"
-lore = ["보너스 음식 분량 확률", "발동당 보너스 분량"]
+lore2 = "회당 보너스 분량"
+lore = ["보너스 음식 분량 확률", "회당 보너스 분량"]
 
 [adapt.discovery.armor]
 masterwork = "공격을 받으면 몇 초 동안 세계의 갑옷이 올라갑니다."
@@ -4076,7 +4086,7 @@ lore1 = "패시브 방어력"
 lore2 = "주변 블록 경도 기준"
 lore3 = "방어력 강도:"
 passive = "주변 블록의 경도에 따라 얻는 지속 방어력"
-strength = "추가 방어력: +{strength}"
+strength = "추가 방어력: 최대 +{strength}"
 lore = ["패시브 방어력", "주변 블록 경도 기준", "방어력 강도:"]
 
 [adapt.discovery.unity]
@@ -4096,6 +4106,7 @@ lore0 = "체력이 낮을 때만, 15초에 한 번"
 lore1 = "피해 감소"
 lore2 = "소모되는 경험치 레벨"
 lore = ["피해 감소", "소모되는 경험치 레벨", "체력이 낮을 때만, 15초에 한 번"]
+needs = "{levels}레벨 필요"
 
 [adapt.discovery.villager]
 masterwork = "할인 가격에 더 이상 경험치 레벨이 들지 않습니다."
@@ -4105,6 +4116,7 @@ lore1 = "더 좋은 가격에는 경험치 레벨이 필요"
 lore2 = "더 좋은 가격이 될 확률"
 lore3 = "소모되는 경험치 레벨"
 lore = ["더 좋은 가격에는 경험치 레벨이 필요", "더 좋은 가격이 될 확률", "소모되는 경험치 레벨"]
+needs = "{levels}레벨 필요"
 
 [adapt.discovery.better_mending]
 masterwork = "손에 든 아이템을 다 고치면 남은 경험치 할당량을 착용한 수선 방어구에 씁니다."
@@ -4206,7 +4218,8 @@ lore = ["시야 범위", "윤곽 지속 시간"]
 name = "청금석 반환"
 description = "마법 부여대에서 마법을 부여하면 일정 확률로 쓴 청금석을 돌려받으며, 레벨이 높을수록 많습니다."
 lore1 = "소비한 청금석을 적응 레벨만큼 반환할 확률이 있지만, 실제 마법부여 비용을 넘지 않습니다"
-lore = ["소비한 청금석을 적응 레벨만큼 반환할 확률이 있지만, 실제 마법부여 비용을 넘지 않습니다"]
+lore = ["소비한 청금석을 적응 레벨만큼 반환할 확률이 있지만, 실제 마법부여 비용을 넘지 않습니다", "환급 재사용 대기시간"]
+lore2 = "환급 재사용 대기시간"
 
 [adapt.enchanting.quick_enchant]
 masterwork = "같은 마법이 같은 레벨로 붙은 책을 쓰면 바닐라 최대치까지 한 레벨 올라갑니다."
@@ -4225,7 +4238,8 @@ name = "경험치 반환"
 description = "확정한 마법 부여가 주기적으로 제한된 양의 바닐라 경험치 구슬을 돌려줍니다."
 lore1 = "서바이벌 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려주며, 소모한 것보다 많이 주지 않습니다"
 lore2 = "마법 부여당 최대 경험치 포인트"
-lore = ["서바이벌 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려주며, 소모한 것보다 많이 주지 않습니다", "마법 부여당 최대 경험치 포인트"]
+lore = ["서바이벌 마법 부여는 재사용 대기시간 후 바닐라 경험치를 돌려주며, 소모한 것보다 많이 주지 않습니다", "마법 부여당 최대 경험치 포인트", "반환 재사용 대기시간"]
+lore3 = "반환 재사용 대기시간"
 
 [adapt.enchanting.anvil_savant]
 name = "모루 달인"
@@ -4320,6 +4334,8 @@ lore2 = "경험치 레벨 비용"
 moved = "마법 부여 이동됨"
 message = "+ {enchantment} {level} 마법 부여 이동됨"
 lore = ["오른쪽 아이템이 남을 확률", "경험치 레벨 비용"]
+nothing_fits = "제물에 맞는 마법부여가 없음"
+needs = "{levels}레벨 필요"
 
 [adapt.enchanting.echo_of_knowledge]
 masterwork = "보조 손에 든 마법이 부여된 책도 충전됩니다."
@@ -4403,6 +4419,7 @@ lore2 = "흙, 모래, 자갈, 점토, 진흙, 영혼 모래에 착지할 때 적
 lore = ["낙하 피해 감소", "흙, 모래, 자갈, 점토, 진흙, 영혼 모래에 착지할 때 적용됩니다"]
 
 [adapt.excavation.earth_mover]
+hungry = "너무 배고픔"
 masterwork = "파도에 허기가 들지 않고, 흙덩이 투척의 흙덩이가 몹에 맞을 때마다 재사용 대기시간이 2초 줄어듭니다."
 usage = "삽을 들고 웅크린 채 허공을 우클릭."
 name = "대지 이동자"
@@ -4416,6 +4433,7 @@ lore6 = "허기 소모"
 lore = ["파동 반경", "삽 피해 배수", "밀쳐내기 힘", "감속 지속시간", "파동 재사용 대기시간", "허기 소모"]
 
 [adapt.excavation.burrow]
+hungry = "너무 배고픔"
 masterwork = "굴 파기에 허기가 들지 않고, 방금 판 수직 굴 바닥에서 점프하면 꼭대기로 튀어 오릅니다."
 usage = "삽을 들고 무른 땅을 웅크리기 + 우클릭."
 name = "굴 파기"
@@ -5579,7 +5597,7 @@ lore2 = "핏자국이 보이는 거리(블록)"
 lore = ["핏자국 지속 시간 (초)", "핏자국이 보이는 거리 (블록)", "핏자국을 따라간 뒤 최대 피해", "따라간 핏방울당 피해"]
 
 [adapt.hunter.snare_line]
-masterwork = "올가미에 걸린 몹도 핏자국을 남깁니다."
+masterwork = "올가미에 걸린 몹도 핏자국을 남깁니다. 핏자국 필요."
 usage = "실과 철로 덫을 제작한 뒤 땅을 우클릭"
 name = "올가미 줄"
 description = "사냥꾼의 덫이 그 위를 지나는 적대적 몹을 잠시 묶습니다. 보스, 워든, 엘더 가디언은 면역입니다."
@@ -5888,7 +5906,7 @@ hungry = "용암을 걷기엔 너무 배고픕니다"
 [adapt.nether.ghast_ward]
 masterwork = "블레이즈 화염구도 가스트 투사체와 같은 만큼 약해집니다."
 name = "가스트 방어"
-description = "가스트 폭발과 위더 스켈레톤의 원거리 압박을 견딥니다."
+description = "가스트 화염구와 폭발, 그리고 드물게 활을 든 위더 스켈레톤의 화살로 받는 피해를 줄입니다."
 lore1 = "가스트 투사체 피해 감소"
 lore2 = "폭발 피해 감소"
 lore3 = "위더 스켈레톤 화살 피해 감소"
@@ -6022,6 +6040,7 @@ lore1 = "광석 탐색 반경"
 lore2 = "탐지 한 번당 최대 내구도 비율"
 lore3 = "탐지 재사용 대기시간"
 lore = ["광석 탐색 반경", "탐지 한 번당 최대 내구도 비율", "탐지 재사용 대기시간"]
+weak_pickaxe = "철 이상의 곡괭이 필요"
 
 [adapt.pickaxe.tunnel_bore]
 masterwork = "굴착 면 안의 광석도 함께 부서져 기둥으로 남지 않습니다."
@@ -6067,10 +6086,10 @@ lore = ["부순 블록마다 내구도를 1~2 회복할 수 있습니다", "부�
 [adapt.pickaxe.gem_polish]
 name = "트로피 연마"
 description = "엔드 함선의 드래곤 머리처럼 자연 생성된 머리와 해골을 캐면 경험치를 얻습니다."
-lore1 = "자연 생성된 머리, 해골, 드래곤 알 채굴"
+lore1 = "자연 생성된 머리와 해골 채굴"
 lore2 = "플레이어가 설치한 트로피는 경험치를 주지 않습니다"
 lore3 = "트로피당 경험치"
-lore = ["자연 생성된 머리, 해골, 드래곤 알 채굴", "플레이어가 설치한 트로피는 경험치를 주지 않습니다", "트로피당 경험치"]
+lore = ["자연 생성된 머리와 해골 채굴", "플레이어가 설치한 트로피는 경험치를 주지 않습니다", "트로피당 경험치"]
 
 [adapt.pickaxe.stone_skin]
 masterwork = "터널 굴착으로 깎은 돌도 중첩에 들어가, 파는 속도만큼 몸이 단단해집니다."
@@ -6189,8 +6208,8 @@ name = "심장 추적자"
 description = "화살이 장애물을 피해 공중에서 휘어져 고정된 생물에게 날아갑니다."
 lore1 = "고정 범위 (블록)"
 lore2 = "추적 사격 후 활 재사용 대기시간"
-lore3 = "관통과 도탄이 더 많은 대상으로 이어짐"
-lore = ["고정 범위 (블록)", "추적 사격 후 활 재사용 대기시간", "관통과 도탄이 더 많은 대상으로 이어짐"]
+lore3 = "화살 관통과 도탄 볼트로 늘어나는 최대 추가 대상"
+lore = ["고정 범위 (블록)", "추적 사격 후 활 재사용 대기시간", "화살 관통과 도탄 볼트로 늘어나는 최대 추가 대상"]
 
 [adapt.rift.remote_access]
 usage = "포트키로 보관함을 웅크리기 + 좌클릭하면 연결, 허공을 웅크리기 + 좌클릭하면 해제."
@@ -6275,6 +6294,7 @@ lore1 = "엔더 상자에서 맞는 묶음을 꺼냄"
 lore2 = "건축 시 엔더 상자에서 자동 보충"
 lore3 = "아이템을 엔더 상자에 보관"
 lore = ["엔더 상자에서 맞는 묶음을 꺼냄", "건축 시 엔더 상자에서 자동 보충", "아이템을 엔더 상자에 보관"]
+ender_chest_full = "엔더 상자가 가득 참"
 
 [adapt.rift.ender_taglock]
 masterwork = "보낸 대상이 짧은 구속과 나약함을 받은 채 착지합니다."
@@ -6618,7 +6638,7 @@ wither = "위더"
 exploring = "탐험"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "곡괭이를 들고 있으면 {reach}블록 더 먼 블록까지 닿아 캘 수 있습니다."
+masterwork_perk = "곡괭이를 들고 있으면 {reach}블록 더 먼 블록까지 캘 수 있습니다."
 name = "곡괭이"
 icon = "⛏"
 description = "드워프가 광부이긴 하지만, 나도 나름 경험을 쌓았다고. 곡괭이로 돌과 광석을 캐서 레벨을 올리세요."
@@ -7075,6 +7095,9 @@ lore = ["검 타격 추가 피해", "강화 효과 지속시간", "검 내구도
 lore4 = "경험치 레벨 소모"
 lore5 = "의식 재사용 대기시간"
 lore3 = "검 내구도 소모"
+needs_levels = "{levels}레벨 필요"
+needs_durability = "검 내구도 {durability} 필요"
+ready_in = "{time} 후 준비"
 
 [adapt.sword.crescent_guard]
 masterwork = "수호가 켜져 있는 동안 검으로 처치할 때마다 흡수가 한 단계씩, 평소보다 최대 두 단계까지 오릅니다."
@@ -7140,6 +7163,9 @@ lore1 = "소환 반경"
 lore2 = "소환 재사용 대기시간"
 lore = ["소환 반경", "소환 재사용 대기시간"]
 lore_cost_hunger = "소환당 허기 비용"
+hungry = "너무 배고픔"
+no_pet = "부를 펫이 없음"
+no_spot = "안전한 자리가 없음"
 
 [adapt.taming.shared_pain]
 masterwork = "반려동물이 피해 일부를 대신 받으면 그 공격을 한 상대에게 달려듭니다."
@@ -7174,6 +7200,8 @@ description = "나만 보이는 붉은 빛으로 대상을 표시하고 근처 �
 lore1 = "명령 범위"
 lore2 = "집중 지속시간"
 lore = ["명령 범위", "집중 지속시간"]
+bones = "뼈가 부족함"
+no_pet = "범위 안에 펫이 없음"
 
 [adapt.taming.guardian_instinct]
 masterwork = "나 대신 사격을 맞은 반려동물이 사수를 쫓아갑니다."
@@ -34730,7 +34758,7 @@ usage = "핫바에 정지 말뚝, 설계된 분필 지팡이, 삽을 두고 보�
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "목자의 밭"
-description = "저절로 자란 작물을 수확하면 야생 성장 범위 안의 내 애완동물과 내가 먹인 동물이 인벤토리에서 각자 자기 먹이 하나씩을 먹습니다. 짓밟지 않고 제자리에서 회복하며 풀을 뜯고, 이것으로 번식하지는 않습니다."
+description = "다 자란 작물을 수확하면 야생 성장 범위 안의 내 애완동물과 내가 먹인 동물이 인벤토리에서 각자 자기 먹이 하나씩을 먹습니다. 짓밟지 않고 제자리에서 회복하며 풀을 뜯고, 이것으로 번식하지는 않습니다."
 lore1 = "수확당 먹이를 주는 동물 수"
 lore2 = "먹이당 회복량"
 lore3 = "풀을 뜯는 시간"
@@ -34861,6 +34889,8 @@ serrated = "톱날"
 weighted = "무게"
 keen = "예리함"
 usage = "보조 손에 검을 든 채 우클릭"
+no_sword = "보조 손에 검 필요"
+ritual_running = "숫돌 의식 진행 중"
 
 [adapt.upgrade.axes.timberfall]
 usage = "웅크린 채 도끼로 원목 부수기"
@@ -34973,6 +35003,10 @@ lore2 = "벽 너비"
 lore3 = "벽 지속 시간"
 lore4 = "벽 재사용 대기시간"
 usage = "방패를 든 채 웅크리고 준비 신호까지 가만히 있다가 웅크리기를 놓기. 벽을 우클릭해 방패 회수"
+not_ready = "벽 준비 안 됨"
+worn = "방패가 너무 닳음"
+reserve = "방패 보존량 도달"
+no_room = "벽을 세울 공간 없음"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "질주 점프 중에 방패 들기"
@@ -35113,6 +35147,10 @@ lore5 = "구르기로 막는 최대 낙하 높이"
 name = "갈고리 줄"
 usage = "블록을 우클릭해 끌려가고, 다시 우클릭해 놓기"
 usage_held = "블록에 사용을 누르고 있으면 그네, 놓으면 해제"
+out_of_reach = "닿지 않음"
+blocked = "줄이 막힘"
+protected = "보호됨"
+no_charges = "충전 없음"
 
 [adapt.upgrade.kinetics.comet]
 name = "혜성"
@@ -35126,6 +35164,7 @@ lore6 = "타이탄 충격파 추가 반경"
 lore7 = "포켓 낙하 피해 감소"
 lore8 = "필요한 낙하 거리 (블록)"
 usage = "땅 위에서 웅크리기 + 손 바꾸기: 위를 보면 타이탄, 아래를 보면 포켓, 정면을 보면 일반"
+ready_in = "{time} 후 준비"
 
 [adapt.upgrade.kinetics.lancer]
 name = "창기병"
@@ -35282,6 +35321,7 @@ worn = "곡괭이 마모됨"
 protected = "보호된 땅에서 멈춤"
 usage = "돌을 우클릭해 설치한 뒤 곡괭이 들기, 웅크리기 + 우클릭으로 돌 드롭 전환"
 hold_pickaxe = "터질 때 곡괭이를 들고 있으세요"
+put_away = "곡괭이를 내려놓음"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "부드러운 땅을 삽으로 팔 때마다 평면을 깎음, 파면서 웅크리면 대신 수직갱을 팜, 삽을 든 채 웅크리기 + 땅 우클릭으로 내려찍기"
@@ -35474,7 +35514,7 @@ other = "{pages}쪽 기록됨"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "비전의 손"
-description = "모루 없이 손으로 마법 부여를 옮기고 나누고 적용하며, 숫돌 회수 대신 숫돌에서 하나를 책으로 뽑아냅니다."
+description = "모루 없이 손으로 마법부여를 옮기고, 나누고, 적용하며, 숫돌에서 하나를 책으로 옮깁니다. 숫돌 회수가 꺼집니다."
 lore1 = "총 마법 부여 레벨 상한"
 lore2 = "이동당 경험치 레벨"
 lore3 = "분리당 경험치 레벨"
@@ -35494,7 +35534,7 @@ lore3 = "다시 굴리기 재사용 대기시간"
 [adapt.upgrade.enchanting.soulforged]
 usage = "아이템을 든 채 모루를 웅크리기 + 우클릭해 연결, 마법부여대를 웅크리기 + 좌클릭해 승급"
 name = "영혼 단조"
-description = "연결된 장비는 죽어도 남고, 경험치를 얻을수록 성장하며, 저주를 떨쳐내고, 최대치를 넘어 승급합니다."
+description = "연결된 아이템 하나는 죽어도 남고, 경험치를 얻을수록 성장하며, 저주를 떨쳐내고, 최대치까지 키운 마법부여를 승급할 수 있습니다. 마법이 부여된 책은 더 이상 경험치로 충전되지 않고, 숫돌은 더 이상 저주를 없애지 않습니다."
 lore1 = "사망 시 유지할 경험치 레벨"
 lore2 = "경험치 한 점당 충전"
 lore3 = "재연결 재사용 대기시간"
@@ -36385,12 +36425,14 @@ lore1 = "환급 확률"
 name = "격자 제련기"
 description = "철, 금, 구리 원석이 인벤토리의 석탄을 조금 태워 제작 칸에서 주괴로 제련됩니다. 레벨 3에서는 자동 제련이 주괴를 하나 더할 수 있습니다."
 lore1 = "석탄당 원석"
+no_fuel = "석탄이나 숯 필요"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "견본 복사"
 description = "(건축의 하늘 갈고리에서 얻은) 석공의 견본을 종이와 함께 제작하면 모양과 회전을 복사하므로, 친구가 자신의 블록으로 지을 수 있습니다."
 lore1 = "제작당 복사 수"
 lore2 = "사본당 종이"
+paper = "종이 {count}장 필요"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "걸작 깃"
@@ -36586,7 +36628,7 @@ condition = "경험치 레벨 소모, 한 번에 하나씩 제작"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "걸어 다니는 작업장"
-description = "골렘이 거점 상자에서 96블록 안에 있는 동안, 그 상자에 보관된 작업대를 휴대용 작업대의 허기 소모 없이 엽니다. 처음에는 제작대, 레벨 2부터 석재 절단기, 베틀, 지도 제작대, 레벨 3에서 모루와 숫돌."
+description = "골렘이 거점 상자에서 96블록 안에 있는 동안, 그 상자에 보관된 작업대를 휴대용 작업대의 허기 소모 없이 엽니다. 처음에는 제작대, 레벨 2부터 석재 절단기, 베틀, 지도 제작대, 레벨 3에서 모루와 숫돌. 상자에서 가장 높은 등급의 작업대를 엽니다."
 lore1 = "열 수 있는 작업대 종류"
 usage = "빈손으로 내 골렘을 웅크리기 + 우클릭"
 
@@ -36697,6 +36739,8 @@ description = "제작대에서 도자기 조각을 점토에 찍으면 복사본
 lore1 = "복사본당 점토"
 lore2 = "하루 복사 수"
 condition = "인벤토리의 추가 점토 소모, 하루 한도, 한 번에 하나씩 제작"
+none_left = "오늘 남은 복제 없음"
+clay = "점토 {count}개 필요"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "벽 짚고 내려찍기"
@@ -37087,12 +37131,12 @@ lore1 = "점멸 거리"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "달리는 다리"
-description = "슬립스트림 최고 속도로 가장자리를 달려 나가면 걸음마다 발밑에 차광 유리 길이 깔립니다. 각 칸은 지나간 몇 초 뒤 깨져 사라집니다."
+description = "슬립스트림 최고 속도로 점프하지 않고 가장자리를 달려 나가면 걸음마다 발밑에 차광 유리 길이 깔립니다(모드 서버에서는 기초 블록). 각 칸은 지나간 몇 초 뒤 깨져 사라집니다."
 lore1 = "다리 하나의 유리판 수"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "주머니 손잡이"
-description = "핫바의 블록 하나가 공중의 내 옆에 놓여 하늘 질주자가 매달릴 수 있고, 시간이 다 되면 인벤토리로 돌아옵니다."
+description = "핫바의 꽉 찬 고체 블록 하나가 공중의 내 옆에 놓여 하늘 질주자가 매달릴 수 있고, 시간이 다 되면 인벤토리로 돌아옵니다. 모드 서버에서는 대신 기초 블록이 놓이고 내 블록은 그대로 남습니다."
 lore1 = "체공당 손잡이 수"
 lore2 = "착지 후 대기"
 usage = "손닿는 곳에 벽이 없을 때 공중에서 웅크리기"
@@ -37244,7 +37288,7 @@ lore1 = "미끄러짐당 파는 블록 수"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "사구 주자"
-description = "모래, 자갈, 흙길, 진흙 위에서는 슬립스트림 달리기가 더 빨리 쌓이고, 달리는 동안 그곳 착지가 부드러워집니다. 해변과 사막이 가장 빠른 땅이 됩니다."
+description = "부드러운 땅(모래, 자갈, 흙, 잔디, 점토, 진흙, 눈, 영혼 모래) 위에서는 슬립스트림 달리기가 더 빨리 쌓이고, 달리는 동안 그곳 착지가 부드러워집니다."
 lore1 = "무른 땅에서의 달리기 가속"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "실명 지속 시간"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "돌파 대시"
-description = "주 손에 곡괭이를 든 공중 대시가 경로의 돌을 부수며 계속 나아갑니다. 각 블록은 곡괭이로 부수듯 부서지고 곡괭이가 닳습니다."
+description = "주 손에 곡괭이를 든 공중 대시가 레벨 1, 2, 3에서 경로의 블록을 각각 1, 2, 3개 부수며 계속 나아갑니다. 각 블록은 곡괭이로 부수듯 부서지고 곡괭이가 닳습니다."
 lore1 = "대시당 부수는 블록 수"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "한 점당 남는 시간"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "주자의 식량"
-description = "전력 질주 중 먹은 빵, 쿠키, 파이, 스튜, 수프, 황금 음식은 달리기를 유지시키고 짧은 신속으로 보폭을 되돌려 줍니다."
+description = "전력 질주 중 먹은 빵, 쿠키, 호박 파이, 스튜, 수프, 황금 당근, 황금 사과는 달리기를 유지시키고 짧은 신속으로 보폭을 되돌려 줍니다."
 lore1 = "신속 지속 시간"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "물 옆 공중에서 웅크리기"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "먹물 차기"
-description = "물속에서 맞은 뒤 회복 점프를 하면 더 세게 박차고 나가며 뒤에 먹물 구름을 남겨 쫓아오던 것을 실명시킵니다."
+description = "맞은 직후 물속에서 점프하면 바닥에서든 헤엄치는 중이든 더 세게 박차고 나가며 뒤에 먹물 구름을 남겨 쫓아오던 것을 실명시킵니다."
 lore1 = "추가 도약 세기"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "일어설 때의 신속"
 name = "분필 목줄"
 description = "내가 그린 분필 선 원 안에 서 있는 애완동물은 원 안에 머무르며 선을 넘는 적대적 몹을 공격합니다."
 lore1 = "최대 원 (지름 블록 수)"
+usage = "원을 그린 분필 지팡이를 핫바나 보조 손에 두세요"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "약을 섞은 모르타르"
@@ -38097,6 +38142,7 @@ lore2 = "추가 투척 재사용 대기시간"
 name = "수액 병입"
 description = "보조 손에 빈 병을 든 채 원목을 베면 병에 수액이 천천히 찹니다. 가득 차면 병에 담긴 흡수 물약이 됩니다."
 lore1 = "병당 원목 수"
+progress = "수액 {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "갈라진 약"
@@ -38110,6 +38156,7 @@ description = "도끼 지면 강타를 하면 근처 골렘도 함께 땅을 내
 lore1 = "최대 골렘 수"
 lore2 = "골렘 범위 (블록)"
 lore3 = "내 강타 대비 비율"
+usage = "도끼를 든 채 점프한 뒤 착지할 때까지 웅크리기 유지"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "넘친 짐수레"
@@ -38330,7 +38377,7 @@ lore2 = "보내는 수호자 수"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "의무병 골렘"
-description = "거점 상자에 투척용 물약이 있는 수호자 골렘이 내 체력이 낮아지면 치유 물약을, 싸우는 대상에게는 해로운 물약을 던집니다."
+description = "거점 상자에 투척용 물약이 있는 수호자 골렘이 내 체력이 낮아지면 치유 물약을, 싸우는 대상에게는 해로운 물약을 던집니다. 당신에게는 치유나 재생을, 적에게는 고통, 독, 감속, 나약함을 던집니다."
 lore1 = "던지는 거리 (블록)"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "장인의 지팡이로 애완동물 우클릭"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "조용한 보초"
-description = "수호자 골렘이 몹이 나를 노리기 전까지 투명하고 조용히 있습니다. 그러면 하나가 그 몹 뒤에 나타나 첫 타격에 내 암살 일부를 싣습니다."
+description = "수호자 골렘이 몹이 나를 노리기 전까지 투명하고 조용히 있습니다. 그러면 하나가 그 몹 뒤에 나타나 첫 타격에 내 암살 일부를 싣습니다. 보너스에는 암살 습득이 필요합니다."
 lore1 = "기습 피해 보너스 비율"
 lore2 = "다시 숨기까지 대기"
 
@@ -38425,7 +38472,7 @@ lore2 = "오라 속도의 비율"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "초록 손"
-description = "수확가 골렘이 일하는 동안 내 성장의 오라를 지닙니다. 레벨 2부터는 거점 상자에 한 종류당 64개를 넘는 씨앗을 퇴비로 만들어 뼛가루로 바꿉니다."
+description = "수확가 골렘이 일하는 동안 내 성장의 오라를 지닙니다. 레벨 2부터는 거점 상자에 한 종류당 64개를 넘는 씨앗을 퇴비로 만들어 뼛가루로 바꿉니다. 오라에는 성장의 오라 습득이 필요합니다."
 lore1 = "내 성장의 오라 대비 비율"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "끌어당기는 반경 (블록)"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "척후 골렘"
-description = "따라오는 골렘이 예리한 눈처럼 주위의 상자와 스포너 윤곽을 표시합니다. 레벨 3에서는 처음 찾은 상자에서 내가 따라올 때까지 기다립니다."
+description = "따라오는 골렘이 예리한 눈처럼 주위의 상자와 스포너 윤곽을 표시합니다. 레벨 3에서는 처음 찾은 상자에서 내가 따라올 때까지 기다립니다. 서 있는 자리에서 보이는 것만 표시합니다."
 lore1 = "탐색 반경 (블록)"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "포켓 형태의 내 구리 골렘 우클릭"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "굴착 골렘"
-description = "거점 상자에 삽이 있는 파괴자 골렘이 굴착꾼처럼 부수는 블록마다 주변 무른 땅을 파고, 모래와 자갈에서 보물 사냥꾼 발견물을 판정합니다."
+description = "거점 상자에 삽이 있는 파괴자 골렘이 굴착꾼처럼 부수는 블록마다 주변 무른 땅을 파고, 모래와 자갈에서 보물 사냥꾼 발견물을 판정합니다. 발견물에는 보물 사냥꾼 습득이 필요합니다."
 lore1 = "부술 때마다 파는 무른 블록 수"
 lore2 = "내 보물 확률 대비 비율"
 
@@ -38500,7 +38547,7 @@ lore1 = "내 전리품 확률 대비 비율"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "고철상 골렘"
-description = "거점 상자에 가위가 있는 채집가 골렘이 주운 손상된 도구와 방어구를 해체처럼 분해해 재료를 거점으로 가져갑니다."
+description = "거점 상자에 가위가 있는 채집가 골렘이 주운 손상된 도구와 방어구를 해체처럼 분해해 재료를 거점으로 가져갑니다. 철, 금, 구리, 사슬, 다이아몬드, 네더라이트 장비만."
 lore1 = "분당 분해하는 아이템 수"
 lore2 = "돌려받는 재료 비율"
 
@@ -38519,7 +38566,7 @@ usage = "빈손으로 파괴자 골렘을 웅크리기 + 우클릭"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "작업대 골렘"
-description = "제작대 옆에서 일하는 분류가 골렘이 거점 상자에 압축기를 돌려, 지원되는 아이템의 가득 찬 묶음을 블록으로 만듭니다."
+description = "제작대 옆에서 일하는 분류가 골렘이 거점 상자에 압축기를 돌려, 지원되는 아이템의 가득 찬 묶음을 블록으로 만듭니다. 주괴, 조각, 원석, 다이아몬드, 에메랄드, 청금석, 레드스톤, 석탄, 밀, 슬라임볼, 뼛가루, 말린 켈프에 작동하며, 상자에 블록이 들어갈 자리가 있어야 합니다."
 lore1 = "작업당 압축하는 묶음 수"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "골렘당 양조기 수"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "우려낸 룬"
-description = "골렘에게 물약을 양조해 넣습니다. 골렘은 내 근처에 있는 동안 그 효과를 유지합니다."
+description = "골렘에게 물약을 양조해 넣습니다. 골렘은 내 근처에 있는 동안 그 효과를 유지합니다. 신속, 힘, 재생, 화염 저항, 수중 호흡, 투명화, 야간 투시, 도약, 느린 낙하, 거북 명인에 작동합니다."
 lore1 = "골렘당 약 수"
 lore2 = "효과 레벨"
 usage = "웅크린 채 골렘에게 물약 주기"
+unbrewable = "골렘은 그 물약을 유지할 수 없습니다"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "정수 책장"
-description = "마법 부여대 근처에서 정수를 지닌 채집가 골렘이 책장으로 취급됩니다. 채집가는 채집가 핵 레벨 2부터 정수를 지닙니다."
+description = "마법 부여대 근처에서 정수를 지닌 채집가 골렘이 책장으로 취급됩니다. 채집가는 채집가 핵 레벨 2부터 정수를 지닙니다. 구슬 수집가가 가져간 구슬은 정수를 주지 않습니다."
 lore1 = "책장 하나당 정수 점수"
 lore2 = "추가되는 최대 책장 수"
 
@@ -38549,12 +38597,15 @@ lore2 = "추가되는 최대 책장 수"
 name = "책에 묶인 룬"
 description = "마법이 부여된 책으로 골렘 룬을 한 단계 올립니다. 책은 소모됩니다."
 lore1 = "오르는 등급"
-lore2 = "책의 최저 마법 레벨"
+lore2 = "필요한 책 마법 부여 레벨"
 usage = "보조 손에 마법이 부여된 책을 든 채 웅크리기 + 골렘 룬 사용"
+one_rune = "룬은 한 번에 하나씩"
+max_tier = "룬이 최고 등급입니다"
+weak_book = "책의 마법 부여가 너무 약합니다"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "구슬 수집가"
-description = "채집가 골렘이 경험치 구슬도 주워, 내가 가까이 오면 경험치를 넘겨줍니다."
+description = "채집가 골렘이 경험치 구슬도 주워, 내가 가까이 오면 경험치를 넘겨줍니다. 이렇게 가져간 구슬은 정수를 주지 않습니다."
 lore1 = "구슬 도달 거리 (블록)"
 lore2 = "담는 최대 경험치 점수"
 
@@ -38566,7 +38617,7 @@ lore2 = "쌓이는 최대 시간"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "공허 보관"
-description = "거점 상자가 엔더 상자인 골렘은 운반하는 것을 내 엔더 상자로 전달합니다."
+description = "거점 상자가 엔더 상자인 골렘은 운반하는 것을 내 엔더 상자로 전달합니다. 표시된 수의 골렘만 항상 같은 골렘으로 배달하며, 나머지는 화물을 그대로 지닙니다."
 lore1 = "전달하는 골렘"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "골렘 숫돌"
 description = "숫돌이 닿는 거점에 있는 구리 골렘이 숫돌 의식처럼 거점 상자의 검을 벼려, 예비 칼날을 집어 들 때 준비되어 있습니다."
 lore1 = "날카로움이 유지되는 시간"
 lore2 = "검당 시간"
+lore3 = "타격당 추가 피해"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "심부름 골렘"
@@ -38710,7 +38762,7 @@ lore1 = "뼈가 마모를 대신할 확률"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "리벳 방어"
-description = "막은 타격이 방패 내구도를 깎을 때, 제작 수리처럼 인벤토리의 판자, 철 조각, 주괴를 대신 쓸 수 있습니다. 걸작 방패라면 쓴 아이템마다 내구도도 일부 회복됩니다."
+description = "막은 타격이 방패 내구도를 깎을 때, 제작 수리처럼 인벤토리의 판자, 철 조각, 주괴를 대신 쓸 수 있습니다. 걸작 방패라면 쓴 아이템마다 내구도도 일부 회복됩니다. 위대한 장인이 있으면 제작한 방패가 걸작이 될 수 있습니다."
 lore1 = "소재가 마모를 대신할 확률"
 lore2 = "걸작 방패에서 수리되는 내구도"
 
@@ -39743,7 +39795,7 @@ lore1 = "추가 구속과 나약함 시간"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "맨손 붓질"
-description = "빈손으로 솔보다 빠르게 수상한 모래와 자갈을 솔질할 수 있고, 고고학자의 희귀 발견 확률이 오릅니다."
+description = "빈손으로 솔보다 빠르게 수상한 모래와 자갈을 솔질할 수 있고, 고고학자의 희귀 발견 확률이 오릅니다. 블록 본래의 발견물은 고고학자의 보상으로 바뀝니다."
 lore1 = "솔질 속도"
 lore2 = "희귀 발견 확률"
 usage = "빈손으로 수상한 모래나 자갈 우클릭"
@@ -39903,6 +39955,8 @@ name = "탐색 서적"
 description = "수선, 차가운 걸음, 영혼 가속 같은 보물 책이 나침반을 그 마법 부여를 품은 가장 가까운 구조물을 가리키는 도구로 바꿉니다."
 lore1 = "책 한 권당 나침반 사용 횟수"
 usage = "책을 나침반에 클릭한 뒤 나침반 사용"
+one_compass = "나침반은 한 번에 하나만"
+not_found = "근처에 {structure} 없음"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "푸른 마법 부여대"
@@ -40559,7 +40613,7 @@ lore2 = "책 충전 속도"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "덩굴 손질"
-description = "포자 개화가 근처에 설치한 블록도 풍화시킵니다. 조약돌과 석재 벽돌에 이끼가 끼고 아랫면에 덩굴이 늘어집니다. 접속한 뒤 직접 설치한 블록만 바뀝니다."
+description = "포자 개화가 근처에 설치한 블록도 풍화시킵니다. 조약돌과 석재 벽돌에 이끼가 끼고 아랫면에 덩굴이 늘어집니다. 직접 설치한 블록만 바뀝니다."
 lore1 = "풍화가 닿는 거리"
 lore2 = "덩굴 확률"
 
@@ -40571,7 +40625,7 @@ usage = "분필 지팡이(건축의 분필 선)로 가이드를 그리고 핫바
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "화분 상자"
-description = "접속한 뒤 설치한 흙이나 농지에서 자라는 작물은 성장 맥동마다 한 단계 더 자라, 화단과 옥상 정원이 밭보다 빨리 자랍니다."
+description = "직접 설치한 흙이나 농지에서 자라는 작물은 성장 맥동마다 한 단계 더 자라, 화단과 옥상 정원이 밭보다 빨리 자랍니다."
 lore1 = "맥동당 추가 성장 확률"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -40870,7 +40924,7 @@ lore1 = "골렘이 응답하는 거리"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "함께 쓰는 퇴비"
-description = "보관 노드 옆 퇴비통에 퇴비 연쇄를 쓰면 골렘이 가져온 씨앗과 수확물을 퇴비로 만들고, 근처 수확가마다 노드에 뼛가루를 넣습니다."
+description = "보관 노드 옆 퇴비통에 퇴비 연쇄를 쓰면 골렘이 가져온 씨앗과 수확물을 퇴비로 만들고, 근처 수확가마다 노드에 뼛가루를 넣습니다. 노드의 퇴비화 가능한 것을 한 번에 64개까지 가져가며, 거기 보관한 작물도 포함됩니다."
 lore1 = "수확가당 뼛가루"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -41036,7 +41090,7 @@ lore2 = "피격 후 행운 시간"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "갈고닦은 집중"
-description = "손에 걸작 무기를 들면 최상위 포식자 중첩이 한도를 넘어 오르며, 지닌 걸작 내구도의 일정 몫마다 한 단계씩 오릅니다."
+description = "손에 걸작 무기를 들면 최상위 포식자 중첩이 한도를 넘어 오르며, 지닌 걸작 내구도의 일정 몫마다 한 단계씩 오릅니다. 다이아몬드·네더라이트 무기는 단계를 주고, 철은 최고 레벨에서만, 나무·돌·금은 주지 않습니다."
 lore1 = "단계당 걸작 내구도"
 lore2 = "추가 중첩 최대치"
 
@@ -42617,7 +42671,7 @@ usage = "상자를 바라보며 포트키로 물을 웅크리기 + 좌클릭."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "원격 화물"
-description = "유물 포트키로 내 골렘을 연결하면 골렘이 불러온 상태인 동안 같은 월드 어디서든 그 화물을 엽니다. 연결하면 포트키의 기존 링크가 대체됩니다."
+description = "유물 포트키로 내 골렘을 연결하면 골렘이 불러온 상태인 동안 같은 월드 어디서든 그 화물을 엽니다. 연결하면 포트키의 기존 링크가 대체됩니다. 포트키는 원격 접근에서 얻습니다."
 lore1 = "동시에 연결하는 골렘 수"
 title = "골렘 화물"
 usage = "포트키로 골렘을 웅크리기 + 우클릭."
@@ -42924,6 +42978,9 @@ lore1 = "순간이동되는 최대 체력 상한"
 name = "엔더 어망"
 description = "인벤토리가 가득 차면 낚은 것이 물에 남지 않고 엔더 상자로 들어갑니다. 레벨 1은 물고기, 레벨 2는 보물도, 레벨 3은 모든 낚시 결과."
 lore1 = "엔더 상자로 보내는 수확"
+tier_fish = "물고기"
+tier_treasure = "물고기, 보물"
+tier_all = "모든 수확"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "탁한 물"
@@ -43359,8 +43416,9 @@ lore2 = "한 번에 끌어당기는 최대 드롭"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "넘치는 낚아채기"
-description = "인벤토리가 가득 차면 아이템 낚아채기가 잡은 것을 가장 가까운 채집가 골렘에게 보내고, 골렘이 거점으로 가져갑니다."
+description = "인벤토리가 가득 차면 아이템 낚아채기가 잡은 것을 가장 가까운 채집가 골렘에게 보내고, 골렘이 거점으로 가져갑니다. 웅크리는 동안만: 아이템은 골렘 발밑에 떨어지고, 일하는 채집가가 집으로 가져갑니다."
 lore1 = "채집가 골렘 범위(블록)"
+usage = "인벤토리가 가득 찬 상태로 웅크리기"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "용암 낚아채기"
@@ -43919,6 +43977,8 @@ description = "숫돌 의식이 검을 벼리듯 레벨을 치러 애완동물�
 lore1 = "물기 피해"
 lore2 = "경험치 레벨 비용"
 usage = "뼈를 든 채 숫돌을 웅크리기 + 우클릭."
+no_pet = "근처에 펫이 없음"
+levels = "{levels}레벨 필요"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "애완동물 배급"
@@ -44742,7 +44802,7 @@ lore1 = "메아리 피해"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "고요한 시간"
-description = "명상하는 동안 되감기, 즉시 회귀, 모래시계 수호가 공유하는 재사용 대기시간이 더 빨리 흐릅니다. 싸움 사이 휴식이 시계를 다시 감습니다."
+description = "명상하는 동안 모래시계 수호 또는 두 번째 기회의 죽음 회피 재사용 대기시간이 더 빨리 흐릅니다. 싸움 사이 휴식이 시계를 다시 감습니다."
 lore1 = "속도 배수"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "마스터워크 {level}/{required}"
 ready = "마스터워크 준비됨"
 mutated = "변이됨"
 announce = "{player} 님이 {skill} 마스터워크 달성"
+
+[adapt.crafting.refusal]
+one_at_a_time = "한 번에 하나씩"
+nothing_to_compact = "압축할 것 없음"
+not_ready = "준비 안 됨"
+levels = "레벨 {levels} 필요"
+too_hungry = "너무 배고픔"

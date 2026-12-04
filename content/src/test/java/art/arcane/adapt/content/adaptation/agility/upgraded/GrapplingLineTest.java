@@ -121,6 +121,7 @@ class GrapplingLineTest {
 
     assertThat(player.velocity().lengthSquared()).isZero();
     assertThat(wear()).isZero();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Out of reach"));
   }
 
   @Test
@@ -148,6 +149,7 @@ class GrapplingLineTest {
 
     assertThat(player.velocity().lengthSquared()).isZero();
     assertThat(wear()).isZero();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Line blocked"));
   }
 
   @Test
@@ -162,6 +164,7 @@ class GrapplingLineTest {
 
     assertThat(player.velocity().lengthSquared()).isZero();
     assertThat(wear()).isZero();
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Protected"));
   }
 
   @Test
@@ -179,6 +182,7 @@ class GrapplingLineTest {
 
     assertThat(player.velocity().lengthSquared()).isZero();
     assertThat(wear()).isEqualTo(1);
+    assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No charges"));
   }
 
   @Test

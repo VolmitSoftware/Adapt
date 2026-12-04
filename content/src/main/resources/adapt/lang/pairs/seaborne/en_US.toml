@@ -199,6 +199,9 @@ lore1 = "Largest max health teleported"
 name = "Ender Creel"
 description = "When your inventory is full, your catches go into your ender chest instead of the water: fish at level 1, treasure too at level 2, every catch at level 3."
 lore1 = "Catches sent to your ender chest"
+tier_fish = "Fish"
+tier_treasure = "Fish, treasure"
+tier_all = "Every catch"
 
 [mutated.signature.seaborne.excavation.second]
 name = "Muddy Waters"

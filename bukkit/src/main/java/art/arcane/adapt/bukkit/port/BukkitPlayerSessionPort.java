@@ -21,7 +21,7 @@ public final class BukkitPlayerSessionPort implements PlayerSessionPort {
   @Override
   public void discardGlowViewer(UUID playerId) {
     Adapt plugin = Adapt.instance;
-    ViewerGlowCoordinator glow = plugin == null ? null : plugin.getViewerGlowCoordinator();
+    ViewerGlowCoordinator glow = plugin == null ? null : plugin.lifecycle().viewerGlowCoordinator();
     if (glow != null) {
       glow.discardViewer(playerId);
     }

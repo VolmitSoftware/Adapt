@@ -302,7 +302,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     p.inventory().setMainHand(ascended);
     addStat(p, "enchanting.soulforged.ascensions", 1);
     HudStatus.show(p, TextFormat.LIGHT_PURPLE + Text.key("adapt.upgrade.enchanting.soulforged.ascended").resolve() + " "
-        + enchant.path().replace('_', ' '));
+        + EnchantingBooks.name(enchant));
     cue(p, MutationCue.BOON);
     glow(p);
     return true;

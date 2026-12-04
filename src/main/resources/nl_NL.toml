@@ -3175,6 +3175,7 @@ lore1 = "Glijsnelheid (blokken/sec)"
 lore2 = "Afkoeltijd van het glijden"
 lore3 = "Maximaal niveau: mobs waar je doorheen glijdt worden vertraagd"
 lore = ["Glijsnelheid (blokken/sec)", "Afkoeltijd van het glijden", "Maximaal niveau: mobs waar je doorheen glijdt worden vertraagd"]
+hungry = "Te hongerig"
 
 [adapt.agility.air_dash]
 masterwork = "Dashen kost geen honger en wordt na elke sprong beschikbaar, niet alleen na een sprintsprong."
@@ -3184,6 +3185,7 @@ description = "Schiet met puur horizontale snelheid vooruit door de lucht."
 lore1 = "Dashsnelheid (blokken/sec)"
 lore2 = "Dashladingen in de lucht"
 lore = ["Dashsnelheid (blokken/sec)", "Dashladingen in de lucht"]
+hungry = "Te hongerig"
 
 [adapt.agility.cat_reflexes]
 masterwork = "Projectielen ontwijk je ook in de lucht, niet alleen tijdens het sprinten."
@@ -3371,6 +3373,8 @@ lore = ["Je verse plaatsingen breken vrijwel direct", "Seconden dat een plaatsin
 usage = "Breek een blok dat je de laatste paar seconden hebt geplaatst"
 
 [adapt.architect.stonecutter_savant]
+needs_offhand = "Houd een steenzaag in je andere hand"
+needs = "Draag een steenzaag bij je"
 masterwork = "Een steenzaag in een shulkerdoos, bundel of rugzak die je bij je hebt telt ook mee."
 usage = "Sluip-sla in de lucht met een lege hand"
 name = "Steenzaagvirtuoos"
@@ -3596,6 +3600,7 @@ item_name = "Met netheriet versterkt schild"
 description = "Ontgrendel twee schildrecepten; niveau 2 versterkt een schild tot 1.200 duurzaamheid."
 lore1 = "Niveau 2 geeft 1.200 duurzaamheid."
 lore = ["Niveau 2 geeft 1.200 duurzaamheid."]
+needs_level = "Vereist Falanxmaker niveau {level}"
 
 [adapt.blocking.interpose]
 masterwork = "Tussenkomen kost geen honger en reikt twee keer zo ver."
@@ -3633,6 +3638,9 @@ lore = ["Let op: duisternis voorkomt dat de drinker kan sprinten!"]
 [adapt.brewing.doses]
 left = "Geopend: nog {left}/{total} slokken"
 opened = "Geopend: alleen doses"
+
+[adapt.brewing.stand]
+owner = "Eigenaar: {owner}"
 
 [adapt.brewing.haste]
 masterwork = "Je sterke Haast-brouwsel houdt de volle duur van het normale brouwsel."
@@ -3968,6 +3976,8 @@ name = "Deconstructie"
 description = "Knip een gevallen voorwerp terug tot de helft van zijn hoofdmateriaal."
 lore1 = "Harnas moet volledig gerepareerd zijn"
 lore = ["Harnas moet volledig gerepareerd zijn"]
+filtered = "Categorie niet toegestaan"
+nothing = "Niets om te ontmantelen"
 
 [adapt.crafting.xp]
 name = "Maak-XP"
@@ -3986,7 +3996,7 @@ description = "Maak leer van rot vlees"
 
 [adapt.crafting.backpacks]
 masterwork = "Rechtsklikken met een lege hand opent de Rugzak die je draagt of in je sneltoetsbalk hebt."
-usage = "Rechtsklik op de Rugzak"
+usage = "Rechtsklik op de Rugzak. Maak hem alleen en leeg om de opslagmodus te wisselen"
 name = "De Rugzakken van een Boutilier"
 description = "Maak een Rugzak die hele stapels bewaart en als eigen container opent."
 lore1 = "Opent als eigen container"
@@ -4065,8 +4075,8 @@ lore = ["Repareer twee passende gereedschappen in het raster om de betere betove
 name = "Proviandmeester"
 description = "Voedsel maken of koken heeft een kans op extra porties. Blijf bij de oven voor gekookt voedsel."
 lore1 = "kans op extra voedselporties"
-lore2 = "extra porties per activering"
-lore = ["kans op extra voedselporties", "extra porties per activering"]
+lore2 = "extra porties per keer"
+lore = ["kans op extra voedselporties", "extra porties per keer"]
 
 [adapt.discovery.armor]
 masterwork = "Een klap krijgen verhoogt Wereldpantser een paar seconden."
@@ -4076,7 +4086,7 @@ lore1 = "Passief Pantser"
 lore2 = "Gebaseerd op nabije blokhardheid"
 lore3 = "Pantsersterkte:"
 passive = "Passief pantser, gebaseerd op de hardheid van nabije blokken"
-strength = "Pantsersterkte: +{strength}"
+strength = "Pantsersterkte: tot +{strength}"
 lore = ["Passief Pantser", "Gebaseerd op nabije blokhardheid", "Pantsersterkte:"]
 
 [adapt.discovery.unity]
@@ -4096,6 +4106,7 @@ lore0 = "Alleen bij weinig gezondheid, eens per 15 seconden"
 lore1 = "Schadevermindering"
 lore2 = "Uitgegeven ervaringsniveaus"
 lore = ["Schadevermindering", "Uitgegeven ervaringsniveaus", "Alleen bij weinig gezondheid, eens per 15 seconden"]
+needs = "Vereist {levels} niveaus"
 
 [adapt.discovery.villager]
 masterwork = "De betere prijzen kosten geen ervaringslevels meer."
@@ -4105,6 +4116,7 @@ lore1 = "Betere prijzen kosten ervaringsniveaus"
 lore2 = "Kans op betere prijzen"
 lore3 = "Uitgegeven ervaringsniveaus"
 lore = ["Betere prijzen kosten ervaringsniveaus", "Kans op betere prijzen", "Uitgegeven ervaringsniveaus"]
+needs = "Vereist {levels} niveaus"
 
 [adapt.discovery.better_mending]
 masterwork = "Een druk die het vastgehouden voorwerp afmaakt, besteedt de rest van je XP-budget aan pantser met Herstel dat je draagt."
@@ -4206,7 +4218,8 @@ lore = ["Zichtbereik", "Duur van de omlijning"]
 name = "Lapisteruggave"
 description = "Betoveren aan een tafel heeft een kans om gebruikte lapis terug te geven, meer op hogere niveaus."
 lore1 = "Kans om gebruikte lapis terug te krijgen, tot je niveau en nooit meer dan de betovering kost"
-lore = ["Kans om gebruikte lapis terug te krijgen, tot je niveau en nooit meer dan de betovering kost"]
+lore = ["Kans om gebruikte lapis terug te krijgen, tot je niveau en nooit meer dan de betovering kost", "Afkoeltijd terugbetaling"]
+lore2 = "Afkoeltijd terugbetaling"
 
 [adapt.enchanting.quick_enchant]
 masterwork = "Een boek met dezelfde betovering op hetzelfde niveau verhoogt die één niveau, tot het vanilla-maximum."
@@ -4225,7 +4238,8 @@ name = "XP-teruggave"
 description = "Uitgevoerde betoveringen geven af en toe een begrensde vanilla-XP-bol terug."
 lore1 = "Betoveringen in survival geven na een afkoeltijd vanilla XP terug, nooit meer dan ze kostten"
 lore2 = "Max. ervaringspunten per betovering"
-lore = ["Betoveringen in survival geven na een afkoeltijd vanilla XP terug, nooit meer dan ze kostten", "Max. ervaringspunten per betovering"]
+lore = ["Betoveringen in survival geven na een afkoeltijd vanilla XP terug, nooit meer dan ze kostten", "Max. ervaringspunten per betovering", "Afkoeltijd teruggave"]
+lore3 = "Afkoeltijd teruggave"
 
 [adapt.enchanting.anvil_savant]
 name = "Aambeeldvirtuoos"
@@ -4320,6 +4334,8 @@ lore2 = "Kosten in ervaringsniveaus"
 moved = "Betovering verplaatst"
 message = "+ {enchantment} {level} betovering verplaatst"
 lore = ["Overlevingskans rechtervoorwerp", "Kosten in ervaringsniveaus"]
+nothing_fits = "Niets op het offer past"
+needs = "Vereist {levels} niveaus"
 
 [adapt.enchanting.echo_of_knowledge]
 masterwork = "Een betoverd boek in je tweede hand laadt ook op."
@@ -4403,6 +4419,7 @@ lore2 = "Geldt bij landen op aarde, zand, grind, klei, modder of zielenzand"
 lore = ["Vermindering valschade", "Geldt bij landen op aarde, zand, grind, klei, modder of zielenzand"]
 
 [adapt.excavation.earth_mover]
+hungry = "Te hongerig"
 masterwork = "Golven kosten geen honger, en elke kluit van Kluitenwerper die een mob raakt, haalt 2 seconden van de afkoeltijd af."
 usage = "Sluip en rechtsklik in de lucht met een schep."
 name = "Grondverzetter"
@@ -4416,6 +4433,7 @@ lore6 = "Hongerkosten"
 lore = ["Golfstraal", "Vermenigvuldiger schepschade", "Terugslagkracht", "Duur vertraging", "Afkoeltijd golf", "Hongerkosten"]
 
 [adapt.excavation.burrow]
+hungry = "Te hongerig"
 masterwork = "Ingraven kost geen honger, en springen op de bodem van een verse schacht schiet je terug naar boven."
 usage = "Sluip en rechtsklik op zachte grond met een schep."
 name = "Ingraven"
@@ -5579,7 +5597,7 @@ lore2 = "Blokken waarvandaan je het spoor kunt zien"
 lore = ["Seconden dat het spoor blijft", "Blokken waarvandaan je het spoor ziet", "Maximale schade na het volgen van het spoor", "Schade per gevolgde bloeddruppel"]
 
 [adapt.hunter.snare_line]
-masterwork = "Een gestrikte mob laat ook een Bloedspoor achter."
+masterwork = "Een gestrikte mob laat ook een Bloedspoor achter. Vereist Bloedspoor."
 usage = "Maak de strik van draad en ijzer en rechtsklik dan op de grond"
 name = "Strikkenlijn"
 description = "Jagersstrikken zetten vijandige mobs die erover lopen kort vast. Bazen, wardens en oudere bewakers zijn immuun."
@@ -5888,7 +5906,7 @@ hungry = "Te hongerig voor lava"
 [adapt.nether.ghast_ward]
 masterwork = "Ook vuurballen van blazes worden verzacht, net als ghastprojectielen."
 name = "Ghastschild"
-description = "Hard je tegen ghastexplosies en afstandsaanvallen van witherskeletten."
+description = "Neem minder schade van ghastvuurballen en explosies, en van pijlen van het zeldzame witherskelet met een boog."
 lore1 = "Reductie ghastprojectielen"
 lore2 = "Explosiereductie"
 lore3 = "Vermindering door witherskeletpijlen"
@@ -6022,6 +6040,7 @@ lore1 = "Scanstraal ertsen"
 lore2 = "Van max. duurzaamheid per scan"
 lore3 = "Afkoeltijd van scan"
 lore = ["Scanstraal ertsen", "Van max. duurzaamheid per scan", "Afkoeltijd van scan"]
+weak_pickaxe = "Vereist een ijzeren of beter houweel"
 
 [adapt.pickaxe.tunnel_bore]
 masterwork = "Ertsen in het boorvlak breken mee in plaats van als pilaren te blijven staan."
@@ -6067,10 +6086,10 @@ lore = ["Elk gebroken blok kan 1-2 duurzaamheid herstellen", "Kans op reparatie 
 [adapt.pickaxe.gem_polish]
 name = "Trofeeën Poetsen"
 description = "Natuurlijke hoofden en schedels hakken, zoals het drakenhoofd op een Endschip, geeft ervaring."
-lore1 = "Delf natuurlijke hoofden, schedels of drakeneieren"
+lore1 = "Delf natuurlijke hoofden en schedels"
 lore2 = "Door spelers geplaatste trofeeën geven geen XP"
 lore3 = "Ervaring per trofee"
-lore = ["Delf natuurlijke hoofden, schedels of drakeneieren", "Door spelers geplaatste trofeeën geven geen XP", "Ervaring per trofee"]
+lore = ["Delf natuurlijke hoofden en schedels", "Door spelers geplaatste trofeeën geven geen XP", "Ervaring per trofee"]
 
 [adapt.pickaxe.stone_skin]
 masterwork = "Steen die Tunnelboor uithakt telt mee voor stapels, dus een geboorde tunnel hardt je zo snel als je hem graaft."
@@ -6189,8 +6208,8 @@ name = "Hartenzoeker"
 description = "Je pijl buigt door de lucht af naar een vergrendeld wezen en slingert om obstakels heen."
 lore1 = "Vergrendelbereik in blokken"
 lore2 = "Afkoeltijd van de boog na een zoekend schot"
-lore3 = "Doorboringen en kaatsingen springen over naar meer doelwitten"
-lore = ["Vergrendelbereik in blokken", "Hersteltijd van de boog na een zoekend schot", "Doorboring en ketsen springen over op meer doelwitten"]
+lore3 = "Meeste extra doelwitten via Pijldoorboring en Ketsbout"
+lore = ["Vergrendelbereik in blokken", "Hersteltijd van de boog na een zoekend schot", "Meeste extra doelwitten via Pijldoorboring en Ketsbout"]
 
 [adapt.rift.remote_access]
 usage = "Sluipen + linksklik op een container met de Portkey om hem te koppelen; sluipen + linksklik in de lucht om te ontkoppelen."
@@ -6275,6 +6294,7 @@ lore1 = "Haalt een passende stapel uit je enderkist"
 lore2 = "Automatisch bijvullen uit enderkist tijdens bouwen"
 lore3 = "Bergt voorwerpen op in je enderkist"
 lore = ["Haalt een passende stapel uit je enderkist", "Bouwblokken worden aangevuld uit je enderkist", "Bergt voorwerpen op in je enderkist"]
+ender_chest_full = "Enderkist vol"
 
 [adapt.rift.ender_taglock]
 masterwork = "Een verzonden doelwit landt met korte Traagheid en Zwakte."
@@ -6618,7 +6638,7 @@ wither = "Wither"
 exploring = "Verkennen"
 
 [adapt.skill.pickaxe]
-masterwork_perk = "Met elk houweel in je hand bereik en hak je blokken {reach} blok verder weg."
+masterwork_perk = "Met elk houweel in je hand hak je blokken {reach} blok verder weg."
 name = "Houweel"
 icon = "⛏"
 description = "Dwergen zijn de mijnwerkers, maar ik heb in mijn tijd ook het een en ander geleerd. Stijg in niveau door steen en ertsen met een houweel te delven."
@@ -7075,6 +7095,9 @@ lore = ["Bonusschade bij zwaardslagen", "Duur buff", "Duurzaamheidskosten zwaard
 lore4 = "Kosten XP-niveau"
 lore5 = "Herlaadtijd ritueel"
 lore3 = "Duurzaamheidskosten zwaard"
+needs_levels = "Vereist {levels} niveaus"
+needs_durability = "Vereist {durability} zwaardduurzaamheid"
+ready_in = "Klaar over {time}"
 
 [adapt.sword.crescent_guard]
 masterwork = "Elke zwaardkill terwijl de wacht actief is, verhoogt de absorptie één trede, tot twee treden boven normaal."
@@ -7140,6 +7163,9 @@ lore1 = "Straal terugroepen"
 lore2 = "Afkoeltijd terugroepen"
 lore = ["Straal terugroepen", "Afkoeltijd terugroepen"]
 lore_cost_hunger = "Hongerkosten per terugroeping"
+hungry = "Te hongerig"
+no_pet = "Geen huisdier om terug te roepen"
+no_spot = "Geen veilige plek"
 
 [adapt.taming.shared_pain]
 masterwork = "Als je huisdieren een deel van een klap opvangen, keren ze zich tegen wie hem uitdeelde."
@@ -7174,6 +7200,8 @@ description = "Markeer een doelwit met een rode gloed die alleen jij ziet en bev
 lore1 = "Commandobereik"
 lore2 = "Focusduur"
 lore = ["Commandobereik", "Focusduur"]
+bones = "Niet genoeg botten"
+no_pet = "Geen huisdier binnen bereik"
 
 [adapt.taming.guardian_instinct]
 masterwork = "Het huisdier dat een schot voor je opvangt, gaat daarna achter de schutter aan."
@@ -34730,7 +34758,7 @@ usage = "Linksklik met Egalisatiepalen, een ontworpen Krijtstaf en een schep in 
 
 [adapt.mutated.signature.herbalism.taming.first]
 name = "Veld van de herder"
-description = "Een gewas oogsten dat vanzelf gegroeid is voedt je huisdieren en de dieren die je binnen het bereik van Wilde Groei gevoerd hebt, elk met één stuk van hun voedsel uit je inventaris: ze genezen en grazen ter plekke zonder te vertrappen, en fokken er nooit door."
+description = "Een rijp gewas oogsten voedt je huisdieren en de dieren die je binnen het bereik van Wilde Groei gevoerd hebt, elk met één stuk van hun voedsel uit je inventaris: ze genezen en grazen ter plekke zonder te vertrappen, en fokken er nooit door."
 lore1 = "Gevoerde dieren per oogst"
 lore2 = "Genezing per voeding"
 lore3 = "Graastijd"
@@ -34861,6 +34889,8 @@ serrated = "Gekarteld"
 weighted = "Verzwaard"
 keen = "Scherp"
 usage = "Rechtsklik met een zwaard in je tweede hand"
+no_sword = "Vereist een zwaard in je tweede hand"
+ritual_running = "Wetsteenritueel is actief"
 
 [adapt.upgrade.axes.timberfall]
 usage = "Sluip en breek een stam met een bijl"
@@ -34973,6 +35003,10 @@ lore2 = "Muurbreedte"
 lore3 = "Muurduur"
 lore4 = "Muurafkoeltijd"
 usage = "Sluip achter een geheven schild, blijf stilstaan tot het klaarsignaal en laat dan sluipen los. Rechtsklik op de muur om je schild terug te nemen"
+not_ready = "Muur niet klaar"
+worn = "Schild te versleten"
+reserve = "Schildreserve bereikt"
+no_room = "Geen ruimte voor de muur"
 
 [adapt.upgrade.blocking.tempered_aegis]
 usage = "Hef je schild tijdens een sprintsprong"
@@ -35113,6 +35147,10 @@ lore5 = "Hoogste val die wordt afgerold"
 name = "Enterhaak"
 usage = "Rechtermuisklik op een blok om je in te trekken, nogmaals om los te laten"
 usage_held = "Houd gebruiken ingedrukt op een blok om te slingeren, laat los om los te laten"
+out_of_reach = "Buiten bereik"
+blocked = "Lijn geblokkeerd"
+protected = "Beschermd"
+no_charges = "Geen ladingen"
 
 [adapt.upgrade.kinetics.comet]
 name = "Komeet"
@@ -35126,6 +35164,7 @@ lore6 = "Extra schokgolfstraal als Titan"
 lore7 = "Verminderde valschade als Zak"
 lore8 = "Vereiste val (blokken)"
 usage = "Op de grond, sluip + wissel van hand: kijk omhoog voor Titan, omlaag voor Zak, recht vooruit voor normaal"
+ready_in = "Klaar over {time}"
 
 [adapt.upgrade.kinetics.lancer]
 name = "Lansier"
@@ -35282,6 +35321,7 @@ worn = "Houweel versleten"
 protected = "Gestopt bij beschermde grond"
 usage = "Rechtsklik op steen om te plaatsen en houd dan je houweel vast; sluip + rechtsklik schakelt steendrops om"
 hold_pickaxe = "Houd je houweel vast wanneer hij afgaat"
+put_away = "Houweel weggestopt"
 
 [adapt.upgrade.excavation.landshaper]
 usage = "Elke schepgraving in zachte grond snijdt een vlak; sluip tijdens het graven om in plaats daarvan een schacht te boren; sluip + rechtsklik met een schep op de grond om te stampen"
@@ -35474,7 +35514,7 @@ other = "{pages} pagina's gevuld"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Mystieke Hand"
-description = "Verplaats, splits en breng betoveringen met de hand aan zonder aambeeld, en trek er een op een boek bij een slijpsteen in plaats van Slijpsteenherstel."
+description = "Verplaats, splits en breng betoveringen met de hand aan zonder aambeeld, en trek er bij een slijpsteen een op een boek. Schakelt Slijpsteenherstel uit."
 lore1 = "Maximaal totaal aan betoveringsniveaus"
 lore2 = "Ervaringsniveaus per verplaatsing"
 lore3 = "Ervaringsniveaus per splitsing"
@@ -35494,7 +35534,7 @@ lore3 = "Afkoeltijd vernieuwen"
 [adapt.upgrade.enchanting.soulforged]
 usage = "Sluipen + rechtsklik op een aambeeld met het voorwerp om het te koppelen; sluipen + linksklik op een betoveringstafel om het te verheffen"
 name = "Zielgesmeed"
-description = "Gekoppelde uitrusting overleeft de dood, groeit mee met je XP, werpt vloeken af en stijgt boven zijn maximum uit."
+description = "Eén gekoppeld voorwerp overleeft de dood, groeit mee met je XP, werpt zijn vloeken af en kan een betovering die het tot het maximum liet groeien daarboven laten uitstijgen. Betoverde boeken laden niet meer op met XP en de slijpsteen haalt geen vloeken meer weg."
 lore1 = "Ervaringsniveaus om te behouden bij dood"
 lore2 = "Lading per ervaringspunt"
 lore3 = "Afkoeltijd opnieuw koppelen"
@@ -36385,12 +36425,14 @@ lore1 = "Terugbetalingskans"
 name = "Roostersmelter"
 description = "Ruw ijzer, goud en koper smelten in je maakraster tot staven, met een beetje steenkool uit je inventaris als brandstof. Op niveau 3 kan Automatisch Smelten een staaf toevoegen."
 lore1 = "Ruw erts per steenkool"
+no_fuel = "Vereist steenkool of houtskool"
 
 [adapt.mutated.signature.crafting.architect.second]
 name = "Sjabloonkopie"
 description = "Maak een Metselaarssjabloon (van Hemelhaak van Architect) met papier om zijn vorm en draaiing te kopiëren, zodat een vriend het met zijn eigen blokken kan bouwen."
 lore1 = "Kopieën per keer maken"
 lore2 = "Vellen papier per kopie"
+paper = "Vereist {count} papier"
 
 [adapt.mutated.signature.crafting.ranged.first]
 name = "Meesterlijke Bevedering"
@@ -36586,7 +36628,7 @@ condition = "Kost XP-niveaus; één tegelijk maken"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Lopende Werkplaats"
-description = "Open een werkstation in de thuiskist van een van je golems terwijl de golem binnen 96 blokken ervan is, zonder de honger van Draagbare Tafels. Eerst een werkbank, vanaf niveau 2 steenzagen, weefgetouwen en kartografietafels, op niveau 3 aambeelden en slijpstenen."
+description = "Open een werkstation in de thuiskist van een van je golems terwijl de golem binnen 96 blokken ervan is, zonder de honger van Draagbare Tafels. Eerst een werkbank, vanaf niveau 2 steenzagen, weefgetouwen en kartografietafels, op niveau 3 aambeelden en slijpstenen. Hij opent het werkstation van de hoogste rang in de kist."
 lore1 = "Soorten werkstations die het opent"
 usage = "Sluip + rechtsklik op je golem met een lege hand"
 
@@ -36697,6 +36739,8 @@ description = "Een aardewerkscherf die je aan de tafel in klei drukt maakt er ee
 lore1 = "Klei per kopie"
 lore2 = "Kopieën per dag"
 condition = "Extra klei uit je inventaris; daglimiet; één tegelijk maken"
+none_left = "Vandaag geen kopieën meer"
+clay = "Vereist {count} klei"
 
 [adapt.mutated.signature.kinetics.agility.second]
 name = "Wandplantslag"
@@ -37087,12 +37131,12 @@ lore1 = "Flitsafstand"
 
 [adapt.mutated.signature.agility.architect.first]
 name = "Loopbrug"
-description = "Op de topsnelheid van Slipstroom legt van een rand af rennen onder elke stap een pad van getint glas. Elke ruit barst een paar seconden nadat je voorbij bent weg."
+description = "Op de topsnelheid van Slipstroom legt van een rand af rennen zonder te springen onder elke stap een pad van getint glas (funderingsblokken op gemodde servers). Elk stuk barst een paar seconden nadat je voorbij bent weg."
 lore1 = "Ruiten per brug"
 
 [adapt.mutated.signature.agility.architect.second]
 name = "Zakgreep"
-description = "Een blok uit je hotbar zet zich naast je in de lucht zodat Hemelloper zich eraan kan vastklampen, en keert terug naar je inventaris als het verloopt."
+description = "Een volledig vast blok uit je hotbar zet zich naast je in de lucht zodat Hemelloper zich eraan kan vastklampen, en keert terug naar je inventaris als het verloopt. Op gemodde servers verschijnt in plaats daarvan een funderingsblok en blijft je eigen blok waar het is."
 lore1 = "Grepen per luchtfase"
 lore2 = "Wachttijd na landing"
 usage = "Sluip in de lucht zonder muur binnen bereik"
@@ -37244,7 +37288,7 @@ lore1 = "Gegraven blokken per glijpartij"
 
 [adapt.mutated.signature.agility.excavation.second]
 name = "Duinloper"
-description = "De run van Slipstroom bouwt sneller op op zand, grind, onverharde paden en modder, en landingen daar worden gedempt terwijl je sprint. Stranden en woestijnen worden je snelste ondergrond."
+description = "De run van Slipstroom bouwt sneller op op zachte grond (zand, grind, aarde, gras, klei, modder, sneeuw en zielenzand), en landingen daar worden gedempt terwijl je sprint."
 lore1 = "Runboost op zachte grond"
 
 [adapt.mutated.signature.agility.excavation.third]
@@ -37254,7 +37298,7 @@ lore1 = "Duur van Blindheid"
 
 [adapt.mutated.signature.agility.pickaxe.first]
 name = "Doorbraakdash"
-description = "Een luchtdash met een houweel in je hoofdhand verbrijzelt de steen op zijn pad en gaat door. Elk blok breekt zoals je houweel het zou breken en slijt het houweel."
+description = "Een luchtdash met een houweel in je hoofdhand breekt op niveau 1, 2 en 3 respectievelijk 1, 2 of 3 blokken op zijn pad en gaat door. Elk blok breekt zoals je houweel het zou breken en slijt het houweel."
 lore1 = "Gebroken blokken per dash"
 
 [adapt.mutated.signature.agility.pickaxe.second]
@@ -37419,7 +37463,7 @@ lore2 = "Naijltijd per stuk"
 
 [adapt.mutated.signature.agility.crafting.second]
 name = "Rennersrantsoen"
-description = "Brood, koekjes, taart, stoofpotten, soepen en gouden voedsel gegeten in volle sprint houden je aan het sprinten en geven je je pas terug met een korte stoot Snelheid."
+description = "Brood, koekjes, pompoentaart, stoofpotten, soepen, gouden wortels en gouden appels gegeten in volle sprint houden je aan het sprinten en geven je je pas terug met een korte stoot Snelheid."
 lore1 = "Duur van de snelheidsboost"
 
 [adapt.mutated.signature.agility.crafting.third]
@@ -37457,7 +37501,7 @@ usage = "Sluip in de lucht naast water"
 
 [adapt.mutated.signature.agility.seaborne.third]
 name = "Inkttrap"
-description = "Een herstelsprong na een treffer in water zet harder af en laat een inktwolk achter je, die verblindt wat je achtervolgde."
+description = "Direct na een treffer in water springen, vanaf de bodem of al zwemmend, zet harder af en laat een inktwolk achter je, die verblindt wat je achtervolgde."
 lore1 = "Extra lanceerkracht"
 
 [adapt.mutated.signature.architect.agility.first]
@@ -37542,6 +37586,7 @@ lore2 = "Snelheid bij opstaan"
 name = "Krijtlijn"
 description = "Je staande huisdieren binnen een Krijtlijn-cirkel die je tekende blijven erbinnen en gaan achter vijanden aan die de lijn overschrijden."
 lore1 = "Breedste cirkel, blokken breed"
+usage = "Houd de Krijtstaf met je cirkel in je hotbar of tweede hand"
 
 [adapt.mutated.signature.architect.brewing.first]
 name = "Getinte mortel"
@@ -38097,6 +38142,7 @@ lore2 = "Extra worpafkoeltijd"
 name = "Sapafvulling"
 description = "Stammen hakken met een lege fles in je tweede hand vult die langzaam met sap. Als hij vol is, wordt hij een drankje van Gebottelde Absorptie."
 lore1 = "Stammen per fles"
+progress = "Sap {logs}/{needed}"
 
 [adapt.mutated.signature.axes.brewing.third]
 name = "Gespleten brouwsel"
@@ -38110,6 +38156,7 @@ description = "Een Bijl-grondinslag laat je golems in de buurt met je mee op de 
 lore1 = "Meeste golems"
 lore2 = "Golembereik in blokken"
 lore3 = "Deel van je inslag"
+usage = "Spring en houd dan sluipen ingedrukt tot je landt, met een bijl in je hand"
 
 [adapt.mutated.signature.axes.golemancy.second]
 name = "Overloopkar"
@@ -38330,7 +38377,7 @@ lore2 = "Gestuurde Beschermers"
 
 [adapt.mutated.signature.golemancy.brewing.second]
 name = "Medicus-golem"
-description = "Een Beschermer-golem met spatdrankjes in zijn thuiskist gooit genezing naar je als je laag zakt en schadelijke brouwsels naar waar hij tegen vecht."
+description = "Een Beschermer-golem met spatdrankjes in zijn thuiskist gooit genezing naar je als je laag zakt en schadelijke brouwsels naar waar hij tegen vecht. Hij gooit Genezing of Regeneratie naar jou, en Schade, Gif, Traagheid of Zwakte naar vijanden."
 lore1 = "Werpbereik in blokken"
 
 [adapt.mutated.signature.golemancy.chronos.third]
@@ -38352,7 +38399,7 @@ usage = "Rechtsklik op een huisdier met de Staf van de ambachtsmeester"
 
 [adapt.mutated.signature.golemancy.stealth.first]
 name = "Stille schildwacht"
-description = "Beschermer-golems blijven onzichtbaar en stil tot een mob jou als doelwit kiest. Dan verschijnt er een achter hem, en zijn eerste treffer landt met een deel van je Sluipmoord."
+description = "Beschermer-golems blijven onzichtbaar en stil tot een mob jou als doelwit kiest. Dan verschijnt er een achter hem, en zijn eerste treffer landt met een deel van je Sluipmoord. De bonus vereist geleerde Sluipmoord."
 lore1 = "Deel van de hinderlaagschadebonus"
 lore2 = "Wachttijd voor hij zich weer verbergt"
 
@@ -38425,7 +38472,7 @@ lore2 = "Deel van het aura-tempo"
 
 [adapt.mutated.signature.golemancy.herbalism.first]
 name = "Groene handen"
-description = "Je Oogster-golems dragen je Groeiaura terwijl ze werken. Vanaf niveau 2 worden zaden boven 64 van één soort in hun thuiskist gecomposteerd tot beendermeel."
+description = "Je Oogster-golems dragen je Groeiaura terwijl ze werken. Vanaf niveau 2 worden zaden boven 64 van één soort in hun thuiskist gecomposteerd tot beendermeel. De aura vereist geleerde Groeiaura."
 lore1 = "Deel van je Groeiaura"
 
 [adapt.mutated.signature.golemancy.rift.third]
@@ -38435,7 +38482,7 @@ lore1 = "Trekstraal in blokken"
 
 [adapt.mutated.signature.golemancy.discovery.first]
 name = "Verkenner-golem"
-description = "Een golem die je volgt omlijnt kisten en spawners rondom zich, zoals Scherp Oog. Op niveau 3 wacht hij bij de eerste kist die hij vindt tot je hem inhaalt."
+description = "Een golem die je volgt omlijnt kisten en spawners rondom zich, zoals Scherp Oog. Op niveau 3 wacht hij bij de eerste kist die hij vindt tot je hem inhaalt. Hij markeert alleen wat hij ziet vanaf waar hij staat."
 lore1 = "Zoekstraal in blokken"
 
 [adapt.mutated.signature.golemancy.kinetics.third]
@@ -38446,7 +38493,7 @@ usage = "Rechtsklik op je kopergolem in Zak-vorm"
 
 [adapt.mutated.signature.golemancy.excavation.first]
 name = "Graver-golem"
-description = "Een Breker-golem met een schep in zijn thuiskist graaft de zachte grond rond elk blok dat hij breekt af, zoals Tunnelaar zich verspreidt, en rolt Schatzoeker-vondsten op zand en grind."
+description = "Een Breker-golem met een schep in zijn thuiskist graaft de zachte grond rond elk blok dat hij breekt af, zoals Tunnelaar zich verspreidt, en rolt Schatzoeker-vondsten op zand en grind. De vondsten vereisen geleerde Schatzoeker."
 lore1 = "Gegraven zachte blokken per breuk"
 lore2 = "Deel van je schatkans"
 
@@ -38500,7 +38547,7 @@ lore1 = "Deel van je trofeekans"
 
 [adapt.mutated.signature.golemancy.crafting.second]
 name = "Sloper-golem"
-description = "Een Verzamelaar-golem met een schaar in zijn thuiskist ontleedt beschadigd gereedschap en harnas dat hij opraapt, zoals bij Deconstructie, en levert de materialen thuis af."
+description = "Een Verzamelaar-golem met een schaar in zijn thuiskist ontleedt beschadigd gereedschap en harnas dat hij opraapt, zoals bij Deconstructie, en levert de materialen thuis af. Alleen uitrusting van ijzer, goud, koper, maliën, diamant en netheriet."
 lore1 = "Per minuut uit elkaar gehaalde items"
 lore2 = "Deel van de teruggegeven materialen"
 
@@ -38519,7 +38566,7 @@ usage = "Sluip + rechtsklik met een lege hand op je Breker-golem"
 
 [adapt.mutated.signature.golemancy.crafting.first]
 name = "Werkbank-golem"
-description = "Een Sorteerder-golem die naast een werkbank werkt laat Verdichter op zijn thuiskist los: volle stapels van een ondersteund voorwerp worden blokken."
+description = "Een Sorteerder-golem die naast een werkbank werkt laat Verdichter op zijn thuiskist los: volle stapels van een ondersteund voorwerp worden blokken. Werkt op staven, klompjes, ruw erts, diamanten, smaragden, lapis, redstone, steenkool, tarwe, slijmballen, beendermeel en gedroogde kelp zolang de kist ruimte heeft voor de blokken."
 lore1 = "Per klus verdichte stapels"
 
 [adapt.mutated.signature.golemancy.crafting.third]
@@ -38534,14 +38581,15 @@ lore1 = "Standaarden per golem"
 
 [adapt.mutated.signature.golemancy.brewing.third]
 name = "Gebrouwen rune"
-description = "Brouw een drankje in een van je golems. De golem houdt dat effect zolang hij bij je is."
+description = "Brouw een drankje in een van je golems. De golem houdt dat effect zolang hij bij je is. Werkt met Snelheid, Kracht, Regeneratie, Vuurbestendigheid, Waterademhaling, Onzichtbaarheid, Nachtzicht, Springen, Langzaam vallen en Schildpadmeester."
 lore1 = "Brouwsels per golem"
 lore2 = "Effectniveau"
 usage = "Sluip + geef de golem een drankje"
+unbrewable = "Golems kunnen dat drankje niet houden"
 
 [adapt.mutated.signature.golemancy.enchanting.first]
 name = "Essentieplanken"
-description = "Een Verzamelaar-golem met essentie bij je betoveringstafel telt als boekenkasten. Verzamelaars houden essentie vast vanaf Verzamelaar-kern niveau 2."
+description = "Een Verzamelaar-golem met essentie bij je betoveringstafel telt als boekenkasten. Verzamelaars houden essentie vast vanaf Verzamelaar-kern niveau 2. Bollen die Bollenverzamelaar pakt geven geen essentie."
 lore1 = "Essentiepunten per boekenkast"
 lore2 = "Meeste toegevoegde boekenkasten"
 
@@ -38549,12 +38597,15 @@ lore2 = "Meeste toegevoegde boekenkasten"
 name = "Boekgebonden runen"
 description = "Verhoog een golemrune één rang met een betoverd boek. Het boek wordt verbruikt."
 lore1 = "Gewonnen niveaus"
-lore2 = "Laagste betoveringsniveau op het boek"
+lore2 = "Benodigd betoveringsniveau van het boek"
 usage = "Sluip + gebruik een golemrune met een betoverd boek in je tweede hand"
+one_rune = "Eén rune tegelijk"
+max_tier = "De rune is op zijn hoogste rang"
+weak_book = "Betovering van het boek te zwak"
 
 [adapt.mutated.signature.golemancy.enchanting.third]
 name = "Bollenverzamelaar"
-description = "Verzamelaar-golems rapen ook ervaringsbollen op en geven de ervaring aan je als je in de buurt komt."
+description = "Verzamelaar-golems rapen ook ervaringsbollen op en geven de ervaring aan je als je in de buurt komt. Zo gepakte bollen geven geen essentie."
 lore1 = "Bolbereik in blokken"
 lore2 = "Meeste vastgehouden ervaringspunten"
 
@@ -38566,7 +38617,7 @@ lore2 = "Meeste opgeslagen tijd"
 
 [adapt.mutated.signature.golemancy.rift.first]
 name = "Leegtestorting"
-description = "Een golem met een enderkist als thuiskist levert wat hij draagt af in je eigen enderkist."
+description = "Een golem met een enderkist als thuiskist levert wat hij draagt af in je eigen enderkist. Alleen zoveel golems als getoond leveren af, altijd dezelfde; de rest houdt zijn lading."
 lore1 = "Golems die afleveren"
 
 [adapt.mutated.signature.golemancy.rift.second]
@@ -38579,6 +38630,7 @@ name = "Golemwetsteen"
 description = "Kopergolems die thuis een slijpsteen binnen bereik hebben slijpen de zwaarden in hun thuiskist, zoals Wetsteenritueel, zodat je reservezwaarden klaar zijn als je ze pakt."
 lore1 = "Blijft scherp voor"
 lore2 = "Tijd per zwaard"
+lore3 = "Extra schade per slag"
 
 [adapt.mutated.signature.golemancy.architect.third]
 name = "Loper-golem"
@@ -38710,7 +38762,7 @@ lore1 = "Kans dat een bot de slijtage opvangt"
 
 [adapt.mutated.signature.blocking.crafting.first]
 name = "Geklonken Wacht"
-description = "Als een geblokte treffer je schild duurzaamheid zou kosten, kan in plaats daarvan een plank, ijzerklompje of staaf uit je inventaris verbruikt worden, zoals bij een reparatie aan de werkbank. Op een Meesterwerk-schild herstelt elk verbruikt voorwerp ook wat duurzaamheid."
+description = "Als een geblokte treffer je schild duurzaamheid zou kosten, kan in plaats daarvan een plank, ijzerklompje of staaf uit je inventaris verbruikt worden, zoals bij een reparatie aan de werkbank. Op een Meesterwerk-schild herstelt elk verbruikt voorwerp ook wat duurzaamheid. Met Grootambachtsman kunnen schilden die je maakt een Meesterwerk worden."
 lore1 = "Kans dat een materiaal de slijtage opvangt"
 lore2 = "Duurzaamheid hersteld op een Meesterwerk-schild"
 
@@ -39743,7 +39795,7 @@ lore1 = "Extra tijd Traagheid en Zwakte"
 
 [adapt.mutated.signature.discovery.unarmed.third]
 name = "Blote Borstel"
-description = "Je kunt verdacht zand en grind met lege hand afborstelen, sneller dan met een borstel, en de kans op een zeldzame vondst van Archeoloog stijgt."
+description = "Je kunt verdacht zand en grind met lege hand afborstelen, sneller dan met een borstel, en de kans op een zeldzame vondst van Archeoloog stijgt. De eigen vondst van het blok wordt vervangen door een beloning van Archeoloog."
 lore1 = "Borstelsnelheid"
 lore2 = "Kans op zeldzame vondst"
 usage = "Rechtsklik met een lege hand op verdacht zand of grind"
@@ -39903,6 +39955,8 @@ name = "Zoekend Boek"
 description = "Een schatboek zoals Herstel, IJsloper of Zielensnelheid maakt van een kompas een wijzer naar het dichtstbijzijnde bouwwerk dat die betovering bevat."
 lore1 = "Kompasgebruiken per boek"
 usage = "Klik het boek op een kompas en gebruik dan het kompas"
+one_compass = "Eén kompas tegelijk"
+not_found = "Geen {structure} in de buurt"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Groene Tafel"
@@ -41143,7 +41197,7 @@ usage = "Sluip + linksklik met een Portkey op het water terwijl je naar de kist 
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Vracht op Afstand"
-description = "Koppel een van je golems aan een Reliekschrijn Portkey en open daarna zijn lading van overal in zijn wereld zolang hij geladen is. Koppelen vervangt de koppeling van de Portkey."
+description = "Koppel een van je golems aan een Reliekschrijn Portkey en open daarna zijn lading van overal in zijn wereld zolang hij geladen is. Koppelen vervangt de koppeling van de Portkey. De Portaalsleutel komt van Toegang op Afstand."
 lore1 = "Tegelijk gebonden golems"
 title = "Golemvracht"
 usage = "Sluip + rechtsklik met een Portkey op een golem."
@@ -41450,6 +41504,9 @@ lore1 = "Grootste maximale gezondheid die wordt geteleporteerd"
 name = "Ender Vismand"
 description = "Als je inventaris vol is, gaan je vangsten naar je enderkist in plaats van het water: vis op niveau 1, ook schatten op niveau 2, elke vangst op niveau 3."
 lore1 = "Naar je enderkist gestuurde vangsten"
+tier_fish = "Vis"
+tier_treasure = "Vis, schatten"
+tier_all = "Elke vangst"
 
 [adapt.mutated.signature.seaborne.excavation.second]
 name = "Modderig Water"
@@ -42039,7 +42096,7 @@ lore2 = "Oplaadsnelheid van het boek"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Overwoekering"
-description = "Sporenbloei laat ook de blokken verweren die je in de buurt plaatste: keien en stenen bakstenen worden bemost, en ranken hangen aan hun onderkant. Alleen blokken die je sinds het inloggen plaatste veranderen."
+description = "Sporenbloei laat ook de blokken verweren die je in de buurt plaatste: keien en stenen bakstenen worden bemost, en ranken hangen aan hun onderkant. Alleen je eigen plaatsingen veranderen."
 lore1 = "Verweringsbereik"
 lore2 = "Liaankans"
 
@@ -42051,7 +42108,7 @@ usage = "Teken een gids met een Krijtstaf (Krijtlijn van Architect), houd hem in
 
 [adapt.mutated.signature.herbalism.architect.third]
 name = "Plantenbakken"
-description = "Gewassen op aarde of akkerland die je sinds het inloggen plaatste krijgen een extra fase per groeipuls, dus verhoogde bedden en daktuinen groeien sneller dan een veld."
+description = "Gewassen op aarde of akkerland die je zelf plaatste krijgen een extra fase per groeipuls, dus verhoogde bedden en daktuinen groeien sneller dan een veld."
 lore1 = "Kans op extra stadium per puls"
 
 [adapt.mutated.signature.herbalism.brewing.third]
@@ -42350,7 +42407,7 @@ lore1 = "Golems reageren vanaf"
 
 [adapt.mutated.signature.herbalism.golemancy.second]
 name = "Gedeelde Compost"
-description = "Een Compostcascade op een compostbak naast je Opslagknooppunt composteert de zaden en oogst die je golems afleverden en legt voor elke Oogster in de buurt beendermeel in het knooppunt."
+description = "Een Compostcascade op een compostbak naast je Opslagknooppunt composteert de zaden en oogst die je golems afleverden en legt voor elke Oogster in de buurt beendermeel in het knooppunt. Hij pakt alles wat composteerbaar is in de knoop, tot 64 tegelijk, ook gewassen die je daar opsloeg."
 lore1 = "Beendermeel per Oogster"
 
 [adapt.mutated.signature.herbalism.golemancy.third]
@@ -42516,7 +42573,7 @@ lore2 = "Geluktijd na een klap"
 
 [adapt.mutated.signature.hunter.crafting.third]
 name = "Geslepen Focus"
-description = "De opbouw van Toproofdier klimt voorbij zijn limiet met een Meesterwerk-wapen in je hand, één stap voor elk deel Meesterwerk-duurzaamheid dat het draagt."
+description = "De opbouw van Toproofdier klimt voorbij zijn limiet met een Meesterwerk-wapen in je hand, één stap voor elk deel Meesterwerk-duurzaamheid dat het draagt. Diamanten en netherieten wapens geven stappen, ijzer alleen op het hoogste niveau, hout, steen en goud nooit."
 lore1 = "Meesterwerkduurzaamheid per stap"
 lore2 = "Meeste extra stapels"
 
@@ -43359,8 +43416,9 @@ lore2 = "Meeste drops per trek"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Overloopgrijpen"
-description = "Als je inventaris vol is, stuurt Voorwerp Grijpen wat het pakt naar je dichtstbijzijnde Verzamelaar-golem, die het naar huis brengt."
+description = "Als je inventaris vol is, stuurt Voorwerp Grijpen wat het pakt naar je dichtstbijzijnde Verzamelaar-golem, die het naar huis brengt. Alleen terwijl je sluipt: de drops landen aan de voeten van de golem, en een werkende Verzamelaar brengt ze naar huis."
 lore1 = "Bereik van de Verzamelaar-golem (blokken)"
+usage = "Sluip met een volle inventaris"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lavagrijpen"
@@ -43919,6 +43977,8 @@ description = "Slijp je huisdieren tien minuten lang, zoals Wetsteenritueel een 
 lore1 = "Beetschade"
 lore2 = "Kosten in ervaringsniveaus"
 usage = "Sluip + rechtsklik met een bot op een slijpsteen."
+no_pet = "Geen huisdier in de buurt"
+levels = "Vereist {levels} niveaus"
 
 [adapt.mutated.signature.taming.herbalism.third]
 name = "Huisdierrantsoenen"
@@ -44742,7 +44802,7 @@ lore1 = "Echoschade"
 
 [adapt.mutated.signature.unarmed.chronos.third]
 name = "Stille Uren"
-description = "Terwijl je Mediteert, loopt de gedeelde hersteltijd van Terugspoelen, Directe Terugroeping en Zandloperwacht sneller af. Rust tussen gevechten windt de klok weer op."
+description = "Terwijl je Mediteert, loopt de doodsredding-hersteltijd van Zandloperwacht of Tweede Kans sneller af. Rust tussen gevechten windt de klok weer op."
 lore1 = "Keer zo snel"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
@@ -44963,3 +45023,10 @@ progress = "Meesterwerk {level}/{required}"
 ready = "Meesterwerk klaar"
 mutated = "Gemuteerd"
 announce = "{player} heeft van {skill} een meesterwerk gemaakt"
+
+[adapt.crafting.refusal]
+one_at_a_time = "Eén tegelijk"
+nothing_to_compact = "Niets om samen te persen"
+not_ready = "Niet klaar"
+levels = "Vereist {levels} levels"
+too_hungry = "Te hongerig"

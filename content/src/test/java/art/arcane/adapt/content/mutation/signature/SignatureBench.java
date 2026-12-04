@@ -31,10 +31,11 @@ public final class SignatureBench {
   public final TestPlatform platform;
   public final FakeWorld world;
   public final FakePlayer player;
-  public final TestAdapt adapt;
-  public final AdaptPlayer profile;
-  public final MutationKit kit;
-  public final SkillRegistry registry;
+  public TestAdapt adapt;
+  public AdaptPlayer profile;
+  public MutationKit kit;
+  public SkillRegistry registry;
+  private final List<Class<? extends SimpleSkill<?>>> skills;
 
   public SignatureBench(Path data, List<Class<? extends SimpleSkill<?>>> skills) {
     this(TestPlatform.builder(data).build(), skills);
@@ -43,12 +44,24 @@ public final class SignatureBench {
   /** A bench on {@code platform}, for tests that need fakes the default platform lacks, such as menus. */
   public SignatureBench(TestPlatform platform, List<Class<? extends SimpleSkill<?>>> skills) {
     this.platform = platform;
+    this.skills = List.copyOf(skills);
     world = platform.world();
     player = platform.player("Builder", 0.5D, Y, 0.5D);
+    start();
+  }
+
+  private void start() {
     adapt = TestAdapt.start(platform, skills);
     profile = adapt.join(player);
     kit = new MutationKit(adapt, profile);
     registry = adapt.core().getAdaptServer().getSkillRegistry();
+  }
+
+  /** Stops Adapt and starts it again on the same platform, world and player, as a server restart does. */
+  public void restart() {
+    adapt.close();
+    assertThat(adapt.handlerFailures()).isEmpty();
+    start();
   }
 
   public void close() {

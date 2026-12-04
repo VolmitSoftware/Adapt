@@ -73,6 +73,20 @@ class BookboundRunesTest extends GolemAbilityTest {
     use();
 
     assertThat(GolemItems.runeOf(bench.player.inventory().mainHand()).orElseThrow().tier()).isEqualTo(1);
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Book enchantment too weak"));
+  }
+
+  @Test
+  void aRuneAtItsHighestTierIsRefusedAndKeepsTheBook() {
+    learn(3);
+    bench.player.holding(GolemItems.rune(new GolemRune(GolemRuneType.SWIFTNESS, GolemRuneType.MAX_TIER)));
+    bench.player.inventory().setOffHand(book(3));
+    bench.player.setSneaking(true);
+
+    use();
+
+    assertThat(bench.player.inventory().offHand().isEmpty()).isFalse();
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Rune is at its highest tier"));
   }
 
   private static FakeItem book(int level) {

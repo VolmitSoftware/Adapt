@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.client.AdaptClientApi;
+import art.arcane.adapt.api.client.ClientFeature;
 import art.arcane.adapt.api.world.BuoyancyPort;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.content.skill.NetherDeclarations;
@@ -80,6 +82,27 @@ public final class NetherLavaSwim {
    */
   public static boolean sight(PlayerRef p) {
     return grantShorter(p, registeredSight() ? NetherDeclarations.LAVA_SIGHT.id() : NIGHT_VISION, SIGHT_TICKS);
+  }
+
+  /** Whether {@code p} sees through lava fog with the registered lava sight: a modded server and the Adapt client mod. */
+  public static boolean clientSight(PlayerRef p) {
+    return registeredSight() && AdaptClientApi.renders(p, ClientFeature.FX_CUES);
+  }
+
+  /**
+   * Fire Resistance for {@code ticks} without particles or icon, the vanilla way to thin lava fog; a longer effect the
+   * player already has is left alone. Returns whether it was granted.
+   */
+  public static boolean lavaWard(PlayerRef p, int ticks) {
+    return grantShorter(p, FIRE_RESISTANCE, ticks);
+  }
+
+  /** Removes the Fire Resistance {@link #lavaWard} granted for at most {@code ticks}, never one from elsewhere. */
+  public static void clearLavaWard(PlayerRef p, int ticks) {
+    EffectInstance ward = p.effect(FIRE_RESISTANCE);
+    if (ward != null && shielding(ward) && ward.durationTicks() >= 0 && ward.durationTicks() <= ticks) {
+      p.removeEffect(FIRE_RESISTANCE);
+    }
   }
 
   /** Removes the lava sight {@link #shieldRegistered} granted. */

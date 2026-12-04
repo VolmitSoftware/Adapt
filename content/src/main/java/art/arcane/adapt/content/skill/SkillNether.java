@@ -85,7 +85,8 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
   private final Cooldowns witherRoseCooldowns = cooldowns();
   private final Cooldowns witherDamageCooldowns = cooldowns();
   private final Cooldowns witherAttackCooldowns = cooldowns();
-  private final Map<UUID, Boolean> lavaSighted = playerState();
+  private static final int LAVA_WARD_TICKS = 60;
+  private final Map<UUID, LavaSight> lavaSighted = playerState();
 
 
   public SkillNether() {
@@ -338,26 +339,39 @@ Particles.END_ROD, 8, 2.4D)
     });
   }
 
-  /** The perk: clear sight with the eyes in lava, kept while they stay there and taken back once they leave. */
+  /**
+   * The perk: clear sight with the eyes in lava, kept while they stay there and taken back once they leave. The client
+   * mod clears the fog outright; without it, Fire Resistance thins the fog the vanilla way.
+   */
   private void pulseLavaSight(PlayerRef p, long elapsedMillis) {
     if (masterworked(p) && !shouldReturnForPlayer(p) && NetherLavaSwim.eyesInLava(p)) {
-      if (NetherLavaSwim.sight(p)) {
-        lavaSighted.put(p.uuid(), Boolean.TRUE);
+      if (NetherLavaSwim.clientSight(p)) {
+        if (NetherLavaSwim.sight(p)) {
+          lavaSighted.put(p.uuid(), LavaSight.FOG_CLEARED);
+        }
+      } else if (NetherLavaSwim.lavaWard(p, lavaWardTicks())) {
+        lavaSighted.put(p.uuid(), LavaSight.WARDED);
       }
       return;
     }
     clearLavaSight(p);
   }
 
+  private int lavaWardTicks() {
+    return (int) Math.max(LAVA_WARD_TICKS, getConfig().masterworkLavaSightPulseMillis / 25L);
+  }
+
   private void clearLavaSight(PlayerRef p) {
-    if (lavaSighted.remove(p.uuid()) == null) {
-      return;
-    }
-    if (NetherLavaSwim.registeredSight()) {
+    LavaSight sight = lavaSighted.remove(p.uuid());
+    if (sight == LavaSight.WARDED) {
+      NetherLavaSwim.clearLavaWard(p, lavaWardTicks());
+    } else if (sight == LavaSight.FOG_CLEARED) {
       NetherLavaSwim.clearRegisteredSight(p);
-    } else {
-      NetherLavaSwim.clearSight(p);
     }
+  }
+
+  private enum LavaSight {
+    FOG_CLEARED, WARDED
   }
 
   @Override

@@ -117,9 +117,14 @@ public final class EnchantingBooks {
       if (summary.length() > 0) {
         summary.append(TextFormat.GRAY).append(", ");
       }
-      summary.append(TextFormat.LIGHT_PURPLE).append("+ ").append(enchant.path()).append(' ').append(level);
+      summary.append(TextFormat.LIGHT_PURPLE).append("+ ").append(name(enchant)).append(' ').append(level);
     });
     HudStatus.show(player, summary.toString());
+  }
+
+  /** The enchantment's name in the viewer's language, as markup. */
+  public static String name(Id enchantment) {
+    return "<lang:enchantment." + enchantment.namespace() + "." + enchantment.path() + ">";
   }
 
   /** A book click that added nothing: names it and fizzles. */

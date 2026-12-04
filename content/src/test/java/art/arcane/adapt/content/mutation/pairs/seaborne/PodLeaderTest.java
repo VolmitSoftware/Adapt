@@ -69,6 +69,18 @@ class PodLeaderTest {
     assertThat(dolphin.target()).isNull();
   }
 
+  @Test
+  void bondingTakesTheFeedFromVanillaFeeding() {
+    sea.ability(AbilitySlot.FIRST, 1, PodLeader.class);
+    SeaMob dolphin = dolphin();
+    sea.bench.player.inventory().setMainHand(new FakeItem(Id.minecraft("cod"), 2));
+
+    PlayerInteractEntityEvent feed = sea.bench.adapt.post(new PlayerInteractEntityEvent(sea.bench.player, dolphin,
+        Hand.MAIN_HAND, Vec3.ZERO));
+
+    assertThat(feed.isCancelled()).isTrue();
+  }
+
   private SeaMob dolphin() {
     return sea.bench.world.add(new SeaMob(Id.minecraft("dolphin"), new Loc(sea.bench.world, 2.5D, SignatureBench.Y, 0.5D)));
   }

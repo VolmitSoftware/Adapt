@@ -155,6 +155,8 @@ name = "Seeking Tome"
 description = "A treasure book such as Mending, Frost Walker or Soul Speed turns a compass into a pointer to the nearest structure that holds that enchantment."
 usage = "Click the book onto a compass, then use the compass"
 lore1 = "Compass uses per book"
+one_compass = "One compass at a time"
+not_found = "No {structure} nearby"
 
 [mutated.signature.enchanting.herbalism.first]
 name = "Verdant Table"

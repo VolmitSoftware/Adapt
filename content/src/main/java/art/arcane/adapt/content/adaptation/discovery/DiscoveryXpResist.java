@@ -137,14 +137,16 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
     UUID id = p.uuid();
     if (cooldowns.isReady(id, COOLDOWN_MILLIS)) {
       int xpCost = getXpTaken(level);
-      if (preference(p, XP_RESERVE).amount() > 0 && p.level() - xpCost < preference(p, XP_RESERVE).amount()) {
+      int reserve = preference(p, XP_RESERVE).amount();
+      if (reserve > 0 && p.level() - xpCost < reserve) {
+        playCostFailure(p, xpCost + reserve);
         return;
       }
       double effectiveness = getEffectiveness(getLevelPercent(level));
       double originalDamage = e.damage();
       ExperienceLevelCharge defaultCharge = new ExperienceLevelCharge(p, xpCost);
       if (!payExperienceCost(p, "experience-levels", xpCost, defaultCharge::take)) {
-        playCostFailure(p);
+        playCostFailure(p, xpCost);
         return;
       }
       e.setDamage(Math.max(0D, e.damage() * (1D - effectiveness)));
@@ -222,12 +224,13 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
     return true;
   }
 
-  private void playCostFailure(PlayerRef p) {
+  private void playCostFailure(PlayerRef p, int levels) {
     if (!failFxThrottle.isReady(p.uuid(), FAIL_FX_THROTTLE_MILLIS)) {
       return;
     }
 
     failFxThrottle.mark(p.uuid());
+    HudStatus.show(p, TextFormat.RED + Text.key("adapt.discovery.resist.needs").withMarkup("levels", String.valueOf(levels)).resolve());
     fx(p.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
         .dustBurst(new Rgb(255, 0, 0), 10, 0.8D, 1.0F)
         .chord(Sounds.BLOCK_FUNGUS_BREAK, 0.6F, 0.6F, Sounds.BLOCK_GLASS_BREAK, 0.5F, 0.8F);

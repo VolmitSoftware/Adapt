@@ -31,6 +31,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -144,6 +145,7 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     if (p.hasCooldown(hand.type())) {
       if (blockedCue.isReady(p.uuid(), 700)) {
         blockedCue.mark(p.uuid());
+        HudStatus.show(p, this, Text.key(CraftingRefusals.NOT_READY));
         fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.3F, 1.0F);
       }
       return true;
@@ -164,6 +166,7 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
   }
 
   private void hungry(PlayerRef p, Loc handTip) {
+    HudStatus.show(p, this, Text.key(CraftingRefusals.TOO_HUNGRY));
     cue(handTip, new FxCue(CraftingPairCues.STATION_HUNGRY, FxArgs.builder().vector("direction", p.location().direction()).build()),
         FxPriority.TRANSITION, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
             .burst(Particles.SMOKE, 3, 0.15D)

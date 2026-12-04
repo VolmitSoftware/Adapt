@@ -107,7 +107,6 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
         .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.strong"), Id.minecraft("block.wool.break"),
             Id.minecraft("item.armor.equip_generic"), Id.minecraft("block.wool.hit")))
         .tint(Rgb.of(0xf0b898))
-        // Shockwave Clap.
         .build());
     setIcon(Id.minecraft("fire_charge"));
     registerAdvancement(AdaptAdvancement.builder()

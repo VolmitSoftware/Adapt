@@ -10,7 +10,9 @@ import java.util.TreeMap;
 
 /**
  * Images a build packed as one file of raw pixels in place of their PNGs, which the plugin jar's payload compresses far
- * smaller. The file is a count, then per image its key, width, height and ARGB pixels row by row. An image read from
+ * smaller. The file is a count, then per image its key, width, height and palette (a colour count, 0 for none, then the
+ * ARGB colours), then every image's pixels row by row in the same order: a palette index byte each, or the ARGB colour
+ * when the image has no palette. An image read from
  * the pixels and the same image read from its PNG and passed through {@link #canonical} give the same bytes.
  */
 public final class AssetPixels {
@@ -26,18 +28,29 @@ public final class AssetPixels {
 
   /** Every image in a pixel file, by key. */
   public static Map<String, Image> read(InputStream in) throws IOException {
-    Map<String, Image> read = new TreeMap<>();
     DataInputStream data = new DataInputStream(new BufferedInputStream(in));
     int count = data.readInt();
+    String[] keys = new String[count];
+    int[] widths = new int[count];
+    int[] heights = new int[count];
+    int[][] palettes = new int[count][];
     for (int index = 0; index < count; index++) {
-      String key = data.readUTF();
-      int width = data.readUnsignedShort();
-      int height = data.readUnsignedShort();
-      int[] pixels = new int[width * height];
-      for (int pixel = 0; pixel < pixels.length; pixel++) {
-        pixels[pixel] = data.readInt();
+      keys[index] = data.readUTF();
+      widths[index] = data.readUnsignedShort();
+      heights[index] = data.readUnsignedShort();
+      palettes[index] = new int[data.readUnsignedShort()];
+      for (int colour = 0; colour < palettes[index].length; colour++) {
+        palettes[index][colour] = data.readInt();
       }
-      read.put(key, new Image(width, height, pixels));
+    }
+    Map<String, Image> read = new TreeMap<>();
+    for (int index = 0; index < count; index++) {
+      int[] palette = palettes[index];
+      int[] pixels = new int[widths[index] * heights[index]];
+      for (int pixel = 0; pixel < pixels.length; pixel++) {
+        pixels[pixel] = palette.length == 0 ? data.readInt() : palette[data.readUnsignedByte()];
+      }
+      read.put(keys[index], new Image(widths[index], heights[index], pixels));
     }
     return read;
   }

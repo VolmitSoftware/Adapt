@@ -34,6 +34,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -52,6 +53,7 @@ import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -305,14 +307,14 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(eyeLocation, 6.0D, 6.0D)) {
       return;
     }
-    EntityRef hit = player.world().rayTraceEntity(
+    RayHit hit = player.world().rayTraceEntityHit(
         eyeLocation.position(),
         eyeLocation.direction(),
         6,
         0.0D,
         (EntityRef entity) -> entity instanceof ItemEntityRef
     );
-    if (!(hit instanceof ItemEntityRef itemEntity)) {
+    if (hit == null || !(hit.entity() instanceof ItemEntityRef itemEntity)) {
       return;
     }
     List<ItemEntityRef> around = masterworked(player) ? around(itemEntity) : List.of();
@@ -364,6 +366,9 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       return false;
     }
     if (!preference(player, MATERIALS).allows(forStuff.type())) {
+      if (!extra) {
+        CraftingRefusals.refuse(this, player, "adapt.crafting.deconstruction.filtered");
+      }
       return false;
     }
     List<ItemRef> offerings = getDeconstructionOfferings(forStuff);
@@ -424,6 +429,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       return true;
     }
     if (!extra) {
+      HudStatus.show(player, this, Text.key("adapt.crafting.deconstruction.nothing"));
       cue(itemLocation, deconstructCue(forStuff, true, false, null), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
           (FxEmitter fx) -> fx
               .burst(Particles.SMOKE, 4, 0.15D)
